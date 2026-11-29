@@ -1982,7 +1982,7 @@ function submitScore(v){
   if(v===rem){
     if(dbl && !checkout(rem,3,true)){ msg(`${rem} can't be finished on a double in 3 darts`); render(); return; }
     let min = 1; while(min<3 && !checkout(rem,min,dbl)) min++;
-    if(min===3){ finish(3); return; }
+    if(min===3 || !prefs.finAsk){ finish(3); return; }   /* question off: the finishing visit counts as 3 darts */
     pending = { score:rem, opts:[1,2,3].filter(d=>d>=min) }; render(); return;
   }
   snapshot();
@@ -2946,7 +2946,7 @@ let settingsFrom = "setup";
 /* ---------- device preferences (Settings screen) ---------- */
 const PREFS_KEY = "dartsScorer.prefs";
 const QS_DEF = [26,40,41,43,57,45,60,81,85,95];
-const PREF_DEF = { wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, sound:false, vibrate:false, deaths:true, halveFx:true, quick:null, startWith:"last", defaults:null };
+const PREF_DEF = { wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, finAsk:true, sound:false, vibrate:false, deaths:true, halveFx:true, quick:null, startWith:"last", defaults:null };
 let prefs = (()=>{ try{ return Object.assign({}, PREF_DEF, JSON.parse(localStorage.getItem(PREFS_KEY) || "null") || {}); }catch(e){ return Object.assign({}, PREF_DEF); } })();
 const qs = i => (prefs.quick && Number.isFinite(prefs.quick[i])) ? prefs.quick[i] : QS_DEF[i];
 function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }catch(e){} applyPrefs(); }
@@ -3136,6 +3136,7 @@ function prefsHtml(){
     <div class="label">Scoring</div>
     <div class="card">
       ${prefRow("Checkout hints", "Show suggested finishes in X01", onOff("hints"))}
+      ${prefRow("Ask “darts used to check out”", "X01 game shot: how many darts the finishing visit took. Off counts it as 3 darts (slightly lowers averages).", onOff("finAsk"))}
       ${prefRow("Ask “darts at the double”", "Needed for checkout % in stats. Only asked when signed in.", onOff("ddAsk"))}
       <strong>Quick-score buttons</strong>
       <div class="hint">The scores down each side of the X01 and Count-Up keypads.</div>
