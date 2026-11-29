@@ -45,6 +45,14 @@ which simply loads this site, so pushing to `main` updates the Android app too.
 - Settings screen (`renderSettings`, gear button on the main screen) holds the colour scheme: `THEMES` presets or custom colours, saved per device in localStorage (`dartsScorer.theme`), applied by `applyTheme()` which derives every CSS variable from main/highlight/background. Device preferences live in `prefs` (`dartsScorer.prefs`, defaults in `PREF_DEF`): `wake` (Wake Lock), `caller` off/big/all plus `voice` (voiceURI), `rate`, `pitch` (speechSynthesis via `callerCheck()` diffing `match.tlog` on render, so online opponents hear calls too), `textSize` (`--ts` CSS multiplier), `hints`, `finAsk` (ask darts used on an X01 game shot; off = 3 darts), `ddAsk`, `sound`/`vibrate` (`tapFeedback`), `quick` (quick-score buttons `qs(i)`: left qs(0..3), right qs(5..8); qs(4)/qs(9) unused since the 4-row keypad), `startWith` + `defaults` (setup applied on launch). Add future settings there.
 - Default colour scheme matches the app icon (CSS variables in `:root`): purple `--accent` (neon ring/darts) for UI, cream `--gold` (sisal) for highlights, board red/green for triples, doubles, MISS and busts.
 
+## More practice games (2026-11-29)
+- Doubles / Trebles Around the Clock: game ids `atcd`, `atct` share the ATC code (`isATC(g)`, `atcOk`, `atcLbl`). Only the double (D-Bull at the end) / treble (any bull) counts.
+- JDC Challenge (`jdc`, a round game): `JDC_R` = Shanghai 10–15, then 7 doubles visits as arrays ([1,2,3] … [19,20,25], one dart each, 50 a hit, bull 100, `jdcWant`), then Shanghai 15–20. S+D+T in a Shanghai round = +100 (no instant win). Max 3,380.
+
+## Records & leaderboards (2026-11-29)
+- Players & stats → Records (`screen="records"`, `openRecords`, `recData`, `renderRecords`, `recView`). Loads `historyFor` for everyone in `people()` (you + guests only: other accounts' history is private).
+- Period filter (all / this year / 30 days), house records (best match checkout/avg/leg/180s/MPR, career 180s and wins), leaderboard tabs `REC_TABS`, and top 3 per party/practice game (`lowerBetter` for Golf and ATC).
+
 ## Unfinished matches
 - "End match" (resume card on home/setup, and the in-game menu) opens `dialog="abandon"`: save stats so far or discard. `abandonMatch(keep)` adds a partial `buildRecord` to the local session (title "(not finished)", `rec.unfinished`, raws `unfinished`, nobody wins) and clears the match. Ending a session with a match in progress offers include/discard (`endKeep`). Careers count unfinished darts/averages but not matches played/won or per-game played.
 
