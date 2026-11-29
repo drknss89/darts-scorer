@@ -808,7 +808,7 @@ const catOf = g => (CATS.find(c=>c[2].includes(g)) || CATS[0])[0];
 const KEY = "dartsScorer.v2";
 const app = document.getElementById("app");
 
-let settings = { game:"501", inMode:"straight", outMode:"double", points:true, lives:3, shRounds:7, cuRounds:8, coAttempts:10, firstThrow:"0", hammerMode:"open", sets:1, legs:3, emails:[], players:["Home","Away"], teams:"0", teamOf:[] };
+let settings = { game:"501", inMode:"straight", outMode:"double", points:true, lives:3, shRounds:7, cuRounds:8, coAttempts:10, legStart:"alt", firstThrow:"0", hammerMode:"open", sets:1, legs:3, emails:[], players:["Home","Away"], teams:"0", teamOf:[] };
 let match = null, hist = [], screen = "setup", dialog = null, entry = "", pending = null, mod = 1;
 
 /* ---------- storage ---------- */
@@ -1824,7 +1824,7 @@ function startMatch(keep){
   match = {
     game: settings.game==="medley" ? "501" : settings.game,
     base: settings.game==="medley" ? "medley" : null,
-    opts: { inMode:settings.inMode, outMode:settings.outMode, points: settings.game==="cutthroat" ? true : settings.points, lives:settings.lives, shRounds:settings.shRounds, cuRounds:settings.cuRounds, coAttempts:settings.coAttempts||10, hammerMode:settings.hammerMode||"open",
+    opts: { inMode:settings.inMode, outMode:settings.outMode, points: settings.game==="cutthroat" ? true : settings.points, lives:settings.lives, shRounds:settings.shRounds, cuRounds:settings.cuRounds, coAttempts:settings.coAttempts||10, legStart:settings.legStart||"alt", hammerMode:settings.hammerMode||"open",
       cutthroat: settings.game==="cutthroat",
       sets: oneGame(settings.game) ? 1 : settings.sets, legs: oneGame(settings.game) ? 1 : settings.game==="medley" ? Math.max(3, settings.legs|1) : settings.legs },
     players: names.map((name,i) => Object.assign({ name, pid: pids[i] || null, sets:0, legs:0, legsTotal:0, cDarts:0, cScore:0 }, sides[i].members ? { members: sides[i].members } : {})),
@@ -2431,7 +2431,10 @@ function nextLeg(){
   if(!match.over || match.over.type==="match") return;
   snapshot();
   if(match.over.type==="set"){ match.setNo++; match.legNo = 1; } else match.legNo++;
-  match.legStarter = (match.legStarter+1) % match.players.length;
+  const n = match.players.length, ls = match.opts.legStart || "alt", lw = match.over.tie ? null : match.over.winner;
+  if(ls==="winner" && lw!=null) match.legStarter = lw;
+  else if(ls==="loser" && lw!=null && n===2) match.legStarter = 1 - lw;
+  else if(ls!=="same") match.legStarter = (match.legStarter+1) % n;
   match.cur = match.legStarter;
   if(match.base==="medley"){
     const kind = medleyKind(match.legNo);
@@ -2439,6 +2442,7 @@ function nextLeg(){
     match.game = kind;
   }
   match.leg = newLeg(); match.over = null; match.turn = []; match.turnMarks = 0;
+  if(ls==="bull" && n>1) match.cork = { stage:"who", start:true };
   save(); render();
 }
 function corkWinner(i){
@@ -2627,6 +2631,14 @@ function quickPicks(){
   if(match || (settings.players||[]).length) q.push(["last", "Same as last time", `${esc(gameName(settings.game, settings))} · ${esc(settings.players.map((n,i)=>n.trim()||`Player ${i+1}`).join(", "))}`]);
   return `<div class="qps">${q.map(([k,t,d])=>`<button type="button" class="choice qp ${k==="last"||k==="default"?"alt":""}" data-quick="${k}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
 }
+const LEG_START = [["alt","Take turns"],["loser","Loser of last leg"],["winner","Winner of last leg"],["bull","Bull-off each leg"],["same","Same player"]];
+const LEG_START_HINT = {
+  alt: "Players take turns starting legs (the first thrower is picked on the next page).",
+  loser: "Whoever lost the last leg starts the next. For 2 players or 2 teams; with more it takes turns.",
+  winner: "Whoever won the last leg starts the next.",
+  bull: "Everyone throws one dart at the bull before each leg. Closest starts.",
+  same: "Whoever starts the first leg starts every leg."
+};
 function renderSetup(){
   if(settings.game==="medley" && (settings.legs<3 || settings.legs%2===0)) settings.legs = Math.max(3, settings.legs|1);
   const s = settings, resumable = match && !(match.over && match.over.type==="match");
@@ -2660,7 +2672,10 @@ function renderSetup(){
       ${gameOptionsHtml(s)}
       <button type="button" class="rulesbtn" data-act="rules">How to play ${esc(shortName(s.game))}</button>
     </div>
-    ${oneGame(s.game) ? "" : `<div class="card"><div class="label">Format</div>${stepper("sets", s.sets, "set")}${stepper("legs", s.legs, "leg")}</div>`}
+    ${oneGame(s.game) ? "" : `<div class="card"><div class="label">Format</div>${stepper("sets", s.sets, "set")}${stepper("legs", s.legs, "leg")}
+      ${s.legs>1 || s.sets>1 ? `<div class="label">Who starts each leg</div>
+      <div class="seg small">${segBtns("legStart", LEG_START, s.legStart||"alt")}</div>
+      <div class="hint">${LEG_START_HINT[s.legStart||"alt"]}${s.game==="medley" ? " In Medley the deciding leg is still bulled for, and the winner picks the game." : ""}</div>` : ""}</div>`}
     <button type="button" class="primary" data-step="3">Next: players</button>`;
   } else {
     body = `${backRow}
