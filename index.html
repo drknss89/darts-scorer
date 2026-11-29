@@ -413,6 +413,10 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 <body>
 <div id="app"></div>
 <script>
+/* Killer deaths v2 (Ryan's "killer-deaths-v2", Nov 2026). Same API: Reaper.play(num, deathIndex, getRect), Reaper.count(), Reaper.names(). */
+/* Killer death animations ("Reaper vs. the Numbers") from the Darts Scorer app.
+   Usage: Reaper.play(number 1-20 or 25 for Bull, deathIndex 0-20, () => rowElement.getBoundingClientRect())
+   Reaper.count() = number of deaths, Reaper.names() = their names. */
 /* Reaper deaths for Killer: plays a death animation over a knocked-out player's row.
    Reaper.play(num, deathIndex, getRect). num 1-20 or 25 (Bull). Same art as the "Reaper vs. the Numbers" page. */
 const Reaper=(()=>{
@@ -432,7 +436,7 @@ if(n==='B'){const cy=by-46,plain=fill==='#f2e8d0'||fill==='#e4dccb';asc=92;m={wi
  g.lineWidth=5;g.strokeStyle=stroke||'#120c18';g.fillStyle=plain?(fill==='#f2e8d0'?'#1f9a4a':'#4f7a5c'):fill;g.beginPath();g.arc(NS/2,cy,44,0,TAU);g.fill();g.stroke();
  g.fillStyle=plain?(fill==='#f2e8d0'?'#d8262c':'#8c4a4c'):fill;g.globalAlpha=plain?1:.75;g.beginPath();g.arc(NS/2,cy,24,0,TAU);g.fill();g.globalAlpha=1;g.lineWidth=3;g.stroke();
  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2;g.beginPath();g.arc(NS/2,cy,34,0,TAU);g.stroke();}
-else{g.lineJoin='round';g.lineWidth=10;g.strokeStyle=stroke||'#120c18';g.strokeText(n,NS/2,by);g.fillStyle=fill;g.fillText(n,NS/2,by);}
+else{g.lineJoin='round';g.lineWidth=10;g.strokeStyle=stroke||'#120c18';g.strokeText(n,NS/2,by);const metal=g.createLinearGradient(0,by-asc,0,by);metal.addColorStop(0,'#fff');metal.addColorStop(.22,fill);metal.addColorStop(.53,fill);metal.addColorStop(1,'#51465c');g.fillStyle=metal;g.fillText(n,NS/2,by);g.lineWidth=1.3;g.strokeStyle='rgba(255,255,255,.45)';g.strokeText(n,NS/2,by);}
 const fy=by-asc*.62,ex=Math.min(17,m.width*.2);
 [NS/2-ex,NS/2+ex].forEach(x=>{g.fillStyle='#fff';g.strokeStyle='#120c18';g.lineWidth=2.5;g.beginPath();g.arc(x,fy,7,0,TAU);g.fill();g.stroke();
  if(dead){g.lineWidth=2.6;g.beginPath();g.moveTo(x-4,fy-4);g.lineTo(x+4,fy+4);g.moveTo(x+4,fy-4);g.lineTo(x-4,fy+4);g.stroke();}
@@ -463,17 +467,17 @@ function reaper(o={}){const x=o.x??RX,ang=o.ang??.25,bob=Math.sin(time*2.6)*3;
 ctx.save();ctx.globalAlpha*=(o.a??1);ctx.translate(x,GY);
 ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,0,42,7,0,0,TAU);ctx.fill();
 ctx.translate(0,-8+bob);ctx.rotate(o.lean||0);
-const rg=ctx.createLinearGradient(-40,-180,40,0);rg.addColorStop(0,'#30264a');rg.addColorStop(1,'#120d1a');ctx.fillStyle=rg;
+const rg=ctx.createLinearGradient(-40,-180,40,0);rg.addColorStop(0,'#79619a');rg.addColorStop(.22,'#302040');rg.addColorStop(.55,'#100b1d');rg.addColorStop(.8,'#35234c');rg.addColorStop(1,'#08060e');ctx.fillStyle=rg;
 ctx.beginPath();ctx.moveTo(-34,0);ctx.bezierCurveTo(-40,-60,-36,-120,-24,-150);ctx.bezierCurveTo(-14,-184,22,-186,28,-148);ctx.bezierCurveTo(34,-110,38,-50,40,0);
 for(let i=0;i<6;i++){const px=40-(i+1)*74/6;ctx.lineTo(px+6,-(i%2?3:13)+Math.sin(time*4+i)*2.5);ctx.lineTo(px,0);}
 ctx.closePath();ctx.fill();
-ctx.fillStyle='#050308';ctx.beginPath();ctx.ellipse(6,-138,15,20,.1,0,TAU);ctx.fill();
+ctx.fillStyle='#050308';ctx.beginPath();ctx.moveTo(-17,-132);ctx.quadraticCurveTo(-9,-167,7,-169);ctx.quadraticCurveTo(28,-155,24,-128);ctx.lineTo(8,-111);ctx.closePath();ctx.fill();ctx.strokeStyle='#9b79bd';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#b9b0b8';ctx.beginPath();ctx.moveTo(-5,-130);ctx.lineTo(17,-130);ctx.lineTo(13,-118);ctx.lineTo(0,-118);ctx.closePath();ctx.fill();ctx.strokeStyle='#302639';for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(i*4,-128);ctx.lineTo(i*4,-119);ctx.stroke();}
 const ec=o.eye||'#ff3b3b',es=o.eyeSize||1;ctx.fillStyle=ec;ctx.shadowColor=ec;ctx.shadowBlur=10*(o.glow??1);
 ctx.beginPath();ctx.arc(1,-140,2.6*es,0,TAU);ctx.arc(12,-140,2.6*es,0,TAU);ctx.fill();ctx.shadowBlur=0;
 ctx.save();ctx.translate(20,-88);ctx.rotate(ang);
 if(!o.noScythe){ctx.strokeStyle='#5d3d22';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,75);ctx.lineTo(0,-92);ctx.stroke();
- const bl=ctx.createLinearGradient(0,-100,90,-60);bl.addColorStop(0,'#8e98a6');bl.addColorStop(1,'#eef2f7');ctx.fillStyle=bl;
- ctx.beginPath();ctx.moveTo(-4,-96);ctx.quadraticCurveTo(55,-118,98,-62);ctx.quadraticCurveTo(58,-90,0,-80);ctx.closePath();ctx.fill();ctx.strokeStyle='#2a2f38';ctx.lineWidth=1.5;ctx.stroke();}
+ const bl=ctx.createLinearGradient(0,-100,90,-60);bl.addColorStop(0,'#232b40');bl.addColorStop(.35,'#c8e6ff');bl.addColorStop(.5,'#52647d');bl.addColorStop(.8,'#f7ffff');bl.addColorStop(1,'#899ab7');ctx.fillStyle=bl;
+ ctx.beginPath();ctx.moveTo(-4,-96);ctx.quadraticCurveTo(55,-118,98,-62);ctx.quadraticCurveTo(58,-90,0,-80);ctx.closePath();ctx.fill();ctx.strokeStyle='#b9e9ff';ctx.lineWidth=1.5;ctx.shadowColor='#8bdcff';ctx.shadowBlur=9;ctx.stroke();ctx.shadowBlur=0;}
 ctx.restore();
 ctx.fillStyle='#1f1830';ctx.beginPath();ctx.moveTo(4,-122);ctx.quadraticCurveTo(28,-112,26,-92);ctx.lineTo(13,-85);ctx.quadraticCurveTo(10,-104,0,-108);ctx.fill();
 ctx.fillStyle='#e8dfc9';ctx.beginPath();ctx.arc(20,-88,5.5,0,TAU);ctx.fill();
@@ -749,11 +753,17 @@ def('Bullseye',3.6,s=>{const pts=pixels(s.alive,4),gy=46-s.alive.asc*.45;let bes
  if(t>.79&&t<.85)FX.shake=3;puff(NX+hw-10,GY,seg(t,.79,1),5);});
 
 
+
+const themes=['#d4eaff','#ff762d','#79baff','#ffc76c','#9ceaff','#d5b28b','#6effdf','#80eaff','#bd75ff','#ff8035','#ffb23c','#ff456b','#b28aff','#8aff53','#e6d6ff','#ffc36d','#b9a0e0','#ff354b','#b7c8c1','#e6c57d','#ff365c'];
+const hits=[.27,.34,.30,.36,.46,.24,.34,.64,.48,.45,.36,.35,.40,.45,.40,.42,.40,.35,.48,.62,.34];
+function atmosphere(t,s,T){const c=s.tint;ctx.save();const a=seg(t,0,.12);ctx.globalAlpha=a*.8;glowDot(200,240,185,c+'22');glowDot(NX,NY,105,c+'30');ctx.translate(200,GY);ctx.scale(1,.23);ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.globalAlpha=a*.35;for(const r of [105,125,145]){ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();}ctx.rotate(T*.25);for(let i=0;i<24;i++){ctx.rotate(TAU/24);ctx.beginPath();ctx.moveTo(125,0);ctx.lineTo(139,0);ctx.stroke();}ctx.restore();ctx.save();for(const p of s.fx){const k=(T*p.speed+p.phase)%1;ctx.globalAlpha=Math.sin(k*Math.PI)*.5;ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x+Math.sin(k*6+p.phase)*12,GY-k*235,p.size,0,TAU);ctx.fill();}ctx.restore();}
+function finish(t,s,T){const k=T-s.hit;const c=s.tint;ctx.save();if(k>=0&&k<.85){const f=k/.85;ctx.globalAlpha=(1-f)*.85;ctx.strokeStyle=c;ctx.shadowColor=c;ctx.shadowBlur=12;ctx.lineWidth=3*(1-f)+.5;ctx.beginPath();ctx.ellipse(NX,NY,12+f*125,8+f*85,0,0,TAU);ctx.stroke();for(const p of s.fx){const x=NX+Math.cos(p.angle)*p.vel*k,y=NY+Math.sin(p.angle)*p.vel*k+100*k*k;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-Math.cos(p.angle)*p.vel*.045,y-Math.sin(p.angle)*p.vel*.045);ctx.stroke();}if(k<.12){FX.shake=Math.max(FX.shake,6*(1-k/.12));}}ctx.restore();const a=seg(t,.76,.87);if(a>0){ctx.save();ctx.globalAlpha=a;ctx.translate(200,353);ctx.scale(.9+.1*eout(a),.9+.1*eout(a));ctx.textAlign='center';ctx.font='700 10px system-ui';ctx.fillStyle=c;ctx.fillText(s.title.toUpperCase(),0,-22);ctx.font='900 27px Impact, Arial Black, sans-serif';ctx.strokeStyle='#090610';ctx.lineWidth=6;ctx.strokeText('ELIMINATED',0,5);ctx.fillStyle='#fff';ctx.shadowColor=c;ctx.shadowBlur=12;ctx.fillText('ELIMINATED',0,5);ctx.restore();}}
+
 FX.dim=0;
 let ov=null,fl=null,q=[],run=null,raf=0;
 function css(){if(document.getElementById('rpcss'))return;const s=document.createElement('style');s.id='rpcss';s.textContent=
 `body.rp-on .ov{visibility:hidden}
-.rpov{position:fixed;inset:0;z-index:9000;touch-action:none;background:transparent}
+.rpov{position:fixed;inset:0;z-index:9000;touch-action:none;background:radial-gradient(ellipse at center,rgba(12,6,24,.12),rgba(5,2,12,.66))}
 .rpov canvas{position:absolute;pointer-events:none;filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(0,0,0,.8))}
 .rpflash{position:absolute;border-radius:14px;opacity:0;pointer-events:none}
 .rpskip{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:14px 30px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(15,10,22,.88);color:#fff;font:800 18px/1 system-ui,sans-serif;letter-spacing:.1em;box-shadow:0 4px 18px rgba(0,0,0,.6)}`;
@@ -777,21 +787,22 @@ function floor(){ctx.save();ctx.translate(200,GY+2);ctx.scale(1,.08);const g=ctx
  ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(50,GY);ctx.lineTo(350,GY);ctx.stroke();}
 function next(){const it=q.shift();if(!it){close();return;}open();
  const d=D[((it.di|0)%D.length+D.length)%D.length],n=(it.num===25||it.num==='B')?'B':+it.num;
- const s={n,alive:numC(n,'#f2e8d0',false),dead:numC(n,'#e4dccb',true)};d.init&&d.init(s);
+ const s={n,alive:numC(n,'#f2e8d0',false),dead:numC(n,'#e4dccb',true)};const ix=D.indexOf(d);s.tint=themes[ix];s.title=d.name;s.hit=hits[ix]*d.dur;s.fx=Array.from({length:48},()=>({x:rnd(25,375),speed:rnd(.15,.5),phase:Math.random(),size:rnd(.6,2),angle:rnd(0,TAU),vel:rnd(45,180)}));d.init&&d.init(s);
  let r=null;try{r=it.rect&&it.rect();}catch(e){}
  if(!r||!r.width)r={left:innerWidth/2-160,width:320,top:innerHeight/2-35,height:70,bottom:innerHeight/2+35};
  layout(r);cv.style.opacity=1;run={d,s,t0:performance.now()};cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
 function frame(now){if(!run)return;time=now/1000;const el=(now-run.t0)/1000,T=Math.min(el,run.d.dur),t=T/run.d.dur;
  ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,W,H);
  const sh=FX.shake;FX.shake=0;FX.flash=0;FX.dim=0;FX.fc='#fff';ctx.save();if(sh>0)ctx.translate(rnd(-sh,sh),rnd(-sh,sh));
- floor();run.d.draw(t,run.s,T);ctx.restore();
- const fc=FX.flash>0?FX.fc:'#05000f',fa=FX.flash>0?Math.min(1,FX.flash):FX.dim;
+ atmosphere(t,run.s,T);floor();run.d.draw(t,run.s,T);finish(t,run.s,T);ctx.restore();
+ const fc=FX.flash>0?FX.fc:'#05000f',fa=FX.flash>0?Math.min(.38,FX.flash):FX.dim;
  fl.style.opacity=fa;if(fa>0){fl.style.background=fc;fl.style.boxShadow=`0 0 26px 14px ${fc}`;}
  const over=el-run.d.dur;if(over>.9)cv.style.opacity=Math.max(0,1-(over-.9)/.35);
  if(over>1.25){run=null;next();return;}
  raf=requestAnimationFrame(frame);}
 return{play(num,di,rect){q.push({num,di,rect});if(!run)next();},count:()=>D.length,names:()=>D.map(d=>d.name)};
 })();
+window.Reaper = Reaper;
 </script>
 <script>
 (() => {

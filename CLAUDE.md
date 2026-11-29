@@ -87,7 +87,7 @@ which simply loads this site, so pushing to `main` updates the Android app too.
 
 ## Killer death animations (live 2026-11-14)
 - Killer status icon: `SKULL` is `<img class="skull" src="killer-skull.webp">`, Ryan's animated purple flaming skull (12-frame looping WebP, transparent). Cached by `sw.js` (darts-v5).
-- `Reaper` module (its own `<script>` before the main one): 21 deaths (same as Ryan's "Reaper vs. the Numbers" page), `Reaper.play(num, deathIndex, getRect)`.
+- `Reaper` module (its own `<script>` before the main one): 21 deaths, `Reaper.play(num, deathIndex, getRect)`. Since 2026-11-29 it is Ryan's **killer-deaths-v2** verbatim (metal-shaded numbers, per-death colour tint + rings/particles `atmosphere()`, "ELIMINATED" + death name title `finish()`, dimmed backdrop on `.rpov`, flash capped at .38). To update it again, replace that whole `<script>` block with his new file's module.
 - Killer `tl({k:"out"})` entries carry `dth` (random death, picked by the scoring device, so online players see the same one). `deathCheck()` (beside `callerCheck`) plays it over `.kr[data-ki=i]`. Transparent overlay blocks taps until it ends or SKIP. Flashes only cover the player's row (`.rpflash`). The animation shrinks when there's little room above the row so the number stands on its own row. Pref `deaths` (Settings → Display) + "Preview a death".
 
 ## Planned next: Autodarts auto-scoring (steel-tip)
