@@ -2797,7 +2797,7 @@ function renderCODock(){
     <div class="throwing"><span class="tname">${esc(whoName())}</span> · ${P.left} left · darts ${P.used+1}–${P.used+3} of ${coMaxDarts(g)}</div>
     ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
       <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):co?"co":""}">${entry ? calcText(entry) : co ? co.join(" · ") : `<span class="muted">Enter 3-dart score</span>`}</div>
-      <button type="button" class="miss" data-score="0" ${entry||dis?"disabled":""}>MISS</button></div>
+      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
     <div class="pad">
       ${q(qs(0),!!entry)}${k(1)}${k(2)}${k(3)}${q(qs(5),!!entry)}
       ${q(qs(1),!!entry)}${k(4)}${k(5)}${k(6)}${q(qs(6),!!entry)}
@@ -2901,18 +2901,13 @@ function calcKey(ch){
 const entryValue = () => calcValue(entry);
 /* the bottom rows of a total keypad: quick scores when empty, calculator keys while typing */
 function calcRows(q, k, dis, wide){
-  if(!wide){
-    return entry
-      ? `<button type="button" class="k op" data-op="×" ${dis}>×</button>${k(0)}<button type="button" class="k op" data-op="+" ${dis}>+</button>
-         <button type="button" class="k clr" data-op="C" ${dis}>C</button><button type="button" class="enter" data-act="enter" style="grid-column:span 2">ENTER</button>`
-      : `<button type="button" class="k op" data-op="×" disabled>×</button>${k(0)}<button type="button" class="k op" data-op="+" disabled>+</button>
-         <button type="button" class="enter" data-act="enter" style="grid-column:span 3" disabled>ENTER</button>`;
-  }
+  /* DartConnect-style 4th row: quick 100/180/140 when nothing is typed, × 0 + while typing a sum.
+     No extra row: MISS turns into ENTER while typing and BACK deletes one character. */
+  const ops = `<button type="button" class="k op" data-op="×" ${entry&&!dis?"":"disabled"}>×</button>${entry ? k(0) : `<button type="button" class="k" data-digit="0" disabled>0</button>`}<button type="button" class="k op" data-op="+" ${entry&&!dis?"":"disabled"}>+</button>`;
+  if(!wide) return ops;
   return entry
-    ? `${q(qs(3),true)}<button type="button" class="k op" data-op="×" ${dis}>×</button>${k(0)}<button type="button" class="k op" data-op="+" ${dis}>+</button>${q(qs(8),true)}
-       ${q(qs(4),true)}<button type="button" class="k clr" data-op="C" ${dis}>C</button><button type="button" class="enter" data-act="enter">ENTER</button>${q(qs(9),true)}`
-    : `${q(qs(3))}<button type="button" class="k g" data-score="100" ${dis}>100</button><button type="button" class="k r" data-score="180" ${dis}>180</button><button type="button" class="k g" data-score="140" ${dis}>140</button>${q(qs(8))}
-       ${q(qs(4))}${k(0)}<button type="button" class="enter" data-act="enter" disabled>ENTER</button>${q(qs(9))}`;
+    ? `${q(qs(3),true)}${ops}${q(qs(8),true)}`
+    : `${q(qs(3))}<button type="button" class="k g" data-score="100" ${dis}>100</button><button type="button" class="k r" data-score="180" ${dis}>180</button><button type="button" class="k g" data-score="140" ${dis}>140</button>${q(qs(8))}`;
 }
 /* ---------- colour themes (saved per device) ---------- */
 const THEME_KEY = "dartsScorer.theme";
@@ -3161,7 +3156,7 @@ function prefsHtml(){
       <div class="hint">The scores down each side of the X01 and Count-Up keypads.</div>
       <div class="qsgrid">
         <span class="hint">Left side</span><span class="hint">Right side</span>
-        ${[0,1,2,3,4].map(i=>`<input type="number" inputmode="numeric" min="0" max="180" data-qs="${i}" value="${qs(i)}" aria-label="Left button ${i+1}"><input type="number" inputmode="numeric" min="0" max="180" data-qs="${i+5}" value="${qs(i+5)}" aria-label="Right button ${i+1}">`).join("")}
+        ${[0,1,2,3].map(i=>`<input type="number" inputmode="numeric" min="0" max="180" data-qs="${i}" value="${qs(i)}" aria-label="Left button ${i+1}"><input type="number" inputmode="numeric" min="0" max="180" data-qs="${i+5}" value="${qs(i+5)}" aria-label="Right button ${i+1}">`).join("")}
       </div>
       <button type="button" class="ghost" data-act="quickReset">Reset quick scores</button>
     </div>
@@ -3222,7 +3217,7 @@ function render01Dock(){
   return `<div class="dock">
     ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
       <div class="disp ${cls}" aria-live="polite">${disp}</div>
-      <button type="button" class="miss" data-score="0" ${entry||dis?"disabled":""}>MISS</button></div>
+      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
     <div class="pad">
       ${q(qs(0),!!entry)}${k(1)}${k(2)}${k(3)}${q(qs(5),!!entry)}
       ${q(qs(1),!!entry)}${k(4)}${k(5)}${k(6)}${q(qs(6),!!entry)}
@@ -3439,7 +3434,7 @@ function renderHalveDock(){
     <div class="throwing"><span class="tname">${name}</span> · <b>${t}</b> · total must be ${t.toLowerCase()}</div>
     ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
       <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):""}">${disp}</div>
-      <button type="button" class="miss" data-score="0" ${entry||dis?"disabled":""}>MISS</button></div>
+      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
     <div class="pad p3">
       ${k(1)}${k(2)}${k(3)}${k(4)}${k(5)}${k(6)}${k(7)}${k(8)}${k(9)}
       ${calcRows(q,k,dis,false)}
@@ -3506,7 +3501,7 @@ function renderRGDock(){
     return `<div class="dock">
     <div class="throwing"><span class="tname">${name}</span> · round ${roundNo()} of ${rgRounds().length}</div>
     ${calcLine()}<div class="entry">${back}<div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):""}">${entry ? calcText(entry) : `<span class="muted">Enter 3-dart score</span>`}</div>
-      <button type="button" class="miss" data-score="0" ${entry||dis?"disabled":""}>MISS</button></div>
+      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
     <div class="pad">
       ${q(qs(0),!!entry)}${k(1)}${k(2)}${k(3)}${q(qs(5),!!entry)}
       ${q(qs(1),!!entry)}${k(4)}${k(5)}${k(6)}${q(qs(6),!!entry)}

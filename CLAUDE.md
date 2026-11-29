@@ -24,7 +24,7 @@ which simply loads this site, so pushing to `main` updates the Android app too.
 - Screens: `render()` switches `screen` between `loading`, `auth`, `home`, `players`, `setup`, `game`.
 - Match state: `match` (snapshotted into `hist` for undo via `snapshot()`), `startMatch`, `newLeg`, `endLeg`, `nextLeg`.
 - Games:
-  - X01: turn-total entry, `submitScore`, `finish`, darts-at-double prompt `ddAsk`.
+  - X01: turn-total entry, `submitScore`, `finish`, darts-at-double prompt `ddAsk`. Typed-total keypads (X01/Medley, Count-Up, Halve-It Even/Odd, checkout practice) are DartConnect-style 4 rows: `calcRows` shows 100/180/140 when empty and × 0 + while typing; the top-right MISS becomes ENTER while typing; BACK deletes one character (no C key, no 5th row).
   - Cricket / Cut-Throat: `throwDart`.
   - Killer: `killerDart`, `pickNumber`.
   - Halve-It: `halveDart`, `halveTotal`.
@@ -42,7 +42,7 @@ which simply loads this site, so pushing to `main` updates the Android app too.
 - Who throws first is chosen at setup and on Rematch (a player, a bull-off, or random).
 - Who starts each leg after the first: `settings.legStart` / `match.opts.legStart` on setup page 2 (`LEG_START`): alt (take turns, default), loser (2 sides only, else alt), winner, bull (bull-off before every leg via `match.cork={stage:"who",start:true}`), same. Applied in `nextLeg()`; Medley's deciding-leg bull-off still wins.
 - The app is used on a wall-mounted tablet next to the board, so key info must be readable from the oche: big target banner in round games, big cream cricket marks.
-- Settings screen (`renderSettings`, gear button on the main screen) holds the colour scheme: `THEMES` presets or custom colours, saved per device in localStorage (`dartsScorer.theme`), applied by `applyTheme()` which derives every CSS variable from main/highlight/background. Device preferences live in `prefs` (`dartsScorer.prefs`, defaults in `PREF_DEF`): `wake` (Wake Lock), `caller` off/big/all plus `voice` (voiceURI), `rate`, `pitch` (speechSynthesis via `callerCheck()` diffing `match.tlog` on render, so online opponents hear calls too), `textSize` (`--ts` CSS multiplier), `hints`, `finAsk` (ask darts used on an X01 game shot; off = 3 darts), `ddAsk`, `sound`/`vibrate` (`tapFeedback`), `quick` (10 quick-score buttons, `qs(i)`), `startWith` + `defaults` (setup applied on launch). Add future settings there.
+- Settings screen (`renderSettings`, gear button on the main screen) holds the colour scheme: `THEMES` presets or custom colours, saved per device in localStorage (`dartsScorer.theme`), applied by `applyTheme()` which derives every CSS variable from main/highlight/background. Device preferences live in `prefs` (`dartsScorer.prefs`, defaults in `PREF_DEF`): `wake` (Wake Lock), `caller` off/big/all plus `voice` (voiceURI), `rate`, `pitch` (speechSynthesis via `callerCheck()` diffing `match.tlog` on render, so online opponents hear calls too), `textSize` (`--ts` CSS multiplier), `hints`, `finAsk` (ask darts used on an X01 game shot; off = 3 darts), `ddAsk`, `sound`/`vibrate` (`tapFeedback`), `quick` (quick-score buttons `qs(i)`: left qs(0..3), right qs(5..8); qs(4)/qs(9) unused since the 4-row keypad), `startWith` + `defaults` (setup applied on launch). Add future settings there.
 - Default colour scheme matches the app icon (CSS variables in `:root`): purple `--accent` (neon ring/darts) for UI, cream `--gold` (sisal) for highlights, board red/green for triples, doubles, MISS and busts.
 
 ## Unfinished matches
