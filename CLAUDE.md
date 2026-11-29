@@ -53,6 +53,12 @@ which simply loads this site, so pushing to `main` updates the Android app too.
 - Players & stats → Records (`screen="records"`, `openRecords`, `recData`, `renderRecords`, `recView`). Loads `historyFor` for everyone in `people()` (you + guests only: other accounts' history is private).
 - Period filter (all / this year / 30 days), house records (best match checkout/avg/leg/180s/MPR, career 180s and wins), leaderboard tabs `REC_TABS`, and top 3 per party/practice game (`lowerBetter` for Golf and ATC).
 
+## Bot opponent (2026-11-29)
+- Local X01 (301/501/601/101) and Cricket only (`botable`; not Medley, Cut-Throat, online or teams: `teamsOn()` is off while `botOn()`). Setup page 3: "Play vs a bot" + slider 20–110 (`settings.bot`, `settings.botLast`), ticks `BOT_LEVELS` Pub 40 / League 60 / County 75 / Pro 95. The bot is an extra side `{ name:"Bot (N)", bot:N }` (kept through Rematch via `keepOf`).
+- Throw model: aim at a real spot and land with a Gaussian spread on true board geometry (`botLand`, `BOARD_ORD`); spread from `botSigma(avg)` using `BOT_CAL`, measured by simulating whole 501 legs (Cricket uses ×1.15). Aims: `botX01Aim` (uses `checkout()` routes, sets up doubles, double-in on D20), `botCrAim` (close highest open number; score on closed numbers when behind).
+- Engine: `botCheck()` runs on every game render (key = match id + tlog length + cur + leg); `botStep` throws one dart every ~0.8 s. X01 simulates the visit then commits with `finish`/`submitScore`/its own bust path (darts at double filled in, no prompts); Cricket uses `throwDart` + `endCricketTurn`. `botLock()` dims the dock and blocks the board and shows the bot's darts. `undo()` skips back past bot turns to the last human turn.
+- Stats: raws of a bot game carry `raw.bot`; `mergeCareer` puts them in `c.vsBot` (+ `botBeat` = toughest bot beaten), shown as 🤖 rows in `careerRows`; Records ignore bot games.
+
 ## Unfinished matches
 - "End match" (resume card on home/setup, and the in-game menu) opens `dialog="abandon"`: save stats so far or discard. `abandonMatch(keep)` adds a partial `buildRecord` to the local session (title "(not finished)", `rec.unfinished`, raws `unfinished`, nobody wins) and clears the match. Ending a session with a match in progress offers include/discard (`endKeep`). Careers count unfinished darts/averages but not matches played/won or per-game played.
 

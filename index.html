@@ -196,6 +196,11 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 
 .dock{position:relative}
 .dock.locked > :not(.lockmsg){opacity:.25;pointer-events:none}
+.board.botwait{pointer-events:none}
+.lockmsg.botmsg{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;background:rgba(0,0,0,.55)}.botd{display:flex;gap:10px;justify-content:center;align-items:center;font-size:30px}.botd span{min-width:64px;padding:2px 8px;border-radius:8px;background:var(--panel-2)}.botd b{color:var(--gold);font-size:34px}.botd .bust{color:var(--miss,#e0443e)}
+.botlvl{margin:8px 0 4px}.botval{font-family:var(--display);font-size:20px;text-align:center}.botval b{font-size:30px;color:var(--gold)}
+#botslider{width:100%;accent-color:var(--accent);height:34px}
+.botticks{position:relative;height:40px;margin:0 10px 8px;font-size:12px;color:var(--muted)}.botticks span{position:absolute;transform:translateX(-50%);text-align:center;line-height:1.2}.botticks i{display:block;width:2px;height:6px;background:var(--muted);margin:0 auto 2px}
 .lockmsg{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:26px;color:#fff;text-align:center;padding:12px}
 .camchip{font-size:13px;font-weight:700;color:#fff;background:rgba(0,0,0,.3);border-radius:6px;padding:3px 8px;margin-left:4px;white-space:nowrap;vertical-align:middle}
 .codechip{font-family:var(--display);font-weight:800;font-size:16px;color:#fff;background:rgba(0,0,0,.3);border-radius:6px;padding:3px 8px;letter-spacing:.08em;vertical-align:middle}
@@ -1147,6 +1152,7 @@ function buildRecord(m){
     : `${m.players[o.winner].name} won` + (!oneGame(m.base||m.game) ? (m.opts.sets>1 ? ` ${m.players.map(p=>p.sets).join("–")} in sets` : ` ${m.players.map(p=>p.legsTotal).join("–")} in legs`) : "");
   const stats = m.players.map((p,i)=>playerStats(m,i));
   stats.forEach((st,i)=>{ st.raw.won = winners.includes(i); st.raw.place = order.indexOf(i)+1; });
+  const botP = m.players.find(p=>p.bot); if(botP) stats.forEach(st=>{ st.raw.bot = botP.bot; });
   stats.forEach((st,i)=>{ if(oneGame(m.game)) st.raw.darts = m.leg.p[i].darts; });
   if(!done) stats.forEach(st=>{ st.raw.unfinished = true; });
   const rec = { id:m.id, game:m.base||m.game, opts:m.opts, title:gameName(m.base||m.game, m.opts) + (done ? "" : " (not finished)"), unfinished: !done || undefined, date:m.started||Date.now(), end:Date.now(), result, tlog:m.tlog||[],
@@ -1164,8 +1170,10 @@ function buildRecord(m){
 }
 
 /* ---- career ---- */
-function mergeCareer(c, raws){
+function mergeCareer(c, raws, inner){
   c = c || {};
+  if(!inner){ const vb = raws.filter(r=>r.bot); raws = raws.filter(r=>!r.bot); if(vb.length) c.vsBot = mergeCareer(c.vsBot, vb, true); }
+  raws.forEach(r=>{ if(r.bot && r.won && !r.unfinished) c.botBeat = Math.max(c.botBeat||0, r.bot); });
   const fin = raws.filter(r=>!r.unfinished);
   c.matches = (c.matches||0) + fin.length; c.wins = (c.wins||0) + fin.filter(r=>r.won).length;
   c.teamGames = (c.teamGames||0) + fin.filter(r=>r.team).length; c.teamWins = (c.teamWins||0) + raws.filter(r=>r.team && r.won).length;
@@ -1192,6 +1200,13 @@ function careerRows(c){
   if(c.cr && c.cr.darts) rows.push(["Cricket MPR", r2(c.cr.marks/c.cr.darts*3)], ["Cricket legs won", c.cr.legsWon||0]);
   Object.keys(c.games||{}).filter(g=>!is01(g) && !isCricket(g)).forEach(g=>{ const x = c.games[g];
     rows.push([`${NAMES[g]||g}`, `${x.won||0} won of ${x.played||0}${x.best!==undefined ? ` · best ${x.best}` : ""}`]); });
+  const b = c.vsBot;
+  if(b && (b.matches || (b.x01 && b.x01.darts) || (b.cr && b.cr.darts))){
+    rows.push(["🤖 Vs the bot", `${b.wins||0} won of ${b.matches||0}`]);
+    if(b.x01 && b.x01.darts) rows.push(["🤖 X01 average", r1(b.x01.pts/b.x01.darts*3)]);
+    if(b.cr && b.cr.darts) rows.push(["🤖 Cricket MPR", r2(b.cr.marks/b.cr.darts*3)]);
+    if(b.botBeat) rows.push(["🤖 Toughest bot beaten", `${b.botBeat} average`]);
+  }
   return rows;
 }
 async function updateCareer(pid, name, raws){
@@ -1728,7 +1743,7 @@ async function openRecords(){
 function recData(){
   const cut = recView.period==="30" ? Date.now()-30*864e5 : recView.period==="year" ? new Date(new Date().getFullYear(),0,1).getTime() : 0;
   const ppl = recView.people.map(p=>{
-    const raws = p.sess.filter(x=>(x.date||0)>=cut).sort((a,b)=>a.date-b.date).flatMap(x=>(x.raws||[]).map(r=>Object.assign({ when:x.date }, r)));
+    const raws = p.sess.filter(x=>(x.date||0)>=cut).sort((a,b)=>a.date-b.date).flatMap(x=>(x.raws||[]).map(r=>Object.assign({ when:x.date }, r))).filter(r=>!r.bot);
     return { key:p.key, name:p.name, raws, c: raws.length ? mergeCareer(null, raws) : null };
   });
   const recs = [], best = (label, fmt, pick, lower) => {
@@ -1890,7 +1905,7 @@ function tl(e){ if(!match.tlog) match.tlog = []; e.s = match.setNo; e.l = match.
 /* ---------- teams: each side is one "player"; partners take turns (A1, B1, A2, B2) ---------- */
 const teamable = g => !["killer","bobs","c121","catch40"].includes(g);
 const TEAM_L = ["A","B","C","D"];
-function teamsOn(){ const k = +settings.teams||0; return k>=2 && teamable(settings.game) && settings.players.length>k; }
+function teamsOn(){ const k = +settings.teams||0; return !botOn() && k>=2 && teamable(settings.game) && settings.players.length>k; }
 const teamOfP = i => { const k = +settings.teams||0, t = (settings.teamOf||[])[i]; return Number.isInteger(t) && t<k ? t : i % k; };
 function teamGroups(){ const k = +settings.teams||0, g = [...Array(k)].map(()=>[]); settings.players.forEach((_,i)=>g[teamOfP(i)].push(i)); return g; }
 function upIdx(i){
@@ -1900,7 +1915,7 @@ function upIdx(i){
 }
 function whoName(i){ if(i===undefined) i = match.cur; const p = match.players[i]; if(!p) return ""; const k = upIdx(i); return k===null ? p.name : p.members[k].name; }
 function sideName(i){ const p = match.players[i]; return p.members ? p.members.map(m=>m.name).join(" & ") : p.name; }
-const keepOf = P => P.map(p=>({ name:p.name, pid:p.pid||null, members:p.members ? p.members.map(m=>({ name:m.name, pid:m.pid||null })) : null }));
+const keepOf = P => P.map(p=>({ name:p.name, pid:p.pid||null, bot:p.bot||undefined, members:p.members ? p.members.map(m=>({ name:m.name, pid:m.pid||null })) : null }));
 function startMatch(keep){
   const nm = i => settings.players[i].trim() || `Player ${i+1}`, pd = i => (settings.pids || [])[i] || null;
   let sides;
@@ -1913,6 +1928,7 @@ function startMatch(keep){
   }
   else if(teamsOn()) sides = teamGroups().filter(g=>g.length).map(g=>({ name:g.map(nm).join(" & "), pid:null, members:g.map(i=>({ name:nm(i), pid:pd(i) })) }));
   else sides = settings.players.map((_,i)=>({ name:nm(i), pid:pd(i) }));
+  if(!keep && botOn()) sides.push({ name:`Bot (${settings.bot})`, pid:null, bot:+settings.bot });
   /* 121 Ladder is never head-to-head: everyone climbs one shared ladder (also on Rematch / Same as last time) */
   if(settings.game==="c121" && sides.length>1){
     const all = sides.flatMap(x=>x.members ? x.members : [{ name:x.name, pid:x.pid||null }]);
@@ -1925,7 +1941,7 @@ function startMatch(keep){
     opts: { inMode:settings.inMode, outMode:settings.outMode, points: settings.game==="cutthroat" ? true : settings.points, lives:settings.lives, shRounds:settings.shRounds, cuRounds:settings.cuRounds, coAttempts:settings.coAttempts||10, legStart:settings.legStart||"alt", hammerMode:settings.hammerMode||"open",
       cutthroat: settings.game==="cutthroat",
       sets: oneGame(settings.game) ? 1 : settings.sets, legs: oneGame(settings.game) ? 1 : settings.game==="medley" ? Math.max(3, settings.legs|1) : settings.legs },
-    players: names.map((name,i) => Object.assign({ name, pid: pids[i] || null, sets:0, legs:0, legsTotal:0, cDarts:0, cScore:0 }, sides[i].members ? { members: sides[i].members } : {})),
+    players: names.map((name,i) => Object.assign({ name, pid: pids[i] || null, sets:0, legs:0, legsTotal:0, cDarts:0, cScore:0 }, sides[i].members ? { members: sides[i].members } : {}, sides[i].bot ? { bot: sides[i].bot } : {})),
     teams: sides.some(x=>x.members),
     setNo:1, legNo:1, legStarter:0, cur:0, turn:[], turnMarks:0, over:null,
     id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), started: Date.now(), tlog: []
@@ -1942,8 +1958,119 @@ function startMatch(keep){
   if(ft==="bull" && n>1) match.cork = { stage:"who", start:true };
   hist = []; entry = ""; pending = null; screen = "game"; save(); render();
 }
+/* ---------- bot opponent (local X01 + Cricket) ----------
+   Throws are simulated on a real board: aim at a spot (T20, a checkout double, a cricket treble) and land with a
+   Gaussian spread (mm) picked from the bot's target 3-dart average (BOT_CAL: spread → average when aiming at T20). */
+const botable = g => is01(g) || g==="cricket";
+const botOn = () => !!settings.bot && botable(settings.game) && mode!=="online";
+const BOT_LEVELS = [[40,"Pub"],[60,"League"],[75,"County"],[95,"Pro"]];
+const botLevelName = a => { let n = "Beginner"; BOT_LEVELS.forEach(([v,l])=>{ if(a>=v-7) n = l; }); return n; };
+const BOARD_ORD = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+/* measured by simulating whole 501 legs with this bot: leg 3-dart average → spread (mm) */
+const BOT_CAL = [[115,4.5],[110,5],[100,6],[93,7.5],[76,10],[65,12],[55,14],[46,16],[40,19],[34,23],[26,27],[20,38],[13,50]];
+function botSigma(avg){
+  if(avg>=BOT_CAL[0][0]) return BOT_CAL[0][1];
+  for(let k=1;k<BOT_CAL.length;k++){ const [a1,s1] = BOT_CAL[k-1], [a2,s2] = BOT_CAL[k];
+    if(avg>=a2) return s1 + (s2-s1)*(a1-avg)/(a1-a2); }
+  return BOT_CAL[BOT_CAL.length-1][1];
+}
+function botLand(n, m, sig){
+  let ax = 0, ay = 0;
+  if(n!==25){ const k = BOARD_ORD.indexOf(n), ang = k*Math.PI/10, r = m===3 ? 103 : m===2 ? 166 : 134; ax = r*Math.sin(ang); ay = r*Math.cos(ang); }
+  const g = () => { let u = 0, v = 0; while(!u) u = Math.random(); v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+  const x = ax + g()*sig, y = ay + g()*sig, r = Math.hypot(x,y);
+  if(r<=6.35) return { n:25, m:2 }; if(r<=15.9) return { n:25, m:1 }; if(r>170) return { n:0, m:1 };
+  const seg = BOARD_ORD[Math.floor((((Math.atan2(x,y)*180/Math.PI)+9)%360+360)%360/18)];
+  return { n:seg, m: r>=99 && r<=107 ? 3 : r>=162 ? 2 : 1 };
+}
+const botParse = l => l==="Bull" ? [25,2] : l==="25" ? [25,1] : l[0]==="T" ? [+l.slice(1),3] : l[0]==="D" ? [+l.slice(1),2] : [+l,1];
+function botX01Aim(rem, left, dbl, isIn){
+  if(!isIn) return [20,2];
+  const r = checkout(rem, left, dbl); if(r) return botParse(r[0]);
+  if(!dbl) return rem>=60 ? [20,3] : [Math.min(20, rem-1)||1, 1];
+  if(rem>=62) return [20,3];
+  if(rem===61) return [19,3];
+  if(rem>40) return [rem-40,1];
+  for(const d of [32,16,8,4,2]) if(rem>d) return [rem-d,1];
+  return [1,1];
+}
+function botCrAim(idx){
+  const L = match.leg, me = L.p[idx], others = L.p.filter((_,i)=>i!==idx);
+  const open = TARGETS.filter(t=>me.marks[t]<3);
+  if(match.opts.points){
+    const oppMax = Math.max(...others.map(o=>o.points));
+    const scoreable = TARGETS.filter(t=>me.marks[t]===3 && others.some(o=>o.marks[t]<3));
+    if(scoreable.length && (me.points<oppMax || !open.length)) return scoreable[0]===25 ? [25,2] : [scoreable[0],3];
+  }
+  const t = open.length ? open[0] : 20;
+  return t===25 ? [25,2] : [t,3];
+}
+let botTimer = null, botKey = null, botShow = null;
+const isBotTurn = () => !!(match && match.players[match.cur] && match.players[match.cur].bot);
+const botKeyNow = () => `${match.id}:${(match.tlog||[]).length}:${match.cur}:${match.setNo||0}:${match.legNo||0}`;
+const botFree = () => screen==="game" && match && !match.over && !dialog && !pending && !ddAsk && !match.cork && !online && isBotTurn();
+function botStop(){ clearTimeout(botTimer); botTimer = null; botKey = null; botShow = null; }
+function botCheck(){
+  if(!botFree()){ if(botKey && !(match && isBotTurn())) botStop(); return; }
+  const key = botKeyNow(); if(botKey===key) return;
+  clearTimeout(botTimer); botKey = key; botShow = [];
+  botTimer = setTimeout(()=>botStep(key), 1000);
+}
+function botStep(key){
+  if(botKey!==key) return;
+  if(!botFree() || botKeyNow()!==key){ botStop(); render(); return; }
+  const P = match.players[match.cur], sig = botSigma(P.bot) * (is01(match.game) ? 1 : 1.15);   /* cricket: a 60 bot ≈ 2.5 MPR */
+  if(is01(match.game)) return botX01(key, sig);
+  /* cricket: real darts, one at a time */
+  if(match.turn.length<3){
+    const [n,m] = botCrAim(match.cur), d = botLand(n, m, sig);
+    throwDart(TARGETS.includes(d.n) ? d.n : 0, d.n ? d.m : 1);
+    if(match.over || botKeyNow()!==key){ botStop(); render(); return; }
+    botTimer = setTimeout(()=>botStep(key), match.turn.length<3 ? 800 : 1000); return;
+  }
+  snapshot(); endCricketTurn(); botStop(); save(); render();
+}
+function botX01(key, sig){
+  const L = match.leg, i = match.cur, p = L.p[i], dbl = match.opts.outMode==="double";
+  const st = botShow.st = botShow.st || { rem:p.score, isIn:p.isIn, tot:0, dd:0, done:null, k:0 };
+  if(!st.done && st.k<3){
+    const left = 3 - st.k, [n,m] = botX01Aim(st.rem, left, dbl, st.isIn);
+    if(dbl && st.isIn && m===2 && (n===25 ? 50 : 2*n)===st.rem) st.dd++;
+    const d = botLand(n, m, sig), v = d.n===25 ? 25*d.m : d.n*d.m;
+    st.k++; botShow.push(dartLabel(d.n, d.m));
+    if(!st.isIn && d.m===2 && d.n) st.isIn = true;
+    if(st.isIn){
+      const nr = st.rem - v;
+      if(nr<0 || (dbl && nr===1) || (nr===0 && dbl && d.m!==2)){ st.done = "bust"; botShow.push("BUST"); }
+      else { st.rem = nr; st.tot += v; if(nr===0) st.done = "out"; }
+    }
+    render(); botTimer = setTimeout(()=>botStep(key), st.done || st.k>=3 ? 1100 : 800); return;
+  }
+  const setDD = () => { if(ddAsk){ const e = match.tlog[ddAsk.li]; if(e) e.dd = st.dd; ddAsk = null; } };
+  botStop();
+  if(st.done==="out"){ finish(st.k); setDD(); save(); render(); return; }
+  if(st.done==="bust"){
+    snapshot(); p.darts += 3; p.turns++;
+    L.log.push({ i, v:0, left:p.score, bust:true }); toast("Bust", true);
+    const li = tl({ k:"01", p:i, v:0, bust:true, start:p.score, left:p.score });
+    if(dbl && st.dd){ match.tlog[li].dd = st.dd; }
+    nextPlayer(); save(); render(); return;
+  }
+  submitScore(st.tot); if(st.isIn && !p.isIn) p.isIn = true; setDD(); save(); render();
+}
+function botLock(){
+  if(screen!=="game" || !match || match.over || online || !isBotTurn()) return;
+  const dock = app.querySelector(".dock"); if(!dock) return;
+  const P = match.players[match.cur], x01 = is01(match.game);
+  const shown = x01 ? (botShow && botShow.length ? botShow.filter(x=>typeof x==="string") : []) : match.turn.map(d=>dartLabel(d.n,d.m));
+  const st = botShow && botShow.st;
+  dock.classList.add("locked"); const bd = app.querySelector(".board"); if(bd) bd.classList.add("botwait");
+  dock.insertAdjacentHTML("beforeend", `<div class="lockmsg botmsg"><div>🤖 ${esc(P.name)} is throwing…</div><div class="botd">${[0,1,2].map(k=>`<span>${shown.filter(x=>x!=="BUST")[k] ? esc(shown.filter(x=>x!=="BUST")[k]) : "·"}</span>`).join("")}${!x01 ? (match.turn.length ? `<b>${match.turnMarks} mk</b>` : "") : st && st.done==="out" ? `<b>CHECKOUT</b>` : shown.includes("BUST") ? `<b class="bust">BUST</b>` : st ? `<b>${st.tot}</b>` : ""}</div></div>`);
+}
 function snapshot(){ hist.push(JSON.stringify(match)); if(hist.length>400) hist.shift(); match.by = deviceId; }
-function undo(){ if(!hist.length) return; match = JSON.parse(hist.pop()); entry = ""; pending = null; coAsk = null; save(); render(); }
+function undo(){ if(!hist.length) return; botStop(); match = JSON.parse(hist.pop());
+  while(hist.length && isBotTurn()) match = JSON.parse(hist.pop());   /* undo goes back to the last human turn */
+  entry = ""; pending = null; coAsk = null; ddAsk = null; save(); render(); }
 function nextPlayer(){
   const n = match.players.length;
   if(match.teams){ const L = match.leg; L.tc = L.tc || []; L.tc[match.cur] = (L.tc[match.cur]||0) + 1; }
@@ -2817,19 +2944,26 @@ function renderSetup(){
         ${profilesOn() ? `<select class="em" data-link="${i}" aria-label="Stats for ${esc(n)}">${linkOptions((s.links||[])[i]||"", true)}</select>` : ""}</div>`).join("")}</div>
       ${profilesOn() ? `<div class="hint">Pick who each player is so their stats are saved. ${mode==="online" ? "Friends joining online link themselves when they join." : "Add guest players for people without an account."}</div>` : ""}
       ${s.players.length<8 ? `<button type="button" class="ghost" data-act="addp">+ Add player</button>` : ""}
-      ${teamable(s.game) && s.players.length>=3 ? `<div class="label">Teams</div>
+      ${botable(s.game) && mode!=="online" && !(online && online.host) ? `<div class="label">Play vs a bot</div>
+      <div class="seg small">${[["0","No bot"],["1","Add a bot"]].map(([v,l])=>`<button type="button" data-act="bot${v}" aria-pressed="${(v==="1")===!!s.bot}">${l}</button>`).join("")}</div>
+      ${s.bot ? `<div class="botlvl"><div class="botval"><b id="botv">${s.bot}</b> average · <span id="botn">${botLevelName(s.bot)}</span></div>
+        <input type="range" id="botslider" data-botlvl="1" min="20" max="110" step="1" value="${s.bot}" aria-label="Bot 3-dart average">
+        <div class="botticks">${BOT_LEVELS.map(([v,l])=>`<span style="left:${(v-20)/90*100}%"><i></i>${l}<br>${v}</span>`).join("")}</div>
+        <div class="hint">The bot aims like a real player (T20, checkouts, the right cricket numbers) and misses like one. ${s.game==="cricket" ? "In Cricket a 60 bot scores about 2.5 marks a round." : ""} Bot games are kept apart from your normal stats.</div></div>` : ""}` : ""}
+      ${teamable(s.game) && s.players.length>=3 && !botOn() ? `<div class="label">Teams</div>
       <div class="seg small">${segBtns("teams", [["0","No teams"],["2","2 teams"]].concat(s.players.length>=6 ? [["3","3 teams"]] : []).concat(s.players.length>=8 ? [["4","4 teams"]] : []), teamsOn() ? String(s.teams) : "0")}</div>` : ""}
       ${teamsOn() ? `<div class="teamlist">${teamGroups().map((g,k)=>`<div><b>Team ${TEAM_L[k]}</b>${g.length ? esc(g.map(i=>s.players[i].trim()||`Player ${i+1}`).join(" & ")) : `<span class="muted">nobody yet: tap ${TEAM_L[k]} next to a player</span>`}</div>`).join("")}</div>` : ""}
       ${s.game==="c121" && s.players.length>1 ? `<div class="teamlist"><div><b>One team</b>${esc(s.players.map((n,i)=>n.trim()||`Player ${i+1}`).join(" & "))}</div></div>` : ""}
-      ${s.players.length>1 ? `<div class="label">Throws first</div>
-      <div class="seg small first">${segBtns("firstThrow", (teamsOn() ? teamGroups().map((g,k)=>[String(k), `Team ${TEAM_L[k]}`]) : s.players.map((n,i)=>[String(i), esc(n.trim() || `Player ${i+1}`)])).concat(s.game==="c121" ? [["random","Random"]] : [["bull","Bull-off"],["random","Random"]]), String(s.firstThrow||"0"))}</div>` : ""}
+      ${s.players.length + (botOn()?1:0)>1 ? `<div class="label">Throws first</div>
+      <div class="seg small first">${segBtns("firstThrow", (teamsOn() ? teamGroups().map((g,k)=>[String(k), `Team ${TEAM_L[k]}`]) : s.players.map((n,i)=>[String(i), esc(n.trim() || `Player ${i+1}`)]).concat(botOn() ? [[String(s.players.length), "🤖 Bot"]] : [])).concat(s.game==="c121" ? [["random","Random"]] : [["bull","Bull-off"],["random","Random"]]), String(s.firstThrow||"0"))}</div>` : ""}
       <div class="hint">${s.game==="c121" ? (s.players.length>1 ? "121 Ladder is a team game: everyone shares one ladder and takes turns, one visit each, starting with whoever throws first." : "121 Ladder is a solo or team game. Add players to climb the ladder together.") : teamsOn() ? "Partners take turns: A1, B1, A2, B2… Each team shares one score; everyone also gets their own stats." : "Turns go in list order, starting from whoever throws first."}${oneGame(s.game) ? "" : teamsOn() ? " The first team and first partner rotate each leg." : " The first thrower then rotates each leg."}</div>
     </div>
     ${s.game==="killer" && s.players.length<2 ? `<div class="hint">Killer needs at least 2 players.</div>` : ""}
     ${teamsOn() && teamGroups().some(g=>!g.length) ? `<div class="hint">Every team needs at least one player.</div>` : ""}
     ${(online && online.host) || (profilesOn() && mode==="online") ? "" : `<button type="button" class="primary" data-act="start" ${(s.game==="killer" && s.players.length<2) || (teamsOn() && teamGroups().some(g=>!g.length)) ? "disabled" : ""}>${resumable && !profilesOn() ? "Start new match" : "Start match"}</button>`}
-    ${onlineAvailable() && !(online && online.host) && (!profilesOn() || mode==="online") ? `<button type="button" class="${profilesOn()?"primary":"secondary"}" data-act="host" ${(s.game==="killer" && s.players.length<2) || teamsOn() ? "disabled" : ""}>Host online match</button>
+    ${onlineAvailable() && !(online && online.host) && (!profilesOn() || mode==="online") ? `<button type="button" class="${profilesOn()?"primary":"secondary"}" data-act="host" ${(s.game==="killer" && s.players.length<2) || teamsOn() || botOn() ? "disabled" : ""}>Host online match</button>
     ${teamsOn() ? `<div class="hint" style="text-align:center">Teams are for local games for now. Turn teams off to host online.</div>` : ""}
+    ${botOn() ? `<div class="hint" style="text-align:center">Bot games are local only. Remove the bot to host online.</div>` : ""}
     <div class="hint" style="text-align:center">Hosting gives you a code. Friends join from their own phones and enter their own darts.</div>` : ""}
 `;
   }
@@ -3716,6 +3850,7 @@ function render(){
     callerCheck();
     deathCheck();
     halveCheck();
+    botLock(); botCheck();
     if(online && !match.over && !isMyTurn()){
       const dock = app.querySelector(".dock");
       if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg">Waiting for ${esc(whoName())}…</div>`); }
@@ -3824,6 +3959,8 @@ app.addEventListener("click", e=>{
   switch(d.act){
     case "addp": settings.players.push(`Player ${settings.players.length+1}`); (settings.links = settings.links || [])[settings.players.length-1] = null; save(); render();
       setTimeout(()=>{ const el=document.getElementById(`pl-${settings.players.length-1}`); if(el){ el.focus(); el.select(); } },0); break;
+    case "bot0": settings.bot = 0; if(+settings.firstThrow>=settings.players.length) settings.firstThrow = "0"; save(); render(); break;
+    case "bot1": settings.bot = settings.botLast || 60; save(); render(); break;
     case "start": goOffline(); preparePids().then(()=>startMatch()); break;
     case "startNext": { startMatch(keepOf(match.players)); break; }
     case "backToGame": screen = "game"; render(); break;
@@ -3882,6 +4019,7 @@ app.addEventListener("click", e=>{
       Object.assign(settings, { game:pv.base||pv.game, inMode:pv.opts.inMode, outMode:pv.opts.outMode, points:pv.opts.points, lives:pv.opts.lives||3, hammerMode:pv.opts.hammerMode||"open", shRounds:pv.opts.shRounds||settings.shRounds, cuRounds:pv.opts.cuRounds||settings.cuRounds, sets:pv.opts.sets, legs:pv.opts.legs, players:pv.players.map(p=>p.name), firstThrow:d.ft });
       if(pv.teams){ const flat = pv.players.flatMap((p,k)=>(p.members||[{ name:p.name }]).map(m=>({ name:m.name, k })));
         Object.assign(settings, { players: flat.map(x=>x.name), teams: String(pv.players.length), teamOf: flat.map(x=>x.k) }); }
+      if(pv.players.some(p=>p.bot)) Object.assign(settings, { players: pv.players.filter(p=>!p.bot).map(p=>p.name), bot: pv.players.find(p=>p.bot).bot });
       dialog = null;
       startMatch(keepOf(pv.players)); break;
     }
@@ -3889,6 +4027,9 @@ app.addEventListener("click", e=>{
 });
 app.addEventListener("input", e=>{
   const t = e.target, d = t.dataset;
+  if(d.botlvl){ settings.bot = settings.botLast = +t.value; save();
+    const v = document.getElementById("botv"), n = document.getElementById("botn"); if(v) v.textContent = t.value; if(n) n.textContent = botLevelName(+t.value);
+    return; }
   if(d.tc!==undefined){
     if(theme.preset!=="custom"){ const c = themeColors(theme); theme = { preset:"custom", custom:{ accent:c.accent, hl:c.hl, bg:c.bg } }; }
     theme.custom[d.tc] = t.value; saveTheme();
