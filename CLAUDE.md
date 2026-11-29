@@ -86,6 +86,7 @@ which simply loads this site, so pushing to `main` updates the Android app too.
 - `index.html` loads it with `import("./halveit-anim.js")`; `sw.js` (CACHE darts-v4) fetches same-origin `.js` fresh when online, so the file can be updated on its own.
 
 ## Killer death animations (live 2026-11-14)
+- Killer status icon: `SKULL` is `<img class="skull" src="killer-skull.webp">`, Ryan's animated purple flaming skull (12-frame looping WebP, transparent). Cached by `sw.js` (darts-v5).
 - `Reaper` module (its own `<script>` before the main one): 21 deaths (same as Ryan's "Reaper vs. the Numbers" page), `Reaper.play(num, deathIndex, getRect)`.
 - Killer `tl({k:"out"})` entries carry `dth` (random death, picked by the scoring device, so online players see the same one). `deathCheck()` (beside `callerCheck`) plays it over `.kr[data-ki=i]`. Transparent overlay blocks taps until it ends or SKIP. Flashes only cover the player's row (`.rpflash`). The animation shrinks when there's little room above the row so the number stands on its own row. Pref `deaths` (Settings → Display) + "Preview a death".
 

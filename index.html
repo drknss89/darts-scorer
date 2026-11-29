@@ -142,8 +142,7 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .pips{display:flex;gap:4px}
 .pip{width:15px;height:15px;border-radius:50%;border:2px solid #6a6a72}
 .pip.on{background:var(--gold);border-color:var(--gold)}
-.skull{width:36px;height:40px;vertical-align:middle;margin-left:4px;filter:drop-shadow(0 0 4px rgba(255,90,0,.7))}
-.skull circle{filter:drop-shadow(0 0 2px #ff0000)}
+.skull{width:44px;height:44px;vertical-align:middle;margin-left:4px;object-fit:contain;filter:drop-shadow(0 0 5px rgba(160,60,255,.55))}
 .kchip{font-size:13px;font-weight:700;letter-spacing:.08em;background:var(--accent);color:#fff;border-radius:4px;padding:1px 6px;vertical-align:middle}
 .kchip.out{background:#55555c}
 .knum{font-family:var(--display);font-weight:800;font-size:calc(36px * var(--ts,1));min-width:56px;text-align:center;color:var(--gold)}
@@ -3314,18 +3313,7 @@ function renderOverlay(){
     <h2 id="oh">${title}</h2><div class="bigl">${line}</div><div class="hint">${extra}</div>${stats}
     <div class="btns">${btns}<button type="button" class="secondary" data-act="undo">Undo last score</button></div></div></div>`;
 }
-const SKULL = `<svg class="skull" viewBox="0 0 64 72" role="img" aria-label="Killer"><title>Killer</title>
-  <defs>
-    <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b00"/><stop offset=".55" stop-color="#ff8a00"/><stop offset="1" stop-color="#ffd23a"/></linearGradient>
-    <radialGradient id="eye" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff6060"/><stop offset=".5" stop-color="#ff0000"/><stop offset="1" stop-color="#7a0000"/></radialGradient>
-  </defs>
-  <path fill="url(#fl)" d="M32 2c4 8-2 11 3 17 2-5 6-7 6-12 6 7 4 13 8 16 1-4 4-6 3-11 7 9 9 20 4 30H12C6 34 9 23 15 15c0 5 2 7 4 10 1-7 5-9 4-17 4 5 3 9 6 11 1-6 0-11 3-17z"/>
-  <path fill="#efe9dc" d="M32 22c-13 0-21 9-21 20 0 7 3 11 7 14v7c0 2 2 3 4 3h20c2 0 4-1 4-3v-7c4-3 7-7 7-14 0-11-8-20-21-20z"/>
-  <ellipse cx="23.5" cy="42" rx="6" ry="6.5" fill="#1a0000"/><ellipse cx="40.5" cy="42" rx="6" ry="6.5" fill="#1a0000"/>
-  <circle cx="23.5" cy="42.5" r="3.6" fill="url(#eye)"/><circle cx="40.5" cy="42.5" r="3.6" fill="url(#eye)"/>
-  <path fill="#1a0000" d="M32 49l-3.2 5.5h6.4z"/>
-  <path stroke="#1a0000" stroke-width="1.8" d="M26 59v7M32 59v7M38 59v7"/>
-</svg>`;
+const SKULL = `<img class="skull" src="killer-skull.webp" alt="Killer" title="Killer" width="44" height="44" decoding="async">`;   /* animated purple flaming skull (Ryan's killer-skull-purple.webp) */
 function pips(lives, max){
   return Array.from({length:max},(_,k)=>`<span class="pip ${k<lives?"on":""}"></span>`).join("");
 }
