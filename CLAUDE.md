@@ -79,6 +79,11 @@ which simply loads this site, so pushing to `main` updates the Android app too.
   so detection can be re-run offline on the exact frames with the CORE functions.
 - `sw.js` caches camera.html under its own key (navigations used to overwrite the cached index.html).
 
+## Halve-It halving animation (live 2026-11-29)
+- Ryan's design ("HalveIt V3", made in ChatGPT) lives in its own file `halveit-anim.js` (ES module, `animateHalveIt(scoreEl, originalScore, {stage, onCommit})`). Keep its look/timing as is; the only change from his source is scaling the start size by the tablet CSS zoom.
+- Trigger: `halveCheck()` (beside `deathCheck`) watches `match.tlog` for new `k:"hv", halved` entries (they carry `before`) and plays it from `.side[data-si=i] .big`. Visual only: `endHalveTurn` already halved with `Math.ceil`. `queueHalve` runs animations one at a time and `halveBlock` puts a transparent tap blocker up (keyboard too via `halveBusy`). Skipped when the score was 0, on undo, or when Settings → Halve-It halving animation (`prefs.halveFx`) is off.
+- `index.html` loads it with `import("./halveit-anim.js")`; `sw.js` (CACHE darts-v4) fetches same-origin `.js` fresh when online, so the file can be updated on its own.
+
 ## Killer death animations (live 2026-11-14)
 - `Reaper` module (its own `<script>` before the main one): 21 deaths (same as Ryan's "Reaper vs. the Numbers" page), `Reaper.play(num, deathIndex, getRect)`.
 - Killer `tl({k:"out"})` entries carry `dth` (random death, picked by the scoring device, so online players see the same one). `deathCheck()` (beside `callerCheck`) plays it over `.kr[data-ki=i]`. Transparent overlay blocks taps until it ends or SKIP. Flashes only cover the player's row (`.rpflash`). The animation shrinks when there's little room above the row so the number stands on its own row. Pref `deaths` (Settings → Display) + "Preview a death".

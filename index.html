@@ -2088,7 +2088,7 @@ function endHalveTurn(override){
   const before = p.total;
   if(sc>0) p.total += sc; else { p.total = Math.ceil(p.total/2); toast("Halved!", true); }
   p.hist.push({ score:sc, halved:sc===0, total:p.total, before, choice: t==="CHOICE" ? match.choice : null });
-  tl({ k:"hv", p:i, r:L.round, score:sc, halved:sc===0, total:p.total });
+  tl({ k:"hv", p:i, r:L.round, score:sc, halved:sc===0, total:p.total, before });
   p.turns++; match.turn = []; match.choice = null;
   nextPlayer();
   if(match.cur===match.legStarter){
@@ -2746,7 +2746,7 @@ function bigValue(i){
 function sideCard(i, cls){
   const pl = match.players[i], active = i===match.cur && !match.over;
   const setsLine = match.opts.sets>1 ? `<span>S${pl.sets}</span>` : "";
-  return `<div class="side ${cls} ${active?"active":""}">
+  return `<div class="side ${cls} ${active?"active":""}" data-si="${i}">
     <div class="nmbar ${pl.members?"team":""}">${pl.members ? (()=>{ const k = upIdx(i); return pl.members.map((m,j)=>j===k ? `<b>${esc(m.name)}</b>` : `<small>${esc(m.name)}</small>`).join(" "); })() : esc(pl.name)}</div>
     <div class="scorebox"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${avgText(i)}</span><span>${pl.legs}</span>${setsLine}`}</div>
     <div class="big">${bigValue(i)}</div></div></div>`;
@@ -2946,7 +2946,7 @@ let settingsFrom = "setup";
 /* ---------- device preferences (Settings screen) ---------- */
 const PREFS_KEY = "dartsScorer.prefs";
 const QS_DEF = [26,40,41,43,57,45,60,81,85,95];
-const PREF_DEF = { wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, sound:false, vibrate:false, deaths:true, quick:null, startWith:"last", defaults:null };
+const PREF_DEF = { wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, sound:false, vibrate:false, deaths:true, halveFx:true, quick:null, startWith:"last", defaults:null };
 let prefs = (()=>{ try{ return Object.assign({}, PREF_DEF, JSON.parse(localStorage.getItem(PREFS_KEY) || "null") || {}); }catch(e){ return Object.assign({}, PREF_DEF); } })();
 const qs = i => (prefs.quick && Number.isFinite(prefs.quick[i])) ? prefs.quick[i] : QS_DEF[i];
 function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }catch(e){} applyPrefs(); }
@@ -3043,6 +3043,40 @@ function deathCheck(){
     setTimeout(()=>Reaper.play(num, e.dth, ()=>{ const el = document.querySelector(`.kr[data-ki="${p}"]`); return el && el.getBoundingClientRect(); }), 0);
   });
 }
+/* Halve-It halving animation. The visuals live in halveit-anim.js (a separate, reusable component).
+   The game has already halved the score (Math.ceil); this only plays the effect, once per halving,
+   from that player's score card. Animations queue one after another and taps are blocked while one runs. */
+let halveSeen = null, halveQueue = Promise.resolve(), halveMod = null, halveBusy = false;
+const loadHalveFx = () => halveMod || (halveMod = import("./halveit-anim.js").catch(err=>{ halveMod = null; throw err; }));
+function halveCheck(){
+  if(!match){ halveSeen = null; return; }
+  const n = (match.tlog||[]).length, now = { id:match.id, n }, prev = halveSeen; halveSeen = now;
+  if(!prev || prev.id!==now.id || !prefs.halveFx || match.game!=="halveit" || n<=prev.n || n-prev.n>3) return;
+  match.tlog.slice(prev.n).forEach(e=>{
+    if(e.k!=="hv" || !e.halved) return;
+    const before = Number.isSafeInteger(e.before) ? e.before : null;
+    if(before>0) queueHalve(e.p, before);
+  });
+}
+function halveBlock(on){
+  halveBusy = on;
+  let b = document.getElementById("halveblock");
+  if(on && !b){ b = document.createElement("div"); b.id = "halveblock"; b.setAttribute("aria-hidden","true");
+    Object.assign(b.style, { position:"fixed", inset:"0", zIndex:"2147483645", background:"transparent" });
+    ["pointerdown","click","touchstart"].forEach(t=>b.addEventListener(t, e=>{ e.preventDefault(); e.stopPropagation(); }, { passive:false }));
+    document.body.appendChild(b); }
+  if(!on && b) b.remove();
+}
+function queueHalve(p, before){
+  halveBlock(true);
+  halveQueue = halveQueue.then(async ()=>{
+    try{
+      const fx = await loadHalveFx();
+      const el = document.querySelector(`.side[data-si="${p}"] .big`);
+      if(el) await fx.animateHalveIt(el, before, { onCommit: ()=>{} });
+    }catch(err){ /* if the animation can't load (e.g. offline first run), the game just carries on */ }
+  }).finally(()=>{ halveBlock(false); });
+}
 let callSeen = null;
 function callerCheck(){
   if(!match){ callSeen = null; return; }
@@ -3087,6 +3121,7 @@ function prefsHtml(){
       ${prefRow("Text size", "Scores, targets and marks", prefSeg("textSize", [["normal","Normal"],["large","Large"],["xl","Extra large"]]))}
       ${prefRow("Keep screen awake", "Stops the screen dimming or locking while the app is open", onOff("wake"))}
       ${prefRow("Killer death animations", "The Reaper plays a random death over a player when they're knocked out", onOff("deaths"))}
+      ${prefRow("Halve-It halving animation", "A sword slices the score in half when a player is halved", onOff("halveFx"))}
       <button type="button" class="secondary" data-act="deathPreview">Preview a death</button>
     </div>
     <div class="label">Sound</div>
@@ -3546,6 +3581,7 @@ function render(){
     fitGame();
     callerCheck();
     deathCheck();
+    halveCheck();
     if(online && !match.over && !isMyTurn()){
       const dock = app.querySelector(".dock");
       if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg">Waiting for ${esc(whoName())}…</div>`); }
@@ -3754,7 +3790,7 @@ app.addEventListener("submit", e=>{
   if(e.target.id==="editform") saveEditing();
 });
 document.addEventListener("keydown", e=>{
-  if(screen!=="game" || !match || dialog || e.target.tagName==="INPUT") return;
+  if(screen!=="game" || !match || dialog || e.target.tagName==="INPUT" || halveBusy) return;
   if((e.ctrlKey||e.metaKey) && e.key==="z"){ e.preventDefault(); if(!online || match.by===deviceId) undo(); return; }
   if(online && !isMyTurn()) return;
   const totalEntry = is01(match.game) || isCO(match.game) || match.game==="countup" || (match.game==="halveit" && ["EVEN","ODD"].includes(halveTarget()));
