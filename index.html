@@ -2414,6 +2414,9 @@ function endLeg(w, info){
   match.players.forEach((pl,i)=>{
     pl.cDarts += L.p[i].darts;
     pl.cScore += is01(match.game) ? (+match.game - L.p[i].score) : match.game==="killer" ? L.p[i].taken : L.p[i].hits;
+    /* running totals per game type, so Medley shows the 501 average on 501 legs and the MPR on Cricket legs */
+    const cg = pl.cg = pl.cg || {}, a = cg[match.game] = cg[match.game] || { d:0, s:0 };
+    a.d += L.p[i].darts; a.s += is01(match.game) ? (+match.game - L.p[i].score) : match.game==="killer" ? L.p[i].taken : L.p[i].hits;
   });
   if(match.game==="killer") match.lastNums = L.p.map(q=>q.num);
   const pl = match.players[w];
@@ -2470,13 +2473,14 @@ function avgFor(i){
   const pl = match.players[i], P = match.leg.p[i], live = !match.over;
   if(match.game==="c121") return P.best ? `Best ${P.best}` : "–";
   if(match.game==="catch40") return `${P.pts}/120`;
-  const darts = pl.cDarts + (live ? P.darts : 0);
-  if(match.game==="killer") return pl.cScore + (live ? P.taken : 0);
+  const acc = pl.cg ? (pl.cg[match.game] || { d:0, s:0 }) : { d:pl.cDarts, s:pl.cScore };
+  const darts = acc.d + (live ? P.darts : 0);
+  if(match.game==="killer") return acc.s + (live ? P.taken : 0);
   if(match.game==="halveit") return P.total;
   if(match.game==="atc") return P.pos>=ATC_T.length ? `${P.darts} darts` : `${P.pos}/21`;
   if(match.game==="bobs" && P.out) return "Out";
   if(isRG(match.game)) return P.total;
-  const score = pl.cScore + (live ? (is01(match.game) ? (+match.game - P.score) : P.hits) : 0);
+  const score = acc.s + (live ? (is01(match.game) ? (+match.game - P.score) : P.hits) : 0);
   return darts ? score/darts*3 : 0;
 }
 const avgText = i => oneGame(match.game) ? String(avgFor(i)) : avgFor(i).toFixed(is01(match.game) ? 1 : 2);
