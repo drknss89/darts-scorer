@@ -142,6 +142,14 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .pips{display:flex;gap:4px}
 .pip{width:15px;height:15px;border-radius:50%;border:2px solid #6a6a72}
 .pip.on{background:var(--gold);border-color:var(--gold)}
+.kname{display:flex;align-items:center;gap:4px;overflow:visible}
+.kname .knm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kname .skull,.kname .danger-heart{flex:none;margin:-9px 0}
+@media(max-width:399px){.kname .skull,.kname .danger-heart{width:34px;height:34px;margin:-4px 0}}
+.danger-heart{display:inline-block;width:44px;height:44px;vertical-align:middle;margin-left:4px;overflow:visible;transform-origin:center;filter:drop-shadow(0 0 5px #ff183c);animation:dangerHeartbeat 1.25s infinite}
+@keyframes dangerHeartbeat{0%,40%,65%,100%{transform:scale(.86)}12%{transform:scale(1.12);filter:drop-shadow(0 0 8px #ff183c)}24%{transform:scale(.94)}48%{transform:scale(1.06)}}
+.danger-heart.still{animation:none}
+@media(prefers-reduced-motion:reduce){.danger-heart{animation:none}}
 .skull{width:44px;height:44px;vertical-align:middle;margin-left:4px;object-fit:contain;filter:drop-shadow(0 0 5px rgba(160,60,255,.55))}
 .kchip{font-size:13px;font-weight:700;letter-spacing:.08em;background:var(--accent);color:#fff;border-radius:4px;padding:1px 6px;vertical-align:middle}
 .kchip.out{background:#55555c}
@@ -3941,6 +3949,10 @@ const SKULL = `<img class="skull" src="killer-skull.webp" alt="Killer" title="Ki
 function pips(lives, max){
   return Array.from({length:max},(_,k)=>`<span class="pip ${k<lives?"on":""}"></span>`).join("");
 }
+function dangerHeart(i){
+  const id="dangerHeart"+i;
+  return `<svg class="danger-heart ${!prefs.anim || fxReduced()?"still":""}" viewBox="0 0 48 48" width="44" height="44" role="img" aria-label="In danger: one life remaining"><title>In danger: one life remaining</title><defs><linearGradient id="${id}" x1="0%" y1="0%" x2="70%" y2="100%"><stop stop-color="#ff939d"/><stop offset=".35" stop-color="#ff254b"/><stop offset="1" stop-color="#98001d"/></linearGradient></defs><path d="M24 43C19 37 3 27 3 15C3 2 18 1 24 11C30 1 45 2 45 15C45 27 29 37 24 43Z" fill="url(#${id})" stroke="#ff687a" stroke-width="1.3"/><path d="M5 23H15L19 16 23 31 28 19 31 23H43" stroke="#fff1f2" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M9 15Q9 7 17 9" fill="none" stroke="#ffd0d5" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+}
 function renderKillerBoard(){
   const L = match.leg, max = match.opts.lives, n = match.players.length, picking = L.phase==="pick";
   const order = [...Array(n).keys()].map(k=>(match.legStarter+k)%n);
@@ -3948,8 +3960,9 @@ function renderKillerBoard(){
   const rows = order.map(i=>{
     const p = L.p[i], pl = match.players[i], active = i===match.cur && !match.over;
     const killer = !p.out && p.lives===max;
-    const status = p.out ? `<span class="kchip out">OUT</span>` : killer ? SKULL : "";
-    const info = `<div class="kinfo"><div class="kname">${esc(pl.name)} ${status}</div>
+    const danger = !picking && !match.over && !p.out && p.lives===0 && p.turns>0 && L.p.some((q,j)=>j!==i && !q.out && q.lives===max);
+    const status = p.out ? `<span class="kchip out">OUT</span>` : (killer ? SKULL : "") + (danger ? dangerHeart(i) : "");
+    const info = `<div class="kinfo"><div class="kname"><span class="knm">${esc(pl.name)}</span> ${status}</div>
       <div class="ksub">${picking ? "" : `<span class="pips" aria-label="${Math.max(0,p.lives)} of ${max} lives">${pips(p.lives,max)}</span>`}
       </div></div>`;
     if(picking) return `<div class="kr ${active?"active":""}" data-ki="${i}">${info}<div class="knum">${p.num===null ? "–" : p.num===25 ? "Bull" : p.num}</div></div>`;
