@@ -317,6 +317,29 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 @media (min-width:700px) and (min-height:600px){ .ov .sheet:not(.wide):not(.rules){max-width:440px;transform:scale(1.1)} }
 @media (min-width:700px) and (min-height:900px){ .ov .sheet:not(.wide):not(.rules){transform:scale(1.25)} }
 
+
+/* Home dashboard: isolated from scoring and setup screens */
+.home-dashboard .home-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.home-dashboard .home-header h1{margin:3px 0}
+.home-dashboard .home-kicker,.home-dashboard .home-hero small{font-size:11px;font-weight:800;letter-spacing:.14em}
+.home-dashboard .home-kicker{color:var(--accent)}
+.home-dashboard .home-account{display:grid;gap:3px;overflow-wrap:anywhere;margin-bottom:14px}
+.home-dashboard .home-hero{position:relative;isolation:isolate;overflow:hidden;display:block;text-align:left;width:100%;min-height:176px;padding:20px;border-radius:20px;background:linear-gradient(120deg,var(--panel),var(--accent-lo));border:1px solid var(--accent);color:inherit}
+.home-dashboard .home-hero-copy{position:relative;z-index:1;display:grid;gap:7px;max-width:70%}
+.home-dashboard .home-hero-copy b{font-family:var(--display);font-size:clamp(30px,8vw,48px);line-height:1}
+.home-dashboard .home-hero-copy>span{font-size:13px}
+.home-dashboard .home-cta{justify-self:start;background:var(--accent);color:white;border-radius:9px;padding:10px 14px;font-weight:700;margin-top:6px}
+.home-dashboard .home-board{position:absolute;right:-12px;top:50%;transform:translateY(-50%) rotate(-9deg);width:42%;max-width:180px;opacity:.48;pointer-events:none}
+.home-dashboard .home-tile{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:1px solid var(--panel-2);border-radius:15px;padding:14px;color:inherit;min-height:76px}
+.home-dashboard .home-online{width:100%;margin:12px 0}
+.home-dashboard .home-online>span:nth-child(2){flex:1;display:grid;gap:4px}
+.home-dashboard .home-tile small{display:block;font-size:12px;opacity:.8;line-height:1.3;font-weight:400}
+.home-dashboard .home-symbol{font-size:25px;color:var(--accent)}
+.home-dashboard .home-section{font-weight:800;font-size:18px;margin:18px 0 10px}
+.home-dashboard .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-dashboard .home-grid .home-tile{display:grid;align-content:start;gap:6px;min-width:0;min-height:112px}
+.home-dashboard button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
 /* settings */
 .settings-hub .settings-heading{padding:12px 0 18px}
 .settings-hub .settings-heading h1{margin:4px 0}
@@ -1713,19 +1736,23 @@ function renderAuth(){
 function renderHome(){
   const resumable = match && !(match.over && match.over.type==="match") && !online;
   const so = savedOnline(), s = loadLocalSession();
-  app.innerHTML = `<div class="wrap narrow">
-    <div class="row"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1><span class="row" style="gap:8px">${gearBtn()}<button type="button" class="ghost small" data-act="logout">Log out</button></span></div>
-    <div class="hint">Logged in as <b>${esc(account ? account.name : "")}</b> · ${esc(user ? user.email : "")}</div>
+  app.innerHTML = `<div class="wrap narrow home-dashboard">
+    <header class="home-header"><div><div class="home-kicker">WELCOME BACK</div><h1>Darts Scorer</h1><div class="hint">Every dart counts.</div></div><button type="button" class="ghost small" data-act="logout">Log out</button></header>
+    <div class="home-account"><strong>${esc(account ? account.name : "")}</strong><span class="hint">${esc(user ? user.email : "")}</span></div>
+    <button type="button" class="home-hero" data-act="modeLocal"><span class="home-hero-copy"><small>STEP UP TO THE OCHE</small><b>GAME ON.</b><span>Your next match starts here.</span><span class="home-cta">▶ &nbsp; Play local</span></span><svg class="home-board" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="65" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>${Array.from({length:20},(_,i)=>`<path d="M70 70 L60.93 12.72 A58 58 0 0 1 79.07 12.72 Z" transform="rotate(${i*18} 70 70)" fill="${i%2?"#d9d1df":"#25202a"}"/>`).join("")}<g fill="none" stroke="var(--accent)" stroke-width="7"><circle cx="70" cy="70" r="54"/><circle cx="70" cy="70" r="33"/></g><circle cx="70" cy="70" r="9" fill="var(--accent)"/><circle cx="70" cy="70" r="4" fill="var(--hl2)"/></svg></button>
+    <button type="button" class="home-tile home-online" data-act="modeOnline"><span class="home-symbol" aria-hidden="true">◎</span><span><b>Play online</b><small>Host or join a friend's match</small></span><span aria-hidden="true">›</span></button>
+    ${resumable||so||s&&s.games.length ? '<div class="home-section">Continue playing</div>' : ""}
     ${resumable ? `<div class="card resume"><strong>Match in progress</strong><div class="hint">${esc(match.players.map(p=>p.name).join(" vs "))} · ${esc(gameName(match.base||match.game, match.opts))}</div>
       <div class="row" style="gap:8px"><button type="button" class="secondary" style="flex:2" data-act="resume">Resume match</button><button type="button" class="ghost" style="flex:1" data-act="abandon">End match</button></div></div>` : ""}
     ${so ? `<div class="card resume"><strong>Online game ${esc(so.code)}</strong><div class="hint">Pick up where you left off.</div>
       <div class="row"><button type="button" class="secondary" style="flex:1" data-act="rejoin">Rejoin</button><button type="button" class="ghost" data-act="forget">Forget it</button></div></div>` : ""}
     ${s && s.games.length ? `<div class="card resume"><strong>Tonight's session: ${s.games.length} game${s.games.length===1?"":"s"} finished</strong>
       <button type="button" class="secondary" data-act="endConfirm">End session &amp; email results</button></div>` : ""}
-    <div class="label">How are you playing?</div>
-    <button type="button" class="choice" data-act="modeLocal"><b>Play local</b><span>Everyone scores on this phone</span></button>
-    <button type="button" class="choice" data-act="modeOnline"><b>Play online</b><span>Host a game or join a friend's with a code</span></button>
-    <button type="button" class="choice alt" data-act="players"><b>Players &amp; stats</b><span>Your stats, records, guest players and past sessions</span></button>
+    <div class="home-section">Your clubhouse</div>
+    <div class="home-grid">
+      <button type="button" class="home-tile" data-act="players"><span class="home-symbol" aria-hidden="true">♙</span><b>Players &amp; stats</b><small>Profiles, careers and sessions</small></button>
+      <button type="button" class="home-tile" data-act="settings"><span class="home-symbol" aria-hidden="true">⚙</span><b>Settings</b><small>Make the game yours</small></button>
+    </div>
   </div>${sessionOverlay()}`;
 }
 function renderPlayers(){
