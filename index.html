@@ -401,6 +401,29 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .player-directory .directory-actions .directory-stats{grid-column:1/-1}
 .player-directory .directory-add{margin-top:14px;width:100%}
 @media(min-width:850px){.wrap.narrow.player-directory{max-width:1060px}.player-directory .directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Directory polish and career dashboard */
+.player-directory button.choice.directory-records{display:flex;flex-direction:row;align-items:center;text-align:left;color:inherit}
+.player-directory .choice.directory-records .directory-copy{display:grid;opacity:1}
+.player-directory .choice.directory-records .directory-copy b{font-size:20px;color:inherit}
+.player-directory .directory-profile{width:100%;background:none;border:0;color:inherit;text-align:left;padding:0;min-height:54px}
+.player-directory .directory-grid .pcard{display:flex;flex-direction:column}
+.player-directory .directory-actions{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:auto}
+.player-directory .directory-actions.owner{grid-template-columns:repeat(2,minmax(0,1fr))}
+.player-directory .directory-actions button{padding:8px 4px;font-size:14px}
+@media(max-width:380px){.setup-config .setup-leg-order{grid-template-columns:1fr}}
+.career-dashboard .career-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.career-dashboard .career-heading h2{margin:0;overflow-wrap:anywhere}
+.career-dashboard .career-avatar{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:var(--accent-tint);color:var(--hl2);font-size:26px;font-weight:800}
+.career-dashboard .career-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.career-dashboard .career-kpi{padding:12px;background:var(--panel-2);border-radius:12px;min-width:0}
+.career-dashboard .career-kpi strong{display:block;font-size:26px;font-family:var(--display)}
+.career-dashboard .career-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+.career-dashboard .career-tabs button{min-height:44px;white-space:normal}
+.career-dashboard .career-chart{width:100%;height:auto;display:block}
+.career-dashboard .career-section{margin:16px 0}
+.career-dashboard .career-section h3{margin:0 0 8px}
+.career-dashboard .hrow{overflow-wrap:anywhere}
+@media(min-width:850px){.career-dashboard .career-kpis,.career-dashboard .career-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* settings */
 .settings-hub .settings-heading{padding:12px 0 18px}
 .settings-hub .settings-heading h1{margin:4px 0}
@@ -1598,14 +1621,29 @@ function sessionOverlay(){
   if(dialog==="summary") return `<div class="ov"><div class="sheet wide" role="dialog" aria-modal="true" aria-label="Session results">
       <div class="mailview">${summaryHtml||""}</div><button type="button" class="primary" data-act="closeSummary">Done</button></div></div>`;
   if(dialog==="career" && careerView){
-    const rows = careerRows(careerView.career), h = careerView.history || [];
-    return `<div class="ov"><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="ch">
-      <h2 id="ch">${H(careerView.name)}'s stats</h2>
-      ${rows.length ? `<table class="stats"><tbody>${rows.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join("")}</tbody></table>` : `<div class="hint">No finished sessions yet. Stats are added when a session ends.</div>`}
-      ${h.length ? `<div class="label">Sessions</div><div class="hlist">${h.map(x=>`<div class="hrow"><div><b>${H(new Date(x.date).toLocaleDateString(undefined,{weekday:"short", month:"short", day:"numeric", year:"numeric"}))}</b>
-        <div class="hint">${H((x.games||[]).map(g=>`${g.title}${g.won?" (won)":""}`).join(", "))}</div></div>
-        <button type="button" class="ghost small danger" data-delhist="${x.sid}">Remove</button></div>`).join("")}</div>
-        <div class="hint">Removing a session takes its games out of these stats.</div>` : ""}
+    const h=careerView.history||[], period=careerView.period||"all", tab=careerView.tab||"overview";
+    const cut=period==="30"?Date.now()-30*864e5:period==="year"?new Date(new Date().getFullYear(),0,1).getTime():0;
+    const sessions=h.filter(x=>period==="all"||(x.date||0)>=cut), raws=sessions.flatMap(x=>x.raws||[]);
+    const c=raws.length?mergeCareer(null,raws):null, rows=careerRows(c), x=c?.x01, cr=c?.cr;
+    const kpis=[["X01 average",x?.darts?r1(x.pts/x.darts*3):"–"],["Win rate",c?.matches?Math.round(c.wins/c.matches*100)+"%":"–"],["Matches played",c?.matches||0],["180s",x?.c180||0]];
+    const chart=sessions.slice().sort((a,b)=>a.date-b.date).flatMap(z=>(z.raws||[]).filter(r=>!r.bot&&!r.unfinished&&r.x01?.darts).map(r=>r.x01.pts/r.x01.darts*3)).filter(Number.isFinite).slice(-10);
+    const lo=Math.min(0,...chart), hi=Math.max(100,...chart), points=chart.map((v,i)=>[20+i*280/Math.max(1,chart.length-1),110-(v-lo)*90/(hi-lo)]);
+    const table=rr=>rr.length?`<table class="stats"><tbody>${rr.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join("")}</tbody></table>`:`<div class="hint">No recorded statistics for this section.</div>`;
+    const tabs=[["overview","Overview"],["x01","X01"],["cricket","Cricket"],["other","Other games & bot"],["history","Sessions"]];
+    const xlabels=["X01 average","X01 legs won","180s","140+","100+","Highest score","Highest checkout","Best leg","Checkout %"];
+    const crlabels=["Cricket MPR","Cricket legs won"];
+    const general=["Matches played","Matches won","Team games"];
+    return `<div class="ov"><div class="sheet wide career-dashboard" role="dialog" aria-modal="true" aria-labelledby="ch">
+      <div class="career-heading"><span class="career-avatar" aria-hidden="true">${H(Array.from(careerView.name.trim())[0]?.toUpperCase()||"?")}</span><div><div class="label">Player career</div><h2 id="ch">${H(careerView.name)}'s stats</h2></div></div>
+      <div class="seg small">${[["all","All time"],["30","Last 30 days"],["year","This year"]].map(([v,l])=>`<button type="button" data-careerperiod="${v}" aria-pressed="${period===v}">${l}</button>`).join("")}</div>
+      <div class="career-tabs">${tabs.map(([v,l])=>`<button type="button" class="secondary" data-careertab="${v}" aria-pressed="${tab===v}">${l}</button>`).join("")}</div>
+      ${!c?`<div class="hint">No saved game statistics in this period. Stats are added when a session ends.</div>`:""}
+      ${tab==="overview"?`<div class="career-kpis">${kpis.map(([l,v])=>`<div class="career-kpi"><strong>${H(v)}</strong><div class="hint">${H(l)}</div></div>`).join("")}</div>
+      <div class="hint">Career totals exclude bot games; bot statistics are listed separately.</div>
+      <section class="career-section"><h3>X01 average progression</h3>${chart.length>=2?`<svg class="career-chart" viewBox="0 0 320 140" role="img" aria-label="X01 average for last ${chart.length} completed matches: ${chart.map(r1).join(", ")}"><path d="M20 20V110H300" fill="none" stroke="var(--line)"/><text x="20" y="14" fill="currentColor" font-size="10">${Math.round(hi)}</text><text x="20" y="125" fill="currentColor" font-size="10">${Math.round(lo)}</text><polyline points="${points.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--hl2)" stroke-width="2.5"/>${points.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--hl2)"/>`).join("")}</svg><div class="hint">Last ${chart.length} completed non-bot X01 matches, oldest to newest.</div>`:`<div class="hint">At least two completed X01 matches are needed for a trend.</div>`}</section>
+      <section class="career-section"><h3>Personal bests</h3>${table(rows.filter(r=>["Highest score","Highest checkout","Best leg"].includes(r[0])))}</section>${table(rows.filter(r=>general.includes(r[0]))) }`:""}
+      ${tab==="x01"?table(rows.filter(r=>xlabels.includes(r[0]))):tab==="cricket"?table(rows.filter(r=>crlabels.includes(r[0]))):tab==="other"?table(rows.filter(r=>![...general,...xlabels,...crlabels].includes(r[0]))):""}
+      ${tab==="history"? (sessions.length?`<div class="label">Sessions</div><div class="hlist">${sessions.map(z=>`<div class="hrow"><div><b>${H(new Date(z.date).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}))}</b><div class="hint">${H((z.games||[]).map(g=>g.title+(g.won?" (won)":"")).join(", "))}</div></div><button type="button" class="ghost small danger" data-delhist="${z.sid}">Remove</button></div>`).join("")}</div><div class="hint">Removing a session takes its games out of these stats.</div>`:`<div class="hint">No sessions in this period.</div>`):""}
       <button type="button" class="primary" data-act="closeDlg">Close</button></div></div>`;
   }
   return "";
@@ -1830,10 +1868,10 @@ function renderPlayers(){
     <div class="directory-heading"><div class="directory-kicker">YOUR CLUBHOUSE</div><h1>Players &amp; Stats</h1><div class="hint">Manage profiles and explore your darts records.</div></div>
     <button type="button" class="choice alt directory-records" data-act="records"><span class="directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 15v5m-5 1h10"/></svg></span><span class="directory-copy"><b>Records &amp; Leaderboards</b><small>House records, rankings and practice bests</small></span><span aria-hidden="true">›</span></button>
     <div class="row"><h2>Your players</h2><span class="chip">${P.length} profile${P.length===1?"":"s"}</span></div>
-    <div class="directory-grid">${P.map(p=>`<div class="card pcard"><div class="directory-profile"><span class="directory-avatar" aria-hidden="true">${esc(Array.from(p.name.trim())[0]?.toUpperCase()||"?")}</span><div class="directory-copy"><div class="pname">${esc(p.name)}${p.me ? ` <span class="chip">You</span>` : ""}</div><div class="hint">${p.email ? esc(p.email) : "No email (no results emails)"}</div></div></div>
-      <div class="directory-actions"><button type="button" class="primary directory-stats" data-career="${p.key}">View stats</button>
-      <button type="button" class="secondary" data-edit="${p.key}">Edit profile</button>
-      <button type="button" class="secondary" data-reset="${p.key}">Reset stats</button>
+    <div class="directory-grid">${P.map(p=>`<div class="card pcard"><button type="button" class="directory-profile" data-career="${p.key}" aria-label="View stats for ${esc(p.name)}"><span class="directory-avatar" aria-hidden="true">${esc(Array.from(p.name.trim())[0]?.toUpperCase()||"?")}</span><div class="directory-copy"><div class="pname">${esc(p.name)}${p.me ? ` <span class="chip">You</span>` : ""}</div><div class="hint">${p.email ? esc(p.email) : "No email (no results emails)"}</div><span class="hint">View career statistics</span></div><span aria-hidden="true">›</span></button>
+      <div class="directory-actions ${p.me?"owner":""}">
+      <button type="button" class="secondary" data-edit="${p.key}" aria-label="Edit profile">Edit</button>
+      <button type="button" class="secondary" data-reset="${p.key}" aria-label="Reset stats">Reset</button>
       ${p.me ? "" : `<button type="button" class="secondary danger" data-del="${p.key}">Delete</button>`}</div></div>`).join("")}</div>
     <button type="button" class="ghost directory-add" data-act="newGuest">+ Add guest player</button>
     <div class="hint">Guest players are people without their own account who play on your phone. Their stats and emails are kept under your account.</div>
@@ -3077,7 +3115,7 @@ function renderSetup(){
       ${s.game==="c121" && s.players.length>1 ? `<div class="teamlist"><div><b>One team</b>${esc(s.players.map((n,i)=>n.trim()||`Player ${i+1}`).join(" & "))}</div></div>` : ""}
       ${s.players.length + (botOn()?1:0)>1 ? `<div class="label">Throws first</div>
       <div class="seg small first">${segBtns("firstThrow", (teamsOn() ? teamGroups().map((g,k)=>[String(k), `Team ${TEAM_L[k]}`]) : s.players.map((n,i)=>[String(i), esc(n.trim() || `Player ${i+1}`)]).concat(botOn() ? [[String(s.players.length), "🤖 Bot"]] : [])).concat(s.game==="c121" ? [["random","Random"]] : [["bull","Bull-off"],["random","Random"]]), String(s.firstThrow||"0"))}</div>` : ""}
-      <div class="hint">${s.game==="c121" ? (s.players.length>1 ? "121 Ladder is a team game: everyone shares one ladder and takes turns, one visit each, starting with whoever throws first." : "121 Ladder is a solo or team game. Add players to climb the ladder together.") : teamsOn() ? "Partners take turns: A1, B1, A2, B2… Each team shares one score; everyone also gets their own stats." : "Turns go in list order, starting from whoever throws first."}${oneGame(s.game) ? "" : teamsOn() ? " The first team and first partner rotate each leg." : " The first thrower then rotates each leg."}</div>
+      <div class="hint">${s.players.length+(botOn()?1:0)<=1 ? "Playing solo. Add another player or an available bot to choose who throws first." : s.game==="c121" ? (s.players.length>1 ? "121 Ladder is a team game: everyone shares one ladder and takes turns, one visit each, starting with whoever throws first." : "121 Ladder is a solo or team game. Add players to climb the ladder together.") : teamsOn() ? "Partners take turns: A1, B1, A2, B2… Each team shares one score; everyone also gets their own stats." : "Turns go in list order, starting from whoever throws first."}${oneGame(s.game) || s.players.length+(botOn()?1:0)<=1 ? "" : teamsOn() ? " The first team and first partner rotate each leg." : " The first thrower then rotates each leg."}</div>
     </section></div>
     ${s.game==="killer" && s.players.length<2 ? `<div class="hint">Killer needs at least 2 players.</div>` : ""}
     ${teamsOn() && teamGroups().some(g=>!g.length) ? `<div class="hint">Every team needs at least one player.</div>` : ""}
@@ -4202,6 +4240,8 @@ app.addEventListener("click", e=>{
     return;
   }
   if(d.dd!==undefined){ answerDD(+d.dd); return; }
+  if(d.careertab && careerView && dialog==="career"){ careerView.tab=d.careertab; render(); return; }
+  if(d.careerperiod && careerView && dialog==="career"){ careerView.period=d.careerperiod; render(); return; }
   if(d.career){ showCareer(d.career); return; }
   if(d.tab){ authTab = d.tab; authMsg = ""; render(); return; }
   if(d.edit){ const p = personByKey(d.edit); editing = { key:d.edit, name:p.name, email:p.email }; dialog = "edit"; render(); return; }
