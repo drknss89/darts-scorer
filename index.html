@@ -597,6 +597,27 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 @keyframes pop{0%{opacity:0;transform:translateX(-50%) scale(.7)}12%{opacity:1;transform:translateX(-50%) scale(1.04)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 @media (max-width:380px){.big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}.nmbar{font-size:24px}.pad button{height:46px}.cnum{height:50px;font-size:40px}}
+
+/* Local keypad appearance: no scoring or grid geometry changes. */
+html[data-keypad="metallic"]{--kp-bg:linear-gradient(145deg,var(--panel-2),#141218);--kp-key:linear-gradient(155deg,color-mix(in srgb,var(--accent) 24%,#39343e),#1c1b23);--kp-border:color-mix(in srgb,var(--accent) 48%,#666);--kp-radius:9px;--kp-shadow:inset 0 1px 0 #ffffff25,inset 0 -3px 0 #0005;--kp-glow:none}
+html[data-keypad="arcade"]{--kp-bg:linear-gradient(145deg,var(--panel-2),#08070c);--kp-key:linear-gradient(145deg,color-mix(in srgb,var(--accent) 15%,#100d18),#100d18);--kp-border:var(--accent);--kp-radius:7px;--kp-shadow:inset 0 0 9px color-mix(in srgb,var(--accent) 35%,transparent),0 0 5px color-mix(in srgb,var(--accent) 40%,transparent);--kp-glow:0 0 7px var(--accent)}
+html[data-keypad="tournament"]{--kp-bg:#18191c;--kp-key:#303237;--kp-border:#555860;--kp-radius:5px;--kp-shadow:inset 0 -3px 0 #17181b;--kp-glow:none}
+html[data-keypad]:not([data-keypad="classic"]) .dock{background:var(--kp-bg);box-shadow:inset 0 0 0 1px var(--kp-border);border-radius:var(--kp-radius)}
+html[data-keypad]:not([data-keypad="classic"]) :is(.pad .k,.pad .q,.pad .enter,.cnum,.cmod,.dock .back,.dock .miss,.mods button){background:var(--kp-key);color:#fff;border:1px solid var(--kp-border);border-radius:var(--kp-radius);box-shadow:var(--kp-shadow);text-shadow:var(--kp-glow)}
+html[data-keypad]:not([data-keypad="classic"]) .pad .q{background:var(--panel);box-shadow:inset 0 -2px 0 var(--accent);text-shadow:none}
+html[data-keypad]:not([data-keypad="classic"]) :is(.cnum,.cmod){background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 38%,#29232f),#17141b)}
+html[data-keypad]:not([data-keypad="classic"]) :is(.pad .k.g,.pad .bullk,.pad .enter,.dock .miss.ent){background:linear-gradient(#287f56,#124b32);border-color:#429e70;text-shadow:none}
+html[data-keypad]:not([data-keypad="classic"]) :is(.pad .k.r,.pad .k.clr,.dock .miss:not(.ent):not(.go)){background:linear-gradient(#602d39,#321922);border-color:#a34b5c;text-shadow:none}
+html[data-keypad]:not([data-keypad="classic"]) .dock .miss.go{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 45%,#29232f),#17141b);box-shadow:0 0 0 2px var(--hl2)}
+html[data-keypad]:not([data-keypad="classic"]) .dock .disp{background:#09080c;color:#fff;border-color:var(--kp-border);border-radius:var(--kp-radius);box-shadow:inset 0 0 12px color-mix(in srgb,var(--accent) 18%,transparent);text-shadow:var(--kp-glow)}
+html[data-keypad="tournament"] .dock{box-shadow:inset 0 3px 0 var(--accent)}
+html[data-keypad="tournament"] .dock .disp{box-shadow:inset 3px 0 0 var(--accent)}
+html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock button,.mods button):focus-visible{outline:2px solid var(--hl2);outline-offset:1px}
+.kp-style-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.kp-style-options button{min-height:44px;padding:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font-weight:700}
+.kp-style-options button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.kp-preview{margin:10px 0 0;pointer-events:none}
+.kp-preview .pad{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -3425,11 +3446,12 @@ let settingsFrom = "setup";
 /* ---------- device preferences (Settings screen) ---------- */
 const PREFS_KEY = "dartsScorer.prefs";
 const QS_DEF = [26,40,41,43,57,45,60,81,85,95];
-const PREF_DEF = { wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, finAsk:true, sound:false, vibrate:false, deaths:true, halveFx:true, anim:true, animOff:[], animSpeed:"1", animSound:false, animReduced:false, quick:null, startWith:"last", defaults:null };
-let prefs = (()=>{ try{ return Object.assign({}, PREF_DEF, JSON.parse(localStorage.getItem(PREFS_KEY) || "null") || {}); }catch(e){ return Object.assign({}, PREF_DEF); } })();
+const PREF_DEF = { keypadStyle:"classic", wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, finAsk:true, sound:false, vibrate:false, deaths:true, halveFx:true, anim:true, animOff:[], animSpeed:"1", animSound:false, animReduced:false, quick:null, startWith:"last", defaults:null };
+let prefs = (()=>{ try{ const saved=localStorage.getItem(PREFS_KEY); return Object.assign({}, PREF_DEF, saved ? JSON.parse(saved) || {} : {keypadStyle:localStorage.getItem(THEME_KEY)?"classic":"metallic"}); }catch(e){ return Object.assign({}, PREF_DEF); } })();
 const qs = i => (prefs.quick && Number.isFinite(prefs.quick[i])) ? prefs.quick[i] : QS_DEF[i];
 function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }catch(e){} applyPrefs(); }
 function applyPrefs(){
+  document.documentElement.dataset.keypad = ["classic","metallic","arcade","tournament"].includes(prefs.keypadStyle) ? prefs.keypadStyle : "classic";
   document.documentElement.style.setProperty("--ts", prefs.textSize==="xl" ? "1.3" : prefs.textSize==="large" ? "1.15" : "1");
   syncWake();
 }
@@ -3709,6 +3731,9 @@ function prefsHtml(section){
     <div class="card">
       ${prefRow("Text size", "Scores, targets and marks", prefSeg("textSize", [["normal","Normal"],["large","Large"],["xl","Extra large"]]))}
       ${prefRow("Keep screen awake", "Stops the screen dimming or locking while the app is open", onOff("wake"))}
+      <strong>Keypad style</strong><div class="hint">Choose a finish. All new styles follow your colour theme; scoring controls stay in the same places.</div>
+      <div class="kp-style-options">${[["classic","Classic"],["metallic","Premium Metallic"],["arcade","Neon Arcade"],["tournament","Professional Tournament"]].map(([v,l])=>`<button type="button" data-pref="keypadStyle" data-val="${v}" aria-pressed="${prefs.keypadStyle===v}">${l}</button>`).join("")}</div>
+      <div class="hint">Live appearance preview</div><div class="dock kp-preview" aria-hidden="true" inert><div class="entry"><button type="button" class="back">BACK</button><div class="disp typed">180</div><button type="button" class="miss ent">ENTER</button></div><div class="pad"><button type="button" class="k">1</button><button type="button" class="k">2</button><button type="button" class="k">3</button><button type="button" class="q">26</button><button type="button" class="k g">100</button><button type="button" class="k r">180</button></div></div>
     </div>
     ` : ""}
     ${section==="animations" ? `
