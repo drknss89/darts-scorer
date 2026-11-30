@@ -136,3 +136,11 @@ Merged ui-redesign into main at a7adb2e. Tested index.html matches bb0b60a exact
 - Adaptive layouts use 850px breakpoint; selected segmented buttons and career tabs choose contrasting black/white text.
 - Round 10 passed simulated multiplayer and UI regression. Real two-device Firebase, email, camera and Android back tests remain outstanding; owner approved merging before home testing. Security rules unchanged and not independently verified. Known minor issues: pasted room code with surrounding spaces, some light custom accent buttons, extra back press after settings reload.
 - Preserve current scoring and Halve-It V3. Animation V2 branch remains separate; future professional animation work should branch from released main after smoke tests.
+
+## Killer Danger Heart V2 release (2026-11-30)
+Merged animation-danger-heart into main at 87afa92 (PR #2), owner approved. Production index.html verified identical to tested bd782d0. Rollback branch backup/pre-danger-heart at bf13200 preserves the interface redesign.
+- dangerHeart(i) renders inline SVG metallic red heart with white ECG and 1.25s CSS double pulse; no external asset, sound, or scoring changes.
+- renderKillerBoard shows heart only during play, before match end, for non-out player with internal lives===0, turns>0, and another non-out player at max lives (active Killer). Zero is final life; elimination below zero. Do not change scoring or trigger to lives===1.
+- Static heart with master animations off or reduced motion (including OS preference). Existing flaming skull and Reaper artwork unchanged.
+- Name span .knm truncates independently; icons remain visible, stable row height, 34px below 400px and 44px otherwise. Both skull and heart use the layout fix.
+- Claude V2 report passed all trigger, undo, layout (7 sizes), 8 themes, scoring parity and simulated online checks; 25 DB operations on both versions. Real devices/Firebase still pending. Minor notes: medium names may truncate at 360px; accessible label says one life remaining while pips announce internal zero. No further production changes without approval.
