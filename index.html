@@ -618,6 +618,9 @@ html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock
 .kp-style-options button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 .kp-preview{margin:10px 0 0;pointer-events:none}
 .kp-preview .pad{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kp-preview .entry{grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1.3fr)}
+.kp-preview .disp.typed{min-width:0;padding-inline:4px;font-size:clamp(24px,8vw,36px)}
+.kp-preview .entry button{min-width:0;padding-inline:2px;font-size:clamp(15px,5vw,22px)}
 
 /* V2: distinct finishes, contrast-safe boundaries and explicit interaction states. */
 .pad .q{min-width:0}
@@ -1204,7 +1207,7 @@ function onlineOverlay(){
     return `<div class="ov"><div class="sheet online-room" role="dialog" aria-modal="true" aria-labelledby="sh">
       <h2 id="sh">Online game</h2>
       <div class="codebig">${esc(online.code)}</div>
-      <div class="hint">Friends open <b>${esc(link)}</b>, tap Play online, then enter this code to join.</div>
+      <div class="hint">Friends open <b>${esc(link)}</b>, tap Play Online (Beta), then enter this code to join.</div>
       <button type="button" class="secondary" data-act="copyInvite">Copy invite</button>
       <div class="label">Players on this phone</div>
       <div class="claims">${claimRows(match.players.map(p=>p.name), remoteClaims, myClaims())}</div>
@@ -1939,7 +1942,7 @@ function renderHome(){
     </section>
     <section class="home-play">
     <button type="button" class="home-hero" data-act="modeLocal"><span class="home-hero-copy"><small>STEP UP TO THE OCHE</small><b>GAME ON.</b><span>Your next match starts here.</span><span class="home-cta">▶ &nbsp; Play local</span></span><svg class="home-board" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="65" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>${Array.from({length:20},(_,i)=>`<path d="M70 70 L60.93 12.72 A58 58 0 0 1 79.07 12.72 Z" transform="rotate(${i*18} 70 70)" fill="${i%2?"#d9d1df":"#25202a"}"/>`).join("")}<g fill="none" stroke="var(--accent)" stroke-width="7"><circle cx="70" cy="70" r="54"/><circle cx="70" cy="70" r="33"/></g><circle cx="70" cy="70" r="9" fill="var(--accent)"/><circle cx="70" cy="70" r="4" fill="var(--hl2)"/></svg></button>
-    <button type="button" class="home-tile home-online" data-act="modeOnline"><span class="home-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span><span><b>Play online</b><small>Host or join a friend's match</small></span><span aria-hidden="true">›</span></button>
+    <button type="button" class="home-tile home-online" data-act="modeOnline"><span class="home-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span><span><b>Play Online (Beta)</b><small>Host or join a friend's match</small></span><span aria-hidden="true">›</span></button>
     </section>
     <section class="home-club">
     <div class="home-section">Your clubhouse</div>
@@ -2801,7 +2804,7 @@ function camChip(){
 }
 function camSettingsHtml(){
   const url = location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "") + "camera.html";
-  return `<div class="label">Camera scoring (beta)</div>
+  return `<div class="label">Camera Scoring (Beta)</div>
     <div class="card">
       ${cam ? `<strong>Linked · code ${esc(cam.code)}</strong>
         <div class="hint">On the camera phone, open the camera page and enter this code. The darts it sees go into the game on this device when the darts are pulled out or Next is tapped on the phone. You can still fix anything here with Undo.</div>
@@ -3588,11 +3591,11 @@ async function fxEngine(){
     return fxEng;
   }catch(e){ fxMod = null; return null; }   /* can't load (e.g. offline first run): the game just carries on */
 }
-const FX_LIST = [["maximum","180 Maximum"],["nine","Nine-darter"],["winner","Match winner"],["game","Game shot"],["high","High checkout (100+)"],
-  ["bigfish","170 Big Fish"],["shark","164 The Shark"],["elite","167 Elite checkout"],["history","161 History maker"],["bacardi","151 Bacardi"],
-  ["deadeye","150 Three bulls"],["classic","141 Classic"],["deller","138 Deller finish"],["champagne","132 Champagne finish"],["littlefish","130 Little Fish"],
-  ["shanghai","120 Shanghai checkout"],["ton","100 Ton checkout"],["motown","44 Motown"],["madhouse","Madhouse (D1)"],
-  ["round9","Round of 9 (cricket)"],["horse","White Horse"],["hat","Hat trick (3 bulls)"],["triple19","171 (three T19s)"],["bust","Bust"],["halve","Halve-It halving"]];
+const FX_LIST = [["maximum","180 Maximum"],["nine","Nine-Darter"],["winner","Match Winner"],["game","Game Shot"],["high","High Checkout (100+)"],
+  ["bigfish","170 Big Fish"],["shark","164 The Shark"],["elite","167 Elite Checkout"],["history","161 History Maker"],["bacardi","151 Bacardi"],
+  ["deadeye","150 Three Bulls"],["classic","141 Classic"],["deller","138 Deller Finish"],["champagne","132 Champagne Finish"],["littlefish","130 Little Fish"],
+  ["shanghai","120 Shanghai Checkout"],["ton","100 Ton Checkout"],["motown","44 Motown"],["madhouse","Madhouse (D1)"],
+  ["round9","Round of 9 (Cricket)"],["horse","White Horse"],["hat","Hat Trick (3 Bulls)"],["triple19","171 (Three T19s)"],["bust","Bust"],["halve","Halve-It Halving"]];
 /* every way to finish `score` with exactly n darts (double out unless dbl is false) */
 function fxWays(score, n, dbl){
   const any = [["0",0]]; for(let k=1;k<=20;k++) any.push(["S"+k,k],["D"+k,2*k],["T"+k,3*k]); any.push(["25",25],["B",50]);
@@ -3756,9 +3759,9 @@ function prefsHtml(section){
     ${section==="appearance" ? `
     <div class="label">Display</div>
     <div class="card">
-      ${prefRow("Text size", "Scores, targets and marks", prefSeg("textSize", [["normal","Normal"],["large","Large"],["xl","Extra large"]]))}
-      ${prefRow("Keep screen awake", "Stops the screen dimming or locking while the app is open", onOff("wake"))}
-      <strong>Keypad style</strong><div class="hint">Choose a finish. All new styles follow your colour theme; scoring controls stay in the same places.</div>
+      ${prefRow("Text Size", "Scores, targets and marks", prefSeg("textSize", [["normal","Normal"],["large","Large"],["xl","Extra Large"]]))}
+      ${prefRow("Keep Screen Awake", "Stops the screen dimming or locking while the app is open", onOff("wake"))}
+      <strong>Keypad Style</strong><div class="hint">Choose a finish. All new styles follow your colour theme; scoring controls stay in the same places.</div>
       <div class="kp-style-options">${[["classic","Classic"],["metallic","Premium Metallic"],["arcade","Neon Arcade"],["tournament","Professional Tournament"]].map(([v,l])=>`<button type="button" data-pref="keypadStyle" data-val="${v}" aria-pressed="${prefs.keypadStyle===v}">${l}</button>`).join("")}</div>
       <div class="hint">Live appearance preview</div><div class="dock kp-preview" aria-hidden="true" inert><div class="entry"><button type="button" class="back">BACK</button><div class="disp typed">180</div><button type="button" class="miss ent">ENTER</button></div><div class="pad"><button type="button" class="k">1</button><button type="button" class="k">2</button><button type="button" class="k">3</button><button type="button" class="q">26</button><button type="button" class="k g">100</button><button type="button" class="k r">180</button></div></div>
     </div>
@@ -3768,57 +3771,57 @@ function prefsHtml(section){
       ${prefRow("Animations", "Big moments get a full-screen animation: 180s, named checkouts, game shots and more", onOff("anim"))}
       ${prefs.anim ? `
       ${prefRow("Speed", "", prefSeg("animSpeed", [["0.75","Slower"],["1","Normal"],["1.5","Faster"],["2","Fastest"]]))}
-      ${prefRow("Animation sound", "A short tone with each animation", onOff("animSound"))}
-      ${prefRow("Reduced motion", "Shows a still card instead of moving effects, and skips the Halve-It and Killer animations", onOff("animReduced"))}
-      ${prefRow("Killer death animations", "The Reaper plays a random death over a player when they're knocked out", onOff("deaths"))}
+      ${prefRow("Animation Sound", "A short tone with each animation", onOff("animSound"))}
+      ${prefRow("Reduced Motion", "Shows a still card instead of moving effects, and skips the Halve-It and Killer animations", onOff("animReduced"))}
+      ${prefRow("Killer Death Animations", "The Reaper plays a random death over a player when they're knocked out", onOff("deaths"))}
       <div class="fxlist"><div class="hint">Turn single animations on or off. Tap ▶ to preview one (no game needed).</div>
         ${FX_LIST.map(([id,l])=>{ const on = id==="halve" ? !!prefs.halveFx : !(prefs.animOff||[]).includes(id);
           return `<div class="fxrow"><button type="button" class="fxp" data-fxprev="${id}" aria-label="Preview ${l}">▶</button><span>${l}</span><button type="button" class="fxt" data-fxtog="${id}" aria-pressed="${on}">${on?"On":"Off"}</button></div>`; }).join("")}
-        <div class="fxrow"><button type="button" class="fxp" data-act="deathPreview" aria-label="Preview a Killer death">▶</button><span>Killer death (random)</span><span></span></div>
+        <div class="fxrow"><button type="button" class="fxp" data-act="deathPreview" aria-label="Preview a Killer death">▶</button><span>Killer Death (Random)</span><span></span></div>
       </div>` : ""}
     </div>
     ` : ""}
     ${section==="sound" ? `
     <div class="card">
-      ${prefRow("Caller voice", "Reads scores out loud", prefSeg("caller", [["off","Off"],["big","Big moments"],["all","Everything"]]))}
-      <div class="hint">Big moments: 100+, 180, big cricket turns, players knocked out and game shot. Everything adds every score and “you require” on a finish.</div>
+      ${prefRow("Caller Voice", "Reads scores out loud", prefSeg("caller", [["off","Off"],["big","Big Moments"],["all","All"]]))}
+      <div class="hint">Big moments: 100+, 180, big cricket turns, players knocked out and game shot. All adds every score and “you require” on a finish.</div>
       ${voiceRows()}
-      <button type="button" class="secondary" data-act="testVoice">Test the voice</button>
-      ${prefRow("Tap sound", "A click when you enter a dart or score", onOff("sound"))}
+      <button type="button" class="secondary" data-act="testVoice">Test the Voice</button>
+      ${prefRow("Tap Sound", "A click when you enter a dart or score", onOff("sound"))}
       ${prefRow("Vibration", "A short buzz on each tap (phones only)", onOff("vibrate"))}
     </div>
     ` : ""}
     ${section==="scoring" ? `
     <div class="card">
-      ${prefRow("Checkout hints", "Show suggested finishes in X01", onOff("hints"))}
-      ${prefRow("Ask “darts used to check out”", "X01 game shot: how many darts the finishing visit took. Off counts it as 3 darts (slightly lowers averages).", onOff("finAsk"))}
-      ${prefRow("Ask “darts at the double”", "Needed for checkout % in stats. Only asked when signed in.", onOff("ddAsk"))}
-      <strong>Quick-score buttons</strong>
+      ${prefRow("Checkout Hints", "Show suggested finishes in X01", onOff("hints"))}
+      ${prefRow("Ask “Darts Used to Check Out”", "X01 game shot: how many darts the finishing visit took. Off counts it as 3 darts (slightly lowers averages).", onOff("finAsk"))}
+      ${prefRow("Ask “Darts at the Double”", "Needed for checkout % in stats. Only asked when signed in.", onOff("ddAsk"))}
+      <strong>Quick-Score Buttons</strong>
       <div class="hint">The scores down each side of the X01 and Count-Up keypads.</div>
       <div class="qsgrid">
-        <span class="hint">Left side</span><span class="hint">Right side</span>
+        <span class="hint">Left Side</span><span class="hint">Right Side</span>
         ${[0,1,2,3].map(i=>`<input type="number" inputmode="numeric" min="0" max="180" data-qs="${i}" value="${qs(i)}" aria-label="Left button ${i+1}"><input type="number" inputmode="numeric" min="0" max="180" data-qs="${i+5}" value="${qs(i+5)}" aria-label="Right button ${i+1}">`).join("")}
       </div>
-      <button type="button" class="ghost" data-act="quickReset">Reset quick scores</button>
+      <button type="button" class="ghost" data-act="quickReset">Reset Quick Scores</button>
     </div>
     ` : ""}
     ${section==="startup" ? `
     <div class="card">
-      ${prefRow("When the app opens", "Which game setup is ready to go", prefSeg("startWith", [["last","Last game played"],["default","My default"]]))}
+      ${prefRow("When the App Opens", "Which game setup is ready to go", prefSeg("startWith", [["last","Last Game Played"],["default","My Default"]]))}
       <div class="hint">Default: ${defaultSummary(prefs.defaults)}</div>
-      <div class="row" style="gap:8px"><button type="button" class="secondary" style="flex:1" data-act="saveDefault">Save current setup as default</button>${prefs.defaults ? `<button type="button" class="ghost" data-act="clearDefault">Clear</button>` : ""}</div>
+      <div class="row" style="gap:8px"><button type="button" class="secondary" style="flex:1" data-act="saveDefault">Save Current Setup as Default</button>${prefs.defaults ? `<button type="button" class="ghost" data-act="clearDefault">Clear</button>` : ""}</div>
     </div>` : ""}`;
 }
 const GEAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>`;
 const gearBtn = ()=>`<button type="button" class="ghost small gear" data-act="settings" aria-label="Settings">${GEAR}<span class="gl">Settings</span></button>`;
 let settingsSection = "";
 const SETTINGS_SECTIONS = [
- ["appearance","Appearance & display","Themes, colours and screen preferences",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18" fill="currentColor"/></svg>'],
- ["scoring","Gameplay & scoring","Checkout assistance and quick scores",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'],
+ ["appearance","Appearance & Display","Themes, colours and screen preferences",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18" fill="currentColor"/></svg>'],
+ ["scoring","Gameplay & Scoring","Checkout assistance and quick scores",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'],
  ["animations","Animations","Celebrations, previews and effects",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/></svg>'],
- ["sound","Sound & vibration","Caller voice and feedback",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>'],
- ["camera","Camera scoring","Link and manage your scoring camera",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/></svg>'],
- ["startup","Startup & defaults","Default game and startup behavior",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>']
+ ["sound","Sound & Vibration","Caller voice and feedback",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>'],
+ ["camera","Camera Scoring (Beta)","Link and manage your scoring camera",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/></svg>'],
+ ["startup","Startup & Defaults","Default game and startup behavior",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>']
 ];
 // Only category navigation adds a browser history entry; other screens retain their existing flow.
 const settingsNavSession = Math.random().toString(36).slice(2);
@@ -3866,10 +3869,10 @@ function renderSettings(){
       <button type="button" class="theme ${custom?"on":""}" data-theme="custom">${sw(c)}<span>Custom</span><small>Pick your own colours</small></button>
     </div>
     <div class="card">
-      <strong>${custom ? "Your colours" : "Make your own"}</strong>
+      <strong>${custom ? "Your Colours" : "Make Your Own"}</strong>
       <div class="hint">Changing any colour switches to Custom. It starts from the scheme you have now.</div>
-      <label class="tpick"><span>Main colour<br><small class="hint">Bars, buttons, active player</small></span><input type="color" data-tc="accent" value="${c.accent}"></label>
-      <label class="tpick"><span>Highlight colour<br><small class="hint">Cricket marks, totals, BACK</small></span><input type="color" data-tc="hl" value="${c.hl}"></label>
+      <label class="tpick"><span>Main Colour<br><small class="hint">Bars, buttons, active player</small></span><input type="color" data-tc="accent" value="${c.accent}"></label>
+      <label class="tpick"><span>Highlight Colour<br><small class="hint">Cricket marks, totals, BACK</small></span><input type="color" data-tc="hl" value="${c.hl}"></label>
       <label class="tpick"><span>Background<br><small class="hint">Keep it dark for the best contrast</small></span><input type="color" data-tc="bg" value="${c.bg}"></label>
       <div class="hint" id="tcwarn">${themeContrastWarning(c)}</div>
     </div>
@@ -4283,7 +4286,7 @@ function renderOnlineLobby(){
   const saved=savedOnline();
   app.innerHTML=`<div class="wrap narrow online-lobby">
     <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button></div>
-    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online multiplayer</h1><div class="hint">Challenge your friends from anywhere.</div></div>
+    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online Multiplayer (Beta)</h1><div class="hint">Challenge your friends from anywhere.</div></div>
     ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
     <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
     <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
