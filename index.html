@@ -197,6 +197,10 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .dock{position:relative}
 .dock.locked > :not(.lockmsg){opacity:.25;pointer-events:none}
 .board.botwait{pointer-events:none}
+.fxlist{margin-top:6px}.fxrow{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+.fxrow span{font-size:15px}.fxp{width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--gold);font-size:15px;padding:0}
+.fxt{min-width:62px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);font-weight:700;padding:0 10px}
+.fxt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .lockmsg.botmsg{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;background:rgba(0,0,0,.55)}.botd{display:flex;gap:10px;justify-content:center;align-items:center;font-size:30px}.botd span{min-width:64px;padding:2px 8px;border-radius:8px;background:var(--panel-2)}.botd b{color:var(--gold);font-size:34px}.botd .bust{color:var(--miss,#e0443e)}
 .botlvl{margin:8px 0 4px}.botval{font-family:var(--display);font-size:20px;text-align:center}.botval b{font-size:30px;color:var(--gold)}
 #botslider{width:100%;accent-color:var(--accent);height:34px}
@@ -1899,7 +1903,10 @@ function newLeg(){
     : { marks:{20:0,19:0,18:0,17:0,16:0,15:0,25:0}, points:0, darts:0, hits:0, turns:0, last:null });
   return { p, log:[], phase: g==="killer" ? "pick" : "play", round:0 };
 }
+let fxDarts = null;   /* dart tokens of the visit being committed, when the actual darts are known (bot, camera) */
+const fxTok = (n,m) => !n ? "0" : n===25 ? (m===2 ? "B" : "25") : (m===3 ? "T" : m===2 ? "D" : "S") + n;
 function tl(e){ if(!match.tlog) match.tlog = []; e.s = match.setNo; e.l = match.legNo;
+  if(e.k==="01" && fxDarts){ e.ds = fxDarts; } fxDarts = null;
   if(match.teams && ["01","cr","hv","rg","ki","co"].includes(e.k)){ const w = upIdx(e.p); if(w!==null) e.w = w; }
   match.tlog.push(e); return match.tlog.length-1; }
 /* ---------- teams: each side is one "player"; partners take turns (A1, B1, A2, B2) ---------- */
@@ -2032,12 +2039,12 @@ function botStep(key){
 }
 function botX01(key, sig){
   const L = match.leg, i = match.cur, p = L.p[i], dbl = match.opts.outMode==="double";
-  const st = botShow.st = botShow.st || { rem:p.score, isIn:p.isIn, tot:0, dd:0, done:null, k:0 };
+  const st = botShow.st = botShow.st || { rem:p.score, isIn:p.isIn, tot:0, dd:0, done:null, k:0, ds:[] };
   if(!st.done && st.k<3){
     const left = 3 - st.k, [n,m] = botX01Aim(st.rem, left, dbl, st.isIn);
     if(dbl && st.isIn && m===2 && (n===25 ? 50 : 2*n)===st.rem) st.dd++;
     const d = botLand(n, m, sig), v = d.n===25 ? 25*d.m : d.n*d.m;
-    st.k++; botShow.push(dartLabel(d.n, d.m));
+    st.k++; st.ds.push(fxTok(d.n, d.m)); botShow.push(dartLabel(d.n, d.m));
     if(!st.isIn && d.m===2 && d.n) st.isIn = true;
     if(st.isIn){
       const nr = st.rem - v;
@@ -2048,6 +2055,7 @@ function botX01(key, sig){
   }
   const setDD = () => { if(ddAsk){ const e = match.tlog[ddAsk.li]; if(e) e.dd = st.dd; ddAsk = null; } };
   botStop();
+  fxDarts = st.ds;
   if(st.done==="out"){ finish(st.k); setDD(); save(); render(); return; }
   if(st.done==="bust"){
     snapshot(); p.darts += 3; p.turns++;
@@ -2056,7 +2064,7 @@ function botX01(key, sig){
     if(dbl && st.dd){ match.tlog[li].dd = st.dd; }
     nextPlayer(); save(); render(); return;
   }
-  submitScore(st.tot); if(st.isIn && !p.isIn) p.isIn = true; setDD(); save(); render();
+  submitScore(st.tot); fxDarts = null; if(st.isIn && !p.isIn) p.isIn = true; setDD(); save(); render();
 }
 function botLock(){
   if(screen!=="game" || !match || match.over || online || !isBotTurn()) return;
@@ -2593,10 +2601,11 @@ function camApply(darts){
       if(!isIn){ if(d.m===2) isIn = true; else continue; }
       total += segVal(d.n, d.m);
       const left = rem - total;
-      if(left===0){ if(dbl && d.m!==2) return camBust(atDbl); return dd(()=>finish(k+1)); }
+      if(left===0){ if(dbl && d.m!==2) return camBust(atDbl); fxDarts = ds.slice(0,k+1).map(x=>fxTok(x.n,x.m)); return dd(()=>finish(k+1)); }
       if(left<0 || (dbl && left===1)) return camBust(atDbl);
     }
-    return dd(()=>submitScore(total));
+    fxDarts = ds.map(x=>fxTok(x.n,x.m));
+    return dd(()=>{ submitScore(total); fxDarts = null; });
   }
   if(isCO(g)){
     const left = match.leg.p[who].left, room = coMaxDarts(g) - match.leg.p[who].used;
@@ -3213,7 +3222,7 @@ let settingsFrom = "setup";
 /* ---------- device preferences (Settings screen) ---------- */
 const PREFS_KEY = "dartsScorer.prefs";
 const QS_DEF = [26,40,41,43,57,45,60,81,85,95];
-const PREF_DEF = { wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, finAsk:true, sound:false, vibrate:false, deaths:true, halveFx:true, quick:null, startWith:"last", defaults:null };
+const PREF_DEF = { wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, finAsk:true, sound:false, vibrate:false, deaths:true, halveFx:true, anim:true, animOff:[], animSpeed:"1", animSound:false, animReduced:false, quick:null, startWith:"last", defaults:null };
 let prefs = (()=>{ try{ return Object.assign({}, PREF_DEF, JSON.parse(localStorage.getItem(PREFS_KEY) || "null") || {}); }catch(e){ return Object.assign({}, PREF_DEF); } })();
 const qs = i => (prefs.quick && Number.isFinite(prefs.quick[i])) ? prefs.quick[i] : QS_DEF[i];
 function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }catch(e){} applyPrefs(); }
@@ -3303,12 +3312,121 @@ let deathSeen = null;
 function deathCheck(){
   if(!match){ deathSeen = null; return; }
   const n = (match.tlog||[]).length, now = { id:match.id, n }, prev = deathSeen; deathSeen = now;
-  if(!prev || prev.id!==now.id || !prefs.deaths || match.game!=="killer" || n<=prev.n || n-prev.n>3) return;
+  if(!prev || prev.id!==now.id || !prefs.deaths || !prefs.anim || fxReduced() || match.game!=="killer" || n<=prev.n || n-prev.n>3) return;
   match.tlog.slice(prev.n).forEach(e=>{
     if(e.k!=="out" || e.dth===undefined || !match.leg.p[e.p]) return;
     const p = e.p, num = match.leg.p[p].num;
     setTimeout(()=>Reaper.play(num, e.dth, ()=>{ const el = document.querySelector(`.kr[data-ki="${p}"]`); return el && el.getBoundingClientRect(); }), 0);
   });
+}
+/* ---------- achievement animations: Ryan's Darts Animation Engine (animation-engine.js, its own module) ----------
+   One engine for the app. It is only told about events after the game has already committed them (from match.tlog,
+   so online players see the same animations); it never decides anything about scoring. The engine queues by priority,
+   so one animation plays at a time; simultaneous events in one visit go through playBest (highest priority wins). */
+let fxMod = null, fxEng = null, fxSeen = null;
+const fxReduced = () => !!prefs.animReduced || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const fxConf = () => ({ enabled: !!prefs.anim, speed: +prefs.animSpeed || 1, sound: !!prefs.animSound, reducedMotion: !!prefs.animReduced,
+  disabled: (prefs.animOff||[]).concat(prefs.halveFx ? [] : ["halve"]) });
+async function fxEngine(){
+  try{
+    if(!fxMod) fxMod = import("./animation-engine.js");
+    const M = await fxMod;
+    if(!fxEng) fxEng = new M.DartsAnimationEngine({ stage: document.body, settings: fxConf() });
+    fxEng.settings = Object.assign({}, fxEng.settings, fxConf());
+    return fxEng;
+  }catch(e){ fxMod = null; return null; }   /* can't load (e.g. offline first run): the game just carries on */
+}
+const FX_LIST = [["maximum","180 Maximum"],["nine","Nine-darter"],["winner","Match winner"],["game","Game shot"],["high","High checkout (100+)"],
+  ["bigfish","170 Big Fish"],["shark","164 The Shark"],["elite","167 Elite checkout"],["history","161 History maker"],["bacardi","151 Bacardi"],
+  ["deadeye","150 Three bulls"],["classic","141 Classic"],["deller","138 Deller finish"],["champagne","132 Champagne finish"],["littlefish","130 Little Fish"],
+  ["shanghai","120 Shanghai checkout"],["ton","100 Ton checkout"],["motown","44 Motown"],["madhouse","Madhouse (D1)"],
+  ["round9","Round of 9 (cricket)"],["horse","White Horse"],["hat","Hat trick (3 bulls)"],["triple19","171 (three T19s)"],["bust","Bust"],["halve","Halve-It halving"]];
+/* every way to finish `score` with exactly n darts (double out unless dbl is false) */
+function fxWays(score, n, dbl){
+  const any = [["0",0]]; for(let k=1;k<=20;k++) any.push(["S"+k,k],["D"+k,2*k],["T"+k,3*k]); any.push(["25",25],["B",50]);
+  const last = dbl ? any.filter(([t])=>t[0]==="D" || t==="B") : any.filter(([t,v])=>v>0);
+  const out = [], go = (pre, left, k) => {
+    if(k===1){ last.forEach(([t,v])=>{ if(v===left) out.push(pre.concat(t)); }); return; }
+    any.forEach(([t,v])=>{ if(v>0 && v<left) go(pre.concat(t), left-v, k-1); });   /* a dart before the last must score (a miss is a different visit) */
+  };
+  go([], score, n); return out;
+}
+/* named checkout: from the actual darts when known (bot, camera); for typed totals only when the score and darts used
+   allow just one route (e.g. 170 in 3 darts is always T20 T20 Bull). Otherwise high (100+) or game shot. */
+/* the same darts in any order count as the same combination (e.g. T19 T20 Bull = T20 T19 Bull) */
+function fxNamed(M, score, darts){
+  const perms = a => a.length<=1 ? [a] : a.flatMap((x,i)=>perms(a.slice(0,i).concat(a.slice(i+1))).map(r=>[x].concat(r)));
+  const plain = M.checkoutEffect(score, darts);
+  if(plain!=="high" && plain!=="game") return plain;
+  for(const p of perms(darts)){ const id = M.checkoutEffect(score, p); if(id!=="high" && id!=="game") return id; }
+  return plain;
+}
+function fxCheckout(M, e){
+  const plain = e.start>=100 ? "high" : "game";
+  if(e.ds) return fxNamed(M, e.start, e.ds.filter(t=>t!=="0"));
+  const dbl = match.opts.outMode==="double", n = e.darts || 3;
+  if(!prefs.finAsk && n===3){ /* darts used weren't asked: only trust 3-dart finishes that can't be done in fewer */
+    if(fxWays(e.start,1,dbl).length || fxWays(e.start,2,dbl).length) return plain; }
+  const ways = fxWays(e.start, n, dbl); if(!ways.length) return plain;
+  const ids = new Set(ways.map(w=>fxNamed(M, e.start, w)));
+  return ids.size===1 ? [...ids][0] : plain;
+}
+function fxCheck(){
+  if(!match){ fxSeen = null; return; }
+  const n = (match.tlog||[]).length, overKey = match.over ? `${match.setNo}.${match.legNo}.${match.over.type}` : "";
+  const now = { id:match.id, n, overKey }, prev = fxSeen; fxSeen = now;
+  if(!prev || prev.id!==now.id || !prefs.anim) return;
+  const fresh = n>prev.n && n-prev.n<=3 ? match.tlog.slice(prev.n) : [];   /* undo, resume and big online jumps play nothing */
+  const matchEnd = overKey && overKey!==prev.overKey && match.over.type==="match" && !match.over.tie && match.players.length>1 && match.game!=="killer";
+  const legEnd = overKey && overKey!==prev.overKey && !matchEnd;
+  if(!fresh.length && !matchEnd && !legEnd) return;
+  fxEngine().then(E=>{
+    if(!E || !fxMod) return;
+    fxMod.then(M=>{
+      const cand = [], name = i => (match.players[i] && match.players[i].name) || "";
+      fresh.forEach(e=>{
+        const who = { player: name(e.p) };
+        if(e.k==="01"){
+          if(e.bust){ cand.push({ id:"bust", payload:who }); return; }
+          if(e.co){
+            cand.push({ id: fxCheckout(M, e), payload:{ score:e.start, player:name(e.p) } });
+            const legDarts = match.tlog.filter(x=>x.k==="01" && x.p===e.p && x.s===e.s && x.l===e.l).reduce((a,x)=>a+(x.co ? (x.darts||3) : 3), 0);
+            if(match.game==="501" && legDarts===9) cand.push({ id:"nine", payload:who });
+            return;
+          }
+          if(e.v===180) cand.push({ id:"maximum", payload:who });
+          const ds = e.ds || [];
+          if(ds.length===3){
+            if(ds.every(t=>t==="T19")) cand.push({ id:"triple19", payload:who });
+            else if(ds.every(t=>t[0]==="T") && new Set(ds).size===3) cand.push({ id:"horse", payload:who });
+            if(ds.every(t=>t==="B" || t==="25")) cand.push({ id:"hat", payload:who });
+          }
+        }
+        if(e.k==="cr"){
+          const d = e.d || [];
+          if(e.marks===9) cand.push({ id:"round9", payload:who });
+          if(d.length===3 && d.every(t=>/^T\d/.test(t)) && new Set(d).size===3) cand.push({ id:"horse", payload:who });
+          if(d.length===3 && d.every(t=>t==="Bull" || t==="25")) cand.push({ id:"hat", payload:who });
+        }
+      });
+      if(matchEnd) cand.push({ id:"winner", payload:{ player: name(match.over.winner) } });
+      else if(legEnd && !fresh.some(e=>e.co) && (isCricket(match.game) || is01(match.game))) cand.push({ id:"game", payload:{ player: name(match.over.winner) } });
+      if(cand.length) E.playBest(cand).catch(()=>{});
+    });
+  });
+}
+async function fxPreview(id){
+  const E = await fxEngine(); if(!E){ msg("Couldn't load the animations. Check your connection."); return; }
+  const keep = E.settings; E.settings = Object.assign({}, keep, { enabled:true, disabled:[] });
+  const P = { maximum:{}, high:{ score:121 }, game:{ score:40 }, winner:{} }[id] || {};
+  let tmp = null;
+  try{
+    if(id==="halve"){
+      tmp = document.createElement("div"); tmp.textContent = "87";
+      Object.assign(tmp.style, { position:"fixed", left:"50%", top:"40%", transform:"translate(-50%,-50%)", font:"800 72px var(--display)", color:"var(--gold)", zIndex:"50" });
+      document.body.appendChild(tmp); await E.play("halve", { scoreElement: tmp, originalScore: 87 });
+    } else await E.play(id, Object.assign({ player: (people()[0] && people()[0].name) || "Preview" }, P));
+  }catch(e){} finally{ if(tmp) tmp.remove(); E.settings = Object.assign({}, E.settings, fxConf()); }
 }
 /* Halve-It halving animation. The visuals live in halveit-anim.js (a separate, reusable component).
    The game has already halved the score (Math.ceil); this only plays the effect, once per halving,
@@ -3318,7 +3436,7 @@ const loadHalveFx = () => halveMod || (halveMod = import("./halveit-anim.js").ca
 function halveCheck(){
   if(!match){ halveSeen = null; return; }
   const n = (match.tlog||[]).length, now = { id:match.id, n }, prev = halveSeen; halveSeen = now;
-  if(!prev || prev.id!==now.id || !prefs.halveFx || match.game!=="halveit" || n<=prev.n || n-prev.n>3) return;
+  if(!prev || prev.id!==now.id || !prefs.halveFx || !prefs.anim || match.game!=="halveit" || n<=prev.n || n-prev.n>3) return;
   match.tlog.slice(prev.n).forEach(e=>{
     if(e.k!=="hv" || !e.halved) return;
     const before = Number.isSafeInteger(e.before) ? e.before : null;
@@ -3338,9 +3456,9 @@ function queueHalve(p, before){
   halveBlock(true);
   halveQueue = halveQueue.then(async ()=>{
     try{
-      const fx = await loadHalveFx();
       const el = document.querySelector(`.side[data-si="${p}"] .big`);
-      if(el) await fx.animateHalveIt(el, before, { onCommit: ()=>{} });
+      const E = await fxEngine();
+      if(el && E) await E.play("halve", { scoreElement: el, originalScore: before });
     }catch(err){ /* if the animation can't load (e.g. offline first run), the game just carries on */ }
   }).finally(()=>{ halveBlock(false); });
 }
@@ -3387,9 +3505,20 @@ function prefsHtml(){
     <div class="card">
       ${prefRow("Text size", "Scores, targets and marks", prefSeg("textSize", [["normal","Normal"],["large","Large"],["xl","Extra large"]]))}
       ${prefRow("Keep screen awake", "Stops the screen dimming or locking while the app is open", onOff("wake"))}
+    </div>
+    <div class="label">Animations</div>
+    <div class="card">
+      ${prefRow("Animations", "Big moments get a full-screen animation: 180s, named checkouts, game shots and more", onOff("anim"))}
+      ${prefs.anim ? `
+      ${prefRow("Speed", "", prefSeg("animSpeed", [["0.75","Slower"],["1","Normal"],["1.5","Faster"],["2","Fastest"]]))}
+      ${prefRow("Animation sound", "A short tone with each animation", onOff("animSound"))}
+      ${prefRow("Reduced motion", "Shows a still card instead of moving effects, and skips the Halve-It and Killer animations", onOff("animReduced"))}
       ${prefRow("Killer death animations", "The Reaper plays a random death over a player when they're knocked out", onOff("deaths"))}
-      ${prefRow("Halve-It halving animation", "A sword slices the score in half when a player is halved", onOff("halveFx"))}
-      <button type="button" class="secondary" data-act="deathPreview">Preview a death</button>
+      <div class="fxlist"><div class="hint">Turn single animations on or off. Tap ▶ to preview one (no game needed).</div>
+        ${FX_LIST.map(([id,l])=>{ const on = id==="halve" ? !!prefs.halveFx : !(prefs.animOff||[]).includes(id);
+          return `<div class="fxrow"><button type="button" class="fxp" data-fxprev="${id}" aria-label="Preview ${l}">▶</button><span>${l}</span><button type="button" class="fxt" data-fxtog="${id}" aria-pressed="${on}">${on?"On":"Off"}</button></div>`; }).join("")}
+        <div class="fxrow"><button type="button" class="fxp" data-act="deathPreview" aria-label="Preview a Killer death">▶</button><span>Killer death (random)</span><span></span></div>
+      </div>` : ""}
     </div>
     <div class="label">Sound</div>
     <div class="card">
@@ -3849,7 +3978,7 @@ function render(){
     fitGame();
     callerCheck();
     deathCheck();
-    halveCheck();
+    halveCheck(); fxCheck();
     botLock(); botCheck();
     if(online && !match.over && !isMyTurn()){
       const dock = app.querySelector(".dock");
@@ -3880,6 +4009,11 @@ app.addEventListener("click", e=>{
   if(d.act==="camOff"){ camUnlink(); return; }
   if(d.act==="deathPreview"){ const nums=[...Array(20).keys()].map(k=>k+1).concat([25]); Reaper.play(nums[Math.floor(Math.random()*21)], Math.floor(Math.random()*Reaper.count()), ()=>{ const b=document.querySelector('[data-act="deathPreview"]'); return b && b.getBoundingClientRect(); }); return; }
   if(d.act==="themeReset"){ theme = { preset:"icon" }; saveTheme(); render(); return; }
+  if(d.fxprev){ fxPreview(d.fxprev); return; }
+  if(d.fxtog){ const id = d.fxtog;
+    if(id==="halve") prefs.halveFx = !prefs.halveFx;
+    else { const off = new Set(prefs.animOff||[]); off.has(id) ? off.delete(id) : off.add(id); prefs.animOff = [...off]; }
+    savePrefs(); render(); return; }
   if(d.pref!==undefined){
     const v = d.val==="true" ? true : d.val==="false" ? false : d.val;
     if(d.pref==="startWith" && v==="default" && !prefs.defaults){ msg("Save a default setup first"); return; }
