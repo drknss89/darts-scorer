@@ -618,6 +618,19 @@ html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock
 .kp-style-options button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 .kp-preview{margin:10px 0 0;pointer-events:none}
 .kp-preview .pad{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* V2: distinct finishes, contrast-safe boundaries and explicit interaction states. */
+.pad .q{min-width:0}
+html[data-keypad="metallic"]{--kp-key:linear-gradient(165deg,#f5f4f6 0%,var(--kp-light) 38%,#a9a6b0 100%);--kp-border:var(--kp-edge);--kp-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #0004;--kp-radius:9px}
+html[data-keypad="arcade"]{--kp-key:#100b18;--kp-border:var(--kp-edge);--kp-shadow:inset 0 0 0 1px var(--kp-edge),inset 0 0 12px color-mix(in srgb,var(--accent) 55%,transparent),0 0 7px var(--kp-edge);--kp-glow:0 0 8px var(--kp-edge)}
+html[data-keypad="tournament"]{--kp-key:color-mix(in srgb,var(--accent) 24%,#24262a);--kp-border:var(--kp-edge);--kp-radius:3px;--kp-shadow:inset 0 -3px 0 #0009}
+html[data-keypad="metallic"] :is(.pad .k:not(.g):not(.r):not(.clr):not(.bullk),.dock .back,.mods button){color:#15121a}
+html[data-keypad="arcade"] .dock{box-shadow:inset 0 0 0 1px var(--kp-edge),0 0 9px var(--kp-edge)}
+html[data-keypad]:not([data-keypad="classic"]) :is(.cnum,.cmod){background:var(--kp-target);color:var(--kp-target-ink);border:0;box-shadow:inset 0 0 0 1px var(--kp-edge),var(--kp-shadow);padding-inline:0}
+html[data-keypad="metallic"] :is(.cnum,.cmod){box-shadow:inset 0 2px 0 #fff6,inset 0 -3px 0 #0005,inset 0 0 0 1px var(--kp-edge)}
+html[data-keypad="tournament"] :is(.cnum,.cmod){text-shadow:none;box-shadow:inset 0 0 0 1px var(--kp-edge),inset 0 -3px 0 #0009}
+html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock .back,.dock .miss,.mods button):disabled{background:#101014;color:#77717e;border-color:#38343e;box-shadow:inset 0 0 0 1px #38343e;text-shadow:none;opacity:1;filter:none}
+html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock .back,.dock .miss,.mods button):enabled:active{background:var(--kp-edge);color:#101014;border-color:#fff;box-shadow:inset 0 3px 6px #0008,inset 0 0 0 2px #fff;filter:none;text-shadow:none;transform:translateY(1px)}
 </style>
 </head>
 <body>
@@ -3421,7 +3434,9 @@ function themeContrastWarning(c){
 function applyTheme(){
   const c = themeColors(theme), A = c.accent, H = c.hl, B = c.bg, N = c.neon || mixHex(A,"#ffffff",.7);
   const hl2 = mixHex(H,"#ffffff",.75);
+  const kpTarget=mixHex(A,"#000000",.78), kpLight=mixHex(A,"#ffffff",.22);
   const v = {
+    "--kp-edge":mixHex(A,"#ffffff",.42), "--kp-target":kpTarget, "--kp-target-ink":lumHex(kpTarget)>.1791287847?"#000":"#fff", "--kp-light":kpLight,
     "--bg":B,
     "--panel":mixHex(A, mixHex("#ffffff",B,.055), .05),
     "--panel-2":mixHex(A, mixHex("#ffffff",B,.13), .07),
@@ -3447,11 +3462,20 @@ let settingsFrom = "setup";
 const PREFS_KEY = "dartsScorer.prefs";
 const QS_DEF = [26,40,41,43,57,45,60,81,85,95];
 const PREF_DEF = { keypadStyle:"classic", wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, finAsk:true, sound:false, vibrate:false, deaths:true, halveFx:true, anim:true, animOff:[], animSpeed:"1", animSound:false, animReduced:false, quick:null, startWith:"last", defaults:null };
-let prefs = (()=>{ try{ const saved=localStorage.getItem(PREFS_KEY); return Object.assign({}, PREF_DEF, saved ? JSON.parse(saved) || {} : {keypadStyle:localStorage.getItem(THEME_KEY)?"classic":"metallic"}); }catch(e){ return Object.assign({}, PREF_DEF); } })();
+const KEYPAD_STYLES=["classic","metallic","arcade","tournament"];
+let prefs = (()=>{ try{
+  const saved=localStorage.getItem(PREFS_KEY);
+  const existing=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).some(k=>k&&k.startsWith("dartsScorer."));
+  const p=Object.assign({},PREF_DEF,saved!==null ? JSON.parse(saved)||{} : {keypadStyle:existing?"classic":"metallic"});
+  if(!KEYPAD_STYLES.includes(p.keypadStyle)) p.keypadStyle="classic";
+  return p;
+}catch(e){return Object.assign({},PREF_DEF);} })();
+try{localStorage.setItem(PREFS_KEY,JSON.stringify(prefs));}catch(e){}
 const qs = i => (prefs.quick && Number.isFinite(prefs.quick[i])) ? prefs.quick[i] : QS_DEF[i];
 function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }catch(e){} applyPrefs(); }
 function applyPrefs(){
-  document.documentElement.dataset.keypad = ["classic","metallic","arcade","tournament"].includes(prefs.keypadStyle) ? prefs.keypadStyle : "classic";
+  if(!KEYPAD_STYLES.includes(prefs.keypadStyle)) prefs.keypadStyle="classic";
+  document.documentElement.dataset.keypad = prefs.keypadStyle;
   document.documentElement.style.setProperty("--ts", prefs.textSize==="xl" ? "1.3" : prefs.textSize==="large" ? "1.15" : "1");
   syncWake();
 }
