@@ -618,6 +618,9 @@ html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock
 .kp-style-options button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 .kp-preview{margin:10px 0 0;pointer-events:none}
 .kp-preview .pad{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kp-preview .entry{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr)}
+.kp-preview .disp.typed{min-width:0;padding-inline:4px;font-size:clamp(24px,8vw,36px)}
+.kp-preview .entry button{min-width:0;padding-inline:2px}
 
 /* V2: distinct finishes, contrast-safe boundaries and explicit interaction states. */
 .pad .q{min-width:0}
@@ -3588,11 +3591,11 @@ async function fxEngine(){
     return fxEng;
   }catch(e){ fxMod = null; return null; }   /* can't load (e.g. offline first run): the game just carries on */
 }
-const FX_LIST = [["maximum","180 Maximum"],["nine","Nine-darter"],["winner","Match winner"],["game","Game shot"],["high","High checkout (100+)"],
-  ["bigfish","170 Big Fish"],["shark","164 The Shark"],["elite","167 Elite checkout"],["history","161 History maker"],["bacardi","151 Bacardi"],
-  ["deadeye","150 Three bulls"],["classic","141 Classic"],["deller","138 Deller finish"],["champagne","132 Champagne finish"],["littlefish","130 Little Fish"],
-  ["shanghai","120 Shanghai checkout"],["ton","100 Ton checkout"],["motown","44 Motown"],["madhouse","Madhouse (D1)"],
-  ["round9","Round of 9 (cricket)"],["horse","White Horse"],["hat","Hat trick (3 bulls)"],["triple19","171 (three T19s)"],["bust","Bust"],["halve","Halve-It halving"]];
+const FX_LIST = [["maximum","180 Maximum"],["nine","Nine-Darter"],["winner","Match Winner"],["game","Game Shot"],["high","High Checkout (100+)"],
+  ["bigfish","170 Big Fish"],["shark","164 The Shark"],["elite","167 Elite Checkout"],["history","161 History Maker"],["bacardi","151 Bacardi"],
+  ["deadeye","150 Three Bulls"],["classic","141 Classic"],["deller","138 Deller Finish"],["champagne","132 Champagne Finish"],["littlefish","130 Little Fish"],
+  ["shanghai","120 Shanghai Checkout"],["ton","100 Ton Checkout"],["motown","44 Motown"],["madhouse","Madhouse (D1)"],
+  ["round9","Round of 9 (Cricket)"],["horse","White Horse"],["hat","Hat Trick (3 Bulls)"],["triple19","171 (Three T19s)"],["bust","Bust"],["halve","Halve-It Halving"]];
 /* every way to finish `score` with exactly n darts (double out unless dbl is false) */
 function fxWays(score, n, dbl){
   const any = [["0",0]]; for(let k=1;k<=20;k++) any.push(["S"+k,k],["D"+k,2*k],["T"+k,3*k]); any.push(["25",25],["B",50]);
@@ -3780,8 +3783,8 @@ function prefsHtml(section){
     ` : ""}
     ${section==="sound" ? `
     <div class="card">
-      ${prefRow("Caller Voice", "Reads scores out loud", prefSeg("caller", [["off","Off"],["big","Big Moments"],["all","Everything"]]))}
-      <div class="hint">Big moments: 100+, 180, big cricket turns, players knocked out and game shot. Everything adds every score and “you require” on a finish.</div>
+      ${prefRow("Caller Voice", "Reads scores out loud", prefSeg("caller", [["off","Off"],["big","Big Moments"],["all","All"]]))}
+      <div class="hint">Big moments: 100+, 180, big cricket turns, players knocked out and game shot. All adds every score and “you require” on a finish.</div>
       ${voiceRows()}
       <button type="button" class="secondary" data-act="testVoice">Test the Voice</button>
       ${prefRow("Tap Sound", "A click when you enter a dart or score", onOff("sound"))}
@@ -3866,10 +3869,10 @@ function renderSettings(){
       <button type="button" class="theme ${custom?"on":""}" data-theme="custom">${sw(c)}<span>Custom</span><small>Pick your own colours</small></button>
     </div>
     <div class="card">
-      <strong>${custom ? "Your colours" : "Make your own"}</strong>
+      <strong>${custom ? "Your Colours" : "Make Your Own"}</strong>
       <div class="hint">Changing any colour switches to Custom. It starts from the scheme you have now.</div>
-      <label class="tpick"><span>Main colour<br><small class="hint">Bars, buttons, active player</small></span><input type="color" data-tc="accent" value="${c.accent}"></label>
-      <label class="tpick"><span>Highlight colour<br><small class="hint">Cricket marks, totals, BACK</small></span><input type="color" data-tc="hl" value="${c.hl}"></label>
+      <label class="tpick"><span>Main Colour<br><small class="hint">Bars, buttons, active player</small></span><input type="color" data-tc="accent" value="${c.accent}"></label>
+      <label class="tpick"><span>Highlight Colour<br><small class="hint">Cricket marks, totals, BACK</small></span><input type="color" data-tc="hl" value="${c.hl}"></label>
       <label class="tpick"><span>Background<br><small class="hint">Keep it dark for the best contrast</small></span><input type="color" data-tc="bg" value="${c.bg}"></label>
       <div class="hint" id="tcwarn">${themeContrastWarning(c)}</div>
     </div>
@@ -4283,7 +4286,7 @@ function renderOnlineLobby(){
   const saved=savedOnline();
   app.innerHTML=`<div class="wrap narrow online-lobby">
     <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button></div>
-    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online multiplayer</h1><div class="hint">Challenge your friends from anywhere.</div></div>
+    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online Multiplayer (Beta)</h1><div class="hint">Challenge your friends from anywhere.</div></div>
     ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
     <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
     <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
