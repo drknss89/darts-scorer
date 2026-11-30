@@ -1069,6 +1069,8 @@ let fb = null;            // firebase.database()
 let gameRef = null;
 let remoteClaims = {};    // player index -> device id
 let joinState = null;     // { code, players, claims, pick:[] } while joining
+// Capture pre-existing app data before this launch creates its device ID.
+const keypadExistingUser = (()=>{try{return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).some(k=>k&&k.startsWith("dartsScorer."));}catch(e){return true;}})();
 const deviceId = (() => {
   try{ let d = localStorage.getItem("dartsScorer.device"); if(!d){ d = Math.random().toString(36).slice(2,10); localStorage.setItem("dartsScorer.device", d); } return d; }
   catch(e){ return Math.random().toString(36).slice(2,10); }
@@ -3465,7 +3467,7 @@ const PREF_DEF = { keypadStyle:"classic", wake:true, caller:"off", voice:"", rat
 const KEYPAD_STYLES=["classic","metallic","arcade","tournament"];
 let prefs = (()=>{ try{
   const saved=localStorage.getItem(PREFS_KEY);
-  const existing=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).some(k=>k&&k.startsWith("dartsScorer."));
+  const existing=keypadExistingUser;
   const p=Object.assign({},PREF_DEF,saved!==null ? JSON.parse(saved)||{} : {keypadStyle:existing?"classic":"metallic"});
   if(!KEYPAD_STYLES.includes(p.keypadStyle)) p.keypadStyle="classic";
   return p;
