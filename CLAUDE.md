@@ -125,3 +125,14 @@ Needs real two-phone testing, so wait until Ryan has time.
 
 ## Working with Ryan
 He's on an Android phone (Samsung Fold). Keep steps phone-friendly and test changes before pushing.
+
+## Interface redesign release (2026-11-30)
+Merged ui-redesign into main at a7adb2e. Tested index.html matches bb0b60a exactly. Rollback branch: backup/pre-ui-redesign (0bcfa8c).
+- Signed-in home dashboard: local play, online lobby, conditional resume/reconnect/session, clubhouse links.
+- Settings: six categories, category history navigation, existing preferences retained.
+- Setup: quick start and game cards, adaptive rules/format and player panels; stepper guard excludes data-d.
+- Players & Stats: directory, career overview/X01/Cricket/Other/Sessions, date filters, weighted averages and chart, records podium and rankings. Filters do not reread history.
+- Online multiplayer: dedicated signed-in lobby, host setup, join code, saved reconnect; existing online protocol and claims unchanged.
+- Adaptive layouts use 850px breakpoint; selected segmented buttons and career tabs choose contrasting black/white text.
+- Round 10 passed simulated multiplayer and UI regression. Real two-device Firebase, email, camera and Android back tests remain outstanding; owner approved merging before home testing. Security rules unchanged and not independently verified. Known minor issues: pasted room code with surrounding spaces, some light custom accent buttons, extra back press after settings reload.
+- Preserve current scoring and Halve-It V3. Animation V2 branch remains separate; future professional animation work should branch from released main after smoke tests.
