@@ -64,7 +64,7 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{flex:1 1 0;min-width:64px;padding:12px 8px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);font-family:var(--display);font-weight:700;font-size:20px}
-.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--career-accent-ink,#fff)}
 .seg.small button{font-size:17px;padding:10px 6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .stepper{display:flex;align-items:center;gap:6px}
@@ -317,7 +317,171 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 @media (min-width:700px) and (min-height:600px){ .ov .sheet:not(.wide):not(.rules){max-width:440px;transform:scale(1.1)} }
 @media (min-width:700px) and (min-height:900px){ .ov .sheet:not(.wide):not(.rules){transform:scale(1.25)} }
 
+
+/* Home dashboard: isolated from scoring and setup screens */
+.home-dashboard .home-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.home-dashboard .home-header h1{margin:3px 0}
+.home-dashboard .home-kicker,.home-dashboard .home-hero small{font-size:11px;font-weight:800;letter-spacing:.14em}
+.home-dashboard .home-kicker{color:var(--accent)}
+.home-dashboard .home-account{display:grid;gap:3px;overflow-wrap:anywhere;margin-bottom:14px}
+.home-dashboard .home-hero{position:relative;isolation:isolate;overflow:hidden;display:block;text-align:left;width:100%;min-height:176px;padding:20px;border-radius:20px;background:linear-gradient(120deg,var(--panel),var(--accent-lo));border:1px solid var(--accent);color:inherit}
+.home-dashboard .home-hero-copy{position:relative;z-index:1;display:grid;gap:7px;max-width:70%}
+.home-dashboard .home-hero-copy b{font-family:var(--display);font-size:clamp(30px,8vw,48px);line-height:1}
+.home-dashboard .home-hero-copy>span{font-size:13px}
+.home-dashboard .home-cta{justify-self:start;background:var(--accent);color:white;border-radius:9px;padding:10px 14px;font-weight:700;margin-top:6px}
+.home-dashboard .home-board{position:absolute;right:-12px;top:50%;transform:translateY(-50%) rotate(-9deg);width:42%;max-width:180px;opacity:.48;pointer-events:none}
+.home-dashboard .home-tile{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:1px solid var(--panel-2);border-radius:15px;padding:14px;color:inherit;min-height:76px}
+.home-dashboard .home-online{width:100%;margin:12px 0}
+.home-dashboard .home-online>span:nth-child(2){flex:1;display:grid;gap:4px}
+.home-dashboard .home-tile small{display:block;font-size:12px;opacity:.8;line-height:1.3;font-weight:400}
+.home-dashboard .home-symbol{font-size:25px;color:var(--accent)}
+.home-dashboard .home-section{font-weight:800;font-size:18px;margin:18px 0 10px}
+.home-dashboard .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.home-dashboard .home-grid .home-tile{display:flex;align-items:center;gap:12px;min-width:0;min-height:76px;width:100%}.home-dashboard .home-tile-copy{display:grid;gap:4px;flex:1;min-width:0}.home-dashboard .home-tile-copy b{display:block;line-height:1.25}.home-dashboard .home-tile-copy small{display:block;line-height:1.35}
+.home-dashboard button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Responsive dashboard refinements */
+.home-dashboard .home-symbol svg{width:26px;height:26px;display:block}
+.home-dashboard .home-continue[hidden]{display:none}
+.home-dashboard .home-continue .resume{margin-bottom:10px}
+.home-dashboard .home-resume-actions button{white-space:normal}
+@media(max-width:380px){.home-dashboard .home-resume-actions{flex-direction:column;align-items:stretch}.home-dashboard .home-resume-actions button{width:100%}}
+@media(min-width:850px){.wrap.narrow.home-dashboard{max-width:1060px}.home-dashboard .home-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"play continue" "club continue";grid-template-rows:auto 1fr;gap:12px 22px;align-items:start}.home-dashboard .home-play{grid-area:play}.home-dashboard .home-continue{grid-area:continue}.home-dashboard .home-club{grid-area:club}.home-dashboard .home-section{margin-top:0}.home-dashboard .home-continue[hidden]+.home-play+.home-club{grid-area:continue}}
+@media(max-width:849px){.home-dashboard .has-continue .home-hero{min-height:76px;padding:12px 16px}.home-dashboard .has-continue .home-hero-copy{max-width:100%;gap:0}.home-dashboard .has-continue .home-hero-copy>small,.home-dashboard .has-continue .home-hero-copy>b,.home-dashboard .has-continue .home-hero-copy>span:not(.home-cta),.home-dashboard .has-continue .home-board{display:none}.home-dashboard .has-continue .home-cta{margin:0;background:none;color:inherit;font-size:18px;padding:8px 0}}
+.settings-hub .contrast-alert{background:#fff1cc;color:#352000;border:1px solid #b88725;border-radius:12px;padding:12px;margin-bottom:12px}.settings-hub .contrast-alert button{background:#352000;color:#fff;border:0;margin-top:8px;width:100%}.settings-hub .contrast-alert[hidden]{display:none}
+
+/* Game selection only: existing actions and setup steps are unchanged */
+.game-selection .selection-heading{padding:16px 0}
+.game-selection .selection-heading h1{margin:4px 0}
+.game-selection .selection-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.game-selection .selection-layout{display:grid;gap:16px}
+.game-selection .selection-layout h2{font-size:20px;margin:0 0 10px}
+.game-selection .selection-quick .qps{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.game-selection .selection-quick .qp{min-height:66px;text-align:left;border-radius:14px}
+.game-selection .selection-custom .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.game-selection .selection-custom .tabs button{min-height:44px;white-space:normal}
+.game-selection .selection-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.game-selection .selection-games button{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;min-height:64px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);color:inherit;white-space:normal}
+.game-selection .selection-games button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-tint)}
+.game-selection button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(min-width:850px){.wrap.game-selection{max-width:1060px}.game-selection .selection-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:22px}}
+/* Configuration and player selection, scoped away from scoring */
+.setup-config .setup-heading{padding:16px 0}
+.setup-config .setup-heading h1{margin:4px 0}
+.setup-config .selection-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.setup-config .setup-options-grid,.setup-config .setup-players-grid{display:grid;gap:12px;align-items:start}
+.setup-config .setup-players-grid[hidden]{display:none}
+.setup-config .setup-panel{min-width:0;margin:0;padding:16px;border-radius:16px}
+.setup-config .setup-panel h2{font-size:20px;margin:0 0 14px}
+.setup-config .setup-panel h3{font-size:16px;margin:18px 0 8px}
+.setup-config .setup-panel .seg button{min-height:44px;white-space:normal}
+.setup-config .setup-summary{margin-top:12px}
+.setup-config .pblock{padding:8px 0;border-bottom:1px solid var(--line)}
+.setup-config .pblock:last-child{border-bottom:0}
+.setup-config button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(min-width:850px){.wrap.setup-config{max-width:1060px}.setup-config .setup-options-grid,.setup-config .setup-players-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.setup-config .setup-options-grid>section:only-child{grid-column:1/-1}}
+@media(max-width:849px){.game-selection .selection-quick .qp{min-height:48px;padding:8px 12px}.game-selection .selection-quick .qps{gap:6px}}
+ .setup-config .setup-leg-order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.setup-config .setup-leg-order button:last-child{grid-column:1/-1}
+.setup-config .setup-panel[hidden]{display:none}
+@media(min-width:850px){.setup-config .setup-players-grid:has(>section[hidden])>section:first-child{grid-column:1/-1}}
+/* Player directory */
+.player-directory .directory-heading{padding:16px 0}
+.player-directory .directory-heading h1{margin:4px 0}
+.player-directory .directory-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.player-directory .directory-records{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:82px;border-radius:16px}
+.player-directory .directory-copy{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
+.player-directory .directory-icon,.player-directory .directory-avatar{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--accent-tint);color:var(--hl2);font-size:22px;font-weight:800}
+.player-directory .directory-icon svg{width:26px;height:26px}
+.player-directory .directory-grid{display:grid;gap:12px}
+.player-directory .directory-grid .pcard{min-width:0;margin:0;padding:16px;border-radius:16px}
+.player-directory .directory-profile{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.player-directory .directory-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.player-directory .directory-actions button{min-height:44px;white-space:normal}
+.player-directory .directory-actions .directory-stats{grid-column:1/-1}
+.player-directory .directory-add{margin-top:14px;width:100%}
+@media(min-width:850px){.wrap.narrow.player-directory{max-width:1060px}.player-directory .directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Directory polish and career dashboard */
+.player-directory button.choice.directory-records{display:flex;flex-direction:row;align-items:center;text-align:left;color:inherit}
+.player-directory .choice.directory-records .directory-copy{display:grid;opacity:1}
+.player-directory .choice.directory-records .directory-copy b{font-size:20px;color:inherit}
+.player-directory .directory-profile{width:100%;background:none;border:0;color:inherit;text-align:left;padding:0;min-height:54px}
+.player-directory .directory-grid .pcard{display:flex;flex-direction:column}
+.player-directory .directory-actions{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:auto}
+.player-directory .directory-actions.owner{grid-template-columns:repeat(2,minmax(0,1fr))}
+.player-directory .directory-actions button{padding:8px 4px;font-size:14px}
+@media(max-width:380px){.setup-config .setup-leg-order{grid-template-columns:1fr}}
+.career-dashboard .career-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.career-dashboard .career-heading h2{margin:0;overflow-wrap:anywhere}
+.career-dashboard .career-avatar{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:var(--accent-tint);color:var(--hl2);font-size:26px;font-weight:800}
+.career-dashboard .career-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.career-dashboard .career-kpi{padding:12px;background:var(--panel-2);border-radius:12px;min-width:0}
+.career-dashboard .career-kpi strong{display:block;font-size:26px;font-family:var(--display)}
+.career-dashboard .career-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+.career-dashboard .career-tabs button{min-height:44px;white-space:normal}
+.career-dashboard .career-chart{width:100%;height:auto;display:block}
+.career-dashboard .career-section{margin:16px 0}
+.career-dashboard .career-section h3{margin:0 0 8px}
+.career-dashboard .hrow{overflow-wrap:anywhere}
+@media(min-width:850px){.career-dashboard .career-kpis,.career-dashboard .career-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Career and records refinements */
+.player-directory .choice.alt.directory-records .directory-copy b{color:var(--chalk)}
+.career-dashboard .career-tabs{display:flex;overflow-x:auto;gap:6px;padding:2px 0 6px}
+.career-dashboard .career-tabs button{flex:1 0 auto;white-space:nowrap;padding:8px 12px;font-size:14px}
+.career-dashboard .career-tabs button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.records-dashboard .records-heading{padding:16px 0}
+.records-dashboard .records-heading h1{margin:4px 0}
+.records-dashboard .records-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.records-dashboard .records-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.records-dashboard .record-tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.records-dashboard .record-tile strong{display:block;font-family:var(--display);font-size:26px;color:var(--hl2)}
+.records-dashboard .records-section{margin:18px 0}
+.records-dashboard .records-section h2{margin:0 0 10px}
+.records-dashboard .records-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0}
+.records-dashboard .podium-person{flex:1;min-width:0;text-align:center;overflow-wrap:anywhere}
+.records-dashboard .podium-avatar{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--hl2);border-radius:50%;margin:0 auto 6px;font-weight:800}
+.records-dashboard .podium-block{display:grid;place-items:center;border-radius:8px 8px 0 0;color:#17141b;font-weight:800;font-size:24px;margin-top:6px}
+.records-dashboard .rank-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.records-dashboard .rank-row:last-child{border-bottom:0}
+.records-dashboard .rank-row strong,.records-dashboard .rank-row .hint{overflow-wrap:anywhere}
+.records-dashboard .rank-number{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--panel-2);font-weight:800}
+.records-dashboard .rank-value{font-family:var(--display);font-size:24px;font-weight:800}
+.records-dashboard .records-metric{width:100%;min-height:44px}
+@media(min-width:850px){.wrap.narrow.records-dashboard{max-width:1060px}.records-dashboard .records-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}}
+/* Online lobby and career fixes */
+.career-dashboard .career-tabs{flex-shrink:0}
+.career-dashboard .career-tabs button[aria-pressed="true"]{color:var(--career-accent-ink,#fff)}
+.online-lobby .lobby-heading h1{margin:4px 0}
+.online-lobby .lobby-kicker{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.14em}
+.online-lobby .lobby-grid{display:grid;gap:12px}
+.online-lobby .lobby-panel{margin:0;min-width:0;padding:18px;border-radius:16px;display:flex;flex-direction:column;gap:12px}
+.online-lobby .lobby-panel h2{margin:0}
+.online-lobby .lobby-host{background:linear-gradient(135deg,var(--panel),var(--accent-tint))}
+.online-lobby .lobby-panel button{min-height:44px}
+.online-lobby .lobby-panel input{box-sizing:border-box;width:100%;min-width:0;min-height:52px;padding:10px 12px;text-transform:uppercase;letter-spacing:.2em;text-align:center;font:700 24px var(--display);letter-spacing:.2em;background:var(--panel-2);color:var(--chalk);border:1px solid var(--line);border-radius:10px}
+.online-lobby .lobby-panel input:focus{outline:2px solid var(--accent);outline-offset:2px}
+.online-lobby .lobby-saved-code{text-align:center;padding:12px;background:var(--panel-2);border-radius:10px}
+.online-lobby .lobby-saved-code strong{display:block;font:700 30px var(--display);letter-spacing:.15em;color:var(--hl2)}
+.online-lobby .lobby-reconnect button{width:100%}
+.online-lobby .lobby-panel .primary{margin-top:auto}
+.online-room .codebig{flex-shrink:0;letter-spacing:.15em}
+.online-room .claims{flex-shrink:0}
+.online-room .room-heading{margin-bottom:8px}
+@media(min-width:850px){.wrap.narrow.online-lobby{max-width:1060px}.online-lobby .lobby-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* settings */
+.settings-hub .settings-heading{padding:12px 0 18px}
+.settings-hub .settings-heading h1{margin:4px 0}
+.settings-hub .settings-kicker{color:var(--accent);font-weight:800;font-size:12px;letter-spacing:.16em}
+.settings-hub .settings-nav{display:grid;gap:10px}
+.settings-hub .settings-category{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:76px;padding:12px;background:var(--panel);color:inherit;border:1px solid var(--panel-2);border-radius:16px}
+.settings-hub .settings-category:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.settings-hub .settings-icon{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:12px;background:var(--panel-2);color:var(--accent);font-size:25px}
+.settings-hub .settings-icon svg{width:24px;height:24px}
+.settings-hub .settings-copy{display:grid;gap:4px;flex:1;min-width:0}
+.settings-hub .settings-copy strong{font-size:18px;line-height:1.15}
+.settings-hub .settings-copy small{font-size:13px;line-height:1.3;opacity:.8;font-weight:400}
+.settings-hub .settings-chevron{font-size:28px;opacity:.65}
+
 .gear{display:inline-flex;align-items:center;gap:6px}
 .gear svg{width:18px;height:18px}
 .row h1{white-space:nowrap}
@@ -981,8 +1145,8 @@ function claimRows(names, claims, mine){
 function onlineOverlay(){
   if(dialog==="join" && joinState){
     const j = joinState;
-    return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="jh">
-      <h2 id="jh">Join game ${esc(j.code)}</h2><div class="hint">Tap the player or players throwing on this phone. You can also join just to watch.</div>
+    return `<div class="ov"><div class="sheet online-room" role="dialog" aria-modal="true" aria-labelledby="jh">
+      <div class="room-heading"><div class="label">Choose your players</div><h2 id="jh">Join game ${esc(j.code)}</h2></div><div class="hint">Tap the player or players throwing on this phone. You can also join just to watch.</div>
       <div class="claims">${claimRows(j.players, j.claims, j.pick)}</div>
       ${j.pick.map(i=>`<div class="jform"><label class="label" for="jl-${i}">${esc(j.players[i])} is</label>
         <select id="jl-${i}" data-jl="${i}">${linkOptions(j.links[i]||"", true)}</select></div>`).join("")}
@@ -992,10 +1156,10 @@ function onlineOverlay(){
   }
   if(dialog==="share" && online && match){
     const link = location.href.split("#")[0];
-    return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh">
+    return `<div class="ov"><div class="sheet online-room" role="dialog" aria-modal="true" aria-labelledby="sh">
       <h2 id="sh">Online game</h2>
       <div class="codebig">${esc(online.code)}</div>
-      <div class="hint">Friends open <b>${esc(link)}</b>, tap Join, and enter this code.</div>
+      <div class="hint">Friends open <b>${esc(link)}</b>, tap Play online, then enter this code to join.</div>
       <button type="button" class="secondary" data-act="copyInvite">Copy invite</button>
       <div class="label">Players on this phone</div>
       <div class="claims">${claimRows(match.players.map(p=>p.name), remoteClaims, myClaims())}</div>
@@ -1501,14 +1665,29 @@ function sessionOverlay(){
   if(dialog==="summary") return `<div class="ov"><div class="sheet wide" role="dialog" aria-modal="true" aria-label="Session results">
       <div class="mailview">${summaryHtml||""}</div><button type="button" class="primary" data-act="closeSummary">Done</button></div></div>`;
   if(dialog==="career" && careerView){
-    const rows = careerRows(careerView.career), h = careerView.history || [];
-    return `<div class="ov"><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="ch">
-      <h2 id="ch">${H(careerView.name)}'s stats</h2>
-      ${rows.length ? `<table class="stats"><tbody>${rows.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join("")}</tbody></table>` : `<div class="hint">No finished sessions yet. Stats are added when a session ends.</div>`}
-      ${h.length ? `<div class="label">Sessions</div><div class="hlist">${h.map(x=>`<div class="hrow"><div><b>${H(new Date(x.date).toLocaleDateString(undefined,{weekday:"short", month:"short", day:"numeric", year:"numeric"}))}</b>
-        <div class="hint">${H((x.games||[]).map(g=>`${g.title}${g.won?" (won)":""}`).join(", "))}</div></div>
-        <button type="button" class="ghost small danger" data-delhist="${x.sid}">Remove</button></div>`).join("")}</div>
-        <div class="hint">Removing a session takes its games out of these stats.</div>` : ""}
+    const h=careerView.history||[], period=careerView.period||"all", tab=careerView.tab||"overview";
+    const cut=period==="30"?Date.now()-30*864e5:period==="year"?new Date(new Date().getFullYear(),0,1).getTime():0;
+    const sessions=h.filter(x=>period==="all"||(x.date||0)>=cut), raws=sessions.flatMap(x=>x.raws||[]);
+    const c=raws.length?mergeCareer(null,raws):null, rows=careerRows(c), x=c?.x01, cr=c?.cr;
+    const kpis=[["X01 average",x?.darts?(x.pts/x.darts*3).toFixed(1):"–"],["Win rate",c?.matches?Math.round(c.wins/c.matches*100)+"%":"–"],["Matches played",c?.matches||0],["180s",x?.c180||0]];
+    const chart=sessions.slice().sort((a,b)=>a.date-b.date).flatMap(z=>(z.raws||[]).filter(r=>!r.bot&&!r.unfinished&&r.x01?.darts).map(r=>r.x01.pts/r.x01.darts*3)).filter(Number.isFinite).slice(-10);
+    const lo=Math.min(0,...chart), hi=Math.ceil(Math.max(100,...chart)/50)*50, points=chart.map((v,i)=>[36+i*244/Math.max(1,chart.length-1),130-(v-lo)*100/(hi-lo)]);
+    const table=rr=>rr.length?`<table class="stats"><tbody>${rr.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join("")}</tbody></table>`:`<div class="hint">No recorded statistics for this section.</div>`;
+    const tabs=[["overview","Overview"],["x01","X01"],["cricket","Cricket"],["other","Other"],["history","Sessions"]];
+    const xlabels=["X01 average","X01 legs won","180s","140+","100+","Highest score","Highest checkout","Best leg","Checkout %"];
+    const crlabels=["Cricket MPR","Cricket legs won"];
+    const general=["Matches played","Matches won","Team games"];
+    return `<div class="ov"><div class="sheet wide career-dashboard" role="dialog" aria-modal="true" aria-labelledby="ch">
+      <div class="career-heading"><span class="career-avatar" aria-hidden="true">${H(Array.from(careerView.name.trim())[0]?.toUpperCase()||"?")}</span><div><div class="label">Player career</div><h2 id="ch">${H(careerView.name)}'s stats</h2></div></div>
+      <div class="seg small">${[["all","All time"],["30","Last 30 days"],["year","This year"]].map(([v,l])=>`<button type="button" data-careerperiod="${v}" aria-pressed="${period===v}">${l}</button>`).join("")}</div>
+      <div class="career-tabs">${tabs.map(([v,l])=>`<button type="button" class="secondary" data-careertab="${v}" aria-pressed="${tab===v}">${l}</button>`).join("")}</div>
+      ${!c?`<div class="hint">No saved game statistics in this period. Stats are added when a session ends.</div>`:""}
+      ${tab==="overview"?`<div class="career-kpis">${kpis.map(([l,v])=>`<div class="career-kpi"><strong>${H(v)}</strong><div class="hint">${H(l)}</div></div>`).join("")}</div>
+      <div class="hint">Career totals exclude bot games; bot statistics are listed separately.</div>
+      <section class="career-section"><h3>X01 average progression</h3>${chart.length>=2?`<svg class="career-chart" viewBox="0 0 320 160" role="img" aria-label="X01 average for last ${chart.length} completed matches: ${chart.map(r1).join(", ")}">${[lo,lo+(hi-lo)/2,hi].map(v=>{const y=130-(v-lo)*100/(hi-lo);return `<line x1="36" x2="280" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="30" y="${y+4}" text-anchor="end" fill="currentColor" font-size="12">${Math.round(v)}</text>`}).join("")}<polyline points="${points.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--hl2)" stroke-width="2.5"/>${points.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===points.length-1?5:3}" fill="var(--hl2)"><title>Match ${i+1}: ${chart[i].toFixed(1)}</title></circle>`).join("")}<text x="280" y="${points[points.length-1][1]-12}" text-anchor="end" font-size="13" font-weight="bold" fill="currentColor">${chart[chart.length-1].toFixed(1)}</text><text x="36" y="151" font-size="12" fill="currentColor">Oldest</text><text x="280" y="151" text-anchor="end" font-size="12" fill="currentColor">Latest</text></svg><div class="hint">Last ${chart.length} completed non-bot X01 matches, oldest to newest.</div>`:`<div class="hint">At least two completed X01 matches are needed for a trend.</div>`}</section>
+      <section class="career-section"><h3>Personal bests</h3>${table(rows.filter(r=>["Highest score","Highest checkout","Best leg"].includes(r[0])))}</section>${table(rows.filter(r=>general.includes(r[0]))) }`:""}
+      ${tab==="x01"?table(rows.filter(r=>xlabels.includes(r[0]))):tab==="cricket"?table(rows.filter(r=>crlabels.includes(r[0]))):tab==="other"?table(rows.filter(r=>![...general,...xlabels,...crlabels].includes(r[0]))):""}
+      ${tab==="history"? (sessions.length?`<div class="label">Sessions</div><div class="hlist">${sessions.map(z=>`<div class="hrow"><div><b>${H(new Date(z.date).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}))}</b><div class="hint">${H((z.games||[]).map(g=>g.title+(g.won?" (won)":"")).join(", "))}</div></div><button type="button" class="ghost small danger" data-delhist="${z.sid}">Remove</button></div>`).join("")}</div><div class="hint">Removing a session takes its games out of these stats.</div>`:`<div class="hint">No sessions in this period.</div>`):""}
       <button type="button" class="primary" data-act="closeDlg">Close</button></div></div>`;
   }
   return "";
@@ -1700,35 +1879,46 @@ function renderAuth(){
 function renderHome(){
   const resumable = match && !(match.over && match.over.type==="match") && !online;
   const so = savedOnline(), s = loadLocalSession();
-  app.innerHTML = `<div class="wrap narrow">
-    <div class="row"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1><span class="row" style="gap:8px">${gearBtn()}<button type="button" class="ghost small" data-act="logout">Log out</button></span></div>
-    <div class="hint">Logged in as <b>${esc(account ? account.name : "")}</b> · ${esc(user ? user.email : "")}</div>
+  app.innerHTML = `<div class="wrap narrow home-dashboard">
+    <header class="home-header"><div><div class="home-kicker">YOUR DARTS CLUB</div><h1>Darts Scorer</h1><div class="hint">Every dart counts.</div></div><button type="button" class="ghost small" data-act="logout">Log out</button></header>
+    <div class="home-account"><strong>${esc(account ? account.name : "")}</strong><span class="hint">${esc(user ? user.email : "")}</span></div>
+    <div class="home-layout ${resumable||so||s&&s.games.length?"has-continue":""}">
+    <section class="home-continue" ${resumable||so||s&&s.games.length?"":"hidden"}>
+    ${resumable||so||s&&s.games.length ? '<div class="home-section">Continue playing</div>' : ""}
     ${resumable ? `<div class="card resume"><strong>Match in progress</strong><div class="hint">${esc(match.players.map(p=>p.name).join(" vs "))} · ${esc(gameName(match.base||match.game, match.opts))}</div>
-      <div class="row" style="gap:8px"><button type="button" class="secondary" style="flex:2" data-act="resume">Resume match</button><button type="button" class="ghost" style="flex:1" data-act="abandon">End match</button></div></div>` : ""}
+      <div class="row home-resume-actions" style="gap:8px"><button type="button" class="secondary" style="flex:2" data-act="resume">Resume match</button><button type="button" class="ghost" style="flex:1" data-act="abandon">End match</button></div></div>` : ""}
     ${so ? `<div class="card resume"><strong>Online game ${esc(so.code)}</strong><div class="hint">Pick up where you left off.</div>
-      <div class="row"><button type="button" class="secondary" style="flex:1" data-act="rejoin">Rejoin</button><button type="button" class="ghost" data-act="forget">Forget it</button></div></div>` : ""}
+      <div class="row home-resume-actions"><button type="button" class="secondary" style="flex:1" data-act="rejoin">Rejoin</button><button type="button" class="ghost" data-act="forget">Forget it</button></div></div>` : ""}
     ${s && s.games.length ? `<div class="card resume"><strong>Tonight's session: ${s.games.length} game${s.games.length===1?"":"s"} finished</strong>
       <button type="button" class="secondary" data-act="endConfirm">End session &amp; email results</button></div>` : ""}
-    <div class="label">How are you playing?</div>
-    <button type="button" class="choice" data-act="modeLocal"><b>Play local</b><span>Everyone scores on this phone</span></button>
-    <button type="button" class="choice" data-act="modeOnline"><b>Play online</b><span>Host a game or join a friend's with a code</span></button>
-    <button type="button" class="choice alt" data-act="players"><b>Players &amp; stats</b><span>Your stats, records, guest players and past sessions</span></button>
+    </section>
+    <section class="home-play">
+    <button type="button" class="home-hero" data-act="modeLocal"><span class="home-hero-copy"><small>STEP UP TO THE OCHE</small><b>GAME ON.</b><span>Your next match starts here.</span><span class="home-cta">▶ &nbsp; Play local</span></span><svg class="home-board" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="65" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>${Array.from({length:20},(_,i)=>`<path d="M70 70 L60.93 12.72 A58 58 0 0 1 79.07 12.72 Z" transform="rotate(${i*18} 70 70)" fill="${i%2?"#d9d1df":"#25202a"}"/>`).join("")}<g fill="none" stroke="var(--accent)" stroke-width="7"><circle cx="70" cy="70" r="54"/><circle cx="70" cy="70" r="33"/></g><circle cx="70" cy="70" r="9" fill="var(--accent)"/><circle cx="70" cy="70" r="4" fill="var(--hl2)"/></svg></button>
+    <button type="button" class="home-tile home-online" data-act="modeOnline"><span class="home-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span><span><b>Play online</b><small>Host or join a friend's match</small></span><span aria-hidden="true">›</span></button>
+    </section>
+    <section class="home-club">
+    <div class="home-section">Your clubhouse</div>
+    <div class="home-grid">
+      <button type="button" class="home-tile" data-act="players"><span class="home-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v2"/></svg></span><span class="home-tile-copy"><b>Players &amp; Stats</b><small>Profiles, records and past sessions</small></span><span aria-hidden="true">›</span></button>
+      <button type="button" class="home-tile" data-act="settings"><span class="home-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg></span><span class="home-tile-copy"><b>Settings</b><small>Customise your experience</small></span><span aria-hidden="true">›</span></button>
+    </div>
+    </section></div>
   </div>${sessionOverlay()}`;
 }
 function renderPlayers(){
   const P = people();
-  app.innerHTML = `<div class="wrap narrow">
+  app.innerHTML = `<div class="wrap narrow player-directory">
     <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button><span></span></div>
-    <h1>Players &amp; stats</h1>
-    <button type="button" class="choice alt" data-act="records"><b>🏆 Records &amp; leaderboards</b><span>House records, rankings and practice bests for everyone on this account</span></button>
+    <div class="directory-heading"><div class="directory-kicker">YOUR CLUBHOUSE</div><h1>Players &amp; Stats</h1><div class="hint">Manage profiles and explore your darts records.</div></div>
+    <button type="button" class="choice alt directory-records" data-act="records"><span class="directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 15v5m-5 1h10"/></svg></span><span class="directory-copy"><b>Records &amp; Leaderboards</b><small>House records, rankings and practice bests</small></span><span aria-hidden="true">›</span></button>
+    <div class="row"><h2>Your players</h2><span class="chip">${P.length} profile${P.length===1?"":"s"}</span></div>
+    <div class="directory-grid">${P.map(p=>`<div class="card pcard"><button type="button" class="directory-profile" data-career="${p.key}" aria-label="View stats for ${esc(p.name)}"><span class="directory-avatar" aria-hidden="true">${esc(Array.from(p.name.trim())[0]?.toUpperCase()||"?")}</span><div class="directory-copy"><div class="pname">${esc(p.name)}${p.me ? ` <span class="chip">You</span>` : ""}</div><div class="hint">${p.email ? esc(p.email) : "No email (no results emails)"}</div><span class="hint">View career statistics</span></div><span aria-hidden="true">›</span></button>
+      <div class="directory-actions ${p.me?"owner":""}">
+      <button type="button" class="secondary" data-edit="${p.key}" aria-label="Edit profile">Edit</button>
+      <button type="button" class="secondary" data-reset="${p.key}" aria-label="Reset stats">Reset</button>
+      ${p.me ? "" : `<button type="button" class="secondary danger" data-del="${p.key}">Delete</button>`}</div></div>`).join("")}</div>
+    <button type="button" class="ghost directory-add" data-act="newGuest">+ Add guest player</button>
     <div class="hint">Guest players are people without their own account who play on your phone. Their stats and emails are kept under your account.</div>
-    ${P.map(p=>`<div class="card pcard"><div class="row"><div><div class="pname">${esc(p.name)}${p.me ? ` <span class="chip">You</span>` : ""}</div>
-      <div class="hint">${p.email ? esc(p.email) : "No email (no results emails)"}</div></div></div>
-      <div class="prow wrapbtns"><button type="button" class="secondary" data-career="${p.key}">Stats</button>
-      <button type="button" class="secondary" data-edit="${p.key}">Edit</button>
-      <button type="button" class="secondary" data-reset="${p.key}">Reset stats</button>
-      ${p.me ? "" : `<button type="button" class="secondary danger" data-del="${p.key}">Delete</button>`}</div></div>`).join("")}
-    <button type="button" class="ghost" data-act="newGuest">+ Add guest player</button>
   </div>${sessionOverlay()}`;
 }
 /* ---- records & leaderboards (you + your guest players; others' stats are private to their accounts) ---- */
@@ -1784,23 +1974,20 @@ function recData(){
   return { recs, gameRecs, lb };
 }
 function renderRecords(){
-  const V = recView || { loading:true }, day = t => t ? new Date(t).toLocaleDateString(undefined,{ month:"short", day:"numeric", year:"numeric" }) : "";
-  const back = `<div class="row"><button type="button" class="ghost small" data-act="players">‹ Players &amp; stats</button><span></span></div><h1>Records</h1>`;
-  if(V.loading || V.err){ app.innerHTML = `<div class="wrap narrow">${back}<div class="hint">${V.err ? "Couldn't load stats. Check your connection." : "Loading everyone's stats…"}</div></div>`; return; }
-  const D = recData(), medal = i => ["🥇","🥈","🥉"][i] || (i+1)+".";
-  app.innerHTML = `<div class="wrap narrow recs">${back}
+  const V=recView||{loading:true}, day=t=>t?new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+  const back=`<div class="row"><button type="button" class="ghost small" data-act="players">‹ Players &amp; stats</button><span></span></div><div class="records-heading"><div class="records-kicker">CLUB RECORDS</div><h1>Records &amp; Leaderboards</h1><div class="hint">See who leads the way.</div></div>`;
+  if(V.loading||V.err){app.innerHTML=`<div class="wrap narrow records-dashboard">${back}<div class="hint">${V.err?"Couldn't load stats. Check your connection.":"Loading everyone's stats…"}</div></div>`;return;}
+  const D=recData(), colours=["#e9b95b","#b8bec9","#bd8b6a"], medal=i=>["🥇","🥈","🥉"][i]||(i+1)+".";
+  const podium=[1,0,2].filter(i=>D.lb[i]).map(i=>{const r=D.lb[i];return `<div class="podium-person"><div class="podium-avatar">${esc(Array.from(r.name.trim())[0]?.toUpperCase()||"?")}</div><strong>${esc(r.name)}</strong><div class="hint">${esc(r.s)}</div><div class="podium-block" style="height:${[80,58,42][i]}px;background:${colours[i]}">${i+1}</div></div>`}).join("");
+  app.innerHTML=`<div class="wrap narrow recs records-dashboard">${back}
     <div class="seg small">${[["all","All time"],["year","This year"],["30","Last 30 days"]].map(([k,l])=>`<button type="button" data-recp="${k}" aria-pressed="${V.period===k}">${l}</button>`).join("")}</div>
-    <div class="label">House records</div>
-    ${D.recs.length ? `<div class="card rlist">${D.recs.map(r=>`<div class="rrow"><div><div class="rl">${esc(r.label)}</div><div class="hint">${esc(r.who)}${r.when ? " · "+day(r.when) : ""}</div></div><div class="rv">${esc(r.val)}</div></div>`).join("")}</div>`
-      : `<div class="hint">No X01 or Cricket games saved${V.period==="all" ? "" : " in this period"} yet. Stats are added when a session ends.</div>`}
-    <div class="label">Leaderboard</div>
+    <div class="records-layout"><section class="records-section"><h2>House records</h2>
+    ${D.recs.length?`<div class="records-grid">${D.recs.map(r=>`<div class="record-tile"><div class="hint">${esc(r.label)}</div><strong>${esc(r.val)}</strong><div>${esc(r.who)}</div><div class="hint">${day(r.when)}</div></div>`).join("")}</div>`:`<div class="hint">No X01 or Cricket games saved${V.period==="all"?"":" in this period"} yet. Stats are added when a session ends.</div>`}</section>
+    <section class="records-section"><h2>Player rankings</h2>
     <div class="tabs three" role="tablist">${REC_TABS.map(([k,l])=>`<button type="button" role="tab" data-rect="${k}" aria-selected="${V.tab===k}">${l}</button>`).join("")}</div>
-    ${D.lb.length ? `<table class="stats lb"><tbody>${D.lb.map((r,i)=>`<tr><td class="rk">${medal(i)}</td><td class="nm">${esc(r.name)}</td><td class="sb">${esc(r.sub)}</td><td class="vv">${esc(r.s)}</td></tr>`).join("")}</tbody></table>`
-      : `<div class="hint">Nobody has stats for this yet.</div>`}
-    ${D.gameRecs.length ? `<div class="label">Party &amp; practice bests</div><div class="card rlist">${D.gameRecs.map(x=>`<div class="rrow g"><div class="rl">${esc(NAMES[x.g]||x.g)}${lowerBetter(x.g) ? ` <small class="hint">(lowest wins)</small>` : ""}</div>
-      <div class="tops">${x.top.map((t,i)=>`<span>${medal(i)} ${esc(t.who)} <b>${esc(isATC(x.g) ? t.v+" darts" : t.v)}</b></span>`).join("")}</div></div>`).join("")}</div>` : ""}
-    <div class="hint">Records cover you and your guest players. Friends with their own accounts keep their stats on their own phones.</div>
-  </div>${sessionOverlay()}`;
+    ${D.lb.length?`<div class="card"><div class="records-podium" aria-hidden="true">${podium}</div>${D.lb.map((r,i)=>`<div class="rank-row"><span class="rank-number" ${i<3?`style="background:${colours[i]};color:#17141b"`:""}>${i+1}</span><div><strong>${esc(r.name)}</strong><div class="hint">${esc(r.sub)}</div></div><span class="rank-value">${esc(r.s)}</span></div>`).join("")}</div>`:`<div class="hint">Nobody has stats for this yet.</div>`}</section></div>
+    ${D.gameRecs.length?`<section class="records-section"><h2>Party &amp; practice bests</h2><div class="records-grid">${D.gameRecs.map(x=>`<div class="record-tile"><b>${esc(NAMES[x.g]||x.g)}</b>${lowerBetter(x.g)?`<div class="hint">Lowest wins</div>`:""}<div class="tops">${x.top.map((t,i)=>`<span>${medal(i)} ${esc(t.who)} <b>${esc(isATC(x.g)?t.v+" darts":t.v)}</b></span>`).join("")}</div></div>`).join("")}</div></section>`:""}
+    <div class="hint">Records cover you and your guest players. Friends with their own accounts keep their stats on their own phones.</div></div>${sessionOverlay()}`;
 }
 function accountOverlay(){
   if(dialog==="edit" && editing){
@@ -2904,48 +3091,51 @@ function renderSetup(){
   const backRow = `<div class="row"><button type="button" class="ghost small" data-act="stepBack">‹ Back</button><span class="chip">${esc(shortName(s.game))}</span></div>`;
   let body = "";
   if(setupStep===1){
-    body = `${profilesOn() ? `<div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button><span class="chip">${mode==="online" ? "Playing online" : "Playing local"}</span></div>` : `<div class="row"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1>${gearBtn()}</div>`}
+    body = `${profilesOn() ? `<div class="row"><button type="button" class="ghost small" data-act="${mode==="online" && !online?"modeOnline":"home"}">‹ ${mode==="online" && !online?"Online":"Home"}</button><span class="chip">${mode==="online" ? "Playing online" : "Playing local"}</span></div>` : `<div class="row"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1>${gearBtn()}</div>`}
     ${resumable && !profilesOn() ? `<div class="card resume"><strong>Match in progress</strong>
       <div class="hint">${esc(match.players.map(p=>p.name).join(" vs "))} · ${esc(gameName(match.base||match.game, match.opts))}</div>
       <div class="row" style="gap:8px"><button type="button" class="secondary" style="flex:2" data-act="resume">Resume match</button><button type="button" class="ghost" style="flex:1" data-act="abandon">End match</button></div></div>` : ""}
     ${!profilesOn() && onlineAvailable() && savedOnline() ? `<div class="card resume"><strong>Online game ${esc(savedOnline().code)}</strong>
       <div class="hint">Pick up where you left off.</div>
       <div class="row"><button type="button" class="secondary" style="flex:1" data-act="rejoin">Rejoin</button><button type="button" class="ghost" data-act="forget">Forget it</button></div></div>` : ""}
-    ${onlineAvailable() && (!profilesOn() || mode==="online") && !(online && online.host) ? `<div class="card"><div class="label">Join a friend's game</div>
+    ${onlineAvailable() && !profilesOn() && !(online && online.host) ? `<div class="card"><div class="label">Join a friend's game</div>
       <div class="prow"><input id="joincode" maxlength="4" placeholder="Game code" autocomplete="off" autocapitalize="characters" aria-label="Game code" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700">
       <button type="button" class="secondary" data-act="join">Join</button></div></div>` : ""}
     ${stepsBar()}
-    <div class="label">Quick start</div>
-    ${quickPicks()}
-    <div class="card"><div class="label">Or choose a game</div>
+    <div class="selection-heading"><div class="selection-kicker">LET'S PLAY</div><h1>Choose your game</h1><div class="hint">Start a favourite or build your own match.</div></div>
+    <div class="selection-layout"><section class="selection-quick"><h2>Quick start</h2>
+    ${quickPicks()}</section>
+    <section class="selection-custom"><h2>Explore games</h2><div class="card">
       <div class="tabs" role="tablist">${CATS.map(([k,l])=>`<button type="button" role="tab" data-cat="${k}" aria-selected="${catOf(s.game)===k}">${l}</button>`).join("")}</div>
-      <div class="seg games">${segBtns("game", CATS.find(c=>c[0]===catOf(s.game))[2].map(g=>[g, shortName(g)]), s.game)}</div>
+      <div class="selection-games">${CATS.find(c=>c[0]===catOf(s.game))[2].map(g=>`<button type="button" data-set="game" data-val="${g}" aria-pressed="${s.game===g}"><span>${esc(shortName(g))}</span><span aria-hidden="true">›</span></button>`).join("")}</div>
       <div class="hint">Tap a game to set it up.</div>
-    </div>
+    </div></section></div>
     ${sessionSetupCards()}`;
   } else if(setupStep===2){
     body = `${backRow}
     ${stepsBar()}
-    <div class="card"><h2 style="margin:0">${esc(shortName(s.game))}</h2>
+    <div class="setup-heading"><div class="selection-kicker">MATCH CONFIGURATION</div><h1>Set up ${esc(shortName(s.game))}</h1><div class="hint">Choose how your match will be played.</div></div>
+    <div class="setup-options-grid"><section class="card setup-panel"><h2>Game rules</h2>
       ${gameOptionsHtml(s)}
       <button type="button" class="rulesbtn" data-act="rules">How to play ${esc(shortName(s.game))}</button>
-    </div>
-    ${oneGame(s.game) ? "" : `<div class="card"><div class="label">Format</div>${stepper("sets", s.sets, "set")}${stepper("legs", s.legs, "leg")}
-      ${s.legs>1 || s.sets>1 ? `<div class="label">Who starts each leg</div>
-      <div class="seg small">${segBtns("legStart", LEG_START, s.legStart||"alt")}</div>
-      <div class="hint">${LEG_START_HINT[s.legStart||"alt"]}${s.game==="medley" ? " In Medley the deciding leg is still bulled for, and the winner picks the game." : ""}</div>` : ""}</div>`}
+    </section>
+    ${oneGame(s.game) ? "" : `<section class="card setup-panel"><h2>Match format</h2>${stepper("sets", s.sets, "set")}${stepper("legs", s.legs, "leg")}
+      ${s.legs>1 || s.sets>1 ? `<h3>Starting order</h3><div class="label">Who starts each leg</div>
+      <div class="seg small setup-leg-order">${segBtns("legStart", LEG_START, s.legStart||"alt")}</div>
+      <div class="hint">${LEG_START_HINT[s.legStart||"alt"]}${s.game==="medley" ? " In Medley the deciding leg is still bulled for, and the winner picks the game." : ""}</div>` : ""}</section>`}</div>
+    <div class="card setup-summary"><div class="label">Match summary</div><strong>${esc(gameName(s.game,s))}</strong>${oneGame(s.game)?"":`<div class="hint">Best of ${s.sets} set${s.sets===1?"":"s"} · Best of ${s.legs} leg${s.legs===1?"":"s"} per set</div>`}</div>
     <button type="button" class="primary" data-step="3">Next: players</button>`;
   } else {
     body = `${backRow}
     ${stepsBar()}
-    <div class="hint" style="text-align:center">${esc(gameName(s.game, s))}${oneGame(s.game) ? "" : ` · ${s.sets>1 ? `best of ${s.sets} sets, ` : ""}best of ${s.legs} legs`}</div>
+    <div class="setup-heading"><div class="selection-kicker">FINAL STEP</div><h1>Select players</h1><div class="hint">${esc(gameName(s.game, s))}${oneGame(s.game) ? "" : ` · ${s.sets>1 ? `best of ${s.sets} sets, ` : ""}best of ${s.legs} legs`}</div></div>
     ${online && online.host ? `<div class="card resume"><strong>Online game ${esc(online.code)}: pick the next game</strong>
       <div class="hint">Same players: ${esc(match.players.map(p=>p.name).join(", "))}. Everyone's phone switches over when you start.</div>
       <div class="label">Throws first</div>
       <div class="seg small first">${segBtns("firstThrow", match.players.map((p,i)=>[String(i), esc(p.name)]).concat([["bull","Bull-off"],["random","Random"]]), String(s.firstThrow||"0"))}</div>
       <button type="button" class="primary" data-act="startNext">Start next game</button>
       <button type="button" class="secondary" data-act="backToGame">Back to the game</button></div>` : ""}
-    <div class="card" ${online && online.host ? 'hidden' : ""}><div class="label">Players</div>
+    <div class="setup-players-grid" ${online && online.host ? 'hidden' : ""}><section class="card setup-panel"><h2>Players</h2>
       <div class="players">${s.players.map((n,i)=>`<div class="pblock"><div class="prow">
         <input id="pl-${i}" data-pl="${i}" value="${esc(n)}" maxlength="20" aria-label="Player ${i+1} name" autocomplete="off">
         ${teamsOn() ? `<div class="tchips" role="group" aria-label="Team for ${esc(n)}">${TEAM_L.slice(0,+s.teams).map((L,k)=>`<button type="button" data-team="${i}" data-tv="${k}" aria-pressed="${teamOfP(i)===k}">${L}</button>`).join("")}</div>` : ""}
@@ -2953,6 +3143,7 @@ function renderSetup(){
         ${profilesOn() ? `<select class="em" data-link="${i}" aria-label="Stats for ${esc(n)}">${linkOptions((s.links||[])[i]||"", true)}</select>` : ""}</div>`).join("")}</div>
       ${profilesOn() ? `<div class="hint">Pick who each player is so their stats are saved. ${mode==="online" ? "Friends joining online link themselves when they join." : "Add guest players for people without an account."}</div>` : ""}
       ${s.players.length<8 ? `<button type="button" class="ghost" data-act="addp">+ Add player</button>` : ""}
+    </section><section class="card setup-panel" ${s.players.length+(botOn()?1:0)<=1 && !(botable(s.game)&&mode!=="online") && !teamsOn() ? "hidden":""}><h2>Match participants &amp; order</h2>
       ${botable(s.game) && mode!=="online" && !(online && online.host) ? `<div class="label">Play vs a bot</div>
       <div class="seg small">${[["0","No bot"],["1","Add a bot"]].map(([v,l])=>`<button type="button" data-act="bot${v}" aria-pressed="${(v==="1")===!!s.bot}">${l}</button>`).join("")}</div>
       ${s.bot ? `<div class="botlvl"><div class="botval"><b id="botv">${s.bot}</b> average · <span id="botn">${botLevelName(s.bot)}</span></div>
@@ -2965,8 +3156,8 @@ function renderSetup(){
       ${s.game==="c121" && s.players.length>1 ? `<div class="teamlist"><div><b>One team</b>${esc(s.players.map((n,i)=>n.trim()||`Player ${i+1}`).join(" & "))}</div></div>` : ""}
       ${s.players.length + (botOn()?1:0)>1 ? `<div class="label">Throws first</div>
       <div class="seg small first">${segBtns("firstThrow", (teamsOn() ? teamGroups().map((g,k)=>[String(k), `Team ${TEAM_L[k]}`]) : s.players.map((n,i)=>[String(i), esc(n.trim() || `Player ${i+1}`)]).concat(botOn() ? [[String(s.players.length), "🤖 Bot"]] : [])).concat(s.game==="c121" ? [["random","Random"]] : [["bull","Bull-off"],["random","Random"]]), String(s.firstThrow||"0"))}</div>` : ""}
-      <div class="hint">${s.game==="c121" ? (s.players.length>1 ? "121 Ladder is a team game: everyone shares one ladder and takes turns, one visit each, starting with whoever throws first." : "121 Ladder is a solo or team game. Add players to climb the ladder together.") : teamsOn() ? "Partners take turns: A1, B1, A2, B2… Each team shares one score; everyone also gets their own stats." : "Turns go in list order, starting from whoever throws first."}${oneGame(s.game) ? "" : teamsOn() ? " The first team and first partner rotate each leg." : " The first thrower then rotates each leg."}</div>
-    </div>
+      <div class="hint">${s.players.length+(botOn()?1:0)<=1 ? "Playing solo. Add another player or an available bot to choose who throws first." : s.game==="c121" ? (s.players.length>1 ? "121 Ladder is a team game: everyone shares one ladder and takes turns, one visit each, starting with whoever throws first." : "121 Ladder is a solo or team game. Add players to climb the ladder together.") : teamsOn() ? "Partners take turns: A1, B1, A2, B2… Each team shares one score; everyone also gets their own stats." : "Turns go in list order, starting from whoever throws first."}${oneGame(s.game) || s.players.length+(botOn()?1:0)<=1 ? "" : teamsOn() ? " The first team and first partner rotate each leg." : " The first thrower then rotates each leg."}</div>
+    </section></div>
     ${s.game==="killer" && s.players.length<2 ? `<div class="hint">Killer needs at least 2 players.</div>` : ""}
     ${teamsOn() && teamGroups().some(g=>!g.length) ? `<div class="hint">Every team needs at least one player.</div>` : ""}
     ${(online && online.host) || (profilesOn() && mode==="online") ? "" : `<button type="button" class="primary" data-act="start" ${(s.game==="killer" && s.players.length<2) || (teamsOn() && teamGroups().some(g=>!g.length)) ? "disabled" : ""}>${resumable && !profilesOn() ? "Start new match" : "Start match"}</button>`}
@@ -2976,7 +3167,7 @@ function renderSetup(){
     <div class="hint" style="text-align:center">Hosting gives you a code. Friends join from their own phones and enter their own darts.</div>` : ""}
 `;
   }
-  app.innerHTML = `<div class="wrap">
+  app.innerHTML = `<div class="wrap ${setupStep===1?"game-selection":"setup-config"}">
     ${body}
   </div>${dialog==="rules" ? rulesOverlay(s.game, s) : dialog==="join" ? onlineOverlay() : sessionOverlay()}`;
 }
@@ -3178,9 +3369,9 @@ const THEMES = [
   { id:"classic",name:"Classic Red",  note:"Red and yellow",       accent:"#c8102e", hl:"#ffd60a", bg:"#0b0b0c" },
   { id:"pub",    name:"Pub Green",    note:"Green and brass",      accent:"#0e7f45", hl:"#f2d16b", bg:"#0a0d0b" },
   { id:"ocean",  name:"Ocean Blue",   note:"Blue and ice",         accent:"#1f63c4", hl:"#8be6ff", bg:"#090c12" },
-  { id:"sunset", name:"Sunset",       note:"Orange and gold",      accent:"#d2551a", hl:"#ffd166", bg:"#0e0a08" },
+  { id:"sunset", name:"Sunset",       note:"Orange and gold",      accent:"#b94716", hl:"#ffd166", bg:"#0e0a08" },
   { id:"pink",   name:"Hot Pink",     note:"Pink and white",       accent:"#d01f78", hl:"#ffd6ea", bg:"#0d0a0c" },
-  { id:"gold",   name:"Gold Rush",    note:"Gold and black",       accent:"#a87a08", hl:"#ffe27a", bg:"#0c0b08" },
+  { id:"gold",   name:"Gold Rush",    note:"Gold and black",       accent:"#8e6507", hl:"#ffe27a", bg:"#0c0b08" },
   { id:"steel",  name:"Steel",        note:"Slate and white",      accent:"#4a5c7a", hl:"#ffffff", bg:"#0a0b0d" }
 ];
 const hexRGB = h=>{ h = String(h||"#000").replace("#",""); if(h.length===3) h = h.split("").map(c=>c+c).join(""); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)||0); };
@@ -3195,6 +3386,9 @@ function themeColors(t){
   const c = t.custom || {}, base = THEMES[0];
   return { accent:c.accent||base.accent, hl:c.hl||base.hl, bg:c.bg||base.bg };
 }
+function themeContrastWarning(c){
+  return [lumHex(c.accent)>.4?"This main colour is very light, so white text on it may be hard to read.":"",lumHex(c.bg)>.25?"This background is too light for the app's light text. Choose a darker background for readable menus and scoring.":""].filter(Boolean).join(" ");
+}
 function applyTheme(){
   const c = themeColors(theme), A = c.accent, H = c.hl, B = c.bg, N = c.neon || mixHex(A,"#ffffff",.7);
   const hl2 = mixHex(H,"#ffffff",.75);
@@ -3203,6 +3397,7 @@ function applyTheme(){
     "--panel":mixHex(A, mixHex("#ffffff",B,.055), .05),
     "--panel-2":mixHex(A, mixHex("#ffffff",B,.13), .07),
     "--line":mixHex(A, mixHex("#ffffff",B,.2), .08),
+    "--career-accent-ink":lumHex(A)>.1791287847?"#000000":"#ffffff",
     "--accent":A, "--accent-hi":mixHex(A,"#ffffff",.82), "--accent-lo":mixHex(A,"#000000",.58),
     "--accent-dark":mixHex(A,"#000000",.4), "--accent-tint":mixHex(A,B,.13), "--accent-row":mixHex(A,B,.24),
     "--accent-shadow":mixHex(A,"#000000",.28), "--banner":mixHex(A,B,.15),
@@ -3499,14 +3694,16 @@ function voiceRows(){
     ${prefRow("Speed", "", prefSeg("rate", [["0.85","Slower"],["1","Normal"],["1.2","Faster"]]))}
     ${prefRow("Pitch", "", prefSeg("pitch", [["0.8","Deeper"],["1","Normal"],["1.25","Higher"]]))}`;
 }
-function prefsHtml(){
+function prefsHtml(section){
   return `
+    ${section==="appearance" ? `
     <div class="label">Display</div>
     <div class="card">
       ${prefRow("Text size", "Scores, targets and marks", prefSeg("textSize", [["normal","Normal"],["large","Large"],["xl","Extra large"]]))}
       ${prefRow("Keep screen awake", "Stops the screen dimming or locking while the app is open", onOff("wake"))}
     </div>
-    <div class="label">Animations</div>
+    ` : ""}
+    ${section==="animations" ? `
     <div class="card">
       ${prefRow("Animations", "Big moments get a full-screen animation: 180s, named checkouts, game shots and more", onOff("anim"))}
       ${prefs.anim ? `
@@ -3520,7 +3717,8 @@ function prefsHtml(){
         <div class="fxrow"><button type="button" class="fxp" data-act="deathPreview" aria-label="Preview a Killer death">▶</button><span>Killer death (random)</span><span></span></div>
       </div>` : ""}
     </div>
-    <div class="label">Sound</div>
+    ` : ""}
+    ${section==="sound" ? `
     <div class="card">
       ${prefRow("Caller voice", "Reads scores out loud", prefSeg("caller", [["off","Off"],["big","Big moments"],["all","Everything"]]))}
       <div class="hint">Big moments: 100+, 180, big cricket turns, players knocked out and game shot. Everything adds every score and “you require” on a finish.</div>
@@ -3529,7 +3727,8 @@ function prefsHtml(){
       ${prefRow("Tap sound", "A click when you enter a dart or score", onOff("sound"))}
       ${prefRow("Vibration", "A short buzz on each tap (phones only)", onOff("vibrate"))}
     </div>
-    <div class="label">Scoring</div>
+    ` : ""}
+    ${section==="scoring" ? `
     <div class="card">
       ${prefRow("Checkout hints", "Show suggested finishes in X01", onOff("hints"))}
       ${prefRow("Ask “darts used to check out”", "X01 game shot: how many darts the finishing visit took. Off counts it as 3 darts (slightly lowers averages).", onOff("finAsk"))}
@@ -3542,23 +3741,65 @@ function prefsHtml(){
       </div>
       <button type="button" class="ghost" data-act="quickReset">Reset quick scores</button>
     </div>
-    <div class="label">Starting up</div>
+    ` : ""}
+    ${section==="startup" ? `
     <div class="card">
       ${prefRow("When the app opens", "Which game setup is ready to go", prefSeg("startWith", [["last","Last game played"],["default","My default"]]))}
       <div class="hint">Default: ${defaultSummary(prefs.defaults)}</div>
       <div class="row" style="gap:8px"><button type="button" class="secondary" style="flex:1" data-act="saveDefault">Save current setup as default</button>${prefs.defaults ? `<button type="button" class="ghost" data-act="clearDefault">Clear</button>` : ""}</div>
-    </div>`;
+    </div>` : ""}`;
 }
 const GEAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>`;
 const gearBtn = ()=>`<button type="button" class="ghost small gear" data-act="settings" aria-label="Settings">${GEAR}<span class="gl">Settings</span></button>`;
+let settingsSection = "";
+const SETTINGS_SECTIONS = [
+ ["appearance","Appearance & display","Themes, colours and screen preferences",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18" fill="currentColor"/></svg>'],
+ ["scoring","Gameplay & scoring","Checkout assistance and quick scores",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'],
+ ["animations","Animations","Celebrations, previews and effects",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/></svg>'],
+ ["sound","Sound & vibration","Caller voice and feedback",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>'],
+ ["camera","Camera scoring","Link and manage your scoring camera",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/></svg>'],
+ ["startup","Startup & defaults","Default game and startup behavior",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>']
+];
+// Only category navigation adds a browser history entry; other screens retain their existing flow.
+const settingsNavSession = Math.random().toString(36).slice(2);
+let settingsNavPosition=Number(window.history.state?.dartsSettingsPosition)||0;
+try{ if(window.history.state?.dartsSettingsSection || window.history.state?.dartsSettingsNav) window.history.replaceState({...window.history.state,dartsSettingsSection:null,dartsSettingsNav:null},""); }catch(e){}
+function settingsNavPush(key){
+  try{ window.history.pushState({...window.history.state,dartsSettingsNav:settingsNavSession,dartsSettingsSection:key,dartsSettingsPosition:settingsNavPosition+1},""); settingsNavPosition++; return true; }catch(e){ return false; }
+}
+function openSettingsSection(key){
+  if(!SETTINGS_SECTIONS.some(x=>x[0]===key)) return;
+  settingsNavPush(key); settingsSection=key; render(); window.scrollTo(0,0);
+}
+function closeSettingsSection(){
+  if(window.history.state?.dartsSettingsNav===settingsNavSession && window.history.state?.dartsSettingsSection){ window.history.back(); }
+  else { settingsSection=""; render(); window.scrollTo(0,0); }
+}
+function leaveSettings(){
+  settingsSection=""; screen=settingsFrom==="settings"?"setup":settingsFrom; render(); window.scrollTo(0,0);
+}
+window.addEventListener("popstate",()=>{
+  const state=window.history.state;
+  const position=Number(state?.dartsSettingsPosition)||0, previous=settingsNavPosition; settingsNavPosition=position;
+  if(state?.dartsSettingsNav && state.dartsSettingsNav!==settingsNavSession && screen!=="settings"){ if(position<previous || !state.dartsSettingsPosition) window.history.back(); else if(position>previous) window.history.forward(); return; }
+  if(state?.dartsSettingsNav===settingsNavSession){
+    if(screen!=="settings"){ if(screen!==settingsFrom) return; screen="settings"; }
+    settingsSection=SETTINGS_SECTIONS.some(x=>x[0]===state.dartsSettingsSection)?state.dartsSettingsSection:"";
+    render(); window.scrollTo(0,0);
+  }else if(screen==="settings"){ leaveSettings(); }
+});
 function renderSettings(){
   const c = themeColors(theme), custom = theme.preset==="custom";
   const sw = t=>`<span class="sws"><span class="sw" style="background:${t.accent}"></span><span class="sw" style="background:${t.hl}"></span><span class="sw" style="background:${t.bg}"></span></span>`;
-  app.innerHTML = `<div class="wrap narrow">
-    <div class="row"><button type="button" class="ghost small" data-act="settingsBack">‹ Back</button><span class="chip">Saved on this device</span></div>
-    <h1>${GEAR.replace('<svg','<svg style="width:32px;height:32px"')}Settings</h1>
-    ${prefsHtml()}
-    ${camSettingsHtml()}
+  const selected = SETTINGS_SECTIONS.find(x=>x[0]===settingsSection);
+  app.innerHTML = `<div class="wrap narrow settings-hub">
+    <div class="row"><button type="button" class="ghost small" data-act="settingsBack">‹ ${selected?"Settings":"Back"}</button><span class="chip">Saved on this device</span></div>
+    <div class="settings-heading"><div class="settings-kicker">DARTS SCORER</div><h1>${selected?selected[1]:"Settings"}</h1><div class="hint">${selected?selected[2]:"Make the game yours"}</div></div>
+    ${selected ? "" : `<nav class="settings-nav" aria-label="Settings categories">${SETTINGS_SECTIONS.map(([key,title,desc,icon])=>`<button type="button" class="settings-category" data-act="settingsSection" data-section="${key}"><span class="settings-icon" aria-hidden="true">${icon}</span><span class="settings-copy"><strong>${title}</strong><small>${desc}</small></span><span aria-hidden="true" class="settings-chevron">›</span></button>`).join("")}</nav>`}
+    <div class="contrast-alert" id="contrastAlert" ${themeContrastWarning(c)?"":"hidden"}><div id="contrastAlertText">${themeContrastWarning(c)}</div><button type="button" data-act="themeReset">Reset to Neon Purple</button></div>
+    ${selected ? prefsHtml(settingsSection) : ""}
+    ${settingsSection==="camera" ? camSettingsHtml() : ""}
+    ${settingsSection==="appearance" ? `
     <div class="label">Colour scheme</div>
     <div class="themes">
       ${THEMES.map(t=>`<button type="button" class="theme ${theme.preset===t.id?"on":""}" data-theme="${t.id}">${sw(t)}<span>${esc(t.name)}</span><small>${esc(t.note)}</small></button>`).join("")}
@@ -3570,7 +3811,7 @@ function renderSettings(){
       <label class="tpick"><span>Main colour<br><small class="hint">Bars, buttons, active player</small></span><input type="color" data-tc="accent" value="${c.accent}"></label>
       <label class="tpick"><span>Highlight colour<br><small class="hint">Cricket marks, totals, BACK</small></span><input type="color" data-tc="hl" value="${c.hl}"></label>
       <label class="tpick"><span>Background<br><small class="hint">Keep it dark for the best contrast</small></span><input type="color" data-tc="bg" value="${c.bg}"></label>
-      <div class="hint" id="tcwarn">${lumHex(c.accent) > .4 ? "This main colour is very light, so white text on it may be hard to read." : ""}</div>
+      <div class="hint" id="tcwarn">${themeContrastWarning(c)}</div>
     </div>
     <div class="label">Preview</div>
     <div class="tprev">
@@ -3579,7 +3820,7 @@ function renderSettings(){
       <button type="button" class="back" tabindex="-1">BACK</button>
       <button type="button" class="primary" tabindex="-1">START</button>
     </div>
-    <button type="button" class="ghost" data-act="themeReset">Reset to Neon Purple</button>
+    <button type="button" class="ghost" data-act="themeReset">Reset to Neon Purple</button>` : ""}
   </div>`;
 }
 function render01Dock(){
@@ -3969,6 +4210,20 @@ function fitGame(){
   g.style.height = z === 1 ? "" : (H/z) + "px";
 }
 window.addEventListener("resize", ()=>{ if(screen==="game") fitGame(); });
+function revealCareerTab(){
+  const row=app.querySelector(".career-tabs"), selected=row?.querySelector('[aria-pressed="true"]');
+  if(row && selected){const a=row.getBoundingClientRect(), b=selected.getBoundingClientRect(); if(b.right>a.right) row.scrollLeft+=b.right-a.right; else if(b.left<a.left) row.scrollLeft-=a.left-b.left;}
+}
+function renderOnlineLobby(){
+  const saved=savedOnline();
+  app.innerHTML=`<div class="wrap narrow online-lobby">
+    <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button></div>
+    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online multiplayer</h1><div class="hint">Challenge your friends from anywhere.</div></div>
+    ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
+    <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
+    <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
+    </div>${dialog==="join"?onlineOverlay():sessionOverlay()}`;
+}
 function render(){
   if(cam) setTimeout(camInfo, 0);
   if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
@@ -3987,6 +4242,7 @@ function render(){
   } else if(screen==="loading") app.innerHTML = `<div class="wrap narrow"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1><div class="hint">Loading…</div></div>`;
   else if(screen==="auth") renderAuth();
   else if(screen==="home" && profilesOn()) renderHome();
+  else if(screen==="onlineLobby" && profilesOn()) renderOnlineLobby();
   else if(screen==="players" && profilesOn()) renderPlayers();
   else if(screen==="records" && profilesOn()) renderRecords();
   else if(screen==="settings") renderSettings();
@@ -4003,8 +4259,9 @@ app.addEventListener("click", e=>{
     if(theme.custom) delete theme.custom.neon, delete theme.custom.id, delete theme.custom.name, delete theme.custom.note;
     saveTheme(); render(); return;
   }
-  if(d.act==="settings"){ settingsFrom = screen; screen = "settings"; window.scrollTo(0,0); render(); return; }
-  if(d.act==="settingsBack"){ screen = settingsFrom==="settings" ? "setup" : settingsFrom; render(); return; }
+  if(d.act==="settings"){ settingsFrom = screen; settingsSection = ""; settingsNavPush(""); screen = "settings"; window.scrollTo(0,0); render(); return; }
+  if(d.act==="settingsSection" && screen==="settings"){ openSettingsSection(d.section); return; }
+  if(d.act==="settingsBack"){ if(settingsSection){ closeSettingsSection(); return; } if(window.history.state?.dartsSettingsNav===settingsNavSession){ window.history.back(); }else{ leaveSettings(); } return; }
   if(d.act==="camLink"){ camLink(); return; }
   if(d.act==="camOff"){ camUnlink(); return; }
   if(d.act==="deathPreview"){ const nums=[...Array(20).keys()].map(k=>k+1).concat([25]); Reaper.play(nums[Math.floor(Math.random()*21)], Math.floor(Math.random()*Reaper.count()), ()=>{ const b=document.querySelector('[data-act="deathPreview"]'); return b && b.getBoundingClientRect(); }); return; }
@@ -4040,6 +4297,8 @@ app.addEventListener("click", e=>{
     return;
   }
   if(d.dd!==undefined){ answerDD(+d.dd); return; }
+  if(d.careertab && careerView && dialog==="career"){ careerView.tab=d.careertab; render(); revealCareerTab(); return; }
+  if(d.careerperiod && careerView && dialog==="career"){ careerView.period=d.careerperiod; render(); revealCareerTab(); return; }
   if(d.career){ showCareer(d.career); return; }
   if(d.tab){ authTab = d.tab; authMsg = ""; render(); return; }
   if(d.edit){ const p = personByKey(d.edit); editing = { key:d.edit, name:p.name, email:p.email }; dialog = "edit"; render(); return; }
@@ -4113,7 +4372,8 @@ app.addEventListener("click", e=>{
     case "logout": askConfirm("You'll need your email and password to log back in.", "Log out", async()=>{ goOffline(); await firebase.auth().signOut(); }); break;
     case "home": dialog = null; screen = "home"; render(); break;
     case "modeLocal": mode = "local"; goOffline(); screen = "setup"; if(!(settings.links||[]).some(Boolean) && meKey()) setLink(0, meKey()); render(); break;
-    case "modeOnline": mode = "online"; screen = "setup"; if(!(settings.links||[]).some(Boolean) && meKey()) setLink(0, meKey()); render(); break;
+    case "modeOnline": screen = "onlineLobby"; render(); break;
+    case "onlineHostSetup": mode = "online"; screen = "setup"; if(!(settings.links||[]).some(Boolean) && meKey()) setLink(0, meKey()); render(); break;
     case "players": screen = "players"; render(); break;
     case "records": openRecords(); break;
     case "newGuest": editing = { key:null, name:"", email:"" }; dialog = "edit"; render(); break;
@@ -4169,7 +4429,7 @@ app.addEventListener("input", e=>{
     theme.custom[d.tc] = t.value; saveTheme();
     app.querySelectorAll(".theme").forEach(x=>x.classList.toggle("on", x.dataset.theme==="custom"));
     const cs = app.querySelector('.theme[data-theme="custom"] .sws'); if(cs){ const k = ["accent","hl","bg"]; cs.querySelectorAll(".sw").forEach((x,i)=>x.style.background = theme.custom[k[i]]); }
-    const w = app.querySelector("#tcwarn"); if(w) w.textContent = lumHex(theme.custom.accent) > .4 ? "This main colour is very light, so white text on it may be hard to read." : "";
+    const warning=themeContrastWarning(theme.custom); const w = app.querySelector("#tcwarn"); if(w) w.textContent = warning; const alert=app.querySelector("#contrastAlert"), msg=app.querySelector("#contrastAlertText"); if(alert) alert.hidden=!warning; if(msg) msg.textContent=warning;
     return;
   }
   if(d.pl===undefined) return;
