@@ -144,3 +144,10 @@ Merged animation-danger-heart into main at 87afa92 (PR #2), owner approved. Prod
 - Static heart with master animations off or reduced motion (including OS preference). Existing flaming skull and Reaper artwork unchanged.
 - Name span .knm truncates independently; icons remain visible, stable row height, 34px below 400px and 44px otherwise. Both skull and heart use the layout fix.
 - Claude V2 report passed all trigger, undo, layout (7 sizes), 8 themes, scoring parity and simulated online checks; 25 DB operations on both versions. Real devices/Firebase still pending. Minor notes: medium names may truncate at 360px; accessible label says one life remaining while pips announce internal zero. No further production changes without approval.
+
+
+## Keypad customization V4 — merged 2026-11-30
+- User approved production merge PR #3, merge commit 1503d49; tested head 416672c. Rollback branch backup/pre-keypad-redesign at c2800bd. Merged index.html blob verified identical to tested V4.
+- Settings > Appearance & display: Classic, Premium Metallic, Neon Arcade, Professional Tournament; inert live preview. Local prefs.keypadStyle, root data-keypad. Existing installs retain Classic; fresh installs default Metallic. Capture existing storage before device ID creation; persist initial choice and normalize invalid values to Classic. No shared-game writes.
+- New finishes follow theme, with contrast-safe edges and target ink; preserve green/red actions. Cricket/Killer targets retain theme faces. Explicit disabled/pressed styles; Metallic dark labels only on enabled controls. Narrow quick-score min-width and <=380px padding fix also applies to Classic. Classic otherwise unchanged; existing light custom theme target contrast issue deferred.
+- Claude V4 PASS 10/10 acceptance checks; 4164 button comparisons V3/V4, only disabled Metallic label changes; 21 games, 25/25 preferences, 38/38 simulated multiplayer, DB ops 16=16, existing animations pass. Real Fold/Tab S4 touch and live Firebase still pending. GitHub Pages deployment not independently verified. No further production changes without user approval.
