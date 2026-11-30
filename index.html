@@ -365,6 +365,22 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .game-selection .selection-games button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-tint)}
 .game-selection button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(min-width:850px){.wrap.game-selection{max-width:1060px}.game-selection .selection-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:22px}}
+/* Configuration and player selection, scoped away from scoring */
+.setup-config .setup-heading{padding:16px 0}
+.setup-config .setup-heading h1{margin:4px 0}
+.setup-config .selection-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.setup-config .setup-options-grid,.setup-config .setup-players-grid{display:grid;gap:12px;align-items:start}
+.setup-config .setup-players-grid[hidden]{display:none}
+.setup-config .setup-panel{min-width:0;margin:0;padding:16px;border-radius:16px}
+.setup-config .setup-panel h2{font-size:20px;margin:0 0 14px}
+.setup-config .setup-panel h3{font-size:16px;margin:18px 0 8px}
+.setup-config .setup-panel .seg button{min-height:44px;white-space:normal}
+.setup-config .setup-summary{margin-top:12px}
+.setup-config .pblock{padding:8px 0;border-bottom:1px solid var(--line)}
+.setup-config .pblock:last-child{border-bottom:0}
+.setup-config button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(min-width:850px){.wrap.setup-config{max-width:1060px}.setup-config .setup-options-grid,.setup-config .setup-players-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.setup-config .setup-options-grid>section:only-child{grid-column:1/-1}}
+@media(max-width:849px){.game-selection .selection-quick .qp{min-height:48px;padding:8px 12px}.game-selection .selection-quick .qps{gap:6px}}
 /* settings */
 .settings-hub .settings-heading{padding:12px 0 18px}
 .settings-hub .settings-heading h1{margin:4px 0}
@@ -2999,26 +3015,28 @@ function renderSetup(){
   } else if(setupStep===2){
     body = `${backRow}
     ${stepsBar()}
-    <div class="card"><h2 style="margin:0">${esc(shortName(s.game))}</h2>
+    <div class="setup-heading"><div class="selection-kicker">MATCH CONFIGURATION</div><h1>Set up ${esc(shortName(s.game))}</h1><div class="hint">Choose how your match will be played.</div></div>
+    <div class="setup-options-grid"><section class="card setup-panel"><h2>Game rules</h2>
       ${gameOptionsHtml(s)}
       <button type="button" class="rulesbtn" data-act="rules">How to play ${esc(shortName(s.game))}</button>
-    </div>
-    ${oneGame(s.game) ? "" : `<div class="card"><div class="label">Format</div>${stepper("sets", s.sets, "set")}${stepper("legs", s.legs, "leg")}
-      ${s.legs>1 || s.sets>1 ? `<div class="label">Who starts each leg</div>
+    </section>
+    ${oneGame(s.game) ? "" : `<section class="card setup-panel"><h2>Match format</h2>${stepper("sets", s.sets, "set")}${stepper("legs", s.legs, "leg")}
+      ${s.legs>1 || s.sets>1 ? `<h3>Starting order</h3><div class="label">Who starts each leg</div>
       <div class="seg small">${segBtns("legStart", LEG_START, s.legStart||"alt")}</div>
-      <div class="hint">${LEG_START_HINT[s.legStart||"alt"]}${s.game==="medley" ? " In Medley the deciding leg is still bulled for, and the winner picks the game." : ""}</div>` : ""}</div>`}
-    <button type="button" class="primary" data-step="3">Next: players</button>`;
+      <div class="hint">${LEG_START_HINT[s.legStart||"alt"]}${s.game==="medley" ? " In Medley the deciding leg is still bulled for, and the winner picks the game." : ""}</div>` : ""}</section>`}</div>
+    <div class="card setup-summary"><div class="label">Match summary</div><strong>${esc(gameName(s.game,s))}</strong>${oneGame(s.game)?"":`<div class="hint">Best of ${s.sets} set${s.sets===1?"":"s"} · Best of ${s.legs} leg${s.legs===1?"":"s"} per set</div>`}</div>
+    <button type="button" class="primary" data-step="3">Next: select players</button>`;
   } else {
     body = `${backRow}
     ${stepsBar()}
-    <div class="hint" style="text-align:center">${esc(gameName(s.game, s))}${oneGame(s.game) ? "" : ` · ${s.sets>1 ? `best of ${s.sets} sets, ` : ""}best of ${s.legs} legs`}</div>
+    <div class="setup-heading"><div class="selection-kicker">FINAL STEP</div><h1>Select players</h1><div class="hint">${esc(gameName(s.game, s))}${oneGame(s.game) ? "" : ` · ${s.sets>1 ? `best of ${s.sets} sets, ` : ""}best of ${s.legs} legs`}</div></div>
     ${online && online.host ? `<div class="card resume"><strong>Online game ${esc(online.code)}: pick the next game</strong>
       <div class="hint">Same players: ${esc(match.players.map(p=>p.name).join(", "))}. Everyone's phone switches over when you start.</div>
       <div class="label">Throws first</div>
       <div class="seg small first">${segBtns("firstThrow", match.players.map((p,i)=>[String(i), esc(p.name)]).concat([["bull","Bull-off"],["random","Random"]]), String(s.firstThrow||"0"))}</div>
       <button type="button" class="primary" data-act="startNext">Start next game</button>
       <button type="button" class="secondary" data-act="backToGame">Back to the game</button></div>` : ""}
-    <div class="card" ${online && online.host ? 'hidden' : ""}><div class="label">Players</div>
+    <div class="setup-players-grid" ${online && online.host ? 'hidden' : ""}><section class="card setup-panel"><h2>Players</h2>
       <div class="players">${s.players.map((n,i)=>`<div class="pblock"><div class="prow">
         <input id="pl-${i}" data-pl="${i}" value="${esc(n)}" maxlength="20" aria-label="Player ${i+1} name" autocomplete="off">
         ${teamsOn() ? `<div class="tchips" role="group" aria-label="Team for ${esc(n)}">${TEAM_L.slice(0,+s.teams).map((L,k)=>`<button type="button" data-team="${i}" data-tv="${k}" aria-pressed="${teamOfP(i)===k}">${L}</button>`).join("")}</div>` : ""}
@@ -3026,6 +3044,7 @@ function renderSetup(){
         ${profilesOn() ? `<select class="em" data-link="${i}" aria-label="Stats for ${esc(n)}">${linkOptions((s.links||[])[i]||"", true)}</select>` : ""}</div>`).join("")}</div>
       ${profilesOn() ? `<div class="hint">Pick who each player is so their stats are saved. ${mode==="online" ? "Friends joining online link themselves when they join." : "Add guest players for people without an account."}</div>` : ""}
       ${s.players.length<8 ? `<button type="button" class="ghost" data-act="addp">+ Add player</button>` : ""}
+    </section><section class="card setup-panel"><h2>Match participants &amp; order</h2>
       ${botable(s.game) && mode!=="online" && !(online && online.host) ? `<div class="label">Play vs a bot</div>
       <div class="seg small">${[["0","No bot"],["1","Add a bot"]].map(([v,l])=>`<button type="button" data-act="bot${v}" aria-pressed="${(v==="1")===!!s.bot}">${l}</button>`).join("")}</div>
       ${s.bot ? `<div class="botlvl"><div class="botval"><b id="botv">${s.bot}</b> average · <span id="botn">${botLevelName(s.bot)}</span></div>
@@ -3039,7 +3058,7 @@ function renderSetup(){
       ${s.players.length + (botOn()?1:0)>1 ? `<div class="label">Throws first</div>
       <div class="seg small first">${segBtns("firstThrow", (teamsOn() ? teamGroups().map((g,k)=>[String(k), `Team ${TEAM_L[k]}`]) : s.players.map((n,i)=>[String(i), esc(n.trim() || `Player ${i+1}`)]).concat(botOn() ? [[String(s.players.length), "🤖 Bot"]] : [])).concat(s.game==="c121" ? [["random","Random"]] : [["bull","Bull-off"],["random","Random"]]), String(s.firstThrow||"0"))}</div>` : ""}
       <div class="hint">${s.game==="c121" ? (s.players.length>1 ? "121 Ladder is a team game: everyone shares one ladder and takes turns, one visit each, starting with whoever throws first." : "121 Ladder is a solo or team game. Add players to climb the ladder together.") : teamsOn() ? "Partners take turns: A1, B1, A2, B2… Each team shares one score; everyone also gets their own stats." : "Turns go in list order, starting from whoever throws first."}${oneGame(s.game) ? "" : teamsOn() ? " The first team and first partner rotate each leg." : " The first thrower then rotates each leg."}</div>
-    </div>
+    </section></div>
     ${s.game==="killer" && s.players.length<2 ? `<div class="hint">Killer needs at least 2 players.</div>` : ""}
     ${teamsOn() && teamGroups().some(g=>!g.length) ? `<div class="hint">Every team needs at least one player.</div>` : ""}
     ${(online && online.host) || (profilesOn() && mode==="online") ? "" : `<button type="button" class="primary" data-act="start" ${(s.game==="killer" && s.players.length<2) || (teamsOn() && teamGroups().some(g=>!g.length)) ? "disabled" : ""}>${resumable && !profilesOn() ? "Start new match" : "Start match"}</button>`}
@@ -3049,7 +3068,7 @@ function renderSetup(){
     <div class="hint" style="text-align:center">Hosting gives you a code. Friends join from their own phones and enter their own darts.</div>` : ""}
 `;
   }
-  app.innerHTML = `<div class="wrap ${setupStep===1?"game-selection":""}">
+  app.innerHTML = `<div class="wrap ${setupStep===1?"game-selection":"setup-config"}">
     ${body}
   </div>${dialog==="rules" ? rulesOverlay(s.game, s) : dialog==="join" ? onlineOverlay() : sessionOverlay()}`;
 }
@@ -3251,9 +3270,9 @@ const THEMES = [
   { id:"classic",name:"Classic Red",  note:"Red and yellow",       accent:"#c8102e", hl:"#ffd60a", bg:"#0b0b0c" },
   { id:"pub",    name:"Pub Green",    note:"Green and brass",      accent:"#0e7f45", hl:"#f2d16b", bg:"#0a0d0b" },
   { id:"ocean",  name:"Ocean Blue",   note:"Blue and ice",         accent:"#1f63c4", hl:"#8be6ff", bg:"#090c12" },
-  { id:"sunset", name:"Sunset",       note:"Orange and gold",      accent:"#d2551a", hl:"#ffd166", bg:"#0e0a08" },
+  { id:"sunset", name:"Sunset",       note:"Orange and gold",      accent:"#b94716", hl:"#ffd166", bg:"#0e0a08" },
   { id:"pink",   name:"Hot Pink",     note:"Pink and white",       accent:"#d01f78", hl:"#ffd6ea", bg:"#0d0a0c" },
-  { id:"gold",   name:"Gold Rush",    note:"Gold and black",       accent:"#a87a08", hl:"#ffe27a", bg:"#0c0b08" },
+  { id:"gold",   name:"Gold Rush",    note:"Gold and black",       accent:"#8e6507", hl:"#ffe27a", bg:"#0c0b08" },
   { id:"steel",  name:"Steel",        note:"Slate and white",      accent:"#4a5c7a", hl:"#ffffff", bg:"#0a0b0d" }
 ];
 const hexRGB = h=>{ h = String(h||"#000").replace("#",""); if(h.length===3) h = h.split("").map(c=>c+c).join(""); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)||0); };
