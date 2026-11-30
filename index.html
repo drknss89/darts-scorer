@@ -381,6 +381,26 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .setup-config button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(min-width:850px){.wrap.setup-config{max-width:1060px}.setup-config .setup-options-grid,.setup-config .setup-players-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.setup-config .setup-options-grid>section:only-child{grid-column:1/-1}}
 @media(max-width:849px){.game-selection .selection-quick .qp{min-height:48px;padding:8px 12px}.game-selection .selection-quick .qps{gap:6px}}
+ .setup-config .setup-leg-order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.setup-config .setup-leg-order button:last-child{grid-column:1/-1}
+.setup-config .setup-panel[hidden]{display:none}
+@media(min-width:850px){.setup-config .setup-players-grid:has(>section[hidden])>section:first-child{grid-column:1/-1}}
+/* Player directory */
+.player-directory .directory-heading{padding:16px 0}
+.player-directory .directory-heading h1{margin:4px 0}
+.player-directory .directory-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.player-directory .directory-records{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:82px;border-radius:16px}
+.player-directory .directory-copy{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
+.player-directory .directory-icon,.player-directory .directory-avatar{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--accent-tint);color:var(--hl2);font-size:22px;font-weight:800}
+.player-directory .directory-icon svg{width:26px;height:26px}
+.player-directory .directory-grid{display:grid;gap:12px}
+.player-directory .directory-grid .pcard{min-width:0;margin:0;padding:16px;border-radius:16px}
+.player-directory .directory-profile{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.player-directory .directory-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.player-directory .directory-actions button{min-height:44px;white-space:normal}
+.player-directory .directory-actions .directory-stats{grid-column:1/-1}
+.player-directory .directory-add{margin-top:14px;width:100%}
+@media(min-width:850px){.wrap.narrow.player-directory{max-width:1060px}.player-directory .directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* settings */
 .settings-hub .settings-heading{padding:12px 0 18px}
 .settings-hub .settings-heading h1{margin:4px 0}
@@ -1805,18 +1825,18 @@ function renderHome(){
 }
 function renderPlayers(){
   const P = people();
-  app.innerHTML = `<div class="wrap narrow">
+  app.innerHTML = `<div class="wrap narrow player-directory">
     <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button><span></span></div>
-    <h1>Players &amp; stats</h1>
-    <button type="button" class="choice alt" data-act="records"><b>🏆 Records &amp; leaderboards</b><span>House records, rankings and practice bests for everyone on this account</span></button>
-    <div class="hint">Guest players are people without their own account who play on your phone. Their stats and emails are kept under your account.</div>
-    ${P.map(p=>`<div class="card pcard"><div class="row"><div><div class="pname">${esc(p.name)}${p.me ? ` <span class="chip">You</span>` : ""}</div>
-      <div class="hint">${p.email ? esc(p.email) : "No email (no results emails)"}</div></div></div>
-      <div class="prow wrapbtns"><button type="button" class="secondary" data-career="${p.key}">Stats</button>
-      <button type="button" class="secondary" data-edit="${p.key}">Edit</button>
+    <div class="directory-heading"><div class="directory-kicker">YOUR CLUBHOUSE</div><h1>Players &amp; Stats</h1><div class="hint">Manage profiles and explore your darts records.</div></div>
+    <button type="button" class="choice alt directory-records" data-act="records"><span class="directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 15v5m-5 1h10"/></svg></span><span class="directory-copy"><b>Records &amp; Leaderboards</b><small>House records, rankings and practice bests</small></span><span aria-hidden="true">›</span></button>
+    <div class="row"><h2>Your players</h2><span class="chip">${P.length} profile${P.length===1?"":"s"}</span></div>
+    <div class="directory-grid">${P.map(p=>`<div class="card pcard"><div class="directory-profile"><span class="directory-avatar" aria-hidden="true">${esc(Array.from(p.name.trim())[0]?.toUpperCase()||"?")}</span><div class="directory-copy"><div class="pname">${esc(p.name)}${p.me ? ` <span class="chip">You</span>` : ""}</div><div class="hint">${p.email ? esc(p.email) : "No email (no results emails)"}</div></div></div>
+      <div class="directory-actions"><button type="button" class="primary directory-stats" data-career="${p.key}">View stats</button>
+      <button type="button" class="secondary" data-edit="${p.key}">Edit profile</button>
       <button type="button" class="secondary" data-reset="${p.key}">Reset stats</button>
-      ${p.me ? "" : `<button type="button" class="secondary danger" data-del="${p.key}">Delete</button>`}</div></div>`).join("")}
-    <button type="button" class="ghost" data-act="newGuest">+ Add guest player</button>
+      ${p.me ? "" : `<button type="button" class="secondary danger" data-del="${p.key}">Delete</button>`}</div></div>`).join("")}</div>
+    <button type="button" class="ghost directory-add" data-act="newGuest">+ Add guest player</button>
+    <div class="hint">Guest players are people without their own account who play on your phone. Their stats and emails are kept under your account.</div>
   </div>${sessionOverlay()}`;
 }
 /* ---- records & leaderboards (you + your guest players; others' stats are private to their accounts) ---- */
@@ -3022,10 +3042,10 @@ function renderSetup(){
     </section>
     ${oneGame(s.game) ? "" : `<section class="card setup-panel"><h2>Match format</h2>${stepper("sets", s.sets, "set")}${stepper("legs", s.legs, "leg")}
       ${s.legs>1 || s.sets>1 ? `<h3>Starting order</h3><div class="label">Who starts each leg</div>
-      <div class="seg small">${segBtns("legStart", LEG_START, s.legStart||"alt")}</div>
+      <div class="seg small setup-leg-order">${segBtns("legStart", LEG_START, s.legStart||"alt")}</div>
       <div class="hint">${LEG_START_HINT[s.legStart||"alt"]}${s.game==="medley" ? " In Medley the deciding leg is still bulled for, and the winner picks the game." : ""}</div>` : ""}</section>`}</div>
     <div class="card setup-summary"><div class="label">Match summary</div><strong>${esc(gameName(s.game,s))}</strong>${oneGame(s.game)?"":`<div class="hint">Best of ${s.sets} set${s.sets===1?"":"s"} · Best of ${s.legs} leg${s.legs===1?"":"s"} per set</div>`}</div>
-    <button type="button" class="primary" data-step="3">Next: select players</button>`;
+    <button type="button" class="primary" data-step="3">Next: players</button>`;
   } else {
     body = `${backRow}
     ${stepsBar()}
@@ -3044,7 +3064,7 @@ function renderSetup(){
         ${profilesOn() ? `<select class="em" data-link="${i}" aria-label="Stats for ${esc(n)}">${linkOptions((s.links||[])[i]||"", true)}</select>` : ""}</div>`).join("")}</div>
       ${profilesOn() ? `<div class="hint">Pick who each player is so their stats are saved. ${mode==="online" ? "Friends joining online link themselves when they join." : "Add guest players for people without an account."}</div>` : ""}
       ${s.players.length<8 ? `<button type="button" class="ghost" data-act="addp">+ Add player</button>` : ""}
-    </section><section class="card setup-panel"><h2>Match participants &amp; order</h2>
+    </section><section class="card setup-panel" ${s.players.length+(botOn()?1:0)<=1 && !(botable(s.game)&&mode!=="online") && !teamsOn() ? "hidden":""}><h2>Match participants &amp; order</h2>
       ${botable(s.game) && mode!=="online" && !(online && online.host) ? `<div class="label">Play vs a bot</div>
       <div class="seg small">${[["0","No bot"],["1","Add a bot"]].map(([v,l])=>`<button type="button" data-act="bot${v}" aria-pressed="${(v==="1")===!!s.bot}">${l}</button>`).join("")}</div>
       ${s.bot ? `<div class="botlvl"><div class="botval"><b id="botv">${s.bot}</b> average · <span id="botn">${botLevelName(s.bot)}</span></div>
@@ -4195,7 +4215,7 @@ app.addEventListener("click", e=>{
     } else if(!free.includes(d.act) && !match.over && !isMyTurn()){ msg(`It's ${match.players[match.cur].name}'s turn`); return; }
   }
   if(d.team!==undefined){ const t = settings.teamOf = settings.teamOf || []; settings.players.forEach((_,i)=>{ if(!Number.isInteger(t[i])) t[i] = teamOfP(i); }); t[+d.team] = +d.tv; save(); render(); return; }
-  if(d.step!==undefined){ setupStep = +d.step; window.scrollTo(0,0); render(); return; }
+  if(d.step!==undefined && d.d===undefined){ setupStep = +d.step; window.scrollTo(0,0); render(); return; }
   if(d.quick){
     const base = { sets:1, legs:3, inMode:"straight", outMode:"double", points:true };
     if(d.quick==="default" && prefs.defaults) Object.assign(settings, JSON.parse(JSON.stringify(prefs.defaults)));
