@@ -4053,7 +4053,7 @@ app.addEventListener("click", e=>{
     } else if(!free.includes(d.act) && !match.over && !isMyTurn()){ msg(`It's ${match.players[match.cur].name}'s turn`); return; }
   }
   if(d.team!==undefined){ const t = settings.teamOf = settings.teamOf || []; settings.players.forEach((_,i)=>{ if(!Number.isInteger(t[i])) t[i] = teamOfP(i); }); t[+d.team] = +d.tv; save(); render(); return; }
-  if(d.step!==undefined){ setupStep = +d.step; window.scrollTo(0,0); render(); return; }
+  if(d.step!==undefined && d.d===undefined){ setupStep = +d.step; window.scrollTo(0,0); render(); return; }
   if(d.quick){
     const base = { sets:1, legs:3, inMode:"straight", outMode:"double", points:true };
     if(d.quick==="default" && prefs.defaults) Object.assign(settings, JSON.parse(JSON.stringify(prefs.defaults)));
