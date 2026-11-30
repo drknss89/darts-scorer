@@ -336,8 +336,8 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .home-dashboard .home-tile small{display:block;font-size:12px;opacity:.8;line-height:1.3;font-weight:400}
 .home-dashboard .home-symbol{font-size:25px;color:var(--accent)}
 .home-dashboard .home-section{font-weight:800;font-size:18px;margin:18px 0 10px}
-.home-dashboard .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.home-dashboard .home-grid .home-tile{display:grid;align-content:start;gap:6px;min-width:0;min-height:112px}
+.home-dashboard .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.home-dashboard .home-grid .home-tile{display:flex;align-items:center;gap:12px;min-width:0;min-height:76px;width:100%}.home-dashboard .home-tile-copy{display:grid;gap:4px;flex:1;min-width:0}.home-dashboard .home-tile-copy b{display:block;line-height:1.25}.home-dashboard .home-tile-copy small{display:block;line-height:1.35}
 .home-dashboard button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Responsive dashboard refinements */
@@ -346,7 +346,10 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .home-dashboard .home-continue .resume{margin-bottom:10px}
 .home-dashboard .home-resume-actions button{white-space:normal}
 @media(max-width:380px){.home-dashboard .home-resume-actions{flex-direction:column;align-items:stretch}.home-dashboard .home-resume-actions button{width:100%}}
-@media(min-width:900px){.wrap.narrow.home-dashboard{max-width:1060px}.home-dashboard .home-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"play continue" "play club";gap:12px 22px;align-items:start}.home-dashboard .home-play{grid-area:play}.home-dashboard .home-continue{grid-area:continue}.home-dashboard .home-club{grid-area:club}.home-dashboard .home-section{margin-top:0}.home-dashboard .home-continue[hidden]+.home-play+.home-club{grid-area:continue}}
+@media(min-width:850px){.wrap.narrow.home-dashboard{max-width:1060px}.home-dashboard .home-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"play continue" "club continue";grid-template-rows:auto 1fr;gap:12px 22px;align-items:start}.home-dashboard .home-play{grid-area:play}.home-dashboard .home-continue{grid-area:continue}.home-dashboard .home-club{grid-area:club}.home-dashboard .home-section{margin-top:0}.home-dashboard .home-continue[hidden]+.home-play+.home-club{grid-area:continue}}
+@media(max-width:849px){.home-dashboard .has-continue .home-hero{min-height:76px;padding:12px 16px}.home-dashboard .has-continue .home-hero-copy{max-width:100%;gap:0}.home-dashboard .has-continue .home-hero-copy>small,.home-dashboard .has-continue .home-hero-copy>b,.home-dashboard .has-continue .home-hero-copy>span:not(.home-cta),.home-dashboard .has-continue .home-board{display:none}.home-dashboard .has-continue .home-cta{margin:0;background:none;color:inherit;font-size:18px;padding:8px 0}}
+.settings-hub .contrast-alert{background:#fff1cc;color:#352000;border:1px solid #b88725;border-radius:12px;padding:12px;margin-bottom:12px}.settings-hub .contrast-alert button{background:#352000;color:#fff;border:0;margin-top:8px;width:100%}.settings-hub .contrast-alert[hidden]{display:none}
+
 /* settings */
 .settings-hub .settings-heading{padding:12px 0 18px}
 .settings-hub .settings-heading h1{margin:4px 0}
@@ -1746,7 +1749,7 @@ function renderHome(){
   app.innerHTML = `<div class="wrap narrow home-dashboard">
     <header class="home-header"><div><div class="home-kicker">YOUR DARTS CLUB</div><h1>Darts Scorer</h1><div class="hint">Every dart counts.</div></div><button type="button" class="ghost small" data-act="logout">Log out</button></header>
     <div class="home-account"><strong>${esc(account ? account.name : "")}</strong><span class="hint">${esc(user ? user.email : "")}</span></div>
-    <div class="home-layout">
+    <div class="home-layout ${resumable||so||s&&s.games.length?"has-continue":""}">
     <section class="home-continue" ${resumable||so||s&&s.games.length?"":"hidden"}>
     ${resumable||so||s&&s.games.length ? '<div class="home-section">Continue playing</div>' : ""}
     ${resumable ? `<div class="card resume"><strong>Match in progress</strong><div class="hint">${esc(match.players.map(p=>p.name).join(" vs "))} · ${esc(gameName(match.base||match.game, match.opts))}</div>
@@ -1763,8 +1766,8 @@ function renderHome(){
     <section class="home-club">
     <div class="home-section">Your clubhouse</div>
     <div class="home-grid">
-      <button type="button" class="home-tile" data-act="players"><span class="home-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v2"/></svg></span><b>Players &amp; stats</b><small>Profiles, careers and sessions</small></button>
-      <button type="button" class="home-tile" data-act="settings"><span class="home-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg></span><b>Settings</b><small>Make the game yours</small></button>
+      <button type="button" class="home-tile" data-act="players"><span class="home-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v2"/></svg></span><span class="home-tile-copy"><b>Players &amp; Stats</b><small>Profiles, records and past sessions</small></span><span aria-hidden="true">›</span></button>
+      <button type="button" class="home-tile" data-act="settings"><span class="home-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg></span><span class="home-tile-copy"><b>Settings</b><small>Customise your experience</small></span><span aria-hidden="true">›</span></button>
     </div>
     </section></div>
   </div>${sessionOverlay()}`;
@@ -3624,9 +3627,10 @@ const SETTINGS_SECTIONS = [
 ];
 // Only category navigation adds a browser history entry; other screens retain their existing flow.
 const settingsNavSession = Math.random().toString(36).slice(2);
+let settingsNavPosition=Number(window.history.state?.dartsSettingsPosition)||0;
 try{ if(window.history.state?.dartsSettingsSection || window.history.state?.dartsSettingsNav) window.history.replaceState({...window.history.state,dartsSettingsSection:null,dartsSettingsNav:null},""); }catch(e){}
 function settingsNavPush(key){
-  try{ window.history.pushState({...window.history.state,dartsSettingsNav:settingsNavSession,dartsSettingsSection:key},""); return true; }catch(e){ return false; }
+  try{ window.history.pushState({...window.history.state,dartsSettingsNav:settingsNavSession,dartsSettingsSection:key,dartsSettingsPosition:settingsNavPosition+1},""); settingsNavPosition++; return true; }catch(e){ return false; }
 }
 function openSettingsSection(key){
   if(!SETTINGS_SECTIONS.some(x=>x[0]===key)) return;
@@ -3641,6 +3645,8 @@ function leaveSettings(){
 }
 window.addEventListener("popstate",()=>{
   const state=window.history.state;
+  const position=Number(state?.dartsSettingsPosition)||0, previous=settingsNavPosition; settingsNavPosition=position;
+  if(state?.dartsSettingsNav && state.dartsSettingsNav!==settingsNavSession && screen!=="settings"){ if(position<previous || !state.dartsSettingsPosition) window.history.back(); else if(position>previous) window.history.forward(); return; }
   if(state?.dartsSettingsNav===settingsNavSession){
     if(screen!=="settings"){ if(screen!==settingsFrom) return; screen="settings"; }
     settingsSection=SETTINGS_SECTIONS.some(x=>x[0]===state.dartsSettingsSection)?state.dartsSettingsSection:"";
@@ -3655,6 +3661,7 @@ function renderSettings(){
     <div class="row"><button type="button" class="ghost small" data-act="settingsBack">‹ ${selected?"Settings":"Back"}</button><span class="chip">Saved on this device</span></div>
     <div class="settings-heading"><div class="settings-kicker">DARTS SCORER</div><h1>${selected?selected[1]:"Settings"}</h1><div class="hint">${selected?selected[2]:"Make the game yours"}</div></div>
     ${selected ? "" : `<nav class="settings-nav" aria-label="Settings categories">${SETTINGS_SECTIONS.map(([key,title,desc,icon])=>`<button type="button" class="settings-category" data-act="settingsSection" data-section="${key}"><span class="settings-icon" aria-hidden="true">${icon}</span><span class="settings-copy"><strong>${title}</strong><small>${desc}</small></span><span aria-hidden="true" class="settings-chevron">›</span></button>`).join("")}</nav>`}
+    <div class="contrast-alert" id="contrastAlert" ${themeContrastWarning(c)?"":"hidden"}><div id="contrastAlertText">${themeContrastWarning(c)}</div><button type="button" data-act="themeReset">Reset to Neon Purple</button></div>
     ${selected ? prefsHtml(settingsSection) : ""}
     ${settingsSection==="camera" ? camSettingsHtml() : ""}
     ${settingsSection==="appearance" ? `
@@ -4269,7 +4276,7 @@ app.addEventListener("input", e=>{
     theme.custom[d.tc] = t.value; saveTheme();
     app.querySelectorAll(".theme").forEach(x=>x.classList.toggle("on", x.dataset.theme==="custom"));
     const cs = app.querySelector('.theme[data-theme="custom"] .sws'); if(cs){ const k = ["accent","hl","bg"]; cs.querySelectorAll(".sw").forEach((x,i)=>x.style.background = theme.custom[k[i]]); }
-    const w = app.querySelector("#tcwarn"); if(w) w.textContent = themeContrastWarning(theme.custom);
+    const warning=themeContrastWarning(theme.custom); const w = app.querySelector("#tcwarn"); if(w) w.textContent = warning; const alert=app.querySelector("#contrastAlert"), msg=app.querySelector("#contrastAlertText"); if(alert) alert.hidden=!warning; if(msg) msg.textContent=warning;
     return;
   }
   if(d.pl===undefined) return;
