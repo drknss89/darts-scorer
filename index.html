@@ -142,6 +142,10 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .pips{display:flex;gap:4px}
 .pip{width:15px;height:15px;border-radius:50%;border:2px solid #6a6a72}
 .pip.on{background:var(--gold);border-color:var(--gold)}
+.kname{display:flex;align-items:center;gap:4px;overflow:visible}
+.kname .knm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kname .skull,.kname .danger-heart{flex:none;margin:-9px 0}
+@media(max-width:399px){.kname .skull,.kname .danger-heart{width:34px;height:34px;margin:-4px 0}}
 .danger-heart{display:inline-block;width:44px;height:44px;vertical-align:middle;margin-left:4px;overflow:visible;transform-origin:center;filter:drop-shadow(0 0 5px #ff183c);animation:dangerHeartbeat 1.25s infinite}
 @keyframes dangerHeartbeat{0%,40%,65%,100%{transform:scale(.86)}12%{transform:scale(1.12);filter:drop-shadow(0 0 8px #ff183c)}24%{transform:scale(.94)}48%{transform:scale(1.06)}}
 .danger-heart.still{animation:none}
@@ -3956,9 +3960,9 @@ function renderKillerBoard(){
   const rows = order.map(i=>{
     const p = L.p[i], pl = match.players[i], active = i===match.cur && !match.over;
     const killer = !p.out && p.lives===max;
-    const danger = !picking && !match.over && !p.out && p.lives===1 && p.turns>0 && L.p.some((q,j)=>j!==i && !q.out && q.lives===max);
+    const danger = !picking && !match.over && !p.out && p.lives===0 && p.turns>0 && L.p.some((q,j)=>j!==i && !q.out && q.lives===max);
     const status = p.out ? `<span class="kchip out">OUT</span>` : (killer ? SKULL : "") + (danger ? dangerHeart(i) : "");
-    const info = `<div class="kinfo"><div class="kname">${esc(pl.name)} ${status}</div>
+    const info = `<div class="kinfo"><div class="kname"><span class="knm">${esc(pl.name)}</span> ${status}</div>
       <div class="ksub">${picking ? "" : `<span class="pips" aria-label="${Math.max(0,p.lives)} of ${max} lives">${pips(p.lives,max)}</span>`}
       </div></div>`;
     if(picking) return `<div class="kr ${active?"active":""}" data-ki="${i}">${info}<div class="knum">${p.num===null ? "–" : p.num===25 ? "Bull" : p.num}</div></div>`;
