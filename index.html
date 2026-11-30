@@ -350,6 +350,21 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 @media(max-width:849px){.home-dashboard .has-continue .home-hero{min-height:76px;padding:12px 16px}.home-dashboard .has-continue .home-hero-copy{max-width:100%;gap:0}.home-dashboard .has-continue .home-hero-copy>small,.home-dashboard .has-continue .home-hero-copy>b,.home-dashboard .has-continue .home-hero-copy>span:not(.home-cta),.home-dashboard .has-continue .home-board{display:none}.home-dashboard .has-continue .home-cta{margin:0;background:none;color:inherit;font-size:18px;padding:8px 0}}
 .settings-hub .contrast-alert{background:#fff1cc;color:#352000;border:1px solid #b88725;border-radius:12px;padding:12px;margin-bottom:12px}.settings-hub .contrast-alert button{background:#352000;color:#fff;border:0;margin-top:8px;width:100%}.settings-hub .contrast-alert[hidden]{display:none}
 
+/* Game selection only: existing actions and setup steps are unchanged */
+.game-selection .selection-heading{padding:16px 0}
+.game-selection .selection-heading h1{margin:4px 0}
+.game-selection .selection-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.game-selection .selection-layout{display:grid;gap:16px}
+.game-selection .selection-layout h2{font-size:20px;margin:0 0 10px}
+.game-selection .selection-quick .qps{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.game-selection .selection-quick .qp{min-height:66px;text-align:left;border-radius:14px}
+.game-selection .selection-custom .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.game-selection .selection-custom .tabs button{min-height:44px;white-space:normal}
+.game-selection .selection-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.game-selection .selection-games button{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;min-height:64px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);color:inherit;white-space:normal}
+.game-selection .selection-games button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-tint)}
+.game-selection button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(min-width:850px){.wrap.game-selection{max-width:1060px}.game-selection .selection-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:22px}}
 /* settings */
 .settings-hub .settings-heading{padding:12px 0 18px}
 .settings-hub .settings-heading h1{margin:4px 0}
@@ -2972,13 +2987,14 @@ function renderSetup(){
       <div class="prow"><input id="joincode" maxlength="4" placeholder="Game code" autocomplete="off" autocapitalize="characters" aria-label="Game code" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700">
       <button type="button" class="secondary" data-act="join">Join</button></div></div>` : ""}
     ${stepsBar()}
-    <div class="label">Quick start</div>
-    ${quickPicks()}
-    <div class="card"><div class="label">Or choose a game</div>
+    <div class="selection-heading"><div class="selection-kicker">LET'S PLAY</div><h1>Choose your game</h1><div class="hint">Start a favourite or build your own match.</div></div>
+    <div class="selection-layout"><section class="selection-quick"><h2>Quick start</h2>
+    ${quickPicks()}</section>
+    <section class="selection-custom"><h2>Explore games</h2><div class="card">
       <div class="tabs" role="tablist">${CATS.map(([k,l])=>`<button type="button" role="tab" data-cat="${k}" aria-selected="${catOf(s.game)===k}">${l}</button>`).join("")}</div>
-      <div class="seg games">${segBtns("game", CATS.find(c=>c[0]===catOf(s.game))[2].map(g=>[g, shortName(g)]), s.game)}</div>
+      <div class="selection-games">${CATS.find(c=>c[0]===catOf(s.game))[2].map(g=>`<button type="button" data-set="game" data-val="${g}" aria-pressed="${s.game===g}"><span>${esc(shortName(g))}</span><span aria-hidden="true">›</span></button>`).join("")}</div>
       <div class="hint">Tap a game to set it up.</div>
-    </div>
+    </div></section></div>
     ${sessionSetupCards()}`;
   } else if(setupStep===2){
     body = `${backRow}
@@ -3033,7 +3049,7 @@ function renderSetup(){
     <div class="hint" style="text-align:center">Hosting gives you a code. Friends join from their own phones and enter their own darts.</div>` : ""}
 `;
   }
-  app.innerHTML = `<div class="wrap">
+  app.innerHTML = `<div class="wrap ${setupStep===1?"game-selection":""}">
     ${body}
   </div>${dialog==="rules" ? rulesOverlay(s.game, s) : dialog==="join" ? onlineOverlay() : sessionOverlay()}`;
 }
