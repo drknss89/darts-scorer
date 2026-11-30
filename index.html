@@ -603,11 +603,11 @@ html[data-keypad="metallic"]{--kp-bg:linear-gradient(145deg,var(--panel-2),#1412
 html[data-keypad="arcade"]{--kp-bg:linear-gradient(145deg,var(--panel-2),#08070c);--kp-key:linear-gradient(145deg,color-mix(in srgb,var(--accent) 15%,#100d18),#100d18);--kp-border:var(--accent);--kp-radius:7px;--kp-shadow:inset 0 0 9px color-mix(in srgb,var(--accent) 35%,transparent),0 0 5px color-mix(in srgb,var(--accent) 40%,transparent);--kp-glow:0 0 7px var(--accent)}
 html[data-keypad="tournament"]{--kp-bg:#18191c;--kp-key:#303237;--kp-border:#555860;--kp-radius:5px;--kp-shadow:inset 0 -3px 0 #17181b;--kp-glow:none}
 html[data-keypad]:not([data-keypad="classic"]) .dock{background:var(--kp-bg);box-shadow:inset 0 0 0 1px var(--kp-border);border-radius:var(--kp-radius)}
-html[data-keypad]:not([data-keypad="classic"]) :is(.pad .k,.pad .q,.pad .enter,.cnum,.cmod,.dock .back,.dock .miss,.mods button){background:var(--kp-key);color:#fff;border:1px solid var(--kp-border);border-radius:var(--kp-radius);box-shadow:var(--kp-shadow);text-shadow:var(--kp-glow)}
+html[data-keypad]:not([data-keypad="classic"]) :is(.pad .k,.pad .q,.pad .enter,.dock .back,.dock .miss,.mods button){background:var(--kp-key);color:#fff;border:1px solid var(--kp-border);border-radius:var(--kp-radius);box-shadow:var(--kp-shadow);text-shadow:var(--kp-glow)}
 html[data-keypad]:not([data-keypad="classic"]) .pad .q{background:var(--panel);box-shadow:inset 0 -2px 0 var(--accent);text-shadow:none}
-html[data-keypad]:not([data-keypad="classic"]) :is(.cnum,.cmod){background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 38%,#29232f),#17141b)}
+
 html[data-keypad]:not([data-keypad="classic"]) :is(.pad .k.g,.pad .bullk,.pad .enter,.dock .miss.ent){background:linear-gradient(#287f56,#124b32);border-color:#429e70;text-shadow:none}
-html[data-keypad]:not([data-keypad="classic"]) :is(.pad .k.r,.pad .k.clr,.dock .miss:not(.ent):not(.go)){background:linear-gradient(#602d39,#321922);border-color:#a34b5c;text-shadow:none}
+html[data-keypad]:not([data-keypad="classic"]) :is(.pad .k.r,.pad .k.clr,.dock .miss:where(:not(.ent):not(.go))){background:linear-gradient(#602d39,#321922);border-color:#a34b5c;text-shadow:none}
 html[data-keypad]:not([data-keypad="classic"]) .dock .miss.go{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 45%,#29232f),#17141b);box-shadow:0 0 0 2px var(--hl2)}
 html[data-keypad]:not([data-keypad="classic"]) .dock .disp{background:#09080c;color:#fff;border-color:var(--kp-border);border-radius:var(--kp-radius);box-shadow:inset 0 0 12px color-mix(in srgb,var(--accent) 18%,transparent);text-shadow:var(--kp-glow)}
 html[data-keypad="tournament"] .dock{box-shadow:inset 0 3px 0 var(--accent)}
@@ -621,12 +621,13 @@ html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock
 
 /* V2: distinct finishes, contrast-safe boundaries and explicit interaction states. */
 .pad .q{min-width:0}
+@media(max-width:380px){.pad .q{padding-inline:2px}}
 html[data-keypad="metallic"]{--kp-key:linear-gradient(165deg,#f5f4f6 0%,var(--kp-light) 38%,#a9a6b0 100%);--kp-border:var(--kp-edge);--kp-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #0004;--kp-radius:9px}
 html[data-keypad="arcade"]{--kp-key:#100b18;--kp-border:var(--kp-edge);--kp-shadow:inset 0 0 0 1px var(--kp-edge),inset 0 0 12px color-mix(in srgb,var(--accent) 55%,transparent),0 0 7px var(--kp-edge);--kp-glow:0 0 8px var(--kp-edge)}
 html[data-keypad="tournament"]{--kp-key:color-mix(in srgb,var(--accent) 24%,#24262a);--kp-border:var(--kp-edge);--kp-radius:3px;--kp-shadow:inset 0 -3px 0 #0009}
 html[data-keypad="metallic"] :is(.pad .k:not(.g):not(.r):not(.clr):not(.bullk),.dock .back,.mods button){color:#15121a}
 html[data-keypad="arcade"] .dock{box-shadow:inset 0 0 0 1px var(--kp-edge),0 0 9px var(--kp-edge)}
-html[data-keypad]:not([data-keypad="classic"]) :is(.cnum,.cmod){background:var(--kp-target);color:var(--kp-target-ink);border:0;box-shadow:inset 0 0 0 1px var(--kp-edge),var(--kp-shadow);padding-inline:0}
+html[data-keypad]:not([data-keypad="classic"]) :is(.cnum,.cmod){background:var(--kp-target);color:var(--kp-target-ink);border:0;border-radius:var(--kp-radius);text-shadow:none;box-shadow:inset 0 0 0 1px var(--kp-edge),var(--kp-shadow);padding-inline:0}
 html[data-keypad="metallic"] :is(.cnum,.cmod){box-shadow:inset 0 2px 0 #fff6,inset 0 -3px 0 #0005,inset 0 0 0 1px var(--kp-edge)}
 html[data-keypad="tournament"] :is(.cnum,.cmod){text-shadow:none;box-shadow:inset 0 0 0 1px var(--kp-edge),inset 0 -3px 0 #0009}
 html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock .back,.dock .miss,.mods button):disabled{background:#101014;color:#77717e;border-color:#38343e;box-shadow:inset 0 0 0 1px #38343e;text-shadow:none;opacity:1;filter:none}
