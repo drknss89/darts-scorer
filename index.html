@@ -424,6 +424,30 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .career-dashboard .career-section h3{margin:0 0 8px}
 .career-dashboard .hrow{overflow-wrap:anywhere}
 @media(min-width:850px){.career-dashboard .career-kpis,.career-dashboard .career-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Career and records refinements */
+.player-directory .choice.alt.directory-records .directory-copy b{color:var(--fg,#f4eff8)}
+.career-dashboard .career-tabs{display:flex;overflow-x:auto;gap:6px;padding:2px 0 6px}
+.career-dashboard .career-tabs button{flex:1 0 auto;white-space:nowrap;padding:8px 12px;font-size:14px}
+.career-dashboard .career-tabs button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.records-dashboard .records-heading{padding:16px 0}
+.records-dashboard .records-heading h1{margin:4px 0}
+.records-dashboard .records-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.records-dashboard .records-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.records-dashboard .record-tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.records-dashboard .record-tile strong{display:block;font-family:var(--display);font-size:26px;color:var(--hl2)}
+.records-dashboard .records-section{margin:18px 0}
+.records-dashboard .records-section h2{margin:0 0 10px}
+.records-dashboard .records-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0}
+.records-dashboard .podium-person{flex:1;min-width:0;text-align:center;overflow-wrap:anywhere}
+.records-dashboard .podium-avatar{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--hl2);border-radius:50%;margin:0 auto 6px;font-weight:800}
+.records-dashboard .podium-block{display:grid;place-items:center;border-radius:8px 8px 0 0;color:#17141b;font-weight:800;font-size:24px;margin-top:6px}
+.records-dashboard .rank-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.records-dashboard .rank-row:last-child{border-bottom:0}
+.records-dashboard .rank-row strong,.records-dashboard .rank-row .hint{overflow-wrap:anywhere}
+.records-dashboard .rank-number{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--panel-2);font-weight:800}
+.records-dashboard .rank-value{font-family:var(--display);font-size:24px;font-weight:800}
+.records-dashboard .records-metric{width:100%;min-height:44px}
+@media(min-width:850px){.wrap.narrow.records-dashboard{max-width:1060px}.records-dashboard .records-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}}
 /* settings */
 .settings-hub .settings-heading{padding:12px 0 18px}
 .settings-hub .settings-heading h1{margin:4px 0}
@@ -1625,11 +1649,11 @@ function sessionOverlay(){
     const cut=period==="30"?Date.now()-30*864e5:period==="year"?new Date(new Date().getFullYear(),0,1).getTime():0;
     const sessions=h.filter(x=>period==="all"||(x.date||0)>=cut), raws=sessions.flatMap(x=>x.raws||[]);
     const c=raws.length?mergeCareer(null,raws):null, rows=careerRows(c), x=c?.x01, cr=c?.cr;
-    const kpis=[["X01 average",x?.darts?r1(x.pts/x.darts*3):"–"],["Win rate",c?.matches?Math.round(c.wins/c.matches*100)+"%":"–"],["Matches played",c?.matches||0],["180s",x?.c180||0]];
+    const kpis=[["X01 average",x?.darts?(x.pts/x.darts*3).toFixed(1):"–"],["Win rate",c?.matches?Math.round(c.wins/c.matches*100)+"%":"–"],["Matches played",c?.matches||0],["180s",x?.c180||0]];
     const chart=sessions.slice().sort((a,b)=>a.date-b.date).flatMap(z=>(z.raws||[]).filter(r=>!r.bot&&!r.unfinished&&r.x01?.darts).map(r=>r.x01.pts/r.x01.darts*3)).filter(Number.isFinite).slice(-10);
-    const lo=Math.min(0,...chart), hi=Math.max(100,...chart), points=chart.map((v,i)=>[20+i*280/Math.max(1,chart.length-1),110-(v-lo)*90/(hi-lo)]);
+    const lo=Math.min(0,...chart), hi=Math.ceil(Math.max(100,...chart)/50)*50, points=chart.map((v,i)=>[36+i*244/Math.max(1,chart.length-1),130-(v-lo)*100/(hi-lo)]);
     const table=rr=>rr.length?`<table class="stats"><tbody>${rr.map(r=>`<tr><td>${H(r[0])}</td><td>${H(r[1])}</td></tr>`).join("")}</tbody></table>`:`<div class="hint">No recorded statistics for this section.</div>`;
-    const tabs=[["overview","Overview"],["x01","X01"],["cricket","Cricket"],["other","Other games & bot"],["history","Sessions"]];
+    const tabs=[["overview","Overview"],["x01","X01"],["cricket","Cricket"],["other","Other"],["history","Sessions"]];
     const xlabels=["X01 average","X01 legs won","180s","140+","100+","Highest score","Highest checkout","Best leg","Checkout %"];
     const crlabels=["Cricket MPR","Cricket legs won"];
     const general=["Matches played","Matches won","Team games"];
@@ -1640,7 +1664,7 @@ function sessionOverlay(){
       ${!c?`<div class="hint">No saved game statistics in this period. Stats are added when a session ends.</div>`:""}
       ${tab==="overview"?`<div class="career-kpis">${kpis.map(([l,v])=>`<div class="career-kpi"><strong>${H(v)}</strong><div class="hint">${H(l)}</div></div>`).join("")}</div>
       <div class="hint">Career totals exclude bot games; bot statistics are listed separately.</div>
-      <section class="career-section"><h3>X01 average progression</h3>${chart.length>=2?`<svg class="career-chart" viewBox="0 0 320 140" role="img" aria-label="X01 average for last ${chart.length} completed matches: ${chart.map(r1).join(", ")}"><path d="M20 20V110H300" fill="none" stroke="var(--line)"/><text x="20" y="14" fill="currentColor" font-size="10">${Math.round(hi)}</text><text x="20" y="125" fill="currentColor" font-size="10">${Math.round(lo)}</text><polyline points="${points.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--hl2)" stroke-width="2.5"/>${points.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--hl2)"/>`).join("")}</svg><div class="hint">Last ${chart.length} completed non-bot X01 matches, oldest to newest.</div>`:`<div class="hint">At least two completed X01 matches are needed for a trend.</div>`}</section>
+      <section class="career-section"><h3>X01 average progression</h3>${chart.length>=2?`<svg class="career-chart" viewBox="0 0 320 160" role="img" aria-label="X01 average for last ${chart.length} completed matches: ${chart.map(r1).join(", ")}">${[lo,lo+(hi-lo)/2,hi].map(v=>{const y=130-(v-lo)*100/(hi-lo);return `<line x1="36" x2="280" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="30" y="${y+4}" text-anchor="end" fill="currentColor" font-size="12">${Math.round(v)}</text>`}).join("")}<polyline points="${points.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--hl2)" stroke-width="2.5"/>${points.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===points.length-1?5:3}" fill="var(--hl2)"><title>Match ${i+1}: ${chart[i].toFixed(1)}</title></circle>`).join("")}<text x="280" y="${points[points.length-1][1]-12}" text-anchor="end" font-size="13" font-weight="bold" fill="currentColor">${chart[chart.length-1].toFixed(1)}</text><text x="36" y="151" font-size="12" fill="currentColor">Oldest</text><text x="280" y="151" text-anchor="end" font-size="12" fill="currentColor">Latest</text></svg><div class="hint">Last ${chart.length} completed non-bot X01 matches, oldest to newest.</div>`:`<div class="hint">At least two completed X01 matches are needed for a trend.</div>`}</section>
       <section class="career-section"><h3>Personal bests</h3>${table(rows.filter(r=>["Highest score","Highest checkout","Best leg"].includes(r[0])))}</section>${table(rows.filter(r=>general.includes(r[0]))) }`:""}
       ${tab==="x01"?table(rows.filter(r=>xlabels.includes(r[0]))):tab==="cricket"?table(rows.filter(r=>crlabels.includes(r[0]))):tab==="other"?table(rows.filter(r=>![...general,...xlabels,...crlabels].includes(r[0]))):""}
       ${tab==="history"? (sessions.length?`<div class="label">Sessions</div><div class="hlist">${sessions.map(z=>`<div class="hrow"><div><b>${H(new Date(z.date).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}))}</b><div class="hint">${H((z.games||[]).map(g=>g.title+(g.won?" (won)":"")).join(", "))}</div></div><button type="button" class="ghost small danger" data-delhist="${z.sid}">Remove</button></div>`).join("")}</div><div class="hint">Removing a session takes its games out of these stats.</div>`:`<div class="hint">No sessions in this period.</div>`):""}
@@ -1930,23 +1954,20 @@ function recData(){
   return { recs, gameRecs, lb };
 }
 function renderRecords(){
-  const V = recView || { loading:true }, day = t => t ? new Date(t).toLocaleDateString(undefined,{ month:"short", day:"numeric", year:"numeric" }) : "";
-  const back = `<div class="row"><button type="button" class="ghost small" data-act="players">‹ Players &amp; stats</button><span></span></div><h1>Records</h1>`;
-  if(V.loading || V.err){ app.innerHTML = `<div class="wrap narrow">${back}<div class="hint">${V.err ? "Couldn't load stats. Check your connection." : "Loading everyone's stats…"}</div></div>`; return; }
-  const D = recData(), medal = i => ["🥇","🥈","🥉"][i] || (i+1)+".";
-  app.innerHTML = `<div class="wrap narrow recs">${back}
+  const V=recView||{loading:true}, day=t=>t?new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+  const back=`<div class="row"><button type="button" class="ghost small" data-act="players">‹ Players &amp; stats</button><span></span></div><div class="records-heading"><div class="records-kicker">CLUB RECORDS</div><h1>Records &amp; Leaderboards</h1><div class="hint">See who leads the way.</div></div>`;
+  if(V.loading||V.err){app.innerHTML=`<div class="wrap narrow records-dashboard">${back}<div class="hint">${V.err?"Couldn't load stats. Check your connection.":"Loading everyone's stats…"}</div></div>`;return;}
+  const D=recData(), colours=["#e9b95b","#b8bec9","#bd8b6a"], medal=i=>["🥇","🥈","🥉"][i]||(i+1)+".";
+  const podium=[1,0,2].filter(i=>D.lb[i]).map(i=>{const r=D.lb[i];return `<div class="podium-person"><div class="podium-avatar">${esc(Array.from(r.name.trim())[0]?.toUpperCase()||"?")}</div><strong>${esc(r.name)}</strong><div class="hint">${esc(r.s)}</div><div class="podium-block" style="height:${[80,58,42][i]}px;background:${colours[i]}">${i+1}</div></div>`}).join("");
+  app.innerHTML=`<div class="wrap narrow recs records-dashboard">${back}
     <div class="seg small">${[["all","All time"],["year","This year"],["30","Last 30 days"]].map(([k,l])=>`<button type="button" data-recp="${k}" aria-pressed="${V.period===k}">${l}</button>`).join("")}</div>
-    <div class="label">House records</div>
-    ${D.recs.length ? `<div class="card rlist">${D.recs.map(r=>`<div class="rrow"><div><div class="rl">${esc(r.label)}</div><div class="hint">${esc(r.who)}${r.when ? " · "+day(r.when) : ""}</div></div><div class="rv">${esc(r.val)}</div></div>`).join("")}</div>`
-      : `<div class="hint">No X01 or Cricket games saved${V.period==="all" ? "" : " in this period"} yet. Stats are added when a session ends.</div>`}
-    <div class="label">Leaderboard</div>
+    <div class="records-layout"><section class="records-section"><h2>House records</h2>
+    ${D.recs.length?`<div class="records-grid">${D.recs.map(r=>`<div class="record-tile"><div class="hint">${esc(r.label)}</div><strong>${esc(r.val)}</strong><div>${esc(r.who)}</div><div class="hint">${day(r.when)}</div></div>`).join("")}</div>`:`<div class="hint">No X01 or Cricket games saved${V.period==="all"?"":" in this period"} yet. Stats are added when a session ends.</div>`}</section>
+    <section class="records-section"><h2>Player rankings</h2>
     <div class="tabs three" role="tablist">${REC_TABS.map(([k,l])=>`<button type="button" role="tab" data-rect="${k}" aria-selected="${V.tab===k}">${l}</button>`).join("")}</div>
-    ${D.lb.length ? `<table class="stats lb"><tbody>${D.lb.map((r,i)=>`<tr><td class="rk">${medal(i)}</td><td class="nm">${esc(r.name)}</td><td class="sb">${esc(r.sub)}</td><td class="vv">${esc(r.s)}</td></tr>`).join("")}</tbody></table>`
-      : `<div class="hint">Nobody has stats for this yet.</div>`}
-    ${D.gameRecs.length ? `<div class="label">Party &amp; practice bests</div><div class="card rlist">${D.gameRecs.map(x=>`<div class="rrow g"><div class="rl">${esc(NAMES[x.g]||x.g)}${lowerBetter(x.g) ? ` <small class="hint">(lowest wins)</small>` : ""}</div>
-      <div class="tops">${x.top.map((t,i)=>`<span>${medal(i)} ${esc(t.who)} <b>${esc(isATC(x.g) ? t.v+" darts" : t.v)}</b></span>`).join("")}</div></div>`).join("")}</div>` : ""}
-    <div class="hint">Records cover you and your guest players. Friends with their own accounts keep their stats on their own phones.</div>
-  </div>${sessionOverlay()}`;
+    ${D.lb.length?`<div class="card"><div class="records-podium">${podium}</div>${D.lb.map((r,i)=>`<div class="rank-row"><span class="rank-number" ${i<3?`style="background:${colours[i]};color:#17141b"`:""}>${i+1}</span><div><strong>${esc(r.name)}</strong><div class="hint">${esc(r.sub)}</div></div><span class="rank-value">${esc(r.s)}</span></div>`).join("")}</div>`:`<div class="hint">Nobody has stats for this yet.</div>`}</section></div>
+    ${D.gameRecs.length?`<section class="records-section"><h2>Party &amp; practice bests</h2><div class="records-grid">${D.gameRecs.map(x=>`<div class="record-tile"><b>${esc(NAMES[x.g]||x.g)}</b>${lowerBetter(x.g)?`<div class="hint">Lowest wins</div>`:""}<div class="tops">${x.top.map((t,i)=>`<span>${medal(i)} ${esc(t.who)} <b>${esc(isATC(x.g)?t.v+" darts":t.v)}</b></span>`).join("")}</div></div>`).join("")}</div></section>`:""}
+    <div class="hint">Records cover you and your guest players. Friends with their own accounts keep their stats on their own phones.</div></div>${sessionOverlay()}`;
 }
 function accountOverlay(){
   if(dialog==="edit" && editing){
