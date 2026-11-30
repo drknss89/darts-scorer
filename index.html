@@ -318,6 +318,18 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 @media (min-width:700px) and (min-height:900px){ .ov .sheet:not(.wide):not(.rules){transform:scale(1.25)} }
 
 /* settings */
+.settings-hub .settings-heading{padding:12px 0 18px}
+.settings-hub .settings-heading h1{margin:4px 0}
+.settings-hub .settings-kicker{color:var(--accent);font-weight:800;font-size:12px;letter-spacing:.16em}
+.settings-hub .settings-nav{display:grid;gap:10px}
+.settings-hub .settings-category{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:76px;padding:12px;background:var(--panel);color:inherit;border:1px solid var(--panel-2);border-radius:16px}
+.settings-hub .settings-category:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.settings-hub .settings-icon{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:12px;background:var(--panel-2);color:var(--accent);font-size:25px}
+.settings-hub .settings-copy{display:grid;gap:4px;flex:1;min-width:0}
+.settings-hub .settings-copy strong{font-size:18px;line-height:1.15}
+.settings-hub .settings-copy small{font-size:13px;line-height:1.3;opacity:.8;font-weight:400}
+.settings-hub .settings-chevron{font-size:28px;opacity:.65}
+
 .gear{display:inline-flex;align-items:center;gap:6px}
 .gear svg{width:18px;height:18px}
 .row h1{white-space:nowrap}
@@ -3499,13 +3511,16 @@ function voiceRows(){
     ${prefRow("Speed", "", prefSeg("rate", [["0.85","Slower"],["1","Normal"],["1.2","Faster"]]))}
     ${prefRow("Pitch", "", prefSeg("pitch", [["0.8","Deeper"],["1","Normal"],["1.25","Higher"]]))}`;
 }
-function prefsHtml(){
+function prefsHtml(section){
   return `
+    ${section==="appearance" ? `
     <div class="label">Display</div>
     <div class="card">
       ${prefRow("Text size", "Scores, targets and marks", prefSeg("textSize", [["normal","Normal"],["large","Large"],["xl","Extra large"]]))}
       ${prefRow("Keep screen awake", "Stops the screen dimming or locking while the app is open", onOff("wake"))}
     </div>
+    ` : ""}
+    ${section==="animations" ? `
     <div class="label">Animations</div>
     <div class="card">
       ${prefRow("Animations", "Big moments get a full-screen animation: 180s, named checkouts, game shots and more", onOff("anim"))}
@@ -3520,6 +3535,8 @@ function prefsHtml(){
         <div class="fxrow"><button type="button" class="fxp" data-act="deathPreview" aria-label="Preview a Killer death">▶</button><span>Killer death (random)</span><span></span></div>
       </div>` : ""}
     </div>
+    ` : ""}
+    ${section==="sound" ? `
     <div class="label">Sound</div>
     <div class="card">
       ${prefRow("Caller voice", "Reads scores out loud", prefSeg("caller", [["off","Off"],["big","Big moments"],["all","Everything"]]))}
@@ -3529,6 +3546,8 @@ function prefsHtml(){
       ${prefRow("Tap sound", "A click when you enter a dart or score", onOff("sound"))}
       ${prefRow("Vibration", "A short buzz on each tap (phones only)", onOff("vibrate"))}
     </div>
+    ` : ""}
+    ${section==="scoring" ? `
     <div class="label">Scoring</div>
     <div class="card">
       ${prefRow("Checkout hints", "Show suggested finishes in X01", onOff("hints"))}
@@ -3542,23 +3561,37 @@ function prefsHtml(){
       </div>
       <button type="button" class="ghost" data-act="quickReset">Reset quick scores</button>
     </div>
+    ` : ""}
+    ${section==="startup" ? `
     <div class="label">Starting up</div>
     <div class="card">
       ${prefRow("When the app opens", "Which game setup is ready to go", prefSeg("startWith", [["last","Last game played"],["default","My default"]]))}
       <div class="hint">Default: ${defaultSummary(prefs.defaults)}</div>
       <div class="row" style="gap:8px"><button type="button" class="secondary" style="flex:1" data-act="saveDefault">Save current setup as default</button>${prefs.defaults ? `<button type="button" class="ghost" data-act="clearDefault">Clear</button>` : ""}</div>
-    </div>`;
+    </div>` : ""}`;
 }
 const GEAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>`;
 const gearBtn = ()=>`<button type="button" class="ghost small gear" data-act="settings" aria-label="Settings">${GEAR}<span class="gl">Settings</span></button>`;
+let settingsSection = "";
+const SETTINGS_SECTIONS = [
+ ["appearance","Appearance & display","Themes, colors and screen preferences","◐"],
+ ["scoring","Gameplay & scoring","Checkout assistance and quick scores","◎"],
+ ["animations","Animations","Celebrations, previews and effects","✦"],
+ ["sound","Sound & vibration","Caller voice and feedback","♫"],
+ ["camera","Camera scoring","Link and manage your scoring camera","▣"],
+ ["startup","Startup & defaults","Default game and startup behavior","⚙"]
+];
 function renderSettings(){
   const c = themeColors(theme), custom = theme.preset==="custom";
   const sw = t=>`<span class="sws"><span class="sw" style="background:${t.accent}"></span><span class="sw" style="background:${t.hl}"></span><span class="sw" style="background:${t.bg}"></span></span>`;
-  app.innerHTML = `<div class="wrap narrow">
-    <div class="row"><button type="button" class="ghost small" data-act="settingsBack">‹ Back</button><span class="chip">Saved on this device</span></div>
-    <h1>${GEAR.replace('<svg','<svg style="width:32px;height:32px"')}Settings</h1>
-    ${prefsHtml()}
-    ${camSettingsHtml()}
+  const selected = SETTINGS_SECTIONS.find(x=>x[0]===settingsSection);
+  app.innerHTML = `<div class="wrap narrow settings-hub">
+    <div class="row"><button type="button" class="ghost small" data-act="settingsBack">‹ ${selected?"Settings":"Back"}</button><span class="chip">Saved on this device</span></div>
+    <div class="settings-heading"><div class="settings-kicker">DARTS SCORER</div><h1>${selected?selected[1]:"Settings"}</h1><div class="hint">${selected?selected[2]:"Make the game yours"}</div></div>
+    ${selected ? "" : `<nav class="settings-nav" aria-label="Settings categories">${SETTINGS_SECTIONS.map(([key,title,desc,icon])=>`<button type="button" class="settings-category" data-act="settingsSection" data-section="${key}"><span class="settings-icon" aria-hidden="true">${icon}</span><span class="settings-copy"><strong>${title}</strong><small>${desc}</small></span><span aria-hidden="true" class="settings-chevron">›</span></button>`).join("")}</nav>`}
+    ${selected ? prefsHtml(settingsSection) : ""}
+    ${settingsSection==="camera" ? camSettingsHtml() : ""}
+    ${settingsSection==="appearance" ? `
     <div class="label">Colour scheme</div>
     <div class="themes">
       ${THEMES.map(t=>`<button type="button" class="theme ${theme.preset===t.id?"on":""}" data-theme="${t.id}">${sw(t)}<span>${esc(t.name)}</span><small>${esc(t.note)}</small></button>`).join("")}
@@ -3579,7 +3612,7 @@ function renderSettings(){
       <button type="button" class="back" tabindex="-1">BACK</button>
       <button type="button" class="primary" tabindex="-1">START</button>
     </div>
-    <button type="button" class="ghost" data-act="themeReset">Reset to Neon Purple</button>
+    <button type="button" class="ghost" data-act="themeReset">Reset to Neon Purple</button>` : ""}
   </div>`;
 }
 function render01Dock(){
@@ -4003,8 +4036,9 @@ app.addEventListener("click", e=>{
     if(theme.custom) delete theme.custom.neon, delete theme.custom.id, delete theme.custom.name, delete theme.custom.note;
     saveTheme(); render(); return;
   }
-  if(d.act==="settings"){ settingsFrom = screen; screen = "settings"; window.scrollTo(0,0); render(); return; }
-  if(d.act==="settingsBack"){ screen = settingsFrom==="settings" ? "setup" : settingsFrom; render(); return; }
+  if(d.act==="settings"){ settingsFrom = screen; settingsSection = ""; screen = "settings"; window.scrollTo(0,0); render(); return; }
+  if(d.act==="settingsSection" && screen==="settings"){ if(SETTINGS_SECTIONS.some(x=>x[0]===d.section)){ settingsSection=d.section; render(); window.scrollTo(0,0); } return; }
+  if(d.act==="settingsBack"){ if(settingsSection){ settingsSection=""; render(); window.scrollTo(0,0); return; } screen = settingsFrom==="settings" ? "setup" : settingsFrom; render(); return; }
   if(d.act==="camLink"){ camLink(); return; }
   if(d.act==="camOff"){ camUnlink(); return; }
   if(d.act==="deathPreview"){ const nums=[...Array(20).keys()].map(k=>k+1).concat([25]); Reaper.play(nums[Math.floor(Math.random()*21)], Math.floor(Math.random()*Reaper.count()), ()=>{ const b=document.querySelector('[data-act="deathPreview"]'); return b && b.getBoundingClientRect(); }); return; }
