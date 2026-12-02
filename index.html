@@ -99,6 +99,18 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .stk .avg{color:var(--red)}
 .side.active .stk .avg{color:var(--accent)}
 .big{flex:1;text-align:center;font-family:var(--display);font-weight:800;font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 62px) / 1.75));line-height:1;font-variant-numeric:tabular-nums}
+.big.reverse-score{padding:0;border:0;border-radius:0;background:none;color:inherit;min-width:0}
+.big.reverse-score:focus-visible,.reverse-left:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.reverse-left{padding:4px 8px;min-height:44px;font-size:calc(18px * var(--ts,1));border:1px solid var(--accent);border-radius:6px;text-decoration:underline;text-underline-offset:2px}
+.big.reverse-score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.reverse-preview{display:block;max-width:100%;min-width:0;font:600 min(calc(11px * var(--ts,1)),calc(100cqw / 10))/1.2 var(--body);white-space:normal;overflow-wrap:anywhere;text-align:center}
+.calcline.reverse-hint,.calcline.reverse-expression{box-sizing:border-box;height:calc(28px * var(--ts,1));line-height:1.15;padding:4px 2px;direction:ltr;align-items:center}
+.calcline.reverse-hint{display:flex;justify-content:space-evenly;gap:4px;font-size:clamp(11px,calc(3.2vw * var(--ts,1)),calc(15px * var(--ts,1)));white-space:normal;text-align:center}
+.calcline.reverse-hint span{min-width:0;flex:1}
+.calcline.reverse-inactive{opacity:.55}
+.pad .k.reverse-zero{font-size:clamp(14px,calc(4vw * var(--ts,1)),calc(22px * var(--ts,1)));padding-inline:0;white-space:normal;line-height:1}
+
+.disp .reverse-zero{flex:none;font-size:18px;line-height:1;padding:6px;border:1px solid #777;border-radius:4px;color:#fff}
 .many .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
 .mid{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
 .rnd{min-width:58px;height:58px;padding:0 8px;border-radius:10px;background:linear-gradient(var(--accent-hi),var(--accent-lo));display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:42px;color:#fff;box-shadow:0 2px 0 var(--accent-shadow)}
@@ -2483,6 +2495,44 @@ function coNext(force){
   }
   nextPlayer();
 }
+/* Reverse entry shares the existing visit pipeline. */
+function reverseKind(){
+  if(!match) return "";
+  if(is01(match.game)||isCO(match.game)) return "down";
+  if(match.game==="countup") return "up";
+  if(match.game==="halveit" && ["EVEN","ODD"].includes(halveTarget())) return "halve";
+  return "";
+}
+function reverseReady(){
+  return screen==="game" && match && !match.over && !match.cork && !dialog && !pending && !coAsk && !ddAsk && !halveBusy && !isBotTurn() && isMyTurn() && !!reverseKind();
+}
+function submitRemainder(i){
+  if(!reverseReady() || i!==match.cur || !entry) return;
+  if(!/^\d+$/.test(entry)){ msg("Enter the new score as a number"); return; }
+  const kind=reverseKind(), p=match.leg.p[i], target=Number(entry);
+  const before=isCO(match.game)?p.left:kind==="down"?p.score:p.total;
+  let v=kind==="down"?before-target:target-before;
+  const dbl=isCO(match.game)||match.opts.outMode==="double";
+  if(kind==="halve" && target===Math.ceil(before/2)) v=0;
+  if(!Number.isSafeInteger(target)||!POSSIBLE.has(v)||
+     (kind==="down" && ((dbl && target===1)||(!isCO(match.game)&&!p.isIn&&v===1)||(target===0&&!checkout(before,3,dbl))))||
+     (kind==="halve" && v!==0 && (v%2!==(halveTarget()==="ODD"?1:0)))||
+     (kind==="halve" && v===0 && target!==Math.ceil(before/2))){
+    msg("Invalid new score — check your entry"); return;
+  }
+  submitScore(v);
+}
+function reverseScoreMarkup(i,value){
+  if(i!==match.cur || !reverseReady() || isCO(match.game)) return `<div class="big">${value}</div>`;
+  const v=entryValue(), preview=is01(match.game)&&entry&&v!==null&&v<=match.leg.p[i].score ? (match.leg.p[i].score-v)+" if ENTER" : "Tap to set";
+  return `<button type="button" class="big reverse-score" data-remainder="${i}" aria-label="Current score ${value}. Tap to submit entered new score" title="Enter your new score, then tap here"><span>${value}</span><small class="reverse-preview">${preview}</small></button>`;
+}
+function reverseZero(){
+  if(!reverseReady()||entry||reverseKind()!=="down") return "";
+  const p=match.leg.p[match.cur], left=isCO(match.game)?p.left:p.score;
+  return checkout(left,3,isCO(match.game)||match.opts.outMode==="double") ? '<button type="button" class="k reverse-zero" data-act="reverseZero" aria-label="Enter zero remaining">0 LEFT</button>' : "";
+
+}
 function submitScore(v){
   if(!match || match.over) return;
   if(isCO(match.game)) return coVisit(v);
@@ -3299,7 +3349,6 @@ function bigValue(i){
   const P = match.leg.p[i];
   if(isCO(match.game)) return match.game==="c121" ? `${P.target}${P.banker ? `<small class="lock" title="Banker">🔒</small>` : ""}` : P.pts;
   if(is01(match.game)){
-    if(i===match.cur && entry && !match.over){ const v = entryValue(); if(v!==null && v<=P.score) return `<span class="prev">${P.score - v}</span>`; }
     return P.score;
   }
   if(match.game==="halveit") return P.total;
@@ -3315,7 +3364,7 @@ function sideCard(i, cls){
   return `<div class="side ${cls} ${active?"active":""}" data-si="${i}">
     <div class="nmbar ${pl.members?"team":""}">${pl.members ? (()=>{ const k = upIdx(i); return pl.members.map((m,j)=>j===k ? `<b>${esc(m.name)}</b>` : `<small>${esc(m.name)}</small>`).join(" "); })() : esc(pl.name)}</div>
     ${modern?`<div class="gp-turn">${match.over?"FINISHED":active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
-    <div class="big">${bigValue(i)}</div></div></div>`;
+    ${reverseScoreMarkup(i,bigValue(i))}</div></div>`;
 }
 function coSide(i){
   const P = match.leg.p[i];
@@ -3341,7 +3390,7 @@ function renderCODock(){
   const q = (v,off)=>`<button type="button" class="q" data-score="${v}" ${off||dis?"disabled":""}>${v}</button>`;
   const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
   return `<div class="dock">
-    <div class="throwing"><span class="tname">${esc(whoName())}</span> · ${P.left} left · darts ${P.used+1}–${P.used+3} of ${coMaxDarts(g)}</div>
+    <div class="throwing"><span class="tname">${esc(whoName())}</span> · <button type="button" class="reverse-left" ${reverseReady()?`data-remainder="${match.cur}" title="Tap to submit remaining score"`:`disabled style="opacity:.55"`}>${P.left} left</button> · darts ${P.used+1}–${P.used+3} of ${coMaxDarts(g)}</div>
     ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
       <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):co?"co":""}">${entry ? calcText(entry) : co ? co.join(" · ") : `<span class="muted">Enter 3-dart score</span>`}</div>
       ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
@@ -3429,14 +3478,14 @@ function calcText(str){
   return `<span class="calceq">${v===null ? "" : v}</span>`;
 }
 function calcLine(){
-  if(!isCalc(entry)) return "";
+  if(!isCalc(entry)) return reverseKind() ? `<div class="calcline reverse-hint${reverseReady()?"":" reverse-inactive"}"><span>ENTER = Hit</span><span>${isCO(match.game)?"Tap Left = Remaining":reverseKind()==="down"?"Tap Score = Left":"Tap Score = Total"}</span></div>` : "";
   const terms = entry.replace(/[+×]$/,m=>m).split("+").map(t=>t.includes("×") ? `(${t.split("×").join(" × ")})` : t);
-  return `<div class="calcline">${esc(terms.join(" + "))}</div>`;
+  return `<div class="calcline${reverseKind()?" reverse-expression"+(reverseReady()?"":" reverse-inactive"):""}">${esc(terms.join(" + "))}</div>`;
 }
 function calcKey(ch){
   if(/[0-9]/.test(ch)){
     const last = (entry.split(/[+×]/).pop()) || "";
-    if(last.length>=3 || (last==="" && ch==="0" && !isCalc(entry) && entry==="")) return;
+    if(last.length>=((reverseKind()==="up"||reverseKind()==="halve")&&!isCalc(entry)?4:3) || (last==="" && ch==="0" && !isCalc(entry) && entry==="" && reverseKind()!=="down")) return;
     if(last==="0") return;
     if(entry.length<24) entry += ch;
   } else if(ch==="+" || ch==="×"){
@@ -3454,7 +3503,7 @@ function calcRows(q, k, dis, wide){
   if(!wide) return ops;
   return entry
     ? `${q(qs(3),true)}${ops}${q(qs(8),true)}`
-    : `${q(qs(3))}<button type="button" class="k g" data-score="100" ${dis}>100</button><button type="button" class="k r" data-score="180" ${dis}>180</button><button type="button" class="k g" data-score="140" ${dis}>140</button>${q(qs(8))}`;
+    : `${q(qs(3))}<button type="button" class="k g" data-score="100" ${dis}>100</button>${reverseZero()||`<button type="button" class="k r" data-score="180" ${dis}>180</button>`}<button type="button" class="k g" data-score="140" ${dis}>140</button>${q(qs(8))}`;
 }
 /* ---------- colour themes (saved per device) ---------- */
 const THEME_KEY = "dartsScorer.theme";
@@ -4464,6 +4513,8 @@ app.addEventListener("click", e=>{
   if(d.cofin!==undefined){ coFinish(+d.cofin); return; }
   if(d.digit!==undefined){ calcKey(d.digit); render(); return; }
   if(d.op!==undefined){ calcKey(d.op); render(); return; }
+  if(d.remainder!==undefined){ if(reverseReady() && entry && +d.remainder===match.cur && (prefs.sound||prefs.vibrate) && !b.closest(".dock")) tapFeedback(); submitRemainder(+d.remainder); return; }
+  if(d.act==="reverseZero"){ if(reverseReady()&&!entry&&reverseKind()==="down"){entry="0";render();} return; }
   if(d.score!==undefined){ submitScore(+d.score); return; }
   if(d.fin){ finish(+d.fin); return; }
   if(d.n!==undefined){ throwDart(+d.n, +d.m); return; }
