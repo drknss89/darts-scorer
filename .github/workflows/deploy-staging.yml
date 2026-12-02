@@ -1,0 +1,23 @@
+name: Deploy staging (manual)
+# Manual only. Deploys Firebase Hosting for darts-scorer-staging from staging/professional-v2.
+# Never runs on push, never deploys main, never touches the database rules or production.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: deploy-staging
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/staging/professional-v2'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build allowlisted dist/
+        run: bash scripts/build-staging.sh
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DARTS_SCORER_STAGING }}
+          projectId: darts-scorer-staging
+          channelId: live

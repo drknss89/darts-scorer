@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0c">
-<title>Darts Scorer</title>
+<title>Darts Scorer STAGING</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -718,6 +718,11 @@ html[data-keypad]:not([data-keypad="classic"]) .game .side.active.gp-enter{anima
 </style>
 </head>
 <body>
+<!-- STAGING: test banner (pointer-events:none; thin stripe during play so gameplay layout is unchanged) -->
+<style>#stg-banner{position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;background:#ffb300;color:#111;font:700 12px/20px system-ui,sans-serif;text-align:center;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+body:not(.stg-game){padding-top:20px}body.stg-game #stg-banner{height:4px;font-size:0;background:repeating-linear-gradient(45deg,#ffb300 0 8px,#111 8px 16px)}</style>
+<div id="stg-banner" role="note">STAGING · darts-scorer-staging · test data only · email off</div>
+<script>new MutationObserver(()=>document.body.classList.toggle("stg-game",!!document.querySelector("#app .game"))).observe(document.documentElement,{subtree:true,childList:true});</script>
 <div id="app"></div>
 <script>
 /* Killer deaths v2 (Ryan's "killer-deaths-v2", Nov 2026). Same API: Reaper.play(num, deathIndex, getRect), Reaper.count(), Reaper.names(). */
@@ -1138,14 +1143,14 @@ function load(){
 }
 
 /* ---------- online play (Firebase Realtime Database) ---------- */
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyC8Sr2pECf2HQO8fUOI8vSeaainMrXQUSs",
-  authDomain: "darts-scorer-c9db4.firebaseapp.com",
-  databaseURL: "https://darts-scorer-c9db4-default-rtdb.firebaseio.com",
-  projectId: "darts-scorer-c9db4",
-  storageBucket: "darts-scorer-c9db4.firebasestorage.app",
-  messagingSenderId: "1060133831533",
-  appId: "1:1060133831533:web:69c6586d7ed8fcff5b5064"
+const FIREBASE_CONFIG = { /* STAGING: darts-scorer-staging only (public web config) */
+  apiKey: "AIzaSyCMNJID6i6ifj1aO7SGrSI_Ne4ium5ryps",
+  authDomain: "darts-scorer-staging.firebaseapp.com",
+  databaseURL: "https://darts-scorer-staging-default-rtdb.firebaseio.com",
+  projectId: "darts-scorer-staging",
+  storageBucket: "darts-scorer-staging.firebasestorage.app",
+  messagingSenderId: "743665199590",
+  appId: "1:743665199590:web:9bb497fc244512ef2d8e27"
 };
 const ONLINE_KEY = "dartsScorer.online", ONLINE_HIST = 20;
 let online = null;        // { code, rev }
@@ -1297,7 +1302,7 @@ function onlineOverlay(){
 }
 
 /* ---------- players, sessions, stats and emailed results ---------- */
-const EMAILJS = { serviceId:"service_akr7m1u", templateId:"template_1heaox6", publicKey:"Knh8ECtjWb5JNZ_-k" };
+const EMAILJS = null; /* STAGING: email disabled */
 const PROFILES_KEY = "dartsScorer.profiles", SESSION_KEY = "dartsScorer.session";
 let ddAsk = null;           // { li, min, max } darts-at-double question for the last X01 turn
 let summaryHtml = null;     // session summary shown on screen after ending
@@ -1710,7 +1715,7 @@ function reportHtml(games, forPid, career){
   return html;
 }
 
-const MAILER = { url:"https://script.google.com/macros/s/AKfycbyh3MbZoUEEioxAzvw2vdATfYbrH5AFs8S3c1Q7e99JD1_82lnlPUZdtQTxP6Tm-D3f/exec", key:"769qx9qX9g1IYu9KV0MA5uUO" };
+const MAILER = null; /* STAGING: production email disabled */
 const canEmail = () => !!(MAILER || EMAILJS);
 async function sendEmail(to, subject, html){
   if(MAILER){
@@ -4431,7 +4436,7 @@ function render(){
       if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg">Waiting for ${esc(whoName())}…</div>`); }
     }
   } else if(screen==="loading") {
-    app.innerHTML = `<div class="gp-loading ${!prefs.anim||prefs.animReduced?"still":""}"><div class="gp-loading-logo"><img src="icon-192.png" alt=""></div><h1>Darts Scorer</h1><div class="gp-kicker">GAME ON</div><div class="gp-loading-track" aria-hidden="true"></div><div role="status">Connecting to your clubhouse…</div><div id="gp-load-help" hidden><p class="hint">Taking longer than expected? Check your connection.</p><button type="button" class="secondary" data-act="gpRetry">Retry</button></div></div>`;
+    app.innerHTML = `<div class="gp-loading ${!prefs.anim||prefs.animReduced?"still":""}"><div class="gp-loading-logo"><img src="icon-192.png" alt=""></div><h1>Darts Scorer</h1><div class="gp-kicker">STAGING</div><div class="gp-loading-track" aria-hidden="true"></div><div role="status">Connecting to your clubhouse…</div><div id="gp-load-help" hidden><p class="hint">Taking longer than expected? Check your connection.</p><button type="button" class="secondary" data-act="gpRetry">Retry</button></div></div>`;
     clearTimeout(gpLoadTimer); gpLoadTimer=setTimeout(()=>{const el=document.getElementById("gp-load-help");if(screen==="loading"&&el)el.hidden=false;},12000);
   }
   else if(screen==="auth") renderAuth();

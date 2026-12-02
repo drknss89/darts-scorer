@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Darts Scorer · Camera</title>
+<title>STAGING – Darts Scorer · Camera</title>
 <meta name="theme-color" content="#140f1f">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -187,14 +187,14 @@ function findTip(blob, W, toBoard, camDir){
 // CORE END
 
 /* ============================ app ============================ */
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyC8Sr2pECf2HQO8fUOI8vSeaainMrXQUSs",
-  authDomain: "darts-scorer-c9db4.firebaseapp.com",
-  databaseURL: "https://darts-scorer-c9db4-default-rtdb.firebaseio.com",
-  projectId: "darts-scorer-c9db4",
-  storageBucket: "darts-scorer-c9db4.firebasestorage.app",
-  messagingSenderId: "1060133831533",
-  appId: "1:1060133831533:web:69c6586d7ed8fcff5b5064"
+const FIREBASE_CONFIG = { /* STAGING: darts-scorer-staging only (public web config) */
+  apiKey: "AIzaSyCMNJID6i6ifj1aO7SGrSI_Ne4ium5ryps",
+  authDomain: "darts-scorer-staging.firebaseapp.com",
+  databaseURL: "https://darts-scorer-staging-default-rtdb.firebaseio.com",
+  projectId: "darts-scorer-staging",
+  storageBucket: "darts-scorer-staging.firebasestorage.app",
+  messagingSenderId: "743665199590",
+  appId: "1:743665199590:web:9bb497fc244512ef2d8e27"
 };
 const STORE = "dartsScorer.camera";
 const DIRS = { below:{x:0,y:-1}, above:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0}, auto:null };
