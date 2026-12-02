@@ -635,6 +635,51 @@ html[data-keypad="metallic"] :is(.cnum,.cmod){box-shadow:inset 0 2px 0 #fff6,ins
 html[data-keypad="tournament"] :is(.cnum,.cmod){text-shadow:none;box-shadow:inset 0 0 0 1px var(--kp-edge),inset 0 -3px 0 #0009}
 html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock .back,.dock .miss,.mods button):disabled{background:#101014;color:#77717e;border-color:#38343e;box-shadow:inset 0 0 0 1px #38343e;text-shadow:none;opacity:1;filter:none}
 html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock .back,.dock .miss,.mods button):enabled:active{background:var(--kp-edge);color:#101014;border-color:#fff;box-shadow:inset 0 3px 6px #0008,inset 0 0 0 2px #fff;filter:none;text-shadow:none;transform:translateY(1px)}
+/* Professional gameplay surfaces — scoped away from Classic and keypad geometry. */
+html[data-keypad]:not([data-keypad="classic"]) .game{
+ --gp-face:linear-gradient(155deg,#29262e,#151319);--gp-active:linear-gradient(155deg,color-mix(in srgb,var(--accent) 28%,#29262e),#151319);
+ --gp-radius:10px;--gp-edge:var(--kp-edge);--gp-shadow:inset 0 1px 0 #ffffff25;
+}
+html[data-keypad="arcade"] .game{--gp-face:#100b18;--gp-active:color-mix(in srgb,var(--accent) 17%,#100b18);--gp-shadow:inset 0 0 12px color-mix(in srgb,var(--accent) 40%,transparent),0 0 7px var(--kp-edge)}
+html[data-keypad="tournament"] .game{--gp-face:#24262a;--gp-active:color-mix(in srgb,var(--accent) 22%,#24262a);--gp-radius:3px;--gp-shadow:inset 0 -3px 0 #0008}
+html[data-keypad]:not([data-keypad="classic"]) .game .hdr{border-bottom:0;gap:5px}
+html[data-keypad]:not([data-keypad="classic"]) .game .side{border:1px solid #625b69;border-radius:var(--gp-radius);background:var(--gp-face);overflow:hidden;box-shadow:var(--gp-shadow)}
+html[data-keypad]:not([data-keypad="classic"]) .game .side.active{border-color:var(--gp-edge);background:var(--gp-active);box-shadow:var(--gp-shadow),inset 0 0 0 1px var(--gp-edge)}
+html[data-keypad]:not([data-keypad="classic"]) .game .nmbar{background:#ffffff0a;color:#eee;padding:3px 4px}
+html[data-keypad]:not([data-keypad="classic"]) .game .side.active .nmbar{background:var(--accent);color:var(--career-accent-ink,#fff)}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox{background:none;color:#fff;flex-direction:column;gap:2px;padding:2px 5px 5px;min-height:0}
+html[data-keypad]:not([data-keypad="classic"]) .game .big{order:-1;flex:none;width:100%;font-size:min(calc(68px * var(--ts,1)),calc(100cqw / 2.05));color:#fff}
+html[data-keypad]:not([data-keypad="classic"]) .game .big .prev{color:var(--kp-edge)}
+html[data-keypad]:not([data-keypad="classic"]) .game .stk{width:100%;min-width:0;flex-direction:row;justify-content:space-between;align-items:center;gap:3px;border-top:1px solid #ffffff26;padding-top:3px;font-size:clamp(13px,4cqw,19px);color:#eee;text-align:left}
+html[data-keypad]:not([data-keypad="classic"]) .game .stk .avg{color:#eee}
+html[data-keypad]:not([data-keypad="classic"]) .game .gp-turn{display:block;text-align:center;font:700 10px var(--body);letter-spacing:.06em;color:#d5cbdc;padding:3px 0 0}
+html[data-keypad]:not([data-keypad="classic"]) .game .active .gp-turn{color:var(--kp-edge)}
+html[data-keypad]:not([data-keypad="classic"]) .game .gp-stat{display:block;font:600 9px var(--body);color:#d5cbdc;letter-spacing:.02em}
+html[data-keypad]:not([data-keypad="classic"]) .game .rnd{border-radius:var(--gp-radius);min-width:44px;padding:0 5px;font-size:34px;height:48px;color:var(--career-accent-ink,#fff);background:var(--accent);box-shadow:var(--gp-shadow)}
+html[data-keypad]:not([data-keypad="classic"]) .game .mid .gp-stat{text-align:center}
+html[data-keypad]:not([data-keypad="classic"]) .game .board:not(.fit){border:1px solid #443e4b;border-radius:var(--gp-radius);background:#151319;margin:0 6px 4px}
+html[data-keypad]:not([data-keypad="classic"]) .game :is(.hist,.ht) tr:nth-child(even) td{background:#ffffff06}
+html[data-keypad]:not([data-keypad="classic"]) .game :is(.hist,.ht) th{background:color-mix(in srgb,var(--accent) 22%,#24212a);color:#eee}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist td{border-bottom:1px solid #ffffff10;padding-inline:2px}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist td.rn{border-inline:1px solid #ffffff24;width:auto}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist tr.gp-current td{background:color-mix(in srgb,var(--accent) 18%,#17141b)}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist td.gp-ton{background:#193a2a;color:#a2edb8}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist td.gp-max{background:#513c19;color:#ffda70}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist td.bust{background:#49202b;color:#ff9aa4}
+html[data-keypad]:not([data-keypad="classic"]) .game .ht tr.cur td{background:var(--accent-row)}
+.gp-turn,.gp-stat{display:none}
+.gp-loading{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:24px;box-sizing:border-box}
+.gp-loading-logo{position:relative;width:min(42vw,180px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 45px var(--accent-tint)}
+.gp-loading-logo img{width:80%;height:auto;border-radius:50%}
+.gp-loading-logo:after{content:"";position:absolute;inset:0;border:3px solid var(--line);border-top-color:var(--kp-edge,var(--accent));border-radius:50%;animation:gp-spin 1.4s linear infinite}
+.gp-loading h1{margin:8px 0 0;font-size:clamp(30px,8vw,48px)}
+.gp-loading .gp-kicker{letter-spacing:.22em;font-weight:800;color:var(--kp-edge,var(--accent))}
+.gp-loading-track{width:min(240px,70vw);height:4px;overflow:hidden;background:var(--line);border-radius:4px}
+.gp-loading-track:after{content:"";display:block;width:35%;height:100%;background:var(--kp-edge,var(--accent));animation:gp-track 1.5s ease-in-out infinite alternate}
+@keyframes gp-spin{to{transform:rotate(360deg)}}
+@keyframes gp-track{to{transform:translateX(185%)}}
+.gp-loading.still .gp-loading-logo:after,.gp-loading.still .gp-loading-track:after{animation:none}
+@media(prefers-reduced-motion:reduce){.gp-loading-logo:after,.gp-loading-track:after{animation:none}}
 </style>
 </head>
 <body>
@@ -3266,9 +3311,10 @@ function bigValue(i){
 function sideCard(i, cls){
   const pl = match.players[i], active = i===match.cur && !match.over;
   const setsLine = match.opts.sets>1 ? `<span>S${pl.sets}</span>` : "";
+  const modern = prefs.keypadStyle!=="classic";
   return `<div class="side ${cls} ${active?"active":""}" data-si="${i}">
     <div class="nmbar ${pl.members?"team":""}">${pl.members ? (()=>{ const k = upIdx(i); return pl.members.map((m,j)=>j===k ? `<b>${esc(m.name)}</b>` : `<small>${esc(m.name)}</small>`).join(" "); })() : esc(pl.name)}</div>
-    <div class="scorebox"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${avgText(i)}</span><span>${pl.legs}</span>${setsLine}`}</div>
+    ${modern?`<div class="gp-turn">${match.over?"FINISHED":active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
     <div class="big">${bigValue(i)}</div></div></div>`;
 }
 function coSide(i){
@@ -3308,7 +3354,7 @@ function renderCODock(){
 }
 function renderHeader(){
   const n = match.players.length;
-  if(n===2) return `<div class="hdr">${sideCard(0,"L")}<div class="mid"><div class="rnd">${roundNo()}</div><div class="mode">${modeText()}</div></div>${sideCard(1,"R")}</div>`;
+  if(n===2) return `<div class="hdr">${sideCard(0,"L")}<div class="mid">${prefs.keypadStyle!=="classic"?`<small class="gp-stat">ROUND</small>`:""}<div class="rnd">${roundNo()}</div><div class="mode">${modeText()}</div></div>${sideCard(1,"R")}</div>`;
   return `<div class="roundline"><span>Round ${roundNo()}</span><span class="mode">${modeText()}</span></div>
     <div class="hdr many">${match.players.map((_,i)=>sideCard(i,"L")).join("")}</div>`;
 }
@@ -3316,16 +3362,16 @@ function render01Board(){
   const L = match.leg, n = match.players.length, start = +match.game;
   const per = match.players.map((_,i)=>L.log.filter(e=>e.i===i));
   const rounds = Math.max(0, ...per.map(a=>a.length));
-  const cell = e => !e ? ["",""] : e.bust ? [`<td class="bust">BUST</td>`, `<td class="lf">${e.left}</td>`] : [`<td class="sc">${e.v}</td>`, `<td class="lf">${e.left}</td>`];
+  const cell = e => !e ? ["",""] : e.bust ? [`<td class="bust">BUST</td>`, `<td class="lf">${e.left}</td>`] : [`<td class="sc${prefs.keypadStyle!=="classic"?(e.v===180?" gp-max":e.v>=100?" gp-ton":""):""}">${e.v}</td>`, `<td class="lf">${e.left}</td>`];
   if(n===2){
     let rows = `<tr class="start"><td class="sc"></td><td class="lf">${start}</td><td class="rn"></td><td class="sc"></td><td class="lf">${start}</td></tr>`;
     for(let r=0;r<rounds;r++){
       const a = per[0][r], b = per[1][r];
       const [as, al] = a ? cell(a) : ["<td></td>","<td></td>"];
       const [bs, bl] = b ? cell(b) : ["<td></td>","<td></td>"];
-      rows += `<tr>${as}${al}<td class="rn">${r+1}</td>${bs}${bl}</tr>`;
+      rows += `<tr${prefs.keypadStyle!=="classic"&&!match.over&&r===rounds-1?' class="gp-current"':""}>${as}${al}<td class="rn">${r+1}</td>${bs}${bl}</tr>`;
     }
-    return `<table class="hist">${rows}</table>`;
+    return `<table class="hist">${prefs.keypadStyle!=="classic"?`<thead><tr>${["HIT","LEFT","RND","HIT","LEFT"].map(t=>`<th scope="col">${t}</th>`).join("")}</tr></thead>`:""}${rows}</table>`;
   }
   let head = `<tr><th style="width:44px">Rnd</th>${match.players.map(p=>`<th>${esc(p.name)}</th>`).join("")}</tr>`;
   let rows = `<tr class="start"><td class="rn" style="width:44px"></td>${match.players.map(()=>`<td class="cell">${start}</td>`).join("")}</tr>`;
@@ -4292,6 +4338,7 @@ function renderOnlineLobby(){
     <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
     </div>${dialog==="join"?onlineOverlay():sessionOverlay()}`;
 }
+let gpLoadTimer;
 function render(){
   if(cam) setTimeout(camInfo, 0);
   if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
@@ -4307,7 +4354,10 @@ function render(){
       const dock = app.querySelector(".dock");
       if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg">Waiting for ${esc(whoName())}…</div>`); }
     }
-  } else if(screen==="loading") app.innerHTML = `<div class="wrap narrow"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1><div class="hint">Loading…</div></div>`;
+  } else if(screen==="loading") {
+    app.innerHTML = `<div class="gp-loading ${!prefs.anim||prefs.animReduced?"still":""}"><div class="gp-loading-logo"><img src="icon-192.png" alt=""></div><h1>Darts Scorer</h1><div class="gp-kicker">GAME ON</div><div class="gp-loading-track" aria-hidden="true"></div><div role="status">Connecting to your clubhouse…</div><div id="gp-load-help" hidden><p class="hint">Taking longer than expected? Check your connection.</p><button type="button" class="secondary" data-act="gpRetry">Retry</button></div></div>`;
+    clearTimeout(gpLoadTimer); gpLoadTimer=setTimeout(()=>{const el=document.getElementById("gp-load-help");if(screen==="loading"&&el)el.hidden=false;},12000);
+  }
   else if(screen==="auth") renderAuth();
   else if(screen==="home" && profilesOn()) renderHome();
   else if(screen==="onlineLobby" && profilesOn()) renderOnlineLobby();
@@ -4435,6 +4485,7 @@ app.addEventListener("click", e=>{
     case "abandonKeep": case "abandonDrop": { const keep = d.act==="abandonKeep"; abandonMatch(keep); dialog = null; screen = profilesOn() ? "home" : "setup"; render(); msg(keep ? "Stats saved to tonight's session" : "Match ended"); break; }
     case "closeSummary": dialog = null; summaryHtml = null; screen = profilesOn() ? "home" : "setup"; render(); break;
     case "resume": goOffline(); screen = "game"; render(); break;
+    case "gpRetry": if(screen==="loading") location.reload(); break;
     case "forgot": doAuth("forgot"); break;
     case "google": googleLogin(); break;
     case "logout": askConfirm("You'll need your email and password to log back in.", "Log out", async()=>{ goOffline(); await firebase.auth().signOut(); }); break;
