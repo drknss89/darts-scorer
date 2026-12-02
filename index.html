@@ -101,7 +101,13 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .big{flex:1;text-align:center;font-family:var(--display);font-weight:800;font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 62px) / 1.75));line-height:1;font-variant-numeric:tabular-nums}
 .big.reverse-score{padding:0;border:0;border-radius:0;background:none;color:inherit;min-width:0}
 .big.reverse-score:focus-visible,.reverse-left:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.reverse-left{padding:0;text-decoration:underline;text-underline-offset:2px}
+.reverse-left{padding:4px 8px;min-height:44px;font-size:18px;border:1px solid var(--accent);border-radius:6px;text-decoration:underline;text-underline-offset:2px}
+.big.reverse-score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.reverse-preview{display:block;font:600 11px/14px var(--body);white-space:nowrap}
+.calcline.reverse-hint,.calcline.reverse-expression{box-sizing:border-box;height:28px;line-height:20px;padding:4px 2px;direction:ltr}
+.calcline.reverse-hint{display:flex;justify-content:space-evenly;gap:4px;font-size:clamp(11px,3.2vw,15px);white-space:nowrap}
+.pad .k.reverse-zero{font-size:clamp(14px,4vw,22px);padding-inline:0;white-space:nowrap}
+
 .disp .reverse-zero{flex:none;font-size:18px;line-height:1;padding:6px;border:1px solid #777;border-radius:4px;color:#fff}
 .many .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
 .mid{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
@@ -2471,10 +2477,14 @@ function submitRemainder(i){
 }
 function reverseScoreMarkup(i,value){
   if(i!==match.cur || !reverseReady() || isCO(match.game)) return `<div class="big">${value}</div>`;
-  return `<button type="button" class="big reverse-score" data-remainder="${i}" aria-label="Current score ${value}. Tap to submit entered new score" title="Enter your new score, then tap here">${value}</button>`;
+  const v=entryValue(), preview=is01(match.game)&&entry&&v!==null&&v<=match.leg.p[i].score ? (match.leg.p[i].score-v)+" if ENTER" : "Tap to set";
+  return `<button type="button" class="big reverse-score" data-remainder="${i}" aria-label="Current score ${value}. Tap to submit entered new score" title="Enter your new score, then tap here"><span>${value}</span><small class="reverse-preview">${preview}</small></button>`;
 }
 function reverseZero(){
-  return reverseReady()&&!entry&&reverseKind()==="down" ? '<button type="button" class="reverse-zero" data-act="reverseZero" aria-label="Enter zero remaining" title="Enter zero remaining">0</button>' : "";
+  if(!reverseReady()||entry||reverseKind()!=="down") return "";
+  const p=match.leg.p[match.cur], left=isCO(match.game)?p.left:p.score;
+  return checkout(left,3,isCO(match.game)||match.opts.outMode==="double") ? '<button type="button" class="k reverse-zero" data-act="reverseZero" aria-label="Enter zero remaining">0 LEFT</button>' : "";
+
 }
 function submitScore(v){
   if(!match || match.over) return;
@@ -3334,7 +3344,7 @@ function renderCODock(){
   return `<div class="dock">
     <div class="throwing"><span class="tname">${esc(whoName())}</span> · ${reverseReady()?`<button type="button" class="reverse-left" data-remainder="${match.cur}" title="Tap to submit remaining score">${P.left} left</button>`:`${P.left} left`} · darts ${P.used+1}–${P.used+3} of ${coMaxDarts(g)}</div>
     ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
-      <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):co?"co":""}">${entry ? calcText(entry) : co ? co.join(" · ") : `<span class="muted">Enter 3-dart score</span>`}${reverseZero()}</div>
+      <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):co?"co":""}">${entry ? calcText(entry) : co ? co.join(" · ") : `<span class="muted">Enter 3-dart score</span>`}</div>
       ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
     <div class="pad">
       ${q(qs(0),!!entry)}${k(1)}${k(2)}${k(3)}${q(qs(5),!!entry)}
@@ -3420,9 +3430,9 @@ function calcText(str){
   return `<span class="calceq">${v===null ? "" : v}</span>`;
 }
 function calcLine(){
-  if(!isCalc(entry)) return entry && reverseReady() ? `<div class="calcline">ENTER: points hit · Tap ${isCO(match.game)?"left":"score"}: new total</div>` : "";
+  if(!isCalc(entry)) return reverseReady() ? `<div class="calcline reverse-hint"><span>ENTER = Hit</span><span>Tap Score = ${reverseKind()==="down"?"Left":"Total"}</span></div>` : "";
   const terms = entry.replace(/[+×]$/,m=>m).split("+").map(t=>t.includes("×") ? `(${t.split("×").join(" × ")})` : t);
-  return `<div class="calcline">${esc(terms.join(" + "))}</div>`;
+  return `<div class="calcline${reverseReady()?" reverse-expression":""}">${esc(terms.join(" + "))}</div>`;
 }
 function calcKey(ch){
   if(/[0-9]/.test(ch)){
@@ -3445,7 +3455,7 @@ function calcRows(q, k, dis, wide){
   if(!wide) return ops;
   return entry
     ? `${q(qs(3),true)}${ops}${q(qs(8),true)}`
-    : `${q(qs(3))}<button type="button" class="k g" data-score="100" ${dis}>100</button><button type="button" class="k r" data-score="180" ${dis}>180</button><button type="button" class="k g" data-score="140" ${dis}>140</button>${q(qs(8))}`;
+    : `${q(qs(3))}<button type="button" class="k g" data-score="100" ${dis}>100</button>${reverseZero()||`<button type="button" class="k r" data-score="180" ${dis}>180</button>`}<button type="button" class="k g" data-score="140" ${dis}>140</button>${q(qs(8))}`;
 }
 /* ---------- colour themes (saved per device) ---------- */
 const THEME_KEY = "dartsScorer.theme";
@@ -3939,7 +3949,7 @@ function render01Dock(){
   const k = (d)=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
   return `<div class="dock">
     ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
-      <div class="disp ${cls}" aria-live="polite">${disp}${reverseZero()}</div>
+      <div class="disp ${cls}" aria-live="polite">${disp}</div>
       ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
     <div class="pad">
       ${q(qs(0),!!entry)}${k(1)}${k(2)}${k(3)}${q(qs(5),!!entry)}
