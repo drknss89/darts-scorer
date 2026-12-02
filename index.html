@@ -101,12 +101,14 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .big{flex:1;text-align:center;font-family:var(--display);font-weight:800;font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 62px) / 1.75));line-height:1;font-variant-numeric:tabular-nums}
 .big.reverse-score{padding:0;border:0;border-radius:0;background:none;color:inherit;min-width:0}
 .big.reverse-score:focus-visible,.reverse-left:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.reverse-left{padding:4px 8px;min-height:44px;font-size:18px;border:1px solid var(--accent);border-radius:6px;text-decoration:underline;text-underline-offset:2px}
+.reverse-left{padding:4px 8px;min-height:44px;font-size:calc(18px * var(--ts,1));border:1px solid var(--accent);border-radius:6px;text-decoration:underline;text-underline-offset:2px}
 .big.reverse-score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.reverse-preview{display:block;font:600 11px/14px var(--body);white-space:nowrap}
-.calcline.reverse-hint,.calcline.reverse-expression{box-sizing:border-box;height:28px;line-height:20px;padding:4px 2px;direction:ltr}
-.calcline.reverse-hint{display:flex;justify-content:space-evenly;gap:4px;font-size:clamp(11px,3.2vw,15px);white-space:nowrap}
-.pad .k.reverse-zero{font-size:clamp(14px,4vw,22px);padding-inline:0;white-space:nowrap}
+.reverse-preview{display:block;max-width:100%;min-width:0;font:600 min(calc(11px * var(--ts,1)),calc(100cqw / 10))/1.2 var(--body);white-space:normal;overflow-wrap:anywhere;text-align:center}
+.calcline.reverse-hint,.calcline.reverse-expression{box-sizing:border-box;height:calc(28px * var(--ts,1));line-height:1.15;padding:4px 2px;direction:ltr;align-items:center}
+.calcline.reverse-hint{display:flex;justify-content:space-evenly;gap:4px;font-size:clamp(11px,calc(3.2vw * var(--ts,1)),calc(15px * var(--ts,1)));white-space:normal;text-align:center}
+.calcline.reverse-hint span{min-width:0;flex:1}
+.calcline.reverse-inactive{opacity:.55}
+.pad .k.reverse-zero{font-size:clamp(14px,calc(4vw * var(--ts,1)),calc(22px * var(--ts,1)));padding-inline:0;white-space:normal;line-height:1}
 
 .disp .reverse-zero{flex:none;font-size:18px;line-height:1;padding:6px;border:1px solid #777;border-radius:4px;color:#fff}
 .many .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
@@ -3430,9 +3432,9 @@ function calcText(str){
   return `<span class="calceq">${v===null ? "" : v}</span>`;
 }
 function calcLine(){
-  if(!isCalc(entry)) return reverseReady() ? `<div class="calcline reverse-hint"><span>ENTER = Hit</span><span>Tap Score = ${reverseKind()==="down"?"Left":"Total"}</span></div>` : "";
+  if(!isCalc(entry)) return reverseKind() ? `<div class="calcline reverse-hint${reverseReady()?"":" reverse-inactive"}"><span>ENTER = Hit</span><span>${isCO(match.game)?"Tap Left = Remaining":reverseKind()==="down"?"Tap Score = Left":"Tap Score = Total"}</span></div>` : "";
   const terms = entry.replace(/[+×]$/,m=>m).split("+").map(t=>t.includes("×") ? `(${t.split("×").join(" × ")})` : t);
-  return `<div class="calcline${reverseReady()?" reverse-expression":""}">${esc(terms.join(" + "))}</div>`;
+  return `<div class="calcline${reverseKind()?" reverse-expression"+(reverseReady()?"":" reverse-inactive"):""}">${esc(terms.join(" + "))}</div>`;
 }
 function calcKey(ch){
   if(/[0-9]/.test(ch)){
