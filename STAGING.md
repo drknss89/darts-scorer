@@ -8,8 +8,9 @@ This branch is the Professional Gameplay V2 build (16e8f75) set up for the separ
 - `index.html`: `MAILER = null`, `EMAILJS = null` → `canEmail()` is false, so no recap email can be sent.
 - Visible label: amber "STAGING" banner (thin stripe during play, taps pass through), page title "Darts Scorer STAGING", loading screen says STAGING, camera page title "STAGING – …".
 - `manifest.webmanifest`: name "Darts Scorer STAGING", short name "Darts STG", own `id`.
-- `sw.js`: cache `darts-staging-v1` (production uses `darts-v6`).
-- Icons: unchanged from 16e8f75. **Blocker: the owner-approved Precision V3 icon files have not been supplied yet.**
+- `sw.js`: cache `darts-staging-v2` (production uses `darts-v6`; bumped from v1 when the icons changed).
+- Icons: owner-approved Precision V3 staging icons (with STAGING banner), installed byte-for-byte from `precision-v3-staging-icons.zip`:
+  icon-192.png e583c176…cfaef861, icon-512.png f119d668…cd766a8278f, icon-maskable-512.png 7b778fdd…e6931c2, apple-touch-icon.png e35fb181…6cfe3 (SHA-256).
 - New, not served: `firebase.json`, `.firebaserc`, `scripts/build-staging.sh`, `database.rules.staging.json` (reference copy), `.github/workflows/deploy-staging.yml`, this file.
 
 ## Hosting allowlist
@@ -35,7 +36,8 @@ firebase deploy --only hosting --project darts-scorer-staging
 ```
 Site: https://darts-scorer-staging.web.app (Firebase adds this domain to Auth's authorised domains automatically).
 
-## Optional: manual GitHub Actions deploy
+## Optional: manual GitHub Actions deploy (not in use)
+The owner chose Cloud Shell. GitHub only registers a `workflow_dispatch` workflow when the file is on the default branch, so this one can't be run while it lives only on this branch; `main` is deliberately not changed for it.
 `.github/workflows/deploy-staging.yml` runs only from the Actions tab ("Run workflow"), only on
 `staging/professional-v2`, deploys Hosting only, to darts-scorer-staging only. To enable it:
 1. Google Cloud console (project darts-scorer-staging) → IAM → Service accounts → create `gh-staging-deploy`

@@ -1,7 +1,7 @@
 /* Darts Scorer service worker: lets the app open offline and load fast.
    The page itself is fetched fresh when online (no-cache: always checks GitHub, skipping the 10-minute browser cache) (so updates show up right away),
    with the saved copy used when there's no signal. Online services are never cached. */
-const CACHE = "darts-staging-v1"; /* STAGING: separate cache name */
+const CACHE = "darts-staging-v2"; /* STAGING: separate cache name */
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./halveit-anim.js", "./animation-engine.js", "./killer-skull.webp"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
