@@ -652,8 +652,8 @@ html[data-keypad]:not([data-keypad="classic"]) .game{
  --gp-face:linear-gradient(155deg,#29262e,#151319);--gp-active:linear-gradient(155deg,color-mix(in srgb,var(--accent) 28%,#29262e),#151319);
  --gp-radius:10px;--gp-edge:var(--kp-edge);--gp-shadow:inset 0 1px 0 #ffffff25;
 }
-html[data-keypad="arcade"] .game{--gp-face:#100b18;--gp-active:color-mix(in srgb,var(--accent) 17%,#100b18);--gp-shadow:inset 0 0 12px color-mix(in srgb,var(--accent) 40%,transparent),0 0 7px var(--kp-edge)}
-html[data-keypad="tournament"] .game{--gp-face:#24262a;--gp-active:color-mix(in srgb,var(--accent) 22%,#24262a);--gp-radius:3px;--gp-shadow:inset 0 -3px 0 #0008}
+html[data-keypad="arcade"]:not([data-keypad="classic"]) .game{--gp-face:#100b18;--gp-active:color-mix(in srgb,var(--accent) 17%,#100b18);--gp-shadow:inset 0 0 12px color-mix(in srgb,var(--accent) 40%,transparent),0 0 7px var(--kp-edge)}
+html[data-keypad="tournament"]:not([data-keypad="classic"]) .game{--gp-face:#24262a;--gp-active:color-mix(in srgb,var(--accent) 22%,#24262a);--gp-radius:3px;--gp-shadow:inset 0 -3px 0 #0008}
 html[data-keypad]:not([data-keypad="classic"]) .game .hdr{border-bottom:0;gap:5px}
 html[data-keypad]:not([data-keypad="classic"]) .game .side{border:1px solid #625b69;border-radius:var(--gp-radius);background:var(--gp-face);overflow:hidden;box-shadow:var(--gp-shadow)}
 html[data-keypad]:not([data-keypad="classic"]) .game .side.active{border-color:var(--gp-edge);background:var(--gp-active);box-shadow:var(--gp-shadow),inset 0 0 0 1px var(--gp-edge)}
@@ -675,10 +675,33 @@ html[data-keypad]:not([data-keypad="classic"]) .game :is(.hist,.ht) th{backgroun
 html[data-keypad]:not([data-keypad="classic"]) .game .hist td{border-bottom:1px solid #ffffff10;padding-inline:2px}
 html[data-keypad]:not([data-keypad="classic"]) .game .hist td.rn{border-inline:1px solid #ffffff24;width:auto}
 html[data-keypad]:not([data-keypad="classic"]) .game .hist tr.gp-current td{background:color-mix(in srgb,var(--accent) 18%,#17141b)}
-html[data-keypad]:not([data-keypad="classic"]) .game .hist td.gp-ton{background:#193a2a;color:#a2edb8}
-html[data-keypad]:not([data-keypad="classic"]) .game .hist td.gp-max{background:#513c19;color:#ffda70}
-html[data-keypad]:not([data-keypad="classic"]) .game .hist td.bust{background:#49202b;color:#ff9aa4}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist tr td.gp-ton{background:#193a2a;color:#a2edb8}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist tr td.gp-max{background:#513c19;color:#ffda70}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist tr td.bust{background:#49202b;color:#ff9aa4}
 html[data-keypad]:not([data-keypad="classic"]) .game .ht tr.cur td{background:var(--accent-row)}
+/* V2 compact, scalable presentation; never changes Classic or scoring. */
+html[data-keypad]:not([data-keypad="classic"]) .game .hdr{padding:3px 6px;gap:4px}
+html[data-keypad]:not([data-keypad="classic"]) .game .nmbar{padding:1px 4px;line-height:1.05;font-size:calc(23px * var(--ts,1))}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox{padding:0 4px 2px;gap:0}
+html[data-keypad]:not([data-keypad="classic"]) .game .big{font-size:min(calc(54px * var(--ts,1)),calc(100cqw / 2.35))}
+html[data-keypad]:not([data-keypad="classic"]) .game .many .big{font-size:min(calc(42px * var(--ts,1)),calc(100cqw / 2.35))}
+html[data-keypad]:not([data-keypad="classic"]) .game .stk{padding-top:1px;gap:2px;font-size:calc(14px * var(--ts,1));flex-wrap:wrap}
+html[data-keypad]:not([data-keypad="classic"]) .game .gp-turn{font-size:calc(11px * var(--ts,1));line-height:1.1;padding:1px 0;color:#eee}
+html[data-keypad]:not([data-keypad="classic"]) .game .active .gp-turn{color:#fff}
+html[data-keypad]:not([data-keypad="classic"]) .game .gp-stat{font-size:calc(10px * var(--ts,1));line-height:1.1;color:#fff}
+html[data-keypad]:not([data-keypad="classic"]) .game .stk .gp-stat{display:inline;margin-right:3px}
+html[data-keypad]:not([data-keypad="classic"]) .game .mid{gap:2px;padding-top:1px}
+html[data-keypad]:not([data-keypad="classic"]) .game .rnd{height:40px;font-size:30px}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist tr td.gp-bust{background:#49202b;color:#ff9aa4}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist tr td.gp-checkout{background:#123f42;color:#a4f8ee}
+html[data-keypad]:not([data-keypad="classic"]) .game .hist tr td:is(.gp-bust,.gp-checkout,.gp-ton,.gp-max) small{color:inherit}
+html[data-keypad]:not([data-keypad="classic"]) .game .board.fit .cg{flex-shrink:0;gap:3px 6px;padding:4px 8px;min-height:0}
+html[data-keypad]:not([data-keypad="classic"]) .game .board.fit .cg :is(.cnum,.cmod){min-height:44px}
+html[data-keypad]:not([data-keypad="classic"]) .game .board.fit .cg{grid-template-rows:repeat(7,minmax(44px,1fr)) !important}
+html[data-keypad]:not([data-keypad="classic"]) .game .board.fit .cg.many{grid-template-rows:auto repeat(7,minmax(44px,1fr)) !important}
+@keyframes gp-turn-in{from{box-shadow:var(--gp-shadow),inset 0 0 0 2px var(--gp-edge),inset 0 0 24px var(--gp-edge)}to{box-shadow:var(--gp-shadow),inset 0 0 0 1px var(--gp-edge)}}
+html[data-keypad]:not([data-keypad="classic"]) .game .side.active.gp-enter{animation:gp-turn-in .35s ease-out}
+@media(prefers-reduced-motion:reduce){html[data-keypad]:not([data-keypad="classic"]) .game .side.active.gp-enter{animation:none}}
 .gp-turn,.gp-stat{display:none}
 .gp-loading{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:24px;box-sizing:border-box}
 .gp-loading-logo{position:relative;width:min(42vw,180px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 45px var(--accent-tint)}
@@ -3363,7 +3386,7 @@ function sideCard(i, cls){
   const modern = prefs.keypadStyle!=="classic";
   return `<div class="side ${cls} ${active?"active":""}" data-si="${i}">
     <div class="nmbar ${pl.members?"team":""}">${pl.members ? (()=>{ const k = upIdx(i); return pl.members.map((m,j)=>j===k ? `<b>${esc(m.name)}</b>` : `<small>${esc(m.name)}</small>`).join(" "); })() : esc(pl.name)}</div>
-    ${modern?`<div class="gp-turn">${match.over?"FINISHED":active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
+    ${modern?`<div class="gp-turn">${match.over?(match.over.type==="match"?"FINISHED":match.over.type==="set"?"SET COMPLETE":"LEG COMPLETE"):active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
     ${reverseScoreMarkup(i,bigValue(i))}</div></div>`;
 }
 function coSide(i){
@@ -3411,7 +3434,9 @@ function render01Board(){
   const L = match.leg, n = match.players.length, start = +match.game;
   const per = match.players.map((_,i)=>L.log.filter(e=>e.i===i));
   const rounds = Math.max(0, ...per.map(a=>a.length));
-  const cell = e => !e ? ["",""] : e.bust ? [`<td class="bust">BUST</td>`, `<td class="lf">${e.left}</td>`] : [`<td class="sc${prefs.keypadStyle!=="classic"?(e.v===180?" gp-max":e.v>=100?" gp-ton":""):""}">${e.v}</td>`, `<td class="lf">${e.left}</td>`];
+  const modern = prefs.keypadStyle!=="classic";
+  const highlight = e => !modern||!e ? "" : e.bust?" gp-bust":e.left===0?" gp-checkout":e.v===180?" gp-max":e.v>=140?" gp-ton":"";
+  const cell = e => !e ? ["",""] : e.bust ? [`<td class="bust">BUST</td>`, `<td class="lf">${e.left}</td>`] : [`<td class="sc${highlight(e)}">${e.v}</td>`, `<td class="lf">${e.left}</td>`];
   if(n===2){
     let rows = `<tr class="start"><td class="sc"></td><td class="lf">${start}</td><td class="rn"></td><td class="sc"></td><td class="lf">${start}</td></tr>`;
     for(let r=0;r<rounds;r++){
@@ -3425,8 +3450,8 @@ function render01Board(){
   let head = `<tr><th style="width:44px">Rnd</th>${match.players.map(p=>`<th>${esc(p.name)}</th>`).join("")}</tr>`;
   let rows = `<tr class="start"><td class="rn" style="width:44px"></td>${match.players.map(()=>`<td class="cell">${start}</td>`).join("")}</tr>`;
   for(let r=0;r<rounds;r++){
-    rows += `<tr><td class="rn">${r+1}</td>${per.map(a=>{ const e=a[r]; if(!e) return "<td></td>";
-      return `<td class="cell"><small>${e.bust?"BUST":e.v}</small>${e.left}</td>`; }).join("")}</tr>`;
+    rows += `<tr${modern&&!match.over&&r===rounds-1?' class="gp-current"':""}><td class="rn">${r+1}</td>${per.map(a=>{ const e=a[r]; if(!e) return "<td></td>";
+      return `<td class="cell${highlight(e)}"><small>${e.bust?"BUST":e.v}</small>${e.left}</td>`; }).join("")}</tr>`;
   }
   return `<table class="hist">${head}${rows}</table>`;
 }
@@ -4354,10 +4379,12 @@ function renderRGDock(){
     </div></div>`;
 }
 function renderGame(){
+  const previousActive = app.querySelector(".game .side.active")?.dataset.si;
   const x01 = is01(match.game), kil = match.game==="killer", hv = match.game==="halveit", rg = isRG(match.game), cog = isCO(match.game);
   app.innerHTML = `<div class="game">${kil ? `<div class="roundline"><span>${L_round()}</span><span class="mode">${modeText()}</span></div>` : renderHeader()}
     <div class="board ${isCricket(match.game) ? "fit" : ""}" id="board">${cog ? renderCOBoard() : x01 ? render01Board() : kil ? renderKillerBoard() : hv ? renderHalveBoard() : rg ? renderRGBoard() : renderCricketBoard()}</div>
     ${renderBar()}${cog ? renderCODock() : x01 ? render01Dock() : kil ? renderKillerDock() : hv ? renderHalveDock() : rg ? renderRGDock() : renderCricketDock()}</div>${renderOverlay()}`;
+  if(prefs.keypadStyle!=="classic"&&prefs.anim&&!prefs.animReduced&&previousActive!==undefined&&previousActive!==String(match.cur)&&!match.over){app.querySelector(".game .side.active")?.classList.add("gp-enter");}
   if(hv || rg || cog){ const c = document.getElementById("hcur"), b = document.getElementById("board"); if(c && b){ const bt = b.querySelector(".bigtarget"), off = bt ? bt.offsetHeight : 0; b.scrollTop = c.offsetTop - off - (b.clientHeight-off)/2 + c.offsetHeight/2; } }
   if(x01){ const b = document.getElementById("board"); b.scrollTop = b.scrollHeight; }
 }
