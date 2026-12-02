@@ -3344,7 +3344,7 @@ function renderCODock(){
   const q = (v,off)=>`<button type="button" class="q" data-score="${v}" ${off||dis?"disabled":""}>${v}</button>`;
   const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
   return `<div class="dock">
-    <div class="throwing"><span class="tname">${esc(whoName())}</span> · ${reverseReady()?`<button type="button" class="reverse-left" data-remainder="${match.cur}" title="Tap to submit remaining score">${P.left} left</button>`:`${P.left} left`} · darts ${P.used+1}–${P.used+3} of ${coMaxDarts(g)}</div>
+    <div class="throwing"><span class="tname">${esc(whoName())}</span> · <button type="button" class="reverse-left" ${reverseReady()?`data-remainder="${match.cur}" title="Tap to submit remaining score"`:`disabled style="opacity:.55"`}>${P.left} left</button> · darts ${P.used+1}–${P.used+3} of ${coMaxDarts(g)}</div>
     ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
       <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):co?"co":""}">${entry ? calcText(entry) : co ? co.join(" · ") : `<span class="muted">Enter 3-dart score</span>`}</div>
       ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
