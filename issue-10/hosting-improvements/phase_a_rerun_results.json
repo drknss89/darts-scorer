@@ -1,5 +1,5 @@
 {
- "run": "1203160543",
+ "run": "1203161044",
  "results": [
   [
    "BUILD",
@@ -172,7 +172,7 @@
   [
    "SYNC",
    "PASS",
-   "latency from this test machine: saves median 65 ms, phone moves median 112 ms (guide: < 500 / < 1000)",
+   "latency from this test machine: saves median 51 ms, phone moves median 120 ms (guide: < 500 / < 1000)",
    ""
   ],
   [

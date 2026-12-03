@@ -42,14 +42,10 @@ PASS backup-rules seals the original (staging-rules-original.json.sha256, 600)
 PASS publish refuses an unsealed original (made by an older version), no deploy
 PASS seal-original refuses when the original is not identical to the live rules
 PASS seal-original seals it when it equals the live rules
-FAIL backup-rules also seals an older unsealed original when it matches the live rules  ABORT: /tmp/stgtest-e1_zyldi/home/stg-backup/staging-rules-20261203-210808.json already exists
-
-FAIL publish refuses an original edited after sealing, no deploy  ABORT: staging-rules-original.json is not sealed yet. Run: bash scripts/staging-rules.sh seal-original (it checks it equals the live rules)
-
-FAIL restore refuses an original edited after sealing, no deploy  ABORT: staging-rules-original.json is not sealed yet. Run: bash scripts/staging-rules.sh seal-original (it checks it equals the live rules)
-
-FAIL emergency-restore refuses an original edited after sealing, no deploy  ABORT: staging-rules-original.json is not sealed yet. Run: bash scripts/staging-rules.sh seal-original (it checks it equals the live rules)
-
+PASS backup-rules also seals an older unsealed original when it matches the live rules
+PASS publish refuses an original edited after sealing, no deploy
+PASS restore refuses an original edited after sealing, no deploy
+PASS emergency-restore refuses an original edited after sealing, no deploy
 PASS publish refuses an original that is not mode 600
 PASS publish refuses an original that is a symbolic link
 PASS publish refuses when the live database changed since the newest backup (fresh backup required), no deploy
@@ -72,4 +68,4 @@ PASS firebase-tools 15.37.0: database:get accepts --output and --instance
 PASS firebase-tools: deploy accepts --only; global --project, --config and --non-interactive exist
 PASS firebase-tools: database:instances:list and hosting:channel:list exist
 PASS firebase-tools: database:get opens the --output file before checking the HTTP status (the failure the script guards against)
-TOTAL 66/70 PASS
+TOTAL 70/70 PASS

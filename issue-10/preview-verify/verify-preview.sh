@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only check of the deployed Security V1 staging preview (Cloud Shell). Expected files: staging candidate 295a42f (base 05cace6). Downloads only public files; writes nothing remote.
+# Read-only check of the deployed Security V1 staging preview (Cloud Shell). Expected files: staging candidate 878b990 (base 039f04e). Downloads only public files; writes nothing remote.
 # Usage: bash verify-preview.sh [URL] [--headers-only]
 #   X-Robots-Tag: on the LIVE channel (e.g. https://darts-scorer-staging.web.app) the exact configured value
 #   "noindex, nofollow" is required. On a PREVIEW channel (host contains "--") Firebase Hosting serves its own
@@ -7,7 +7,7 @@
 #   "noindex, nofollow" on live, "noindex" on the preview); there the noindex directive is required and the missing
 #   nofollow is reported as a NOTE, not a pass.
 #   --headers-only: only the header checks (e.g. for the permanent live site, which is a different build). There, the
-#   / no-cache rule (added in staging candidate 295a42f) is reported as a NOTE, because that older build never had it.
+#   / no-cache rule (added in staging candidate 878b990) is reported as a NOTE, because that older build never had it.
 set -uo pipefail
 U="${1:-https://darts-scorer-staging--security-v1-bao19ycz.web.app}"; U="${U%/}"; MODE="${2:-}"
 HOST="${U#*://}"; HOST="${HOST%%/*}"; [[ "$HOST" == *--* ]] && CHAN=preview || CHAN=live; echo "Channel: $CHAN ($HOST)"
@@ -17,9 +17,9 @@ while read -r sum f; do
   code="$(curl -sS -o "$T/$f" -D "$T/$f.h" -w '%{http_code}' "$U/$f")" || code="curl-error"
   got="$(sha256sum "$T/$f" 2>/dev/null | cut -d' ' -f1)"
   if [[ "$MODE" == "--headers-only" ]]; then [[ "$code" == 200 ]] || fail "$f HTTP $code"; continue; fi
-  [[ "$code" == 200 && "$got" == "$sum" ]] && pass "$f sha256 matches staging candidate 295a42f" || fail "$f HTTP $code sha256 ${got:-none} (want $sum)"
+  [[ "$code" == 200 && "$got" == "$sum" ]] && pass "$f sha256 matches staging candidate 878b990" || fail "$f HTTP $code sha256 ${got:-none} (want $sum)"
 done <<'SUMS'
-8a7616933e28ff72cf9a3fc3c05c603c4ead7ad5be48ccba9d50ee307f2bc620 index.html
+847747fde8bf8ff6e767e3f4b6e5fe2928fba763aa02353c67a8d2730435f09a index.html
 2feb32dfafac154240fccdfbf4b61cb5f851f4d2b061892f2cd881e762111859 camera.html
 65cde6cb01fd93432558d6e3e22720a17d8f67b0cc63d1e2c46d31797086c49d sw.js
 98db8681dab79d0ea965b8e3492cf54f085c015d5f25851e3fd6b0a0746bdd61 manifest.webmanifest
@@ -59,7 +59,7 @@ for f in index.html camera.html; do
   grep -qE 'darts-scorer-c9db4|script\.google\.com/macros|service_akr7m1u' "$T/$f" && fail "$f mentions production/email endpoints" || pass "$f has no production project or email endpoints"
 done
 grep -q 'const MAILER = null;' "$T/index.html" && grep -q 'const EMAILJS = null;' "$T/index.html" && pass "email disabled (MAILER/EMAILJS null)" || fail "email not disabled"
-grep -q 'security 05cace6' "$T/index.html" && pass "banner names security 05cace6" || fail "banner text"
+grep -q 'security 039f04e' "$T/index.html" && pass "banner names security 039f04e" || fail "banner text"
 for f in index.html camera.html; do
   [[ "$(grep -c '<meta name="robots" content="noindex, nofollow">' "$T/$f")" == 1 ]] && pass "$f has the robots noindex, nofollow meta tag" || fail "$f robots meta tag missing or repeated"
 done

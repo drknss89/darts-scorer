@@ -26,8 +26,8 @@ SYNC PASS scoreboard undo syncs to all devices
 SYNC PASS persistent undo steps are stored online (owner-readable)
 SYNC PASS guest checkout with the phone's own 'darts used' answer wins the leg; devices identical
 SYNC PASS next leg starts on every device
-LATENCY {"board_saves_median_ms": 65, "board_saves_max_ms": 69, "phone_moves_median_ms": 112, "phone_moves_max_ms": 120, "samples": [16, 5]}
-SYNC PASS latency from this test machine: saves median 65 ms, phone moves median 112 ms (guide: < 500 / < 1000)
+LATENCY {"board_saves_median_ms": 51, "board_saves_max_ms": 57, "phone_moves_median_ms": 120, "phone_moves_max_ms": 145, "samples": [16, 5]}
+SYNC PASS latency from this test machine: saves median 51 ms, phone moves median 120 ms (guide: < 500 / < 1000)
 NET PASS guest offline: the move is shown as NOT saved yet
 NET PASS guest back online: the move arrives once, 'All moves are saved online', devices identical
 NET PASS scoreboard offline: its move is shown as NOT saved online yet
