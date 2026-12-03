@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0c">
-<title>Darts Scorer</title>
+<title>Darts Scorer STAGING</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -676,6 +676,11 @@ html body .pad .k.g{background:linear-gradient(#0c8231,#05521d)}
 </style>
 </head>
 <body>
+<!-- STAGING: test banner (pointer-events:none; thin stripe during play so gameplay layout is unchanged) -->
+<style>#stg-banner{position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;background:#ffb300;color:#111;font:700 12px/20px system-ui,sans-serif;text-align:center;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+body:not(.stg-game){padding-top:20px}body.stg-game #stg-banner{height:4px;font-size:0;background:repeating-linear-gradient(45deg,#ffb300 0 8px,#111 8px 16px)}</style>
+<div id="stg-banner" role="note">STAGING · security hardening c8aabf6 · test data only · email off</div>
+<script>new MutationObserver(()=>document.body.classList.toggle("stg-game",!!document.querySelector("#app .game"))).observe(document.documentElement,{subtree:true,childList:true});</script>
 <div id="app"></div>
 <script>
 /* Killer deaths v2 (Ryan's "killer-deaths-v2", Nov 2026). Same API: Reaper.play(num, deathIndex, getRect), Reaper.count(), Reaper.names(). */
@@ -1113,14 +1118,14 @@ function load(){
 }
 
 /* ---------- online play (Firebase Realtime Database) ---------- */
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyC8Sr2pECf2HQO8fUOI8vSeaainMrXQUSs",
-  authDomain: "darts-scorer-c9db4.firebaseapp.com",
-  databaseURL: "https://darts-scorer-c9db4-default-rtdb.firebaseio.com",
-  projectId: "darts-scorer-c9db4",
-  storageBucket: "darts-scorer-c9db4.firebasestorage.app",
-  messagingSenderId: "1060133831533",
-  appId: "1:1060133831533:web:69c6586d7ed8fcff5b5064"
+const FIREBASE_CONFIG = { /* STAGING: darts-scorer-staging only (public web config) */
+  apiKey: "AIzaSyCMNJID6i6ifj1aO7SGrSI_Ne4ium5ryps",
+  authDomain: "darts-scorer-staging.firebaseapp.com",
+  databaseURL: "https://darts-scorer-staging-default-rtdb.firebaseio.com",
+  projectId: "darts-scorer-staging",
+  storageBucket: "darts-scorer-staging.firebasestorage.app",
+  messagingSenderId: "743665199590",
+  appId: "1:743665199590:web:9bb497fc244512ef2d8e27"
 };
 const ONLINE_KEY = "dartsScorer.online", ONLINE_HIST = 20, INVITE_KEY = "dartsScorer.invite";
 /* Online play, schema v2 (Security Hardening V1). The database rules enforce who may do what;
@@ -2453,7 +2458,7 @@ async function restoreMyPrompts(code){
 }
 
 /* ---------- players, sessions, stats and emailed results ---------- */
-const EMAILJS = { serviceId:"service_akr7m1u", templateId:"template_1heaox6", publicKey:"Knh8ECtjWb5JNZ_-k" };
+const EMAILJS = null; /* STAGING: email disabled */
 const PROFILES_KEY = "dartsScorer.profiles", SESSION_KEY = "dartsScorer.session";
 let ddAsk = null;           // { li, min, max } darts-at-double question for the last X01 turn
 let summaryHtml = null;     // session summary shown on screen after ending
@@ -2897,7 +2902,7 @@ function reportHtmlCore(games, forPid, career){
   return html;
 }
 
-const MAILER = { url:"https://script.google.com/macros/s/AKfycbyh3MbZoUEEioxAzvw2vdATfYbrH5AFs8S3c1Q7e99JD1_82lnlPUZdtQTxP6Tm-D3f/exec", key:"769qx9qX9g1IYu9KV0MA5uUO" };
+const MAILER = null; /* STAGING: production email disabled */
 const canEmail = () => !!(MAILER || EMAILJS);
 async function sendEmail(to, subject, html){
   if(MAILER){
