@@ -1,0 +1,13 @@
+branch low-contrast element kinds: 0
+branch screens: 115 horizontal overflow: []
+targets < 24px: 0 []
+clipped: []
+under 44px (share): 0.12
+production low-contrast element kinds: 1653
+production screens: 115 horizontal overflow: []
+targets < 24px: 0 []
+clipped: []
+under 44px (share): 0.12
+AXE label-content-name-mismatch serious 30 screens; e.g. fold-cover|501-2p ['.reverse-score']
+AXE scrollable-region-focusable serious 26 screens; e.g. fold-cover|halveit-3p ['#board']
+phase6/local_audits.sh: line 1: kill: (22898) - No such process

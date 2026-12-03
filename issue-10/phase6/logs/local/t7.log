@@ -1,0 +1,5 @@
+[{"k":"01","p":1,"v":170,"start":170,"left":0,"co":true,"darts":3,"s":1,"l":1,"ds":["T20","T20","B"]}]
+hv fn exists function
+blocker: True hv log [{"k":"hv","p":0,"r":0,"score":0,"halved":true,"total":44,"before":87,"s":1,"l":1}]
+blocker after: False
+[]

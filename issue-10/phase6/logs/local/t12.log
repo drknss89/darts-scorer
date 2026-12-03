@@ -1,0 +1,81 @@
+PASS signed-in home renders Ryan Knox · ryan@example.com
+PASS settings tile opens hub 
+PASS hub icons are SVG 
+PASS category adds one history entry 3->4
+PASS browser/Android back: category -> hub 
+PASS browser forward: hub -> category 
+PASS on-screen back: category -> hub 
+PASS on-screen back: hub -> home 
+PASS 8 enter/exit cycles end on home 
+PASS Android back on home leaves the app/page (no stray history) url after back: about:blank
+PASS after a reload inside a category: back from a new category goes to the hub history.state after reload={"dartsSettingsNav":null,"dartsSettingsSection":null,"dartsSettingsPosition":2}; shows section ''
+PASS Play local hero -> setup 
+PASS resume card shows 
+PASS Resume -> game 
+PASS End match opens save/discard 
+  abandon buttons: abandonKeep:SAVE STATS & END MATCH | abandonDrop:End without saving | closeDlg:Cancel
+PASS after End match: no resume card, session card shows YOUR DARTS CLUB | Darts Scorer | Every dart counts. | Log out | Ryan Knox | ryan@example.com | Continue playing | Tonight's session: 1 game finished | End session & email results | ▶   Play local | Pl
+PASS session card counts games Tonight's session: 2 games finished
+  overlay present before End session:  | sessionDialog: 
+PASS End session & email results opens the confirm dialog End the session? | Finished games get added to everyone's career stats, and each player with an email gets their results. A game still in progress isn't counted. | END SESSION & EMAIL RESULTS | Keep p
+FAIL Play online -> setup (online mode) 
+PASS saved online game shows Rejoin/Forget 
+PASS Rejoin tries to connect (no Firebase here) without crashing Stats saved to tonight's session
+FAIL Forget it clears the saved online game 
+Traceback (most recent call last):
+  File "/tmp/w/t12.py", line 91, in <module>
+    pg.click('.home-tile[data-act="players"]'); pg.wait_for_timeout(80); ok("Players tile -> players screen", E("screen")=="players", E("document.querySelector('h1').innerText"))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 11102, in click
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.click(
+        ^^^^^^^^^^^^^^^^^^^^^
+    ...<12 lines>...
+        )
+        ^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 899, in click
+    return await self._main_frame._click(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 594, in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator(".home-tile[data-act=\"players\"]")
+    - locator resolved to <button type="button" class="home-tile" data-act="players">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="ov">…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="ov">…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="ov">…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+

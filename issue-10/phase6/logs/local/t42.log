@@ -1,0 +1,28 @@
+PASS pick phase: no heart (everyone on 0) []
+PASS start of play: everyone on 0 but no Killer yet → no heart [0, 0, 0]
+PASS Ann becomes a Killer; Bob and Cat on 0 but haven't had a turn (first-turn protection) → no heart ([3, 0, 0], [])
+PASS Bob on 0 lives during his first turn → still protected, no heart []
+PASS Bob 0 → 1 on first turn, turn over → 1 life shows NO heart ([3, 1, 0], [])
+PASS Cat on 0 during her first turn → no heart 
+PASS Cat's first turn over on 0 lives, Ann a Killer → heart on Cat [2]
+PASS Ann hits S19: Bob 1 → 0 → heart appears (now Bob and Cat) ([3, 0, 0], [1, 2])
+PASS undo: Bob back to 1, heart removed ([3, 1, 0], [2])
+PASS Ann hits S19 again: Bob 0 → −1 → OUT shown, heart gone ([3, 'out', 0], [1], [2])
+PASS undo the elimination: Bob back on 0 with heart, no OUT ([3, 0, 0], [1, 2], [])
+FAIL elimination death animation still plays 
+PASS Bob 0 → 1 (hits own number) → heart gone ([3, 1, 0], [2])
+PASS undo → Bob 0, heart back 
+PASS Bob T19 → 3 = Killer: skull only; Cat keeps heart (two Killers) ([0, 1], [2])
+PASS Ann hits Bob 3 → 2: no heart, Bob loses Killer ([3, 2, 0], [2])
+PASS Bob 2 → 1: no heart ([3, 1, 0], [2])
+PASS Bob 1 → 0: heart ([3, 0, 0], [1, 2])
+PASS Ann (only Killer) hits own number → out; no opposing Killer → both hearts gone (['out', 0, 0], [])
+PASS undo → Ann back as Killer, hearts back on Bob and Cat ([3, 0, 0], [1, 2])
+PASS heart pulses with animations on [False, 'dangerHeartbeat']
+PASS master animations off → heart shown, static [True, 'none']
+PASS Settings reduced motion → static [True, 'none']
+PASS phone reduced-motion setting → static [True, 'none']
+PASS gradient ids unique per row 
+PASS heart label vs pips label ('In danger: one life remaining', '0 of 3 lives')
+PASS no JS errors []
+26 pass 1 fail
