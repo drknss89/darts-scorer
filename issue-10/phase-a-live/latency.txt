@@ -1,0 +1,1 @@
+LATENCY {"board_saves_median_ms": 49, "board_saves_max_ms": 78, "phone_moves_median_ms": 106, "phone_moves_max_ms": 135, "samples": [16, 5]}

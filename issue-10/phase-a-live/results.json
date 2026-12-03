@@ -1,0 +1,569 @@
+{
+ "run": "1203154430",
+ "results": [
+  [
+   "BUILD",
+   "PASS",
+   "served staging build names only darts-scorer-staging (no production project, email off)",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "signed-out REST reads of /, /games, /users are refused (401)",
+   ""
+  ],
+  [
+   "AUTH",
+   "PASS",
+   "exact preview build: sign-up (email/password) reaches the home screen",
+   ""
+  ],
+  [
+   "AUTH",
+   "PASS",
+   "exact preview build: banner shows project darts-scorer-staging and the candidate commit",
+   ""
+  ],
+  [
+   "AUTH",
+   "PASS",
+   "exact preview build: realtime connection to the staging database",
+   ""
+  ],
+  [
+   "AUTH",
+   "PASS",
+   "exact preview build: session persists after reload",
+   ""
+  ],
+  [
+   "AUTH",
+   "PASS",
+   "exact preview build: no JavaScript errors",
+   ""
+  ],
+  [
+   "AUTH",
+   "PASS",
+   "wrong password is refused (stays on the sign-in form)",
+   ""
+  ],
+  [
+   "AUTH",
+   "PASS",
+   "correct password signs in",
+   ""
+  ],
+  [
+   "AUTH",
+   "PASS",
+   "three more accounts sign up (host, guest, spectator)",
+   ""
+  ],
+  [
+   "AUTH",
+   "PASS",
+   "profile saved under users/{own uid} and readable by its owner",
+   ""
+  ],
+  [
+   "HOST",
+   "PASS",
+   "host creates an online 501 game (code shown)",
+   ""
+  ],
+  [
+   "HOST",
+   "PASS",
+   "v2 game layout: meta.owner = host, meta.v = 2, state.rev \u2265 1",
+   ""
+  ],
+  [
+   "HOST",
+   "PASS",
+   "owner can read the invitation keys",
+   ""
+  ],
+  [
+   "JOIN",
+   "PASS",
+   "guest: typed code (lower case, spaces) opens 'Ask to join'",
+   ""
+  ],
+  [
+   "JOIN",
+   "PASS",
+   "host sees the join request",
+   ""
+  ],
+  [
+   "JOIN",
+   "PASS",
+   "after Allow the guest sees the seat dialog",
+   ""
+  ],
+  [
+   "JOIN",
+   "PASS",
+   "guest claims seat 2 (claim stored)",
+   ""
+  ],
+  [
+   "JOIN",
+   "PASS",
+   "spectator: pasted spectator link joins as a watcher straight away (no host tap)",
+   ""
+  ],
+  [
+   "SYNC",
+   "PASS",
+   "host scores 100 \u2192 guest and spectator show 401",
+   ""
+  ],
+  [
+   "SYNC",
+   "PASS",
+   "guest phone scores 140 \u2192 scoreboard and spectator show 361; all devices identical",
+   ""
+  ],
+  [
+   "SYNC",
+   "PASS",
+   "guest Tap-to-Set (types new remaining) scores 45 on the scoreboard",
+   ""
+  ],
+  [
+   "SYNC",
+   "PASS",
+   "guest undoes their own last turn \u2192 back on every device",
+   ""
+  ],
+  [
+   "SYNC",
+   "PASS",
+   "scoreboard undo syncs to all devices",
+   ""
+  ],
+  [
+   "SYNC",
+   "PASS",
+   "persistent undo steps are stored online (owner-readable)",
+   ""
+  ],
+  [
+   "SYNC",
+   "PASS",
+   "guest checkout with the phone's own 'darts used' answer wins the leg; devices identical",
+   ""
+  ],
+  [
+   "SYNC",
+   "PASS",
+   "next leg starts on every device",
+   ""
+  ],
+  [
+   "SYNC",
+   "PASS",
+   "latency from this test machine: saves median 49 ms, phone moves median 106 ms (guide: < 500 / < 1000)",
+   ""
+  ],
+  [
+   "NET",
+   "PASS",
+   "guest offline: the move is shown as NOT saved yet",
+   ""
+  ],
+  [
+   "NET",
+   "PASS",
+   "guest back online: the move arrives once, 'All moves are saved online', devices identical",
+   ""
+  ],
+  [
+   "NET",
+   "PASS",
+   "scoreboard offline: its move is shown as NOT saved online yet",
+   ""
+  ],
+  [
+   "NET",
+   "PASS",
+   "scoreboard back online: saved, devices identical",
+   ""
+  ],
+  [
+   "NET",
+   "PASS",
+   "guest reloads and rejoins: seat kept, same game",
+   ""
+  ],
+  [
+   "TAKEOVER",
+   "PASS",
+   "same account on a second device takes over the scoreboard; old one becomes a viewer; all identical",
+   ""
+  ],
+  [
+   "TAKEOVER",
+   "PASS",
+   "new scoreboard scores and undoes exactly one step",
+   ""
+  ],
+  [
+   "CAMERA",
+   "PASS",
+   "scoreboard creates a camera link (cams/CODE owned by this account)",
+   ""
+  ],
+  [
+   "CAMERA",
+   "PASS",
+   "camera page (exact staging build, fake camera) signs in with the same account and links by code",
+   ""
+  ],
+  [
+   "CAMERA",
+   "PASS",
+   "camera visit T20 T20 S20 is applied by the scoreboard (140) and reaches the phones",
+   ""
+  ],
+  [
+   "CAMERA",
+   "PASS",
+   "another account can't read or write that camera link (401/401)",
+   ""
+  ],
+  [
+   "CAMERA",
+   "PASS",
+   "camera page: no JavaScript errors",
+   ""
+  ],
+  [
+   "CAMERA",
+   "PASS",
+   "camera darts on the guest's own phone are sent as that phone's moves (T19 T19 S19 = 133)",
+   ""
+  ],
+  [
+   "CAMERA",
+   "SKIP",
+   "real camera detection on a dartboard",
+   "needs a phone camera pointed at a real board (manual)"
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads meta (allowed by exact code) \u2192 200",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads lobby (allowed by exact code) \u2192 200",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads state \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads secret \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads members \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads claims \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads undo \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads intents \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads prompts \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads arc \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads session \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider reads presence \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider lists all games \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider writes state/rev \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider takes over ownership (meta/owner) \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider makes itself a player member without a key \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider joins with a wrong invitation key \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider claims a seat \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider deletes the game \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "outsider writes a legacy field into a v2 game (state/hist) \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest reads state (member) \u2192 200",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest reads secret (owner only) \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest reads undo (owner only) \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest reads intents (owner only) \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest reads prompts (owner only) \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest reads requests (owner only) \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest reads blocked (owner only) \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest writes state directly (host-authoritative) \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest sends an intent for the host's seat \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest reads the host's results \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest deletes the game \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest changes meta \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "spectator reads state \u2192 200",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "spectator claims a seat \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "spectator sends an intent \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest reads another user's profile \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest writes another user's name \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest lists all users \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "guest writes the retired top-level players node \u2192 401",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "owner reads own profile \u2192 200",
+   ""
+  ],
+  [
+   "RULES",
+   "PASS",
+   "game still intact after all refused writes (owner, rev, devices identical)",
+   ""
+  ],
+  [
+   "APP",
+   "PASS",
+   "no JavaScript errors on any device during the online tests",
+   ""
+  ],
+  [
+   "LEGACY",
+   "PASS",
+   "permanent staging client hosts an old-format game (no meta) under the transitional rules",
+   ""
+  ],
+  [
+   "LEGACY",
+   "PASS",
+   "permanent client: guest joins and claims seat 2",
+   ""
+  ],
+  [
+   "LEGACY",
+   "PASS",
+   "permanent client: host score syncs to the guest",
+   ""
+  ],
+  [
+   "LEGACY",
+   "PASS",
+   "permanent client: guest score syncs to the host",
+   ""
+  ],
+  [
+   "LEGACY",
+   "PASS",
+   "a v2 'meta' can't be added to someone else's legacy game",
+   ""
+  ],
+  [
+   "LEGACY",
+   "PASS",
+   "permanent client: no JavaScript errors",
+   ""
+  ],
+  [
+   "LEGACY",
+   "PASS",
+   "live permanent site https://darts-scorer-staging.web.app still serves the graphical build (unchanged hosting)",
+   ""
+  ],
+  [
+   "DEVICE",
+   "SKIP",
+   "physical devices: Fold cover/unfolded, Tab S4, TWA, touch, rotation, TalkBack, OS reduced motion, mobile data",
+   "manual (SECURITY-V1-RELEASE.md \u00a73)"
+  ],
+  [
+   "AUTH",
+   "SKIP",
+   "Google sign-in on the preview URL",
+   "needs a real Google account and the channel domain in Authorized domains (manual)"
+  ],
+  [
+   "PREVIEW",
+   "SKIP",
+   "the preview channel URL itself",
+   "URL not shared with this session; the same bytes were served here (checksum-verified)"
+  ]
+ ]
+}
