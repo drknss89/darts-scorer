@@ -105,6 +105,7 @@ def main():
     # ---------- build identity ----------
     G = "BUILD"
     ex = open(os.path.join(WORK, "site", "exact", "index.html")).read()
+    ok(G, "served pages carry exactly one robots noindex, nofollow meta tag", all(open(os.path.join(WORK, "site", "exact", f)).read().count('<meta name="robots" content="noindex, nofollow">') == 1 for f in ("index.html", "camera.html")))
     ok(G, "served staging build names only darts-scorer-staging (no production project, email off)",
        'projectId: "darts-scorer-staging"' in ex and "darts-scorer-c9db4" not in ex and "const MAILER = null;" in ex and "const EMAILJS = null;" in ex)
     st, _ = rest("GET", "", None); st2, _ = rest("GET", "games", None); st3, _ = rest("GET", "users", None)
@@ -119,7 +120,7 @@ def main():
         okx = X.signup(creds["D"])
         ok(G, "exact preview build: sign-up (email/password) reaches the home screen", okx)
         ban = X.pg.inner_text("#stg-banner")
-        ok(G, "exact preview build: banner shows project darts-scorer-staging and the candidate commit", "darts-scorer-staging" in ban and "61757ab" in ban, ban)
+        ok(G, "exact preview build: banner shows project darts-scorer-staging and the candidate commit", "darts-scorer-staging" in ban and os.environ.get("EXPECT_BASE", "61757ab") in ban, ban)
         conn = X.pg.evaluate("()=>new Promise(r=>{ try{ firebase.database().ref('.info/connected').on('value', s=>{ if(s.val()) r(true); }); setTimeout(()=>r(false), 20000);}catch(e){r(false)} })")
         ok(G, "exact preview build: realtime connection to the staging database", conn)
         X.pg.reload(); ok(G, "exact preview build: session persists after reload", until(lambda: X.pg.locator(".home-online").count(), 30))
