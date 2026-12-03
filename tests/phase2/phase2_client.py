@@ -102,6 +102,7 @@ def part_a(br, ns):
     A.click(".home-online"); A.click('[data-act="onlineHostSetup"]')
     A.E("settings.game='501'; settings.legs=1; settings.sets=1; settings.players=['Ann Host','Bob Typed','Eve Link']; settings.bot=0; settings.teams='0'; settings.firstThrow='0'; setupStep=3; render()")
     A.click('[data-act="host"]'); code = until(lambda: A.E("online && !online.creating && online.code"), 15)
+    until(lambda: admin("GET", f"games/{code}/presence/host", ns), 8)     # written once the connection reports ready
     g = admin("GET", f"games/{code}", ns) or {}
     auid = A.E("user.uid")
     c0 = admin("GET", f"games/{code}/claims/0", ns) or {}
@@ -182,22 +183,22 @@ def part_a(br, ns):
     H.click(".home-online"); H.pg.fill("#joincode", code); H.click('[data-act="join"]')
     ok(G, "closed joining: typed code refused", until(lambda: "closed joining" in H.toasts(), 8), H.toasts())
     A.click('[data-act="share"]'); A.click('.ov [data-act="openJoin"]'); A.click('.ov [data-act="closeDlg"]')
-    # --- scoring sync from the scoreboard (Phase 2: scoreboard enters every turn) ---
+    # --- scoring sync (Phase 3: each phone scores its own player; the scoreboard applies guests' turns) ---
     revs = []
     def rev(): return (admin("GET", f"games/{code}/state/rev", ns))
     r0 = rev()
-    for sc in ("100", "140", "60"):
-        A.click(f'[data-score="{sc}"]'); time.sleep(0.8); revs.append(rev())
+    for dev, sc in ((A, "100"), (B, "140"), (Ev, "60")):
+        until(lambda: dev.E("isMyTurn()"), 8); dev.click(f'[data-score="{sc}"]'); until(lambda: rev() == r0 + len(revs) + 1, 8); revs.append(rev())
     ok(G, "each scoring visit = exactly one revision (no duplicates, no gaps)", revs == [r0 + 1, r0 + 2, r0 + 3], (r0, revs))
     same = until(lambda: all(d.E("JSON.stringify(match.leg.p.map(p=>p.score))") == A.E("JSON.stringify(match.leg.p.map(p=>p.score))") for d in (B, Ev, F)), 8)
     ok(G, "every phone shows the same scores as the scoreboard", same and A.E("JSON.stringify(match.leg.p.map(p=>p.score))") == "[401,361,441]", A.E("JSON.stringify(match.leg.p.map(p=>p.score))"))
     B.pg.click('[data-score="100"]', force=True); time.sleep(0.6)
-    ok(G, "a guest phone can't score or undo in Phase 2 (locked; database unchanged)", rev() == r0 + 3 and B.pg.locator(".dock.locked").count())
-    A.click('.ib[data-act="undo"]'); time.sleep(0.8)
-    ok(G, "scoreboard undo syncs as one new revision", rev() == r0 + 4 and until(lambda: B.E("match.leg.p[2].score") == 501, 6))
-    A.click('[data-score="60"]'); time.sleep(0.8)
+    ok(G, "a guest can't score out of turn (locked; database unchanged)", rev() == r0 + 3 and B.pg.locator(".dock.locked").count())
+    Ev.click('.ib[data-act="undo"]'); until(lambda: rev() == r0 + 4, 8)
+    ok(G, "the thrower's own undo syncs as one new revision", rev() == r0 + 4 and until(lambda: B.E("match.leg.p[2].score") == 501, 6))
+    Ev.click('[data-score="60"]'); until(lambda: rev() == r0 + 5, 8)
     # --- remove a member ---
-    A.click('[data-act="share"]'); A.pg.click(f'.ov [data-mem="remove"][data-u="{euid}"]'); A.click('.ov [data-act="doConfirm"]'); until(lambda: A.pg.locator('.ov [data-act="closeDlg"]').count(), 6)
+    A.click('[data-act="share"]'); A.pg.click(f'.ov [data-mem="removeblock"][data-u="{euid}"]'); A.click('.ov [data-act="doConfirm"]'); until(lambda: A.pg.locator('.ov [data-act="closeDlg"]').count(), 6)
     ok(G, "Remove: the member loses access and its seat", until(lambda: not Ev.E("online") and "no longer in game" in Ev.toasts(), 10) and not (admin("GET", f"games/{code}/claims/2", ns)), Ev.toasts())
     A.click('.ov [data-act="closeDlg"]')
     # --- host takeover by the same account on another device ---
@@ -227,7 +228,7 @@ def part_a(br, ns):
     b2dev = B2.pg.evaluate("()=>localStorage.getItem('dartsScorer.device')")
     ok(G, "same account on a new phone re-takes its seat without approval", until(lambda: (admin("GET", f"games/{code}/claims/1", ns) or {}).get("dev") == b2dev, 8) and until(lambda: B.E("myClaims().length") == 0, 6))
     # --- finish, end session, history ---
-    A2.E("match.leg.p[match.cur].score=40; save(); render()"); time.sleep(0.6)
+    A2.E("match.cur=0; match.leg.p[0].score=40; save(); render()"); time.sleep(0.6)
     A2.click('[data-act="reverseZero"]'); A2.click("[data-remainder]"); time.sleep(0.4); A2.click('.ov [data-fin="2"]'); time.sleep(0.6)
     if A2.E("!!ddAsk"): A2.click(".ov button"); time.sleep(0.5)
     ok(G, "match end reaches every phone", until(lambda: B2.E("!!(match.over&&match.over.type==='match')") and F.E("!!(match.over&&match.over.type==='match')"), 8))
