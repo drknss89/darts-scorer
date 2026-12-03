@@ -1,0 +1,74 @@
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: python3 phase3/phase3_client.py
+P3 PASS reserved request space: the keypad doesn't move when a request appears ([587, 322], [587, 322])
+A11Y PASS axe (WCAG 2.1 A/AA) no serious/critical: reserved join-request space with a request []
+P3 PASS reserved request space: the keypad doesn't move when the request goes ([587, 322], [587, 322])
+P3 PASS guest types a total + ENTER: applied by the scoreboard as one revision 
+P3 PASS checkout prompt (darts used) shows on the thrower's phone only 
+A11Y PASS axe (WCAG 2.1 A/AA) no serious/critical: guest checkout prompt []
+P3 PASS the prompt answer travels with the turn: leg won on the scoreboard 
+P3 PASS darts-at-double question answered on the thrower's phone, applied once 
+P3 PASS rejected: out-of-turn intent (state unchanged, reason returned) {'ok': False, 'reason': "It isn't your turn", 'rev': 10}
+P3 PASS rejected: impossible value {'ok': False, 'reason': "That isn't a possible entry", 'rev': 11}
+P3 PASS rejected: unknown field in an event {'ok': False, 'reason': "That move wasn't understood", 'rev': 11}
+P3 PASS rejected: action that only the scoreboard may do {'ok': False, 'reason': "That move wasn't understood", 'rev': 11}
+P3 PASS rejected: malformed intent {'ok': False, 'reason': "That move wasn't understood", 'rev': 11}
+P3 PASS rejected: stale base revision (the game moved on) {'ok': False, 'reason': 'The game moved on. Your screen has been updated.', 'rev': 11}
+P3 PASS rejected: undo of another phone's score {'ok': False, 'reason': 'Only the player who entered the last score can undo it', 'rev': 11}
+P3 PASS accepted: valid intent applied once {'ok': True, 'rev': 12}
+P3 PASS duplicate: re-sending an applied intent id is rejected (no double scoring) {'ok': False, 'reason': 'That was already handled', 'rev': 13}
+P3 PASS rules: an intent for a player you don't hold is refused outright 
+P3 PASS guest sees its own score immediately (optimistic) 
+P3 PASS rejected turn: the guest's screen returns to the scoreboard's score and says why 
+P3 PASS the rejection is announced to screen readers (role=alert) 
+P3 PASS rapid taps: 3 darts -> exactly 3 revisions, applied in order {"15":0,"16":0,"17":0,"18":0,"19":1,"20":3,"25":0}
+P3 PASS guest undo of its own dart: applied by the scoreboard 
+P3 PASS spectator can't score (no intent written) 
+P3 PASS scoreboard offline: the guest's keypad locks with 'Scoreboard offline' (even on its own turn) 
+P3 PASS reconnected scoreboard applies the queued intent exactly once 
+P3 PASS no duplicate after reconnect (revision stays) 
+P3 PASS guest reload + rejoin: same state, can keep scoring 
+P3 PASS Remove (no block): player loses access 
+P3 PASS after Remove they can ask to join again 
+P3 PASS Remove and block: blocked 
+A11Y PASS axe (WCAG 2.1 A/AA) no serious/critical: share sheet with Remove / Remove and block / Unblock []
+P3 PASS Unblock: block lifted 
+P3 PASS no JavaScript errors []
+EQ PASS 601 (2p): 60 taps (3 on guest phones) -> every device byte-identical to local play 
+EQ PASS 501 (2p): 60 taps (25 on guest phones) -> every device byte-identical to local play 
+EQ PASS 301 (2p): 60 taps (8 on guest phones) -> every device byte-identical to local play 
+EQ PASS 101 (2p): 60 taps (13 on guest phones) -> every device byte-identical to local play 
+EQ PASS medley (2p): 60 taps (19 on guest phones) -> every device byte-identical to local play 
+EQ PASS cricket (2p): 60 taps (32 on guest phones) -> every device byte-identical to local play 
+EQ PASS cutthroat (2p): 60 taps (0 on guest phones) -> every device byte-identical to local play 
+EQ PASS hammer (2p): 60 taps (33 on guest phones) -> every device byte-identical to local play 
+EQ PASS killer (2p): 8 taps (5 on guest phones) -> every device byte-identical to local play 
+EQ PASS halveit (2p): 60 taps (6 on guest phones) -> every device byte-identical to local play 
+EQ PASS shanghai (2p): 42 taps (31 on guest phones) -> every device byte-identical to local play 
+EQ PASS baseball (2p): 60 taps (34 on guest phones) -> every device byte-identical to local play 
+EQ FAIL golf (2p): 60 taps (28 on guest phones) -> every device byte-identical to local play ['tap 23: missing [data-rg="\\33 "][data-m="\\32 "] on side 0']
+EQ PASS atc (2p): 60 taps (37 on guest phones) -> every device byte-identical to local play 
+EQ PASS atcd (2p): 60 taps (36 on guest phones) -> every device byte-identical to local play 
+EQ PASS atct (2p): 60 taps (36 on guest phones) -> every device byte-identical to local play 
+EQ PASS bobs (2p): 60 taps (32 on guest phones) -> every device byte-identical to local play 
+EQ PASS countup (2p): 55 taps (49 on guest phones) -> every device byte-identical to local play 
+EQ PASS jdc (2p): 60 taps (26 on guest phones) -> every device byte-identical to local play 
+EQ PASS c121 (2p): 60 taps (0 on guest phones) -> every device byte-identical to local play 
+EQ PASS catch40 (2p): 60 taps (4 on guest phones) -> every device byte-identical to local play 
+EQ PASS no JavaScript errors during the EQ replay []
+TOTAL 55/56 PASS
+⚠  Script exited unsuccessfully (code 1)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+Error: Script "python3 phase3/phase3_client.py" exited with code 1

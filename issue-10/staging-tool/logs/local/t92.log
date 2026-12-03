@@ -1,0 +1,5 @@
+FAIL non-Classic Cricket targets ≥ 44 px on every device/size/player count [('cover', 'metallic', 'normal', 3, 40), ('cover', 'metallic', 'normal', 4, 40), ('cover', 'metallic', 'large', 3, 40), ('cover', 'metallic', 'large', 4, 40), ('cover', 'metallic', 'xl', 3, 40), ('cover', 'metallic', 'xl', 4, 40)]
+   Tab S4 landscape XL 2 players min target height: prod 44
+PASS dock (keypad) identical to production in all Cricket configurations []
+PASS every target reachable (scroll into view and tappable) where the board scrolls []
+   Cricket boards that scroll (V2): 24 e.g. [('cover', 'classic', 'large', 3, 0), ('cover', 'classic', 'large', 4, 0), ('cover', 'classic', 'xl', 3, 0), ('cover', 'classic', 'xl', 4, 0), ('cover', 'metallic', 'large', 3, 0), ('cover', 'metallic', 'large', 4, 0)]

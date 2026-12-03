@@ -1,0 +1,58 @@
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: python3 phase6/phase6_client.py
+PENDING PASS scoreboard offline: the bar says exactly how many moves are NOT saved online yet Offline: 2 moves entered here are NOT saved online yet. This scoreboard keeps counting and sends them when it's back online.
+PENDING PASS …back online: the moves are saved, the bar clears and it says 'All moves are saved online' ('', 'Back online / All moves are saved online')
+PENDING PASS guest offline: its move is shown as NOT saved yet Offline: 1 move on your screen is NOT saved yet (it will be sent when you're back online).Cancel that move
+PENDING PASS …back online: 'All moves are saved online', devices identical 
+PENDING PASS no JavaScript errors []
+PREFS PASS scoreboard asks no, phone asks yes: the phone's checkout is applied once, with the phone's answer (2 darts), devices identical ('{"k":"01","p":1,"v":40,"start":40,"left":0,"co":true,"darts":2,"s":1,"l":1,"dd":1}', '')
+PREFS PASS no JavaScript errors []
+PREFS PASS scoreboard asks yes, phone asks no: the phone's checkout is applied once, with the phone's answer (3 darts), devices identical ('{"k":"01","p":1,"v":40,"start":40,"left":0,"co":true,"darts":3,"s":1,"l":1}', '')
+PREFS PASS no JavaScript errors []
+TAKEOVER PASS takeover while the old scoreboard is still writing: one scoreboard, every device identical, nothing duplicated (10, 11)
+TAKEOVER PASS …the new scoreboard's undo matches the score shown (goes back exactly one step) 10
+TAKEOVER PASS no JavaScript errors []
+TAPSET PASS Tap-to-Set from a guest phone: typing the new remaining score and tapping it scores 46 on the scoreboard; identical 
+TAPSET PASS connection timings are measured (scoreboard saves, phone moves) for the staging banner ('{"save":[26,26,23],"move":[]}', '{"save":[],"move":[30]}')
+TAPSET PASS …an impossible new score is refused on the phone with a message, nothing sent 
+TAPSET PASS no JavaScript errors []
+CAMERA PASS camera darts on a guest's own device (501): sent as taps, applied by the scoreboard, devices identical (1, '{"score":361,"isIn":true,"darts":3,"turns":1}')
+CAMERA PASS no JavaScript errors (501) []
+CAMERA PASS camera darts on a guest's own device (cricket): sent as taps, applied by the scoreboard, devices identical (4, '{"marks":{"15":0,"16":0,"17":0,"18":0,"19":2,"20":3,"25":0},"points":0,"darts":3,"hits":5,"turns":1,"last":{"darts":["T20","D19","5"],"marks":5}}')
+CAMERA PASS no JavaScript errors (cricket) []
+CAMERA PASS camera darts on a guest's own device (shanghai): sent as taps, applied by the scoreboard, devices identical (4, '{"total":4,"darts":3,"turns":1,"hist":[{"score":4,"total":4,"tag":"+4"}],"out":false,"pos":0}')
+CAMERA PASS no JavaScript errors (shanghai) []
+CAMERA PASS camera darts on a guest's own device (halveit): sent as taps, applied by the scoreboard, devices identical (4, '{"total":60,"darts":3,"turns":1,"hist":[{"score":60,"halved":false,"total":60,"before":0,"choice":null}]}')
+CAMERA PASS no JavaScript errors (halveit) []
+CAMERA PASS camera darts on a guest's own device (catch40): sent as taps, applied by the scoreboard, devices identical (1, '{"target":62,"left":62,"used":0,"att":1,"banker":0,"best":0,"fin":1,"pts":3,"darts":2,"turns":1,"out":false,"hist":[{"t":61,"ok":true,"total":2,"note":3}]}')
+CAMERA PASS no JavaScript errors (catch40) []
+CAMERA PASS camera darts on a guest's own device (catch40): sent as taps, applied by the scoreboard, devices identical (1, '{"target":61,"left":61,"used":3,"att":0,"banker":0,"best":0,"fin":0,"pts":0,"darts":3,"turns":1,"out":false,"hist":[]}')
+CAMERA PASS no JavaScript errors (catch40) []
+CAMERA PASS camera darts on a guest's own device (catch40): sent as taps, applied by the scoreboard, devices identical (1, '{"target":61,"left":36,"used":3,"att":0,"banker":0,"best":0,"fin":0,"pts":0,"darts":3,"turns":1,"out":false,"hist":[]}')
+CAMERA PASS no JavaScript errors (catch40) []
+IDBQUOTA PASS IndexedDB full (simulated): one clear 'nearly full' warning and a lasting note; scoring carries on (328 moves) ("This device's storage is nearly full. This game is still being saved, but free some space soon.", 'Storage nearly full: this game is still saved on this device.')
+IDBQUOTA PASS …the saved game never points at blocks IndexedDB didn't confirm: reload brings back the whole match byte-identical None
+IDBQUOTA PASS no JavaScript errors []
+MOTION PASS OS reduced motion: no Killer death animation and no Halve-It halving animation (both play without it) {'reduce': {'death': False, 'bob_out': True, 'halve': False, 'errs': []}, 'no-preference': {'death': True, 'bob_out': True, 'halve': True, 'errs': []}}
+MOTION PASS no JavaScript errors {'reduce': {'death': False, 'bob_out': True, 'halve': False, 'errs': []}, 'no-preference': {'death': True, 'bob_out': True, 'halve': True, 'errs': []}}
+ROLLBACK PASS rollback: the production app opens on a device that used this version (no crash, no half-read game, settings kept) ('{"m":null,"s":"cricket","p":["Ann","Bob"]}', [])
+ROLLBACK PASS roll-forward: a game saved by the production app is picked up by this version, with its undo steps []
+RULESORDER PASS new app under today's production rules: host, guest score, undo all work; devices identical ('', '')
+RULESORDER PASS no JavaScript errors []
+JOINCODE PASS room code typed or pasted with spaces, a dash, lower case or a new line is read as the code and joins ('DGK2', 'DGK2', '')
+JOINCODE PASS a whole player invitation link pasted into the code box joins through the link (member straight away, seat dialog) ({'name': 'Cal Link', 'role': 'player'}, '"claim"')
+JOINCODE PASS no JavaScript errors []
+TOTAL 42/42 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

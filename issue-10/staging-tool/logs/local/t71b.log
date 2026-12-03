@@ -1,0 +1,50 @@
+PASS invalid (impossible 179): nothing changes, same player still up; message 'Invalid new score — check your entry' Invalid new score — check your entry
+PASS invalid (higher than current): nothing changes, same player still up; message 'Invalid new score — check your entry' Invalid new score — check your entry
+PASS invalid (leaving 1 on double-out): nothing changes, same player still up; message 'Invalid new score — check your entry' Invalid new score — check your entry
+PASS 0 remaining from 169 (no 3-dart double finish) rejected; message 'Invalid new score — check your entry' Invalid new score — check your entry
+PASS calculator expression (60×3) + tap score: rejected, nothing changes; message 'Enter the new score as a number' ('60×3', 'Enter the new score as a number')
+PASS tap score with nothing typed: nothing happens 
+PASS 501 left (no checkout): no 0 LEFT key, 180 key shown 
+PASS 170 left (double-out): 0 LEFT shown, replaces 180 (True, False)
+PASS 169 left (double-out): 0 LEFT hidden, 180 shown (False, True)
+PASS 168 left (double-out): 0 LEFT hidden, 180 shown (False, True)
+PASS 100 left (double-out): 0 LEFT shown, replaces 180 (True, False)
+PASS 2 left (double-out): 0 LEFT shown, replaces 180 (True, False)
+PASS 159 left (double-out): 0 LEFT hidden, 180 shown (False, True)
+PASS 158 left (double-out): 0 LEFT shown, replaces 180 (True, False)
+PASS 1 left (double-out): 0 LEFT hidden, 180 shown (False, True)
+PASS 0 LEFT key hidden while typing (bottom row shows × 0 +) 
+PASS tapping 0 puts 0 in the display, ENTER button appears 
+PASS 0 LEFT then ENTER = a 0-point visit (MISS), next player up [1, 100]
+PASS undo returns to Ann on 100 
+PASS 0 LEFT then tap score = checkout (leg won) [0, 0]
+PASS undo after the checkout restores 100 left 100
+PASS unchanged remaining (60→60) records a 0-point visit (miss), not a bust; normal 100 ENTER still a bust (normal entry of 100 records bust:true) reverse: {"k":"01","p":0,"v":0,"start":60,"left":60,"s":1,"l":1} | normal: {"k":"01","p":0,"v":0,"bust":true,"start":60,"left":60,"s":1,"l":1}
+PASS undo after a reverse entry restores the exact previous state 
+PASS only the active player's score is tappable 
+PASS quick-score button still scores 
+PASS calculator 20×3 + ENTER scores 60 
+PASS pending darts-used dialog: no tappable score, forced submit ignored (0, True)
+PASS darts-at-double prompt: no tappable score, forced submit ignored (0, True)
+PASS any dialog open: no tappable score, forced submit ignored (0, True)
+PASS online, opponent's turn: no tappable score, forced submit ignored (0, True)
+PASS completed match (after game shot): no tappable score, forced submit ignored (0, True)
+PASS bot's turn: no tappable score, forced submit ignored (0, 'x')
+PASS bull-off for first throw: no tappable score 
+PASS double-in, not in yet: new score 500 (=1 point) rejected; 'Invalid new score — check your entry' Invalid new score — check your entry
+PASS straight-out: leaving 1 accepted 
+PASS Halve-It EVEN: odd points (new total 15) rejected; 'Invalid new score — check your entry' Invalid new score — check your entry
+PASS Halve-It: no 0 LEFT key (total-up games) 
+PASS Count-Up keypad accepts 4 digits 
+PASS Count-Up: 1000 + ENTER rejected as impossible points (turn not advanced) 
+PASS cricket: no tap-to-set controls 0
+PASS killer: no tap-to-set controls 0
+PASS shanghai: no tap-to-set controls 0
+PASS atc: no tap-to-set controls 0
+PASS golf: no tap-to-set controls 0
+PASS bobs: no tap-to-set controls 0
+PASS hammer: no tap-to-set controls 0
+PASS cutthroat: no tap-to-set controls 0
+PASS baseball: no tap-to-set controls 0
+PASS jdc: no tap-to-set controls 0
+49 pass 0 fail
