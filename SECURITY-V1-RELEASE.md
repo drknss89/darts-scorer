@@ -85,6 +85,7 @@ All commands run in Cloud Shell from the staging branch. `scripts/staging-rules.
    ```
    For Google sign-in on the preview URL: Authentication → Settings → Authorized domains → add the channel domain
    (`darts-scorer-staging--security-v1-….web.app`). Email/password sign-in works without it.
+   Get the exact host with `bash scripts/preview-url.sh` (never retype it: the hash is easy to misread).
 5. **Accounts.** Use only disposable staging accounts (e.g. `yourname+stg1@…`, `+stg2`, `+stg3`, plus one Google
    account if testing Google sign-in). No production passwords. Accounts are left in place (no deletion).
 6. **Phase A – transitional rules.**

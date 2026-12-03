@@ -37,3 +37,16 @@ is ever regenerated):
 - Red environment banner with white text: "SECURITY TESTING · V1 · build <commit> · project … · email off" + timings.
 - Page titles "Darts Scorer SECURITY" and "SECURITY – Darts Scorer · Camera".
 - `sw.js` cache `darts-staging-sec-v2` (was v1) so installed copies drop the cached old manifest and icons.
+
+## Preview URL: always resolve it, never type it
+The preview host contains a random hash (`security-v1-<hash>.web.app`) that is easy to mistranscribe (the Security V1
+hash has a lower-case L, not a digit 1). Use:
+```bash
+bash scripts/preview-url.sh                      # prints the URL Firebase reports for channel security-v1 (validated)
+bash scripts/verify-preview.sh --resolve         # full preview check against that URL
+bash scripts/verify-preview.sh https://darts-scorer-staging.web.app --headers-only   # permanent site headers
+```
+`preview-url.sh` accepts only one channel with that id on site darts-scorer-staging of project darts-scorer-staging,
+with an https URL of the expected form that hasn't expired; anything else stops it. `verify-preview.sh` has no default
+URL, refuses hosts outside darts-scorer-staging, and stops before any check if `/` doesn't answer 200.
+Tests: `python3 tests/staging/test_preview_tools.py`.
