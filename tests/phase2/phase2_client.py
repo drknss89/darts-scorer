@@ -89,7 +89,9 @@ class Dev:
     def axe(self, what, scope=".ov .sheet, .reqbar, #authform"):
         self.pg.add_script_tag(path=AXE)
         res = self.pg.evaluate("async(sc)=>{const inc=sc.split(',').map(x=>x.trim()).filter(x=>document.querySelector(x)).map(x=>[x]); const r=await axe.run({include:inc},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>v.id+':'+v.nodes.length+' '+v.nodes.map(n=>n.target.join(' ')+' | '+(n.any[0]&&n.any[0].message||'').slice(0,90)).join(' || '))}", scope)
-        ok("A11Y", f"axe (WCAG 2.1 A/AA) no serious/critical: {what}", not res, res); return res
+        ok("A11Y", f"axe (WCAG 2.1 A/AA) no serious/critical: {what}", not res, res)
+        self.pg.screenshot(path=os.path.join(OUT, "ui_" + re.sub(r"[^a-z0-9]+", "_", what.lower()).strip("_") + ".png"))
+        return res
 
 def part_a(br, ns):
     set_rules(ns, "final")
