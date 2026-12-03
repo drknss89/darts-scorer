@@ -18,7 +18,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 def git(*a): return subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, check=True).stdout
 branch = git("rev-parse", "--abbrev-ref", "HEAD").decode().strip()
 if not branch.startswith("staging/"): sys.exit(f"Refusing: run this on a staging/ branch (now on {branch}).")
-base = git("rev-parse", "HEAD").decode().strip()
+base = git("rev-parse", os.environ.get("STAGING_BASE") or "HEAD").decode().strip()   # the tested commit whose files this tree holds
 
 STAGING_CFG = '''const FIREBASE_CONFIG = { /* STAGING: darts-scorer-staging only (public web config) */
   apiKey: "AIzaSyCMNJID6i6ifj1aO7SGrSI_Ne4ium5ryps",
