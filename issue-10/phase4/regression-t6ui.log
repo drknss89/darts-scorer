@@ -1,0 +1,18 @@
+typed: [[170,3,"bigfish"],[167,3,"elite"],[164,3,"high"],[161,3,"high"],[151,3,"high"],[150,3,"high"],[141,3,"high"],[138,3,"high"],[132,3,"high"],[130,3,"high"],[120,3,"high"],[100,2,"high"],[100,3,"high"],[44,2,"game"],[2,1,"madhouse"],[121,3,"high"],[40,1,"game"]]
+known T19 T20 B: elite | S20 T20 D20: shanghai | 0 T20 D20: ton
+finAsk off 170: bigfish 100: high
+180 overlay: 180 | MAXIMUM | Ryan
+overlays after re-render: 1
+after undo overlay: None
+170 overlay: 170 | BIG FISH | Ryan
+master off overlay: None
+bust overlay: BUST | SCORE RESTORED | Sam
+cricket 9 marks: 9 | ROUND OF 9 | Ryan
+bot 170 overlay: WINNER | CHAMPION | Bot (60) | tlog ds: None
+fx rows: 26
+bust off: ["bust"] saved: True
+preview of a disabled one: BUST | SCORE RESTORED | Preview
+tmp halve el removed: True
+reduced overlay: 180 | MAXIMUM | Preview
+reduced done(<1.3s): None
+errors []

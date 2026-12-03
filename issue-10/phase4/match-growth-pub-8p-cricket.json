@@ -1,0 +1,42 @@
+{
+ "cricket/8p/{'hits': 1, 'mult': 1}": {
+  "legs": 5,
+  "actions": 805,
+  "size": 62175,
+  "tlog": 810,
+  "perLeg": [
+   [
+    1,
+    161,
+    14267
+   ],
+   [
+    2,
+    322,
+    26236
+   ],
+   [
+    3,
+    483,
+    38205
+   ],
+   [
+    4,
+    644,
+    50174
+   ],
+   [
+    5,
+    805,
+    62175
+   ]
+  ],
+  "maxDiff": 1263,
+  "p95Diff": 186,
+  "medDiff": 148,
+  "record": 64738,
+  "bytesPerLeg": null,
+  "bytesPerAction": null,
+  "actionsPerLeg": null
+ }
+}

@@ -1,0 +1,188 @@
+[
+ [
+  "LOCAL",
+  "PASS",
+  "local play keeps 400 undo steps (unchanged)",
+  "(400, 1)"
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "25 scoreboard visits recorded (local history 25, cap 400)",
+  ""
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "database keeps exactly the last 20 undo steps (undo/1..20) as small diffs",
+  "([1, 2, 3], [18, 19, 20], 'max diff 146 chars')"
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "after a scoreboard reload: 20 undo steps restored",
+  "20"
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "20 undos after reload: each restores the exact earlier state (byte-identical)",
+  ""
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "spectator follows every undo",
+  ""
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "the 21st undo isn't available (state unchanged)",
+  ""
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "scoring continues after the undos; spectator in sync",
+  ""
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "reload + 20 undos + new scoring == the same sequence played locally",
+  ""
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "takeover: the new scoreboard has the same 20-step undo history",
+  "13"
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "takeover: 5 undos on the new device restore the exact earlier states",
+  ""
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "takeover: scoring continues; old device and spectator follow",
+  ""
+ ],
+ [
+  "UNDO",
+  "PASS",
+  "no JavaScript errors",
+  "[]"
+ ],
+ [
+  "CONT",
+  "PASS",
+  "account-based undo: Undo is enabled on the same account's new phone",
+  ""
+ ],
+ [
+  "CONT",
+  "PASS",
+  "account-based undo: the new phone undoes the move made on the old phone",
+  ""
+ ],
+ [
+  "CONT",
+  "PASS",
+  "guest phone: keys typed then deleted are not kept (buffer stays short), the next score is accepted once",
+  "(0, 1)"
+ ],
+ [
+  "CONT",
+  "PASS",
+  "guest bust opens 'darts at double' on the guest only",
+  ""
+ ],
+ [
+  "CONT",
+  "PASS",
+  "after a scoreboard reload the guest's answer is accepted (stats kept)",
+  "2"
+ ],
+ [
+  "CONT",
+  "PASS",
+  "after the guest's phone reloads the question is shown again",
+  ""
+ ],
+ [
+  "CONT",
+  "PASS",
+  "\u2026and its answer is applied once",
+  ""
+ ],
+ [
+  "CONT",
+  "PASS",
+  "scoreboard's own question opens",
+  ""
+ ],
+ [
+  "CONT",
+  "PASS",
+  "after reloading, the scoreboard shows its own question again",
+  ""
+ ],
+ [
+  "CONT",
+  "PASS",
+  "\u2026and the answer is saved",
+  ""
+ ],
+ [
+  "CONT",
+  "PASS",
+  "after a takeover the guest's answer is accepted by the new scoreboard",
+  ""
+ ],
+ [
+  "CONT",
+  "PASS",
+  "3 darts queued while the scoreboard was away: exactly 3 revisions, in order",
+  "{\"15\":0,\"16\":0,\"17\":0,\"18\":0,\"19\":1,\"20\":3,\"25\":0}"
+ ],
+ [
+  "CONT",
+  "PASS",
+  "no duplicate applies afterwards",
+  ""
+ ],
+ [
+  "CONT",
+  "PASS",
+  "no JavaScript errors",
+  "[]"
+ ],
+ [
+  "SIZE",
+  "PASS",
+  "a 395 KB match still syncs",
+  ""
+ ],
+ [
+  "SIZE",
+  "PASS",
+  "over 400 KB: the scoreboard says the match is too long to send online",
+  "This match is now too long to send online. The scoreboard keeps counting, but other phones stop updating. Start a new game to play on together."
+ ],
+ [
+  "SIZE",
+  "PASS",
+  "\u2026and writes nothing the database would refuse",
+  ""
+ ],
+ [
+  "SIZE",
+  "PASS",
+  "no JavaScript errors",
+  "[]"
+ ]
+]

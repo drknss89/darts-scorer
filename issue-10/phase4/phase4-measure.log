@@ -1,0 +1,33 @@
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 4400 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4400
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 4500 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4500
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection.
+i  Running script: python3 phase4/phase4_measure.py
+new/fresh/host {"n": 6, "match_bytes": 1473.5, "hist_bytes": 0.0, "per_device": {"host": {"up_med": 4627.5, "down_med": 1992.0}, "guest": {"up_med": 0.0, "down_med": 1948.0}, "spectator": {"up_med": 0.0, "down_med": 1948.0}}, "latency_ms": {"guest": {"p50": 36.5, "p95": 43, "max": 62, "n": 6}, "spectator": {"p50": 38.5, "p95": 47, "max": 76, "n": 6}}}
+new/fresh/guest {"n": 6, "match_bytes": 1559.0, "hist_bytes": 0.0, "per_device": {"host": {"up_med": 5106.5, "down_med": 2413.5}, "guest": {"up_med": 591.5, "down_med": 2361.0}, "spectator": {"up_med": 0.0, "down_med": 2056.0}}, "latency_ms": {"spectator": {"p50": 68.0, "p95": 97, "max": 99, "n": 6}}}
+new/fresh/all {"n": 12, "match_bytes": 1516.5, "hist_bytes": 0.0, "per_device": {"host": {"up_med": 4867.0, "down_med": 2203.0}, "guest": {"up_med": 295.5, "down_med": 2155.0}, "spectator": {"up_med": 0.0, "down_med": 2002.5}}, "latency_ms": {"guest": {"p50": 36.5, "p95": 43, "max": 62, "n": 6}, "spectator": {"p50": 55.0, "p95": 97, "max": 99, "n": 12}}}
+new/grown100k/host {"n": 3, "match_bytes": 81606, "hist_bytes": 0, "per_device": {"host": {"up_med": 108552, "down_med": 103236}, "guest": {"up_med": 0, "down_med": 103192}, "spectator": {"up_med": 0, "down_med": 103192}}, "latency_ms": {"guest": {"p50": 80, "p95": 80, "max": 82, "n": 3}, "spectator": {"p50": 69, "p95": 69, "max": 78, "n": 3}}}
+new/grown100k/guest {"n": 3, "match_bytes": 81691, "hist_bytes": 0, "per_device": {"host": {"up_med": 108878, "down_med": 103657}, "guest": {"up_med": 592, "down_med": 103604}, "spectator": {"up_med": 0, "down_med": 103299}}, "latency_ms": {"spectator": {"p50": 114, "p95": 114, "max": 126, "n": 3}}}
+new/grown100k/all {"n": 6, "match_bytes": 81648.5, "hist_bytes": 0.0, "per_device": {"host": {"up_med": 108715.0, "down_med": 103447.0}, "guest": {"up_med": 296.0, "down_med": 103398.5}, "spectator": {"up_med": 0.0, "down_med": 103245.5}}, "latency_ms": {"guest": {"p50": 80, "p95": 80, "max": 82, "n": 3}, "spectator": {"p50": 85.0, "p95": 114, "max": 126, "n": 6}}}
+new/grown390k/host {"n": 3, "match_bytes": 317401, "hist_bytes": 0, "per_device": {"host": {"up_med": 406501, "down_med": 400972}, "guest": {"up_med": 0, "down_med": 400928}, "spectator": {"up_med": 0, "down_med": 400928}}, "latency_ms": {"guest": {"p50": 217, "p95": 217, "max": 302, "n": 3}, "spectator": {"p50": 223, "p95": 223, "max": 297, "n": 3}}}
+new/grown390k/guest {"n": 3, "match_bytes": 317486, "hist_bytes": 0, "per_device": {"host": {"up_med": 406731, "down_med": 401393}, "guest": {"up_med": 592, "down_med": 401340}, "spectator": {"up_med": 0, "down_med": 401035}}, "latency_ms": {"spectator": {"p50": 372, "p95": 372, "max": 474, "n": 3}}}
+new/grown390k/all {"n": 6, "match_bytes": 317443.5, "hist_bytes": 0.0, "per_device": {"host": {"up_med": 406530.0, "down_med": 401182.5}, "guest": {"up_med": 296.0, "down_med": 401134.0}, "spectator": {"up_med": 0.0, "down_med": 400981.5}}, "latency_ms": {"guest": {"p50": 217, "p95": 217, "max": 302, "n": 3}, "spectator": {"p50": 298.5, "p95": 372, "max": 474, "n": 6}}}
+old/fresh/all {"n": 12, "match_bytes": 3034.5, "hist_bytes": 54617.5, "per_device": {"host": {"up_med": 79412.0, "down_med": 79442.0}, "viewer": {"up_med": 0.0, "down_med": 79398.0}}, "latency_ms": {}}
+old/grown100k/all {"n": 4, "match_bytes": 83251.5, "hist_bytes": 2080989.5, "per_device": {"host": {"up_med": 3051987.0, "down_med": 3052017.0}, "viewer": {"up_med": 0.0, "down_med": 3051973.0}}, "latency_ms": {}}
+old/grown390k/all {"n": 4, "match_bytes": 318751.0, "hist_bytes": 7731973.0, "per_device": {"host": {"up_med": 11781713.0, "down_med": 76.0}, "viewer": {"up_med": 0.0, "down_med": 0.0}}, "latency_ms": {}}
+STORAGE {"new/storage": {"claims": 172, "lobby": 98, "members": 207, "meta": 70, "presence": 45, "secret": 82, "session": 39, "state": 401190, "undo": 5215}, "new/storage_total": 407207, "new/undo_steps": [0, 209, 148, 118, 209, 209, 209, 209, 466, 208, 208, 208, 208, 208, 208, 294, 206, 206, 206, 206, 204], "old/storage_total": 11351498}
+M PASS no JavaScript errors while measuring []
+TOTAL 1/1 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

@@ -1,0 +1,6 @@
+Pub-level match growth (local driver, phase4 match-growth-driver.py with vis=45/coMax=40 for 501, hits=1/mult=1 for Cricket)
+501 8p : 8 legs, size 44,006 B, 5,279 B/leg, 58.7 B/action, 90 actions/leg, undo diff median/p95/max 145/146/146, record 49,434 B
+501 2p : 12 legs, size 17,819 B, 1,425 B/leg, 59.4 B/action, 24 actions/leg, undo diff 145/146/146, record 20,165 B
+Cricket 2p: 8 legs, size 21,684 B, 2,597 B/leg, 63.3 B/action, 41 actions/leg, undo diff 148/186/479, record 23,014 B
+Cricket 8p: 5 legs, size 62,175 B (~12.4 KB/leg), undo diff 148/186/1,263, record 64,738 B
+(Longer runs of the 8-player configurations exhausted the headless browser's memory; growth per leg is constant, so totals are extrapolated linearly.)
