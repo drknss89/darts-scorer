@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only check of the deployed Security V1 staging preview (Cloud Shell). Expected files: staging candidate b7597cc (base 039f04e, Security V1 branding). Downloads only public files; writes nothing remote.
+# Read-only check of the deployed Security V1 staging preview (Cloud Shell). Expected files: staging candidate 3740b23 (base 039f04e, Security V1 branding). Downloads only public files; writes nothing remote.
 # Usage: bash verify-preview.sh [URL] [--headers-only]
 #   X-Robots-Tag: on the LIVE channel (e.g. https://darts-scorer-staging.web.app) the exact configured value
 #   "noindex, nofollow" is required. On a PREVIEW channel (host contains "--") Firebase Hosting serves its own
@@ -17,10 +17,10 @@ while read -r sum f; do
   code="$(curl -sS -o "$T/$f" -D "$T/$f.h" -w '%{http_code}' "$U/$f")" || code="curl-error"
   got="$(sha256sum "$T/$f" 2>/dev/null | cut -d' ' -f1)"
   if [[ "$MODE" == "--headers-only" ]]; then [[ "$code" == 200 ]] || fail "$f HTTP $code"; continue; fi
-  [[ "$code" == 200 && "$got" == "$sum" ]] && pass "$f sha256 matches staging candidate b7597cc" || fail "$f HTTP $code sha256 ${got:-none} (want $sum)"
+  [[ "$code" == 200 && "$got" == "$sum" ]] && pass "$f sha256 matches staging candidate 3740b23" || fail "$f HTTP $code sha256 ${got:-none} (want $sum)"
 done <<'SUMS'
-acddc8e33cc64ac690ede460b7295211406d36984160301a01164af627f11099 index.html
-2feb32dfafac154240fccdfbf4b61cb5f851f4d2b061892f2cd881e762111859 camera.html
+781ab1b76e11d1ecbccccc3063884c9757b6b622c625781cf1ca25f530a81f7c index.html
+55b5a73b0801c46c537d2c7666dd83bcfdbaf75dccdcef335a5e1558b0887b15 camera.html
 57dceed3a2f82aef0df5c46b50e3f30b195beb819426f767508e3c8f012f0d8c sw.js
 36dcd79c64346dbe5c7c6267eddec15f24edf5ed8d1456a21d112d609a4f2741 manifest.webmanifest
 ff3e8b1fc2c2533fabf8540ad1f7379b90dd1c202a9a2a32afc51c05ac02a0e3 animation-engine.js
@@ -59,6 +59,9 @@ for f in index.html camera.html; do
   grep -qE 'darts-scorer-c9db4|script\.google\.com/macros|service_akr7m1u' "$T/$f" && fail "$f mentions production/email endpoints" || pass "$f has no production project or email endpoints"
 done
 grep -q 'const MAILER = null;' "$T/index.html" && grep -q 'const EMAILJS = null;' "$T/index.html" && pass "email disabled (MAILER/EMAILJS null)" || fail "email not disabled"
+ftitle(){ grep -o -m1 '<title>[^<]*</title>' "$T/$1" | head -1; }   # the page's own (first) title; later ones are SVG labels / the camera log
+[[ "$(ftitle index.html)" == "<title>Darts Scorer SECURITY</title>" ]] && ! grep -q '<title>Darts Scorer STAGING' "$T/index.html" && pass "index.html title: Darts Scorer SECURITY" || fail "index.html title '$(ftitle index.html)'"
+[[ "$(ftitle camera.html)" == "<title>SECURITY – Darts Scorer · Camera</title>" ]] && ! grep -q '<title>STAGING' "$T/camera.html" && pass "camera.html title: SECURITY – Darts Scorer · Camera" || fail "camera.html title '$(ftitle camera.html)'"
 [[ "$(grep -c 'SECURITY TESTING · V1 · build 039f04e' "$T/index.html")" == 2 ]] && pass "banner: SECURITY TESTING · V1 · build 039f04e (static and live text)" || fail "banner text"
 grep -q 'project <u>"+pid+"</u> · email off<br>board saves "+med(n.save)+" · phone moves "+med(n.move)' "$T/index.html" && pass "banner keeps live project id, email-off and timing diagnostics" || fail "banner diagnostics"
 grep -q 'background:#c62828;color:#fff;font:700 11px/15px' "$T/index.html" && grep -q 'repeating-linear-gradient(45deg,#c62828 0 8px,#fff 8px 16px)' "$T/index.html" && pass "banner red with white text (and red/white play stripe)" || fail "banner colours"
