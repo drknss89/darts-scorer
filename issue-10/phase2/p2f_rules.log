@@ -1,0 +1,752 @@
+i  emulators: Starting emulators: database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 4400 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4400
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 4500 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4500
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection.
+i  Running script: node --test --test-concurrency=1 rules/final.test.mjs rules/transitional.test.mjs
+TAP version 13
+# Subtest: rules: final
+    # Subtest: positive: owner created game; members, claims, state readable by members
+    ok 1 - positive: owner created game; members, claims, state readable by members
+      ---
+      duration_ms: 717.388701
+      type: 'test'
+      ...
+# [2026-12-03T02:29:36.203Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:36.209Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/x failed: permission_denied 
+# [2026-12-03T02:29:36.212Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ failed: permission_denied 
+# [2026-12-03T02:29:36.216Z]  @firebase/database: FIREBASE WARNING: set at /users/own/name failed: permission_denied 
+# [2026-12-03T02:29:36.219Z]  @firebase/database: FIREBASE WARNING: set at /players/x failed: permission_denied 
+# [2026-12-03T02:29:36.223Z]  @firebase/database: FIREBASE WARNING: set at /games/ABCD/meta failed: permission_denied 
+    # Subtest: S1 unauthenticated: every read/write denied
+    ok 2 - S1 unauthenticated: every read/write denied
+      ---
+      duration_ms: 182.272015
+      type: 'test'
+      ...
+# [2026-12-03T02:29:36.372Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:36.377Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/2 failed: permission_denied 
+# [2026-12-03T02:29:36.383Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/out failed: permission_denied 
+# [2026-12-03T02:29:36.389Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta/owner failed: permission_denied 
+# [2026-12-03T02:29:36.394Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/lobby/joinOpen failed: permission_denied 
+# [2026-12-03T02:29:36.397Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/secret/playerKey failed: permission_denied 
+# [2026-12-03T02:29:36.400Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/undo/1 failed: permission_denied 
+# [2026-12-03T02:29:36.406Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i1 failed: permission_denied 
+# [2026-12-03T02:29:36.411Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/live/1 failed: permission_denied 
+# [2026-12-03T02:29:36.415Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/ended failed: permission_denied 
+# [2026-12-03T02:29:36.423Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/games/m1 failed: permission_denied 
+# [2026-12-03T02:29:36.430Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/blocked/out failed: permission_denied 
+# [2026-12-03T02:29:36.435Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/presence/host failed: permission_denied 
+# [2026-12-03T02:29:36.446Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:36.461Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/someoneelse failed: permission_denied 
+    # Subtest: S2 outsider: lobby/meta by exact code only; everything else denied; may request to join
+    ok 3 - S2 outsider: lobby/meta by exact code only; everything else denied; may request to join
+      ---
+      duration_ms: 238.097038
+      type: 'test'
+      ...
+# [2026-12-03T02:29:36.594Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/bad failed: permission_denied 
+# [2026-12-03T02:29:36.611Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/ply failed: permission_denied 
+# [2026-12-03T02:29:36.714Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/late failed: permission_denied 
+# [2026-12-03T02:29:36.733Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/late2 failed: permission_denied 
+    # Subtest: S2b join requests: closed joining, blocked accounts, existing members, owner approve/deny
+    ok 4 - S2b join requests: closed joining, blocked accounts, existing members, owner approve/deny
+      ---
+      duration_ms: 273.041926
+      type: 'test'
+      ...
+# [2026-12-03T02:29:36.828Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:36.832Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/2 failed: permission_denied 
+# [2026-12-03T02:29:36.835Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i1 failed: permission_denied 
+# [2026-12-03T02:29:36.839Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/undo/2 failed: permission_denied 
+# [2026-12-03T02:29:36.845Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/live/0 failed: permission_denied 
+# [2026-12-03T02:29:36.848Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/spc/role failed: permission_denied 
+    # Subtest: S3 spectator: reads state, cannot write anything game-changing
+    ok 5 - S3 spectator: reads state, cannot write anything game-changing
+      ---
+      duration_ms: 121.735574
+      type: 'test'
+      ...
+# [2026-12-03T02:29:36.956Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:36.959Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/undo/2 failed: permission_denied 
+# [2026-12-03T02:29:36.970Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta failed: permission_denied 
+# [2026-12-03T02:29:36.983Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/secret/playerKey failed: permission_denied 
+# [2026-12-03T02:29:36.987Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/out failed: permission_denied 
+# [2026-12-03T02:29:36.992Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/spc failed: permission_denied 
+# [2026-12-03T02:29:36.996Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/ply/role failed: permission_denied 
+# [2026-12-03T02:29:36.999Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/blocked/spc failed: permission_denied 
+# [2026-12-03T02:29:37.001Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/ended failed: permission_denied 
+# [2026-12-03T02:29:37.004Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/games/m1 failed: permission_denied 
+# [2026-12-03T02:29:37.006Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/presence/host failed: permission_denied 
+# [2026-12-03T02:29:37.009Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/0 failed: permission_denied 
+# [2026-12-03T02:29:37.014Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/0 failed: permission_denied 
+# [2026-12-03T02:29:37.017Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i0 failed: permission_denied 
+# [2026-12-03T02:29:37.026Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i2 failed: permission_denied 
+# [2026-12-03T02:29:37.033Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i1 failed: permission_denied 
+# [2026-12-03T02:29:37.043Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/live/0 failed: permission_denied 
+# [2026-12-03T02:29:37.065Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/1 failed: permission_denied 
+# [2026-12-03T02:29:37.068Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/1 failed: permission_denied 
+# [2026-12-03T02:29:37.073Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/1 failed: permission_denied 
+    # Subtest: S4 malicious player: no state/undo/meta/secret/membership/session writes; own side only
+    ok 6 - S4 malicious player: no state/undo/meta/secret/membership/session writes; own side only
+      ---
+      duration_ms: 223.307518
+      type: 'test'
+      ...
+# [2026-12-03T02:29:37.179Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/inv failed: permission_denied 
+# [2026-12-03T02:29:37.203Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:37.226Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:37.252Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:37.270Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:37.345Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:37.361Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/w1 failed: permission_denied 
+# [2026-12-03T02:29:37.408Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:37.453Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:37.469Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:37.501Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+    # Subtest: S4b invitations: 24-char player and spectator keys; wrong/rotated/closed/blocked denied
+    ok 7 - S4b invitations: 24-char player and spectator keys; wrong/rotated/closed/blocked denied
+      ---
+      duration_ms: 421.286802
+      type: 'test'
+      ...
+    # Subtest: S4c invitation keys are never readable back (joins, member records)
+    ok 8 - S4c invitation keys are never readable back (joins, member records)
+      ---
+      duration_ms: 328.709539
+      type: 'test'
+      ...
+# [2026-12-03T02:29:37.978Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/2 failed: permission_denied 
+# [2026-12-03T02:29:37.989Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:38.001Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/inv failed: permission_denied 
+    # Subtest: S4d removal/revocation: owner removes + blocks; member can't come back by link or request
+    ok 9 - S4d removal/revocation: owner removes + blocks; member can't come back by link or request
+      ---
+      duration_ms: 202.680892
+      type: 'test'
+      ...
+# [2026-12-03T02:29:38.173Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/results/req/join failed: permission_denied 
+# [2026-12-03T02:29:38.185Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/results/req/join failed: permission_denied 
+    # Subtest: S4e join answers: only the host writes, only the requester reads
+    ok 10 - S4e join answers: only the host writes, only the requester reads
+      ---
+      duration_ms: 176.642334
+      type: 'test'
+      ...
+# [2026-12-03T02:29:38.284Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.341Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.373Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.402Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.437Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.470Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.505Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.538Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.567Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.604Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.636Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.668Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.697Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.726Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.756Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.786Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.819Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.851Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.901Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.934Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:38.973Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.007Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.032Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.066Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.093Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.124Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.153Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.183Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.212Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.240Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.274Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.302Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.329Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.358Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.387Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.410Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.437Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.462Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.487Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.514Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.541Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.566Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.592Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.620Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.647Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.674Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.719Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.769Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.806Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.836Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.862Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.893Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.919Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.943Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.968Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:39.995Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.016Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.043Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.066Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.087Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.111Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.133Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.155Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.178Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.202Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.232Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.265Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.291Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.314Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.345Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.374Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.407Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.430Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.461Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.493Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.519Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.542Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.566Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.589Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.613Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.637Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.665Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.696Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.721Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.748Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.775Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.802Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.829Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.854Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.884Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.917Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.942Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.962Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:40.985Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:41.010Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:41.035Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:41.062Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:41.100Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:41.124Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:41.150Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+    # Subtest: S5 claim race: 100 trials, exactly one of two concurrent takers wins
+    ok 11 - S5 claim race: 100 trials, exactly one of two concurrent takers wins
+      ---
+      duration_ms: 2951.037698
+      type: 'test'
+      ...
+# [2026-12-03T02:29:41.211Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta/owner failed: permission_denied 
+# [2026-12-03T02:29:41.220Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta failed: permission_denied 
+# [2026-12-03T02:29:41.233Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta/v failed: permission_denied 
+# [2026-12-03T02:29:41.253Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta failed: permission_denied 
+# [2026-12-03T02:29:41.272Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta failed: permission_denied 
+    # Subtest: S6 ownership immutable (even for the owner)
+    ok 12 - S6 ownership immutable (even for the owner)
+      ---
+      duration_ms: 110.966227
+      type: 'test'
+      ...
+# [2026-12-03T02:29:41.320Z]  @firebase/database: FIREBASE WARNING: set at /games failed: permission_denied 
+# [2026-12-03T02:29:41.328Z]  @firebase/database: FIREBASE WARNING: set at /games failed: permission_denied 
+# [2026-12-03T02:29:41.337Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:41.349Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:41.359Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST failed: permission_denied 
+    # Subtest: S7 bulk delete denied; only the owner deletes the whole game
+    ok 13 - S7 bulk delete denied; only the owner deletes the whole game
+      ---
+      duration_ms: 117.058017
+      type: 'test'
+      ...
+# [2026-12-03T02:29:41.472Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ/visit failed: permission_denied 
+# [2026-12-03T02:29:41.484Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ/turns/-P7tj6EW8wZnRL25O0Yt failed: permission_denied 
+# [2026-12-03T02:29:41.505Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ failed: permission_denied 
+# [2026-12-03T02:29:41.515Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ failed: permission_denied 
+# [2026-12-03T02:29:41.531Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ/owner failed: permission_denied 
+# [2026-12-03T02:29:41.574Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ/turns/-P7tj6FvKSAkZD3LyXWC failed: permission_denied 
+    # Subtest: S8 camera: same account only
+    ok 14 - S8 camera: same account only
+      ---
+      duration_ms: 204.110916
+      type: 'test'
+      ...
+# [2026-12-03T02:29:41.650Z]  @firebase/database: FIREBASE WARNING: update at /games/ab1O failed: permission_denied 
+# [2026-12-03T02:29:41.658Z]  @firebase/database: FIREBASE WARNING: update at /games/QA12345 failed: permission_denied 
+# [2026-12-03T02:29:41.670Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/junk failed: permission_denied 
+# [2026-12-03T02:29:41.672Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:41.674Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:41.676Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:41.677Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:41.679Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:41.687Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i9 failed: permission_denied 
+# [2026-12-03T02:29:41.697Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i8 failed: permission_denied 
+# [2026-12-03T02:29:41.708Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/8 failed: permission_denied 
+# [2026-12-03T02:29:41.713Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/2 failed: permission_denied 
+# [2026-12-03T02:29:41.725Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/req failed: permission_denied 
+# [2026-12-03T02:29:41.728Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/lobby/names/0 failed: permission_denied 
+# [2026-12-03T02:29:41.730Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/secret/playerKey failed: permission_denied 
+# [2026-12-03T02:29:41.732Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/secret/playerKey failed: permission_denied 
+# [2026-12-03T02:29:41.734Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/undo/abc failed: permission_denied 
+# [2026-12-03T02:29:41.740Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/undo/2 failed: permission_denied 
+# [2026-12-03T02:29:41.775Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+    # Subtest: S9 malformed and oversize writes denied
+    ok 15 - S9 malformed and oversize writes denied
+      ---
+      duration_ms: 233.588231
+      type: 'test'
+      ...
+# [2026-12-03T02:29:41.907Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:41.909Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:41.911Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:41.980Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+    # Subtest: S10 state revisions: +1 only, writer recorded as the owner uid
+    ok 16 - S10 state revisions: +1 only, writer recorded as the owner uid
+      ---
+      duration_ms: 164.914325
+      type: 'test'
+      ...
+# [2026-12-03T02:29:42.128Z]  @firebase/database: FIREBASE WARNING: set at /users/own/name failed: permission_denied 
+# [2026-12-03T02:29:42.137Z]  @firebase/database: FIREBASE WARNING: set at /users/own/history/s2 failed: permission_denied 
+# [2026-12-03T02:29:42.157Z]  @firebase/database: FIREBASE WARNING: set at /users/own/name failed: permission_denied 
+# [2026-12-03T02:29:42.187Z]  @firebase/database: FIREBASE WARNING: set at /players/x failed: permission_denied 
+    # Subtest: S11 users isolation and players retired
+    ok 17 - S11 users isolation and players retired
+      ---
+      duration_ms: 195.908043
+      type: 'test'
+      ...
+# [2026-12-03T02:29:42.263Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/sent/u_ply failed: permission_denied 
+# [2026-12-03T02:29:42.272Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/sent/u_own failed: permission_denied 
+# [2026-12-03T02:29:42.285Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/sent/u_pl failed: permission_denied 
+# [2026-12-03T02:29:42.310Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/sent/u_out failed: permission_denied 
+# [2026-12-03T02:29:42.339Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/ended failed: permission_denied 
+# [2026-12-03T02:29:42.350Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/host failed: permission_denied 
+    # Subtest: S12 session/sent flags: own keys only, once; ended/games/host owner only
+    ok 18 - S12 session/sent flags: own keys only, once; ended/games/host owner only
+      ---
+      duration_ms: 163.052797
+      type: 'test'
+      ...
+# [2026-12-03T02:29:42.427Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:42.451Z]  @firebase/database: FIREBASE WARNING: update at /games/HJKN failed: permission_denied 
+    # Subtest: creation: another account cannot claim an existing code; a brand-new code is anyone's own game
+    ok 19 - creation: another account cannot claim an existing code; a brand-new code is anyone's own game
+      ---
+      duration_ms: 100.852202
+      type: 'test'
+      ...
+    # Subtest: host takeover by the same account on another device
+    ok 20 - host takeover by the same account on another device
+      ---
+      duration_ms: 81.000092
+      type: 'test'
+      ...
+# [2026-12-03T02:29:42.625Z]  @firebase/database: FIREBASE WARNING: set at /games/HGCY/state failed: permission_denied 
+# [2026-12-03T02:29:42.643Z]  @firebase/database: FIREBASE WARNING: set at /games/HGCY failed: permission_denied 
+# [2026-12-03T02:29:42.653Z]  @firebase/database: FIREBASE WARNING: set at /games/HGCY/cam failed: permission_denied 
+    # Subtest: final: legacy (pre-V1) games are no longer readable or writable
+    ok 21 - final: legacy (pre-V1) games are no longer readable or writable
+      ---
+      duration_ms: 120.896956
+      type: 'test'
+      ...
+    1..21
+ok 1 - rules: final
+  ---
+  duration_ms: 8278.098148
+  type: 'suite'
+  ...
+# Subtest: rules: transitional
+    # Subtest: positive: owner created game; members, claims, state readable by members
+    ok 1 - positive: owner created game; members, claims, state readable by members
+      ---
+      duration_ms: 165.241191
+      type: 'test'
+      ...
+# [2026-12-03T02:29:43.553Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:43.556Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/x failed: permission_denied 
+# [2026-12-03T02:29:43.557Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ failed: permission_denied 
+# [2026-12-03T02:29:43.559Z]  @firebase/database: FIREBASE WARNING: set at /users/own/name failed: permission_denied 
+# [2026-12-03T02:29:43.560Z]  @firebase/database: FIREBASE WARNING: set at /players/x failed: permission_denied 
+# [2026-12-03T02:29:43.562Z]  @firebase/database: FIREBASE WARNING: set at /games/ABCD/meta failed: permission_denied 
+    # Subtest: S1 unauthenticated: every read/write denied
+    ok 2 - S1 unauthenticated: every read/write denied
+      ---
+      duration_ms: 72.721752
+      type: 'test'
+      ...
+# [2026-12-03T02:29:43.658Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:43.660Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/2 failed: permission_denied 
+# [2026-12-03T02:29:43.662Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/out failed: permission_denied 
+# [2026-12-03T02:29:43.664Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta/owner failed: permission_denied 
+# [2026-12-03T02:29:43.666Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/lobby/joinOpen failed: permission_denied 
+# [2026-12-03T02:29:43.667Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/secret/playerKey failed: permission_denied 
+# [2026-12-03T02:29:43.670Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/undo/1 failed: permission_denied 
+# [2026-12-03T02:29:43.672Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i1 failed: permission_denied 
+# [2026-12-03T02:29:43.674Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/live/1 failed: permission_denied 
+# [2026-12-03T02:29:43.677Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/ended failed: permission_denied 
+# [2026-12-03T02:29:43.679Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/games/m1 failed: permission_denied 
+# [2026-12-03T02:29:43.681Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/blocked/out failed: permission_denied 
+# [2026-12-03T02:29:43.683Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/presence/host failed: permission_denied 
+# [2026-12-03T02:29:43.685Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:43.692Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/someoneelse failed: permission_denied 
+    # Subtest: S2 outsider: lobby/meta by exact code only; everything else denied; may request to join
+    ok 3 - S2 outsider: lobby/meta by exact code only; everything else denied; may request to join
+      ---
+      duration_ms: 129.873988
+      type: 'test'
+      ...
+# [2026-12-03T02:29:43.752Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/bad failed: permission_denied 
+# [2026-12-03T02:29:43.764Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/ply failed: permission_denied 
+# [2026-12-03T02:29:43.828Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/late failed: permission_denied 
+# [2026-12-03T02:29:43.836Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/late2 failed: permission_denied 
+    # Subtest: S2b join requests: closed joining, blocked accounts, existing members, owner approve/deny
+    ok 4 - S2b join requests: closed joining, blocked accounts, existing members, owner approve/deny
+      ---
+      duration_ms: 144.037514
+      type: 'test'
+      ...
+# [2026-12-03T02:29:43.895Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:43.896Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/2 failed: permission_denied 
+# [2026-12-03T02:29:43.898Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i1 failed: permission_denied 
+# [2026-12-03T02:29:43.899Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/undo/2 failed: permission_denied 
+# [2026-12-03T02:29:43.902Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/live/0 failed: permission_denied 
+# [2026-12-03T02:29:43.909Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/spc/role failed: permission_denied 
+    # Subtest: S3 spectator: reads state, cannot write anything game-changing
+    ok 5 - S3 spectator: reads state, cannot write anything game-changing
+      ---
+      duration_ms: 76.474258
+      type: 'test'
+      ...
+# [2026-12-03T02:29:43.973Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:43.975Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/undo/2 failed: permission_denied 
+# [2026-12-03T02:29:43.978Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta failed: permission_denied 
+# [2026-12-03T02:29:43.983Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/secret/playerKey failed: permission_denied 
+# [2026-12-03T02:29:43.984Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/out failed: permission_denied 
+# [2026-12-03T02:29:43.986Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/spc failed: permission_denied 
+# [2026-12-03T02:29:43.989Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/ply/role failed: permission_denied 
+# [2026-12-03T02:29:43.990Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/blocked/spc failed: permission_denied 
+# [2026-12-03T02:29:43.991Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/ended failed: permission_denied 
+# [2026-12-03T02:29:43.993Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/games/m1 failed: permission_denied 
+# [2026-12-03T02:29:43.995Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/presence/host failed: permission_denied 
+# [2026-12-03T02:29:43.996Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/0 failed: permission_denied 
+# [2026-12-03T02:29:43.998Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/0 failed: permission_denied 
+# [2026-12-03T02:29:43.999Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i0 failed: permission_denied 
+# [2026-12-03T02:29:44.001Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i2 failed: permission_denied 
+# [2026-12-03T02:29:44.004Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i1 failed: permission_denied 
+# [2026-12-03T02:29:44.009Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/live/0 failed: permission_denied 
+# [2026-12-03T02:29:44.017Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/1 failed: permission_denied 
+# [2026-12-03T02:29:44.019Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/1 failed: permission_denied 
+# [2026-12-03T02:29:44.020Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/1 failed: permission_denied 
+    # Subtest: S4 malicious player: no state/undo/meta/secret/membership/session writes; own side only
+    ok 6 - S4 malicious player: no state/undo/meta/secret/membership/session writes; own side only
+      ---
+      duration_ms: 109.581895
+      type: 'test'
+      ...
+# [2026-12-03T02:29:44.082Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/members/inv failed: permission_denied 
+# [2026-12-03T02:29:44.101Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:44.110Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:44.119Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:44.128Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:44.182Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:44.190Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/w1 failed: permission_denied 
+# [2026-12-03T02:29:44.223Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:44.254Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:44.266Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:44.294Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+    # Subtest: S4b invitations: 24-char player and spectator keys; wrong/rotated/closed/blocked denied
+    ok 7 - S4b invitations: 24-char player and spectator keys; wrong/rotated/closed/blocked denied
+      ---
+      duration_ms: 271.307267
+      type: 'test'
+      ...
+    # Subtest: S4c invitation keys are never readable back (joins, member records)
+    ok 8 - S4c invitation keys are never readable back (joins, member records)
+      ---
+      duration_ms: 218.783024
+      type: 'test'
+      ...
+# [2026-12-03T02:29:44.606Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/2 failed: permission_denied 
+# [2026-12-03T02:29:44.616Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:44.624Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/inv failed: permission_denied 
+    # Subtest: S4d removal/revocation: owner removes + blocks; member can't come back by link or request
+    ok 9 - S4d removal/revocation: owner removes + blocks; member can't come back by link or request
+      ---
+      duration_ms: 132.878333
+      type: 'test'
+      ...
+# [2026-12-03T02:29:44.770Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/results/req/join failed: permission_denied 
+# [2026-12-03T02:29:44.778Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/results/req/join failed: permission_denied 
+    # Subtest: S4e join answers: only the host writes, only the requester reads
+    ok 10 - S4e join answers: only the host writes, only the requester reads
+      ---
+      duration_ms: 143.996923
+      type: 'test'
+      ...
+# [2026-12-03T02:29:44.850Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:44.870Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:44.889Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:44.922Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:44.947Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:44.970Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:44.990Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.013Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.033Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.057Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.076Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.099Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.123Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.146Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.183Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.222Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.250Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.275Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.298Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.325Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.343Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.361Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.379Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.402Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.430Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.453Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.477Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.498Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.524Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.547Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.571Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.596Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.615Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.640Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.669Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.691Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.713Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.735Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.761Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.784Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.808Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.832Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.855Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.887Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.907Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.925Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.942Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.966Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:45.991Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.012Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.042Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.066Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.090Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.107Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.129Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.155Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.177Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.195Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.222Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.243Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.262Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.284Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.303Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.326Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.350Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.382Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.404Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.428Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.446Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.471Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.488Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.514Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.542Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.579Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.602Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.626Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.645Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.667Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.689Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.709Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.732Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.774Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.799Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.820Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.842Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.862Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.882Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.902Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.923Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.954Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.975Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:46.997Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:47.024Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:47.046Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:47.067Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:47.086Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:47.107Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:47.131Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:47.151Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+# [2026-12-03T02:29:47.168Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/3 failed: permission_denied 
+    # Subtest: S5 claim race: 100 trials, exactly one of two concurrent takers wins
+    ok 11 - S5 claim race: 100 trials, exactly one of two concurrent takers wins
+      ---
+      duration_ms: 2386.7399
+      type: 'test'
+      ...
+# [2026-12-03T02:29:47.244Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta/owner failed: permission_denied 
+# [2026-12-03T02:29:47.255Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta failed: permission_denied 
+# [2026-12-03T02:29:47.294Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta/v failed: permission_denied 
+# [2026-12-03T02:29:47.309Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta failed: permission_denied 
+# [2026-12-03T02:29:47.318Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/meta failed: permission_denied 
+    # Subtest: S6 ownership immutable (even for the owner)
+    ok 12 - S6 ownership immutable (even for the owner)
+      ---
+      duration_ms: 141.077881
+      type: 'test'
+      ...
+# [2026-12-03T02:29:47.365Z]  @firebase/database: FIREBASE WARNING: set at /games failed: permission_denied 
+# [2026-12-03T02:29:47.374Z]  @firebase/database: FIREBASE WARNING: set at /games failed: permission_denied 
+# [2026-12-03T02:29:47.382Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:47.391Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:47.399Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST failed: permission_denied 
+    # Subtest: S7 bulk delete denied; only the owner deletes the whole game
+    ok 13 - S7 bulk delete denied; only the owner deletes the whole game
+      ---
+      duration_ms: 108.828478
+      type: 'test'
+      ...
+# [2026-12-03T02:29:47.508Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ/visit failed: permission_denied 
+# [2026-12-03T02:29:47.516Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ/turns/-P7tj7hoK0cxuN3YUNMj failed: permission_denied 
+# [2026-12-03T02:29:47.525Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ failed: permission_denied 
+# [2026-12-03T02:29:47.533Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ failed: permission_denied 
+# [2026-12-03T02:29:47.541Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ/owner failed: permission_denied 
+# [2026-12-03T02:29:47.580Z]  @firebase/database: FIREBASE WARNING: set at /cams/WXYZ/turns/-P7tj7ipaE9DPWWjHk-7 failed: permission_denied 
+    # Subtest: S8 camera: same account only
+    ok 14 - S8 camera: same account only
+      ---
+      duration_ms: 170.1792
+      type: 'test'
+      ...
+# [2026-12-03T02:29:47.652Z]  @firebase/database: FIREBASE WARNING: update at /games/ab1O failed: permission_denied 
+# [2026-12-03T02:29:47.660Z]  @firebase/database: FIREBASE WARNING: update at /games/QA12345 failed: permission_denied 
+# [2026-12-03T02:29:47.670Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/junk failed: permission_denied 
+# [2026-12-03T02:29:47.672Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:47.673Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:47.674Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:47.676Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:47.677Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:47.686Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i9 failed: permission_denied 
+# [2026-12-03T02:29:47.694Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/intents/i8 failed: permission_denied 
+# [2026-12-03T02:29:47.706Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/8 failed: permission_denied 
+# [2026-12-03T02:29:47.707Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/claims/2 failed: permission_denied 
+# [2026-12-03T02:29:47.715Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/requests/req failed: permission_denied 
+# [2026-12-03T02:29:47.716Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/lobby/names/0 failed: permission_denied 
+# [2026-12-03T02:29:47.717Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/secret/playerKey failed: permission_denied 
+# [2026-12-03T02:29:47.718Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/secret/playerKey failed: permission_denied 
+# [2026-12-03T02:29:47.719Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/undo/abc failed: permission_denied 
+# [2026-12-03T02:29:47.722Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/undo/2 failed: permission_denied 
+# [2026-12-03T02:29:47.732Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+    # Subtest: S9 malformed and oversize writes denied
+    ok 15 - S9 malformed and oversize writes denied
+      ---
+      duration_ms: 154.529961
+      type: 'test'
+      ...
+# [2026-12-03T02:29:47.805Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:47.810Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:47.812Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:47.863Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+    # Subtest: S10 state revisions: +1 only, writer recorded as the owner uid
+    ok 16 - S10 state revisions: +1 only, writer recorded as the owner uid
+      ---
+      duration_ms: 123.381715
+      type: 'test'
+      ...
+# [2026-12-03T02:29:47.993Z]  @firebase/database: FIREBASE WARNING: set at /users/own/name failed: permission_denied 
+# [2026-12-03T02:29:48.009Z]  @firebase/database: FIREBASE WARNING: set at /users/own/history/s2 failed: permission_denied 
+# [2026-12-03T02:29:48.025Z]  @firebase/database: FIREBASE WARNING: set at /users/own/name failed: permission_denied 
+# [2026-12-03T02:29:48.050Z]  @firebase/database: FIREBASE WARNING: set at /players/x failed: permission_denied 
+    # Subtest: S11 users isolation and players retired
+    ok 17 - S11 users isolation and players retired
+      ---
+      duration_ms: 174.806127
+      type: 'test'
+      ...
+# [2026-12-03T02:29:48.126Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/sent/u_ply failed: permission_denied 
+# [2026-12-03T02:29:48.134Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/sent/u_own failed: permission_denied 
+# [2026-12-03T02:29:48.142Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/sent/u_pl failed: permission_denied 
+# [2026-12-03T02:29:48.158Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/sent/u_out failed: permission_denied 
+# [2026-12-03T02:29:48.187Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/ended failed: permission_denied 
+# [2026-12-03T02:29:48.195Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/session/host failed: permission_denied 
+    # Subtest: S12 session/sent flags: own keys only, once; ended/games/host owner only
+    ok 18 - S12 session/sent flags: own keys only, once; ended/games/host owner only
+      ---
+      duration_ms: 145.10618
+      type: 'test'
+      ...
+# [2026-12-03T02:29:48.239Z]  @firebase/database: FIREBASE WARNING: update at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:48.256Z]  @firebase/database: FIREBASE WARNING: update at /games/HJKN failed: permission_denied 
+    # Subtest: creation: another account cannot claim an existing code; a brand-new code is anyone's own game
+    ok 19 - creation: another account cannot claim an existing code; a brand-new code is anyone's own game
+      ---
+      duration_ms: 61.086367
+      type: 'test'
+      ...
+    # Subtest: host takeover by the same account on another device
+    ok 20 - host takeover by the same account on another device
+      ---
+      duration_ms: 66.204229
+      type: 'test'
+      ...
+# [2026-12-03T02:29:48.395Z]  @firebase/database: FIREBASE WARNING: set at /games/HGCY/state failed: permission_denied 
+# [2026-12-03T02:29:48.736Z]  @firebase/database: FIREBASE WARNING: set at /games/HGCY/state/hist failed: permission_denied 
+    # Subtest: transitional: legacy games keep today's behaviour for signed-in users only
+    ok 21 - transitional: legacy games keep today's behaviour for signed-in users only
+      ---
+      duration_ms: 413.963789
+      type: 'test'
+      ...
+# [2026-12-03T02:29:48.795Z]  @firebase/database: FIREBASE WARNING: set at /games/HGCY/meta failed: permission_denied 
+# [2026-12-03T02:29:48.803Z]  @firebase/database: FIREBASE WARNING: update at /games/HGCY failed: permission_denied 
+    # Subtest: transitional: a legacy game cannot be converted or hijacked into a v2 game
+    ok 22 - transitional: a legacy game cannot be converted or hijacked into a v2 game
+      ---
+      duration_ms: 66.527223
+      type: 'test'
+      ...
+# [2026-12-03T02:29:48.859Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:48.870Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST failed: permission_denied 
+# [2026-12-03T02:29:48.878Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/state failed: permission_denied 
+# [2026-12-03T02:29:48.889Z]  @firebase/database: FIREBASE WARNING: set at /games/QRST/cam failed: permission_denied 
+    # Subtest: transitional: v2 games cannot be reached through the legacy branch
+    ok 23 - transitional: v2 games cannot be reached through the legacy branch
+      ---
+      duration_ms: 86.758508
+      type: 'test'
+      ...
+    1..23
+ok 2 - rules: transitional
+  ---
+  duration_ms: 5931.991117
+  type: 'suite'
+  ...
+1..2
+# tests 44
+# suites 2
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14737.676201
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
