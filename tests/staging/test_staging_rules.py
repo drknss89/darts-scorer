@@ -222,7 +222,8 @@ def part_c():
     ok("seal-original refuses when the original is not identical to the live rules", rc != 0 and not os.path.exists(orig + ".sha256"), out)
     E.set_rules(RULES_ORIG); rc, out = E.run("seal-original")
     ok("seal-original seals it when it equals the live rules", rc == 0 and os.path.exists(orig + ".sha256"), out)
-    os.remove(orig + ".sha256"); rc, out = E.run("backup-rules")
+    os.remove(orig + ".sha256"); time.sleep(1.1)       # backups are named by the second; a same-second backup is refused by design
+    rc, out = E.run("backup-rules")
     ok("backup-rules also seals an older unsealed original when it matches the live rules", rc == 0 and "now sealed" in out and os.path.exists(orig + ".sha256"), out)
     raw = open(orig).read(); open(orig, "w").write(raw.replace('"auth != null"', '"true"', 1))
     for cmd, inp in (("publish", "darts-scorer-staging\n"), ("restore", "darts-scorer-staging\n"), ("emergency-restore", "RESTORE ORIGINAL darts-scorer-staging\n")):

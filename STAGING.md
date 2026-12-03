@@ -1,13 +1,13 @@
 # Staging candidate: security hardening V1 (branch `staging/security-hardening-v1`)
 
-Built from tested commit `05cace6dd357e6ab3e828dd75fcc27d2353705c8` by `tools/make_staging.py`. **Never merge this branch into `main`.**
+Built from tested commit `039f04e4c29de03a17a700257e4bc48f53a361aa` by `tools/make_staging.py`. **Never merge this branch into `main`.**
 Nothing here is deployed automatically. Deploying staging, publishing staging rules and every production step
 need the owner's explicit approval (issue #10). Full plan, device checklist, backup, rollback and the 48-hour
 transition plan: `SECURITY-V1-RELEASE.md`.
 
-## What differs from `05cace6`
+## What differs from `039f04e`
 - `index.html`, `camera.html`: `FIREBASE_CONFIG` = darts-scorer-staging; `MAILER = null`, `EMAILJS = null` (no email).
-- Amber "STAGING · security hardening 05cace6" banner (thin stripe during play; taps pass through), STAGING titles.
+- Amber "STAGING · security hardening 039f04e" banner (thin stripe during play; taps pass through), STAGING titles.
 - `<meta name="robots" content="noindex, nofollow">` in both pages (preview channels serve their own `X-Robots-Tag: noindex`
   instead of the configured header). Hosting: `/` gets `Cache-Control: no-cache` like `index.html` (both checked by build-staging.sh).
 - `manifest.webmanifest`: "Darts Scorer STAGING (security)", own `id` (installs separately). `sw.js`: cache `darts-staging-sec-v1`.
