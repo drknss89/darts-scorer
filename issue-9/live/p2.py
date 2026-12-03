@@ -1,0 +1,121 @@
+import sys; sys.path.insert(0,"/tmp/live")
+from common import *
+from playwright.sync_api import sync_playwright
+C=creds(); A,B,Cc=C["acc"]["a"],C["acc"]["b"],C["acc"]["c"]
+W8=1500
+with sync_playwright() as p:
+  br=p.chromium.launch(executable_path="/usr/bin/google-chrome")
+  def mk(acc,tag,signup):
+    ctx=instrumented_ctx(br,viewport={"width":412,"height":915}); pg=ctx.new_page(); pg.errs=[]; pg.frames_out=[]; pg.ctx=ctx
+    pg.on("pageerror",lambda e: pg.errs.append(str(e)))
+    pg.on("websocket",lambda w: w.on("framesent",lambda f: pg.frames_out.append(f if isinstance(f,str) else str(f))))
+    pg.goto(ORIG+"/index.html"); pg.wait_for_selector("#authform",timeout=45000)
+    if signup: pg.click("[data-tab=signup]"); pg.fill("#au-name",acc["name"])
+    pg.fill("#au-email",acc["email"]); pg.fill("#au-pass",acc["pw"]); pg.click("#authform button[type=submit]"); pg.wait_for_selector(".home-online",timeout=45000)
+    pg.add_style_tag(content=".toast{opacity:0!important}")
+    pg.E=lambda c: pg.evaluate("c=>T(c)",c)
+    pg.toast=lambda: pg.evaluate("()=>[...document.querySelectorAll('.toast')].map(t=>t.textContent).join(' / ')")
+    return pg
+  H=mk(A,"host",False)
+  for acc,k in ((B,"b"),(Cc,"c")):
+    pass
+  G=mk(B,"guest",not B.get("uid")); W=mk(Cc,"watch",not Cc.get("uid"))
+  for k in "bc":
+    t,u,_=token(C["acc"][k]); C["acc"][k]["uid"]=u
+  json.dump(C,open(CF,"w"))
+  ok("L3","3 disposable accounts signed in (A login, B and C created via UI sign-up)",all(C["acc"][k].get("uid") for k in "abc"))
+  devs={x:pg.evaluate("()=>localStorage.getItem('dartsScorer.device')") for x,pg in (("h",H),("g",G),("w",W))}
+  ok("L6","3 independent sessions have distinct device IDs and accounts",len(set(devs.values()))==3)
+  # host
+  H.click('.home-online'); H.wait_for_timeout(300); H.click('[data-act="onlineHostSetup"]'); H.wait_for_timeout(300)
+  H.E(f"settings.game='501'; settings.legs=1; settings.sets=1; settings.players=[{json.dumps(A['name'])},{json.dumps(B['name'])}]; settings.bot=0; settings.teams='0'; settings.firstThrow='0'; setupStep=3; render()")
+  H.click('[data-act="host"]'); H.wait_for_timeout(3000)
+  code=H.E("online && online.code"); C["games"]=C.get("games",[])+[code]; json.dump(C,open(CF,"w"))
+  ta,ua,_=token(A); s,v=db("GET",f"games/{code}",ta)
+  ok("L6","host creates the game in staging RTDB (games/{code} with state, claims, session)",bool(code) and s==200 and v and "state" in v,(code,s,sorted((v or {}).keys())))
+  if H.locator('.ov [data-act="closeDlg"]').count(): H.click('.ov [data-act="closeDlg"]')
+  # join
+  G.click('.home-online'); G.wait_for_timeout(300)
+  G.fill('#joincode','QQQZ'); G.click('[data-act="join"]'); G.wait_for_timeout(3000)
+  ok("L6","joining a non-existent code is refused",G.E("dialog")!="join",G.toast())
+  G.fill('#joincode',code.lower()); G.click('[data-act="join"]'); G.wait_for_timeout(3000)
+  ok("L6","join by code (lower-case) opens the join dialog",G.E("dialog")=="join")
+  cl=G.E("[...document.querySelectorAll('.claim')].map(c=>c.innerText.replace(/\\n/g,' '))"); ok("L6","claims: player 1 taken by host phone, player 2 open","Another phone" in cl[0] and "Open" in cl[1],cl)
+  G.click('[data-claim="1"]'); G.wait_for_timeout(200)
+  try: G.select_option('[data-jl="1"]', label=f"Me ({B['name']})")
+  except Exception as e: print("link option:",e)
+  G.click('[data-act="confirmJoin"]'); G.wait_for_timeout(3000)
+  ok("L6","guest joins and claims player 2",G.E("screen")=="game" and G.E("myClaims().join()")=="1")
+  H.wait_for_timeout(1500); ok("L6","host sees the guest's claim",H.E("remoteClaims[1]")==devs["g"],H.E("JSON.stringify(remoteClaims)"))
+  ok("L5","guest player linked to account B",G.E("match.players[1].pid")=="u:"+C["acc"]["b"]["uid"],G.E("match.players[1].pid"))
+  W.click('.home-online'); W.wait_for_timeout(300); W.fill('#joincode',code); W.click('[data-act="join"]'); W.wait_for_timeout(3000); W.click('[data-act="confirmJoin"]'); W.wait_for_timeout(3000)
+  ok("L6","third account joins as spectator (no claims)",W.E("screen")=="game" and W.E("myClaims().length")==0)
+  H.frames_out.clear(); G.frames_out.clear(); W.frames_out.clear()
+  H.click('[data-score="100"]'); H.wait_for_timeout(3000)
+  ok("L6","host scores 100 → guest and spectator see 401",G.E("match.leg.p[0].score")==401 and W.E("match.leg.p[0].score")==401,(G.E("match.leg.p[0].score"),W.E("match.leg.p[0].score")))
+  wr=lambda pg: sum(1 for f in pg.frames_out if '"a":"p"' in f or '"a":"m"' in f)
+  ops1=(wr(H),wr(G),wr(W)); print("DB writes for one host visit (h,g,w):",ops1)
+  lk=H.E("(document.querySelector('.dock.locked .lockmsg')||{}).textContent||''")
+  H.click('[data-score="140"]',force=True); H.wait_for_timeout(1500)
+  ok("L6","turn ownership: host keypad locked on guest's turn; forced tap ignored","Waiting" in lk and H.E("match.leg.p[1].score")==501 and G.E("match.leg.p[1].score")==501,lk)
+  W.click('[data-score="140"]',force=True); W.wait_for_timeout(1500); ok("L6","spectator cannot score",G.E("match.leg.p[1].score")==501)
+  G.click('[data-score="140"]'); G.wait_for_timeout(3000)
+  ok("L6","guest scores 140 → host and spectator see 361",H.E("match.leg.p[1].score")==361 and W.E("match.leg.p[1].score")==361)
+  H.click('.ib[data-act="undo"]'); H.wait_for_timeout(1500)
+  ok("L6","undo: host can't undo the guest's score",H.E("match.leg.p[1].score")==361)
+  G.click('.ib[data-act="undo"]'); G.wait_for_timeout(3000)
+  ok("L6","guest undo syncs (guest back to 501 on all phones)",H.E("match.leg.p[1].score")==501 and W.E("match.leg.p[1].score")==501)
+  G.click('[data-score="140"]'); G.wait_for_timeout(3000)
+  # Tap-to-Set live: host enters remaining 301 then taps own score
+  for ch in "301": H.click(f'.dock .pad .k[data-digit="{ch}"]')
+  H.click('[data-remainder]'); H.wait_for_timeout(3000)
+  ok("L6","Tap-to-Set on live sync: host enters 301 left → guest sees 301",G.E("match.leg.p[0].score")==301 and H.E("match.leg.p[0].score")==301,(H.E("match.leg.p[0].score"),G.E("match.leg.p[0].score")))
+  # reconnect guest
+  G.reload(); G.wait_for_selector(".home-online",timeout=45000); G.add_style_tag(content=".toast{opacity:0!important}")
+  G.click('.home-online'); G.wait_for_timeout(500)
+  ok("L6","after reload the lobby offers Reconnect",G.E("!!document.querySelector('[data-act=rejoin]')"))
+  G.click('[data-act="rejoin"]'); G.wait_for_timeout(4000)
+  ok("L6","reconnect restores the live game and guest's claim",G.E("screen")=="game" and G.E("myClaims().join()")=="1" and G.E("match.leg.p[0].score")==301)
+  # guest scores, host checks out via Tap-to-Set 0 LEFT
+  G.click('[data-score="60"]'); G.wait_for_timeout(3000)
+  H.E("match.leg.p[0].score=40; pushState(); render()"); H.wait_for_timeout(2500)
+  H.click('[data-act="reverseZero"]'); H.click('[data-remainder]'); H.wait_for_timeout(800)
+  ok("L6","checkout: darts-used prompt on the host only",H.E("!!pending") and not G.E("!!pending"))
+  H.click('.ov [data-fin="2"]'); H.wait_for_timeout(1500)
+  if H.E("!!ddAsk"): H.click(".ov button"); H.wait_for_timeout(1500)
+  H.wait_for_timeout(2500)
+  ok("L6","match end syncs to guest and spectator",G.E("!!(match.over&&match.over.type==='match')") and W.E("!!(match.over&&match.over.type==='match')"))
+  H.screenshot(path="/tmp/live/shots/L6_host_end.png"); G.screenshot(path="/tmp/live/shots/L6_guest_end.png")
+  H.E("endSession()"); H.wait_for_timeout(6000)
+  ok("L6","end session reaches the guest (summary shown, online cleared)",G.E("online")==None and G.E("dialog")=="summary",(G.E("dialog")))
+  ta,_,_=token(A); tb,ub,_=token(B)
+  sa,va=db("GET",f"users/{C['acc']['a']['uid']}/history",ta); sb,vb=db("GET",f"users/{ub}/history",tb)
+  ok("L5","session history saved to both linked accounts in staging (users/{uid}/history)",sa==200 and va and sb==200 and vb,(sa,len(va or {}),sb,len(vb or {})))
+  s,v=db("GET",f"games/{code}/session/ended",ta); ok("L6","session marked ended in DB",s==200 and bool(v),v)
+  ok("L6","no JS errors on any of the 3 sessions",not (H.errs or G.errs or W.errs),H.errs+G.errs+W.errs)
+  # L5 persistence: B in a brand-new browser
+  ctx=instrumented_ctx(br,viewport={"width":412,"height":915}); N=ctx.new_page(); N.goto(ORIG+"/index.html"); N.wait_for_selector("#authform",timeout=45000)
+  N.fill("#au-email",B["email"]); N.fill("#au-pass",B["pw"]); N.click("#authform button[type=submit]"); N.wait_for_selector(".home-online",timeout=45000); N.wait_for_timeout(2000)
+  hc=N.evaluate("async()=>{ await T('null'); return await T(\"historyFor('u:'+user.uid).then(h=>Object.keys(h||{}).length)\") }") if False else None
+  ok("L5","profile name persists on a new device (account B)",B["name"] in N.inner_text("#app"))
+  N.screenshot(path="/tmp/live/shots/L5_new_device_home.png")
+  # ---- L7 camera ----
+  H.E(f"dialog=null; online=null; match=null; Object.assign(settings,{{game:'501',players:[{json.dumps(A['name'])},'Guest QA'],teams:'0',bot:0,firstThrow:'0',legs:1,sets:1}}); startMatch(); screen='game'; render()")
+  H.evaluate("()=>T('camLink()')"); H.wait_for_timeout(4000); cc=H.E("cam && cam.code"); C["games"].append(cc); json.dump(C,open(CF,"w"))
+  s,v=db("GET",f"games/{cc}/cam",ta); ok("L7","tablet camera link creates games/{code}/cam with host",bool(cc) and s==200 and v and v.get("host")==devs["h"],(cc,s))
+  cp=H.ctx.new_page(); cp.goto(ORIG+"/camera.html"); cp.wait_for_function("typeof user!=='undefined' && user && fb",timeout=45000)
+  cp.evaluate(f"linkTo('{cc}')"); cp.wait_for_timeout(2500)
+  ok("L7","live camera.html (same account) links to the tablet code",cp.evaluate("!!(cfg.link && cfg.link.code)")==True)
+  cp.evaluate("sendDone({seq:1,turn:1,darts:[{n:20,m:3},{n:20,m:3},{n:20,m:3}]})"); H.wait_for_timeout(4000)
+  ok("L7","camera visit T20×3 applied on the tablet (501 → 321) and consumed",H.E("match.leg.p[0].score")==321,H.E("match.leg.p[0].score"))
+  s,v=db("GET",f"games/{cc}/cam/turns",ta); ok("L7","camera turn deleted after applying",v is None,v)
+  # cross-account camera: account C links to A's tablet code
+  xp=W.ctx.new_page(); xp.goto(ORIG+"/camera.html"); xp.wait_for_function("typeof user!=='undefined' && user && fb",timeout=45000)
+  xp.evaluate(f"linkTo('{cc}')"); xp.wait_for_timeout(2500)
+  xp.evaluate("sendDone({seq:2,turn:2,darts:[{n:19,m:1},{n:0,m:0},{n:0,m:0}]})"); H.wait_for_timeout(4000)
+  crossApplied=H.E("match.leg.p[1].score")==482
+  ok("L7","(security) a DIFFERENT account's camera page cannot drive A's scoreboard",not crossApplied,("applied 19 to player 2" if crossApplied else "not applied"))
+  H.E("camUnlink()"); H.wait_for_timeout(2500); s,v=db("GET",f"games/{cc}",ta); ok("L7","unlink removes games/{code}/cam",v is None,v)
+  json.dump({"ops_one_visit":ops1},open("/tmp/live/p2_ops.json","w"))
+  br.close()
+save("p2")

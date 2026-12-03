@@ -1,0 +1,526 @@
+[
+ {
+  "part": "p1",
+  "results": [
+   [
+    "L3",
+    "PASS",
+    "signed-out visit shows the login screen",
+    ""
+   ],
+   [
+    "L2",
+    "PASS",
+    "banner + title on live page",
+    ""
+   ],
+   [
+    "L3",
+    "PASS",
+    "email/password sign-up (UI) reaches signed-in home",
+    ""
+   ],
+   [
+    "L5",
+    "PASS",
+    "profile written to staging users/{uid} (name)",
+    "(200, ['created', 'name'])"
+   ],
+   [
+    "L9",
+    "PASS",
+    "service worker active on web.app",
+    "https://darts-scorer-staging.web.app/sw.js"
+   ],
+   [
+    "L9",
+    "PASS",
+    "only cache darts-staging-v2",
+    "['darts-staging-v2']"
+   ],
+   [
+    "L9",
+    "PASS",
+    "cached icon-192 = approved Precision V3 file",
+    "e583c176208ab5a37ca3c1b669ae33ef5a8679f2ab4060b90007493bcfaef861"
+   ],
+   [
+    "L3",
+    "PASS",
+    "login persists across reload",
+    ""
+   ],
+   [
+    "L3",
+    "PASS",
+    "log out returns to the login screen",
+    ""
+   ],
+   [
+    "L3",
+    "PASS",
+    "wrong password shows an error and stays signed out",
+    "Wrong email or password."
+   ],
+   [
+    "L3",
+    "FAIL",
+    "(UX) email kept after a wrong password",
+    "''"
+   ],
+   [
+    "L3",
+    "PASS",
+    "log in with email/password (UI)",
+    ""
+   ],
+   [
+    "L4",
+    "FAIL",
+    "Google popup opens",
+    "Timeout 45000ms exceeded while waiting for event \"popup\"\n=========================== logs ===========================\nwaiting for event \"popup\"\n========================================================"
+   ],
+   [
+    "L4",
+    "BLOCKED",
+    "complete Google sign-in",
+    "no authorised Google test credentials; accounts.google.com not in the allowlist"
+   ],
+   [
+    "L9",
+    "PASS",
+    "offline relaunch serves cached staging app",
+    "Darts Scorer | STAGING | Connecting to your clubhouse\u2026"
+   ],
+   [
+    "L9",
+    "FAIL",
+    "back online: app recovers to signed-in home",
+    "Darts Scorer | STAGING | Connecting to your clubhouse\u2026 |  | Taking longer than expected? Check your connecti"
+   ],
+   [
+    "L2",
+    "PASS",
+    "no production / mailer / EmailJS / github.io hosts contacted",
+    "['apis.google.com', 'darts-scorer-staging-default-rtdb.firebaseio.com', 'darts-scorer-staging.web.app', 'fonts.googleapis.com', 'identitytoolkit.googleapis.com', 's-gke-usc1-nssi2-5.firebaseio.com', 'www.gstatic.com']"
+   ],
+   [
+    "L2",
+    "FAIL",
+    "database websocket = staging RTDB only",
+    "['darts-scorer-staging-default-rtdb.firebaseio.com', 'darts-scorer-staging-default-rtdb.firebaseio.com', 's-gke-usc1-nssi2-5.firebaseio.com', 's-gke-usc1-nssi2-5.firebaseio.com', 's-gke-usc1-nssi2-5.firebaseio.com', 's-gke-usc1-nssi2-5.firebaseio.com', 's-gke-usc1-nssi2-5.firebaseio.com', 's-gke-usc"
+   ],
+   [
+    "L2",
+    "PASS",
+    "no JS errors",
+    "[]"
+   ]
+  ]
+ },
+ {
+  "part": "p2",
+  "results": [
+   [
+    "L3",
+    "PASS",
+    "3 disposable accounts signed in (A login, B and C created via UI sign-up)",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "3 independent sessions have distinct device IDs and accounts",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "host creates the game in staging RTDB (games/{code} with state, claims, session)",
+    "('7459', 200, ['claims', 'session', 'state'])"
+   ],
+   [
+    "L6",
+    "PASS",
+    "joining a non-existent code is refused",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "join by code (lower-case) opens the join dialog",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "claims: player 1 taken by host phone, player 2 open",
+    "['QA A e56bcd Another phone', 'QA B e56bcd Open']"
+   ],
+   [
+    "L6",
+    "PASS",
+    "guest joins and claims player 2",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "host sees the guest's claim",
+    "[\"o2pcfoz6\",\"3a7znusf\"]"
+   ],
+   [
+    "L5",
+    "PASS",
+    "guest player linked to account B",
+    "u:<uid>"
+   ],
+   [
+    "L6",
+    "PASS",
+    "third account joins as spectator (no claims)",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "host scores 100 \u2192 guest and spectator see 401",
+    "(401, 401)"
+   ],
+   [
+    "L6",
+    "PASS",
+    "turn ownership: host keypad locked on guest's turn; forced tap ignored",
+    "Waiting for QA B e56bcd\u2026"
+   ],
+   [
+    "L6",
+    "PASS",
+    "spectator cannot score",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "guest scores 140 \u2192 host and spectator see 361",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "undo: host can't undo the guest's score",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "guest undo syncs (guest back to 501 on all phones)",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "Tap-to-Set on live sync: host enters 301 left \u2192 guest sees 301",
+    "(301, 301)"
+   ],
+   [
+    "L6",
+    "PASS",
+    "after reload the lobby offers Reconnect",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "reconnect restores the live game and guest's claim",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "checkout: darts-used prompt on the host only",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "match end syncs to guest and spectator",
+    ""
+   ],
+   [
+    "L6",
+    "PASS",
+    "end session reaches the guest (summary shown, online cleared)",
+    "summary"
+   ],
+   [
+    "L5",
+    "PASS",
+    "session history saved to both linked accounts in staging (users/{uid}/history)",
+    "(200, 1, 200, 1)"
+   ],
+   [
+    "L6",
+    "PASS",
+    "session marked ended in DB",
+    "1796258040980"
+   ],
+   [
+    "L6",
+    "PASS",
+    "no JS errors on any of the 3 sessions",
+    "[]"
+   ],
+   [
+    "L5",
+    "PASS",
+    "profile name persists on a new device (account B)",
+    ""
+   ],
+   [
+    "L7",
+    "PASS",
+    "tablet camera link creates games/{code}/cam with host",
+    "('VD27', 200)"
+   ],
+   [
+    "L7",
+    "PASS",
+    "live camera.html (same account) links to the tablet code",
+    ""
+   ],
+   [
+    "L7",
+    "PASS",
+    "camera visit T20\u00d73 applied on the tablet (501 \u2192 321) and consumed",
+    "321"
+   ],
+   [
+    "L7",
+    "PASS",
+    "camera turn deleted after applying",
+    "None"
+   ],
+   [
+    "L7",
+    "FAIL",
+    "(security) a DIFFERENT account's camera page cannot drive A's scoreboard",
+    "applied 19 to player 2"
+   ],
+   [
+    "L7",
+    "PASS",
+    "unlink removes games/{code}/cam",
+    "None"
+   ]
+  ]
+ },
+ {
+  "part": "p3",
+  "results": [
+   [
+    "L8",
+    "PASS",
+    "unauthenticated read of /games denied",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "unauthenticated read of /users denied",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "unauthenticated read of /players denied",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "unauthenticated read of /users/\u2026 denied",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "unauthenticated read of /games/\u2026 denied",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "unauthenticated write to games/\u2026 denied",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "unauthenticated write to players/\u2026 denied",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "unauthenticated write to users/{uid} denied",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "account B cannot read account A's users/{uid}",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "account B cannot write account A's users/{uid}",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "account B cannot read account A's history",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "no account can list /users",
+    "401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "account reads its own users/{uid}",
+    "200"
+   ],
+   [
+    "L8",
+    "PASS",
+    "signed-in account can create a game record",
+    "200"
+   ],
+   [
+    "L8",
+    "FAIL",
+    "(boundary) account B can NOT overwrite a game created by A",
+    "status 200, state now {'probe': 'overwritten by B'}"
+   ],
+   [
+    "L8",
+    "FAIL",
+    "(boundary) account B can NOT steal A's player claim",
+    "200"
+   ],
+   [
+    "L8",
+    "FAIL",
+    "(boundary) account B can NOT delete A's game",
+    "status 200, exists after: False"
+   ],
+   [
+    "L8",
+    "PASS",
+    "(boundary) /games can NOT be queried/listed at the parent",
+    "status 401 \u2192 denied"
+   ],
+   [
+    "L8",
+    "FAIL",
+    "(boundary) multi-path write at /games parent denied",
+    "status 200"
+   ],
+   [
+    "L8",
+    "FAIL",
+    "(validation) 200 KB junk string rejected under games/",
+    "status 200"
+   ],
+   [
+    "L8",
+    "FAIL",
+    "(validation) arbitrary non-game data rejected under games/",
+    "status 200"
+   ],
+   [
+    "L8",
+    "PASS",
+    "signed-in account can write players/{pid}",
+    "200"
+   ],
+   [
+    "L8",
+    "FAIL",
+    "(boundary) account B can NOT overwrite A's players/{pid} career",
+    "status 200, career now {'probe': 'B overwrote'}"
+   ],
+   [
+    "L8",
+    "PASS",
+    "(boundary) /players can NOT be listed",
+    "status 401"
+   ],
+   [
+    "L8",
+    "PASS",
+    "rules not readable by a signed-in user",
+    "401"
+   ]
+  ]
+ },
+ {
+  "part": "p4",
+  "results": [
+   [
+    "CLEAN",
+    "PASS",
+    "test game 7459 removed",
+    ""
+   ],
+   [
+    "CLEAN",
+    "PASS",
+    "test game VD27 removed",
+    ""
+   ],
+   [
+    "CLEAN",
+    "PASS",
+    "account A users/{uid} data deleted",
+    "200"
+   ],
+   [
+    "CLEAN",
+    "PASS",
+    "account A deleted from staging Auth",
+    "200"
+   ],
+   [
+    "CLEAN",
+    "PASS",
+    "account B users/{uid} data deleted",
+    "200"
+   ],
+   [
+    "CLEAN",
+    "PASS",
+    "account B deleted from staging Auth",
+    "200"
+   ],
+   [
+    "CLEAN",
+    "PASS",
+    "account C users/{uid} data deleted",
+    "200"
+   ],
+   [
+    "CLEAN",
+    "PASS",
+    "account C deleted from staging Auth",
+    "200"
+   ]
+  ]
+ }
+]
