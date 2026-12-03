@@ -50,3 +50,13 @@ bash scripts/verify-preview.sh https://darts-scorer-staging.web.app --headers-on
 with an https URL of the expected form that hasn't expired; anything else stops it. `verify-preview.sh` has no default
 URL, refuses hosts outside darts-scorer-staging, and stops before any check if `/` doesn't answer 200.
 Tests: `python3 tests/staging/test_preview_tools.py`.
+
+## Future preview deployments (after explicit approval only)
+```bash
+bash scripts/deploy-preview.sh <approved 40-character commit SHA> <expected live rules: original|transitional|final>
+```
+Before deploying it checks: branch, clean tree, HEAD = the approved SHA, `release/tooling.sha256`, the live rules state
+(must equal the expected one), the preview URL from Firebase, and that every built file matches
+`release/preview-dist.sha256`. After deploying: unchanged URL, `verify-preview.sh --resolve` with 0 failures, the
+permanent site's headers, and the rules state again. Any failure stops with `STOP:` (exit 1).
+Tests: `python3 tests/staging/test_deploy_preview.py`.

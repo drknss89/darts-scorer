@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only check of the deployed Security V1 staging preview (Cloud Shell). Expected files: staging candidate 3740b23 (base 039f04e, Security V1 branding). Downloads only public files; writes nothing remote.
+# Read-only check of the deployed Security V1 staging preview (Cloud Shell). Expected files: release/preview-dist.sha256. Downloads only public files; writes nothing remote.
 # Usage: see below (--resolve or an explicit URL; there is deliberately no default URL).
 #   X-Robots-Tag: on the LIVE channel (e.g. https://darts-scorer-staging.web.app) the exact configured value
 #   "noindex, nofollow" is required. On a PREVIEW channel (host contains "--") Firebase Hosting serves its own
@@ -16,6 +16,9 @@
 # at / before any check runs; otherwise the script stops (exit 2) instead of reporting dozens of failures.
 set -uo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
+SUMFILE="$DIR/../release/preview-dist.sha256"      # approved served-file checksums (part of the approved commit)
+[[ -f "$SUMFILE" && "$(grep -cE '^[0-9a-f]{64}  [A-Za-z0-9._-]+$' "$SUMFILE")" == 11 && "$(wc -l < "$SUMFILE")" == 11 ]] \
+  || { echo "STOP: release/preview-dist.sha256 missing or not exactly 11 checksum lines" >&2; exit 2; }
 usage(){ echo "usage: verify-preview.sh --resolve [channel] [--headers-only] | <URL> [--headers-only]" >&2; exit 2; }
 testhost(){ [[ "${VERIFY_ALLOW_TEST_HOST:-}" == 1 && "$1" =~ ^http://(127\.0\.0\.1|localhost|[a-z0-9.-]+\.localhost)(:[0-9]+)?$ ]]; }
 [[ $# -ge 1 ]] || usage
@@ -44,20 +47,8 @@ while read -r sum f; do
   code="$(curl -sS -o "$T/$f" -D "$T/$f.h" -w '%{http_code}' "$U/$f")" || code="curl-error"
   got="$(sha256sum "$T/$f" 2>/dev/null | cut -d' ' -f1)"
   if [[ "$MODE" == "--headers-only" ]]; then [[ "$code" == 200 ]] || fail "$f HTTP $code"; continue; fi
-  [[ "$code" == 200 && "$got" == "$sum" ]] && pass "$f sha256 matches staging candidate 3740b23" || fail "$f HTTP $code sha256 ${got:-none} (want $sum)"
-done <<'SUMS'
-781ab1b76e11d1ecbccccc3063884c9757b6b622c625781cf1ca25f530a81f7c index.html
-55b5a73b0801c46c537d2c7666dd83bcfdbaf75dccdcef335a5e1558b0887b15 camera.html
-57dceed3a2f82aef0df5c46b50e3f30b195beb819426f767508e3c8f012f0d8c sw.js
-36dcd79c64346dbe5c7c6267eddec15f24edf5ed8d1456a21d112d609a4f2741 manifest.webmanifest
-ff3e8b1fc2c2533fabf8540ad1f7379b90dd1c202a9a2a32afc51c05ac02a0e3 animation-engine.js
-3807e241d3ddeb80b6b52b5a6a9af2e908a802821eacd30f063c6984b54cbaf8 halveit-anim.js
-0bb496361ed8eb1df29da1293205f93516b367bdba25ff14d7fab44211c26bb4 killer-skull.webp
-9441d28cedb45b80c90615da6ab083caf7910ffd82a5aed258f963ec255f005f icon-192.png
-252b7a2823ac4cdf55028f119b84016bb9ecc28a539b35ea20adbb15641db3fd icon-512.png
-52004c9a119879246ccbe1f30380e11025ae106f62c78bba420223924fb986e3 icon-maskable-512.png
-2a685f1ec238611a5de5e8cc99ed5705c88c0eaff4aa2fc04bf84f898cfed9c2 apple-touch-icon.png
-SUMS
+  [[ "$code" == 200 && "$got" == "$sum" ]] && pass "$f sha256 matches release/preview-dist.sha256" || fail "$f HTTP $code sha256 ${got:-none} (want $sum)"
+done < "$SUMFILE"
 code="$(curl -sS -o "$T/root" -w '%{http_code}' "$U/")"; [[ "$code" == 200 ]] && cmp -s "$T/root" "$T/index.html" && pass "/ serves index.html" || fail "/ HTTP $code or differs from index.html"
 hdrr(){ tr -d '\r' < "$T/root.h" | grep -i "^$1:" | head -1 | cut -d' ' -f2-; }
 curl -sS -o /dev/null -D "$T/root.h" "$U/" || true
