@@ -1,0 +1,43 @@
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: python3 phase4/phase4_client.py
+LOCAL PASS local play keeps 400 undo steps (unchanged) (400, 1)
+UNDO PASS 25 scoreboard visits recorded (local history 25, cap 400) 
+UNDO PASS database keeps exactly the last 20 undo steps (undo/1..20) as small diffs ([1, 2, 3], [18, 19, 20], 'max diff 146 chars')
+UNDO PASS after a scoreboard reload: 20 undo steps restored 20
+UNDO PASS 20 undos after reload: each restores the exact earlier state (byte-identical) 
+UNDO PASS spectator follows every undo 
+UNDO PASS the 21st undo isn't available (state unchanged) 
+UNDO PASS scoring continues after the undos; spectator in sync 
+UNDO PASS reload + 20 undos + new scoring == the same sequence played locally 
+UNDO PASS takeover: the new scoreboard has the same 20-step undo history (13, True, 0, 'This device is now the scoreboard', '{"dev":"xbljsr3a","t":1796320906087}', 'xbljsr3a')
+UNDO PASS takeover: 5 undos on the new device restore the exact earlier states 
+UNDO PASS takeover: scoring continues; old device and spectator follow 
+UNDO PASS no JavaScript errors []
+CONT PASS account-based undo: Undo is enabled on the same account's new phone 
+CONT PASS account-based undo: the new phone undoes the move made on the old phone 
+CONT PASS guest phone: keys typed then deleted are not kept (buffer stays short), the next score is accepted once (0, 1)
+CONT PASS guest bust opens 'darts at double' on the guest only 
+CONT PASS after a scoreboard reload the guest's answer is accepted (stats kept) 2
+CONT PASS after the guest's phone reloads the question is shown again 
+CONT PASS …and its answer is applied once 
+CONT PASS scoreboard's own question opens 
+CONT PASS after reloading, the scoreboard shows its own question again 
+CONT PASS …and the answer is saved 
+CONT PASS after a takeover the guest's answer is accepted by the new scoreboard 
+CONT PASS 3 darts queued while the scoreboard was away: exactly 3 revisions, in order {"15":0,"16":0,"17":0,"18":0,"19":1,"20":3,"25":0}
+CONT PASS no duplicate applies afterwards 
+CONT PASS no JavaScript errors []
+TOTAL 27/27 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

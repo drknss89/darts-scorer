@@ -1,0 +1,16 @@
+PASS every Cricket target's tap area is at least 44 px tall (all sizes, styles, text sizes, 2–4 players) []
+PASS no more mis-taps inside a button than production (production has 1px row overlaps at XL text on the Fold cover) []
+PASS number buttons and keypad exactly where production has them (no movement), no sideways scroll []
+production → branch tap height, visible height (configs under 44 in production): 96
+  ('foldcover', 'classic', 'normal', 3) (40, 44, 39.3, 39.3)
+  ('foldcover', 'classic', 'normal', 4) (40, 44, 39.3, 39.3)
+  ('foldcover', 'classic', 'large', 3) (40, 44, 39.3, 39.3)
+  ('foldcover', 'classic', 'large', 4) (40, 44, 39.3, 39.3)
+  ('foldcover', 'classic', 'xl', 3) (40, 44, 39.3, 39.3)
+  ('foldcover', 'classic', 'xl', 4) (40, 44, 39.3, 39.3)
+  ('foldcover', 'metallic', 'normal', 3) (40, 45, 39.3, 44)
+  ('foldcover', 'metallic', 'normal', 4) (40, 45, 39.3, 44)
+  ('foldcover', 'metallic', 'large', 3) (40, 45, 39.3, 44)
+  ('foldcover', 'metallic', 'large', 4) (40, 45, 39.3, 44)
+  ('foldcover', 'metallic', 'xl', 3) (40, 45, 39.3, 44)
+  ('foldcover', 'metallic', 'xl', 4) (40, 45, 39.3, 44)

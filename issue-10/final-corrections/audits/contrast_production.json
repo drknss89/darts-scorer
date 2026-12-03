@@ -1,0 +1,9920 @@
+{
+"icon|classic|home|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.37,
+"need": 4.5
+},
+"icon|classic|setup1|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.37,
+"need": 4.5
+},
+"icon|classic|setup2|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "MATCH CONFIGURATIO",
+"ratio": 3.37,
+"need": 4.5
+},
+"icon|classic|setup3|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "FINAL STEP",
+"ratio": 3.37,
+"need": 4.5
+},
+"icon|classic|settings|div.settings-kicker": {
+"sel": "div.settings-kicker",
+"text": "DARTS SCORER",
+"ratio": 3.37,
+"need": 4.5
+},
+"icon|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"icon|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"icon|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"icon|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"icon|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"icon|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"icon|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"icon|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"icon|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"icon|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"icon|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"icon|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"icon|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"icon|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"icon|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"classic|classic|home|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.34,
+"need": 4.5
+},
+"classic|classic|setup1|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.34,
+"need": 4.5
+},
+"classic|classic|setup2|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "MATCH CONFIGURATIO",
+"ratio": 3.34,
+"need": 4.5
+},
+"classic|classic|setup3|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "FINAL STEP",
+"ratio": 3.34,
+"need": 4.5
+},
+"classic|classic|settings|div.settings-kicker": {
+"sel": "div.settings-kicker",
+"text": "DARTS SCORER",
+"ratio": 3.34,
+"need": 4.5
+},
+"classic|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"classic|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"classic|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"classic|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"classic|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"classic|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"classic|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"classic|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"classic|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"classic|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"classic|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"classic|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"classic|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"classic|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"classic|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pub|classic|home|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.85,
+"need": 4.5
+},
+"pub|classic|setup1|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.85,
+"need": 4.5
+},
+"pub|classic|setup2|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "MATCH CONFIGURATIO",
+"ratio": 3.85,
+"need": 4.5
+},
+"pub|classic|setup3|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "FINAL STEP",
+"ratio": 3.85,
+"need": 4.5
+},
+"pub|classic|settings|div.settings-kicker": {
+"sel": "div.settings-kicker",
+"text": "DARTS SCORER",
+"ratio": 3.85,
+"need": 4.5
+},
+"pub|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"pub|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"pub|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"pub|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"pub|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"pub|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pub|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pub|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pub|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pub|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pub|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pub|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pub|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pub|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pub|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.29,
+"need": 4.5
+},
+"pub|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.29,
+"need": 4.5
+},
+"ocean|classic|home|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.39,
+"need": 4.5
+},
+"ocean|classic|setup1|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.39,
+"need": 4.5
+},
+"ocean|classic|setup2|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "MATCH CONFIGURATIO",
+"ratio": 3.39,
+"need": 4.5
+},
+"ocean|classic|setup3|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "FINAL STEP",
+"ratio": 3.39,
+"need": 4.5
+},
+"ocean|classic|settings|div.settings-kicker": {
+"sel": "div.settings-kicker",
+"text": "DARTS SCORER",
+"ratio": 3.39,
+"need": 4.5
+},
+"ocean|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"ocean|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"ocean|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"ocean|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"ocean|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"ocean|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"ocean|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"ocean|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"ocean|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"ocean|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"ocean|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"ocean|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 3.99,
+"need": 4.5
+},
+"ocean|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"ocean|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"ocean|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"sunset|classic|home|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.73,
+"need": 4.5
+},
+"sunset|classic|setup1|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.73,
+"need": 4.5
+},
+"sunset|classic|setup2|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "MATCH CONFIGURATIO",
+"ratio": 3.73,
+"need": 4.5
+},
+"sunset|classic|setup3|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "FINAL STEP",
+"ratio": 3.73,
+"need": 4.5
+},
+"sunset|classic|settings|div.settings-kicker": {
+"sel": "div.settings-kicker",
+"text": "DARTS SCORER",
+"ratio": 3.73,
+"need": 4.5
+},
+"sunset|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"sunset|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"sunset|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"sunset|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"sunset|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"sunset|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"sunset|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"sunset|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"sunset|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"sunset|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"sunset|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"sunset|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"sunset|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.47,
+"need": 4.5
+},
+"sunset|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.47,
+"need": 4.5
+},
+"pink|classic|home|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.89,
+"need": 4.5
+},
+"pink|classic|setup1|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.89,
+"need": 4.5
+},
+"pink|classic|setup2|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "MATCH CONFIGURATIO",
+"ratio": 3.89,
+"need": 4.5
+},
+"pink|classic|setup3|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "FINAL STEP",
+"ratio": 3.89,
+"need": 4.5
+},
+"pink|classic|settings|div.settings-kicker": {
+"sel": "div.settings-kicker",
+"text": "DARTS SCORER",
+"ratio": 3.89,
+"need": 4.5
+},
+"pink|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"pink|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"pink|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"pink|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"pink|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"pink|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pink|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pink|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pink|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pink|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pink|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pink|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pink|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pink|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"pink|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.28,
+"need": 4.5
+},
+"pink|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.28,
+"need": 4.5
+},
+"gold|classic|home|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.76,
+"need": 4.5
+},
+"gold|classic|setup1|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 3.76,
+"need": 4.5
+},
+"gold|classic|setup2|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "MATCH CONFIGURATIO",
+"ratio": 3.76,
+"need": 4.5
+},
+"gold|classic|setup3|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "FINAL STEP",
+"ratio": 3.76,
+"need": 4.5
+},
+"gold|classic|settings|div.settings-kicker": {
+"sel": "div.settings-kicker",
+"text": "DARTS SCORER",
+"ratio": 3.76,
+"need": 4.5
+},
+"gold|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"gold|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"gold|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"gold|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"gold|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"gold|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"gold|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"gold|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"gold|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"gold|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"gold|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"gold|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"gold|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"gold|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"gold|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.43,
+"need": 4.5
+},
+"gold|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 4.43,
+"need": 4.5
+},
+"steel|classic|home|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 2.91,
+"need": 4.5
+},
+"steel|classic|setup1|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 2.91,
+"need": 4.5
+},
+"steel|classic|setup2|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "MATCH CONFIGURATIO",
+"ratio": 2.91,
+"need": 4.5
+},
+"steel|classic|setup3|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "FINAL STEP",
+"ratio": 2.91,
+"need": 4.5
+},
+"steel|classic|settings|div.settings-kicker": {
+"sel": "div.settings-kicker",
+"text": "DARTS SCORER",
+"ratio": 2.91,
+"need": 4.5
+},
+"steel|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"steel|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"steel|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"steel|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"steel|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"steel|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"steel|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"steel|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"steel|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"steel|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"steel|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"steel|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"steel|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"steel|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"steel|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffeb3b|classic|home|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.22,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|home|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|setup1|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.22,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|setup1|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|setup2|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|setup2|span": {
+"sel": "span",
+"text": "2",
+"ratio": 1.22,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|setup2|button.primary": {
+"sel": "button.primary",
+"text": "Next: players",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|setup3|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|setup3|span": {
+"sel": "span",
+"text": "3",
+"ratio": 1.22,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|setup3|button.primary": {
+"sel": "button.primary",
+"text": "Start match",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|settings|span.chip": {
+"sel": "span.chip",
+"text": "Saved on this devi",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|classic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|classic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|classic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|classic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|cricket|button.cmod": {
+"sel": "button.cmod",
+"text": "D",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|classic|cricket|button.cnum": {
+"sel": "button.cnum",
+"text": "20",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|classic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|classic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#ffeb3b|classic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|classic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|classic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|classic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#ffeb3b|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|classic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|classic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#ffeb3b|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.83,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|classic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.83,
+"need": 4.5
+},
+"custom:#ffeb3b|classic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|classic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|classic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|metallic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|metallic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|metallic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|metallic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|metallic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffeb3b|metallic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|metallic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|metallic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|metallic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffeb3b|metallic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|metallic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|metallic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffeb3b|metallic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.83,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|metallic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.83,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|metallic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|metallic|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|metallic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|arcade|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|arcade|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|arcade|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|arcade|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|arcade|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffeb3b|arcade|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|arcade|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|arcade|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|arcade|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffeb3b|arcade|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|arcade|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|arcade|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffeb3b|arcade|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.83,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|arcade|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.83,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|arcade|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|arcade|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#ffeb3b|arcade|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|tournament|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|tournament|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|tournament|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|tournament|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|tournament|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|tournament|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|tournament|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|tournament|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffeb3b|tournament|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|tournament|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|tournament|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|tournament|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffeb3b|tournament|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.18,
+"need": 3
+},
+"custom:#ffeb3b|tournament|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|tournament|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffeb3b|tournament|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|tournament|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.83,
+"need": 4.5
+},
+"custom:#ffeb3b|tournament|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|tournament|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.03,
+"need": 4.5
+},
+"custom:#ffeb3b|tournament|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.83,
+"need": 4.5
+},
+"custom:#ffeb3b|tournament|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.21,
+"need": 3
+},
+"custom:#ffeb3b|tournament|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffeb3b|tournament|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.22,
+"need": 3
+},
+"custom:#ffffff|classic|home|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1,
+"need": 4.5
+},
+"custom:#ffffff|classic|home|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|setup1|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1,
+"need": 4.5
+},
+"custom:#ffffff|classic|setup1|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|setup2|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|classic|setup2|span": {
+"sel": "span",
+"text": "2",
+"ratio": 1,
+"need": 4.5
+},
+"custom:#ffffff|classic|setup2|button.primary": {
+"sel": "button.primary",
+"text": "Next: players",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|setup3|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|classic|setup3|span": {
+"sel": "span",
+"text": "3",
+"ratio": 1,
+"need": 4.5
+},
+"custom:#ffffff|classic|setup3|button.primary": {
+"sel": "button.primary",
+"text": "Start match",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|settings|span.chip": {
+"sel": "span.chip",
+"text": "Saved on this devi",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|classic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|classic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|classic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|classic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|classic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|classic|cricket|button.cmod": {
+"sel": "button.cmod",
+"text": "D",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|cricket|button.cnum": {
+"sel": "button.cnum",
+"text": "20",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|classic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#ffffff|classic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|classic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|classic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#ffffff|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#ffffff|classic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|classic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#ffffff|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#ffffff|classic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|classic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.49,
+"need": 4.5
+},
+"custom:#ffffff|classic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|classic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|classic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.49,
+"need": 4.5
+},
+"custom:#ffffff|classic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|classic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|classic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|metallic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|metallic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|metallic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|metallic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|metallic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|metallic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffffff|metallic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|metallic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|metallic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|metallic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffffff|metallic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|metallic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffffff|metallic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|metallic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.49,
+"need": 4.5
+},
+"custom:#ffffff|metallic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|metallic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|metallic|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|metallic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|metallic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.49,
+"need": 4.5
+},
+"custom:#ffffff|metallic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|metallic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|metallic|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|metallic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|arcade|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|arcade|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|arcade|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|arcade|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|arcade|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|arcade|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffffff|arcade|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|arcade|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|arcade|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|arcade|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffffff|arcade|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|arcade|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffffff|arcade|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|arcade|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.49,
+"need": 4.5
+},
+"custom:#ffffff|arcade|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|arcade|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|arcade|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|arcade|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|arcade|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.49,
+"need": 4.5
+},
+"custom:#ffffff|arcade|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|arcade|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|arcade|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.2,
+"need": 4.5
+},
+"custom:#ffffff|arcade|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|tournament|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|tournament|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|tournament|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|tournament|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|tournament|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|tournament|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffffff|tournament|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|tournament|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|tournament|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffffff|tournament|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|tournament|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffffff|tournament|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|tournament|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.49,
+"need": 4.5
+},
+"custom:#ffffff|tournament|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|tournament|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.18,
+"need": 4.5
+},
+"custom:#ffffff|tournament|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.49,
+"need": 4.5
+},
+"custom:#ffffff|tournament|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 1.83,
+"need": 3
+},
+"custom:#ffffff|tournament|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1,
+"need": 3
+},
+"custom:#ffffff|tournament|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1,
+"need": 3
+},
+"custom:#b3e5fc|classic|home|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.35,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|home|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|setup1|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.35,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|setup1|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|setup2|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|setup2|span": {
+"sel": "span",
+"text": "2",
+"ratio": 1.35,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|setup2|button.primary": {
+"sel": "button.primary",
+"text": "Next: players",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|setup3|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|setup3|span": {
+"sel": "span",
+"text": "3",
+"ratio": 1.35,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|setup3|button.primary": {
+"sel": "button.primary",
+"text": "Start match",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|settings|span.chip": {
+"sel": "span.chip",
+"text": "Saved on this devi",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|classic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|classic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|classic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|classic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|cricket|button.cmod": {
+"sel": "button.cmod",
+"text": "D",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|classic|cricket|button.cnum": {
+"sel": "button.cnum",
+"text": "20",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|classic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|classic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#b3e5fc|classic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|classic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|classic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|classic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#b3e5fc|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|classic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|classic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#b3e5fc|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|classic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4,
+"need": 4.5
+},
+"custom:#b3e5fc|classic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|classic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|classic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|metallic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|metallic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|metallic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|metallic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|metallic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#b3e5fc|metallic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|metallic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|metallic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|metallic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#b3e5fc|metallic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|metallic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|metallic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#b3e5fc|metallic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|metallic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|metallic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|metallic|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|metallic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|arcade|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|arcade|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|arcade|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|arcade|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|arcade|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#b3e5fc|arcade|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|arcade|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|arcade|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|arcade|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#b3e5fc|arcade|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|arcade|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|arcade|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#b3e5fc|arcade|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|arcade|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|arcade|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|arcade|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.36,
+"need": 4.5
+},
+"custom:#b3e5fc|arcade|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|tournament|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|tournament|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|tournament|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|tournament|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|tournament|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|tournament|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|tournament|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|tournament|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#b3e5fc|tournament|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|tournament|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|tournament|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|tournament|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#b3e5fc|tournament|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.28,
+"need": 3
+},
+"custom:#b3e5fc|tournament|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|tournament|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#b3e5fc|tournament|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|tournament|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4,
+"need": 4.5
+},
+"custom:#b3e5fc|tournament|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|tournament|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#b3e5fc|tournament|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4,
+"need": 4.5
+},
+"custom:#b3e5fc|tournament|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.43,
+"need": 3
+},
+"custom:#b3e5fc|tournament|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#b3e5fc|tournament|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.35,
+"need": 3
+},
+"custom:#c8e6c9|classic|home|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.34,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|home|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|setup1|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.34,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|setup1|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|setup2|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|setup2|span": {
+"sel": "span",
+"text": "2",
+"ratio": 1.34,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|setup2|button.primary": {
+"sel": "button.primary",
+"text": "Next: players",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|setup3|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|setup3|span": {
+"sel": "span",
+"text": "3",
+"ratio": 1.34,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|setup3|button.primary": {
+"sel": "button.primary",
+"text": "Start match",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|settings|span.chip": {
+"sel": "span.chip",
+"text": "Saved on this devi",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|classic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|classic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|classic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|classic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|cricket|button.cmod": {
+"sel": "button.cmod",
+"text": "D",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|classic|cricket|button.cnum": {
+"sel": "button.cnum",
+"text": "20",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|classic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|classic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#c8e6c9|classic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|classic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|classic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|classic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#c8e6c9|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|classic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|classic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#c8e6c9|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.96,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|classic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.96,
+"need": 4.5
+},
+"custom:#c8e6c9|classic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|classic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|classic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|metallic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|metallic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|metallic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|metallic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|metallic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#c8e6c9|metallic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|metallic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|metallic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|metallic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#c8e6c9|metallic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|metallic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|metallic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#c8e6c9|metallic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.96,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|metallic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.96,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|metallic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|metallic|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|metallic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|arcade|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|arcade|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|arcade|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|arcade|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|arcade|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#c8e6c9|arcade|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|arcade|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|arcade|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|arcade|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#c8e6c9|arcade|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|arcade|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|arcade|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#c8e6c9|arcade|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.96,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|arcade|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.96,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|arcade|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|arcade|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.37,
+"need": 4.5
+},
+"custom:#c8e6c9|arcade|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|tournament|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|tournament|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|tournament|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|tournament|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|tournament|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|tournament|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|tournament|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|tournament|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#c8e6c9|tournament|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|tournament|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|tournament|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|tournament|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#c8e6c9|tournament|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.27,
+"need": 3
+},
+"custom:#c8e6c9|tournament|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|tournament|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#c8e6c9|tournament|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|tournament|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.96,
+"need": 4.5
+},
+"custom:#c8e6c9|tournament|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|tournament|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#c8e6c9|tournament|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.96,
+"need": 4.5
+},
+"custom:#c8e6c9|tournament|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.42,
+"need": 3
+},
+"custom:#c8e6c9|tournament|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#c8e6c9|tournament|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.34,
+"need": 3
+},
+"custom:#ffcdd2|classic|home|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.41,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|home|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|setup1|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.41,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|setup1|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|setup2|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|setup2|span": {
+"sel": "span",
+"text": "2",
+"ratio": 1.41,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|setup2|button.primary": {
+"sel": "button.primary",
+"text": "Next: players",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|setup3|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|setup3|span": {
+"sel": "span",
+"text": "3",
+"ratio": 1.41,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|setup3|button.primary": {
+"sel": "button.primary",
+"text": "Start match",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|settings|span.chip": {
+"sel": "span.chip",
+"text": "Saved on this devi",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|classic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|classic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|classic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|classic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|cricket|button.cmod": {
+"sel": "button.cmod",
+"text": "D",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|classic|cricket|button.cnum": {
+"sel": "button.cnum",
+"text": "20",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|classic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|classic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#ffcdd2|classic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|classic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|classic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|classic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#ffcdd2|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|classic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|classic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#ffcdd2|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4.02,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|classic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4.02,
+"need": 4.5
+},
+"custom:#ffcdd2|classic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|classic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|classic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|metallic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|metallic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|metallic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|metallic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|metallic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffcdd2|metallic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|metallic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|metallic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|metallic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffcdd2|metallic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|metallic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|metallic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffcdd2|metallic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4.02,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|metallic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4.02,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|metallic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|metallic|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|metallic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|arcade|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|arcade|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|arcade|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|arcade|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|arcade|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffcdd2|arcade|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|arcade|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|arcade|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|arcade|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffcdd2|arcade|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|arcade|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|arcade|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffcdd2|arcade|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4.02,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|arcade|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4.02,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|arcade|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|arcade|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.4,
+"need": 4.5
+},
+"custom:#ffcdd2|arcade|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|tournament|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|tournament|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|tournament|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|tournament|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|tournament|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|tournament|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|tournament|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|tournament|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffcdd2|tournament|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|tournament|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|tournament|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|tournament|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffcdd2|tournament|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.32,
+"need": 3
+},
+"custom:#ffcdd2|tournament|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|tournament|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#ffcdd2|tournament|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|tournament|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4.02,
+"need": 4.5
+},
+"custom:#ffcdd2|tournament|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|tournament|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.19,
+"need": 4.5
+},
+"custom:#ffcdd2|tournament|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 4.02,
+"need": 4.5
+},
+"custom:#ffcdd2|tournament|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.52,
+"need": 3
+},
+"custom:#ffcdd2|tournament|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#ffcdd2|tournament|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.41,
+"need": 3
+},
+"custom:#f0f0f0|classic|home|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|home|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|setup1|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|setup1|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|setup2|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|setup2|span": {
+"sel": "span",
+"text": "2",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|setup2|button.primary": {
+"sel": "button.primary",
+"text": "Next: players",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|setup3|span.chip": {
+"sel": "span.chip",
+"text": "501",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|setup3|span": {
+"sel": "span",
+"text": "3",
+"ratio": 1.14,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|setup3|button.primary": {
+"sel": "button.primary",
+"text": "Start match",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|settings|span.chip": {
+"sel": "span.chip",
+"text": "Saved on this devi",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|classic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|classic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|classic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|classic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|cricket|button.cmod": {
+"sel": "button.cmod",
+"text": "D",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|classic|cricket|button.cnum": {
+"sel": "button.cnum",
+"text": "20",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|classic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|classic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#f0f0f0|classic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|classic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|classic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|classic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#f0f0f0|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|classic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|classic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#f0f0f0|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.71,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|classic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.71,
+"need": 4.5
+},
+"custom:#f0f0f0|classic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|classic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|classic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|metallic|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|metallic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|metallic|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|metallic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|metallic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#f0f0f0|metallic|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|metallic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|metallic|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|metallic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#f0f0f0|metallic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|metallic|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|metallic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#f0f0f0|metallic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.71,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|metallic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.71,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|metallic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|metallic|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|metallic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|arcade|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|arcade|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|arcade|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|arcade|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|arcade|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|cricket|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann is throwing \u00b7 ",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#f0f0f0|arcade|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|arcade|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|killer|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 throw for a ",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|arcade|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|arcade|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|halveit|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 20 \u00b7 3 darts",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#f0f0f0|arcade|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|arcade|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|arcade|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|shanghai|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 Round 1 \u00b7 3 ",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#f0f0f0|arcade|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.71,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|arcade|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|c121|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|c121|button.reverse-left": {
+"sel": "button.reverse-left",
+"text": "121 left",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.71,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|arcade|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|arcade|menu|div.throwing": {
+"sel": "div.throwing",
+"text": "Ann \u00b7 121 left \u00b7 d",
+"ratio": 4.27,
+"need": 4.5
+},
+"custom:#f0f0f0|arcade|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|tournament|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|tournament|501|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|tournament|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|tournament|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|tournament|501typing|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|tournament|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|tournament|cricket|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|tournament|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#f0f0f0|tournament|killer|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|tournament|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|tournament|halveit|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|tournament|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#f0f0f0|tournament|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.11,
+"need": 3
+},
+"custom:#f0f0f0|tournament|shanghai|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|tournament|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#f0f0f0|tournament|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|tournament|c121|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.71,
+"need": 4.5
+},
+"custom:#f0f0f0|tournament|c121|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|tournament|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.04,
+"need": 4.5
+},
+"custom:#f0f0f0|tournament|menu|small": {
+"sel": "small",
+"text": "0/9 darts",
+"ratio": 3.71,
+"need": 4.5
+},
+"custom:#f0f0f0|tournament|menu|button.ib": {
+"sel": "button.ib",
+"text": "\u2715",
+"ratio": 2.07,
+"need": 3
+},
+"custom:#f0f0f0|tournament|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#f0f0f0|tournament|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.14,
+"need": 3
+},
+"custom:#9ccc65|classic|home|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.87,
+"need": 4.5
+},
+"custom:#9ccc65|classic|home|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|setup1|span": {
+"sel": "span",
+"text": "1",
+"ratio": 1.87,
+"need": 4.5
+},
+"custom:#9ccc65|classic|setup1|b": {
+"sel": "b",
+"text": "Quick 501",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|setup2|span": {
+"sel": "span",
+"text": "2",
+"ratio": 1.87,
+"need": 4.5
+},
+"custom:#9ccc65|classic|setup2|button.primary": {
+"sel": "button.primary",
+"text": "Next: players",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|setup3|span": {
+"sel": "span",
+"text": "3",
+"ratio": 1.87,
+"need": 4.5
+},
+"custom:#9ccc65|classic|setup3|button.primary": {
+"sel": "button.primary",
+"text": "Start match",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|classic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|classic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|classic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|classic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|classic|cricket|button.cmod": {
+"sel": "button.cmod",
+"text": "D",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|classic|cricket|button.cnum": {
+"sel": "button.cnum",
+"text": "20",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|classic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#9ccc65|classic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|classic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#9ccc65|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#9ccc65|classic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|classic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#9ccc65|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#9ccc65|classic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|classic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|classic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|classic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|metallic|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|metallic|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|metallic|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|metallic|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|metallic|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#9ccc65|metallic|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|metallic|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#9ccc65|metallic|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|metallic|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#9ccc65|metallic|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|metallic|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|metallic|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|metallic|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|arcade|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|arcade|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|arcade|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|arcade|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|arcade|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#9ccc65|arcade|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|arcade|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#9ccc65|arcade|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|arcade|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#9ccc65|arcade|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|arcade|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|arcade|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|arcade|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|501|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|tournament|501|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|tournament|501|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|501|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|501typing|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|tournament|501typing|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|tournament|501typing|span.bt": {
+"sel": "span.bt",
+"text": "501 \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|501typing|span.bs": {
+"sel": "span.bs",
+"text": "0 - 0",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|cricket|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|tournament|cricket|span.bt": {
+"sel": "span.bt",
+"text": "Cricket \u00b7 Leg 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#9ccc65|tournament|killer|span.bt": {
+"sel": "span.bt",
+"text": "Killer \u00b7 3 of 3 le",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|halveit|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|halveit|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|tournament|halveit|span.bt": {
+"sel": "span.bt",
+"text": "Halve-It \u00b7 Round 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#9ccc65|tournament|shanghai|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|shanghai|div.rnd": {
+"sel": "div.rnd",
+"text": "1",
+"ratio": 1.66,
+"need": 3
+},
+"custom:#9ccc65|tournament|shanghai|span.bt": {
+"sel": "span.bt",
+"text": "Shanghai \u00b7 Round 1",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#9ccc65|tournament|c121|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|c121|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|tournament|c121|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|menu|div.nmbar": {
+"sel": "div.nmbar",
+"text": "Ann",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|menu|span.avg": {
+"sel": "span.avg",
+"text": "Best \u2013",
+"ratio": 1.58,
+"need": 4.5
+},
+"custom:#9ccc65|tournament|menu|span.bt": {
+"sel": "span.bt",
+"text": "121 Ladder \u00b7 Attem",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#9ccc65|tournament|menu|button.primary": {
+"sel": "button.primary",
+"text": "Leave match (resum",
+"ratio": 1.87,
+"need": 3
+},
+"custom:#000000|classic|home|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 1.07,
+"need": 4.5
+},
+"custom:#000000|classic|setup1|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 1.07,
+"need": 4.5
+},
+"custom:#000000|classic|setup2|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "MATCH CONFIGURATIO",
+"ratio": 1.07,
+"need": 4.5
+},
+"custom:#000000|classic|setup3|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "FINAL STEP",
+"ratio": 1.07,
+"need": 4.5
+},
+"custom:#000000|classic|settings|div.settings-kicker": {
+"sel": "div.settings-kicker",
+"text": "DARTS SCORER",
+"ratio": 1.07,
+"need": 4.5
+},
+"custom:#000000|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#000000|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#000000|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#000000|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#000000|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#000000|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#000000|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#000000|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#000000|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#000000|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#000000|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#000000|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#000000|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#000000|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#000000|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#3a0ca3|classic|home|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 1.65,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|setup1|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "LET'S PLAY",
+"ratio": 1.65,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|setup2|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "MATCH CONFIGURATIO",
+"ratio": 1.65,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|setup2|button.rulesbtn": {
+"sel": "button.rulesbtn",
+"text": "How to play 501",
+"ratio": 3.52,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|setup3|div.selection-kicker": {
+"sel": "div.selection-kicker",
+"text": "FINAL STEP",
+"ratio": 1.65,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|settings|div.settings-kicker": {
+"sel": "div.settings-kicker",
+"text": "DARTS SCORER",
+"ratio": 1.65,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|501|div.mode": {
+"sel": "div.mode",
+"text": "SI \u00b7 DO",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|501typing|div.mode": {
+"sel": "div.mode",
+"text": "SI \u00b7 DO",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|cricket|span.mode": {
+"sel": "span.mode",
+"text": "PTS",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|cricket|b": {
+"sel": "b",
+"text": "3 darts left",
+"ratio": 2.81,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#3a0ca3|classic|killer|span.mode": {
+"sel": "span.mode",
+"text": "3 LIVES",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|halveit|div.mode": {
+"sel": "div.mode",
+"text": "20",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|halveit|b": {
+"sel": "b",
+"text": "20",
+"ratio": 2.81,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#3a0ca3|classic|halveit|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|shanghai|div.mode": {
+"sel": "div.mode",
+"text": "TARGET",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|shanghai|b": {
+"sel": "b",
+"text": "Round 1",
+"ratio": 2.81,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.84,
+"need": 3
+},
+"custom:#3a0ca3|classic|shanghai|small": {
+"sel": "small",
+"text": "Double",
+"ratio": 4.47,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|c121|span.mode": {
+"sel": "span.mode",
+"text": "DOUBLE OUT",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|classic|menu|span.mode": {
+"sel": "span.mode",
+"text": "DOUBLE OUT",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|501|div.mode": {
+"sel": "div.mode",
+"text": "SI \u00b7 DO",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|501typing|div.mode": {
+"sel": "div.mode",
+"text": "SI \u00b7 DO",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|cricket|span.mode": {
+"sel": "span.mode",
+"text": "PTS",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|cricket|b": {
+"sel": "b",
+"text": "3 darts left",
+"ratio": 2.84,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#3a0ca3|metallic|killer|span.mode": {
+"sel": "span.mode",
+"text": "3 LIVES",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|halveit|div.mode": {
+"sel": "div.mode",
+"text": "20",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|halveit|b": {
+"sel": "b",
+"text": "20",
+"ratio": 2.84,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#3a0ca3|metallic|shanghai|div.mode": {
+"sel": "div.mode",
+"text": "TARGET",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|shanghai|b": {
+"sel": "b",
+"text": "Round 1",
+"ratio": 2.84,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#3a0ca3|metallic|c121|span.mode": {
+"sel": "span.mode",
+"text": "DOUBLE OUT",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|metallic|menu|span.mode": {
+"sel": "span.mode",
+"text": "DOUBLE OUT",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|501|div.mode": {
+"sel": "div.mode",
+"text": "SI \u00b7 DO",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|501typing|div.mode": {
+"sel": "div.mode",
+"text": "SI \u00b7 DO",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|cricket|span.mode": {
+"sel": "span.mode",
+"text": "PTS",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|cricket|b": {
+"sel": "b",
+"text": "3 darts left",
+"ratio": 2.84,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#3a0ca3|arcade|killer|span.mode": {
+"sel": "span.mode",
+"text": "3 LIVES",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|halveit|div.mode": {
+"sel": "div.mode",
+"text": "20",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|halveit|b": {
+"sel": "b",
+"text": "20",
+"ratio": 2.84,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#3a0ca3|arcade|shanghai|div.mode": {
+"sel": "div.mode",
+"text": "TARGET",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|shanghai|b": {
+"sel": "b",
+"text": "Round 1",
+"ratio": 2.84,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#3a0ca3|arcade|c121|span.mode": {
+"sel": "span.mode",
+"text": "DOUBLE OUT",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|arcade|menu|span.mode": {
+"sel": "span.mode",
+"text": "DOUBLE OUT",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|501|div.mode": {
+"sel": "div.mode",
+"text": "SI \u00b7 DO",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|501|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|501typing|div.mode": {
+"sel": "div.mode",
+"text": "SI \u00b7 DO",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|501typing|span.avg": {
+"sel": "span.avg",
+"text": "0.0",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|cricket|span.mode": {
+"sel": "span.mode",
+"text": "PTS",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|cricket|span.avg": {
+"sel": "span.avg",
+"text": "0.00",
+"ratio": 4.01,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|cricket|b": {
+"sel": "b",
+"text": "3 darts left",
+"ratio": 3.5,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|cricket|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#3a0ca3|tournament|killer|span.mode": {
+"sel": "span.mode",
+"text": "3 LIVES",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|halveit|div.mode": {
+"sel": "div.mode",
+"text": "20",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|halveit|b": {
+"sel": "b",
+"text": "20",
+"ratio": 3.5,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|halveit|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#3a0ca3|tournament|shanghai|div.mode": {
+"sel": "div.mode",
+"text": "TARGET",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|shanghai|b": {
+"sel": "b",
+"text": "Round 1",
+"ratio": 3.5,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|shanghai|span.dart.empty": {
+"sel": "span.dart.empty",
+"text": "1",
+"ratio": 2.7,
+"need": 3
+},
+"custom:#3a0ca3|tournament|c121|span.mode": {
+"sel": "span.mode",
+"text": "DOUBLE OUT",
+"ratio": 3.92,
+"need": 4.5
+},
+"custom:#3a0ca3|tournament|menu|span.mode": {
+"sel": "span.mode",
+"text": "DOUBLE OUT",
+"ratio": 3.92,
+"need": 4.5
+}
+}
