@@ -1,0 +1,20 @@
+PASS success: all checks pass, exactly one deploy of channel security-v1 to darts-scorer-staging (staging quota), then verified
+PASS order: rules read and preview URL resolved before the deploy
+PASS stops before any deploy: short / invalid commit SHA
+PASS stops before any deploy: expected rules state not given correctly
+PASS stops before any deploy: live rules are transitional but 'final' is expected
+PASS stops before any deploy: a different GOOGLE_CLOUD_QUOTA_PROJECT is set
+PASS stops before any deploy: HEAD is not the approved commit
+PASS stops before any deploy: UNKNOWN rules are live
+PASS stops before any deploy: the live rules can't be read
+PASS stops before any deploy: the preview URL can't be resolved from Firebase
+PASS stops before any deploy: working tree not clean
+PASS stops before any deploy: a built file differs from release/preview-dist.sha256
+PASS stops before any deploy: a tooling script differs from release/tooling.sha256
+PASS deploy failure stops immediately (no verification claimed)
+PASS preview URL changing across the deploy stops
+PASS post-deploy verification failure stops with 'PREVIEW VERIFICATION FAILED'
+PASS live rules changing during the deploy stops at the final rules check
+PASS permanent-site header check failure stops
+PASS test overrides are ignored outside tests: the verifier resolves through scripts/preview-url.sh (Firebase), never the test resolver
+TOTAL 19/19 PASS

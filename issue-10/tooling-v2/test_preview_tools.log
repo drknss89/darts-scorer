@@ -1,0 +1,34 @@
+PASS resolver: returns exactly the URL Firebase reports (…baol9ycz…, lower-case L), nothing else on stdout
+PASS resolver: asks Firebase for project darts-scorer-staging, site darts-scorer-staging, JSON, with the staging quota project
+PASS resolver: never 'corrects' or guesses; it passes through whatever Firebase says
+PASS resolver: accepts the projects/darts-scorer-staging/sites/… name form
+PASS resolver: other channel ids work when asked for explicitly
+PASS resolver fails safely: CLI exits non-zero (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: CLI output is not JSON (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: CLI reports an error status (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: channel missing (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: two channels with that id (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: channel on another site (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: channel in another project (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: URL on another site (production project host) (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: URL for another channel (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: URL not https (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: URL with a path or extra host part (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: URL with upper-case hash (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: expired channel (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: invalid channel id argument (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: 'live' asked as a preview channel (non-zero exit, nothing on stdout, a reason on stderr)
+PASS resolver fails safely: a different GOOGLE_CLOUD_QUOTA_PROJECT already set (non-zero exit, nothing on stdout, a reason on stderr)
+PASS verifier: no URL and no --resolve → usage, exit 2 (there is no default URL any more)
+PASS verifier refuses a URL that isn't the staging site or a staging preview (https://drknss89.github.io/darts-scorer) → exit 2, no checks run
+PASS verifier refuses a URL that isn't the staging site or a staging preview (http://darts-scorer-staging--security-v1-baol9ycz.web.app) → exit 2, no checks run
+PASS verifier refuses a URL that isn't the staging site or a staging preview (https://darts-scorer-staging--security-v1-baol9ycz.web.app.evil.example) → exit 2, no checks run
+PASS verifier refuses a URL that isn't the staging site or a staging preview (https://darts-scorer-c9db4--security-v1-baol9ycz.web.app) → exit 2, no checks run
+PASS verifier refuses a URL that isn't the staging site or a staging preview (http://127.0.0.1:1) → exit 2, no checks run
+PASS verifier: a mistyped preview URL (host answers 404, like the 'bao19ycz' run) stops before any check with a clear message → exit 2, not 44 failures
+PASS verifier --resolve: uses the resolver's URL and runs every check (0 failures on the approved build)
+PASS verifier --resolve: resolution failure stops before any check → exit 2
+PASS verifier: PREVIEW_RESOLVER is ignored outside tests (real scripts/preview-url.sh is used)
+PASS verifier: existing strict live-channel checks unchanged (preview headers on a live-style host fail X-Robots-Tag)
+PASS no hard-coded preview-channel URL anywhere in scripts, docs or served files (resolve it from Firebase instead)
+TOTAL 33/33 PASS
