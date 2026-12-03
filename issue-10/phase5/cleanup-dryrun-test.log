@@ -1,0 +1,38 @@
+i  emulators: Starting emulators: database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 4400 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4400
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 4500 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4500
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection.
+i  Running script: python3 phase5/cleanup_test.py
+CLEAN PASS LEGA: PROTECTED_LEGACY ('PROTECTED_LEGACY', 'made by an older app version (no meta): kept until the migration decision')
+CLEAN PASS ACTV: PROTECTED_ACTIVE ('PROTECTED_ACTIVE', 'a scoreboard is connected')
+CLEAN PASS RECN: PROTECTED_ACTIVE ('PROTECTED_ACTIVE', 'activity in the last 14 days')
+CLEAN PASS ENDR: PROTECTED_RECENT_END ('PROTECTED_RECENT_END', 'ended 10.0 days ago (eligible after 30)')
+CLEAN PASS ENDV: ELIGIBLE_NEEDS_BACKUP ('ELIGIBLE_NEEDS_BACKUP', "ended 40.0 days ago; every linked participant's history verified; no verified backup of this game")
+CLEAN PASS ENDM: BLOCKED_UNVERIFIED ('BLOCKED_UNVERIFIED', 'participant history not verified: u:U2: no history for session ENDM-1792713600000')
+CLEAN PASS ENDF: BLOCKED_UNVERIFIED ('BLOCKED_UNVERIFIED', 'participant history not verified: u:U1: history has 1 of 2 games')
+CLEAN PASS ENDE: ELIGIBLE_NEEDS_BACKUP ('ELIGIBLE_NEEDS_BACKUP', "ended 40.0 days ago; every linked participant's history verified; no verified backup of this game")
+CLEAN PASS OLDX: BLOCKED_UNVERIFIED ('BLOCKED_UNVERIFIED', 'participant history not verified: u:U3: no history for session OLDX-1727049600000')
+CLEAN PASS ABNE: ELIGIBLE_NEEDS_BACKUP ('ELIGIBLE_NEEDS_BACKUP', 'abandoned: no activity for 70.0 days and no finished games; no verified backup of this game')
+CLEAN PASS ABNR: BLOCKED_UNVERIFIED ('BLOCKED_UNVERIFIED', 'never ended but holds 1 finished game(s) whose stats were never delivered: the owner should end the session first')
+CLEAN PASS MIDL: PROTECTED_RECENT ('PROTECTED_RECENT', 'not ended, last activity 30.0 days ago (abandoned after 60)')
+CLEAN PASS WAIT: PROTECTED_ACTIVE ('PROTECTED_ACTIVE', 'moves or join requests still waiting')
+CLEAN PASS age alone is not enough: a 800-day-old ended session without verified history stays blocked 
+CLEAN PASS without a backup nothing is marked deletable 
+CLEAN PASS with a verified backup: only the verified game is 'would be eligible'; a stale backup doesn't count ('WOULD_BE_ELIGIBLE', 'ELIGIBLE_NEEDS_BACKUP')
+CLEAN PASS profiles, history and the legacy players data are reported as never touched 
+CLEAN PASS dry run: the database is byte-for-byte unchanged, 0 deletes 
+CLEAN PASS the tool has no write or delete code path (no DELETE/PUT/PATCH/POST, no .remove/.set) 
+CLEAN PASS refuses to read anything but a local emulator (live data only via an export file) 
+TOTAL 20/20 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

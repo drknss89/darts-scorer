@@ -1,0 +1,304 @@
+{
+ "results": [
+  [
+   "NET",
+   "PASS",
+   "guest offline: the bar says offline and that 1 move will be sent when back online",
+   "Offline: reconnecting\u2026 1 move will be sent when you're back online.Cancel that move"
+  ],
+  [
+   "NET",
+   "PASS",
+   "\u2026back online: the move is applied exactly once, every device identical",
+   "(1, 'Back online')"
+  ],
+  [
+   "NET",
+   "PASS",
+   "scoreboard silent: the phone waits (no silent drop), offers Cancel; the cancelled move is never applied later",
+   "('Waiting for the scoreboard to confirm your score\u2026Cancel that move', 0)"
+  ],
+  [
+   "NET",
+   "PASS",
+   "\u2026the same score entered again is applied once",
+   ""
+  ],
+  [
+   "NET",
+   "PASS",
+   "scoreboard offline: it keeps counting and says it will send the scores; the guest sees the scoreboard is offline",
+   "Offline: reconnecting\u2026 This scoreboard keeps counting and sends the scores when it's back online."
+  ],
+  [
+   "NET",
+   "PASS",
+   "\u2026back online: all 3 scores arrive in order, exactly once, every device identical",
+   "3"
+  ],
+  [
+   "NET",
+   "PASS",
+   "open question survives the guest's outage and its answer is applied",
+   ""
+  ],
+  [
+   "NET",
+   "PASS",
+   "old scoreboard back after a takeover: it follows the saved game, says its 2 offline scores weren't kept, all devices identical",
+   " / Back online / The scoreboard moved to your other device. This one now follows the game. 2 scores entered here while offline were not kept. / This device isn't the scoreboard for this game any more."
+  ],
+  [
+   "NET",
+   "PASS",
+   "\u2026play carries on from the new scoreboard",
+   ""
+  ],
+  [
+   "NET",
+   "PASS",
+   "no JavaScript errors",
+   "[]"
+  ],
+  [
+   "LEAVE",
+   "PASS",
+   "a guest's menu offers 'Save my finished games & leave'",
+   ""
+  ],
+  [
+   "LEAVE",
+   "PASS",
+   "guest leaves: their finished game is saved to their stats, their seat is freed, the saved game is forgotten",
+   "([{'place': 2, 'title': '501 \u00b7 Straight in, double out', 'won': False}], [{'dev': 'd5sypriz', 'uid': '00Yeh7eV4G0rQrDJiG9bLbRP6uSA'}], \"Saving your finished games\u2026 / Saved 1 finished game to your stats. You've left the game.\")"
+  ],
+  [
+   "LEAVE",
+   "PASS",
+   "\u2026the session ends normally: the host's history has both games",
+   "[{'place': 1, 'title': '501 \u00b7 Straight in, double out', 'won': True}, {'place': 1, 'title': '501 \u00b7 Straight in, double out', 'won': True}]"
+  ],
+  [
+   "LEAVE",
+   "PASS",
+   "leaving while offline: it asks first, explaining the finished games couldn't be saved yet",
+   "Di Host\n0.0\n0\n501\n1\nSI \u00b7 DO\nCy Guest\n0.0\n0\n501\n\t501\t\t\t501\n\u2715\n501 \u00b7 Leg 1\n0 - 0 \u25cf 4K2R\n\u21b6\nENTER = Hit\nTap Score = Left\nBACK\nStraight-In\nMISS\n26\n1\n2\n3\n45\n40\n4\n5\n6\n60\n41\n7\n8\n9\n81\n43\n100\n180\n140\n85\nWaiting "
+  ],
+  [
+   "LEAVE",
+   "PASS",
+   "no JavaScript errors",
+   "[]"
+  ],
+  [
+   "LOCAL",
+   "PASS",
+   "long local match (150 legs, 393,616 B): saved as a small document (96,472 B) + 156 blocks in IndexedDB, 14.9 ms per action",
+   "{'actions': 6150, 'full_bytes': 393616, 'localstorage_bytes': 96472, 'idb_blocks': 156, 'ms_per_action': 14.9}"
+  ],
+  [
+   "LOCAL",
+   "PASS",
+   "reload: the whole match comes back byte-identical, with all its undo steps",
+   "(400, 400)"
+  ],
+  [
+   "LOCAL",
+   "PASS",
+   "30 undos after the reload work (across a leg end)",
+   ""
+  ],
+  [
+   "LOCAL",
+   "PASS",
+   "storage full: one clear warning (and a lasting note in the bar); scoring carries on",
+   "(\"This device's storage is full, so this game can't be saved for resuming. Free some space, or finish the game now.\", \"Storage full: this game isn't being saved on this device.\")"
+  ],
+  [
+   "LOCAL",
+   "PASS",
+   "a lost saved block: the match still resumes with complete scores, and a lasting note says earlier turns are missing",
+   "(\"Earlier turns of this saved match couldn't be read on this device: the scores are complete, but turn details and stats for earlier legs may be missing.\", 'mx7ptom6zgx9', 'mx7ptom6zgx9', '[[5,7],[4,7]]', '[[5,7],[4,7]]', 'game')"
+  ],
+  [
+   "LOCAL",
+   "PASS",
+   "\u2026its record is marked, and the recap opens with an 'Incomplete turn history' warning",
+   ""
+  ],
+  [
+   "LOCAL",
+   "PASS",
+   "no JavaScript errors",
+   "[]"
+  ],
+  [
+   "MISSING",
+   "PASS",
+   "a block lost from the database (6 blocks) is put back by the scoreboard within seconds (no new revision)",
+   ""
+  ],
+  [
+   "MISSING",
+   "PASS",
+   "joining while history is missing: the scores show at once, with a note that earlier turns are still loading",
+   "Earlier turns of this match are still loading on this device; the scores shown are up to date."
+  ],
+  [
+   "MISSING",
+   "PASS",
+   "\u2026the scoreboard reconnects and repairs: the late device gets the whole match, the note clears",
+   ""
+  ],
+  [
+   "MISSING",
+   "PASS",
+   "scoreboard reload with blocks missing online: rebuilt from its own saved copy, the blocks are put back",
+   ""
+  ],
+  [
+   "MISSING",
+   "PASS",
+   "session ends with a game's blocks missing: the recap opens with 'Incomplete turn history', results and stats still there",
+   "<p class=\"partial-note\" role=\"note\" style=\"border:2px solid #c9a227;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff8e1;color:#3a2f00\"><strong>Incomplete turn history:</strong> the turn-by-turn details of 501 \u00b7 Straight in, "
+  ],
+  [
+   "MISSING",
+   "PASS",
+   "no JavaScript errors",
+   "[]"
+  ],
+  [
+   "EXTREME",
+   "PASS",
+   "theoretical worst case built: 3,240 legs, 187,920 turn-log entries, whole match 14.2 MB, state 5,488 B, every device identical",
+   "{'legs_built': 3240, 'chunks': 27, 'build_ms': 2183, 'full_bytes': 14195712, 'tlog': 187920, 'active': 5488, 'blocks': 4697, 'sets': '[7,7,7,7,7,7,7,7]'}"
+  ],
+  [
+   "EXTREME",
+   "PASS",
+   "live play at 14.2 MB: 9,047 B per saved score to the spectator, 88 ms per action on the scoreboard; identical",
+   "({'acts': 200, 'commits': 400, 's_per_action_incl_15ms_pause': 0.088, 'download_per_commit': {'A': 9091.4125, 'B': 9046.535, 'S': 9046.535}}, [('A', 429, 188123, '[{\"k\":\"cr\",\"p\":6,\"marks\":1,\"d\":[\"19\"],\"pts\":[0,0,0,0,0,0,0,0],\"s\":57,\"l\":52},"
+  ],
+  [
+   "EXTREME",
+   "PASS",
+   "\u2026saved on the device as 59,721 B in localStorage + 4,702 IndexedDB blocks",
+   "{'localstorage_bytes': 59721, 'idb_blocks': 4702}"
+  ],
+  [
+   "EXTREME",
+   "PASS",
+   "late spectator: whole 14.2 MB history arrives once (17.7 MB, 2.7 s), identical",
+   "{'bytes': 17652064, 'seconds': 2.7}"
+  ],
+  [
+   "EXTREME",
+   "PASS",
+   "\u2026played to the end (5 more legs, [8,7,7,7,7,7,7,7] sets): record 5,901 B (cap 400,000), its turn log rebuilt from 4,710 blocks equals the match",
+   "{'final_legs': 5, 'over': 'match', 'record_bytes': 5901, 'seconds': 35.3, 'sets': '[8,7,7,7,7,7,7,7]', 'full_bytes': 14235627}"
+  ],
+  [
+   "EXTREME",
+   "PASS",
+   "session end: host history saved for the 14.2 MB match",
+   "['date', 'games', 'raws']"
+  ],
+  [
+   "EXTREME",
+   "PASS",
+   "session end: guest history saved for the 14.2 MB match",
+   "['date', 'games', 'raws']"
+  ],
+  [
+   "EXTREME",
+   "PASS",
+   "recap built (0.1 MB of HTML, 5.1 s)",
+   "{'summary_html_bytes': 62890, 'seconds': 5.1}"
+  ],
+  [
+   "EXTREME",
+   "PASS",
+   "no JavaScript errors",
+   "[]"
+  ]
+ ],
+ "measure": {
+  "local_cricket_150_legs": {
+   "actions": 6150,
+   "full_bytes": 393616,
+   "localstorage_bytes": 96472,
+   "idb_blocks": 156,
+   "ms_per_action": 14.9
+  },
+  "extreme_sync_s": [
+   0.7,
+   0.9,
+   0.6,
+   0.9,
+   0.6,
+   0.9,
+   0.5,
+   0.6,
+   0.4,
+   0.6,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.8,
+   0.7,
+   0.6,
+   0.7,
+   0.8,
+   0.7,
+   0.4,
+   0.7,
+   0.6,
+   1.0,
+   0.7,
+   0.6,
+   0.7
+  ],
+  "extreme": {
+   "legs_built": 3240,
+   "chunks": 27,
+   "build_ms": 2183,
+   "full_bytes": 14195712,
+   "tlog": 187920,
+   "active": 5488,
+   "blocks": 4697,
+   "sets": "[7,7,7,7,7,7,7,7]"
+  },
+  "extreme_live": {
+   "acts": 200,
+   "commits": 400,
+   "s_per_action_incl_15ms_pause": 0.088,
+   "download_per_commit": {
+    "A": 9091.4125,
+    "B": 9046.535,
+    "S": 9046.535
+   }
+  },
+  "extreme_local": {
+   "localstorage_bytes": 59721,
+   "idb_blocks": 4702
+  },
+  "extreme_late_join": {
+   "bytes": 17652064,
+   "seconds": 2.7
+  },
+  "extreme_end": {
+   "final_legs": 5,
+   "over": "match",
+   "record_bytes": 5901,
+   "seconds": 35.3,
+   "sets": "[8,7,7,7,7,7,7,7]",
+   "full_bytes": 14235627
+  },
+  "extreme_recap": {
+   "summary_html_bytes": 62890,
+   "seconds": 5.1
+  }
+ }
+}

@@ -1,0 +1,93 @@
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 4400 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4400
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 4500 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4500
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection.
+i  Running script: python3 phase2/phase2_client.py
+A PASS host creates a v2 game: meta/lobby/secret/members/claims/state/session/presence ['claims', 'lobby', 'members', 'meta', 'presence', 'secret', 'session', 'state']
+A PASS invitation keys are 24 characters from the code alphabet and differ 
+A PASS lobby shows player names and open seats; seat 1 taken by the host (['Ann Host', 'Bob Typed', 'Eve Link'], [False, True, True])
+A11Y PASS axe (WCAG 2.1 A/AA) no serious/critical: owner share dialog []
+A PASS typed code (lower-case) opens 'Ask to join' (not a member yet), visible 
+A11Y PASS axe (WCAG 2.1 A/AA) no serious/critical: ask-to-join dialog []
+A PASS joiner sees 'Waiting for the host' 
+A11Y PASS axe (WCAG 2.1 A/AA) no serious/critical: waiting-for-host dialog []
+A PASS host sees the request bar 
+A11Y PASS axe (WCAG 2.1 A/AA) no serious/critical: host game screen with join request bar []
+A PASS after Allow the joiner sees the seat dialog 
+A PASS joiner plays seat 2 (claim {uid, dev} in the database) 
+A PASS Deny: joiner told, not a member The host didn't let you in
+A PASS Block: a blocked account can't ask again The host blocked you from this game / You can't ask to join that game.
+A PASS invitation links carry the code + key in the #fragment only 
+A PASS link key removed from the address bar immediately index.html
+A PASS player link: joins without a host tap and sees the seat dialog 
+A PASS player link: plays seat 3 
+A PASS spectator link: watches straight away 
+A PASS spectator can't take a seat or score You're watching this game, so you can't take a player
+A PASS member records hold only role + name (no key) {'KCQR': {'name': 'Fay Watch', 'role': 'spectator'}, 'UGMS': {'name': 'Bob Typed', 'role': 'player'}, 'qATH': {'name': 'Ann Host', 'role': 'player'}, 'r4SD': {'name': 'Eve Link', 'role': 'player'}}
+A PASS keys stored only in secret (joins proof tidied; nowhere else in the database) 
+A PASS [E] key not kept in localStorage/sessionStorage/URL 
+A PASS [F] key not kept in localStorage/sessionStorage/URL 
+A PASS key never written to any console 
+A PASS rotated link refused with a clear message That invitation doesn't work any more. Ask the host for a new link.
+A PASS closed joining: typed code refused The host has closed joining for that game
+A PASS each scoring visit = exactly one revision (no duplicates, no gaps) (3, [4, 5, 6])
+A PASS every phone shows the same scores as the scoreboard [401,361,441]
+A PASS a guest can't score out of turn (locked; database unchanged) 
+A PASS the thrower's own undo syncs as one new revision 
+A PASS Remove: the member loses access and its seat You're no longer in game 447E.
+A PASS owner on a second device is offered 'Take over' (visible) 
+A11Y PASS axe (WCAG 2.1 A/AA) no serious/critical: take-over dialog []
+A PASS takeover: presence moves; the old device stops being the scoreboard 
+A PASS new scoreboard scores; guests follow 
+A PASS a stale/duplicate revision from the old device is rejected by the rules stateDoc is not defined
+A PASS guests see 'Scoreboard offline' when the scoreboard closes ENTER = Hit
+Tap Score = Left
+BACK
+Bob Typed to throw
+MISS
+26
+1
+2
+3
+45
+40
+4
+5
+6
+6
+A PASS scoreboard reopens and resumes (no other presence) 
+A PASS same account on a new phone re-takes its seat without approval 
+A PASS match end reaches every phone 
+A PASS end session reaches guests (summary) 
+A PASS history saved for host and linked guest (users/{uid}/history) 
+A PASS after the session ends nobody can join That game's session has already ended
+A PASS camera link lives at cams/{code} owned by the account 
+A PASS same-account camera scores T20x3 on the scoreboard 
+A PASS another account's camera is refused with a clear message That scoreboard belongs to another account. Log in with the same account as the scoreboard.
+A PASS F8: email kept after a wrong password a@example.com
+A11Y PASS axe (WCAG 2.1 A/AA) no serious/critical: login screen with error []
+A PASS no JavaScript errors on any device []
+B PASS old client finished a linked local match 
+B PASS legacy saved camera link cleared with a message Please link the camera again (the camera link was updated)
+B PASS profile + history byte-identical after upgrading the client 
+   LS DIFF [] []
+B PASS settings/prefs/theme/keypad style kept in local storage []
+B PASS new client shows the stats saved by the old client 
+B PASS legacy saved online game: clear 'older version' message, not rejoined Please link the camera again (the camera link was updated) / That game was started on an older version of the app and can't be rejoined.
+B PASS typing a legacy game's code: 'older version' message That game was started on an older version of the app. Ask the host to update the app and start a new game.
+B PASS new client hosts a v2 game under the transitional rules 
+B PASS no JavaScript errors []
+TOTAL 59/59 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

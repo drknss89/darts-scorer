@@ -1,0 +1,115 @@
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 4400 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4400
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 4500 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4500
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection.
+i  Running script: python3 phase4/phase4_client.py
+LOCAL PASS local play keeps 400 undo steps (unchanged) (400, 1)
+UNDO PASS 25 scoreboard visits recorded (local history 25, cap 400) 
+UNDO PASS database keeps exactly the last 20 undo steps (undo/1..20) as small diffs ([1, 2, 3], [18, 19, 20], 'max diff 146 chars')
+UNDO PASS after a scoreboard reload: 20 undo steps restored 20
+UNDO PASS 20 undos after reload: each restores the exact earlier state (byte-identical) 
+UNDO PASS spectator follows every undo 
+UNDO PASS the 21st undo isn't available (state unchanged) 
+UNDO PASS scoring continues after the undos; spectator in sync 
+UNDO PASS reload + 20 undos + new scoring == the same sequence played locally 
+UNDO FAIL takeover: the new scoreboard has the same 20-step undo history 13
+UNDO PASS takeover: 5 undos on the new device restore the exact earlier states 
+Traceback (most recent call last):
+  File "/home/claude/darts-scorer/tests/phase4/phase4_client.py", line 220, in main
+    try: part(br)
+         ~~~~^^^^
+  File "/home/claude/darts-scorer/tests/phase4/phase4_client.py", line 98, in undo_persistence
+    A2.click('[data-score="60"]')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/darts-scorer/tests/phase4/../phase2/phase2_client.py", line 88, in click
+    def click(self, sel): self.pg.click(sel); time.sleep(0.15)
+                          ~~~~~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 11102, in click
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.click(
+        ^^^^^^^^^^^^^^^^^^^^^
+    ...<12 lines>...
+        )
+        ^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 899, in click
+    return await self._main_frame._click(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 594, in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[data-score=\"60\"]")
+    - locator resolved to <button class="q" type="button" data-score="60">60</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div role="status" class="lockmsg" aria-live="polite">Waiting for Unclaimed…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div role="status" class="lockmsg" aria-live="polite">Waiting for Unclaimed…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div role="status" class="lockmsg" aria-live="polite">Waiting for Unclaimed…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+undo_persistence FAIL undo_persistence completed Page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[data-score=\"60\"]")
+    - locator resolved to <button class="q" type="button" data-score="60">60</button>
+  - attempting click action
+    2 × waiting for element to 
+CONT PASS account-based undo: Undo is enabled on the same account's new phone 
+CONT PASS account-based undo: the new phone undoes the move made on the old phone 
+CONT PASS guest phone: keys typed then deleted are not kept (buffer stays short), the next score is accepted once (0, 1)
+CONT PASS guest bust opens 'darts at double' on the guest only 
+CONT PASS after a scoreboard reload the guest's answer is accepted (stats kept) 2
+CONT PASS after the guest's phone reloads the question is shown again 
+CONT PASS …and its answer is applied once 
+CONT PASS scoreboard's own question opens 
+CONT PASS after reloading, the scoreboard shows its own question again 
+CONT PASS …and the answer is saved 
+CONT PASS after a takeover the guest's answer is accepted by the new scoreboard 
+CONT PASS 3 darts queued while the scoreboard was away: exactly 3 revisions, in order {"15":0,"16":0,"17":0,"18":0,"19":1,"20":3,"25":0}
+CONT PASS no duplicate applies afterwards 
+CONT PASS no JavaScript errors []
+TOTAL 24/26 PASS
+⚠  Script exited unsuccessfully (code 1)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+Error: Script "python3 phase4/phase4_client.py" exited with code 1
