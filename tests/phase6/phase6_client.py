@@ -97,6 +97,9 @@ def tap_to_set(br):
     B.E("gameTap({remainder:'1'})"); until(lambda: not B.E("gOut.length"), 15); synced(devs, code)
     ok(G, "Tap-to-Set from a guest phone: typing the new remaining score and tapping it scores 46 on the scoreboard; identical",
        A.E("match.leg.p[1].score") == before - 46 and A.E("match.tlog[match.tlog.length-1].v") == 46 and norm(A) == norm(B))
+    ns = (A.E("JSON.stringify(window.dartsNetStats)"), B.E("JSON.stringify(window.dartsNetStats)"))
+    ok(G, "connection timings are measured (scoreboard saves, phone moves) for the staging banner",
+       json.loads(ns[0])["save"] and json.loads(ns[1])["move"] and all(0 <= v < 30000 for v in json.loads(ns[0])["save"] + json.loads(ns[1])["move"]), ns)
     to_b(A, devs, code); r0 = rev(code)
     for ch in "999": B.E(f"gameTap({{digit:'{ch}'}})")
     B.E("gameTap({remainder:'1'})"); time.sleep(1.5)
@@ -111,8 +114,11 @@ def camera_guest(br):
         ("cricket", [{"n": 20, "m": 3}, {"n": 19, "m": 2}, {"n": 5, "m": 1}], "match.leg.p[1].marks[20]===3 && match.leg.p[1].marks[19]===2 && match.cur===0"),
         ("shanghai", [{"n": 1, "m": 3}, {"n": 1, "m": 1}, {"n": 7, "m": 1}], "match.cur===0 && match.leg.p[1].total===4"),
         ("halveit", [{"n": 20, "m": 1}, {"n": 20, "m": 2}, {"n": 3, "m": 1}], "match.cur===0 && match.leg.p[1].total===60"),
+        ("catch40", [{"n": 17, "m": 3}, {"n": 5, "m": 2}], "(e=>e.k==='co' && e.p===1 && e.co && e.darts===2 && e.start===61)(match.tlog[match.tlog.length-1])"),
+        ("catch40", [{"n": 20, "m": 3}, {"n": 1, "m": 1}], "(e=>e.k==='co' && e.p===1 && e.bust && e.start===61)(match.tlog[match.tlog.length-1])"),
+        ("catch40", [{"n": 20, "m": 1}, {"n": 5, "m": 1}, {"n": 0, "m": 0}], "(e=>e.k==='co' && e.p===1 && !e.bust && e.v===25 && e.left===36)(match.tlog[match.tlog.length-1])"),
     ]:
-        A, B, code = two(br, f"cam{game}", game); devs = [A, B]
+        A, B, code = two(br, f"cam{game}{len(darts)}{darts[-1]['m']}", game); devs = [A, B]
         if A.E("match.cur") != 1:
             A.E("dialog=null; match.cur=1; save(); render()"); synced(devs, code)
         r0 = rev(code)
@@ -185,6 +191,29 @@ def rollback(br):
        d.pg.evaluate("()=>T('JSON.stringify(match)')") == old_match and d.E("hist.length") == 2 and not d.errs, d.errs[:2])
     d.ctx.close()
 
+PASTE = """([sel, v]) => { const el = document.querySelector(sel); el.focus(); el.value = v;
+  el.dispatchEvent(new InputEvent('input', { bubbles:true, inputType:'insertFromPaste', data:v })); return el.value; }"""
+def join_code(br):
+    G = "JOINCODE"
+    A = dev(br, "A", "jc-a@example.com", "Ann Host"); B = dev(br, "B", "jc-b@example.com", "Bob Guest"); C = dev(br, "C", "jc-c@example.com", "Cal Link")
+    code = t4.host(A, "501", ["Ann Host", "Bob Guest", "Cal Link"], 1, 3)
+    B.click(".home-online"); B.pg.fill("#joincode", f" {code[:2].lower()} {code[2:].lower()} ")
+    typed = B.E("document.getElementById('joincode').value")
+    B.E("document.getElementById('joincode').value=''")
+    pasted = B.pg.evaluate(PASTE, ["#joincode", f"  {code[:2]}-{code[2:].lower()} \n"])
+    B.click('[data-act="join"]')
+    ok(G, "room code typed or pasted with spaces, a dash, lower case or a new line is read as the code and joins",
+       typed == code and pasted == code and until(lambda: B.pg.locator('.ov [data-act="confirmJoin"]').count(), 8), (typed, pasted, said(B)[-80:]))
+    until(lambda: A.E("!!(online && online.host)"), 5); A.E("loadInviteKeys()"); until(lambda: A.E("!!inviteKeys"), 8)
+    link = A.E("inviteLink('player')")
+    C.click(".home-online"); C.pg.evaluate(PASTE, ["#joincode", f"Join my darts game: {link}"]); C.click('[data-act="join"]')
+    claim = until(lambda: C.pg.locator('.ov [data-claim="2"]').is_visible(), 10)
+    mem = admin("GET", f"games/{code}/members/{C.E('user.uid')}", NS) or {}
+    ok(G, "a whole player invitation link pasted into the code box joins through the link (member straight away, seat dialog)",
+       claim and mem.get("role") == "player", (mem, C.E("JSON.stringify(joinState && joinState.mode)")))
+    errs = A.errs + B.errs + C.errs; ok(G, "no JavaScript errors", not errs, errs[:3])
+    for d in (A, B, C): d.ctx.close()
+
 def rules_order(br):
     """If the new app goes live while the database still has today's production rules (or the rules are rolled back
     to them), online play still works: those rules let any signed-in user read/write games."""
@@ -210,7 +239,7 @@ def main():
     with sync_playwright() as p:
         h.Dev.__init__.__defaults__ = ("new", True)
         for name, fn in (("pending", pending), ("prefs", prefs_mismatch), ("takeover", takeover_midwrite), ("tapset", tap_to_set),
-                         ("camera", camera_guest), ("idbquota", idb_quota), ("motion", reduced_motion), ("rollback", rollback), ("rulesorder", rules_order)):
+                         ("camera", camera_guest), ("idbquota", idb_quota), ("motion", reduced_motion), ("rollback", rollback), ("rulesorder", rules_order), ("joincode", join_code)):
             if only and name not in only.split(","): continue
             br = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
             try: fn(br)

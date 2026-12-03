@@ -18,7 +18,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 def git(*a): return subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, check=True).stdout
 branch = git("rev-parse", "--abbrev-ref", "HEAD").decode().strip()
 if not branch.startswith("staging/"): sys.exit(f"Refusing: run this on a staging/ branch (now on {branch}).")
-base = git("rev-parse", "HEAD").decode().strip()
+base = git("rev-parse", os.environ.get("STAGING_BASE") or "HEAD").decode().strip()   # the tested commit whose files this tree holds
 
 STAGING_CFG = '''const FIREBASE_CONFIG = { /* STAGING: darts-scorer-staging only (public web config) */
   apiKey: "AIzaSyCMNJID6i6ifj1aO7SGrSI_Ne4ium5ryps",
@@ -42,11 +42,18 @@ def index(s):
     s = one(s, r"const EMAILJS = \{[^\n]*", lambda m: "const EMAILJS = null; /* STAGING: email disabled */")
     s = one(s, r"const MAILER = \{[^\n]*", lambda m: "const MAILER = null; /* STAGING: production email disabled */")
     s = one(s, r"<title>Darts Scorer</title>", lambda m: "<title>Darts Scorer STAGING</title>")
-    banner = ('<!-- STAGING: test banner (pointer-events:none; thin stripe during play so gameplay layout is unchanged) -->\n'
-              '<style>#stg-banner{position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;background:#ffb300;color:#111;font:700 12px/20px system-ui,sans-serif;text-align:center;letter-spacing:.02em;white-space:nowrap;overflow:hidden}\n'
-              'body:not(.stg-game){padding-top:20px}body.stg-game #stg-banner{height:4px;font-size:0;background:repeating-linear-gradient(45deg,#ffb300 0 8px,#111 8px 16px)}</style>\n'
-              f'<div id="stg-banner" role="note">STAGING · security hardening {base[:7]} · test data only · email off</div>\n'
-              '<script>new MutationObserver(()=>document.body.classList.toggle("stg-game",!!document.querySelector("#app .game"))).observe(document.documentElement,{subtree:true,childList:true});</script>\n')
+    banner = ('<!-- STAGING: test banner (pointer-events:none; thin stripe during play so gameplay layout is unchanged).\n'
+              '     Shows the Firebase project actually in use and the connection timings the app measures (window.dartsNetStats). -->\n'
+              '<style>#stg-banner{position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;background:#ffb300;color:#111;font:700 11px/15px system-ui,sans-serif;text-align:center;padding:2px 4px}\n'
+              'body.stg-game #stg-banner{height:4px;padding:0;font-size:0;overflow:hidden;background:repeating-linear-gradient(45deg,#ffb300 0 8px,#111 8px 16px)}</style>\n'
+              f'<div id="stg-banner" role="note">STAGING · security {base[:7]} · test data only · email off</div>\n'
+              '<script>(()=>{const b=document.getElementById("stg-banner"),med=a=>{if(!a||!a.length)return"–";const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]+" ms"};let last="";\n'
+              'const tick=()=>{const g=!!document.querySelector("#app .game");document.body.classList.toggle("stg-game",g);\n'
+              ' let pid="?";try{pid=firebase.apps.length?firebase.app().options.projectId:"not loaded"}catch(e){}\n'
+              ' const n=window.dartsNetStats||{};\n'
+              f' const h="STAGING · security {base[:7]} · project <u>"+pid+"</u> · email off<br>board saves "+med(n.save)+" · phone moves "+med(n.move)+" (median of last "+Math.max((n.save||[]).length,(n.move||[]).length)+")";if(h!==last){{last=h;b.innerHTML=h;}}\n'
+              ' document.body.style.paddingTop=g?"":b.offsetHeight+"px";};\n'
+              'new MutationObserver(tick).observe(document.documentElement,{subtree:true,childList:true});setInterval(tick,2000);tick();})();</script>\n')
     s = one(s, r"<body>\n", lambda m: "<body>\n" + banner)
     s = s.replace('<div class="gp-kicker">GAME ON</div>', '<div class="gp-kicker">STAGING</div>')
     return s
@@ -92,6 +99,47 @@ for f in "${ALLOW[@]}"; do cp "$f" dist/; done
 echo "dist/ ready: ${#ALLOW[@]} files"; (cd dist && sha256sum "${ALLOW[@]}")
 ''')
 os.chmod(os.path.join(ROOT, "scripts", "build-staging.sh"), 0o755)
+open(os.path.join(ROOT, "scripts", "staging-rules.sh"), "w").write(r"""#!/usr/bin/env bash
+# Staging-only helper for the owner (Cloud Shell). Every action names darts-scorer-staging explicitly and asks you to
+# type the project id before anything is written. It cannot target production: the id is fixed below.
+#   bash scripts/staging-rules.sh check                 # who am I, which projects, staging hosting channels (read-only)
+#   bash scripts/staging-rules.sh backup-data           # staging database -> ~/stg-backup/ (read-only, private)
+#   bash scripts/staging-rules.sh publish transitional  # needs ~/stg-backup/staging-rules-original.json first
+#   bash scripts/staging-rules.sh publish final
+#   bash scripts/staging-rules.sh restore               # puts ~/stg-backup/staging-rules-original.json back
+set -euo pipefail
+cd "$(dirname "$0")/.."
+PROJECT=darts-scorer-staging
+BK="$HOME/stg-backup"; ORIG="$BK/staging-rules-original.json"
+confirm(){ read -r -p "Type the project id to confirm ($PROJECT): " x; [ "$x" = "$PROJECT" ] || { echo "Cancelled."; exit 1; }; }
+pub(){
+  local f="$1"; python3 -m json.tool "$f" >/dev/null || { echo "ABORT: $f is not valid JSON"; exit 1; }
+  local tmp; tmp="$(mktemp -d)"; printf '{"database":{"rules":"%s"}}\n' "$f" > "$tmp/firebase.json"
+  echo "Publishing $(basename "$f") ($(wc -c < "$f") bytes, sha256 $(sha256sum "$f" | cut -c1-12)) to Realtime Database rules of $PROJECT."
+  confirm
+  firebase deploy --only database --project "$PROJECT" --config "$tmp/firebase.json"
+  rm -rf "$tmp"
+}
+case "${1:-}" in
+  check)
+    firebase login:list || true
+    firebase projects:list | grep -E "Project ID|$PROJECT" || { echo "ABORT: $PROJECT not visible to this account"; exit 1; }
+    firebase hosting:channel:list --project "$PROJECT" ;;
+  backup-data)
+    mkdir -p "$BK"; chmod 700 "$BK"; out="$BK/staging-data-$(date +%Y%m%d-%H%M%S).json"
+    firebase database:get / --project "$PROJECT" > "$out"; chmod 600 "$out"
+    echo "Saved $out ($(wc -c < "$out") bytes). Private: never upload it." ;;
+  publish)
+    [ -s "$ORIG" ] || { echo "ABORT: back up the current staging rules first: console -> darts-scorer-staging -> Realtime Database -> Rules -> copy all, then:  nano $ORIG  (paste, save)"; exit 1; }
+    python3 -m json.tool "$ORIG" >/dev/null || { echo "ABORT: $ORIG is not valid JSON"; exit 1; }
+    case "${2:-}" in transitional|final) pub "$PWD/rules/database.rules.$2.json" ;; *) echo "publish transitional|final"; exit 1 ;; esac ;;
+  restore)
+    [ -s "$ORIG" ] || { echo "ABORT: $ORIG not found"; exit 1; }
+    pub "$ORIG" ;;
+  *) sed -n '2,8p' "$0"; exit 1 ;;
+esac
+""")
+os.chmod(os.path.join(ROOT, "scripts", "staging-rules.sh"), 0o755)
 gi = os.path.join(ROOT, ".gitignore"); g = open(gi).read()
 for line in ("dist/", ".firebase/"):
     if line not in g.split("\n"): g += line + "\n"
@@ -112,25 +160,25 @@ transition plan: `SECURITY-V1-RELEASE.md`.
   `scripts/build-staging.sh` (11-file allowlist, safety checks, SHA-256 list), this file.
 
 ## Isolation
-- Separate origin: deploy to a **preview channel** (`security-v1`), not the live staging site, so the earlier
-  staging build at https://darts-scorer-staging.web.app stays as it is.
-- Separate data: the darts-scorer-staging database and accounts. No production project in any served file.
-- Shared caveat: the preview channel uses the same staging **database** as the earlier staging build. Publishing the
-  transitional rules there (step 2) retires the `players` grant for that older staging build too.
+- Own origin: a **preview channel** (`security-v1`), so the permanent staging site https://darts-scorer-staging.web.app
+  (the graphical build) is not changed.
+- Own data: the darts-scorer-staging database and accounts; no production project in any served file (checked by
+  `scripts/build-staging.sh`). The banner shows the Firebase project actually in use and the measured connection times.
+- Shared: the preview and the permanent staging site use the **same staging database**, so rule changes affect both
+  (see SECURITY-V1-RELEASE.md §2 for the restore step).
 
-## Deploy (Cloud Shell, owner only, after approval)
+## Owner steps (Cloud Shell), after approval: SECURITY-V1-RELEASE.md §2
 ```bash
 cd ~/darts-scorer && git fetch origin && git checkout staging/security-hardening-v1 && git pull --ff-only
-git log -1 --format=%H                     # must equal the staging commit reported on issue #10
-bash scripts/build-staging.sh              # safety checks + dist/ + SHA-256 list (compare with issue #10)
+git log -1 --format=%H                         # must equal the staging commit on issue #10
+bash scripts/staging-rules.sh check            # identity: account, project list, hosting channels (read-only)
+bash scripts/staging-rules.sh backup-data      # private copy of the staging database (read-only)
+# console: copy the current staging rules into ~/stg-backup/staging-rules-original.json (nano)
+bash scripts/build-staging.sh                  # safety checks + SHA-256 list (compare with issue #10)
 firebase hosting:channel:deploy security-v1 --project darts-scorer-staging --expires 14d
+bash scripts/staging-rules.sh publish transitional   # phase A
+bash scripts/staging-rules.sh publish final          # phase B
+bash scripts/staging-rules.sh restore                # end: the original staging rules back
 ```
-Firebase prints the channel URL (`https://darts-scorer-staging--security-v1-….web.app`). If sign-in says the domain
-isn't authorised: Firebase console (darts-scorer-staging) → Authentication → Settings → Authorized domains → add it.
-
-## Staging database rules (owner only, after approval, staging project only)
-1. Console → darts-scorer-staging → Realtime Database → Rules → copy the current rules into a private note (rollback).
-2. Paste `rules/database.rules.transitional.json` from this branch → Publish. (Final rules later, after the
-   transition test; see SECURITY-V1-RELEASE.md.)
 ''')
 print("staging overlay applied on", branch, "from", base)
