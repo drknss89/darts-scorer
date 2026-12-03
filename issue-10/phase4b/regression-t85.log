@@ -1,0 +1,39 @@
+== metallic
+   active name     min 1.00 LOW: [('light #ffffff', 1.0), ('light #ffd166', 1.44)]
+   waiting name    min 7.22 
+   average         min 1.18 LOW: [('pub', 4.29), ('sunset', 4.47), ('pink', 4.28), ('gold', 4.43), ('light #ffffff', 1.18)]
+   legs            min 15.98 
+   active score    min 15.98 
+   waiting score   min 16.66 
+   preview         min 15.98 
+   round number    min 1.00 LOW: [('icon', 4.37), ('pub', 3.67), ('ocean', 4.03), ('sunset', 3.85), ('pink', 4.02)]
+   mode            min 13.12 
+   bust cell       min 3.98 LOW: [('icon', 4.01), ('classic', 4.01), ('pub', 3.98), ('ocean', 3.99), ('sunset', 4.02)]
+   hit cell        min 7.22 
+   left cell       min 7.22 
+== arcade
+   active name     min 1.00 LOW: [('light #ffffff', 1.0), ('light #ffd166', 1.44)]
+   waiting name    min 7.22 
+   average         min 1.18 LOW: [('pub', 4.29), ('sunset', 4.47), ('pink', 4.28), ('gold', 4.43), ('light #ffffff', 1.18)]
+   legs            min 15.98 
+   active score    min 15.98 
+   waiting score   min 16.66 
+   preview         min 15.98 
+   round number    min 1.00 LOW: [('icon', 4.37), ('pub', 3.67), ('ocean', 4.03), ('sunset', 3.85), ('pink', 4.02)]
+   mode            min 13.12 
+   bust cell       min 3.98 LOW: [('icon', 4.01), ('classic', 4.01), ('pub', 3.98), ('ocean', 3.99), ('sunset', 4.02)]
+   hit cell        min 7.22 
+   left cell       min 7.22 
+== tournament
+   active name     min 1.00 LOW: [('light #ffffff', 1.0), ('light #ffd166', 1.44)]
+   waiting name    min 7.22 
+   average         min 1.18 LOW: [('pub', 4.29), ('sunset', 4.47), ('pink', 4.28), ('gold', 4.43), ('light #ffffff', 1.18)]
+   legs            min 15.98 
+   active score    min 15.98 
+   waiting score   min 16.66 
+   preview         min 15.98 
+   round number    min 1.00 LOW: [('icon', 4.37), ('pub', 3.67), ('ocean', 4.03), ('sunset', 3.85), ('pink', 4.02)]
+   mode            min 13.12 
+   bust cell       min 3.98 LOW: [('icon', 4.01), ('classic', 4.01), ('pub', 3.98), ('ocean', 3.99), ('sunset', 4.02)]
+   hit cell        min 7.22 
+   left cell       min 7.22 

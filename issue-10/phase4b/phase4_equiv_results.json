@@ -1,0 +1,266 @@
+[
+ [
+  "EQ3",
+  "PASS",
+  "601 (3p): 60 taps (55 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "501 (3p): 60 taps (57 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "301 (3p): 60 taps (41 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "101 (3p): 60 taps (46 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "no JavaScript errors during the EQ3 replay",
+  "[]"
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "medley (3p): 60 taps (2 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "cricket (3p): 60 taps (38 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "cutthroat (3p): 60 taps (46 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "hammer (3p): 60 taps (34 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "no JavaScript errors during the EQ3 replay",
+  "[]"
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "killer (3p): 8 taps (5 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "halveit (3p): 60 taps (40 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "shanghai (3p): 42 taps (10 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "baseball (3p): 60 taps (37 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "no JavaScript errors during the EQ3 replay",
+  "[]"
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "golf (3p): 60 taps (40 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "atc (3p): 60 taps (34 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "atcd (3p): 60 taps (42 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "atct (3p): 60 taps (45 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "no JavaScript errors during the EQ3 replay",
+  "[]"
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "bobs (3p): 60 taps (37 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "countup (3p): 60 taps (21 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "jdc (3p): 60 taps (37 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "c121 (3p): 60 taps (0 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "no JavaScript errors during the EQ3 replay",
+  "[]"
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "catch40 (3p): 60 taps (10 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ3",
+  "PASS",
+  "no JavaScript errors during the EQ3 replay",
+  "[]"
+ ],
+ [
+  "EQ8",
+  "PASS",
+  "501 (8p): 60 taps (45 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ8",
+  "PASS",
+  "medley (8p): 60 taps (56 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ8",
+  "PASS",
+  "cricket (8p): 60 taps (52 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ8",
+  "PASS",
+  "cutthroat (8p): 60 taps (16 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ8",
+  "PASS",
+  "no JavaScript errors during the EQ8 replay",
+  "[]"
+ ],
+ [
+  "EQ8",
+  "PASS",
+  "killer (8p): 60 taps (37 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ8",
+  "PASS",
+  "halveit (8p): 60 taps (22 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ8",
+  "PASS",
+  "bobs (8p): 60 taps (29 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQ8",
+  "PASS",
+  "no JavaScript errors during the EQ8 replay",
+  "[]"
+ ],
+ [
+  "EQT",
+  "PASS",
+  "501 (4p, 2 teams): 60 taps (43 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQT",
+  "PASS",
+  "medley (4p, 2 teams): 60 taps (49 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQT",
+  "PASS",
+  "cricket (4p, 2 teams): 60 taps (35 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQT",
+  "PASS",
+  "shanghai (4p, 2 teams): 35 taps (13 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQT",
+  "PASS",
+  "no JavaScript errors during the EQT replay",
+  "[]"
+ ],
+ [
+  "EQT",
+  "PASS",
+  "countup (4p, 2 teams): 60 taps (57 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQT",
+  "PASS",
+  "catch40 (4p, 2 teams): 60 taps (25 on guest phones) -> every device byte-identical to local play",
+  ""
+ ],
+ [
+  "EQT",
+  "PASS",
+  "no JavaScript errors during the EQT replay",
+  "[]"
+ ]
+]

@@ -1,0 +1,74 @@
+[
+ {
+  "name": "2p 501, best of 5 legs (4 played), host+1 phone",
+  "actions": 96,
+  "full_kb": 6.5,
+  "peak_state_kb": 5.5,
+  "download_mb_4b": 0.82,
+  "download_mb_phase4": 0.9,
+  "games_per_10gb": 12230
+ },
+ {
+  "name": "2p 501 best of 5, + 2 spectators",
+  "actions": 96,
+  "full_kb": 6.5,
+  "peak_state_kb": 5.5,
+  "download_mb_4b": 1.64,
+  "download_mb_phase4": 1.8,
+  "games_per_10gb": 6115
+ },
+ {
+  "name": "2p Cricket, best of 5 (4 played), host+1 phone",
+  "actions": 164,
+  "full_kb": 11.2,
+  "peak_state_kb": 5.8,
+  "download_mb_4b": 1.69,
+  "download_mb_phase4": 2.51,
+  "games_per_10gb": 5922
+ },
+ {
+  "name": "8p 501, best of 3 (2.5 played), 3 devices + 1 spectator",
+  "actions": 225,
+  "full_kb": 16.2,
+  "peak_state_kb": 7.6,
+  "download_mb_4b": 7.02,
+  "download_mb_phase4": 10.98,
+  "games_per_10gb": 1424
+ },
+ {
+  "name": "8p Cricket, best of 3 (2.5 played), 3 devices + 1 spectator",
+  "actions": 410,
+  "full_kb": 34.1,
+  "peak_state_kb": 9.0,
+  "download_mb_4b": 15.24,
+  "download_mb_phase4": 38.56,
+  "games_per_10gb": 656
+ },
+ {
+  "name": "LONGEST 2p 501, 15 sets x 15 legs (225 legs), host+1 phone",
+  "actions": 5400,
+  "full_kb": 321.4,
+  "peak_state_kb": 5.5,
+  "download_mb_4b": 60.89,
+  "download_mb_phase4": 2201.79,
+  "games_per_10gb": 164
+ },
+ {
+  "name": "LONGEST 2p Cricket, 15 x 15 (225 legs), host+1 phone",
+  "actions": 9225,
+  "full_kb": 585.1,
+  "peak_state_kb": 5.8,
+  "download_mb_4b": 109.76,
+  "download_mb_phase4": 6838.63,
+  "games_per_10gb": 91
+ },
+ {
+  "name": "8p Cricket, 225 legs at pub pace, 3 devices + 1 spectator",
+  "actions": 36900,
+  "full_kb": 2800.9,
+  "peak_state_kb": 9.0,
+  "download_mb_4b": 1431.56,
+  "download_mb_phase4": 261769.04,
+  "games_per_10gb": 6
+ }
+]

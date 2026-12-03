@@ -1,0 +1,1543 @@
+{
+ "raw": {
+  "new/fresh": [
+   {
+    "who": "host",
+    "rev": 5,
+    "bytes": {
+     "host": [
+      2351,
+      1496
+     ],
+     "guest": [
+      0,
+      1452
+     ],
+     "spectator": [
+      0,
+      1452
+     ]
+    },
+    "latency_ms": {
+     "guest": 38,
+     "spectator": 30
+    },
+    "match_bytes": 1047,
+    "full_bytes": 1047
+   },
+   {
+    "who": "guest",
+    "rev": 6,
+    "bytes": {
+     "host": [
+      2827,
+      1916
+     ],
+     "guest": [
+      591,
+      1863
+     ],
+     "spectator": [
+      0,
+      1559
+     ]
+    },
+    "latency_ms": {
+     "spectator": 51
+    },
+    "match_bytes": 1132,
+    "full_bytes": 1132
+   },
+   {
+    "who": "host",
+    "rev": 7,
+    "bytes": {
+     "host": [
+      3071,
+      1710
+     ],
+     "guest": [
+      0,
+      1666
+     ],
+     "spectator": [
+      0,
+      1666
+     ]
+    },
+    "latency_ms": {
+     "guest": 33,
+     "spectator": 34
+    },
+    "match_bytes": 1217,
+    "full_bytes": 1217
+   },
+   {
+    "who": "guest",
+    "rev": 8,
+    "bytes": {
+     "host": [
+      3547,
+      2130
+     ],
+     "guest": [
+      591,
+      2077
+     ],
+     "spectator": [
+      0,
+      1773
+     ]
+    },
+    "latency_ms": {
+     "spectator": 54
+    },
+    "match_bytes": 1302,
+    "full_bytes": 1302
+   },
+   {
+    "who": "host",
+    "rev": 9,
+    "bytes": {
+     "host": [
+      3792,
+      1925
+     ],
+     "guest": [
+      0,
+      1881
+     ],
+     "spectator": [
+      0,
+      1881
+     ]
+    },
+    "latency_ms": {
+     "guest": 26,
+     "spectator": 30
+    },
+    "match_bytes": 1388,
+    "full_bytes": 1388
+   },
+   {
+    "who": "guest",
+    "rev": 10,
+    "bytes": {
+     "host": [
+      4271,
+      2347
+     ],
+     "guest": [
+      591,
+      2295
+     ],
+     "spectator": [
+      0,
+      1990
+     ]
+    },
+    "latency_ms": {
+     "spectator": 65
+    },
+    "match_bytes": 1474,
+    "full_bytes": 1474
+   },
+   {
+    "who": "host",
+    "rev": 11,
+    "bytes": {
+     "host": [
+      4515,
+      2141
+     ],
+     "guest": [
+      0,
+      2097
+     ],
+     "spectator": [
+      0,
+      2097
+     ]
+    },
+    "latency_ms": {
+     "guest": 31,
+     "spectator": 42
+    },
+    "match_bytes": 1559,
+    "full_bytes": 1559
+   },
+   {
+    "who": "guest",
+    "rev": 12,
+    "bytes": {
+     "host": [
+      4994,
+      2562
+     ],
+     "guest": [
+      592,
+      2509
+     ],
+     "spectator": [
+      0,
+      2204
+     ]
+    },
+    "latency_ms": {
+     "spectator": 64
+    },
+    "match_bytes": 1644,
+    "full_bytes": 1644
+   },
+   {
+    "who": "host",
+    "rev": 13,
+    "bytes": {
+     "host": [
+      5241,
+      2355
+     ],
+     "guest": [
+      0,
+      2311
+     ],
+     "spectator": [
+      0,
+      2311
+     ]
+    },
+    "latency_ms": {
+     "guest": 30,
+     "spectator": 30
+    },
+    "match_bytes": 1729,
+    "full_bytes": 1729
+   },
+   {
+    "who": "guest",
+    "rev": 14,
+    "bytes": {
+     "host": [
+      5722,
+      2776
+     ],
+     "guest": [
+      592,
+      2723
+     ],
+     "spectator": [
+      0,
+      2418
+     ]
+    },
+    "latency_ms": {
+     "spectator": 61
+    },
+    "match_bytes": 1814,
+    "full_bytes": 1814
+   },
+   {
+    "who": "host",
+    "rev": 15,
+    "bytes": {
+     "host": [
+      5969,
+      2569
+     ],
+     "guest": [
+      0,
+      2525
+     ],
+     "spectator": [
+      0,
+      2525
+     ]
+    },
+    "latency_ms": {
+     "guest": 23,
+     "spectator": 39
+    },
+    "match_bytes": 1899,
+    "full_bytes": 1899
+   },
+   {
+    "who": "guest",
+    "rev": 16,
+    "bytes": {
+     "host": [
+      6450,
+      2990
+     ],
+     "guest": [
+      592,
+      2937
+     ],
+     "spectator": [
+      0,
+      2632
+     ]
+    },
+    "latency_ms": {
+     "spectator": 63
+    },
+    "match_bytes": 1984,
+    "full_bytes": 1984
+   }
+  ],
+  "new/load100k": {
+   "host": [
+    107812,
+    103313
+   ],
+   "guest": [
+    0,
+    103269
+   ],
+   "spectator": [
+    0,
+    103269
+   ]
+  },
+  "new/grown100k": [
+   {
+    "who": "host",
+    "rev": 18,
+    "bytes": {
+     "host": [
+      9155,
+      4872
+     ],
+     "guest": [
+      0,
+      4828
+     ],
+     "spectator": [
+      0,
+      4828
+     ]
+    },
+    "latency_ms": {
+     "guest": 47,
+     "spectator": 52
+    },
+    "match_bytes": 3716,
+    "full_bytes": 81436
+   },
+   {
+    "who": "guest",
+    "rev": 19,
+    "bytes": {
+     "host": [
+      9638,
+      5293
+     ],
+     "guest": [
+      592,
+      5240
+     ],
+     "spectator": [
+      0,
+      4935
+     ]
+    },
+    "latency_ms": {
+     "spectator": 67
+    },
+    "match_bytes": 3801,
+    "full_bytes": 81521
+   },
+   {
+    "who": "host",
+    "rev": 20,
+    "bytes": {
+     "host": [
+      9887,
+      5086
+     ],
+     "guest": [
+      0,
+      5042
+     ],
+     "spectator": [
+      0,
+      5042
+     ]
+    },
+    "latency_ms": {
+     "guest": 43,
+     "spectator": 52
+    },
+    "match_bytes": 3886,
+    "full_bytes": 81606
+   },
+   {
+    "who": "guest",
+    "rev": 21,
+    "bytes": {
+     "host": [
+      10370,
+      5507
+     ],
+     "guest": [
+      592,
+      5454
+     ],
+     "spectator": [
+      0,
+      5149
+     ]
+    },
+    "latency_ms": {
+     "spectator": 87
+    },
+    "match_bytes": 3971,
+    "full_bytes": 81691
+   },
+   {
+    "who": "host",
+    "rev": 22,
+    "bytes": {
+     "host": [
+      10620,
+      5301
+     ],
+     "guest": [
+      0,
+      5257
+     ],
+     "spectator": [
+      0,
+      5257
+     ]
+    },
+    "latency_ms": {
+     "guest": 48,
+     "spectator": 45
+    },
+    "match_bytes": 4057,
+    "full_bytes": 81777
+   },
+   {
+    "who": "guest",
+    "rev": 23,
+    "bytes": {
+     "host": [
+      10728,
+      5723
+     ],
+     "guest": [
+      592,
+      5670
+     ],
+     "spectator": [
+      0,
+      5365
+     ]
+    },
+    "latency_ms": {
+     "spectator": 79
+    },
+    "match_bytes": 4143,
+    "full_bytes": 81863
+   }
+  ],
+  "new/load390k": {
+   "host": [
+    310537,
+    303463
+   ],
+   "guest": [
+    0,
+    303419
+   ],
+   "spectator": [
+    0,
+    303419
+   ]
+  },
+  "new/grown390k": [
+   {
+    "who": "host",
+    "rev": 25,
+    "bytes": {
+     "host": [
+      12804,
+      7287
+     ],
+     "guest": [
+      0,
+      7243
+     ],
+     "spectator": [
+      0,
+      7243
+     ]
+    },
+    "latency_ms": {
+     "guest": 61,
+     "spectator": 78
+    },
+    "match_bytes": 5631,
+    "full_bytes": 317231
+   },
+   {
+    "who": "guest",
+    "rev": 26,
+    "bytes": {
+     "host": [
+      13034,
+      7708
+     ],
+     "guest": [
+      592,
+      7655
+     ],
+     "spectator": [
+      0,
+      7350
+     ]
+    },
+    "latency_ms": {
+     "spectator": 161
+    },
+    "match_bytes": 5716,
+    "full_bytes": 317316
+   },
+   {
+    "who": "host",
+    "rev": 27,
+    "bytes": {
+     "host": [
+      13030,
+      7501
+     ],
+     "guest": [
+      0,
+      7457
+     ],
+     "spectator": [
+      0,
+      7457
+     ]
+    },
+    "latency_ms": {
+     "guest": 64,
+     "spectator": 64
+    },
+    "match_bytes": 5801,
+    "full_bytes": 317401
+   },
+   {
+    "who": "guest",
+    "rev": 28,
+    "bytes": {
+     "host": [
+      13260,
+      7922
+     ],
+     "guest": [
+      592,
+      7869
+     ],
+     "spectator": [
+      0,
+      7564
+     ]
+    },
+    "latency_ms": {
+     "spectator": 173
+    },
+    "match_bytes": 5886,
+    "full_bytes": 317486
+   },
+   {
+    "who": "host",
+    "rev": 30,
+    "bytes": {
+     "host": [
+      13084,
+      7715
+     ],
+     "guest": [
+      0,
+      7671
+     ],
+     "spectator": [
+      0,
+      7671
+     ]
+    },
+    "latency_ms": {
+     "guest": 70,
+     "spectator": 73
+    },
+    "match_bytes": 5971,
+    "full_bytes": 317571
+   },
+   {
+    "who": "guest",
+    "rev": 31,
+    "bytes": {
+     "host": [
+      13313,
+      8136
+     ],
+     "guest": [
+      592,
+      8083
+     ],
+     "spectator": [
+      0,
+      7778
+     ]
+    },
+    "latency_ms": {
+     "spectator": 108
+    },
+    "match_bytes": 6056,
+    "full_bytes": 317656
+   }
+  ],
+  "new/load1500k": {
+   "host": [
+    1297561,
+    1248771
+   ],
+   "guest": [
+    2,
+    1248727
+   ],
+   "spectator": [
+    2,
+    1248727
+   ]
+  },
+  "new/grown1500k": [
+   {
+    "who": "host",
+    "rev": 33,
+    "bytes": {
+     "host": [
+      48006,
+      5927
+     ],
+     "guest": [
+      0,
+      5883
+     ],
+     "spectator": [
+      0,
+      5883
+     ]
+    },
+    "latency_ms": {
+     "guest": 180,
+     "spectator": 175
+    },
+    "match_bytes": 4555,
+    "full_bytes": 1221969
+   },
+   {
+    "who": "guest",
+    "rev": 34,
+    "bytes": {
+     "host": [
+      48234,
+      6348
+     ],
+     "guest": [
+      592,
+      6295
+     ],
+     "spectator": [
+      0,
+      5990
+     ]
+    },
+    "latency_ms": {
+     "spectator": 381
+    },
+    "match_bytes": 4640,
+    "full_bytes": 1222054
+   },
+   {
+    "who": "host",
+    "rev": 35,
+    "bytes": {
+     "host": [
+      48228,
+      6141
+     ],
+     "guest": [
+      0,
+      6097
+     ],
+     "spectator": [
+      0,
+      6097
+     ]
+    },
+    "latency_ms": {
+     "guest": 216,
+     "spectator": 223
+    },
+    "match_bytes": 4725,
+    "full_bytes": 1222139
+   },
+   {
+    "who": "guest",
+    "rev": 36,
+    "bytes": {
+     "host": [
+      48456,
+      6562
+     ],
+     "guest": [
+      592,
+      6509
+     ],
+     "spectator": [
+      0,
+      6204
+     ]
+    },
+    "latency_ms": {
+     "spectator": 253
+    },
+    "match_bytes": 4810,
+    "full_bytes": 1222224
+   },
+   {
+    "who": "host",
+    "rev": 37,
+    "bytes": {
+     "host": [
+      48340,
+      6355
+     ],
+     "guest": [
+      0,
+      6311
+     ],
+     "spectator": [
+      0,
+      6311
+     ]
+    },
+    "latency_ms": {
+     "guest": 206,
+     "spectator": 227
+    },
+    "match_bytes": 4895,
+    "full_bytes": 1222309
+   },
+   {
+    "who": "guest",
+    "rev": 38,
+    "bytes": {
+     "host": [
+      48566,
+      6776
+     ],
+     "guest": [
+      592,
+      6723
+     ],
+     "spectator": [
+      0,
+      6418
+     ]
+    },
+    "latency_ms": {
+     "spectator": 286
+    },
+    "match_bytes": 4980,
+    "full_bytes": 1222394
+   }
+  ],
+  "old/fresh": [
+   {
+    "rev": 23,
+    "bytes": {
+     "host": [
+      59849,
+      59879
+     ],
+     "viewer": [
+      0,
+      59835
+     ]
+    },
+    "match_bytes": 2567,
+    "hist_bytes": 41165
+   },
+   {
+    "rev": 24,
+    "bytes": {
+     "host": [
+      62980,
+      63010
+     ],
+     "viewer": [
+      0,
+      62966
+     ]
+    },
+    "match_bytes": 2652,
+    "hist_bytes": 43309
+   },
+   {
+    "rev": 26,
+    "bytes": {
+     "host": [
+      68984,
+      69014
+     ],
+     "viewer": [
+      0,
+      68970
+     ]
+    },
+    "match_bytes": 2737,
+    "hist_bytes": 47490
+   },
+   {
+    "rev": 27,
+    "bytes": {
+     "host": [
+      71964,
+      71994
+     ],
+     "viewer": [
+      0,
+      71950
+     ]
+    },
+    "match_bytes": 2822,
+    "hist_bytes": 49527
+   },
+   {
+    "rev": 28,
+    "bytes": {
+     "host": [
+      74944,
+      74974
+     ],
+     "viewer": [
+      0,
+      74930
+     ]
+    },
+    "match_bytes": 2907,
+    "hist_bytes": 51564
+   },
+   {
+    "rev": 29,
+    "bytes": {
+     "host": [
+      77923,
+      77953
+     ],
+     "viewer": [
+      0,
+      77909
+     ]
+    },
+    "match_bytes": 2992,
+    "hist_bytes": 53600
+   },
+   {
+    "rev": 30,
+    "bytes": {
+     "host": [
+      80901,
+      80931
+     ],
+     "viewer": [
+      0,
+      80887
+     ]
+    },
+    "match_bytes": 3077,
+    "hist_bytes": 55635
+   },
+   {
+    "rev": 31,
+    "bytes": {
+     "host": [
+      83879,
+      83909
+     ],
+     "viewer": [
+      0,
+      83865
+     ]
+    },
+    "match_bytes": 3162,
+    "hist_bytes": 57670
+   },
+   {
+    "rev": 32,
+    "bytes": {
+     "host": [
+      86857,
+      86887
+     ],
+     "viewer": [
+      0,
+      86843
+     ]
+    },
+    "match_bytes": 3247,
+    "hist_bytes": 59705
+   },
+   {
+    "rev": 33,
+    "bytes": {
+     "host": [
+      89835,
+      89865
+     ],
+     "viewer": [
+      0,
+      89821
+     ]
+    },
+    "match_bytes": 3332,
+    "hist_bytes": 61740
+   },
+   {
+    "rev": 34,
+    "bytes": {
+     "host": [
+      92813,
+      92843
+     ],
+     "viewer": [
+      0,
+      92799
+     ]
+    },
+    "match_bytes": 3417,
+    "hist_bytes": 63775
+   },
+   {
+    "rev": 35,
+    "bytes": {
+     "host": [
+      95791,
+      95821
+     ],
+     "viewer": [
+      0,
+      95777
+     ]
+    },
+    "match_bytes": 3502,
+    "hist_bytes": 65810
+   }
+  ],
+  "old/grown100k": [
+   {
+    "rev": 57,
+    "bytes": {
+     "host": [
+      3045872,
+      3045902
+     ],
+     "viewer": [
+      0,
+      3045858
+     ]
+    },
+    "match_bytes": 83126,
+    "hist_bytes": 2076771
+   },
+   {
+    "rev": 58,
+    "bytes": {
+     "host": [
+      3048993,
+      3049023
+     ],
+     "viewer": [
+      0,
+      3048979
+     ]
+    },
+    "match_bytes": 83208,
+    "hist_bytes": 2078908
+   },
+   {
+    "rev": 60,
+    "bytes": {
+     "host": [
+      3054981,
+      3055011
+     ],
+     "viewer": [
+      0,
+      3054967
+     ]
+    },
+    "match_bytes": 83295,
+    "hist_bytes": 2083071
+   },
+   {
+    "rev": 61,
+    "bytes": {
+     "host": [
+      3057953,
+      3057983
+     ],
+     "viewer": [
+      0,
+      3057939
+     ]
+    },
+    "match_bytes": 83380,
+    "hist_bytes": 2085100
+   }
+  ],
+  "old/grown390k": [
+   {
+    "rev": 82,
+    "bytes": {
+     "host": [
+      11775584,
+      76
+     ],
+     "viewer": [
+      0,
+      0
+     ]
+    },
+    "match_bytes": 318751,
+    "hist_bytes": 7731973
+   },
+   {
+    "rev": 82,
+    "bytes": {
+     "host": [
+      11778713,
+      76
+     ],
+     "viewer": [
+      0,
+      0
+     ]
+    },
+    "match_bytes": 318751,
+    "hist_bytes": 7731973
+   },
+   {
+    "rev": 82,
+    "bytes": {
+     "host": [
+      11784713,
+      76
+     ],
+     "viewer": [
+      1,
+      0
+     ]
+    },
+    "match_bytes": 318751,
+    "hist_bytes": 7731973
+   },
+   {
+    "rev": 82,
+    "bytes": {
+     "host": [
+      11787691,
+      76
+     ],
+     "viewer": [
+      0,
+      0
+     ]
+    },
+    "match_bytes": 318751,
+    "hist_bytes": 7731973
+   }
+  ]
+ },
+ "storage": {
+  "new/late_join_download": 1552883,
+  "new/late_join_match_bytes": 1222394,
+  "new/storage": {
+   "arc": 1536212,
+   "claims": 172,
+   "lobby": 98,
+   "members": 277,
+   "meta": 70,
+   "presence": 45,
+   "secret": 82,
+   "session": 39,
+   "state": 6361,
+   "undo": 41827
+  },
+  "new/storage_total": 1585279,
+  "new/undo_steps": [
+   0,
+   210,
+   210,
+   210,
+   210,
+   210,
+   210,
+   31606,
+   209,
+   148,
+   118,
+   209,
+   209,
+   209,
+   209,
+   466,
+   208,
+   208,
+   208,
+   208,
+   208
+  ],
+  "old/storage_total": 11351498
+ },
+ "summary": {
+  "new/fresh/host": {
+   "n": 6,
+   "match_bytes": 1473.5,
+   "full_bytes": 1473.5,
+   "hist_bytes": 0.0,
+   "per_device": {
+    "host": {
+     "up_med": 4153.5,
+     "down_med": 2033.0
+    },
+    "guest": {
+     "up_med": 0.0,
+     "down_med": 1989.0
+    },
+    "spectator": {
+     "up_med": 0.0,
+     "down_med": 1989.0
+    }
+   },
+   "latency_ms": {
+    "guest": {
+     "p50": 30.5,
+     "p95": 33,
+     "max": 38,
+     "n": 6
+    },
+    "spectator": {
+     "p50": 32.0,
+     "p95": 39,
+     "max": 42,
+     "n": 6
+    }
+   }
+  },
+  "new/fresh/guest": {
+   "n": 6,
+   "match_bytes": 1559.0,
+   "full_bytes": 1559.0,
+   "hist_bytes": 0.0,
+   "per_device": {
+    "host": {
+     "up_med": 4632.5,
+     "down_med": 2454.5
+    },
+    "guest": {
+     "up_med": 591.5,
+     "down_med": 2402.0
+    },
+    "spectator": {
+     "up_med": 0.0,
+     "down_med": 2097.0
+    }
+   },
+   "latency_ms": {
+    "spectator": {
+     "p50": 62.0,
+     "p95": 64,
+     "max": 65,
+     "n": 6
+    }
+   }
+  },
+  "new/fresh/all": {
+   "n": 12,
+   "match_bytes": 1516.5,
+   "full_bytes": 1516.5,
+   "hist_bytes": 0.0,
+   "per_device": {
+    "host": {
+     "up_med": 4393.0,
+     "down_med": 2244.0
+    },
+    "guest": {
+     "up_med": 295.5,
+     "down_med": 2196.0
+    },
+    "spectator": {
+     "up_med": 0.0,
+     "down_med": 2043.5
+    }
+   },
+   "latency_ms": {
+    "guest": {
+     "p50": 30.5,
+     "p95": 33,
+     "max": 38,
+     "n": 6
+    },
+    "spectator": {
+     "p50": 46.5,
+     "p95": 64,
+     "max": 65,
+     "n": 12
+    }
+   }
+  },
+  "new/grown100k/host": {
+   "n": 3,
+   "match_bytes": 3886,
+   "full_bytes": 81606,
+   "hist_bytes": 0,
+   "per_device": {
+    "host": {
+     "up_med": 9887,
+     "down_med": 5086
+    },
+    "guest": {
+     "up_med": 0,
+     "down_med": 5042
+    },
+    "spectator": {
+     "up_med": 0,
+     "down_med": 5042
+    }
+   },
+   "latency_ms": {
+    "guest": {
+     "p50": 47,
+     "p95": 47,
+     "max": 48,
+     "n": 3
+    },
+    "spectator": {
+     "p50": 52,
+     "p95": 52,
+     "max": 52,
+     "n": 3
+    }
+   }
+  },
+  "new/grown100k/guest": {
+   "n": 3,
+   "match_bytes": 3971,
+   "full_bytes": 81691,
+   "hist_bytes": 0,
+   "per_device": {
+    "host": {
+     "up_med": 10370,
+     "down_med": 5507
+    },
+    "guest": {
+     "up_med": 592,
+     "down_med": 5454
+    },
+    "spectator": {
+     "up_med": 0,
+     "down_med": 5149
+    }
+   },
+   "latency_ms": {
+    "spectator": {
+     "p50": 79,
+     "p95": 79,
+     "max": 87,
+     "n": 3
+    }
+   }
+  },
+  "new/grown100k/all": {
+   "n": 6,
+   "match_bytes": 3928.5,
+   "full_bytes": 81648.5,
+   "hist_bytes": 0.0,
+   "per_device": {
+    "host": {
+     "up_med": 10128.5,
+     "down_med": 5297.0
+    },
+    "guest": {
+     "up_med": 296.0,
+     "down_med": 5248.5
+    },
+    "spectator": {
+     "up_med": 0.0,
+     "down_med": 5095.5
+    }
+   },
+   "latency_ms": {
+    "guest": {
+     "p50": 47,
+     "p95": 47,
+     "max": 48,
+     "n": 3
+    },
+    "spectator": {
+     "p50": 59.5,
+     "p95": 79,
+     "max": 87,
+     "n": 6
+    }
+   }
+  },
+  "new/grown390k/host": {
+   "n": 3,
+   "match_bytes": 5801,
+   "full_bytes": 317401,
+   "hist_bytes": 0,
+   "per_device": {
+    "host": {
+     "up_med": 13030,
+     "down_med": 7501
+    },
+    "guest": {
+     "up_med": 0,
+     "down_med": 7457
+    },
+    "spectator": {
+     "up_med": 0,
+     "down_med": 7457
+    }
+   },
+   "latency_ms": {
+    "guest": {
+     "p50": 64,
+     "p95": 64,
+     "max": 70,
+     "n": 3
+    },
+    "spectator": {
+     "p50": 73,
+     "p95": 73,
+     "max": 78,
+     "n": 3
+    }
+   }
+  },
+  "new/grown390k/guest": {
+   "n": 3,
+   "match_bytes": 5886,
+   "full_bytes": 317486,
+   "hist_bytes": 0,
+   "per_device": {
+    "host": {
+     "up_med": 13260,
+     "down_med": 7922
+    },
+    "guest": {
+     "up_med": 592,
+     "down_med": 7869
+    },
+    "spectator": {
+     "up_med": 0,
+     "down_med": 7564
+    }
+   },
+   "latency_ms": {
+    "spectator": {
+     "p50": 161,
+     "p95": 161,
+     "max": 173,
+     "n": 3
+    }
+   }
+  },
+  "new/grown390k/all": {
+   "n": 6,
+   "match_bytes": 5843.5,
+   "full_bytes": 317443.5,
+   "hist_bytes": 0.0,
+   "per_device": {
+    "host": {
+     "up_med": 13059.0,
+     "down_med": 7711.5
+    },
+    "guest": {
+     "up_med": 296.0,
+     "down_med": 7663.0
+    },
+    "spectator": {
+     "up_med": 0.0,
+     "down_med": 7510.5
+    }
+   },
+   "latency_ms": {
+    "guest": {
+     "p50": 64,
+     "p95": 64,
+     "max": 70,
+     "n": 3
+    },
+    "spectator": {
+     "p50": 93.0,
+     "p95": 161,
+     "max": 173,
+     "n": 6
+    }
+   }
+  },
+  "new/grown1500k/host": {
+   "n": 3,
+   "match_bytes": 4725,
+   "full_bytes": 1222139,
+   "hist_bytes": 0,
+   "per_device": {
+    "host": {
+     "up_med": 48228,
+     "down_med": 6141
+    },
+    "guest": {
+     "up_med": 0,
+     "down_med": 6097
+    },
+    "spectator": {
+     "up_med": 0,
+     "down_med": 6097
+    }
+   },
+   "latency_ms": {
+    "guest": {
+     "p50": 206,
+     "p95": 206,
+     "max": 216,
+     "n": 3
+    },
+    "spectator": {
+     "p50": 223,
+     "p95": 223,
+     "max": 227,
+     "n": 3
+    }
+   }
+  },
+  "new/grown1500k/guest": {
+   "n": 3,
+   "match_bytes": 4810,
+   "full_bytes": 1222224,
+   "hist_bytes": 0,
+   "per_device": {
+    "host": {
+     "up_med": 48456,
+     "down_med": 6562
+    },
+    "guest": {
+     "up_med": 592,
+     "down_med": 6509
+    },
+    "spectator": {
+     "up_med": 0,
+     "down_med": 6204
+    }
+   },
+   "latency_ms": {
+    "spectator": {
+     "p50": 286,
+     "p95": 286,
+     "max": 381,
+     "n": 3
+    }
+   }
+  },
+  "new/grown1500k/all": {
+   "n": 6,
+   "match_bytes": 4767.5,
+   "full_bytes": 1222181.5,
+   "hist_bytes": 0.0,
+   "per_device": {
+    "host": {
+     "up_med": 48287.0,
+     "down_med": 6351.5
+    },
+    "guest": {
+     "up_med": 296.0,
+     "down_med": 6303.0
+    },
+    "spectator": {
+     "up_med": 0.0,
+     "down_med": 6150.5
+    }
+   },
+   "latency_ms": {
+    "guest": {
+     "p50": 206,
+     "p95": 206,
+     "max": 216,
+     "n": 3
+    },
+    "spectator": {
+     "p50": 240.0,
+     "p95": 286,
+     "max": 381,
+     "n": 6
+    }
+   }
+  },
+  "old/fresh/all": {
+   "n": 12,
+   "match_bytes": 3034.5,
+   "full_bytes": 3034.5,
+   "hist_bytes": 54617.5,
+   "per_device": {
+    "host": {
+     "up_med": 79412.0,
+     "down_med": 79442.0
+    },
+    "viewer": {
+     "up_med": 0.0,
+     "down_med": 79398.0
+    }
+   },
+   "latency_ms": {}
+  },
+  "old/grown100k/all": {
+   "n": 4,
+   "match_bytes": 83251.5,
+   "full_bytes": 83251.5,
+   "hist_bytes": 2080989.5,
+   "per_device": {
+    "host": {
+     "up_med": 3051987.0,
+     "down_med": 3052017.0
+    },
+    "viewer": {
+     "up_med": 0.0,
+     "down_med": 3051973.0
+    }
+   },
+   "latency_ms": {}
+  },
+  "old/grown390k/all": {
+   "n": 4,
+   "match_bytes": 318751.0,
+   "full_bytes": 318751.0,
+   "hist_bytes": 7731973.0,
+   "per_device": {
+    "host": {
+     "up_med": 11781713.0,
+     "down_med": 76.0
+    },
+    "viewer": {
+     "up_med": 0.0,
+     "down_med": 0.0
+    }
+   },
+   "latency_ms": {}
+  }
+ }
+}

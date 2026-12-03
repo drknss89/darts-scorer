@@ -1,0 +1,64 @@
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 4400 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4400
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 4500 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4500
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection.
+i  Running script: python3 phase4b/phase4b_client.py
+RECOVER PASS rejected answer: the phone resets, and its next move clears that player's stale question on the scoreboard too (True, True, '{"entry":"","pending":null,"ddAsk":null,"coAsk":null,"mod":1}', None)
+RECOVER PASS …and both devices show the same game 
+RECOVER PASS refused write: the scoreboard reloads the last saved score (no silent difference) and says so (9, 9, "That score couldn't be saved online, so the scoreboard went back to the last saved score.")
+RECOVER PASS …and scoring carries on, both devices identical, undo still works 
+RECOVER PASS refused guest move: the guest is told, the scoreboard reloads, both identical (10, 10)
+RECOVER PASS no JavaScript errors []
+X01-2P PASS match finished (224 legs, 5400 turn-log entries, whole match 325,820 B) {'acts': 5400, 'legs': 224, 'maxActive': 5724, 'ms': 278669, 'over': 'match', 'size': 325820, 'tlog': 5400}
+X01-2P PASS state stays small: active state 4,002 B (largest sampled 5,724 B), 134 archived blocks (4002, 5724)
+X01-2P PASS every device holds the same whole match (byte-identical) 
+X01-2P PASS guest and spectator download per action stays small (guest 6,445 B, spectator 6,445 B) {'A': (11772.83462962963, 6494.534074074074), 'B': (0.0, 6444.904074074074), 'S': (0.0, 6444.904074074074)}
+X01-2P PASS record saved (39,675 B, cap 400,000) and its turn log rebuilt from the blocks equals the match's 39675
+X01-2P PASS 20 undos across the match/set/leg end: every device follows (byte-identical), no stats record kept for an unfinished match 
+X01-2P PASS scoreboard reload: whole match rebuilt from blocks + state, 20 undo steps restored 20
+X01-2P PASS replayed to the end again: devices identical, record saved again {'acts': 21, 'legs': 0, 'maxActive': 4002, 'ms': 1698, 'over': 'match', 'size': 325820, 'tlog': 5400}
+X01-2P PASS late spectator: whole match arrives once (422,494 B for a 325,820 B match) and matches 
+X01-2P PASS session end: host account history holds the complete stats of the long match []
+X01-2P PASS session end: guest account history holds the complete stats of the long match []
+X01-2P PASS no JavaScript errors []
+CR-2P PASS 210 legs built on the scoreboard, then sent in one write: every device holds the same whole match ({'acts': 8610, 'legs': 210, 'maxActive': 4795, 'ms': 88, 'over': None, 'size': 553017, 'tlog': 8820}, 3)
+CR-2P PASS match finished (224 legs, 9450 turn-log entries, whole match 593,026 B) {'acts': 615, 'legs': 14, 'maxActive': 5840, 'ms': 86993, 'over': 'match', 'size': 593026, 'tlog': 9450}
+CR-2P PASS state stays small: active state 4,327 B (largest sampled 5,840 B), 235 archived blocks (4327, 5840)
+CR-2P PASS every device holds the same whole match (byte-identical) 
+CR-2P PASS guest and spectator download per action stays small (guest 6,582 B, spectator 6,582 B) {'A': (11368.90243902439, 6627.879674796748), 'B': (0.0, 6581.9040650406505), 'S': (0.0, 6581.9040650406505)}
+CR-2P PASS record saved (42,739 B, cap 400,000) and its turn log rebuilt from the blocks equals the match's 42739
+CR-2P PASS 20 undos across the match/set/leg end: every device follows (byte-identical), no stats record kept for an unfinished match 
+CR-2P PASS scoreboard reload: whole match rebuilt from blocks + state, 20 undo steps restored 20
+CR-2P PASS replayed to the end again: devices identical, record saved again {'acts': 20, 'legs': 0, 'maxActive': 4327, 'ms': 3069, 'over': 'match', 'size': 593026, 'tlog': 9450}
+CR-2P PASS late spectator: whole match arrives once (772,999 B for a 593,026 B match) and matches 
+CR-2P PASS session end: host account history holds the complete stats of the long match []
+CR-2P PASS session end: guest account history holds the complete stats of the long match []
+CR-2P PASS no JavaScript errors []
+CR-8P PASS 210 legs built on the scoreboard, then sent in one write: every device holds the same whole match ({'acts': 12594, 'legs': 210, 'maxActive': 5748, 'ms': 97, 'over': None, 'size': 957707, 'tlog': 12804}, 3)
+CR-8P PASS match finished (224 legs, 13722 turn-log entries, whole match 1,027,113 B) {'acts': 903, 'legs': 14, 'maxActive': 8570, 'ms': 202800, 'over': 'match', 'size': 1027113, 'tlog': 13722}
+CR-8P PASS state stays small: active state 5,921 B (largest sampled 8,570 B), 342 archived blocks (5921, 8570)
+CR-8P PASS every device holds the same whole match (byte-identical) 
+CR-8P PASS guest and spectator download per action stays small (guest 9,204 B, spectator 9,204 B) {'A': (14696.335548172758, 9249.942414174971), 'B': (0.0, 9204.277962347729), 'S': (0.0, 9204.277962347729)}
+CR-8P PASS record saved (68,886 B, cap 400,000) and its turn log rebuilt from the blocks equals the match's 68886
+CR-8P PASS 20 undos across the match/set/leg end: every device follows (byte-identical), no stats record kept for an unfinished match 
+CR-8P PASS scoreboard reload: whole match rebuilt from blocks + state, 20 undo steps restored 20
+CR-8P PASS replayed to the end again: devices identical, record saved again {'acts': 20, 'legs': 0, 'maxActive': 5921, 'ms': 4118, 'over': 'match', 'size': 1027113, 'tlog': 13722}
+CR-8P PASS late spectator: whole match arrives once (1,287,322 B for a 1,027,113 B match) and matches 
+CR-8P PASS session end: host account history holds the complete stats of the long match []
+CR-8P PASS session end: guest account history holds the complete stats of the long match []
+CR-8P PASS no JavaScript errors []
+MEASURE {"X01-2P": {"live": {"acts": 5400, "legs": 224, "maxActive": 5724, "ms": 278669, "over": "match", "size": 325820, "tlog": 5400}, "final_size": 325820, "active": 4002, "arc": {"h": "1oiex131wf", "m": "mx7l0nmew431", "n": 134}, "tlog": 5400, "bytes_per_action_live": {"A": [11772.83462962963, 6494.534074074074], "B": [0.0, 6444.904074074074], "S": [0.0, 6444.904074074074]}, "record_bytes": 39675, "late_join_download": 422494}, "CR-2P": {"quiet": {"acts": 8610, "legs": 210, "maxActive": 4795, "ms": 88, "over": null, "size": 553017, "tlog": 8820}, "live": {"acts": 615, "legs": 14, "maxActive": 5840, "ms": 86993, "over": "match", "size": 593026, "tlog": 9450}, "final_size": 593026, "active": 4327, "arc": {"h": "lh2lla1z9", "m": "mx7l6z24btuv", "n": 235}, "tlog": 9450, "bytes_per_action_live": {"A": [11368.90243902439, 6627.879674796748], "B": [0.0, 6581.9040650406505], "S": [0.0, 6581.9040650406505]}, "record_bytes": 42739, "late_join_download": 772999}, "CR-8P": {"quiet": {"acts": 12594, "legs": 210, "maxActive": 5748, "ms": 97, "over": null, "size": 957707, "tlog": 12804}, "live": {"acts": 903, "legs": 14, "maxActive": 8570, "ms": 202800, "over": "match", "size": 1027113, "tlog": 13722}, "final_size": 1027113, "active": 5921, "arc": {"h": "1i11ge92cf", "m": "mx7l99jjq23f", "n": 342}, "tlog": 13722, "bytes_per_action_live": {"A": [14696.335548172758, 9249.942414174971], "B": [0.0, 9204.277962347729], "S": [0.0, 9204.277962347729]}, "record_bytes": 68886, "late_join_download": 1287322}}
+TOTAL 44/44 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
