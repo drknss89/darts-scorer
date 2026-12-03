@@ -1,0 +1,7 @@
+HTTP/1.1 200 Connection Established
+HTTP/2 200 
+cache-control: public, max-age=3600
+content-type: image/webp
+etag: "699771338004ad48fa075adc0becb7ea6762a1d7b8bd4e87988b85193fc1ebc7"
+last-modified: Wed, 02 Dec 2026 23:36:34 GMT
+x-robots-tag: noindex, nofollow

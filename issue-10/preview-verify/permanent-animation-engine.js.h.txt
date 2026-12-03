@@ -1,0 +1,7 @@
+HTTP/1.1 200 Connection Established
+HTTP/2 200 
+cache-control: no-cache
+content-type: text/javascript; charset=utf-8
+etag: "16fd3e7b5e0c54306515cf6d21c380a1f1fdd48fc6829f2f6eb86048649c9e46"
+last-modified: Wed, 02 Dec 2026 23:36:34 GMT
+x-robots-tag: noindex, nofollow

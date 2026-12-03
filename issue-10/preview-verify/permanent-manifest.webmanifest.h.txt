@@ -1,0 +1,7 @@
+HTTP/1.1 200 Connection Established
+HTTP/2 200 
+cache-control: no-cache
+content-type: application/manifest+json
+etag: "9e571c3dd06458144c87b11678a2ec6bc91fca6d279c24b74e13d688b9699c53"
+last-modified: Wed, 02 Dec 2026 23:36:34 GMT
+x-robots-tag: noindex, nofollow
