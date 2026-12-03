@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
 # Read-only check of the deployed Security V1 staging preview (Cloud Shell). Downloads only public files; writes nothing remote.
-# Usage: bash verify-preview.sh [https://darts-scorer-staging--security-v1-bao19ycz.web.app]
+# Usage: bash verify-preview.sh [URL] [--headers-only]
+#   X-Robots-Tag: on the LIVE channel (e.g. https://darts-scorer-staging.web.app) the exact configured value
+#   "noindex, nofollow" is required. On a PREVIEW channel (host contains "--") Firebase Hosting serves its own
+#   "X-Robots-Tag: noindex" instead of the configured value (observed 2026-12-03: identical firebase.json gives
+#   "noindex, nofollow" on live, "noindex" on the preview); there the noindex directive is required and the missing
+#   nofollow is reported as a NOTE, not a pass.
+#   --headers-only: only the header checks (e.g. for the permanent live site, which is a different build).
 set -uo pipefail
-U="${1:-https://darts-scorer-staging--security-v1-bao19ycz.web.app}"; U="${U%/}"
+U="${1:-https://darts-scorer-staging--security-v1-bao19ycz.web.app}"; U="${U%/}"; MODE="${2:-}"
+HOST="${U#*://}"; HOST="${HOST%%/*}"; [[ "$HOST" == *--* ]] && CHAN=preview || CHAN=live; echo "Channel: $CHAN ($HOST)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; F=0
 pass(){ echo "PASS $*"; }; fail(){ echo "FAIL $*"; F=$((F+1)); }
 while read -r sum f; do
   code="$(curl -sS -o "$T/$f" -D "$T/$f.h" -w '%{http_code}' "$U/$f")" || code="curl-error"
   got="$(sha256sum "$T/$f" 2>/dev/null | cut -d' ' -f1)"
+  if [[ "$MODE" == "--headers-only" ]]; then [[ "$code" == 200 ]] || fail "$f HTTP $code"; continue; fi
   [[ "$code" == 200 && "$got" == "$sum" ]] && pass "$f sha256 matches f040bb6" || fail "$f HTTP $code sha256 ${got:-none} (want $sum)"
 done <<'SUMS'
 296edb814beb461b299fa131f4239ba2e58e2560089fcaebd12fd4800713edd4 index.html
@@ -23,12 +31,22 @@ f119d66838fb90dd7e8a3dc8fbeff175f6be62f0bd5071be1a159cd766a8278f icon-512.png
 e35fb181e7508564e39bfd4846304f717ec3596bbd76ac5f6a65a56a5ff0cfe3 apple-touch-icon.png
 SUMS
 code="$(curl -sS -o "$T/root" -w '%{http_code}' "$U/")"; [[ "$code" == 200 ]] && cmp -s "$T/root" "$T/index.html" && pass "/ serves index.html" || fail "/ HTTP $code or differs from index.html"
+[[ "$MODE" == "--headers-only" ]] && echo "(headers-only: file checksums and content checks skipped)"
 hdr(){ tr -d '\r' < "$T/$1.h" | grep -i "^$2:" | head -1 | cut -d' ' -f2-; }
 for f in index.html camera.html sw.js manifest.webmanifest animation-engine.js halveit-anim.js; do [[ "$(hdr $f cache-control)" == "no-cache" ]] && pass "$f Cache-Control no-cache" || fail "$f Cache-Control '$(hdr $f cache-control)'"; done
 for f in icon-192.png icon-512.png killer-skull.webp; do [[ "$(hdr $f cache-control)" == "public, max-age=3600" ]] && pass "$f Cache-Control max-age=3600" || fail "$f Cache-Control '$(hdr $f cache-control)'"; done
-for f in index.html sw.js icon-192.png; do [[ "$(hdr $f x-robots-tag)" == "noindex, nofollow" ]] && pass "$f X-Robots-Tag noindex" || fail "$f X-Robots-Tag '$(hdr $f x-robots-tag)'"; done
+robots(){ tr -d '\r' < "$T/$1.h" | grep -i '^x-robots-tag:' | cut -d: -f2- | tr ',' '\n' | sed 's/^ *//;s/ *$//' | tr 'A-Z' 'a-z' | grep -v '^$' | sort -u | paste -sd, -; }
+for f in index.html sw.js icon-192.png; do
+  r="$(robots $f)"; n="$(tr -d '\r' < "$T/$f.h" | grep -ci '^x-robots-tag:')"
+  if [[ "$CHAN" == live ]]; then [[ "$(hdr $f x-robots-tag)" == "noindex, nofollow" && "$n" == 1 ]] && pass "$f X-Robots-Tag exactly 'noindex, nofollow' (live channel)" || fail "$f X-Robots-Tag '$(hdr $f x-robots-tag)' ($n header(s))"
+  else
+    [[ ",$r," == *,noindex,* ]] && pass "$f X-Robots-Tag has noindex (preview channel; directives: $r)" || fail "$f X-Robots-Tag has no noindex: '$r'"
+    [[ ",$r," == *,nofollow,* ]] || echo "NOTE $f nofollow not served on the preview channel (Firebase preview-channel header; firebase.json value is 'noindex, nofollow')"
+  fi
+done
 [[ "$(hdr index.html content-type)" == text/html* ]] && pass "index.html is text/html" || fail "index.html content-type $(hdr index.html content-type)"
 [[ "$(hdr sw.js content-type)" == *javascript* ]] && pass "sw.js is JavaScript" || fail "sw.js content-type $(hdr sw.js content-type)"
+if [[ "$MODE" == "--headers-only" ]]; then echo "RESULT: $F failure(s) (headers only)"; exit $(( F > 0 )); fi
 for f in index.html camera.html; do
   grep -q 'projectId: "darts-scorer-staging"' "$T/$f" && pass "$f uses darts-scorer-staging" || fail "$f staging projectId missing"
   grep -qE 'darts-scorer-c9db4|script\.google\.com/macros|service_akr7m1u' "$T/$f" && fail "$f mentions production/email endpoints" || pass "$f has no production project or email endpoints"
