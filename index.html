@@ -261,6 +261,11 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .board.fit .cnum{height:100%;max-height:64px;font-size:calc(clamp(24px,5.2vh,46px) * var(--ts,1));align-self:center;width:100%}
 .board.fit .cmod{height:72%;max-height:44px;min-height:26px;font-size:clamp(16px,3vh,22px);align-self:center;width:100%}
 .board.fit .mk{height:100%;max-height:56px}
+/* Narrow screens: Cricket targets keep their place, but each one's tap area reaches 44px tall (an invisible extension
+   into the gap between rows); with the new keypad styles the D/T buttons also fill their row. */
+.board.fit .cg :is(.cnum,.cmod){position:relative}
+.board.fit .cg :is(.cnum,.cmod)::after{content:"";position:absolute;left:0;right:0;top:min(0px,calc((100% - 44px) / 2));bottom:min(0px,calc((100% - 44px) / 2))}
+html[data-keypad]:not([data-keypad="classic"]) .board.fit .cg .cmod{height:100%}
 .board.fit .mk svg{height:min(40px,80%);width:auto}
 .board.fit > .hint{flex:none}
 
@@ -1389,8 +1394,17 @@ async function gameInfo(code){
   if(!lobby || lobby.ended){ msg("That game's session has already ended"); return null; }
   return { meta, lobby, member, owner: meta.owner===user.uid };
 }
+/* Room codes: spaces, dashes and other separators around or inside a pasted code are ignored (" ab-12 " → AB12). */
+function joinCodeClean(raw){ return String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
 async function lookupGame(raw){
-  const code = (raw||"").trim().toUpperCase();
+  const lk = String(raw||"").match(/#join=([A-Za-z0-9]{4})&(pk|sk)=([A-Za-z0-9]{24})(?![A-Za-z0-9])/);   // a whole invitation link pasted into the box
+  if(lk){
+    try{ sessionStorage.setItem(INVITE_KEY, JSON.stringify({ code:lk[1].toUpperCase(), role:lk[2]==="pk" ? "player" : "spectator", k:lk[3].toUpperCase() })); }catch(e){}
+    try{ await fbInit(); }catch(e){ return netMsg(); }
+    if(!user){ msg("Log in first"); return; }
+    return acceptInvite();
+  }
+  const code = joinCodeClean(raw);
   if(code.length!==4){ msg("Game codes are 4 characters"); return; }
   try{ await fbInit(); }catch(e){ return netMsg(); }
   if(!user){ msg("Log in first"); return; }
@@ -1734,9 +1748,10 @@ async function sendIntent(side){
   const ref = gref(online.code, "intents").push(), id = ref.key, code = online.code;
   gSent = sentUi(side);
   gSide = side; gOut.push(id); setBusy();
-  const rref = gref(code, `results/${user.uid}/${id}`);
+  const rref = gref(code, `results/${user.uid}/${id}`), t0 = performance.now();
   rref.on("value", snap=>{
     const r = snap.val(); if(!r) return;
+    netNote("move", performance.now() - t0);
     rref.off(); rref.remove().catch(()=>{});
     gOut = gOut.filter(x=>x!==id); if(!gOut.length) gStuck = false; setBusy();
     if(!online || online.code!==code) return;
@@ -2200,9 +2215,14 @@ async function localGc(){
    flight has settled, then reload the last saved state and undo history, so this scoreboard never
    silently differs from what every other device shows. */
 let commitsOut = 0, commitFail = null;
-function commitStart(){ commitsOut++; netBar(); }
+/* Connection timings (diagnostics only, kept in memory, never sent anywhere): how long the scoreboard's saves and a
+   phone's moves take to be confirmed. Shown by the staging build's banner; window.dartsNetStats on any build. */
+const netStats = { save:[], move:[] }; window.dartsNetStats = netStats;
+const netNote = (k, ms) => { const a = netStats[k]; a.push(Math.round(ms)); if(a.length>60) a.shift(); };
+let commitT = [];
+function commitStart(){ commitsOut++; commitT.push(performance.now()); netBar(); }
 async function commitEnd(e, quiet){
-  commitsOut = Math.max(0, commitsOut - 1); netBar();
+  commitsOut = Math.max(0, commitsOut - 1); { const t = commitT.shift(); if(t!==undefined && !e && navigator.onLine!==false) netNote("save", performance.now() - t); } if(!commitsOut) commitT = []; netBar();
   if(e) commitFail = { e, quiet: (commitFail ? commitFail.quiet : true) && quiet, n: (commitFail ? commitFail.n : 0) + 1 };
   if(commitsOut || !commitFail) return;
   const err = commitFail; commitFail = null;
@@ -4220,7 +4240,16 @@ function camGuestApply(ds, sum){
     if(ddAsk) gameTap({ dd: S(Math.max(ddAsk.min, Math.min(ddAsk.max, atDbl))) });
     return;
   }
-  if(isCO(g)){ msg("Camera darts for checkout practice are entered on the scoreboard device. Enter this visit by hand."); return; }
+  if(isCO(g)){            // same reading as the scoreboard's own camera path, sent as this phone's typed visit
+    const left = match.leg.p[who].left, room = coMaxDarts(g) - match.leg.p[who].used;
+    let total = 0;
+    for(let k=0;k<ds.length;k++){
+      total += segVal(ds[k].n, ds[k].m);
+      if(total===left){ if(ds[k].m===2 && k+1<=room){ typed(left); if(coAsk && match.cur===who) tap({ cofin:S(k+1) }); return; } return typed(180); }
+      if(total>left || left-total===1) return typed(180);
+    }
+    return typed(total);
+  }
   if(g==="killer"){
     if(match.leg.phase!=="play"){ const d = ds.find(x=>x.n); if(d) tap({ pick:S(d.n) }); else msg("No number seen. Throw again or pick it on screen."); return; }
     for(const d of ds) tap({ kn:S(d.n), m:S(d.m||1) });
@@ -4515,7 +4544,7 @@ function renderSetup(){
       <div class="hint">Pick up where you left off.</div>
       <div class="row"><button type="button" class="secondary" style="flex:1" data-act="rejoin">Rejoin</button><button type="button" class="ghost" data-act="forget">Forget it</button></div></div>` : ""}
     ${onlineAvailable() && !profilesOn() && !(online && online.host) ? `<div class="card"><div class="label">Join a friend's game</div>
-      <div class="prow"><input id="joincode" maxlength="4" placeholder="Game code" autocomplete="off" autocapitalize="characters" aria-label="Game code" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700">
+      <div class="prow"><input id="joincode" maxlength="40" placeholder="Game code" autocomplete="off" autocapitalize="characters" aria-label="Game code" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700">
       <button type="button" class="secondary" data-act="join">Join</button></div></div>` : ""}
     ${stepsBar()}
     <div class="selection-heading"><div class="selection-kicker">LET'S PLAY</div><h1>Choose your game</h1><div class="hint">Start a favourite or build your own match.</div></div>
@@ -5210,7 +5239,11 @@ const SETTINGS_SECTIONS = [
 // Only category navigation adds a browser history entry; other screens retain their existing flow.
 const settingsNavSession = Math.random().toString(36).slice(2);
 let settingsNavPosition=Number(window.history.state?.dartsSettingsPosition)||0;
-try{ if(window.history.state?.dartsSettingsSection || window.history.state?.dartsSettingsNav) window.history.replaceState({...window.history.state,dartsSettingsSection:null,dartsSettingsNav:null},""); }catch(e){}
+/* Reloaded while in Settings: the Settings entries pushed before the reload are now behind this one. Step back over
+   them once (to the app's first entry), so a single back press leaves the app as on a fresh start. */
+try{ const st=window.history.state, stale=st?.dartsSettingsNav ? settingsNavPosition : 0;
+  if(st?.dartsSettingsSection || st?.dartsSettingsNav) window.history.replaceState({...st,dartsSettingsSection:null,dartsSettingsNav:null},"");
+  if(stale>0 && stale<50){ window.history.go(-stale); } }catch(e){}
 function settingsNavPush(key){
   try{ window.history.pushState({...window.history.state,dartsSettingsNav:settingsNavSession,dartsSettingsSection:key,dartsSettingsPosition:settingsNavPosition+1},""); settingsNavPosition++; return true; }catch(e){ return false; }
 }
@@ -5674,7 +5707,7 @@ function renderOnlineLobby(){
     <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online Multiplayer (Beta)</h1><div class="hint">Challenge your friends from anywhere.</div></div>
     ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
     <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
-    <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
+    <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="40" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
     </div>${["join","joinwait"].includes(dialog)?onlineOverlay():sessionOverlay()}`;
 }
 function render(){
@@ -5888,6 +5921,7 @@ app.addEventListener("click", e=>{
 });
 app.addEventListener("input", e=>{
   const t = e.target, d = t.dataset;
+  if(t.id==="joincode"){ if(/#join=/i.test(t.value)) return; const c = joinCodeClean(t.value), v = e.inputType==="insertFromPaste" ? c : c.slice(0, 4); if(t.value!==v) t.value = v; return; }
   if(d.botlvl){ settings.bot = settings.botLast = +t.value; save();
     const v = document.getElementById("botv"), n = document.getElementById("botn"); if(v) v.textContent = t.value; if(n) n.textContent = botLevelName(+t.value);
     return; }

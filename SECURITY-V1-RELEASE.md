@@ -21,24 +21,53 @@ Branches
 - Contrast now meets WCAG AA in every preset and in custom colours; screen-reader names fixed.
 - Local games, scoring rules, stats, history, animations, keypads and Tap-to-Set behave as before.
 
-## 2. Staging (proposed steps, 🔒 each)
-Staging is the separate project **darts-scorer-staging**. Nothing from production is used.
+## 2. Staging (owner approved staging-only preview testing on 2026-12-03; run only the commit named on issue #10)
+Staging is the separate project **darts-scorer-staging**. Nothing from production is used or touched.
+Two things share that project: the **permanent staging site** https://darts-scorer-staging.web.app (the graphical
+build, an older client) and this **preview channel**. Hosting is separate (the preview never replaces the permanent
+site), but the **database and its rules are shared**: while the new rules are published, the permanent site's online
+play may be refused (final rules refuse every pre-v2 game; transitional rules keep them working but retire `players`).
+Its local play is unaffected (its unused `players` career code is never called). Step 7 restores the original rules.
 
-1. 🔒 **Rules (staging only).** Console → darts-scorer-staging → Realtime Database → Rules. Copy the current text
-   into a private note (it should match `rules/previous/staging.observed.json`). Paste
-   `rules/database.rules.transitional.json` → Publish.
-2. 🔒 **Hosting (preview channel, so the earlier staging build stays untouched).** Cloud Shell:
+All commands run in Cloud Shell from the staging branch; `scripts/staging-rules.sh` has the project id fixed to
+darts-scorer-staging and asks you to type it before every write.
+
+1. **Candidate and identity (read-only).**
    ```bash
    cd ~/darts-scorer && git fetch origin && git checkout staging/security-hardening-v1 && git pull --ff-only
-   git log -1 --format=%H          # must equal the staging commit on issue #10
-   bash scripts/build-staging.sh   # safety checks; compare the SHA-256 list with issue #10
-   firebase hosting:channel:deploy security-v1 --project darts-scorer-staging --expires 14d
+   git log -1 --format=%H                   # must equal the staging commit on issue #10 (never 896f387)
+   bash scripts/staging-rules.sh check      # your account; darts-scorer-staging listed; hosting channels (note 'live')
    ```
-   If sign-in says the domain isn't authorised: Authentication → Settings → Authorized domains → add the channel domain.
-3. Run the device checklist (§3) against the channel URL. Record results on issue #10.
-4. 🔒 Optional: switch staging to `rules/database.rules.final.json` and repeat the online rows of §3 (old builds must then be refused cleanly).
-5. Rollback of staging: paste the saved rules back; `firebase hosting:channel:delete security-v1 --project darts-scorer-staging`.
+2. **Back up (read-only, private; nothing leaves Cloud Shell).**
+   - `bash scripts/staging-rules.sh backup-data` → `~/stg-backup/staging-data-….json` (staging database copy).
+   - Console → darts-scorer-staging → Realtime Database → **Rules** → select all → copy →
+     `nano ~/stg-backup/staging-rules-original.json` → paste → save. (It should match `rules/previous/staging.observed.json`.)
+     `staging-rules.sh publish` refuses to run until this file exists and is valid JSON.
+3. **Build and preview.**
+   ```bash
+   bash scripts/build-staging.sh            # safety checks; compare every SHA-256 with issue #10
+   firebase hosting:channel:deploy security-v1 --project darts-scorer-staging --expires 14d
+   firebase hosting:channel:list --project darts-scorer-staging   # 'live' unchanged (same last release time)
+   ```
+   For Google sign-in on the preview URL: Authentication → Settings → Authorized domains → add the channel domain
+   (`darts-scorer-staging--security-v1-….web.app`). Email/password sign-in works without it.
+4. **Accounts.** Use only disposable staging accounts (e.g. `yourname+stg1@…`, `+stg2`, `+stg3`, plus one Google
+   account if testing Google sign-in). No production passwords. Accounts are left in place (no deletion).
+5. **Phase A – transitional rules.** `bash scripts/staging-rules.sh publish transitional`, then run §3 (all rows).
+   Also on the permanent site: open it, host + join one online game (expected to still work), note anything odd.
+6. **Phase B – final rules.** `bash scripts/staging-rules.sh publish final`, then repeat §3 "Online" and
+   "Bad connections". Expected: the preview works the same; the permanent site's online games are refused (by design).
+7. **Restore.** `bash scripts/staging-rules.sh restore` (original rules back), then open the permanent site and host
+   one online game to confirm it works again. The preview channel expires by itself after 14 days (no deletion needed).
+   The staging data backup stays private in `~/stg-backup/`; restoring data is only done with a plan agreed on #10.
 
+**Live checks to record on #10 (both phases):**
+- *Latency*: the banner (outside games) shows "board saves N ms · phone moves N ms" (median of the last 60). Note
+  them after an online leg on Wi-Fi and after one on mobile data. Guide: saves < 500 ms, phone moves < 1,000 ms on
+  Wi-Fi, < 2,000 ms on mobile data. Also note any "Saving…/NOT saved yet" bar that stays more than a few seconds.
+- *Data isolation*: the banner says project **darts-scorer-staging** on every device; a production password doesn't
+  sign in on staging (separate accounts); no recap email arrives; staging games and history appear only in the staging
+  app. (Optional, normal app use only: a staging game code typed into the production app says "No game found".)
 ## 3. Physical-device checklist
 Devices: Galaxy Z Fold (cover screen and unfolded), Galaxy Tab S4 (wall scoreboard), one more phone if available
 (any Android/iPhone), the Android app (TWA) where noted. Tick each; write the device and anything odd.
@@ -57,11 +86,13 @@ Devices: Galaxy Z Fold (cover screen and unfolded), Galaxy Tab S4 (wall scoreboa
 
 **Online (Tab S4 hosts, Fold and third phone join)**
 - [ ] Host a game; join by code (request → host accepts), by player link and by spectator link (spectator can't score).
+- [ ] Paste the code with spaces/lower case (e.g. " ab12 ") and paste a whole player link into the code box: both join.
 - [ ] Each phone claims its side; scores from phones appear on the scoreboard within ~1 s; the turn passes correctly.
 - [ ] Phone with darts-at-double on, scoreboard with it off (and the reverse): the phone's answer is used.
 - [ ] Undo on the scoreboard; a phone asks to undo its own last turn.
 - [ ] Remove a player; block; make new links (old link refused); close joining.
 - [ ] Medley with a bull-off decider; Cricket; a team game is refused online as before.
+- [ ] Catch 40 with the camera on a guest phone: a 2-dart finish scores 3 points; a bust is recorded as a bust.
 - [ ] Camera scoring linked to the scoreboard; and the camera on a **phone that is a guest** (darts arrive as that phone's moves).
 
 **Bad connections**
@@ -74,6 +105,8 @@ Devices: Galaxy Z Fold (cover screen and unfolded), Galaxy Tab S4 (wall scoreboa
 
 **Screens and accessibility**
 - [ ] Fold cover screen (narrow), unfolded, and rotating while a question is open: nothing cut off, no sideways scrolling.
+- [ ] Cricket with 4 players on the Fold cover screen: D / number / T are easy to hit; tapping just above or below a button still counts for it, never for the row next to it.
+- [ ] Settings → a category → reload (pull down) → back: one back press leaves the app (Android back / TWA).
 - [ ] Text size largest; TalkBack reads the score buttons and connection messages.
 - [ ] Android "Remove animations": no Killer death / Halve-It animation, nothing blocked.
 - [ ] A dark custom colour (e.g. dark blue highlight on black): every label readable.
