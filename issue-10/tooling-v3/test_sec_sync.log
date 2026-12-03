@@ -1,4 +1,4 @@
-sec-sync.sh sha256 b428f682a1ec69350c6978710e1057478b4acc792764d701d172e8eb1090ff78; APPROVED 157f5a102097d01c6c98555b39431aa0db557857
+sec-sync.sh sha256 ce727df43b4a816adaba9ff12dd25a33a821918ced9153be04bc5be803c365c5; APPROVED d28dc1ab7bd3125c4bde62faf34a0a79bf6c467c
 PASS happy path: SYNCED AND VERIFIED, exit 0, HEAD = approved, tree clean
 PASS happy path: steps 1/7 … 7/7 all ran, four regression suites passed
 PASS every Firebase CLI call: quota project darts-scorer-staging and --project darts-scorer-staging (login/projects:list take none)

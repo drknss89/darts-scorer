@@ -3,7 +3,7 @@
 # No deploy, no rules change, no write to ~/stg-backup. Stops at the first failure (no step's status is ever piped away).
 # Run the backup check (sec-backup-check.sh) first, as its own step.
 set -euo pipefail
-APPROVED=157f5a102097d01c6c98555b39431aa0db557857
+APPROVED=d28dc1ab7bd3125c4bde62faf34a0a79bf6c467c
 EXPECT_RULES=transitional
 BRANCH=staging/security-hardening-v1
 PROJECT=darts-scorer-staging
