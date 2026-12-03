@@ -1,7 +1,8 @@
 # Issue #10, staging tooling v3 (Phase B rollback, read-only backup check, quota project, guarded sync)
-Staging branch candidate `157f5a102097d01c6c98555b39431aa0db557857` (parent 9044f1f; served files unchanged = deployed 3740b23).
+Staging branch candidate `d28dc1ab7bd3125c4bde62faf34a0a79bf6c467c` (= 157f5a1 + backup-check labels BK1-BK7; on top of 9044f1f;
+served files unchanged = deployed 3740b23).
 
-Owner scripts (fetch from this commit; checksums on issue #10):
+Owner scripts (fetch from this commit; checksums on issue #10): sec-sync.sh ce727df4…c365c5, sec-backup-check.sh c8561bec…174fac:
 - `sec-backup-check.sh`: local, read-only check of ~/stg-backup (identical to scripts/sec-backup-check.sh in the candidate).
 - `sec-sync.sh`: guarded fast-forward of ~/darts-security to the candidate + read-only verification. No deploy, no rules change.
 
