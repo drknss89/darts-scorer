@@ -39,51 +39,92 @@ All commands run in Cloud Shell from the staging branch. `scripts/staging-rules.
   renames it into place (a failure or Ctrl-C leaves no file that looks like a backup);
 - keeps backups in `~/stg-backup` (folder 700, files 600, refused inside any git repository) and never prints their
   contents: only size, SHA-256 hashes, top-level key names and child counts;
-- for rules: takes the rules backup itself (no copy-paste); the first one is kept as `staging-rules-original.json`
-  and never overwritten; `publish` only runs when the live rules are a known state (that original, or this branch's
-  transitional/final), asks you to type the project id, and reads the live rules back afterwards to confirm an exact
-  match; `restore` does the same with the original.
+- for rules: takes the rules backup itself (no copy-paste); the first one is kept as `staging-rules-original.json`,
+  **sealed** (`.sha256` of its exact bytes) and never overwritten;
+- **publish** requires, in this order: the sealed original intact (a safe file: regular, yours, 600, inside
+  `~/stg-backup`); the newest usable database backup **IDENTICAL to the live database right now** (failed files are
+  skipped and listed); the live rules in a known state (original / transitional / final); the typed project id; then,
+  straight after you type, it checks the original and the live rules **again**, deploys, reads the rules back and
+  requires an exact match;
+- **restore** (normal) only runs from transitional/final; it refuses UNKNOWN live rules and says to use
+  **emergency-restore**, which works from any state (e.g. a failed read-back after a publish), asks for the phrase
+  `RESTORE ORIGINAL darts-scorer-staging`, saves the unknown live rules first (`incident-rules-….json`, 600), puts the
+  sealed original back and confirms it on read-back;
+- only one write runs at a time (lock on `~/stg-backup/.lock`); `status` shows which rules are live (read-only);
+- `quarantine <file>` moves a bad backup into `~/stg-backup/quarantine/` as `<name>.quarantined-<time>` (600, folder
+  700). Nothing is deleted; quarantined files are never selected (wrong folder and wrong name), and nothing outside
+  `~/stg-backup` or the original itself can be quarantined.
 
 1. **Candidate and identity (read-only).**
    ```bash
    cd ~/darts-scorer && git fetch origin && git checkout staging/security-hardening-v1 && git pull --ff-only
    git log -1 --format=%H                   # must equal the staging commit on issue #10
-   bash scripts/staging-rules.sh check      # account; project + database instance confirmed; hosting channels ('live' noted)
+   sha256sum scripts/staging-rules.sh       # must equal the checksum on issue #10
+   bash scripts/staging-rules.sh check      # project + database instance confirmed; hosting channels ('live' noted)
    ```
-2. **Back up and verify (read-only, private).**
+2. **Quarantine the two failed backups from the first attempt (no deletion).**
    ```bash
-   bash scripts/staging-rules.sh backup-data                      # validated copy of the staging database
-   bash scripts/staging-rules.sh verify-data ~/stg-backup/staging-data-20261203-185119.json   # your earlier backup vs live
-   bash scripts/staging-rules.sh backup-rules                     # live rules -> also staging-rules-original.json
-   bash scripts/staging-rules.sh verify-rules ~/stg-backup/staging-rules-original.json        # expect IDENTICAL
-   ls -l ~/stg-backup                                             # -rw------- files, no .partial.* left
+   bash scripts/staging-rules.sh quarantine ~/stg-backup/staging-data-20261203-184302.json
+   bash scripts/staging-rules.sh quarantine ~/stg-backup/staging-data-20261203-184325.json
+   ls -la ~/stg-backup ~/stg-backup/quarantine   # drwx------ folders; -rw------- files; the two now end .quarantined-<time>
    ```
-   If you already made `staging-rules-original.json` by copy-paste earlier, `backup-rules` says whether it matches the
-   live rules. If it doesn't, move it aside (`mv ~/stg-backup/staging-rules-original.json ~/stg-backup/pasted-rules.json`)
-   and run `backup-rules` again, so the original is the CLI's exact copy.
-   `verify-*` print IDENTICAL or which top-level keys differ, never values. If the database has changed since a
-   backup (e.g. someone signed in), take a fresh `backup-data`; that is expected, not an error.
-3. **Build and preview.**
+3. **Seal and verify (read-only apart from the seal file).**
+   ```bash
+   bash scripts/staging-rules.sh backup-rules        # live rules match the original -> "now sealed" (or "seal OK")
+   bash scripts/staging-rules.sh verify-rules ~/stg-backup/staging-rules-original.json   # IDENTICAL
+   bash scripts/staging-rules.sh status              # Live rules …: original
+   bash scripts/staging-rules.sh backup-data         # fresh validated database copy
+   ```
+   `verify-*` print IDENTICAL or which top-level keys differ, never values. If the database changes between steps
+   (someone signs in or plays), `publish` asks for a fresh `backup-data`; that is expected, not an error.
+4. **Build and preview.**
    ```bash
    bash scripts/build-staging.sh            # safety checks; compare every SHA-256 with issue #10
-   firebase hosting:channel:deploy security-v1 --project darts-scorer-staging --expires 14d
-   firebase hosting:channel:list --project darts-scorer-staging   # 'live' unchanged (same last release time)
+   GOOGLE_CLOUD_QUOTA_PROJECT=darts-scorer-staging firebase hosting:channel:deploy security-v1 --project darts-scorer-staging --expires 14d
+   GOOGLE_CLOUD_QUOTA_PROJECT=darts-scorer-staging firebase hosting:channel:list --project darts-scorer-staging   # 'live' unchanged
    ```
-   (If a Firebase command here gives HTTP 403, prefix it with `GOOGLE_CLOUD_QUOTA_PROJECT=darts-scorer-staging`.)
    For Google sign-in on the preview URL: Authentication → Settings → Authorized domains → add the channel domain
    (`darts-scorer-staging--security-v1-….web.app`). Email/password sign-in works without it.
-4. **Accounts.** Use only disposable staging accounts (e.g. `yourname+stg1@…`, `+stg2`, `+stg3`, plus one Google
+5. **Accounts.** Use only disposable staging accounts (e.g. `yourname+stg1@…`, `+stg2`, `+stg3`, plus one Google
    account if testing Google sign-in). No production passwords. Accounts are left in place (no deletion).
-5. **Phase A – transitional rules.** `bash scripts/staging-rules.sh publish transitional` (type the project id), then
-   run §3 (all rows). Also on the permanent site: open it, host + join one online game (expected to still work).
-6. **Phase B – final rules.** `bash scripts/staging-rules.sh publish final`, then repeat §3 "Online" and
-   "Bad connections". Expected: the preview works the same; the permanent site's online games are refused (by design).
-7. **Restore.** `bash scripts/staging-rules.sh restore` (original rules back, confirmed on read-back), then
-   `bash scripts/staging-rules.sh verify-rules ~/stg-backup/staging-rules-original.json` (IDENTICAL), then open the
-   permanent site and host one online game. The preview channel expires by itself after 14 days (no deletion needed).
+6. **Phase A – transitional rules.**
+   ```bash
+   bash scripts/staging-rules.sh backup-data && bash scripts/staging-rules.sh publish transitional   # type the project id
+   ```
+   Then run §3 (all rows). Also on the permanent site: open it, host + join one online game (expected to still work).
+7. **Phase B – final rules.**
+   ```bash
+   bash scripts/staging-rules.sh backup-data && bash scripts/staging-rules.sh publish final
+   ```
+   Then repeat §3 "Online" and "Bad connections". Expected: the preview works the same; the permanent site's online
+   games are refused (by design).
+8. **Restore.**
+   ```bash
+   bash scripts/staging-rules.sh restore            # original rules back, confirmed on read-back
+   bash scripts/staging-rules.sh status             # original
+   bash scripts/staging-rules.sh verify-rules ~/stg-backup/staging-rules-original.json   # IDENTICAL
+   ```
+   Then open the permanent site and host one online game. The preview channel expires by itself after 14 days.
    The data backups stay private in `~/stg-backup/`; restoring data is only done with a plan agreed on #10.
 
+**Emergency rollback (confirmed procedure).** Use it if `publish`/`restore` reports "do NOT match" (failed
+post-publication check), "deploy failed; live rules are now: unknown", or `status` says UNKNOWN:
+```bash
+bash scripts/staging-rules.sh status
+bash scripts/staging-rules.sh emergency-restore   # type: RESTORE ORIGINAL darts-scorer-staging
+bash scripts/staging-rules.sh status              # must say: original
+```
+If the CLI itself can't reach the database (emergency-restore stops before typing): Firebase console →
+darts-scorer-staging → Realtime Database → Rules → replace everything with the text of
+`~/stg-backup/staging-rules-original.json` (open it in the Cloud Shell editor; don't paste it anywhere else) →
+Publish; then run `status` when the CLI works again. Post only the time and the `incident-rules-…` file name on #10.
+
 If anything stops with `ABORT:`, nothing after that point was changed; post the message (it never contains data) on #10.
+
+**Remaining race windows (documented, not closable from here):** the Realtime Database has no "only if unchanged"
+option for rules, so a change made by someone else in the few seconds between the post-confirmation re-check and the
+deploy can't be blocked; the read-back after every write detects it and points to emergency-restore. The lock only
+covers this tool in this Cloud Shell; console edits or other machines are caught by the re-check and read-back.
 
 **Live checks to record on #10 (both phases):**
 - *Latency*: the banner (outside games) shows "board saves N ms · phone moves N ms" (median of the last 60). Note
@@ -144,12 +185,21 @@ Devices: Galaxy Z Fold (cover screen and unfolded), Galaxy Tab S4 (wall scoreboa
 1. **Backup.** Firebase console → darts-scorer-c9db4 → Realtime Database → Data → ⋮ → *Export JSON*. Save it privately
    (it holds names, emails and history: never upload it to GitHub or a chat). Note the file size and date.
 2. **Copy the current rules** text privately; compare with `rules/previous/production.observed.json`.
-   *Same weaknesses as the first staging procedure (found 2026-12-03):* a console export or copy-paste is not validated,
-   a failed download can leave an empty or partial file, and nothing proves the rollback copy equals what was live.
-   Before any production step, the owner should approve a production variant of `tools/staging-rules.sh` (same
-   checks, project `darts-scorer-c9db4` fixed, read-only backup/verify first) – not built yet; production is untouched.
-   Until then: open the exported file's size/date in the console download, keep the rules copy and the export side by
-   side, and do not proceed if either is empty or cut off.
+   **Production backup and rollback weaknesses (for a separately approved future correction; production untouched):**
+   - P1. Data backup is a console *Export JSON* download: no check that it completed, is valid JSON, or matches the
+     live database; it lands on a phone/PC download folder with no permission control.
+   - P2. The rules backup is a manual copy-paste: no proof it equals what was live, no seal, easy to truncate.
+   - P3. Rules are published by console paste: no typed project check, no known-state check before, no read-back after.
+   - P4. Rollback is "paste the saved text back": same issues, and no emergency path for an unknown live state.
+   - P5. No lock or re-check: two people (or two tabs) can publish at once; nothing detects a change between check and
+     publish.
+   - P6. `rules/previous/production.observed.json` was observed by hand on 2026-12-03 and may be stale.
+   - P7. No fresh data verification is required before a rules change.
+   Proposed fix (needs approval): a production copy of `tools/staging-rules.sh` with project `darts-scorer-c9db4` /
+   instance `darts-scorer-c9db4-default-rtdb` fixed, run only from Cloud Shell, same tests; first use read-only
+   (`check`, `backup-data`, `backup-rules`, `verify-*`, `status`), and writes only after a separate approval.
+   Until then: keep the export and the rules copy side by side, check neither is empty or cut off, and don't proceed
+   if either is doubtful.
 3. **Devices:** nothing to back up. Local games now save under `dartsScorer.v3` (settings stay in `dartsScorer.v2`);
    an older app version still opens normally and keeps its settings (tested both ways, §6).
 4. **Migration of data: none needed.**

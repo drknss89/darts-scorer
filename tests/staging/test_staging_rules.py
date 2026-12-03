@@ -43,6 +43,11 @@ if cmd == "database:get":
     if mode == "array": open(out, "w").write("[1,2]\n"); sys.exit(0)
     if mode == "hang": open(out, "w").write('{"users":'); time.sleep(30); sys.exit(0)
     src = "rules.json" if path == "/.settings/rules" else "data.json"
+    fp = os.path.join(st, "flip_at")
+    if src == "rules.json" and os.path.exists(fp):
+        n = int(open(os.path.join(st, "rules_reads")).read()) + 1 if os.path.exists(os.path.join(st, "rules_reads")) else 1
+        open(os.path.join(st, "rules_reads"), "w").write(str(n))
+        if n == int(open(fp).read()): open(os.path.join(st, "rules.json"), "w").write('{"rules": {".read": "auth != null"}}')
     if mode == "rulesbad" and src == "rules.json": open(out, "w").write('{"norules": 1}\n'); sys.exit(0)
     open(out, "w").write(open(os.path.join(st, src)).read() + "\n"); sys.exit(0)
 if cmd == "deploy":
@@ -176,15 +181,122 @@ def part_a():
     ok("deploy failure: non-zero exit and says how to check", rc != 0 and "deploy failed" in out and E.live_rules() == RULES_ORIG, out)
     E.mode("deploywrong"); rc, out = E.run("publish", "transitional", stdin="darts-scorer-staging\n")
     ok("deploy 'succeeds' but different rules are live: detected on read-back, non-zero exit, restore hint", rc != 0 and "do NOT match" in out and "restore" in out, out)
+    ok("…the failed post-publication check points to emergency-restore", "emergency-restore" in out, out)
     E.mode("ok")
     rc, out = E.run("backup-rules")
     ok("a later backup-rules never overwrites staging-rules-original.json", rc == 0 and open(orig).read().strip() == RULES_ORIG.strip() and "kept unchanged" in out, out)
+    E.clear_calls(); rc, out = E.run("restore", stdin="darts-scorer-staging\n")
+    ok("restore refuses when UNKNOWN rules are live (after the failed check) and points to emergency-restore; no deploy",
+       rc != 0 and "emergency-restore" in out and not any(c["argv"][0] == "deploy" for c in E.calls()), out)
+    E.clear_calls(); rc, out = E.run("emergency-restore", stdin="yes\n")
+    ok("emergency-restore: anything but the exact phrase cancels; no deploy", rc != 0 and "cancelled" in out and not any(c["argv"][0] == "deploy" for c in E.calls()), out)
+    rc, out = E.run("emergency-restore", stdin="RESTORE ORIGINAL darts-scorer-staging\n")
+    inc = [f for f in E.files() if f.startswith("incident-rules-")]
+    ok("emergency-restore: snapshots the unknown live rules (600), restores the sealed original, confirms on read-back",
+       rc == 0 and "exactly" in out and E.live_rules().strip() == RULES_ORIG.strip() and len(inc) == 1
+       and stat.S_IMODE(os.stat(os.path.join(E.bk, inc[0])).st_mode) == 0o600, (out, inc))
     rc, out = E.run("restore", stdin="darts-scorer-staging\n")
-    ok("restore (default: the original backup) puts it back and confirms it on read-back", rc == 0 and "exactly" in out and E.live_rules().strip() == RULES_ORIG.strip(), out)
+    ok("restore when the original is already live: nothing to do", rc == 0 and "already live" in out, out)
+    E.run("publish", "transitional", stdin="darts-scorer-staging\n")
+    rc, out = E.run("restore", stdin="darts-scorer-staging\n")
+    ok("restore from transitional (a known state) puts the sealed original back and confirms it", rc == 0 and "exactly" in out and E.live_rules().strip() == RULES_ORIG.strip(), out)
     rc, out = E.run("verify-rules", orig)
     ok("verify-rules: original backup vs live after restore → IDENTICAL", rc == 0 and "IDENTICAL" in out, out)
     ok("every Firebase command in every test named the staging project (no other project ever used)",
        all(("--project" not in c["argv"]) or c["argv"][c["argv"].index("--project") + 1] == "darts-scorer-staging" for c in E.calls() + E2.calls()))
+
+def part_c():
+    """Deployment safeguards: sealed original, fresh data check, live-state checks, race re-check, lock, quarantine."""
+    def deploys(E): return [c for c in E.calls() if c["argv"][0] == "deploy"]
+    def prep():
+        E = Env(); assert E.run("backup-data")[0] == 0 and E.run("backup-rules")[0] == 0; E.clear_calls(); return E
+    trans = os.path.join(ROOT, "rules", "database.rules.transitional.json")
+    # --- original rules backup must be sealed, intact, a safe file
+    E = prep(); orig = os.path.join(E.bk, "staging-rules-original.json")
+    ok("backup-rules seals the original (staging-rules-original.json.sha256, 600)", os.path.exists(orig + ".sha256")
+       and stat.S_IMODE(os.stat(orig + ".sha256").st_mode) == 0o600)
+    os.remove(orig + ".sha256")                       # = an original made by the previous script version (no seal)
+    rc, out = E.run("publish", "transitional", stdin="darts-scorer-staging\n")
+    ok("publish refuses an unsealed original (made by an older version), no deploy", rc != 0 and "not sealed" in out and not deploys(E), out)
+    E.set_rules('{"rules": {}}'); rc, out = E.run("seal-original")
+    ok("seal-original refuses when the original is not identical to the live rules", rc != 0 and not os.path.exists(orig + ".sha256"), out)
+    E.set_rules(RULES_ORIG); rc, out = E.run("seal-original")
+    ok("seal-original seals it when it equals the live rules", rc == 0 and os.path.exists(orig + ".sha256"), out)
+    os.remove(orig + ".sha256"); rc, out = E.run("backup-rules")
+    ok("backup-rules also seals an older unsealed original when it matches the live rules", rc == 0 and "now sealed" in out and os.path.exists(orig + ".sha256"), out)
+    raw = open(orig).read(); open(orig, "w").write(raw.replace('"auth != null"', '"true"', 1))
+    for cmd, inp in (("publish", "darts-scorer-staging\n"), ("restore", "darts-scorer-staging\n"), ("emergency-restore", "RESTORE ORIGINAL darts-scorer-staging\n")):
+        E.clear_calls(); rc, out = E.run(*([cmd, "transitional"] if cmd == "publish" else [cmd]), stdin=inp)
+        ok(f"{cmd} refuses an original edited after sealing, no deploy", rc != 0 and "changed since it was sealed" in out and not deploys(E), out)
+    open(orig, "w").write(raw); os.chmod(orig, 0o644); rc, out = E.run("publish", "transitional", stdin="darts-scorer-staging\n")
+    ok("publish refuses an original that is not mode 600", rc != 0 and "not a safe backup file" in out and not deploys(E), out)
+    os.chmod(orig, 0o600)
+    os.rename(orig, orig + ".real"); os.symlink(orig + ".real", orig); rc, out = E.run("publish", "transitional", stdin="darts-scorer-staging\n")
+    ok("publish refuses an original that is a symbolic link", rc != 0 and "not a safe backup file" in out and not deploys(E), out)
+    os.remove(orig); os.rename(orig + ".real", orig)
+
+    # --- fresh database backup check before publication
+    E = prep(); d0 = [f for f in E.files() if f.startswith("staging-data-")][0]
+    changed = json.loads(json.dumps(DATA)); changed["games"]["ZZ99"] = {"x": 1}; E.set_data(changed)
+    rc, out = E.run("publish", "transitional", stdin="darts-scorer-staging\n")
+    ok("publish refuses when the live database changed since the newest backup (fresh backup required), no deploy",
+       rc != 0 and "has changed since" in out and not deploys(E) and SECRET not in out, out)
+    time.sleep(1.1); E.run("backup-data"); E.clear_calls()
+    bad1 = os.path.join(E.bk, "staging-data-29991231-000001.json"); bad2 = os.path.join(E.bk, "staging-data-29991231-000002.json")
+    open(bad1, "w").close(); open(bad2, "w").write('{"users": '); os.chmod(bad1, 0o600); os.chmod(bad2, 0o600)
+    os.utime(bad1, (time.time() + 5,) * 2); os.utime(bad2, (time.time() + 6,) * 2)     # newest files are the failed ones
+    rc, out = E.run("publish", "transitional", stdin="darts-scorer-c9db4\n")
+    ok("publish skips failed (empty / cut-off) data backups and uses the newest valid one that is IDENTICAL to live",
+       "skipping staging-data-29991231-000002.json" in out and "skipping staging-data-29991231-000001.json" in out and "RESULT: IDENTICAL" in out
+       and "cancelled" in out and not deploys(E), out)
+    rc, out = E.run("publish", "transitional", bad2, stdin="darts-scorer-staging\n")
+    ok("publish with an explicitly named invalid data backup: refused, no deploy", rc != 0 and not deploys(E), out)
+    os.chmod(os.path.join(E.bk, d0), 0o644)
+    rc, out = E.run("publish", "transitional", os.path.join(E.bk, d0), stdin="darts-scorer-staging\n")
+    ok("publish with a data backup that is not mode 600: refused", rc != 0 and "not a safe backup file" in out and not deploys(E), out)
+
+    # --- quarantine (no deletion)
+    for b in (bad1, bad2):
+        before = open(b, "rb").read(); os.chmod(b, 0o644)
+        rc, out = E.run("quarantine", b)
+        q = [f for f in os.listdir(os.path.join(E.bk, "quarantine")) if f.startswith(os.path.basename(b))]
+        qp = os.path.join(E.bk, "quarantine", q[0]) if q else None
+        ok(f"quarantine {os.path.basename(b)}: moved (not deleted) to quarantine/, bytes unchanged, 600, folder 700",
+           rc == 0 and not os.path.exists(b) and qp and open(qp, "rb").read() == before and stat.S_IMODE(os.stat(qp).st_mode) == 0o600
+           and stat.S_IMODE(os.stat(os.path.join(E.bk, "quarantine")).st_mode) == 0o700 and ".quarantined-" in qp, out)
+    rc, out = E.run("publish", "transitional", stdin="darts-scorer-c9db4\n")
+    ok("quarantined files are never selected (no 'skipping' any more)", "skipping" not in out and "RESULT: IDENTICAL" in out, out)
+    for target, why in ((os.path.join(E.bk, "staging-rules-original.json"), "the original"), (os.path.join(E.base, "elsewhere.json"), "a file outside the backup folder")):
+        if not os.path.exists(target): open(target, "w").write("{}")
+        rc, out = E.run("quarantine", target)
+        ok(f"quarantine refuses {why}", rc != 0 and os.path.exists(target), out)
+
+    # --- live-state checks and the race re-check
+    E = prep()
+    E.run("publish", "transitional", stdin="darts-scorer-staging\n"); E.clear_calls()
+    rc, out = E.run("publish", "transitional", stdin="darts-scorer-staging\n")
+    ok("publish when that rule set is already live: nothing to do, no deploy", rc == 0 and "already live" in out and not deploys(E), out)
+    open(os.path.join(E.st, "flip_at"), "w").write("2")
+    rc, out = E.run("publish", "final", stdin="darts-scorer-staging\n")
+    ok("live rules changed by someone else while you typed the confirmation: caught by the re-check, no deploy",
+       rc != 0 and "changed while you were confirming" in out and not deploys(E), out)
+    os.remove(os.path.join(E.st, "flip_at")); os.remove(os.path.join(E.st, "rules_reads"))
+    rc, out = E.run("status")
+    ok("status reports UNKNOWN live rules and the emergency command", rc == 0 and "UNKNOWN" in out and "emergency-restore" in out, out)
+    rc, out = E.run("emergency-restore", stdin="RESTORE ORIGINAL darts-scorer-staging\n")
+    rc2, out2 = E.run("status")
+    ok("emergency-restore from that state works; status then says original", rc == 0 and "Live rules on darts-scorer-staging/darts-scorer-staging-default-rtdb: original" in out2, (out, out2))
+    E.mode("deploywrong"); E.run("publish", "transitional", stdin="darts-scorer-staging\n"); E.mode("ok")
+    rc, out = E.run("emergency-restore", stdin="RESTORE ORIGINAL darts-scorer-staging\n")
+    ok("emergency-restore after a failed post-publication check returns to the original", rc == 0 and E.live_rules().strip() == RULES_ORIG.strip(), out)
+
+    # --- one write at a time
+    import fcntl
+    fd = os.open(os.path.join(E.bk, ".lock"), os.O_RDWR | os.O_CREAT, 0o600); fcntl.flock(fd, fcntl.LOCK_EX); E.clear_calls()
+    rc, out = E.run("publish", "transitional", stdin="darts-scorer-staging\n")
+    ok("a second concurrent write is refused (lock), no Firebase calls", rc != 0 and "another staging-rules.sh write is running" in out and not E.calls(), out)
+    fcntl.flock(fd, fcntl.LOCK_UN); os.close(fd)
+    ok("no temp files left in any test backup folder", not [f for f in E.files() if f.startswith(".partial")], E.files())
 
 def part_b():
     """The real Firebase CLI needs Google credentials even for the emulator, so it can't run offline. Instead, check
@@ -203,6 +315,6 @@ def part_b():
        src.index("createWriteStream(options.output)") < src.index("res.status >= 400"))
 
 if __name__ == "__main__":
-    part_a()
+    part_a(); part_c()
     if "--cli" in sys.argv: part_b()
     print(f"TOTAL {sum(R)}/{len(R)} PASS"); sys.exit(0 if all(R) else 1)

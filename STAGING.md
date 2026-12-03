@@ -1,13 +1,13 @@
 # Staging candidate: security hardening V1 (branch `staging/security-hardening-v1`)
 
-Built from tested commit `87dbd460d5c27fae3d8674691645d68402587ea2` by `tools/make_staging.py`. **Never merge this branch into `main`.**
+Built from tested commit `61757ab8b3c4844e69c18d76893d1f60b78c278d` by `tools/make_staging.py`. **Never merge this branch into `main`.**
 Nothing here is deployed automatically. Deploying staging, publishing staging rules and every production step
 need the owner's explicit approval (issue #10). Full plan, device checklist, backup, rollback and the 48-hour
 transition plan: `SECURITY-V1-RELEASE.md`.
 
-## What differs from `87dbd46`
+## What differs from `61757ab`
 - `index.html`, `camera.html`: `FIREBASE_CONFIG` = darts-scorer-staging; `MAILER = null`, `EMAILJS = null` (no email).
-- Amber "STAGING · security hardening 87dbd46" banner (thin stripe during play; taps pass through), STAGING titles.
+- Amber "STAGING · security hardening 61757ab" banner (thin stripe during play; taps pass through), STAGING titles.
 - `manifest.webmanifest`: "Darts Scorer STAGING (security)", own `id` (installs separately). `sw.js`: cache `darts-staging-sec-v1`.
 - Icons: the owner-approved staging icons from `staging/professional-v2` (f18edd4).
 - Not served: `firebase.json` (Hosting only: no `database` section, so a deploy can never touch rules), `.firebaserc`,
