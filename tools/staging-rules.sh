@@ -4,11 +4,17 @@
 #   bash scripts/staging-rules.sh check                    identity: account, project, database instance, hosting (read-only)
 #   bash scripts/staging-rules.sh backup-data              staging database   -> ~/stg-backup/staging-data-<time>.json  (read-only)
 #   bash scripts/staging-rules.sh backup-rules             live staging rules -> ~/stg-backup/staging-rules-<time>.json (read-only);
-#                                                          the first one is also kept as staging-rules-original.json
+#                                                          the first one is kept (and sealed) as staging-rules-original.json
+#   bash scripts/staging-rules.sh seal-original            seal an existing staging-rules-original.json (only if it equals the live rules)
 #   bash scripts/staging-rules.sh verify-data  <file>      compare a data backup with the live database: structure + hashes only (read-only)
 #   bash scripts/staging-rules.sh verify-rules <file>      compare a rules backup with the live rules: hashes only (read-only)
-#   bash scripts/staging-rules.sh publish transitional|final   only from a known state (original / transitional / final)
-#   bash scripts/staging-rules.sh restore [rules-backup]       default: staging-rules-original.json; read back and confirmed
+#   bash scripts/staging-rules.sh status                   which rules are live now: original / transitional / final / UNKNOWN (read-only)
+#   bash scripts/staging-rules.sh quarantine <file>        move a bad backup to ~/stg-backup/quarantine/ (600, never deleted, never used)
+#   bash scripts/staging-rules.sh publish transitional|final [data-backup]
+#        needs: sealed original rules backup; a data backup IDENTICAL to the live database now; live rules in a known state
+#   bash scripts/staging-rules.sh restore                  original rules back; only from transitional/final; read back and confirmed
+#   bash scripts/staging-rules.sh emergency-restore        original rules back from ANY live state (e.g. a failed read-back after a
+#                                                          publish); snapshots the unknown live rules first; typed confirmation phrase
 #
 # Safety:
 #  * The Firebase project and database instance are fixed below; every Firebase command names both explicitly.
@@ -18,8 +24,11 @@
 #    are only renamed to their final name after the JSON has been validated; failures leave no file behind.
 #  * Backups are created with umask 077 (folder 700, files 600), live outside any git repository, and their contents
 #    are never printed: only sizes, SHA-256 hashes, the top-level key names and child counts.
-#  * Writes (publish/restore) require you to type the project id, check the live rules against your backup first,
-#    and read the live rules back afterwards to confirm exactly what is now published.
+#  * Writes (publish/restore/emergency-restore) hold a lock (one run at a time), check the sealed original rules backup
+#    and the live state, ask for a typed confirmation, check everything AGAIN straight after the confirmation (the
+#    pause before typing is the longest gap), deploy, then read the live rules back and require an exact match.
+#  * Only backups made by this tool qualify for recovery: regular files (not links) in ~/stg-backup itself, owned by
+#    you, mode 600, valid; the original rules must also match their .sha256 seal. Quarantined files never qualify.
 set -euo pipefail
 umask 077
 
@@ -140,21 +149,85 @@ for k in sorted(set(a)|set(b)):
   echo "RESULT: DIFFERENT (values are not shown)"; return 3
 }
 confirm(){ local x; read -r -p "Type the project id to confirm ($PROJECT): " x || true; [[ "$x" == "$PROJECT" ]] || die "cancelled (project id not typed)"; }
-deploy_rules(){ # deploy_rules <rules-file>: publish, then read the live rules back and require an exact match
-  local f="$1" tmp cfg rc=0 want
+stamp(){ date -u +%Y%m%d-%H%M%S; }
+
+# ---- which files may be used for recovery
+# safe_file <path>: a regular file (not a link) directly inside the backup folder, owned by this user, mode 600.
+safe_file(){
+  local f="$1" d
+  [[ -f "$f" && ! -L "$f" ]] || return 1
+  d="$(cd "$(dirname "$f")" && pwd -P)"; [[ "$d" == "$(cd "$BK" && pwd -P)" ]] || return 1
+  [[ "$(stat -c %u -- "$f")" == "$(id -u)" && "$(stat -c %a -- "$f")" == "600" ]] || return 1
+}
+SEAL_SUFFIX=".sha256"
+seal(){ # seal <file>: record its exact bytes (file sha256) next to it, 600
+  local f="$1" sum; sum="$(summarise rules "$f")" || die "cannot seal an invalid rules file"
+  printf '%s  %s\n' "$(field "$sum" file_sha256)" "$(basename "$f")" > "$f$SEAL_SUFFIX.tmp"; chmod 600 -- "$f$SEAL_SUFFIX.tmp"
+  mv -f -- "$f$SEAL_SUFFIX.tmp" "$f$SEAL_SUFFIX"
+}
+ORIG_SUM=""
+original_ok(){ # the original rules backup must be a safe, valid file whose bytes still match its seal
+  [[ -e "$ORIG" ]] || die "no original rules backup yet. Run: bash scripts/staging-rules.sh backup-rules"
+  safe_file "$ORIG" || die "$(basename "$ORIG") is not a safe backup file (must be a regular file in $BK, yours, mode 600)"
+  [[ -f "$ORIG$SEAL_SUFFIX" ]] || die "$(basename "$ORIG") is not sealed yet. Run: bash scripts/staging-rules.sh seal-original (it checks it equals the live rules)"
+  ORIG_SUM="$(summarise rules "$ORIG")" || die "$(basename "$ORIG") is not a valid rules file"
+  [[ "$(cut -d' ' -f1 < "$ORIG$SEAL_SUFFIX")" == "$(field "$ORIG_SUM" file_sha256)" ]] \
+    || die "$(basename "$ORIG") has changed since it was sealed (bytes differ from $(basename "$ORIG")$SEAL_SUFFIX). Do not use it; report on issue #10."
+}
+# live_state: reads the live rules (read-only) -> LIVE_STATE = original | transitional | final | unknown
+LIVE_STATE=""; LIVE_SUM=""
+live_state(){
+  local live k t
+  fetch rules /.settings/rules; LIVE_SUM="$FETCHED"; live="$(field "$FETCHED" content_sha256)"; LIVE_STATE="unknown"
+  if [[ -n "$ORIG_SUM" && "$live" == "$(field "$ORIG_SUM" content_sha256)" ]]; then LIVE_STATE="original"; fi
+  for k in transitional final; do
+    t="$(summarise rules "$REPO/rules/database.rules.$k.json")" || die "rules/database.rules.$k.json is invalid"
+    if [[ "$live" == "$(field "$t" content_sha256)" ]]; then LIVE_STATE="$k"; fi
+  done
+  return 0
+}
+# data_gate [file]: a valid data backup that is IDENTICAL to the live database right now (default: newest usable one)
+data_gate(){
+  local f="${1:-}" c rc=0
+  if [[ -z "$f" ]]; then
+    for c in $(ls -1t "$BK"/staging-data-*.json 2>/dev/null || true); do
+      if safe_file "$c" && summarise data "$c" >/dev/null; then f="$c"; break; fi
+      echo "  skipping $(basename "$c") (not a usable backup; quarantine it)"
+    done
+    [[ -n "$f" ]] || die "no usable database backup. Run: bash scripts/staging-rules.sh backup-data"
+  fi
+  safe_file "$f" || die "$(basename "$f") is not a safe backup file (must be a regular file in $BK, yours, mode 600)"
+  echo "Database backup check: $(basename "$f") against the live database…"
+  compare data "$f" / || rc=$?
+  [[ $rc -eq 0 ]] || die "the live database has changed since $(basename "$f"). Take a fresh one (backup-data) and run this again. Nothing was changed."
+}
+LOCKED=""
+lock(){ # one write at a time (a second terminal or a double-tap can't publish/restore concurrently)
+  exec 9>"$BK/.lock"; chmod 600 -- "$BK/.lock"
+  if command -v flock >/dev/null 2>&1; then flock -n 9 || die "another staging-rules.sh write is running; wait for it to finish"; fi
+  LOCKED=1
+}
+EMERGENCY_HINT="Run: bash scripts/staging-rules.sh emergency-restore"
+# deploy_rules <file> <expected-states...>: re-check after the confirmation, deploy, read back, require an exact match
+deploy_rules(){
+  local f="$1"; shift; local tmp cfg rc=0 want ok_state=""
   want="$(summarise rules "$f")" || die "$f is not a valid rules file (${want#INVALID: })"
-  echo "About to publish $(basename "$f") (content sha256 $(field "$want" content_sha256 | cut -c1-16)…) to $PROJECT / $INSTANCE."
-  confirm
+  # straight after the typed confirmation: the original and the live state again (closes the long human pause)
+  original_ok; live_state
+  for s in "$@"; do if [[ "$LIVE_STATE" == "$s" ]]; then ok_state=1; fi; done
+  [[ -n "$ok_state" ]] || die "the live rules changed while you were confirming (now: $LIVE_STATE). Nothing was changed. Run 'status'."
   tmp="$(mktemp -d)"; TMPS+=("$tmp"); cfg="$tmp/firebase.json"
   "${PY[@]}" -c 'import json,sys; json.dump({"database":[{"instance":sys.argv[1],"rules":sys.argv[2]}]}, open(sys.argv[3],"w"))' "$INSTANCE" "$f" "$cfg"
   "$FB" deploy --only database --project "$PROJECT" --config "$cfg" --non-interactive </dev/null || rc=$?
-  [[ $rc -eq 0 ]] || die "Firebase CLI deploy failed (exit $rc). Run 'verify-rules' with your backup to see what is live."
+  if [[ $rc -ne 0 ]]; then
+    echo "Firebase CLI deploy failed (exit $rc). Checking what is live now…" >&2
+    live_state; die "deploy failed; live rules are now: $LIVE_STATE. If that is not what you expect: $EMERGENCY_HINT"
+  fi
   fetch rules /.settings/rules
   [[ "$(field "$want" content_sha256)" == "$(field "$FETCHED" content_sha256)" ]] \
-    || die "the live rules do NOT match $(basename "$f") after the deploy. Restore with: bash scripts/staging-rules.sh restore <your rules backup>"
+    || die "the live rules do NOT match $(basename "$f") after the deploy (post-publication check failed). $EMERGENCY_HINT"
   echo "OK: live rules on $PROJECT now match $(basename "$f") exactly."
 }
-stamp(){ date -u +%Y%m%d-%H%M%S; }
 
 case "${1:-}" in
   check)
@@ -170,37 +243,72 @@ case "${1:-}" in
     backup_dir; f="$BK/staging-data-$(stamp).json"; fetch data / "$f"
     echo "Saved $f (600)"; show "$FETCHED"; echo "Private: never upload, paste or commit it." ;;
   backup-rules)
-    backup_dir; f="$BK/staging-rules-$(stamp).json"; fetch rules /.settings/rules "$f"
+    backup_dir; lock; f="$BK/staging-rules-$(stamp).json"; fetch rules /.settings/rules "$f"
     echo "Saved $f (600)"; show "$FETCHED"
     if [[ ! -e "$ORIG" ]]; then
-      cp -p -- "$f" "$ORIG.tmp" && mv -n -- "$ORIG.tmp" "$ORIG"; chmod 600 -- "$ORIG"
-      echo "This is the first rules backup: also kept as $(basename "$ORIG") (the rules to restore at the end; never overwritten)."
+      cp -p -- "$f" "$ORIG.tmp"; chmod 600 -- "$ORIG.tmp"; mv -n -- "$ORIG.tmp" "$ORIG"; seal "$ORIG"
+      echo "This is the first rules backup: also kept and sealed as $(basename "$ORIG") (restored at the end; never overwritten)."
     else
-      o="$(summarise rules "$ORIG")" || die "$ORIG exists but is not a valid rules file: move it aside (mv \"$ORIG\" \"$ORIG.bad\") and run backup-rules again"
-      if [[ "$(field "$o" content_sha256)" == "$(field "$FETCHED" content_sha256)" ]]; then echo "Matches $(basename "$ORIG")."
+      safe_file "$ORIG" || die "$(basename "$ORIG") is not a safe backup file (must be a regular file in $BK, yours, mode 600)"
+      o="$(summarise rules "$ORIG")" || die "$(basename "$ORIG") is not a valid rules file: quarantine it (bash scripts/staging-rules.sh quarantine \"$ORIG\") and run backup-rules again"
+      if [[ "$(field "$o" content_sha256)" == "$(field "$FETCHED" content_sha256)" ]]; then
+        if [[ ! -f "$ORIG$SEAL_SUFFIX" ]]; then seal "$ORIG"; echo "Matches $(basename "$ORIG") (now sealed)."; else original_ok; echo "Matches $(basename "$ORIG") (seal OK)."; fi
       else echo "Note: the live rules differ from $(basename "$ORIG") (expected after a publish). $(basename "$ORIG") is kept unchanged."; fi
     fi ;;
+  seal-original)
+    backup_dir; lock; safe_file "$ORIG" || die "$(basename "$ORIG") missing or not a safe backup file"
+    [[ -f "$ORIG$SEAL_SUFFIX" ]] && { original_ok; echo "Already sealed; seal OK."; exit 0; }
+    ORIG_SUM="$(summarise rules "$ORIG")" || die "$(basename "$ORIG") is not a valid rules file"
+    live_state; [[ "$LIVE_STATE" == "original" ]] || die "the live rules are not identical to $(basename "$ORIG"), so it can't be confirmed as the original. Nothing was changed."
+    seal "$ORIG"; echo "Sealed $(basename "$ORIG") (identical to the live rules now)." ;;
   verify-data)
     backup_dir; [[ -n "${2:-}" ]] || die "usage: verify-data <backup file>"; rc=0; compare data "$2" / || rc=$?; exit $rc ;;
   verify-rules)
     backup_dir; [[ -n "${2:-}" ]] || die "usage: verify-rules <backup file>"; rc=0; compare rules "$2" /.settings/rules || rc=$?; exit $rc ;;
+  status)
+    backup_dir; if [[ -e "$ORIG" ]]; then original_ok; fi; live_state
+    echo "Live rules on $PROJECT/$INSTANCE: $LIVE_STATE"; show "$LIVE_SUM"
+    [[ "$LIVE_STATE" != "unknown" ]] || echo "UNKNOWN rules are live. To return to the original: $EMERGENCY_HINT" ;;
+  quarantine)
+    backup_dir; lock; f="${2:-}"; [[ -n "$f" ]] || die "usage: quarantine <file in $BK>"
+    [[ -f "$f" && ! -L "$f" ]] || die "$f is not a regular file"
+    [[ "$(cd "$(dirname "$f")" && pwd -P)" == "$(cd "$BK" && pwd -P)" ]] || die "$f is not directly inside $BK"
+    b="$(basename "$f")"
+    [[ "$b" == staging-data-*.json || "$b" == staging-rules-*.json ]] || die "only staging-data-*.json / staging-rules-*.json files can be quarantined"
+    [[ "$b" != "$(basename "$ORIG")" ]] || die "the original rules backup is never quarantined by this tool"
+    q="$BK/quarantine"; mkdir -p -- "$q"; chmod 700 -- "$q"
+    dest="$q/$b.quarantined-$(stamp)"; [[ -e "$dest" ]] && die "$dest already exists"
+    mv -n -- "$f" "$dest"; [[ -e "$f" ]] && die "could not move $b"; chmod 600 -- "$dest"
+    echo "Quarantined: $b -> quarantine/$(basename "$dest") (600). Not deleted; never selected for recovery." ;;
   publish)
-    backup_dir
-    case "${2:-}" in transitional|final) ;; *) die "usage: publish transitional|final";; esac
-    [[ -e "$ORIG" ]] || die "no original rules backup yet. Run: bash scripts/staging-rules.sh backup-rules"
-    o="$(summarise rules "$ORIG")" || die "$ORIG is not a valid rules file"
-    echo "Checking the live rules before changing anything…"
-    fetch rules /.settings/rules; live="$(field "$FETCHED" content_sha256)"; known=""
-    if [[ "$live" == "$(field "$o" content_sha256)" ]]; then known="the original staging rules ($(basename "$ORIG"))"; fi
-    for k in transitional final; do
-      t="$(summarise rules "$REPO/rules/database.rules.$k.json")" || die "rules/database.rules.$k.json is invalid"
-      if [[ "$live" == "$(field "$t" content_sha256)" ]]; then known="the $k rules from this branch"; fi
-    done
-    [[ -n "$known" ]] || die "the live rules are neither your original backup nor this branch's transitional/final rules. Stop and report on issue #10; nothing was changed."
-    echo "Live now: $known."
-    deploy_rules "$REPO/rules/database.rules.$2.json" ;;
+    backup_dir; lock
+    case "${2:-}" in transitional|final) ;; *) die "usage: publish transitional|final [data-backup]";; esac
+    original_ok; echo "Original rules backup: sealed and intact."
+    data_gate "${3:-}"
+    live_state; echo "Live rules now: $LIVE_STATE."
+    [[ "$LIVE_STATE" != "unknown" ]] || die "the live rules are neither your original backup nor this branch's transitional/final rules. Nothing was changed. Report on issue #10 ($EMERGENCY_HINT if you need the original back)."
+    [[ "$LIVE_STATE" != "$2" ]] || { echo "The $2 rules are already live. Nothing to do."; exit 0; }
+    target="$REPO/rules/database.rules.$2.json"; want="$(summarise rules "$target")" || die "rules/database.rules.$2.json is invalid"
+    echo "About to publish database.rules.$2.json (content sha256 $(field "$want" content_sha256 | cut -c1-16)…) to $PROJECT / $INSTANCE (replacing: $LIVE_STATE)."
+    confirm
+    deploy_rules "$target" original transitional final ;;
   restore)
-    backup_dir; r="${2:-$ORIG}"; [[ -f "$r" ]] || die "$r not found (run backup-rules before the first publish)"
-    deploy_rules "$(cd "$(dirname "$r")" && pwd)/$(basename "$r")" ;;
-  *) sed -n '2,13p' "$0"; exit 1 ;;
+    backup_dir; lock; original_ok; live_state
+    [[ "$LIVE_STATE" != "original" ]] || { echo "The original rules are already live. Nothing to do."; exit 0; }
+    [[ "$LIVE_STATE" != "unknown" ]] || die "UNKNOWN rules are live (not transitional/final). Normal restore refuses; use: $EMERGENCY_HINT"
+    echo "About to restore $(basename "$ORIG") (content sha256 $(field "$ORIG_SUM" content_sha256 | cut -c1-16)…) to $PROJECT / $INSTANCE (replacing: $LIVE_STATE)."
+    confirm
+    deploy_rules "$ORIG" transitional final ;;
+  emergency-restore)
+    backup_dir; lock; original_ok
+    live_state      # stops here if the live rules can't be read at all (then the console route in SECURITY-V1-RELEASE.md §2)
+    echo "EMERGENCY: put $(basename "$ORIG") (sealed, content sha256 $(field "$ORIG_SUM" content_sha256 | cut -c1-16)…) back on $PROJECT / $INSTANCE."
+    echo "Live state now: $LIVE_STATE."
+    read -r -p "Type exactly: RESTORE ORIGINAL $PROJECT : " x || true
+    [[ "$x" == "RESTORE ORIGINAL $PROJECT" ]] || die "cancelled (confirmation phrase not typed). Nothing was changed."
+    snap="$BK/incident-rules-$(stamp)-$$.json"; fetch rules /.settings/rules "$snap"
+    echo "Saved the live rules as they were just before the restore: $(basename "$snap") (600), for the report."
+    deploy_rules "$ORIG" original transitional final unknown
+    echo "Emergency restore complete. Post the time and $(basename "${snap}") name (not its contents) on issue #10." ;;
+  *) sed -n '2,17p' "$0"; exit 1 ;;
 esac
