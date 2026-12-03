@@ -1,0 +1,86 @@
+layout problems (V2): 0
+PASS THROWING/WAITING and AVG/LEGS/ROUND grow Normal < Large < XL (15 device/style combos) []
+   e.g. phone metallic: [(11, 10), (12.65, 11.5), (14.3, 13)]
+HEADER / HISTORY HEIGHT px (Metallic; prod = production Classic, which is the same layout for every style in production)
+device ts     scene      prod hdr  V1 hdr  V2 hdr | prod hist  V1 hist  V2 hist
+cover  normal 1p              165     220     158 |       257      198      260
+cover  normal 2p              132     183     137 |       290      235      281
+cover  normal 3p              286     381     265 |       136       60      153
+cover  normal 4p              286     381     265 |       136       60      153
+cover  normal 6p              408     543     373 |        60       60       60
+cover  normal 8p              529     705     481 |        60       60       60
+cover  normal teams           132     183     137 |       290      235      281
+cover  normal long names      132     183     137 |       290      235      281
+cover  xl     1p              171     244     190 |       242      165      220
+cover  xl     2p              132     186     160 |       282      224      250
+cover  xl     3p              286     412     326 |       127       60       84
+cover  xl     4p              286     412     326 |       127       60       84
+cover  xl     6p              408     588     461 |        60       60       60
+cover  xl     8p              530     764     597 |        60       60       60
+cover  xl     teams           132     186     160 |       282      224      250
+cover  xl     long names      132     186     160 |       282      224      250
+phone  normal 1p              169     227     158 |       372      310      379
+phone  normal 2p              136     191     137 |       405      346      400
+phone  normal 3p              295     390     265 |       246      147      272
+phone  normal 4p              295     390     265 |       246      147      272
+phone  normal 6p              422     557     373 |       119       60      164
+phone  normal 8p              548     723     481 |        60       60       60
+phone  normal teams           136     191     137 |       405      346      400
+phone  normal long names      136     191     137 |       405      346      400
+phone  xl     1p              186     261     190 |       347      268      339
+phone  xl     2p              146     214     171 |       387      315      357
+phone  xl     3p              321     454     326 |       211       74      203
+phone  xl     4p              321     454     326 |       211       74      203
+phone  xl     6p              457     651     461 |        75       60       67
+phone  xl     8p              593     847     597 |        60       60       60
+phone  xl     teams           146     214     171 |       387      315      357
+phone  xl     long names      146     214     171 |       387      315      357
+fold   normal 1p              212     289     198 |       423      341      432
+fold   normal 2p              174     239     171 |       461      391      459
+fold   normal 3p              212     281     198 |       423      349      432
+fold   normal 4p              212     281     198 |       423      349      432
+fold   normal 6p              371     489     332 |       264      141      298
+fold   normal 8p              371     489     332 |       264      141      298
+fold   normal teams           174     239     171 |       461      391      459
+fold   normal long names      174     239     171 |       461      391      459
+fold   xl     1p              233     331     238 |       392      288      381
+fold   xl     2p              217     281     216 |       407      338      404
+fold   xl     3p              233     323     238 |       392      296      381
+fold   xl     4p              224     301     238 |       400      318      381
+fold   xl     6p              395     526     407 |       230       94      212
+fold   xl     8p              395     526     407 |       230       94      212
+fold   xl     teams           217     281     216 |       407      338      404
+fold   xl     long names      217     281     216 |       407      338      404
+tabp   normal 1p              188     256     175 |       462      390      471
+tabp   normal 2p              155     212     152 |       496      434      495
+tabp   normal 3p              188     249     175 |       462      397      471
+tabp   normal 4p              188     249     175 |       462      397      471
+tabp   normal 6p              328     434     295 |       322      212      351
+tabp   normal 8p              328     434     295 |       322      212      351
+tabp   normal teams           155     212     152 |       496      434      495
+tabp   normal long names      155     212     152 |       496      434      495
+tabp   xl     1p              206     294     211 |       435      343      426
+tabp   xl     2p              192     250     191 |       449      387      446
+tabp   xl     3p              206     287     211 |       435      350      426
+tabp   xl     4p              199     267     211 |       442      369      426
+tabp   xl     6p              350     466     361 |       291      170      275
+tabp   xl     8p              350     466     361 |       291      170      275
+tabp   xl     teams           192     250     191 |       449      387      446
+tabp   xl     long names      192     250     191 |       449      387      446
+tabl   normal 1p              169     230     158 |       470      405      477
+tabl   normal 2p              139     197     137 |       500      438      498
+tabl   normal 3p              169     226     158 |       470      409      477
+tabl   normal 4p              169     224     158 |       470      411      477
+tabl   normal 6p              169     224     158 |       470      411      477
+tabl   normal 8p              295     390     265 |       374      370      370
+tabl   normal teams           139     197     137 |       500      438      498
+tabl   normal long names      139     197     137 |       500      438      498
+tabl   xl     1p              186     264     190 |       453      378      445
+tabl   xl     2p              173     231     172 |       466      404      463
+tabl   xl     3p              186     260     190 |       453      378      445
+tabl   xl     4p              186     258     190 |       453      378      445
+tabl   xl     6p              186     258     190 |       453      378      445
+tabl   xl     8p              315     428     326 |       382      378      378
+tabl   xl     teams           173     231     172 |       466      404      463
+tabl   xl     long names      173     231     172 |       466      404      463
+V2 configs with less history space than production: 240 of 360 worst: [(('cover', 'metallic', 'xl', '3p'), 127, 84), (('cover', 'metallic', 'xl', '4p'), 127, 84), (('cover', 'arcade', 'xl', '3p'), 127, 84)]

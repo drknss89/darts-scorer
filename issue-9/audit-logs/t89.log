@@ -1,0 +1,7 @@
+PASS guest sees host's score set to 60 
+PASS host 0 LEFT + tap score opens the darts-used prompt on the host only (True, False)
+PASS checkout synced: leg won by host on both phones (1, 1)
+PASS Medley: next leg is Cricket on both phones; no tap-to-set controls ('cricket', 'cricket')
+PASS cards: THROWING on the same player on both phones WAITING,● THROWING
+PASS no JS errors []
+OPS 4 ["get", "set", "set", "set", "set", "set", "set", "set"]

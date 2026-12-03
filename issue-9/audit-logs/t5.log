@@ -1,0 +1,12 @@
+lvl 75 75 average · County
+players [["Ryan",null],["Bot (75)",75]] cur 0
+after bot: [441,361] cur 0 log [{"k":"01","p":1,"v":140,"start":501,"left":361,"s":1,"l":1,"ds":["T20","T20","S20"]}]
+undo during bot -> cur 0 [441,361]
+no bot throw while human: 0
+undo again ->  0 [501,501]
+over "leg"
+[["Ryan",75,false],["Bot (75)",75,false]]
+career sep: [["Matches played",0],["Matches won",0],["🤖 Vs the bot","0 won of 0"],["🤖 X01 average",62.6]]
+cricket bot turn: [{"k":"cr","p":1,"marks":3,"d":["20","20","20"],"pts":[0,0],"s":1,"l":1}] cur 0
+bot card on cutthroat: False
+errors []

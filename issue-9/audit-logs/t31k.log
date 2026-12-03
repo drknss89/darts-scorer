@@ -1,0 +1,43 @@
+PASS three simulated phones with separate device ids {'host': 'qc5tr95s', 'guest': 'jw8me9dp', 'watch': 'lstjfow0'}
+FAIL Play online opens the multiplayer lobby 
+PASS lobby makes no database reads or writes []
+PASS lobby ‹ Home 
+PASS Set up match opens game selection in online mode 
+PASS Back from the first host setup page returns to the lobby ‹ Online
+PASS online host options page works (legs 3 → 1) 
+PASS online players page: Host shown, local Start and bot hidden 
+PASS hosting creates a game and shows the share dialog with the code H5X5
+PASS Copy invite puts the code and link on the clipboard Join my darts game: http://localhost:8765/test.html (code H5X5)
+PASS join code '' → '4 characters' Game codes are 4 characters
+PASS join code 'zz' → '4 characters' Game codes are 4 characters
+PASS join code 'QQQQ' → 'No game found' No game found with code QQQQ
+PASS lowercase code finds the game (join dialog) 
+PASS Cancel join returns to the lobby 
+PASS claims shown: player 1 taken by the host phone, player 2 open ['Ryan Knox Another phone', 'Mike Smith Open']
+PASS profile linking offered for the picked player ['No stats', 'Me (Mike Smith)', '+ New guest player…']
+PASS joining opens the game 
+PASS host sees the guest phone claim player 2 {"0":"qc5tr95s","1":"jw8me9dp"}
+PASS linked profile stored on the guest's player u:u2
+PASS spectator: 'Watch game' joins with no players claimed WATCH GAME
+PASS host scores 100 → guest and spectator see 401 (401, 401)
+PASS turn lock: host's keypad locked on the guest's turn ('Waiting for Mike Smith…') and a forced tap does nothing Waiting for Mike Smith…
+PASS turn lock: spectator keypad locked and can't score Waiting for Mike Smith…
+PASS guest scores 140 → host sees 361 
+PASS undo: only the phone that entered the last score can undo it Only the phone that entered the last score can undo it
+PASS guest undo syncs to the host (Mike back to 501) 
+PASS after a restart the lobby shows the Reconnect panel 
+PASS Rejoin restores the live game and the guest's claim 
+PASS Forget it removes the Reconnect panel and saved game 
+PASS rejoining an unavailable game: 'That online game has ended', panel cleared That online game has ended.
+   host overlay: Ryan Knox wins the match | Legs 1–0 | Checked out 40 · 4-dart leg | Player	Legs	3-dart avg | Ryan Knox	1	375.8 | Mike Smith	0	140.0 | REMATCH | Different game | End session & email results | Undo last | online: {"code":"H5X5","rev":9,"host":true}
+PASS match completion syncs (guest sees the match over) "match"
+PASS host has 'Different game' after the match 
+PASS host next-game card shown 
+PASS Start next game: guest switches to Cricket with the same players cricket
+PASS ending the session reaches the guest (summary shown, online cleared) ('summary', 'null')
+PASS rejoining an ended session shows the session summary instead of the game ('summary', 'home')
+PASS history saved for both linked players at session end (checked in the database) (['H5X5-1796255726968'], ['H5X5-1796255726968'])
+ERRORS: [] [] []
+PASS each phone keeps its own keypad style through the whole online game (arcade / tournament / classic) ['arcade', 'tournament', 'classic']
+PASS keypad style is not written to the shared game 
+TOTALOPS 16

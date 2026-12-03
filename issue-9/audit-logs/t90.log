@@ -1,0 +1,25 @@
+PASS Metallic, Arcade and Tournament scoreboards are visibly different (pixel difference > 3 each pair) {'metallic-arcade': 5.99, 'metallic-tournament': 4.0, 'arcade-tournament': 8.51}
+PASS Classic: scoreboard + history HTML identical to production 
+PASS metallic: 180 gold bg on every row incl. even rows [(True, 'rgb(81, 60, 25)'), (True, 'rgb(81, 60, 25)'), (True, 'rgb(81, 60, 25)')]
+PASS metallic: 140–179 green bg incl. even rows [('140', False, 'rgb(25, 58, 42)')]
+PASS metallic: 100–139 normal (no green) [('100', 'sc'), ('139', 'sc')]
+PASS metallic: bust red bg in the current round [(True, 'rgb(73, 32, 43)'), (True, 'rgb(73, 32, 43)')]
+PASS arcade: 180 gold bg on every row incl. even rows [(True, 'rgb(81, 60, 25)'), (True, 'rgb(81, 60, 25)'), (True, 'rgb(81, 60, 25)')]
+PASS arcade: 140–179 green bg incl. even rows [('140', False, 'rgb(25, 58, 42)')]
+PASS arcade: 100–139 normal (no green) [('100', 'sc'), ('139', 'sc')]
+PASS arcade: bust red bg in the current round [(True, 'rgb(73, 32, 43)'), (True, 'rgb(73, 32, 43)')]
+PASS tournament: 180 gold bg on every row incl. even rows [(True, 'rgb(81, 60, 25)'), (True, 'rgb(81, 60, 25)'), (True, 'rgb(81, 60, 25)')]
+PASS tournament: 140–179 green bg incl. even rows [('140', False, 'rgb(25, 58, 42)')]
+PASS tournament: 100–139 normal (no green) [('100', 'sc'), ('139', 'sc')]
+PASS tournament: bust red bg in the current round [(True, 'rgb(73, 32, 43)'), (True, 'rgb(73, 32, 43)')]
+PASS checkout teal and takes precedence over green (141 checkout) [{'txt': '141', 'cls': 'sc gp-checkout', 'bg': 'rgb(18, 63, 66)', 'fg': 'rgb(164, 248, 238)', 'cur': False, 'even': False}]
+PASS 3 players: 180 gold / 140 green / 100 normal in the multi-column history (incl. current row) [('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('180 321', 'cell gp-max', 'rgb(81, 60, 25)', False), ('140 361', '
+PASS 4 players: 180 gold / 140 green / 100 normal in the multi-column history (incl. current row) [('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('180 321', '
+PASS 6 players: 180 gold / 140 green / 100 normal in the multi-column history (incl. current row) [('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell
+PASS 8 players: 180 gold / 140 green / 100 normal in the multi-column history (incl. current row) [('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell', 'rgba(255, 255, 255, 0.024)', False), ('501', 'cell
+PASS 2v2 teams: 180 gold / 140 green / 100 normal in the multi-column history (incl. current row) [('180', 'sc gp-max', 'rgb(81, 60, 25)', False), ('140', 'sc gp-ton', 'rgb(25, 58, 42)', False), ('180', 'sc gp-max', 'rgb(81, 60, 25)', True)]
+PASS undo removes the 180 highlight 
+PASS leg won (not set/match): cards say LEG COMPLETE (['LEG COMPLETE', 'LEG COMPLETE'], 'leg')
+PASS set won: cards say SET COMPLETE (['SET COMPLETE', 'SET COMPLETE'], 'set', [[0, 1], [0, 0]])
+PASS match won: FINISHED (['FINISHED', 'FINISHED'], 'match')
+24 pass 0 fail

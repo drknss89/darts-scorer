@@ -1,0 +1,26 @@
+PASS metallic: no glow on the first render ['0', False, 'none', '0s']
+PASS metallic: typing does not replay the glow ['0', False, 'none', '0s']
+PASS metallic: player change → glow on the new player, 350 ms ['1', True, 'gp-turn-in', '0.35s']
+PASS metallic: no layout movement during the glow 
+PASS metallic: re-render without a player change removes/does not replay the glow ['1', False, 'none', '0s']
+FAIL metallic: undo back to the previous player glows once (actual player change) ['0', False, 'none', '0s']
+PASS arcade: no glow on the first render ['0', False, 'none', '0s']
+PASS arcade: typing does not replay the glow ['0', False, 'none', '0s']
+PASS arcade: player change → glow on the new player, 350 ms ['1', True, 'gp-turn-in', '0.35s']
+PASS arcade: no layout movement during the glow 
+PASS arcade: re-render without a player change removes/does not replay the glow ['1', False, 'none', '0s']
+FAIL arcade: undo back to the previous player glows once (actual player change) ['0', False, 'none', '0s']
+PASS tournament: no glow on the first render ['0', False, 'none', '0s']
+PASS tournament: typing does not replay the glow ['0', False, 'none', '0s']
+PASS tournament: player change → glow on the new player, 350 ms ['1', True, 'gp-turn-in', '0.35s']
+PASS tournament: no layout movement during the glow 
+PASS tournament: re-render without a player change removes/does not replay the glow ['1', False, 'none', '0s']
+FAIL tournament: undo back to the previous player glows once (actual player change) ['0', False, 'none', '0s']
+PASS Classic: no glow ['1', False, 'none', '0s']
+PASS master animations off: no glow ['1', False, 'none', '0s']
+PASS Settings reduced motion: no glow ['1', False, 'none', '0s']
+PASS OS reduced motion: class may be set but no animation runs ['1', True, 'none', '0s']
+PASS Cricket turn change glows too ['1', True, 'gp-turn-in', '0.35s']
+PASS leg/match over: no glow None
+FAIL 180 celebration still plays while the next player's card glows (None, ['1', True, 'gp-turn-in', '0.35s'])
+21 pass 4 fail

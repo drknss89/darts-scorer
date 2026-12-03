@@ -1,0 +1,60 @@
+== metallic
+   active name     min 5.06 
+   waiting name    min 18.10 
+   THROWING        min 5.95 
+   WAITING         min 12.83 
+   AVG label       min 5.95 
+   average         min 5.13 
+   legs            min 5.13 
+   active score    min 5.95 
+   waiting score   min 14.88 
+   preview         min 5.95 
+   ROUND label     min 19.53 
+   round number    min 5.06 
+   mode            min 13.12 
+   history header  min 6.64 
+   180 cell        min 7.72 
+   140 cell        min 9.13 
+   bust cell       min 6.83 
+   hit cell        min 6.82 
+   left cell       min 6.82 
+== arcade
+   active name     min 5.06 
+   waiting name    min 18.10 
+   THROWING        min 12.04 
+   WAITING         min 16.71 
+   AVG label       min 12.04 
+   average         min 10.38 
+   legs            min 10.38 
+   active score    min 12.04 
+   waiting score   min 19.39 
+   preview         min 12.04 
+   ROUND label     min 19.53 
+   round number    min 5.06 
+   mode            min 13.12 
+   history header  min 6.64 
+   180 cell        min 7.72 
+   140 cell        min 9.13 
+   bust cell       min 6.83 
+   hit cell        min 6.82 
+   left cell       min 6.82 
+== tournament
+   active name     min 5.06 
+   waiting name    min 18.10 
+   THROWING        min 7.38 
+   WAITING         min 13.06 
+   AVG label       min 7.38 
+   average         min 6.36 
+   legs            min 6.36 
+   active score    min 7.38 
+   waiting score   min 15.15 
+   preview         min 7.38 
+   ROUND label     min 19.53 
+   round number    min 5.06 
+   mode            min 13.12 
+   history header  min 6.64 
+   180 cell        min 7.72 
+   140 cell        min 9.13 
+   bust cell       min 6.83 
+   hit cell        min 6.82 
+   left cell       min 6.82 

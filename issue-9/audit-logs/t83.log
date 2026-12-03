@@ -1,0 +1,30 @@
+PASS metallic: THROWING on the active card, WAITING on the other ('● THROWING', 'WAITING')
+PASS metallic: active card has the theme edge and a different face; name bar in accent ('rgb(213, 162, 238)', 'rgb(98, 91, 105)', 'rgb(155, 34, 214)')
+PASS metallic: AVG / LEGS labels and ROUND label; round indicator centred (['AVG', 'LEGS'], 'ROUND', 0)
+    metallic radius 10px score font 54px active bg linear-gradient(155deg, color(srgb 0.285961 0.144627 0.364863), rgb(21, 19, 25))
+PASS arcade: THROWING on the active card, WAITING on the other ('● THROWING', 'WAITING')
+PASS arcade: active card has the theme edge and a different face; name bar in accent ('rgb(213, 162, 238)', 'rgb(98, 91, 105)', 'rgb(155, 34, 214)')
+PASS arcade: AVG / LEGS labels and ROUND label; round indicator centred (['AVG', 'LEGS'], 'ROUND', 0)
+    arcade radius 10px score font 54px active bg nonecolor(srgb 0.155412 0.0584706 0.220784)
+PASS tournament: THROWING on the active card, WAITING on the other ('● THROWING', 'WAITING')
+PASS tournament: active card has the theme edge and a different face; name bar in accent ('rgb(213, 162, 238)', 'rgb(98, 91, 105)', 'rgb(155, 34, 214)')
+PASS tournament: AVG / LEGS labels and ROUND label; round indicator centred (['AVG', 'LEGS'], 'ROUND', 0)
+    tournament radius 3px score font 54px active bg nonecolor(srgb 0.243843 0.145569 0.313098)
+FAIL match over: both cards say FINISHED ['LEG COMPLETE', 'LEG COMPLETE']
+PASS Classic: scoreboard and history HTML identical to production 
+PASS history header HIT / LEFT / RND / HIT / LEFT ['HIT', 'LEFT', 'RND', 'HIT', 'LEFT']
+PASS 180 gold ['sc gp-max', '180', 'rgb(81, 60, 25)', 'rgb(255, 218, 112)']
+PASS 140 green ['sc gp-ton', '140', 'rgb(25, 58, 42)', 'rgb(162, 237, 184)']
+PASS SPEC: 100–139 should NOT be green (spec says 140+) ['sc', '100', 'rgba(0, 0, 0, 0)', 'rgb(163, 154, 171)']
+PASS 99 plain ['sc', '99', 'rgba(0, 0, 0, 0)', 'rgb(163, 154, 171)']
+PASS bust red (['bust', 'BUST', 'rgb(73, 32, 43)', 'rgb(255, 154, 164)'], 'gp-current')
+PASS only the latest round is highlighted as current ['', 'start', '', '', '', 'gp-current']
+PASS current-round highlight does not override a 180 cell's gold background ['rgb(81, 60, 25)', 'rgb(255, 218, 112)']
+PASS current-round highlight does not override a 140 cell's green background ['rgb(25, 58, 42)', 'rgb(162, 237, 184)']
+PASS current-round highlight does not override a bust's red background ['rgb(73, 32, 43)', 'rgb(255, 154, 164)']
+PASS 40-visit history scrolls and stays scrolled to the latest round [True, True, 21]
+PASS undo updates the history and current-row marker ('20', '20')
+PASS new leg starts with an empty history (start row only) 
+PASS 3 players: cards get THROWING/WAITING and labels [3, ['AVG', 'LEGS'], True, True, False]
+PASS NOTE 3+ players: history has no 180/140/current-round highlighting (only the 2-player table does) [3, ['AVG', 'LEGS'], True, True, False]
+25 pass 1 fail
