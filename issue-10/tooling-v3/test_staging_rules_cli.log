@@ -1,0 +1,99 @@
+PASS check: confirms project + instance; quota project set to staging on every call
+PASS check: stops if the staging database instance isn't there
+PASS check: a look-alike instance name (…-default-rtdb-old) is not accepted as the staging instance
+PASS check: a failing Firebase CLI command stops it (exit code checked)
+PASS a different GOOGLE_CLOUD_QUOTA_PROJECT already set: stops before any Firebase call
+PASS test override refused outside emulator demo- use (darts-scorer-c9db4)
+PASS test override refused outside emulator demo- use (demo-x)
+PASS backup-data: every read names --project darts-scorer-staging and --instance darts-scorer-staging-default-rtdb
+PASS backup-data: one validated file, no temp left, folder 700, file 600
+PASS backup-data: the saved file is exactly the database (valid JSON)
+PASS backup-data: output shows structure and hashes only (no values)
+PASS backup-data fails cleanly on CLI exit 1 / HTTP 403 (CLI had already created the output file): non-zero exit, no new file
+PASS backup-data fails cleanly on CLI exit 0 but nothing returned: non-zero exit, no new file
+PASS backup-data fails cleanly on an HTML error page: non-zero exit, no new file
+PASS backup-data fails cleanly on a cut-off download: non-zero exit, no new file
+PASS backup-data fails cleanly on a root that isn't an object: non-zero exit, no new file
+PASS backup-data interrupted mid-download (Ctrl-C): the half-written temp file is removed
+PASS backup folder inside a git repository is refused (backups can't be committed by accident)
+PASS verify-data: identical backup → exit 0 'IDENTICAL'; only database:get calls (read-only)
+PASS verify-data: a changed value → exit 3, names the top-level key that differs, shows no values
+PASS verify-data: an invalid backup file is reported as invalid
+PASS no temp files left after the comparisons
+PASS backup-rules: validated (comments allowed), timestamped copy + staging-rules-original.json, both 600
+PASS backup-rules: a response without a top-level "rules" object is refused, nothing saved
+PASS publish without a rules backup: refused, no deploy
+PASS publish: wrong project id typed → cancelled, no deploy, rules unchanged
+PASS publish transitional: deploys only the staging project + instance with this branch's file, then reads it back and confirms
+PASS publish final from the transitional state (a known state) works and is confirmed
+PASS publish when the live rules are unknown (changed by someone else): refused, no deploy
+PASS deploy failure: non-zero exit and says how to check
+PASS deploy 'succeeds' but different rules are live: detected on read-back, non-zero exit, restore hint
+PASS …the failed post-publication check points to emergency-restore
+PASS a later backup-rules never overwrites staging-rules-original.json
+PASS restore refuses when UNKNOWN rules are live (after the failed check) and points to emergency-restore; no deploy
+PASS emergency-restore: anything but the exact phrase cancels; no deploy
+PASS emergency-restore: snapshots the unknown live rules (600), restores the sealed original, confirms on read-back
+PASS restore when the original is already live: nothing to do
+PASS restore from transitional (a known state) puts the sealed original back and confirms it
+PASS verify-rules: original backup vs live after restore → IDENTICAL
+PASS every Firebase command in every test named the staging project (no other project ever used)
+PASS backup-rules seals the original (staging-rules-original.json.sha256, 600)
+PASS publish refuses an unsealed original (made by an older version), no deploy
+PASS seal-original refuses when the original is not identical to the live rules
+PASS seal-original seals it when it equals the live rules
+PASS backup-rules also seals an older unsealed original when it matches the live rules
+PASS publish refuses an original edited after sealing, no deploy
+PASS restore refuses an original edited after sealing, no deploy
+PASS emergency-restore refuses an original edited after sealing, no deploy
+PASS publish refuses an original that is not mode 600
+PASS publish refuses an original that is a symbolic link
+PASS publish refuses when the live database changed since the newest backup (fresh backup required), no deploy
+PASS publish skips failed (empty / cut-off) data backups and uses the newest valid one that is IDENTICAL to live
+PASS publish with an explicitly named invalid data backup: refused, no deploy
+PASS publish with a data backup that is not mode 600: refused
+PASS quarantine staging-data-29991231-000001.json: moved (not deleted) to quarantine/, bytes unchanged, 600, folder 700
+PASS quarantine staging-data-29991231-000002.json: moved (not deleted) to quarantine/, bytes unchanged, 600, folder 700
+PASS quarantined files are never selected (no 'skipping' any more)
+PASS quarantine refuses the original
+PASS quarantine refuses a file outside the backup folder
+PASS publish when that rule set is already live: nothing to do, no deploy
+PASS live rules changed by someone else while you typed the confirmation: caught by the re-check, no deploy
+PASS status reports UNKNOWN live rules and the emergency command
+PASS emergency-restore from that state works; status then says original
+PASS emergency-restore after a failed post-publication check returns to the original
+PASS a second concurrent write is refused (lock), no Firebase calls
+PASS no temp files left in any test backup folder
+PASS release/rules-content.sha256 pins transitional 90707bf9d0094906… and final f10c7e3af41fd824…
+PASS rollback while the ORIGINAL rules are live: refused (no Phase B to roll back), no deploy
+PASS rollback while transitional is live: nothing to do, no deploy
+PASS status with final live: says final and names the normal rollback command
+PASS publish transitional while final is live: refused, points to rollback (one normal path), no deploy
+PASS restore without the word 'original': usage only, no Firebase call (can't be mistaken for the rollback)
+PASS rollback: wrong project id typed: cancelled, final still live, no deploy
+PASS rollback needs a data backup IDENTICAL to the live database now (as publish), no deploy
+PASS rollback: live rules changed during the confirmation: caught by the re-check, no deploy
+PASS rollback with UNKNOWN rules live: refused, points to emergency-restore, no deploy
+PASS rollback whose read-back does not match: non-zero, 'do NOT match', emergency hint
+PASS rollback deploy failure: non-zero, reports the live state (still final)
+PASS rollback final -> transitional: deploys this branch's transitional file to the staging project + instance only
+PASS rollback: read back equals the pinned transitional checksum and the output prints the full checksum
+PASS after rollback, status = transitional (the intended post-Phase-B state), not original
+PASS after rollback the original rules are NOT live (verify-rules original → DIFFERENT)
+PASS rollback: every Firebase call named the staging project; quota project staging on every call
+PASS emergency-restore (separate, emergency only) from final goes to the ORIGINAL rules
+PASS …and rollback after that refuses (original live)
+PASS rollback with a transitional rules file that differs from its pinned checksum: refused, no deploy
+PASS status with a transitional rules file that differs from its pinned checksum: refused, no deploy
+PASS publish transitional with a transitional rules file that differs from its pinned checksum: refused, no deploy
+PASS status is read-only: ~/stg-backup unchanged (names, modes, sizes, mtimes, contents, hidden files)
+PASS verify-rules is read-only: ~/stg-backup unchanged (names, modes, sizes, mtimes, contents, hidden files)
+PASS verify-data is read-only: ~/stg-backup unchanged (names, modes, sizes, mtimes, contents, hidden files)
+PASS status with ~/stg-backup at 755: refused and NOT silently fixed (mode stays 755)
+PASS status with no ~/stg-backup at all: works and does not create the folder
+PASS firebase-tools 15.37.0: database:get accepts --output and --instance
+PASS firebase-tools: deploy accepts --only; global --project, --config and --non-interactive exist
+PASS firebase-tools: database:instances:list and hosting:channel:list exist
+PASS firebase-tools: hosting:channel:list accepts --site; global --json exists; hosting:channel:deploy accepts --expires (preview-url.sh / deploy-preview.sh)
+PASS firebase-tools: database:get opens the --output file before checking the HTTP status (the failure the script guards against)
+TOTAL 98/98 PASS

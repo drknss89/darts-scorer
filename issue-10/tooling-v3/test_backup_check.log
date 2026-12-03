@@ -1,0 +1,33 @@
+PASS healthy folder: BACKUPS OK, exit 0 | nothing changed, no Firebase/network call
+PASS --expect-seal with the recorded value: OK | nothing changed, no Firebase/network call
+PASS --expect-seal with a different value: STOP | nothing changed, no Firebase/network call
+PASS --expect-seal with a malformed value: STOP before any check | nothing changed, no Firebase/network call
+PASS seal MISSING: STOP and the seal is NOT created | nothing changed, no Firebase/network call
+PASS original edited after sealing (seal mismatch): STOP | nothing changed, no Firebase/network call
+PASS seal with two lines: STOP | nothing changed, no Firebase/network call
+PASS seal naming another file: STOP | nothing changed, no Firebase/network call
+PASS seal file mode 644: STOP | nothing changed, no Firebase/network call
+PASS original missing: STOP | nothing changed, no Firebase/network call
+PASS original mode 644: STOP | nothing changed, no Firebase/network call
+PASS original not a rules document: STOP | nothing changed, no Firebase/network call
+PASS original is a symbolic link: STOP | nothing changed, no Firebase/network call
+PASS hidden .lock mode 644: STOP (hidden files are checked) | nothing changed, no Firebase/network call
+PASS other hidden file mode 644: STOP | nothing changed, no Firebase/network call
+PASS quarantine folder 755: STOP | nothing changed, no Firebase/network call
+PASS quarantined file 644: STOP | nothing changed, no Firebase/network call
+PASS backup folder 755: STOP (and not fixed) | nothing changed, no Firebase/network call
+PASS symbolic link inside the folder: STOP | nothing changed, no Firebase/network call
+PASS leftover .partial.* temp file: STOP | nothing changed, no Firebase/network call
+PASS leftover staging-rules-original.json.tmp: STOP | nothing changed, no Firebase/network call
+PASS failed backup still in the main folder: STOP | nothing changed, no Firebase/network call
+PASS a quarantined failed backup missing: STOP | nothing changed, no Firebase/network call
+PASS no quarantine folder at all: STOP | nothing changed, no Firebase/network call
+PASS invalid (cut-off) data backup selectable in the main folder: STOP | nothing changed, no Firebase/network call
+PASS invalid rules backup in the main folder: STOP | nothing changed, no Firebase/network call
+PASS unexpected file in the main folder: STOP | nothing changed, no Firebase/network call
+PASS lock held by a running staging-rules.sh write: STOP, nothing changed
+PASS no backup folder: STOP, and the folder is NOT created
+PASS integration: before quarantine, the failed backups in the main folder are reported (STOP)
+PASS integration: folder made by staging-rules.sh (backup-data, backup-rules + seal, lock, quarantine) → BACKUPS OK, unchanged
+PASS script source: no firebase/gcloud/curl/wget, no chmod/mv/rm/cp/mkdir/touch/redirect-to-file (read-only by construction)
+TOTAL 32/32 PASS

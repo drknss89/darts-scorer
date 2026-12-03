@@ -1,0 +1,52 @@
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 4400 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4400
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 4500 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4500
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection.
+i  Running script: python3 staging/rollback_online.py
+client: f18edd496a745c0f35bd238299ad5796e63aa2ac
+PASS phase A: live rules = pinned transitional 
+PASS [A] join dialog via code 
+PASS [A] guest joins + claims player 2 
+PASS [A] spectator joins 
+PASS [A] host 100 syncs to guest + spectator 
+PASS [A] guest 140 syncs 
+PASS [A] guest undo syncs 
+PASS [A] Tap-to-Set syncs 
+PASS [A] guest reconnect restores claim 
+PASS [A] match end syncs 
+PASS [A] end session reaches guest 
+PASS [A] history saved for host + guest 
+PASS [A] old camera link scores T20x3 
+PASS [A] no JS errors []
+PASS phase A (transitional): client hosts and plays online 
+PASS phase B: live rules = pinned final 
+PASS phase B (final): client's legacy online game is refused (by design) Couldn't reach the online service. Check your connection.
+PASS ROLLBACK: rules read back from the database = pinned transitional checksum 90707bf9d0094906… 
+PASS [R] join dialog via code 
+PASS [R] guest joins + claims player 2 
+PASS [R] spectator joins 
+PASS [R] host 100 syncs to guest + spectator 
+PASS [R] guest 140 syncs 
+PASS [R] guest undo syncs 
+PASS [R] Tap-to-Set syncs 
+PASS [R] guest reconnect restores claim 
+PASS [R] match end syncs 
+PASS [R] end session reaches guest 
+PASS [R] history saved for host + guest 
+PASS [R] old camera link scores T20x3 
+PASS [R] no JS errors []
+PASS after ROLLBACK (transitional): client hosts, joins, claims, scores, camera link works again 
+TOTAL 32/32 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

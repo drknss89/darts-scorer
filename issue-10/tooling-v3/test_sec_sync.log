@@ -1,0 +1,17 @@
+sec-sync.sh sha256 b428f682a1ec69350c6978710e1057478b4acc792764d701d172e8eb1090ff78; APPROVED 157f5a102097d01c6c98555b39431aa0db557857
+PASS happy path: SYNCED AND VERIFIED, exit 0, HEAD = approved, tree clean
+PASS happy path: steps 1/7 … 7/7 all ran, four regression suites passed
+PASS every Firebase CLI call: quota project darts-scorer-staging and --project darts-scorer-staging (login/projects:list take none)
+PASS nothing deployed (no deploy / hosting:channel:deploy call), only read commands
+PASS ~/stg-backup unchanged by the whole sync (names, modes, sizes, mtimes, contents)
+PASS the preview was verified via the Firebase-resolved URL (…baol9ycz…) and the permanent site's headers were checked
+PASS GOOGLE_CLOUD_QUOTA_PROJECT set to the production project: STOP before git or any Firebase call
+PASS live rules FINAL (not transitional): STOP at 5/7; preview not resolved
+PASS live rules ORIGINAL: STOP at 5/7
+PASS original rules backup NOT sealed: STOP at 5/7 (status refuses; no seal created)
+PASS origin branch not at the approved commit: STOP at 2/7, no merge
+PASS dirty working tree: STOP at 1/7
+PASS ~/sec-backup-check.sh differs from the approved scripts/sec-backup-check.sh: STOP at 3/7
+PASS preview host answers 404: STOP at 6/7 (verification), tests not run
+PASS a regression test fails: STOP with its name and log (exit status not hidden by a pipe)
+TOTAL 15/15 PASS
