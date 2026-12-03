@@ -4,7 +4,8 @@
 Manifest: name "Darts Scorer SECURITY", short_name "Darts SEC", icon URLs versioned (?v=sec2); id, start_url and scope
 unchanged. Service worker: only the cache version name (darts-staging-sec-v1 -> v2) so installed copies drop the old
 cached manifest/icons. Page: red environment banner with white text, "SECURITY TESTING · V1 · build <commit>"; the
-project id, email-off note and timing diagnostics are kept.
+project id, email-off note and timing diagnostics are kept. Page titles: "Darts Scorer SECURITY" and
+"SECURITY – Darts Scorer · Camera" (approved on issue #10 after review).
 
 Icons: start from the owner-approved Precision V3 staging icons (exact bytes from commit f18edd4) and replace only the
 yellow STAGING badge with a red SECURITY badge of the same position and size. The dartboard artwork is untouched; the
@@ -83,8 +84,10 @@ def text_branding():
                    r'<div id="stg-banner" role="note">SECURITY TESTING · V1 · build \1 · test data only · email off</div>', t)
         t = re.sub(r'const h="STAGING · security ([0-9a-f]{7}) · project <u>', r'const h="SECURITY TESTING · V1 · build \1 · project <u>', t)
         assert t.count("SECURITY TESTING · V1 · build ") == 2, "banner text not applied"
+        t = once(t, "<title>Darts Scorer STAGING</title>", "<title>Darts Scorer SECURITY</title>")
         return t
     rw("index.html", page)
+    rw("camera.html", lambda t: once(t, "<title>STAGING – Darts Scorer · Camera</title>", "<title>SECURITY – Darts Scorer · Camera</title>"))
 
 if __name__ == "__main__":
     if subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--abbrev-ref", "HEAD"]).decode().strip() != "staging/security-hardening-v1":

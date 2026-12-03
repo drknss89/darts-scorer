@@ -35,4 +35,5 @@ is ever regenerated):
 - Icons: the approved Precision V3 staging artwork (f18edd4) with the yellow STAGING badge replaced by a red SECURITY badge
   in the same place (maskable badge inside the 80% safe zone).
 - Red environment banner with white text: "SECURITY TESTING · V1 · build <commit> · project … · email off" + timings.
+- Page titles "Darts Scorer SECURITY" and "SECURITY – Darts Scorer · Camera".
 - `sw.js` cache `darts-staging-sec-v2` (was v1) so installed copies drop the cached old manifest and icons.
