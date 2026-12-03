@@ -3,3 +3,4 @@ dist/
 .firebase/
 *.log
 tests/compat/out/
+__pycache__/
