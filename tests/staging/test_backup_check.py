@@ -66,7 +66,7 @@ def check(name, mutate=None, args=(), expect_ok=False, must=()):
     return out
 
 def main():
-    out = check("healthy folder: BACKUPS OK, exit 0", expect_ok=True, must=("PASS B3 seal matches", "B6 staging-data-20261203-184302.json quarantined", "hidden files"))
+    out = check("healthy folder: BACKUPS OK, exit 0", expect_ok=True, must=("PASS BK3 seal matches", "BK6 staging-data-20261203-184302.json quarantined", "hidden files"))
     seal = hashlib.sha256(RULES.encode()).hexdigest()
     check("--expect-seal with the recorded value: OK", args=("--expect-seal", seal), expect_ok=True, must=("equals the value recorded",))
     check("--expect-seal with a different value: STOP", args=("--expect-seal", "0" * 64), must=("differs from the recorded",))
@@ -76,10 +76,10 @@ def main():
     check("seal with two lines: STOP", lambda b: w(os.path.join(b, "staging-rules-original.json.sha256"), seal + "  staging-rules-original.json\n" + seal + "  x\n"), must=("unexpected format",))
     check("seal naming another file: STOP", lambda b: w(os.path.join(b, "staging-rules-original.json.sha256"), seal + "  other.json\n"), must=("unexpected format",))
     check("seal file mode 644: STOP", lambda b: os.chmod(os.path.join(b, "staging-rules-original.json.sha256"), 0o644))
-    check("original missing: STOP", lambda b: os.remove(os.path.join(b, "staging-rules-original.json")), must=("FAIL B2",))
-    check("original mode 644: STOP", lambda b: os.chmod(os.path.join(b, "staging-rules-original.json"), 0o644), must=("FAIL B2",))
+    check("original missing: STOP", lambda b: os.remove(os.path.join(b, "staging-rules-original.json")), must=("FAIL BK2",))
+    check("original mode 644: STOP", lambda b: os.chmod(os.path.join(b, "staging-rules-original.json"), 0o644), must=("FAIL BK2",))
     check("original not a rules document: STOP", lambda b: (w(os.path.join(b, "staging-rules-original.json"), '{"x":1}'),
-          w(os.path.join(b, "staging-rules-original.json.sha256"), hashlib.sha256(b'{"x":1}').hexdigest() + "  staging-rules-original.json\n")), must=("FAIL B2",))
+          w(os.path.join(b, "staging-rules-original.json.sha256"), hashlib.sha256(b'{"x":1}').hexdigest() + "  staging-rules-original.json\n")), must=("FAIL BK2",))
     def link_orig(b):
         o = os.path.join(b, "staging-rules-original.json"); os.rename(o, o + ".real"); os.symlink(o + ".real", o)
     check("original is a symbolic link: STOP", link_orig)
@@ -89,8 +89,8 @@ def main():
     check("quarantined file 644: STOP", lambda b: os.chmod(os.path.join(b, "quarantine", "staging-data-20261203-184302.json.quarantined-20261203-200000"), 0o644))
     check("backup folder 755: STOP (and not fixed)", lambda b: os.chmod(b, 0o755), must=("must be yours, 700",))
     check("symbolic link inside the folder: STOP", lambda b: os.symlink("/etc/hostname", os.path.join(b, "staging-data-20261203-210000.json")), must=("symbolic link",))
-    check("leftover .partial.* temp file: STOP", lambda b: w(os.path.join(b, ".partial.Ab12Cd"), ""), must=("B5 leftover",))
-    check("leftover staging-rules-original.json.tmp: STOP", lambda b: w(os.path.join(b, "staging-rules-original.json.tmp"), RULES), must=("B5 leftover",))
+    check("leftover .partial.* temp file: STOP", lambda b: w(os.path.join(b, ".partial.Ab12Cd"), ""), must=("BK5 leftover",))
+    check("leftover staging-rules-original.json.tmp: STOP", lambda b: w(os.path.join(b, "staging-rules-original.json.tmp"), RULES), must=("BK5 leftover",))
     check("failed backup still in the main folder: STOP", lambda b: w(os.path.join(b, "staging-data-20261203-184302.json"), ""), must=("still in the main folder",))
     check("a quarantined failed backup missing: STOP", lambda b: os.remove(os.path.join(b, "quarantine", "staging-data-20261203-184325.json.quarantined-20261203-200001")), must=("184325.json not found",))
     check("no quarantine folder at all: STOP", lambda b: shutil.rmtree(os.path.join(b, "quarantine")))
