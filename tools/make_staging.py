@@ -41,7 +41,7 @@ def index(s):
     s = one(s, r"const FIREBASE_CONFIG = \{.*?\n\};", lambda m: STAGING_CFG, re.S)
     s = one(s, r"const EMAILJS = \{[^\n]*", lambda m: "const EMAILJS = null; /* STAGING: email disabled */")
     s = one(s, r"const MAILER = \{[^\n]*", lambda m: "const MAILER = null; /* STAGING: production email disabled */")
-    s = one(s, r"<title>Darts Scorer</title>", lambda m: "<title>Darts Scorer STAGING</title>")
+    s = one(s, r"<title>Darts Scorer</title>", lambda m: "<title>Darts Scorer STAGING</title>\n<meta name=\"robots\" content=\"noindex, nofollow\"> <!-- STAGING: preview channels replace the X-Robots-Tag header with plain noindex -->")
     banner = ('<!-- STAGING: test banner (pointer-events:none; thin stripe during play so gameplay layout is unchanged).\n'
               '     Shows the Firebase project actually in use and the connection timings the app measures (window.dartsNetStats). -->\n'
               '<style>#stg-banner{position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;background:#ffb300;color:#111;font:700 11px/15px system-ui,sans-serif;text-align:center;padding:2px 4px}\n'
@@ -60,7 +60,7 @@ def index(s):
 
 def camera(s):
     s = one(s, r"const FIREBASE_CONFIG = \{.*?\n\};", lambda m: STAGING_CFG, re.S)
-    return one(s, r"<title>Darts Scorer · Camera</title>", lambda m: "<title>STAGING – Darts Scorer · Camera</title>")
+    return one(s, r"<title>Darts Scorer · Camera</title>", lambda m: "<title>STAGING – Darts Scorer · Camera</title>\n<meta name=\"robots\" content=\"noindex, nofollow\"> <!-- STAGING: preview channels replace the X-Robots-Tag header with plain noindex -->")
 
 rw("index.html", index)
 rw("camera.html", camera)
@@ -76,6 +76,7 @@ open(os.path.join(ROOT, ".firebaserc"), "w").write(json.dumps({"projects": {"sta
 open(os.path.join(ROOT, "firebase.json"), "w").write(json.dumps({"hosting": {
     "public": "dist", "predeploy": ["bash scripts/build-staging.sh"], "cleanUrls": False,
     "headers": [
+        {"source": "/", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
         {"source": "**/*.@(html|js|webmanifest)", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
         {"source": "**/*.@(png|webp)", "headers": [{"key": "Cache-Control", "value": "public, max-age=3600"}]},
         {"source": "**", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]}]}}, indent=2) + "\n")
@@ -94,6 +95,11 @@ if grep -nE 'darts-scorer-c9db4|script\.google\.com/macros|service_akr7m1u' "${A
   echo "ABORT: production endpoint found in an allowlisted file"; exit 1
 fi
 grep -q 'const MAILER = null;' index.html && grep -q 'const EMAILJS = null;' index.html || { echo "ABORT: email is not disabled"; exit 1; }
+for f in index.html camera.html; do
+  [[ "$(grep -c '<meta name="robots" content="noindex, nofollow">' "$f")" == 1 ]] || { echo "ABORT: $f needs exactly one robots noindex, nofollow meta tag"; exit 1; }
+done
+python3 -c 'import json,sys; h=json.load(open("firebase.json"))["hosting"]["headers"]; assert any(r["source"]=="/" and {"key":"Cache-Control","value":"no-cache"} in r["headers"] for r in h); assert any(r["source"]=="**" and {"key":"X-Robots-Tag","value":"noindex, nofollow"} in r["headers"] for r in h)' \
+  || { echo "ABORT: firebase.json must keep the / no-cache and ** X-Robots-Tag rules"; exit 1; }
 rm -rf dist && mkdir dist
 for f in "${ALLOW[@]}"; do cp "$f" dist/; done
 echo "dist/ ready: ${#ALLOW[@]} files"; (cd dist && sha256sum "${ALLOW[@]}")
@@ -116,6 +122,8 @@ transition plan: `SECURITY-V1-RELEASE.md`.
 ## What differs from `{base[:7]}`
 - `index.html`, `camera.html`: `FIREBASE_CONFIG` = darts-scorer-staging; `MAILER = null`, `EMAILJS = null` (no email).
 - Amber "STAGING · security hardening {base[:7]}" banner (thin stripe during play; taps pass through), STAGING titles.
+- `<meta name="robots" content="noindex, nofollow">` in both pages (preview channels serve their own `X-Robots-Tag: noindex`
+  instead of the configured header). Hosting: `/` gets `Cache-Control: no-cache` like `index.html` (both checked by build-staging.sh).
 - `manifest.webmanifest`: "Darts Scorer STAGING (security)", own `id` (installs separately). `sw.js`: cache `darts-staging-sec-v1`.
 - Icons: the owner-approved staging icons from `staging/professional-v2` (f18edd4).
 - Not served: `firebase.json` (Hosting only: no `database` section, so a deploy can never touch rules), `.firebaserc`,

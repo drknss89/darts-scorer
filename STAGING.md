@@ -1,13 +1,15 @@
 # Staging candidate: security hardening V1 (branch `staging/security-hardening-v1`)
 
-Built from tested commit `61757ab8b3c4844e69c18d76893d1f60b78c278d` by `tools/make_staging.py`. **Never merge this branch into `main`.**
+Built from tested commit `05cace6dd357e6ab3e828dd75fcc27d2353705c8` by `tools/make_staging.py`. **Never merge this branch into `main`.**
 Nothing here is deployed automatically. Deploying staging, publishing staging rules and every production step
 need the owner's explicit approval (issue #10). Full plan, device checklist, backup, rollback and the 48-hour
 transition plan: `SECURITY-V1-RELEASE.md`.
 
-## What differs from `61757ab`
+## What differs from `05cace6`
 - `index.html`, `camera.html`: `FIREBASE_CONFIG` = darts-scorer-staging; `MAILER = null`, `EMAILJS = null` (no email).
-- Amber "STAGING · security hardening 61757ab" banner (thin stripe during play; taps pass through), STAGING titles.
+- Amber "STAGING · security hardening 05cace6" banner (thin stripe during play; taps pass through), STAGING titles.
+- `<meta name="robots" content="noindex, nofollow">` in both pages (preview channels serve their own `X-Robots-Tag: noindex`
+  instead of the configured header). Hosting: `/` gets `Cache-Control: no-cache` like `index.html` (both checked by build-staging.sh).
 - `manifest.webmanifest`: "Darts Scorer STAGING (security)", own `id` (installs separately). `sw.js`: cache `darts-staging-sec-v1`.
 - Icons: the owner-approved staging icons from `staging/professional-v2` (f18edd4).
 - Not served: `firebase.json` (Hosting only: no `database` section, so a deploy can never touch rules), `.firebaserc`,
