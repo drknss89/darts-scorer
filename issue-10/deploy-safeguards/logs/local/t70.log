@@ -1,0 +1,10 @@
+PASS 501 DO checkout | prod-normal = branch-normal: True | = branch-reverse: True []
+PASS 301 straight-out | prod-normal = branch-normal: True | = branch-reverse: True []
+PASS 101 DO | prod-normal = branch-normal: True | = branch-reverse: True []
+PASS 601 DO + no-score visits | prod-normal = branch-normal: True | = branch-reverse: True []
+PASS 501 double-in | prod-normal = branch-normal: True | = branch-reverse: True []
+PASS Count-Up (4-digit totals) | prod-normal = branch-normal: True | = branch-reverse: True []
+PASS Catch 40 | prod-normal = branch-normal: True | = branch-reverse: True []
+PASS 121 Ladder | prod-normal = branch-normal: True | = branch-reverse: True []
+PASS Halve-It Even/Odd (points, halving, 3-digit totals) True True
+PASS Medley 501 leg then Cricket leg (['501', False], ['cricket', False, False])

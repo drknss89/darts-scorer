@@ -1,0 +1,49 @@
+PASS hub shows 6 categories 
+PASS open appearance Appearance & Display
+PASS back from appearance -> hub 
+PASS open scoring Gameplay & Scoring
+PASS back from scoring -> hub 
+PASS open animations Animations
+PASS back from animations -> hub 
+PASS open sound Sound & Vibration
+PASS back from sound -> hub 
+PASS open camera Camera Scoring (Beta)
+PASS back from camera -> hub 
+PASS open startup Startup & Defaults
+PASS back from startup -> hub 
+PASS back from hub -> previous screen setup -> setup
+PASS settings opened from setup returns to setup 
+PASS game screen has no settings button (unchanged from main) 
+color inputs: tc|tc|tc
+PASS custom colour applied {"preset":"custom","custom":{"accent":"#ff8800","hl":"#8be6ff","bg":"#090c12"}} --accent=#ff8800
+PASS custom theme used in other sections (on toggle colour) rgb(255, 136, 0)
+PASS prefs persist after restart {"textSize": "large", "wake": false, "hints": false, "finAsk": false, "animSpeed": "1.5", "animOff": ["bust"], "halveFx": false, "caller": "big", "sound": true, "startWith": "last"}
+PASS theme persists after restart 
+PASS quick score persists 
+PASS text size applied after restart 
+PASS 26 animation rows 
+PASS preview plays 180 MAXIMUM Preview
+PASS toggle bust back on 
+PASS killer death preview runs 
+PASS master off hides detail rows 
+PASS voice test button present 
+PASS camera link button present ‹ Settings | SAVED ON THIS DEVICE | DARTS SCORER | Camera Scoring (Beta) | Link and manage your scoring camera | CAMERA SCORING (BETA) | Score automatically with a phone's 
+PASS camLink runs without errors (no Firebase in test copy) Couldn't reach the online service. Check your connection.
+PASS save default works and stays in startup 
+ERRORS: []
+PASS cover hub no sideways scroll 
+PASS cover appearance no sideways scroll 
+PASS cover animations no sideways scroll 
+PASS cover camera no sideways scroll 
+PASS foldopen hub no sideways scroll 
+PASS foldopen appearance no sideways scroll 
+PASS foldopen animations no sideways scroll 
+PASS foldopen camera no sideways scroll 
+PASS tabp hub no sideways scroll 
+PASS tabp appearance no sideways scroll 
+PASS tabp animations no sideways scroll 
+PASS tabp camera no sideways scroll 
+PASS tabl hub no sideways scroll 
+PASS tabl appearance no sideways scroll 
+PASS tabl animations no sideways scroll 
+PASS tabl camera no sideways scroll 

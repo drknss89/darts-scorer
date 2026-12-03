@@ -1,0 +1,94 @@
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: python3 phase5/phase5_client.py
+NET PASS guest offline: the bar says offline and that 1 move will be sent when back online Offline: 1 move on your screen is NOT saved yet (it will be sent when you're back online).Cancel that move
+NET PASS …back online: the move is applied exactly once, every device identical (1, 'Back online / All moves are saved online')
+NET PASS scoreboard silent: the phone waits (no silent drop), offers Cancel; the cancelled move is never applied later ('Waiting for the scoreboard to confirm your score… 1 move NOT saved yet.Cancel that move', 0)
+NET PASS …the same score entered again is applied once 
+NET PASS scoreboard offline: it keeps counting and says it will send the scores; the guest sees the scoreboard is offline Offline: 3 moves entered here are NOT saved online yet. This scoreboard keeps counting and sends them when it's back online.
+NET PASS …back online: all 3 scores arrive in order, exactly once, every device identical 3
+NET PASS open question survives the guest's outage and its answer is applied 
+NET PASS old scoreboard back after a takeover: it follows the saved game, says its 2 offline scores weren't kept, all devices identical e saved online / The scoreboard moved to your other device. This one now follows the game. 2 scores entered here while offline were not kept. / This device isn't the scoreboard for this game any more.
+NET PASS …play carries on from the new scoreboard 
+NET PASS no JavaScript errors []
+LEAVE PASS a guest's menu offers 'Save my finished games & leave' 
+LEAVE PASS guest leaves: their finished game is saved to their stats, their seat is freed, the saved game is forgotten ([{'place': 2, 'title': '501 · Straight in, double out', 'won': False}], [{'dev': 'kf87dsif', 'uid': '7FQXRnZimfKPkDEgUpwhZlHqhqv4'}], "Saving your finished games… / Saved 1 finished game to your stats. You've left the game.")
+LEAVE PASS …the session ends normally: the host's history has both games [{'place': 1, 'title': '501 · Straight in, double out', 'won': True}, {'place': 1, 'title': '501 · Straight in, double out', 'won': True}]
+LEAVE PASS leaving while offline: it asks first, explaining the finished games couldn't be saved yet Di Host
+0.0
+0
+501
+1
+SI · DO
+Cy Guest
+0.0
+0
+501
+	501			501
+✕
+501 · Leg 1
+0 - 0 ● TXKE
+↶
+ENTER = Hit
+Tap Score = Left
+BACK
+Straight-In
+MISS
+26
+1
+2
+3
+45
+40
+4
+5
+6
+60
+41
+7
+8
+9
+81
+43
+100
+180
+140
+85
+Waiting 
+LEAVE PASS no JavaScript errors []
+LOCAL PASS long local match (150 legs, 393,616 B): saved as a small document (96,472 B) + 156 blocks in IndexedDB, 15.7 ms per action {'actions': 6150, 'full_bytes': 393616, 'localstorage_bytes': 96472, 'idb_blocks': 156, 'ms_per_action': 15.7}
+LOCAL PASS reload: the whole match comes back byte-identical, with all its undo steps (400, 400)
+LOCAL PASS 30 undos after the reload work (across a leg end) 
+LOCAL PASS storage full: one clear warning (and a lasting note in the bar); scoring carries on ("This device's storage is full, so this game can't be saved for resuming. Free some space, or finish the game now.", "Storage full: this game isn't being saved on this device.")
+LOCAL PASS a lost saved block: the match still resumes with complete scores, and a lasting note says earlier turns are missing ("Earlier turns of this saved match couldn't be read on this device: the scores are complete, but turn details and stats for earlier legs may be missing.", 'mx7zdz635ekz', 'mx7zdz635ekz', '[[5,7],[4,7]]', '[[5,7],[4,7]]', 'game')
+LOCAL PASS …its record is marked, and the recap opens with an 'Incomplete turn history' warning 
+LOCAL PASS no JavaScript errors []
+MISSING PASS a block lost from the database (6 blocks) is put back by the scoreboard within seconds (no new revision) 
+MISSING PASS joining while history is missing: the scores show at once, with a note that earlier turns are still loading Earlier turns of this match are still loading on this device; the scores shown are up to date.
+MISSING PASS …the scoreboard reconnects and repairs: the late device gets the whole match, the note clears 
+MISSING PASS scoreboard reload with blocks missing online: rebuilt from its own saved copy, the blocks are put back 
+MISSING PASS session ends with a game's blocks missing: the recap opens with 'Incomplete turn history', results and stats still there <p class="partial-note" role="note" style="border:2px solid #c9a227;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff8e1;color:#3a2f00"><strong>Incomplete turn history:</strong> the turn-by-turn details of 501 · Straight in, 
+MISSING PASS no JavaScript errors []
+EXTREME PASS theoretical worst case built: 3,240 legs, 187,920 turn-log entries, whole match 14.2 MB, state 5,488 B, every device identical {'legs_built': 3240, 'chunks': 27, 'build_ms': 2253, 'full_bytes': 14195712, 'tlog': 187920, 'active': 5488, 'blocks': 4697, 'sets': '[7,7,7,7,7,7,7,7]'}
+EXTREME PASS live play at 14.2 MB: 9,047 B per saved score to the spectator, 103 ms per action on the scoreboard; identical ({'acts': 200, 'commits': 400, 's_per_action_incl_15ms_pause': 0.103, 'download_per_commit': {'A': 9091.4125, 'B': 9046.535, 'S': 9046.535}}, [('A', 429, 188123, '[{"k":"cr","p":6,"marks":1,"d":["19"],"pts":[0,0,0,0,0,0,0,0],"s":57,"l":52},
+EXTREME PASS …saved on the device as 59,721 B in localStorage + 4,702 IndexedDB blocks {'localstorage_bytes': 59721, 'idb_blocks': 4702}
+EXTREME PASS late spectator: whole 14.2 MB history arrives once (17.7 MB, 3.3 s), identical {'bytes': 17652064, 'seconds': 3.3}
+EXTREME PASS …played to the end (5 more legs, [8,7,7,7,7,7,7,7] sets): record 5,901 B (cap 400,000), its turn log rebuilt from 4,710 blocks equals the match {'final_legs': 5, 'over': 'match', 'record_bytes': 5901, 'seconds': 41.1, 'sets': '[8,7,7,7,7,7,7,7]', 'full_bytes': 14235627}
+EXTREME PASS session end: host history saved for the 14.2 MB match ['date', 'games', 'raws']
+EXTREME PASS session end: guest history saved for the 14.2 MB match ['date', 'games', 'raws']
+EXTREME PASS recap built (0.1 MB of HTML, 5.1 s) {'summary_html_bytes': 62888, 'seconds': 5.1}
+EXTREME PASS no JavaScript errors []
+MEASURE {"local_cricket_150_legs": {"actions": 6150, "full_bytes": 393616, "localstorage_bytes": 96472, "idb_blocks": 156, "ms_per_action": 15.7}, "extreme_sync_s": [1.2, 1.0, 1.1, 1.1, 1.3, 1.0, 0.9, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.1, 1.1, 0.8, 0.7, 1.1, 1.0, 0.9, 1.0, 1.0, 1.0, 0.8, 1.1, 1.0], "extreme": {"legs_built": 3240, "chunks": 27, "build_ms": 2253, "full_bytes": 14195712, "tlog": 187920, "active": 5488, "blocks": 4697, "sets": "[7,7,7,7,7,7,7,7]"}, "extreme_live": {"acts": 200, "commits": 400, "s_per_action_incl_15ms_pause": 0.103, "download_per_commit": {"A": 9091.4125, "B": 9046.535, "S": 9046.535}}, "extreme_local": {"localstorage_bytes": 59721, "idb_blocks": 4702}, "extreme_late_join": {"bytes": 17652064, "seconds": 3.3}, "extreme_end": {"final_legs": 5, "over": "match", "record_bytes": 5901, "seconds": 41.1, "sets": "[8,7,7,7,7,7,7,7]", "full_bytes": 14235627}, "extreme_recap": {"summary_html_bytes": 62888, "seconds": 5.1}}
+TOTAL 37/37 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

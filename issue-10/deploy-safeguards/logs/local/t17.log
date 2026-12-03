@@ -1,0 +1,47 @@
+PASS all 21 games across 4 categories: tap → page 2/3 → Start → correct game []
+PASS every game starts an identical match on main and the branch (rules, options, players, state) []
+PASS no script errors in either version []
+PASS quick start '501' behaves the same as main {"step":3,"screen":"setup","game":"501","legs":3,"sets":1,"points":true,"inMode":"straight","outMode":"double"}
+PASS quick start 'cricket' behaves the same as main {"step":3,"screen":"setup","game":"cricket","legs":3,"sets":1,"points":true,"inMode":"straight","outMode":"double"}
+PASS quick start 'medley' behaves the same as main {"step":3,"screen":"setup","game":"medley","legs":3,"sets":1,"points":true,"inMode":"straight","outMode":"double"}
+PASS quick start 'default' behaves the same as main {"has":true,"step":3,"game":"301","legs":5,"outMode":"double"}
+PASS quick start 'last' behaves the same as main {"step":3,"screen":"setup","game":"501"} | Same as last time / 501 · Straight in, double out · Ryan, Mike
+PASS three steps: 1 → 2 → 3, and the step bar goes back 3 → 2 → 1 (2, 3, 2, 1)
+PASS signed in: Play local opens game selection (local) 
+PASS signed in: guest players offered on the players page 
+PASS signed in: Play online opens game selection in online mode 
+PASS online: Host button on the players page 
+PASS Host tries to connect (no Firebase here) without errors 
+PASS signed in: setup page 1 has a way back home 
+PASS clubhouse cards full width [{'w': 380, 'gw': 380, 'bt': 556, 'st': 560, 'sameLine': False}, {'w': 380, 'gw': 380, 'bt': 642, 'st': 646, 'sameLine': False}]
+PASS card titles and descriptions on separate lines, not overlapping [{'w': 380, 'gw': 380, 'bt': 556, 'st': 560, 'sameLine': False}, {'w': 380, 'gw': 380, 'bt': 642, 'st': 646, 'sameLine': False}]
+PASS compact play options when a saved game exists (phone) hero 176px → 76px, top at y=417
+PASS prominent contrast warning appears {"top":195,"text":"This background is too light for the app's light text. Choose a darker backgroun"}
+PASS Reset to Neon Purple from the warning restores the theme and hides it {"preset":"icon"}
+PASS reload inside a category, then back from home leaves the app in one press 
+PASS reload on the settings list, then one back press leaves 
+PASS after a reload, forward over old settings entries does not open settings unexpectedly or break screen after forward: home, url http://localhost:8765/test.html
+PASS then normal settings back navigation still works 
+PASS back, back, forward, forward: list, home, list, category ['settings/', 'home/', 'settings/', 'settings/sound']
+PASS cover 360px home (empty): one column, no sideways scroll none [[16,204,468],[16,486,680],null]
+PASS cover 360px home (saved): one column, no sideways scroll none [[16,690,854],[16,872,1066],[16,222,680]]
+PASS cover 360px game selection: one column, no sideways scroll or clipped text 328px clipped=[]
+PASS ph 412px home (empty): one column, no sideways scroll none [[16,204,468],[16,486,680],null]
+PASS ph 412px home (saved): one column, no sideways scroll none [[16,580,744],[16,762,956],[16,222,570]]
+PASS ph 412px game selection: one column, no sideways scroll or clipped text 380px clipped=[]
+PASS foldopen 884px home (empty): two column, no sideways scroll 415px 415px [[16,204,486],[453,204,398],null]
+PASS foldopen 884px home (saved): two column, no sideways scroll 415px 415px [[16,204,486],[16,498,692],[453,204,562]]
+PASS foldopen 884px game selection: two column, no sideways scroll or clipped text 415px 415px clipped=[]
+PASS tabp 711px home (empty): one column, no sideways scroll none [[112,204,474],[112,492,686],null]
+PASS tabp 711px home (saved): one column, no sideways scroll none [[112,580,744],[112,762,956],[112,222,570]]
+PASS tabp 711px game selection: one column, no sideways scroll or clipped text 588px clipped=[]
+PASS tabl 1138px home (empty): two column, no sideways scroll 503px 503px [[55,204,486],[580,204,398],null]
+PASS tabl 1138px home (saved): two column, no sideways scroll 503px 503px [[55,204,486],[55,498,692],[580,204,562]]
+PASS tabl 1138px game selection: two column, no sideways scroll or clipped text 503px 503px clipped=[]
+PASS w849 849px home (empty): one column, no sideways scroll none [[181,204,474],[181,492,686],null]
+PASS w849 849px home (saved): one column, no sideways scroll none [[181,580,744],[181,762,956],[181,222,570]]
+PASS w849 849px game selection: one column, no sideways scroll or clipped text 588px clipped=[]
+PASS w850 850px home (empty): two column, no sideways scroll 398px 398px [[16,204,486],[436,204,398],null]
+PASS w850 850px home (saved): two column, no sideways scroll 398px 398px [[16,204,486],[16,498,692],[436,204,562]]
+PASS w850 850px game selection: two column, no sideways scroll or clipped text 398px 398px clipped=[]
+ERRORS: []
