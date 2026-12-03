@@ -29,15 +29,16 @@ CANDS = """(skip)=>{const sel = document.querySelector('.ov') ? '.ov button' : '
   return out; }"""
 CLICK = """(ds)=>{const sel=Object.entries(ds).map(([k,v])=>'[data-'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+'="'+CSS.escape(v)+'"]').join('');
   const b=[...document.querySelectorAll(sel)].find(x=>x.offsetParent && !x.disabled); if(!b) return 'missing '+sel; b.click(); return 'ok'; }"""
-NORM = """()=>T(`(()=>{ if(!match) return null; const c=JSON.parse(JSON.stringify(match)); delete c.id; delete c.by; delete c.started;
+NORM = """()=>T(`(()=>{ if(!match) return null; const c=JSON.parse(JSON.stringify(match)); delete c.id; delete c.by; delete c.byu; delete c.started;
   (c.tlog||[]).forEach(e=>{ delete e.t; delete e.dth; }); return JSON.stringify(c); })()`)"""
 UI = """()=>T(`JSON.stringify({p:!!pending, dd:!!ddAsk, co:!!coAsk, e:entry, cork:!!(match&&match.cork)})`)"""
 
-def local_reference(br, game, seed, nplayers=2):
+def local_reference(br, game, seed, nplayers=2, teams=0):
     D = Dev(br, f"ref-{game}"); D.open()
     D.pg.wait_for_selector("#authform", timeout=30000)
     D.E("prefs.anim=false; prefs.halveFx=false; prefs.finAsk=true; prefs.ddAsk=true; savePrefs(); FIREBASE_CONFIG; online=null")
-    D.E(f"dialog=null; match=null; entry=''; Object.assign(settings,{{game:'{game}',players:{json.dumps([f'P{i+1}' for i in range(nplayers)])},firstThrow:'0',teams:'0',bot:0,sets:1,legs:2,lives:3,coAttempts:4,cuRounds:4,shRounds:4,links:[]}}); settings.pids=[]; startMatch(); screen='game'; render()")
+    tof = json.dumps([i % teams for i in range(nplayers)]) if teams else "[]"
+    D.E(f"dialog=null; match=null; entry=''; Object.assign(settings,{{game:'{game}',players:{json.dumps([f'P{i+1}' for i in range(nplayers)])},firstThrow:'0',teams:'{teams}',teamOf:{tof},bot:0,sets:1,legs:2,lives:3,coAttempts:4,cuRounds:4,shRounds:4,links:[]}}); settings.pids=[]; startMatch(); screen='game'; render()")
     D.pg.add_style_tag(content=h.HIDE)
     init = D.E("JSON.stringify(match)")
     rng = random.Random(seed); taps = []; prev_side = None; muts = []
@@ -64,41 +65,56 @@ def local_reference(br, game, seed, nplayers=2):
     D.ctx.close()
     return init, taps, final
 
-def equivalence(br, ns):
-    G = "EQ"
-    A = Dev(br, "A").open().auth("a3@example.com", "Ann Host")
-    B = Dev(br, "B").open().auth("b3@example.com", "Bob Guest")
-    for d in (A, B): d.E("prefs.anim=false; prefs.halveFx=false; prefs.finAsk=true; prefs.ddAsk=true; savePrefs()")
+def equivalence(br, ns, nplayers=2, teams=0, games=GAMES, owners=None, tag="EQ", seed0=100, accounts=("a3", "b3", "c3")):
+    """owners: side -> device index (0 = scoreboard, 1 = guest B, 2 = guest C)"""
+    G = tag
+    nsides = teams or nplayers
+    owners = owners or {i: (0 if i == 0 else 1 + (i - 1) % 2) for i in range(nsides)}
+    ndev = max(owners.values()) + 1
+    devs = [Dev(br, ["A", "B", "C"][k]).open().auth(f"{accounts[k]}@example.com", ["Ann Host", "Bob Guest", "Cat Guest"][k]) for k in range(ndev)]
+    A = devs[0]
+    for d in devs: d.E("prefs.anim=false; prefs.halveFx=false; prefs.finAsk=true; prefs.ddAsk=true; savePrefs()")
     A.click(".home-online"); A.click('[data-act="onlineHostSetup"]')
-    A.E("settings.game='501'; settings.players=['P1','P2']; settings.bot=0; settings.teams='0'; settings.firstThrow='0'; setupStep=3; render()")
+    A.E(f"settings.game='501'; settings.players={json.dumps([f'P{i+1}' for i in range(nsides)])}; settings.bot=0; settings.teams='0'; settings.firstThrow='0'; setupStep=3; render()")
     A.click('[data-act="host"]'); code = until(lambda: A.E("online && !online.creating && online.code"), 15)
     A.click('.ov [data-act="closeDlg"]')
-    B.click(".home-online"); B.pg.fill("#joincode", code); B.click('[data-act="join"]'); until(lambda: B.pg.locator('.ov [data-act="confirmJoin"]').count(), 8)
-    B.click('[data-act="confirmJoin"]'); until(lambda: A.pg.locator('.reqbar [data-req="allow"]').count(), 8); A.click('.reqbar [data-req="allow"]')
-    until(lambda: B.pg.locator('.ov [data-claim="1"]').is_visible(), 10); B.click('[data-claim="1"]'); B.click('[data-act="confirmJoin"]')
-    until(lambda: B.E("myClaims().join()") == "1", 10)
-    dev = {0: A, 1: B}
+    for k in range(1, ndev):
+        d = devs[k]
+        d.click(".home-online"); d.pg.fill("#joincode", code); d.click('[data-act="join"]'); until(lambda: d.pg.locator('.ov [data-act="confirmJoin"]').count(), 8)
+        d.click('[data-act="confirmJoin"]'); until(lambda: A.pg.locator('.reqbar [data-req="allow"]').count(), 8); A.click('.reqbar [data-req="allow"]')
+        mine = [i for i, o in owners.items() if o == k]
+        until(lambda: d.pg.locator(f'.ov [data-claim="{mine[0]}"]').is_visible(), 10)
+        for i in mine: d.click(f'[data-claim="{i}"]')
+        d.click('[data-act="confirmJoin"]')
+        until(lambda: d.E("myClaims().join()") == ",".join(map(str, mine)), 10)
+    for i, o in owners.items():                # the scoreboard holds its own sides
+        if o == 0 and i != 0: A.E(f"toggleClaim({i})"); time.sleep(0.3)
     results = []
-    for gi, game in enumerate(GAMES):
-        init, taps, final = local_reference(br, game, 100 + gi)
-        # same starting match on the scoreboard (avoids random setup differences, e.g. Hammer wild targets)
+    for gi, game in enumerate(games):
+        init, taps, final = local_reference(br, game, seed0 + gi, nplayers, teams)
         A.E(f"match = JSON.parse({json.dumps(init)}); match.cur = match.cur||0; hist=[]; entry=''; pending=null; ddAsk=null; coAsk=null; sideUi={{}}; save(); render()")
-        until(lambda: B.pg.evaluate(NORM) == A.pg.evaluate(NORM), 10)
+        until(lambda: all(d.pg.evaluate(NORM) == A.pg.evaluate(NORM) for d in devs[1:]), 10)
         problems = []
         for i, t in enumerate(taps):
-            d = dev[t["side"]]
-            if not until(lambda: A.pg.evaluate(NORM) == t["pre"] and B.pg.evaluate(NORM) == t["pre"] and not B.E("gOut.length"), 10):
-                problems.append(f"tap {i}: not in sync before {t['ds']}"); break
+            d = devs[owners.get(t["side"], 0)]
+            if not until(lambda: all(x.pg.evaluate(NORM) == t["pre"] for x in devs) and not any(x.E("gOut.length") for x in devs[1:]), 10):
+                diag = []
+                for x in devs:
+                    st = x.pg.evaluate(NORM)
+                    if st != t["pre"]:
+                        a, b = json.loads(st) if st else {}, json.loads(t["pre"])
+                        diag.append((x.label, [k for k in set(a) | set(b) if a.get(k) != b.get(k)], (a.get("cur"), len(a.get("tlog") or []), (a.get("tlog") or [None])[-1]), (b.get("cur"), len(b.get("tlog") or []), (b.get("tlog") or [None])[-1]), [(tt["side"], tt["ds"]) for tt in taps[max(0,i-4):i]], x.E("JSON.stringify({rev:online&&online.rev, out:gOut.length, ui:sideUi&&Object.keys(sideUi)})")))
+                problems.append(f"tap {i}: not in sync before {t['ds']} {diag}"); print("DIAG", problems[-1], flush=True); break
             r = d.pg.evaluate(CLICK, t["ds"])
             if r != "ok": problems.append(f"tap {i}: {r} on side {t['side']}"); break
-        same = until(lambda: A.pg.evaluate(NORM) == final and B.pg.evaluate(NORM) == final and not B.E("gOut.length"), 12)
-        guest_taps = sum(1 for t in taps if t["side"] == 1)
-        ok(G, f"{game}: {len(taps)} taps ({guest_taps} on the guest phone) -> scoreboard and guest byte-identical to local play",
+        same = until(lambda: all(x.pg.evaluate(NORM) == final for x in devs) and not any(x.E("gOut.length") for x in devs[1:]), 12)
+        guest_taps = sum(1 for t in taps if owners.get(t["side"], 0) != 0)
+        ok(G, f"{game} ({nplayers}p{', ' + str(teams) + ' teams' if teams else ''}): {len(taps)} taps ({guest_taps} on guest phones) -> every device byte-identical to local play",
            bool(same) and not problems, problems[:1] or "")
         results.append((game, len(taps), guest_taps, bool(same) and not problems))
-    errs = A.errs + B.errs
-    ok(G, "no JavaScript errors during the 21-game replay", not errs, errs[:3])
-    A.ctx.close(); B.ctx.close()
+    errs = sum((d.errs for d in devs), [])
+    ok(G, f"no JavaScript errors during the {tag} replay", not errs, errs[:3])
+    for d in devs: d.ctx.close()
     return results
 
 def behaviour(br, ns):

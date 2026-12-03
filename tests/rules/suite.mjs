@@ -206,6 +206,21 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertSucceeds(as("req").ref(g("results/req/join")).remove());
     });
 
+    test("S4f open questions (prompts): owner writes; only that seat's holder (and the owner) reads", async () => {
+      const q = JSON.stringify({ id: "m1", ddAsk: { li: 3, min: 0, max: 3 } });
+      await assertSucceeds(as("own").ref(g("prompts/1")).set(q));
+      await assertSucceeds(as("own").ref(g("prompts/h")).set(q));
+      await assertSucceeds(read(as("ply"), g("prompts/1")));                 // holds seat 2 (index 1)
+      await assertFails(read(as("ply"), g("prompts/h")));
+      await assertFails(read(as("ply"), g("prompts")));
+      for (const u of ["spc", "out", "ply2"]) await assertFails(read(as(u), g("prompts/1")));
+      await assertFails(as("ply").ref(g("prompts/1")).set(q));
+      await assertFails(as("own").ref(g("prompts/9")).set(q));
+      await assertFails(as("own").ref(g("prompts/1")).set("x".repeat(4001)));
+      await assertSucceeds(read(as("own"), g("prompts")));
+      await assertSucceeds(as("own").ref(g("prompts/1")).remove());
+    });
+
     test("S5 claim race: 100 trials, exactly one of two concurrent takers wins", async () => {
       let ok = 0;
       for (let t = 0; t < 100; t++) {

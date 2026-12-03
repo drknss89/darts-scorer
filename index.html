@@ -1171,10 +1171,18 @@ function applyClaimProfiles(){
   });
   if(changed){ save(); render(); }
 }
+/* the database refuses a match over 400 KB (rules CAP_MATCH; measured: about 225 legs of 2-player 501, 32 legs of
+   8-player Cricket). Say so plainly instead of a misleading "not the scoreboard" error. */
+const MATCH_CAP = 400000;
+const tooBigOnline = () => !!match && JSON.stringify(match).length > MATCH_CAP;
+let bigWarned = null;
+function warnTooBig(){ if(bigWarned===match.id) return; bigWarned = match.id; announce("This match is now too long to send online. The scoreboard keeps counting, but other phones stop updating. Start a new game to play on together.", true); }
 function pushState(){
   if(!online || !online.host || online.creating || replaying || !fb || !match || !user) return;
+  if(tooBigOnline()){ warnTooBig(); return; }
   const rev = (online.rev || 0) + 1; online.rev = rev; revAuthor[rev] = "host";
-  gref(online.code, "state").set(stateDoc(rev)).catch(e=>{
+  gref(online.code).update(Object.assign({ state: stateDoc(rev) }, undoWrites(), promptWrites())).catch(e=>{
+    undoCache = {}; promptCache = {};
     resyncRev();
     msg(isDenied(e) ? "This device isn't the scoreboard for this game any more." : "Couldn't send that. Check your connection and try again.");
   });
@@ -1238,7 +1246,7 @@ function listen(){
 function goOffline(){
   stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; hostPresence = null;
   myRole = null; inviteKeys = null; joinWait = null; gameBlocked = {}; sideUi = {}; revAuthor = {}; lastIntent = {};
-  gBuf = []; gOut = []; hostLatest = null; saveOnline();
+  gBuf = []; gOut = []; hostLatest = null; undoCache = {}; promptCache = {}; saveOnline();
 }
 const myName = () => String((account && account.name) || (user && user.displayName) || "Player").slice(0,20);
 async function hostOnline(){
@@ -1375,7 +1383,7 @@ async function enterGame(code, role, st, cl){
   if(!st){ msg("That game has ended."); return; }
   goOffline();
   online = { code, rev: st.rev || 0, host:false, v:2 }; myRole = role;
-  match = JSON.parse(st.match); hist = []; remoteClaims = Object.assign({}, cl);
+  match = JSON.parse(st.match); hist = []; remoteClaims = Object.assign({}, cl); gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true };
   listen(); saveOnline(); joinState = null; dialog = null; screen = "game"; entry = "";
   render();
 }
@@ -1417,7 +1425,7 @@ async function rejoinCode(code, saved){
   if(ended){ onlineSessionEnded(code); return; }
   goOffline();
   online = { code, rev: st.rev || 0, host:false, v:2 }; myRole = owner ? "owner" : me.role;
-  match = JSON.parse(st.match); hist = []; remoteClaims = cl;
+  match = JSON.parse(st.match); hist = []; remoteClaims = cl; gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true };
   // same account on this device: bring this account's players here
   const moved = Object.keys(cl).filter(k=>claimOf(k) && claimOf(k).uid===user.uid && claimOf(k).dev!==deviceId);
   if(moved.length){
@@ -1425,9 +1433,9 @@ async function rejoinCode(code, saved){
     try{ await gref(code).update(up); moved.forEach(k=>{ remoteClaims[k] = { uid:user.uid, dev:deviceId }; }); }catch(e){}
   }
   if(owner){
-    if(!pres || pres.dev===deviceId){ online.host = true; online.lobbyKey = null; }
+    if(!pres || pres.dev===deviceId){ online.host = true; online.lobbyKey = null; await restoreScoreboard(code); }
     else dialog = "takeover";
-  }
+  } else await restoreMyPrompts(code);
   listen(); saveOnline(); screen = "game"; entry = ""; render();
 }
 async function rejoinOnline(){
@@ -1439,7 +1447,8 @@ async function rejoinOnline(){
 async function takeOverScoreboard(){
   if(!online || myRole!=="owner") return;
   dialog = null; await resyncRev();
-  online.host = true; online.lobbyKey = null; hist = []; sideUi = {}; revAuthor = {};
+  online.host = true; online.lobbyKey = null; revAuthor = {};
+  await restoreScoreboard(online.code);
   startPresence(); startIntents(); render();
   msg("This device is now the scoreboard");
 }
@@ -1615,9 +1624,17 @@ function applyEvent(e){
 }
 const isUndoEv = e => e.act==="undo" || (e.act==="back" && !entry);
 /* a guest phone has no local history: the scoreboard undoes the last action this phone made */
-const canUndo = () => hist.length>0 || (!!online && !online.host && !!match && match.by===deviceId && myRole!=="spectator");
+const madeLastMove = () => !!match && (match.by===deviceId || (!!user && !!match.byu && match.byu===user.uid));
+const canUndo = () => hist.length>0 || (!!online && !online.host && madeLastMove() && myRole!=="spectator");
 /* ---- guest side ---- */
 let gBuf = [], gOut = [], gSide = null, hostLatest = null, gWatch = null;
+/* gSent: this phone's typing/questions as the scoreboard holds them after our last move ({side:"*"} = any player: a new game).
+   Keys that change nothing and bring the phone back to that state (typed, then deleted) are dropped, so the buffer stays short. */
+let gSent = null;
+const uiNow = () => JSON.stringify({ entry, pending, ddAsk, coAsk, mod });
+const UI_CLEAN = JSON.stringify({ entry:"", pending:null, ddAsk:null, coAsk:null, mod:1 });
+/* kept: nothing typed half-way, so the scoreboard keeps that state through a reload (open questions are saved in prompts/) */
+const sentUi = side => ({ side, ui: uiNow(), kept: !entry && mod===1 });
 function guestSideFor(e){
   const mine = myClaims();
   if(PROMPT_EV(e) && gSide!==null && mine.includes(gSide)) return gSide;
@@ -1629,15 +1646,18 @@ function gameTap(e){
   if(myRole==="spectator"){ msg("You're watching this game"); return; }
   if(!hostPresence){ msg("Scoreboard offline: waiting for the host"); return; }
   const side = guestSideFor(e); if(side===null){ msg("Take a player first"); return; }
-  if(isUndoEv(e)){ gBuf = [{ act:"undo" }]; sendIntent(side); return; }   // the scoreboard keeps the undo history
+  if(isUndoEv(e)){   // the scoreboard keeps the undo history; like undo() there, any open question closes
+    entry = ""; pending = null; coAsk = null; ddAsk = null; gBuf = [{ act:"undo" }]; sendIntent(side); return; }
   const before = JSON.stringify(match);
   applyEvent(e); gBuf.push(e);
   if(JSON.stringify(match)!==before) sendIntent(side);
+  else if(gSent && gSent.kept && (gSent.side==="*" || gSent.side===side) && uiNow()===gSent.ui) gBuf = [];
 }
 async function sendIntent(side){
   const calls = JSON.stringify(gBuf); gBuf = [];
   if(calls.length>2048){ msg("That was too much at once. Try again."); guestResync(true); return; }
   const ref = gref(online.code, "intents").push(), id = ref.key, code = online.code;
+  gSent = sentUi(side);
   gSide = side; gOut.push(id); setBusy();
   const rref = gref(code, `results/${user.uid}/${id}`);
   rref.on("value", snap=>{
@@ -1645,11 +1665,11 @@ async function sendIntent(side){
     rref.off(); rref.remove().catch(()=>{});
     gOut = gOut.filter(x=>x!==id); setBusy();
     if(!online || online.code!==code) return;
-    if(!r.ok){ gOut.forEach(x=>gref(code, `results/${user.uid}/${x}`).off()); gOut = []; gBuf = []; setBusy(); guestResync(true); announce(r.reason || "The scoreboard didn't accept that", true); return; }
+    if(!r.ok){ gSent = null; gOut.forEach(x=>gref(code, `results/${user.uid}/${x}`).off()); gOut = []; gBuf = []; setBusy(); guestResync(true); announce(r.reason || "The scoreboard didn't accept that", true); return; }
     if(!gOut.length) guestResync(false);
   }, ()=>{});
   try{ await ref.set({ uid:user.uid, side, baseRev: online.rev || 0, calls, t:TS() }); }
-  catch(e){ rref.off(); gOut = gOut.filter(x=>x!==id); setBusy(); guestResync(true); announce(isDenied(e) ? "You can't score for that player" : "Couldn't send that. Check your connection.", true); }
+  catch(e){ gSent = null; rref.off(); gOut = gOut.filter(x=>x!==id); setBusy(); guestResync(true); announce(isDenied(e) ? "You can't score for that player" : "Couldn't send that. Check your connection.", true); }
   clearTimeout(gWatch);
   gWatch = setTimeout(()=>{ if(gOut.length){ gOut = []; setBusy(); guestResync(true); announce("The scoreboard didn't answer. Your screen shows the scoreboard's latest score.", true); } }, 12000);
 }
@@ -1665,7 +1685,7 @@ function applyHostState(d, keepUi){
   online.rev = d.rev || 0;
   const prevId = match && match.id;
   match = JSON.parse(d.match); hist = [];
-  if(prevId!==match.id){ entry = ""; pending = null; ddAsk = null; coAsk = null; mod = 1; gBuf = []; }   // a new game: no questions carried over
+  if(prevId!==match.id){ entry = ""; pending = null; ddAsk = null; coAsk = null; mod = 1; gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true }; }   // a new game: no questions carried over
   else if(!keepUi){ entry = ""; pending = null; }
   try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist})); }catch(e){}
   if(screen==="game") render();
@@ -1685,7 +1705,7 @@ function startIntents(){
   intentsRef.on("child_added", snap=>{ const id = snap.key, it = snap.val(); intentQueue = intentQueue.then(()=>processIntent(code, id, it)).catch(()=>{}); }, ()=>{});
 }
 function stopIntents(){ if(intentsRef){ intentsRef.off(); intentsRef = null; } }
-function eventProblem(e, side, dev){
+function eventProblem(e, side, dev, uid){
   const int = (v, lo, hi) => /^-?\d+$/.test(String(v)) && +v>=lo && +v<=hi;
   const bad = (k, ok) => e[k]!==undefined && !ok;
   if(bad("digit", /^[0-9]$/.test(e.digit)) || bad("op", ["+","×"].includes(e.op)) || bad("score", int(e.score,0,180)) || bad("fin", int(e.fin,1,3))
@@ -1693,7 +1713,7 @@ function eventProblem(e, side, dev){
      || bad("pick", int(e.pick,1,25)) || bad("kn", int(e.kn,0,25)) || bad("hm", int(e.hm,1,3)) || bad("hd", int(e.hd,0,25)) || bad("hmm", int(e.hmm,1,3))
      || bad("ch", int(e.ch,1,25)) || bad("cofin", int(e.cofin,1,9)) || bad("remainder", int(e.remainder,0,7)) || bad("i", int(e.i,0,7)) || bad("g", ["501","cricket"].includes(e.g)))
     return "That isn't a possible entry";
-  if(e.act==="undo" || (e.act==="back" && !entry)) return match.by===dev ? null : "Only the phone that entered the last score can undo it";
+  if(e.act==="undo" || (e.act==="back" && !entry)) return match.by===dev || (match.byu && match.byu===uid) ? null : "Only the player who entered the last score can undo it";
   if(e.dd!==undefined) return ddAsk ? null : "There's no darts-at-double question to answer";
   if(e.fin!==undefined || e.act==="cancelFin") return pending ? null : "There's no checkout question to answer";
   if(e.cofin!==undefined || e.act==="cancelCo") return coAsk ? null : "There's no checkout question to answer";
@@ -1706,15 +1726,15 @@ function eventProblem(e, side, dev){
   return null;
 }
 let sideUiFor = null;
-function runIntent(side, dev, events){
+function runIntent(side, dev, events, uid){
   if(sideUiFor!==match.id){ sideUi = {}; sideUiFor = match.id; }   // each player's open questions belong to this game only
   const saved = { entry, pending, ddAsk, coAsk, mod, dialog, confirmAct };
   const ui = sideUi[side] || { entry:"", pending:null, ddAsk:null, coAsk:null, mod:1 };
   entry = ui.entry; pending = ui.pending; ddAsk = ui.ddAsk; coAsk = ui.coAsk; mod = ui.mod;
   const m0 = JSON.stringify(match), h0 = hist.slice();
-  let err = null; replaying = { dev, side };
+  let err = null; replaying = { dev, side, uid };
   try{
-    for(const e of events){ err = eventProblem(e, side, dev); if(err) break; applyEvent(e); }
+    for(const e of events){ err = eventProblem(e, side, dev, uid); if(err) break; applyEvent(e); }
   }catch(x){ err = "That move couldn't be applied"; }
   replaying = null;
   if(!err && JSON.stringify(match)===m0) err = "Nothing changed";
@@ -1740,16 +1760,102 @@ async function processIntent(code, id, it){
   }
   if(!err){
     try{ events = JSON.parse(it.calls); }catch(x){ events = null; }
-    if(!Array.isArray(events) || !events.length || events.length>40 || events.some(e=>!e || typeof e!=="object" || JSON.stringify(gameEvent(e))!==JSON.stringify(e))) err = "That move wasn't understood";
+    if(!Array.isArray(events) || !events.length || events.length>120 || events.some(e=>!e || typeof e!=="object" || JSON.stringify(gameEvent(e))!==JSON.stringify(e))) err = "That move wasn't understood";
   }
-  if(!err){ lastIntent[it.uid] = id; err = runIntent(it.side, c.dev, events); }
+  if(!err){
+    lastIntent[it.uid] = id;
+    const m0 = JSON.stringify(match), h0 = hist.slice(), u0 = sideUi[it.side];
+    err = runIntent(it.side, c.dev, events, it.uid);
+    if(!err && tooBigOnline()){ match = JSON.parse(m0); hist = h0; sideUi[it.side] = u0; err = "This match is too long to send online"; warnTooBig(); }
+  }
   if(err){ try{ await gref(code).update(reply(false, err)); }catch(x){} return; }
   const rev = (online.rev || 0) + 1; online.rev = rev; revAuthor[rev] = it.side;
-  try{ await gref(code).update(Object.assign({ state: stateDoc(rev) }, reply(true))); }
+  try{ await gref(code).update(Object.assign({ state: stateDoc(rev) }, undoWrites(), promptWrites(), reply(true))); }
   catch(x){ await resyncRev(); msg("Couldn't save a player's turn. Check your connection."); }
   try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist})); }catch(x){}
   recordIfOver(); syncLobby();
   if(screen==="game") render();
+}
+
+/* ---------- persistent online undo + open questions (Phase 4) ----------
+   undo/1..20: reverse diffs. undo/1 turns the current match into the newest undo step, undo/2 turns that
+   into the one before, and so on. Rewritten from `hist` with every commit (atomically with the state), so
+   a reload or a same-account takeover rebuilds exactly the last 20 steps. prompts/{side|h}: each player's
+   open question (darts used / darts at double / checkout darts), owner-written, readable by that seat. */
+const UNDO_KEEP = ONLINE_HIST, UNDO_CAP = 64000;
+function jdiff(a, b){
+  const ops = [];
+  (function walk(x, y, p){
+    if(x===y) return;
+    const ox = x!==null && typeof x==="object", oy = y!==null && typeof y==="object";
+    if(!ox || !oy || Array.isArray(x)!==Array.isArray(y)){ ops.push([p, y]); return; }
+    if(Array.isArray(y)){ if(x.length!==y.length) ops.push([p.concat("length"), y.length]); for(let i=0;i<y.length;i++) walk(x[i], y[i], p.concat(i)); return; }
+    const kx = Object.keys(x), ky = Object.keys(y);
+    if(kx.length!==ky.length || kx.some((k,i)=>k!==ky[i])){ ops.push([p, y]); return; }   // keys changed: whole object, so the JSON stays byte-identical
+    for(const k of ky) walk(x[k], y[k], p.concat(k));
+  })(a, b, []);
+  return ops;
+}
+function jpatch(o, ops){
+  const root = { v:o };
+  for(const [p, v] of ops){ const path = ["v"].concat(p); let t = root; for(let i=0;i<path.length-1;i++) t = t[path[i]]; t[path[path.length-1]] = JSON.parse(JSON.stringify(v)); }
+  return root.v;
+}
+let undoCache = {}, promptCache = {};
+function undoWrites(){
+  const want = {}, n = Math.min(UNDO_KEEP, hist.length);
+  let newer = match;
+  for(let k=1;k<=n;k++){
+    const older = JSON.parse(hist[hist.length-k]), d = JSON.stringify(jdiff(newer, older));
+    if(d.length>UNDO_CAP) break;          // never expected (measured max is far lower); the window just ends here
+    want[k] = d; newer = older;
+  }
+  const up = {};
+  Object.keys(undoCache).forEach(k=>{ if(!(k in want)) up[`undo/${k}`] = null; });
+  Object.keys(want).forEach(k=>{ if(undoCache[k]!==want[k]) up[`undo/${k}`] = want[k]; });
+  undoCache = want; return up;
+}
+const uiOpen = u => !!(u && (u.pending || u.ddAsk || u.coAsk));
+function promptWrites(){
+  const want = {}, id = match && match.id;
+  Object.keys(sideUi).forEach(s=>{ const u = sideUi[s]; if(uiOpen(u)) want[s] = JSON.stringify({ id, pending:u.pending, ddAsk:u.ddAsk, coAsk:u.coAsk, mod:u.mod }); });
+  if(uiOpen({ pending, ddAsk, coAsk })) want.h = JSON.stringify({ id, pending, ddAsk, coAsk, mod });
+  const up = {};
+  Object.keys(promptCache).forEach(k=>{ if(!(k in want)) up[`prompts/${k}`] = null; });
+  Object.keys(want).forEach(k=>{ if(promptCache[k]!==want[k]) up[`prompts/${k}`] = want[k]; });
+  promptCache = want; return up;
+}
+/* the scoreboard's own questions can open without a commit (e.g. "darts used?"): keep them saved too */
+function persistUi(){
+  if(!online || !online.host || online.creating || replaying || !fb || !match) return;
+  const up = promptWrites(); if(Object.keys(up).length) gref(online.code).update(up).catch(()=>{ promptCache = {}; });
+}
+/* a scoreboard starting on this device (reload or takeover): rebuild undo history and open questions */
+async function restoreScoreboard(code){
+  let uv = {}, pv = {};
+  try{ uv = (await gref(code, "undo").get()).val() || {}; pv = (await gref(code, "prompts").get()).val() || {}; }catch(e){}
+  const restored = []; let cur = JSON.parse(JSON.stringify(match)); undoCache = {};
+  for(let k=1; k<=UNDO_KEEP && uv[k]!==undefined; k++){
+    try{ cur = jpatch(cur, JSON.parse(uv[k])); }catch(e){ break; }
+    restored.unshift(JSON.stringify(cur)); undoCache[k] = uv[k];
+  }
+  Object.keys(uv).forEach(k=>{ if(!(k in undoCache)) undoCache[k] = uv[k]; });   // stale extras are removed at the next commit
+  hist = restored;
+  sideUi = {}; sideUiFor = match.id; promptCache = Object.assign({}, pv);
+  Object.entries(pv).forEach(([k,s])=>{
+    let o = null; try{ o = JSON.parse(s); }catch(e){}
+    if(!o || o.id!==match.id) return;
+    const ui = { entry:"", pending:o.pending||null, ddAsk:o.ddAsk||null, coAsk:o.coAsk||null, mod:o.mod||1 };
+    if(k==="h"){ pending = ui.pending; ddAsk = ui.ddAsk; coAsk = ui.coAsk; mod = ui.mod; } else sideUi[k] = ui;
+  });
+}
+/* a player's phone coming back: reopen any question the scoreboard is still waiting on */
+async function restoreMyPrompts(code){
+  for(const k of myClaims()){
+    let s = null; try{ s = (await gref(code, `prompts/${k}`).get()).val(); }catch(e){}
+    let o = null; try{ o = s && JSON.parse(s); }catch(e){}
+    if(o && o.id===match.id && uiOpen(o)){ pending = o.pending||null; ddAsk = o.ddAsk||null; coAsk = o.coAsk||null; mod = o.mod||1; gSide = +k; gSent = sentUi(+k); return; }
+  }
 }
 
 /* ---------- players, sessions, stats and emailed results ---------- */
@@ -2849,7 +2955,8 @@ function botLock(){
   dock.classList.add("locked"); const bd = app.querySelector(".board"); if(bd) bd.classList.add("botwait");
   dock.insertAdjacentHTML("beforeend", `<div class="lockmsg botmsg"><div>🤖 ${esc(P.name)} is throwing…</div><div class="botd">${[0,1,2].map(k=>`<span>${shown.filter(x=>x!=="BUST")[k] ? esc(shown.filter(x=>x!=="BUST")[k]) : "·"}</span>`).join("")}${!x01 ? (match.turn.length ? `<b>${match.turnMarks} mk</b>` : "") : st && st.done==="out" ? `<b>CHECKOUT</b>` : shown.includes("BUST") ? `<b class="bust">BUST</b>` : st ? `<b>${st.tot}</b>` : ""}</div></div>`);
 }
-function snapshot(){ hist.push(JSON.stringify(match)); if(hist.length>400) hist.shift(); match.by = replaying ? replaying.dev : deviceId; }
+function snapshot(){ hist.push(JSON.stringify(match)); if(hist.length>400) hist.shift(); match.by = replaying ? replaying.dev : deviceId;
+  if(online && user) match.byu = replaying ? replaying.uid : user.uid; else delete match.byu; }
 function undo(){ if(!hist.length) return; botStop(); match = JSON.parse(hist.pop());
   while(hist.length && isBotTurn()) match = JSON.parse(hist.pop());   /* undo goes back to the last human turn */
   entry = ""; pending = null; coAsk = null; ddAsk = null; save(); render(); }
@@ -2893,7 +3000,7 @@ function killerDart(n, m){
   p.darts++;
   let counted = false;
   const o = n ? L.p.findIndex(q=>q.num===n && !q.out) : -1;
-  if(o>=0 && o!==idx && (p.lives!==max || L.p[o].turns===0)){ { const prev = hist.pop(); match.by = JSON.parse(prev).by; } p.darts--; return; }
+  if(o>=0 && o!==idx && (p.lives!==max || L.p[o].turns===0)){ { const prev = JSON.parse(hist.pop()); match.by = prev.by; if(prev.byu) match.byu = prev.byu; else delete match.byu; } p.darts--; return; }
   if(o===idx){
     counted = true;
     if(p.lives===max){
@@ -4873,6 +4980,7 @@ function renderOnlineLobby(){
 }
 function render(){
   if(replaying) return;
+  if(online && online.host) persistUi();
   if(cam) setTimeout(camInfo, 0);
   if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
   lastScreen = screen;
@@ -4964,7 +5072,7 @@ app.addEventListener("click", e=>{
   if(online && screen==="game" && match){
     const free = ["quit","rules","closeRules","closeDlg","toSetup","share","copyInvite","copyWatch","takeOver","resetInvites","closeJoin","openJoin","cancelJoin","nextLeg","rematch","undo","endConfirm","endSession","closeSummary","nextGame","doConfirm","cancelEdit","home","corkWin","corkGame","rematchGo"];
     if(d.act==="undo" || (d.act==="back" && !entry)){
-      if(match.by!==deviceId){ msg("Only the phone that entered the last score can undo it"); return; }
+      if(!madeLastMove()){ msg("Only the player who entered the last score can undo it"); return; }
     } else if(!free.includes(d.act) && !match.over && !isMyTurn() && !PROMPT_EV(d)){ msg(`It's ${match.players[match.cur].name}'s turn`); return; }
   }
   if(screen==="game" && match){
@@ -5122,7 +5230,7 @@ app.addEventListener("submit", e=>{
 });
 document.addEventListener("keydown", e=>{
   if(screen!=="game" || !match || dialog || e.target.tagName==="INPUT" || halveBusy) return;
-  if((e.ctrlKey||e.metaKey) && e.key==="z"){ e.preventDefault(); if(!online || match.by===deviceId) gameTap({ act:"undo" }); return; }
+  if((e.ctrlKey||e.metaKey) && e.key==="z"){ e.preventDefault(); if(!online || madeLastMove()) gameTap({ act:"undo" }); return; }
   if(online && !isMyTurn()) return;
   const totalEntry = is01(match.game) || isCO(match.game) || match.game==="countup" || (match.game==="halveit" && ["EVEN","ODD"].includes(halveTarget()));
   if(!totalEntry || match.over || pending) return;

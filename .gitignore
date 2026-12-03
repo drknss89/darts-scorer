@@ -6,3 +6,4 @@ tests/compat/out/
 __pycache__/
 tests/phase2/out/
 tests/phase3/out/
+tests/phase4/out/

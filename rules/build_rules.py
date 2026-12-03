@@ -21,7 +21,7 @@ REV_RE = "/^[0-9]{1,9}$/"
 
 # Provisional caps (characters). Phase 4 re-measures the V1 shape on the longest
 # allowed formats and sets each cap to 2x the measured maximum (design §C, AC B3).
-CAP_MATCH = 400000     # state/match JSON string (measured max today: 22,024 for 1,600 random actions)
+CAP_MATCH = 400000     # state/match JSON string (Phase 4: ~1.4 KB per leg 2p 501 .. ~12.4 KB per leg 8p Cricket; client MATCH_CAP must match)
 CAP_DIFF = 64000       # one reverse undo diff
 CAP_REC = 400000       # session/games/$id record JSON string
 CAP_CALLS = 2048       # one intent's call list JSON string
@@ -222,6 +222,15 @@ def build(transitional):
         "undo": {
             ".read": OWNER_OLD,
             "$rev": {".write": owner_new(2), ".validate": v2(2, f"$rev.matches({REV_RE}) && newData.isString() && newData.val().length <= {CAP_DIFF}")},
+        },
+
+        "prompts": {
+            ".read": OWNER_OLD,
+            "$k": {
+                ".read": f"auth != null && {G}.child('claims/' + $k + '/uid').val() === auth.uid",
+                ".write": owner_new(2),
+                ".validate": v2(2, "($k.matches(/^[0-7]$/) || $k === 'h') && newData.isString() && newData.val().length <= 4000"),
+            },
         },
 
         "intents": {

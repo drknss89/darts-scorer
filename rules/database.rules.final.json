@@ -200,6 +200,14 @@
             ".validate": "$rev.matches(/^[0-9]{1,9}$/) && newData.isString() && newData.val().length <= 64000"
           }
         },
+        "prompts": {
+          ".read": "auth != null && root.child('games/' + $code).child('meta/owner').val() === auth.uid",
+          "$k": {
+            ".read": "auth != null && root.child('games/' + $code).child('claims/' + $k + '/uid').val() === auth.uid",
+            ".write": "auth != null && newData.parent().parent().child('meta/owner').val() === auth.uid",
+            ".validate": "($k.matches(/^[0-7]$/) || $k === 'h') && newData.isString() && newData.val().length <= 4000"
+          }
+        },
         "intents": {
           ".read": "auth != null && root.child('games/' + $code).child('meta/owner').val() === auth.uid",
           "$id": {
