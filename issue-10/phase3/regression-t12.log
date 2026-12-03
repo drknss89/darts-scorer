@@ -1,0 +1,35 @@
+PASS signed-in home renders Ryan Knox · ryan@example.com
+PASS settings tile opens hub 
+PASS hub icons are SVG 
+PASS category adds one history entry 3->4
+PASS browser/Android back: category -> hub 
+PASS browser forward: hub -> category 
+PASS on-screen back: category -> hub 
+PASS on-screen back: hub -> home 
+PASS 8 enter/exit cycles end on home 
+PASS Android back on home leaves the app/page (no stray history) url after back: about:blank
+PASS after a reload inside a category: back from a new category goes to the hub history.state after reload={"dartsSettingsNav":null,"dartsSettingsSection":null,"dartsSettingsPosition":2}; shows section ''
+PASS Play local hero -> setup 
+PASS resume card shows 
+PASS Resume -> game 
+PASS End match opens save/discard 
+  abandon buttons: abandonKeep:SAVE STATS & END MATCH | abandonDrop:End without saving | closeDlg:Cancel
+PASS after End match: no resume card, session card shows YOUR DARTS CLUB | Darts Scorer | Every dart counts. | Log out | Ryan Knox | ryan@example.com | Continue playing | Tonight's session: 1 game finished | End session & email results | ▶   Play local | Pl
+PASS session card counts games Tonight's session: 2 games finished
+  overlay present before End session:  | sessionDialog: 
+PASS End session & email results opens the confirm dialog End the session? | Finished games get added to everyone's career stats, and each player with an email gets their results. A game still in progress isn't counted. | END SESSION & EMAIL RESULTS | Keep p
+FAIL Play online -> setup (online mode) 
+PASS saved online game shows Rejoin/Forget 
+PASS Rejoin tries to connect (no Firebase here) without crashing Stats saved to tonight's session
+PASS Forget it clears the saved online game 
+PASS Players tile -> players screen Players & Stats
+PASS Log out asks to confirm Are you sure? | You'll need your email and password to log back in. | LOG OUT | Cancel
+FAIL confirm calls signOut 
+PASS without an account the app still goes straight to setup (local play) 
+ERRORS: []
+PASS cover home: no sideways scroll 
+PASS ph home: no sideways scroll 
+PASS foldopen home: no sideways scroll 
+PASS tabp home: no sideways scroll 
+PASS tabl home: no sideways scroll 
+ERRORS: []
