@@ -27,3 +27,12 @@ transition plan: `SECURITY-V1-RELEASE.md`.
 `scripts/staging-rules.sh` (tested copy of `tools/staging-rules.sh`) fixes the project and database instance, sets the
 quota project, checks every exit code, validates and atomically saves backups (600, outside any git repo) and never
 prints their contents. Run `bash scripts/staging-rules.sh` with no arguments for the command list.
+
+## Security V1 preview branding (approved on issue #10, comment 7393178646)
+Applied on this branch by `tools/brand_security_preview.py` (idempotent; run after `tools/make_staging.py` if the overlay
+is ever regenerated):
+- Manifest `name` "Darts Scorer SECURITY", `short_name` "Darts SEC"; icon URLs `?v=sec2`. `id`, `start_url`, `scope` unchanged.
+- Icons: the approved Precision V3 staging artwork (f18edd4) with the yellow STAGING badge replaced by a red SECURITY badge
+  in the same place (maskable badge inside the 80% safe zone).
+- Red environment banner with white text: "SECURITY TESTING · V1 · build <commit> · project … · email off" + timings.
+- `sw.js` cache `darts-staging-sec-v2` (was v1) so installed copies drop the cached old manifest and icons.
