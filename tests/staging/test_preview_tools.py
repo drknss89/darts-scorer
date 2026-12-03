@@ -125,8 +125,14 @@ def part_verifier():
         failing = os.path.join(tmp, "fail.sh"); open(failing, "w").write("#!/bin/bash\necho 'preview-url: channel missing' >&2; exit 1\n")
         rc, out = verify("--resolve", env={"VERIFY_ALLOW_TEST_HOST": "1", "PREVIEW_RESOLVER": failing})
         ok("verifier --resolve: resolution failure stops before any check → exit 2", rc == 2 and "could not resolve" in out and "PASS" not in out, out)
-    rc, out = verify("--resolve", env={"PREVIEW_RESOLVER": "/bin/false"})
-    ok("verifier: PREVIEW_RESOLVER is ignored outside tests (real scripts/preview-url.sh is used)", "PREVIEW_RESOLVER" not in out and rc == 2, out[-200:])
+    with tempfile.TemporaryDirectory() as tmp:
+        # Deterministic in any environment (also Cloud Shell, where the real CLI could resolve and the real preview
+        # would pass): the real scripts/preview-url.sh is pointed at a failing fake CLI, the override at a sentinel.
+        sentinel = os.path.join(tmp, "sentinel.sh"); open(sentinel, "w").write("#!/bin/bash\necho http://sentinel--security-v1-zzzz9999.localhost:1\n")
+        fb, _ = fake_cli(tmp, None, rc=1, raw="Error: not logged in")
+        rc, out = verify("--resolve", env={"PREVIEW_RESOLVER": sentinel, "FIREBASE_BIN": fb})
+    ok("verifier: PREVIEW_RESOLVER is ignored outside tests (real scripts/preview-url.sh is used; with a failing CLI it stops, exit 2)",
+       "sentinel" not in out and rc == 2 and "could not resolve" in out, out[-300:])
     rc, out = verify(f"http://127.0.0.1:{port}", env={"VERIFY_ALLOW_TEST_HOST": "1"})
     ok("verifier: existing strict live-channel checks unchanged (preview headers on a live-style host fail X-Robots-Tag)", rc != 0 and "X-Robots-Tag 'noindex'" in out, out[-300:])
     s.shutdown(); s404.shutdown()
@@ -144,6 +150,27 @@ def part_lint():
                 if pat.search(txt): hits.append(os.path.relpath(path, ROOT))
     ok("no hard-coded preview-channel URL anywhere in scripts, docs or served files (resolve it from Firebase instead)", not hits, hits)
 
+def part_targeting():
+    """Every Firebase CLI call in the owner's scripts targets darts-scorer-staging; quota project guarded; no gcloud
+    project switch; no production project id anywhere in the scripts."""
+    sd = os.path.join(ROOT, "scripts"); bad, guards = [], {}
+    for f in sorted(os.listdir(sd)):
+        if not f.endswith(".sh"): continue
+        txt = open(os.path.join(sd, f)).read()
+        fixed = re.search(r'^PROJECT="darts-scorer-staging"(;|$)', txt, re.M) is not None
+        for i, line in enumerate(txt.splitlines(), 1):
+            code = line.split(" #")[0]
+            if code.lstrip().startswith("#"): continue
+            m = re.search(r'"\$FB"\s+([a-z:]+)', code)
+            if m and m.group(1) not in ("login:list", "projects:list") and not ('--project "$PROJECT"' in code and fixed):
+                bad.append(f"{f}:{i}")
+            if re.search(r"\bgcloud\s+config\s+set|firebase\s+use\b", code) or ("darts-scorer-c9db4" in code and "grep" not in code): bad.append(f"{f}:{i} (project switch / production id)")
+        if "$FB" in txt: guards[f] = ('export GOOGLE_CLOUD_QUOTA_PROJECT="$PROJECT"' in txt and fixed)
+    ok("every Firebase CLI call in scripts/*.sh names --project \"$PROJECT\" fixed to darts-scorer-staging (login:list/projects:list take none); no gcloud/firebase project switch; no production id (except in the build checks that refuse it)",
+       not bad, bad)
+    ok("every script that runs the Firebase CLI exports GOOGLE_CLOUD_QUOTA_PROJECT=darts-scorer-staging (and refuses another value)",
+       guards and all(guards.values()), guards)
+
 if __name__ == "__main__":
-    part_resolver(); part_verifier(); part_lint()
+    part_resolver(); part_verifier(); part_lint(); part_targeting()
     print(f"TOTAL {sum(R)}/{len(R)} PASS"); sys.exit(0 if all(R) else 1)

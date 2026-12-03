@@ -27,7 +27,9 @@ Two things share that project: the **permanent staging site** https://darts-scor
 build, an older client) and this **preview channel**. Hosting is separate (the preview never replaces the permanent
 site), but the **database and its rules are shared**: while the new rules are published, the permanent site's online
 play may be refused (final rules refuse every pre-v2 game; transitional rules keep them working but retire `players`).
-Its local play is unaffected (its unused `players` career code is never called). Step 7 restores the original rules.
+Its local play is unaffected (its unused `players` career code is never called). Step 8 (the normal Phase B rollback)
+puts the **transitional** rules back, which is the intended state after Phase B; returning to the original rules is a
+separate end-of-programme step (step 9) that needs its own approval.
 
 All commands run in Cloud Shell from the staging branch. `scripts/staging-rules.sh` (a tested copy of
 `tools/staging-rules.sh`):
@@ -46,11 +48,24 @@ All commands run in Cloud Shell from the staging branch. `scripts/staging-rules.
   skipped and listed); the live rules in a known state (original / transitional / final); the typed project id; then,
   straight after you type, it checks the original and the live rules **again**, deploys, reads the rules back and
   requires an exact match;
-- **restore** (normal) only runs from transitional/final; it refuses UNKNOWN live rules and says to use
-  **emergency-restore**, which works from any state (e.g. a failed read-back after a publish), asks for the phrase
+- **rollback** is the **normal Phase B rollback**: final → transitional and nothing else. Same gates as publish
+  (sealed original, data backup IDENTICAL to live, typed project id, re-check after typing); it only runs while the
+  final rules are live, and the read-back must equal the transitional checksum pinned in
+  `release/rules-content.sha256` (`90707bf9d0094906…`). `publish transitional` while final is live is refused and
+  points to `rollback`, so there is one normal path. The rules files themselves must match their pinned checksums;
+- **restore original** (end of the programme, separate approval) only runs from transitional/final and puts the
+  sealed original back; plain `restore` without the word `original` does nothing. It refuses UNKNOWN live rules and
+  says to use **emergency-restore**, which works from any state (e.g. a failed read-back after a publish), asks for the phrase
   `RESTORE ORIGINAL darts-scorer-staging`, saves the unknown live rules first (`incident-rules-….json`, 600), puts the
   sealed original back and confirms it on read-back;
-- only one write runs at a time (lock on `~/stg-backup/.lock`); `status` shows which rules are live (read-only);
+- only one write runs at a time (lock on `~/stg-backup/.lock`); `status` shows which rules are live. `status`,
+  `verify-data` and `verify-rules` are read-only: they never create, change or chmod anything in `~/stg-backup`
+  (their temporary downloads go to a private folder under `$TMPDIR`); a backup folder that isn't 700 is refused, not
+  fixed;
+- `scripts/sec-backup-check.sh` checks the backup folder without any Firebase call and without changing anything:
+  folder 700 and files 600 (hidden ones such as `.lock` included), the original present, valid and **already**
+  sealed with a matching seal (it never creates a seal), no leftovers, the lock not held, the two failed backups in
+  quarantine and not selectable, every selectable backup valid;
 - `quarantine <file>` moves a bad backup into `~/stg-backup/quarantine/` as `<name>.quarantined-<time>` (600, folder
   700). Nothing is deleted; quarantined files are never selected (wrong folder and wrong name), and nothing outside
   `~/stg-backup` or the original itself can be quarantined.
@@ -99,16 +114,24 @@ All commands run in Cloud Shell from the staging branch. `scripts/staging-rules.
    ```
    Then repeat §3 "Online" and "Bad connections". Expected: the preview works the same; the permanent site's online
    games are refused (by design).
-8. **Restore.**
+8. **Phase B rollback (normal; back to transitional).**
    ```bash
-   bash scripts/staging-rules.sh restore            # original rules back, confirmed on read-back
+   bash scripts/staging-rules.sh backup-data && bash scripts/staging-rules.sh rollback   # type the project id
+   bash scripts/staging-rules.sh status             # transitional
+   ```
+   `rollback` prints the full transitional checksum it confirmed on read-back (`90707bf9d0094906…`). Then open the
+   permanent site and host one online game with a second device (B5): it must work again.
+9. **Original rules (end of the staging programme; separate approval only).**
+   ```bash
+   bash scripts/staging-rules.sh restore original   # original rules back, confirmed on read-back
    bash scripts/staging-rules.sh status             # original
    bash scripts/staging-rules.sh verify-rules ~/stg-backup/staging-rules-original.json   # IDENTICAL
    ```
-   Then open the permanent site and host one online game. The preview channel expires by itself after 14 days.
-   The data backups stay private in `~/stg-backup/`; restoring data is only done with a plan agreed on #10.
+   The preview channel expires by itself after 14 days. The data backups stay private in `~/stg-backup/`; restoring
+   data is only done with a plan agreed on #10.
 
-**Emergency rollback (confirmed procedure).** Use it if `publish`/`restore` reports "do NOT match" (failed
+**Emergency rollback (confirmed procedure; emergencies only, it returns to the ORIGINAL rules, not to
+transitional).** Use it if `publish`/`rollback`/`restore` reports "do NOT match" (failed
 post-publication check), "deploy failed; live rules are now: unknown", or `status` says UNKNOWN:
 ```bash
 bash scripts/staging-rules.sh status

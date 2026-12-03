@@ -21,7 +21,8 @@ transition plan: `SECURITY-V1-RELEASE.md`.
 - Own data: the darts-scorer-staging database and accounts; no production project in any served file (checked by
   `scripts/build-staging.sh`). The banner shows the Firebase project actually in use and the measured connection times.
 - Shared: the preview and the permanent staging site use the **same staging database**, so rule changes affect both
-  (see SECURITY-V1-RELEASE.md §2 for the restore step).
+  (SECURITY-V1-RELEASE.md §2: after Phase B, `rollback` returns to the transitional rules; `restore original` is a
+  separate, separately approved end step; `emergency-restore` is for emergencies only).
 
 ## Owner steps (Cloud Shell), after approval: SECURITY-V1-RELEASE.md §2
 `scripts/staging-rules.sh` (tested copy of `tools/staging-rules.sh`) fixes the project and database instance, sets the

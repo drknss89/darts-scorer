@@ -185,7 +185,7 @@ def part_a():
     E.mode("ok")
     rc, out = E.run("backup-rules")
     ok("a later backup-rules never overwrites staging-rules-original.json", rc == 0 and open(orig).read().strip() == RULES_ORIG.strip() and "kept unchanged" in out, out)
-    E.clear_calls(); rc, out = E.run("restore", stdin="darts-scorer-staging\n")
+    E.clear_calls(); rc, out = E.run("restore", "original", stdin="darts-scorer-staging\n")
     ok("restore refuses when UNKNOWN rules are live (after the failed check) and points to emergency-restore; no deploy",
        rc != 0 and "emergency-restore" in out and not any(c["argv"][0] == "deploy" for c in E.calls()), out)
     E.clear_calls(); rc, out = E.run("emergency-restore", stdin="yes\n")
@@ -195,10 +195,10 @@ def part_a():
     ok("emergency-restore: snapshots the unknown live rules (600), restores the sealed original, confirms on read-back",
        rc == 0 and "exactly" in out and E.live_rules().strip() == RULES_ORIG.strip() and len(inc) == 1
        and stat.S_IMODE(os.stat(os.path.join(E.bk, inc[0])).st_mode) == 0o600, (out, inc))
-    rc, out = E.run("restore", stdin="darts-scorer-staging\n")
+    rc, out = E.run("restore", "original", stdin="darts-scorer-staging\n")
     ok("restore when the original is already live: nothing to do", rc == 0 and "already live" in out, out)
     E.run("publish", "transitional", stdin="darts-scorer-staging\n")
-    rc, out = E.run("restore", stdin="darts-scorer-staging\n")
+    rc, out = E.run("restore", "original", stdin="darts-scorer-staging\n")
     ok("restore from transitional (a known state) puts the sealed original back and confirms it", rc == 0 and "exactly" in out and E.live_rules().strip() == RULES_ORIG.strip(), out)
     rc, out = E.run("verify-rules", orig)
     ok("verify-rules: original backup vs live after restore → IDENTICAL", rc == 0 and "IDENTICAL" in out, out)
@@ -227,7 +227,7 @@ def part_c():
     ok("backup-rules also seals an older unsealed original when it matches the live rules", rc == 0 and "now sealed" in out and os.path.exists(orig + ".sha256"), out)
     raw = open(orig).read(); open(orig, "w").write(raw.replace('"auth != null"', '"true"', 1))
     for cmd, inp in (("publish", "darts-scorer-staging\n"), ("restore", "darts-scorer-staging\n"), ("emergency-restore", "RESTORE ORIGINAL darts-scorer-staging\n")):
-        E.clear_calls(); rc, out = E.run(*([cmd, "transitional"] if cmd == "publish" else [cmd]), stdin=inp)
+        E.clear_calls(); rc, out = E.run(*({"publish": [cmd, "transitional"], "restore": [cmd, "original"]}.get(cmd, [cmd])), stdin=inp)
         ok(f"{cmd} refuses an original edited after sealing, no deploy", rc != 0 and "changed since it was sealed" in out and not deploys(E), out)
     open(orig, "w").write(raw); os.chmod(orig, 0o644); rc, out = E.run("publish", "transitional", stdin="darts-scorer-staging\n")
     ok("publish refuses an original that is not mode 600", rc != 0 and "not a safe backup file" in out and not deploys(E), out)
@@ -311,11 +311,113 @@ def part_b():
     ok("firebase-tools: deploy accepts --only; global --project, --config and --non-interactive exist",
        "--only" in d and all(x in top for x in ("--project", "--config", "--non-interactive")), top[:400])
     ok("firebase-tools: database:instances:list and hosting:channel:list exist", "instances" in il.lower() and "channel" in cl.lower(), (il[:200], cl[:200]))
+    cd = h("hosting:channel:deploy")
+    ok("firebase-tools: hosting:channel:list accepts --site; global --json exists; hosting:channel:deploy accepts --expires (preview-url.sh / deploy-preview.sh)",
+       "--site" in cl and "--json" in top and "--expires" in cd, (cl[:300], cd[:300]))
     src = open(os.path.join(os.path.dirname(os.path.realpath(fb)), "..", "commands", "database-get.js")).read()
     ok("firebase-tools: database:get opens the --output file before checking the HTTP status (the failure the script guards against)",
        src.index("createWriteStream(options.output)") < src.index("res.status >= 400"))
 
+def snapshot(root):
+    """Every entry under root (hidden ones included): type, mode, owner, size, mtime_ns, content hash; plus root itself."""
+    import hashlib
+    out = {}
+    for dp, dns, fns in os.walk(root):
+        for n in [""] + dns + fns:
+            pth = os.path.join(dp, n) if n else dp
+            st = os.lstat(pth)
+            h = hashlib.sha256(open(pth, "rb").read()).hexdigest() if stat.S_ISREG(st.st_mode) else ""
+            out[os.path.relpath(pth, root)] = (stat.S_IFMT(st.st_mode), stat.S_IMODE(st.st_mode), st.st_uid, st.st_size, st.st_mtime_ns, h)
+    return out
+
+def part_d():
+    """Normal Phase B rollback (final -> transitional) vs emergency restore (-> original); pinned rules checksums;
+    read-only commands leave ~/stg-backup untouched."""
+    import hashlib, shutil
+    def deploys(E): return [c for c in E.calls() if c["argv"][0] == "deploy"]
+    def prep():
+        E = Env(); assert E.run("backup-data")[0] == 0 and E.run("backup-rules")[0] == 0; E.clear_calls(); return E
+    trans = os.path.join(ROOT, "rules", "database.rules.transitional.json"); fin = os.path.join(ROOT, "rules", "database.rules.final.json")
+    pins = dict(l.split()[::-1] for l in open(os.path.join(ROOT, "release", "rules-content.sha256")) if l.strip())
+    ok("release/rules-content.sha256 pins transitional 90707bf9d0094906… and final f10c7e3af41fd824…",
+       pins.get("transitional", "").startswith("90707bf9d0094906") and pins.get("final", "").startswith("f10c7e3af41fd824") and len(pins) == 2, pins)
+
+    E = prep(); P = "darts-scorer-staging\n"
+    rc, out = E.run("rollback", stdin=P)
+    ok("rollback while the ORIGINAL rules are live: refused (no Phase B to roll back), no deploy", rc != 0 and "no Phase B to roll back" in out and not deploys(E), out)
+    assert E.run("publish", "transitional", stdin=P)[0] == 0; E.clear_calls()
+    rc, out = E.run("rollback", stdin=P)
+    ok("rollback while transitional is live: nothing to do, no deploy", rc == 0 and "already live" in out and not deploys(E), out)
+    assert E.run("publish", "final", stdin=P)[0] == 0; E.clear_calls()
+    rc, out = E.run("status")
+    ok("status with final live: says final and names the normal rollback command", rc == 0 and "rules-rtdb: final" in out.replace("darts-scorer-staging-default-", "rules-") and "staging-rules.sh rollback" in out, out)
+    rc, out = E.run("publish", "transitional", stdin=P)
+    ok("publish transitional while final is live: refused, points to rollback (one normal path), no deploy", rc != 0 and "staging-rules.sh rollback" in out and not deploys(E), out)
+    E.clear_calls(); rc, out = E.run("restore", stdin=P)
+    ok("restore without the word 'original': usage only, no Firebase call (can't be mistaken for the rollback)", rc != 0 and "rollback" in out and not E.calls(), out)
+    rc, out = E.run("rollback", stdin="darts-scorer-c9db4\n")
+    ok("rollback: wrong project id typed: cancelled, final still live, no deploy", rc != 0 and "cancelled" in out and not deploys(E) and E.live_rules() == open(fin).read(), out)
+    changed = json.loads(json.dumps(DATA)); changed["games"]["RB01"] = {"x": 1}; E.set_data(changed)
+    rc, out = E.run("rollback", stdin=P)
+    ok("rollback needs a data backup IDENTICAL to the live database now (as publish), no deploy", rc != 0 and "has changed since" in out and not deploys(E), out)
+    time.sleep(1.1); assert E.run("backup-data")[0] == 0; E.clear_calls()
+    open(os.path.join(E.st, "flip_at"), "w").write("2")
+    rc, out = E.run("rollback", stdin=P)
+    ok("rollback: live rules changed during the confirmation: caught by the re-check, no deploy", rc != 0 and "changed while you were confirming" in out and not deploys(E), out)
+    os.remove(os.path.join(E.st, "flip_at")); os.remove(os.path.join(E.st, "rules_reads"))
+    rc, out = E.run("rollback", stdin=P)
+    ok("rollback with UNKNOWN rules live: refused, points to emergency-restore, no deploy", rc != 0 and "emergency-restore" in out and not deploys(E), out)
+    E.set_rules(open(fin).read()); E.mode("deploywrong"); rc, out = E.run("rollback", stdin=P); E.mode("ok")
+    ok("rollback whose read-back does not match: non-zero, 'do NOT match', emergency hint", rc != 0 and "do NOT match" in out and "emergency-restore" in out, out)
+    E.set_rules(open(fin).read()); E.mode("deployfail"); rc, out = E.run("rollback", stdin=P); E.mode("ok")
+    ok("rollback deploy failure: non-zero, reports the live state (still final)", rc != 0 and "live rules are now: final" in out, out)
+    E.clear_calls(); rc, out = E.run("rollback", stdin=P)
+    dep = json.load(open(os.path.join(E.st, "deployed.json")))
+    ok("rollback final -> transitional: deploys this branch's transitional file to the staging project + instance only",
+       rc == 0 and dep == {"instance": "darts-scorer-staging-default-rtdb", "rules": trans, "project": "darts-scorer-staging"}, (out, dep))
+    ok("rollback: read back equals the pinned transitional checksum and the output prints the full checksum",
+       "match database.rules.transitional.json exactly" in out and pins["transitional"] in out and E.live_rules() == open(trans).read(), out)
+    rc, out = E.run("status")
+    ok("after rollback, status = transitional (the intended post-Phase-B state), not original", rc == 0 and out.count(": transitional") >= 1 and ": original" not in out, out)
+    rc2, out2 = E.run("verify-rules", os.path.join(E.bk, "staging-rules-original.json"))
+    ok("after rollback the original rules are NOT live (verify-rules original → DIFFERENT)", rc2 == 3 and "DIFFERENT" in out2, out2)
+    ok("rollback: every Firebase call named the staging project; quota project staging on every call",
+       all(c["quota"] == "darts-scorer-staging" and (("--project" not in c["argv"]) or c["argv"][c["argv"].index("--project") + 1] == "darts-scorer-staging") for c in E.calls()))
+    # the emergency path stays separate: from final it goes to the ORIGINAL
+    E.run("publish", "final", stdin=P); E.clear_calls()
+    rc, out = E.run("emergency-restore", stdin="RESTORE ORIGINAL darts-scorer-staging\n")
+    ok("emergency-restore (separate, emergency only) from final goes to the ORIGINAL rules", rc == 0 and E.live_rules().strip() == RULES_ORIG.strip(), out)
+    rc, out = E.run("rollback", stdin=P)
+    ok("…and rollback after that refuses (original live)", rc != 0 and "no Phase B" in out, out)
+
+    # pinned checksums: a changed rules file in the checkout is refused everywhere
+    T = tempfile.mkdtemp(prefix="stgpin-")
+    for d in ("tools", "rules", "release"): shutil.copytree(os.path.join(ROOT, d), os.path.join(T, d))
+    tt = os.path.join(T, "rules", "database.rules.transitional.json")
+    js = json.load(open(tt)); js["rules"][".read"] = True; open(tt, "w").write(json.dumps(js))
+    E = prep(); E.run("publish", "final", stdin=P)
+    for cmd in (["rollback"], ["status"], ["publish", "transitional"]):
+        E.clear_calls(); e = {"PATH": E.bin + ":" + os.environ["PATH"], "HOME": os.path.join(E.base, "home"), "FAKE_STATE": E.st}
+        p = subprocess.run(["bash", os.path.join(T, "tools", "staging-rules.sh")] + cmd, input=P, capture_output=True, text=True, env=e, cwd=E.base, timeout=60)
+        o = p.stdout + p.stderr
+        ok(f"{' '.join(cmd)} with a transitional rules file that differs from its pinned checksum: refused, no deploy",
+           p.returncode != 0 and "pinned checksum" in o and not deploys(E), o)
+
+    # read-only commands never touch ~/stg-backup
+    E = prep(); d0 = sorted(f for f in E.files() if f.startswith("staging-data-"))[0]
+    os.makedirs(os.path.join(E.bk, "quarantine"), mode=0o700)
+    open(os.path.join(E.bk, ".lock"), "w").close(); os.chmod(os.path.join(E.bk, ".lock"), 0o600)
+    before = snapshot(E.bk); time.sleep(0.05)
+    for cmd in (["status"], ["verify-rules", os.path.join(E.bk, "staging-rules-original.json")], ["verify-data", os.path.join(E.bk, d0)]):
+        rc, out = E.run(*cmd)
+        ok(f"{cmd[0]} is read-only: ~/stg-backup unchanged (names, modes, sizes, mtimes, contents, hidden files)", rc == 0 and snapshot(E.bk) == before, (out, set(snapshot(E.bk).items()) ^ set(before.items())))
+    os.chmod(E.bk, 0o755); rc, out = E.run("status")
+    ok("status with ~/stg-backup at 755: refused and NOT silently fixed (mode stays 755)", rc != 0 and "mode 700" in out and stat.S_IMODE(os.stat(E.bk).st_mode) == 0o755, out)
+    os.chmod(E.bk, 0o700)
+    E3 = Env(); rc, out = E3.run("status")
+    ok("status with no ~/stg-backup at all: works and does not create the folder", rc == 0 and not os.path.exists(E3.bk), out)
+
 if __name__ == "__main__":
-    part_a(); part_c()
+    part_a(); part_c(); part_d()
     if "--cli" in sys.argv: part_b()
     print(f"TOTAL {sum(R)}/{len(R)} PASS"); sys.exit(0 if all(R) else 1)

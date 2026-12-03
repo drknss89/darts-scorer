@@ -12,7 +12,11 @@
 #   bash scripts/staging-rules.sh quarantine <file>        move a bad backup to ~/stg-backup/quarantine/ (600, never deleted, never used)
 #   bash scripts/staging-rules.sh publish transitional|final [data-backup]
 #        needs: sealed original rules backup; a data backup IDENTICAL to the live database now; live rules in a known state
-#   bash scripts/staging-rules.sh restore                  original rules back; only from transitional/final; read back and confirmed
+#   bash scripts/staging-rules.sh rollback [data-backup]   NORMAL PHASE B ROLLBACK: final -> transitional, nothing else.
+#        Same checks as publish; only runs when the final rules are live; read back and required to equal the pinned
+#        transitional checksum (release/rules-content.sha256). This is the intended state after Phase B.
+#   bash scripts/staging-rules.sh restore original         back to the ORIGINAL pre-Security-V1 rules (end of the staging programme,
+#                                                          separate approval); only from transitional/final; read back and confirmed
 #   bash scripts/staging-rules.sh emergency-restore        original rules back from ANY live state (e.g. a failed read-back after a
 #                                                          publish); snapshots the unknown live rules first; typed confirmation phrase
 #
@@ -20,13 +24,16 @@
 #  * The Firebase project and database instance are fixed below; every Firebase command names both explicitly.
 #  * GOOGLE_CLOUD_QUOTA_PROJECT is set to the staging project (Cloud Shell's default credentials have none, which made
 #    the CLI fail with HTTP 403). If it is already set to anything else the script stops instead of overriding it.
-#  * Every Firebase command's exit code is checked. Downloads go to a hidden temporary file in the backup folder and
-#    are only renamed to their final name after the JSON has been validated; failures leave no file behind.
+#  * Every Firebase command's exit code is checked. Backup downloads go to a hidden temporary file in the backup folder
+#    and are only renamed to their final name after the JSON has been validated; failures leave no file behind.
 #  * Backups are created with umask 077 (folder 700, files 600), live outside any git repository, and their contents
 #    are never printed: only sizes, SHA-256 hashes, the top-level key names and child counts.
-#  * Writes (publish/restore/emergency-restore) hold a lock (one run at a time), check the sealed original rules backup
+#  * Writes (publish/rollback/restore/emergency-restore) hold a lock (one run at a time), check the sealed original rules backup
 #    and the live state, ask for a typed confirmation, check everything AGAIN straight after the confirmation (the
 #    pause before typing is the longest gap), deploy, then read the live rules back and require an exact match.
+#  * Read-only commands (status, verify-data, verify-rules) never create, change or chmod anything in ~/stg-backup:
+#    their temporary downloads go to a private folder under $TMPDIR (700) that is removed on exit.
+#  * The transitional and final rules files must match the content checksums pinned in release/rules-content.sha256.
 #  * Only backups made by this tool qualify for recovery: regular files (not links) in ~/stg-backup itself, owned by
 #    you, mode 600, valid; the original rules must also match their .sha256 seal. Quarantined files never qualify.
 set -euo pipefail
@@ -46,6 +53,7 @@ FB="${FIREBASE_BIN:-firebase}"
 BK="${STG_BACKUP_DIR:-$HOME/stg-backup}"
 ORIG="$BK/staging-rules-original.json"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
+PIN="$REPO/release/rules-content.sha256"
 PY=(python3 -I)
 
 die(){ echo "ABORT: $*" >&2; exit 1; }
@@ -60,6 +68,17 @@ cleanup(){ local f; for f in "${TMPS[@]:-}"; do [[ -n "$f" && -e "$f" ]] && rm -
 trap cleanup EXIT
 trap 'cleanup; exit 130' INT TERM
 
+# backup_dir_ro: read-only check of the backup folder (never creates or chmods it). A missing folder is fine here.
+backup_dir_ro(){
+  [[ -e "$BK" || -L "$BK" ]] || return 0
+  [[ -d "$BK" && ! -L "$BK" ]] || die "$BK is not a plain folder"
+  [[ "$(stat -c %u -- "$BK")" == "$(id -u)" && "$(stat -c %a -- "$BK")" == "700" ]] || die "$BK must be yours and mode 700 (run: bash scripts/sec-backup-check.sh)"
+  if git -C "$BK" rev-parse --is-inside-work-tree >/dev/null 2>&1; then die "$BK is inside a git repository; backups must stay outside any repository"; fi
+}
+RO_TMP=""
+ro_tmp(){ # private temp folder outside the backup folder, for read-only downloads
+  if [[ -z "$RO_TMP" ]]; then RO_TMP="$(mktemp -d "${TMPDIR:-/tmp}/stg-ro.XXXXXX")"; chmod 700 -- "$RO_TMP"; TMPS+=("$RO_TMP"); fi
+}
 backup_dir(){
   mkdir -p -- "$BK"; chmod 700 -- "$BK"
   if git -C "$BK" rev-parse --is-inside-work-tree >/dev/null 2>&1; then die "$BK is inside a git repository; backups must stay outside any repository"; fi
@@ -124,7 +143,8 @@ print("  top-level keys (child count): " + (", ".join("%s (%s)" % (x, n) for x, 
 FETCHED=""
 fetch(){
   local kind="$1" path="$2" final="${3:-}" tmp sum
-  tmp="$(mktemp "$BK/.partial.XXXXXX")"; TMPS+=("$tmp")
+  if [[ -n "$final" ]]; then tmp="$(mktemp "$BK/.partial.XXXXXX")"; else ro_tmp; tmp="$(mktemp "$RO_TMP/.partial.XXXXXX")"; fi
+  TMPS+=("$tmp")
   fb_get "$path" "$tmp"
   if ! sum="$(summarise "$kind" "$tmp")"; then die "the download is not a valid $kind backup (${sum#INVALID: }). Nothing was saved."; fi
   if [[ -n "$final" ]]; then
@@ -174,6 +194,16 @@ original_ok(){ # the original rules backup must be a safe, valid file whose byte
   [[ "$(cut -d' ' -f1 < "$ORIG$SEAL_SUFFIX")" == "$(field "$ORIG_SUM" file_sha256)" ]] \
     || die "$(basename "$ORIG") has changed since it was sealed (bytes differ from $(basename "$ORIG")$SEAL_SUFFIX). Do not use it; report on issue #10."
 }
+# rules_file <transitional|final>: the branch's rules file, which must match its pinned content checksum. Sets RULES_SUM.
+RULES_SUM=""
+rules_file(){
+  local k="$1" f="$REPO/rules/database.rules.$1.json" pin
+  [[ -f "$PIN" ]] || die "release/rules-content.sha256 is missing"
+  pin="$(awk -v k="$k" 'NF==2 && $2==k {print $1}' "$PIN")"
+  [[ "$pin" =~ ^[0-9a-f]{64}$ ]] || die "no pinned checksum for the $k rules in release/rules-content.sha256"
+  RULES_SUM="$(summarise rules "$f")" || die "rules/database.rules.$k.json is invalid"
+  [[ "$(field "$RULES_SUM" content_sha256)" == "$pin" ]] || die "rules/database.rules.$k.json does not match its pinned checksum (release/rules-content.sha256). Nothing was changed."
+}
 # live_state: reads the live rules (read-only) -> LIVE_STATE = original | transitional | final | unknown
 LIVE_STATE=""; LIVE_SUM=""
 live_state(){
@@ -181,8 +211,8 @@ live_state(){
   fetch rules /.settings/rules; LIVE_SUM="$FETCHED"; live="$(field "$FETCHED" content_sha256)"; LIVE_STATE="unknown"
   if [[ -n "$ORIG_SUM" && "$live" == "$(field "$ORIG_SUM" content_sha256)" ]]; then LIVE_STATE="original"; fi
   for k in transitional final; do
-    t="$(summarise rules "$REPO/rules/database.rules.$k.json")" || die "rules/database.rules.$k.json is invalid"
-    if [[ "$live" == "$(field "$t" content_sha256)" ]]; then LIVE_STATE="$k"; fi
+    rules_file "$k"
+    if [[ "$live" == "$(field "$RULES_SUM" content_sha256)" ]]; then LIVE_STATE="$k"; fi
   done
   return 0
 }
@@ -262,13 +292,16 @@ case "${1:-}" in
     live_state; [[ "$LIVE_STATE" == "original" ]] || die "the live rules are not identical to $(basename "$ORIG"), so it can't be confirmed as the original. Nothing was changed."
     seal "$ORIG"; echo "Sealed $(basename "$ORIG") (identical to the live rules now)." ;;
   verify-data)
-    backup_dir; [[ -n "${2:-}" ]] || die "usage: verify-data <backup file>"; rc=0; compare data "$2" / || rc=$?; exit $rc ;;
+    backup_dir_ro; [[ -n "${2:-}" ]] || die "usage: verify-data <backup file>"; rc=0; compare data "$2" / || rc=$?; exit $rc ;;
   verify-rules)
-    backup_dir; [[ -n "${2:-}" ]] || die "usage: verify-rules <backup file>"; rc=0; compare rules "$2" /.settings/rules || rc=$?; exit $rc ;;
+    backup_dir_ro; [[ -n "${2:-}" ]] || die "usage: verify-rules <backup file>"; rc=0; compare rules "$2" /.settings/rules || rc=$?; exit $rc ;;
   status)
-    backup_dir; if [[ -e "$ORIG" ]]; then original_ok; fi; live_state
+    backup_dir_ro; if [[ -e "$ORIG" ]]; then original_ok; fi; live_state
     echo "Live rules on $PROJECT/$INSTANCE: $LIVE_STATE"; show "$LIVE_SUM"
-    [[ "$LIVE_STATE" != "unknown" ]] || echo "UNKNOWN rules are live. To return to the original: $EMERGENCY_HINT" ;;
+    case "$LIVE_STATE" in
+      final) echo "Phase B rules are live. Normal rollback to transitional: bash scripts/staging-rules.sh backup-data && bash scripts/staging-rules.sh rollback";;
+      unknown) echo "UNKNOWN rules are live. To return to the original: $EMERGENCY_HINT";;
+    esac ;;
   quarantine)
     backup_dir; lock; f="${2:-}"; [[ -n "$f" ]] || die "usage: quarantine <file in $BK>"
     [[ -f "$f" && ! -L "$f" ]] || die "$f is not a regular file"
@@ -288,11 +321,29 @@ case "${1:-}" in
     live_state; echo "Live rules now: $LIVE_STATE."
     [[ "$LIVE_STATE" != "unknown" ]] || die "the live rules are neither your original backup nor this branch's transitional/final rules. Nothing was changed. Report on issue #10 ($EMERGENCY_HINT if you need the original back)."
     [[ "$LIVE_STATE" != "$2" ]] || { echo "The $2 rules are already live. Nothing to do."; exit 0; }
-    target="$REPO/rules/database.rules.$2.json"; want="$(summarise rules "$target")" || die "rules/database.rules.$2.json is invalid"
+    [[ ! ( "$LIVE_STATE" == "final" && "$2" == "transitional" ) ]] || die "the final rules are live. The normal Phase B rollback is: bash scripts/staging-rules.sh rollback. Nothing was changed."
+    target="$REPO/rules/database.rules.$2.json"; rules_file "$2"; want="$RULES_SUM"
     echo "About to publish database.rules.$2.json (content sha256 $(field "$want" content_sha256 | cut -c1-16)…) to $PROJECT / $INSTANCE (replacing: $LIVE_STATE)."
     confirm
     deploy_rules "$target" original transitional final ;;
+  rollback)
+    backup_dir; lock
+    original_ok; echo "Original rules backup: sealed and intact."
+    rules_file transitional; want="$RULES_SUM"; target="$REPO/rules/database.rules.transitional.json"
+    data_gate "${2:-}"
+    live_state; echo "Live rules now: $LIVE_STATE."
+    case "$LIVE_STATE" in
+      final) ;;
+      transitional) echo "The transitional rules are already live (content sha256 $(field "$want" content_sha256 | cut -c1-16)…). Nothing to do."; exit 0;;
+      original) die "the ORIGINAL rules are live, not the final rules: there is no Phase B to roll back. Nothing was changed. Run 'status'.";;
+      *) die "UNKNOWN rules are live. The normal rollback refuses; use: $EMERGENCY_HINT";;
+    esac
+    echo "PHASE B ROLLBACK: final -> transitional (database.rules.transitional.json, pinned content sha256 $(field "$want" content_sha256 | cut -c1-16)…) on $PROJECT / $INSTANCE."
+    confirm
+    deploy_rules "$target" final
+    echo "Phase B rollback complete: transitional rules live (content sha256 $(field "$want" content_sha256)). Next: the permanent-site online check (B5) on issue #10." ;;
   restore)
+    [[ "${2:-}" == "original" ]] || die "usage: restore original   (returns to the ORIGINAL pre-Security-V1 rules; separate approval). The normal Phase B rollback is: rollback"
     backup_dir; lock; original_ok; live_state
     [[ "$LIVE_STATE" != "original" ]] || { echo "The original rules are already live. Nothing to do."; exit 0; }
     [[ "$LIVE_STATE" != "unknown" ]] || die "UNKNOWN rules are live (not transitional/final). Normal restore refuses; use: $EMERGENCY_HINT"
@@ -310,5 +361,5 @@ case "${1:-}" in
     echo "Saved the live rules as they were just before the restore: $(basename "$snap") (600), for the report."
     deploy_rules "$ORIG" original transitional final unknown
     echo "Emergency restore complete. Post the time and $(basename "${snap}") name (not its contents) on issue #10." ;;
-  *) sed -n '2,17p' "$0"; exit 1 ;;
+  *) sed -n '2,21p' "$0"; exit 1 ;;
 esac
