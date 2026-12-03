@@ -122,6 +122,7 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 /* 01 history */
 .netbar{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;max-width:min(94vw,720px);display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:#1d1a24;color:#fff;border:2px solid var(--gold);font-size:15px;line-height:1.3;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 .netbar[hidden]{display:none}
+.netbar.pending{border:2px dashed #ffb300;background:#2a1f05}
 .netbar button{flex:none;color:#fff;border-color:#fff}
 .hist{width:100%;border-collapse:collapse;font-family:var(--display);font-variant-numeric:tabular-nums;table-layout:fixed}
 .hist td{padding:3px 6px;text-align:center;font-size:24px;font-weight:600}
@@ -658,6 +659,20 @@ html[data-keypad="metallic"] :is(.cnum,.cmod){box-shadow:inset 0 2px 0 #fff6,ins
 html[data-keypad="tournament"] :is(.cnum,.cmod){text-shadow:none;box-shadow:inset 0 0 0 1px var(--kp-edge),inset 0 -3px 0 #0009}
 html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock .back,.dock .miss,.mods button):disabled{background:#101014;color:#77717e;border-color:#38343e;box-shadow:inset 0 0 0 1px #38343e;text-shadow:none;opacity:1;filter:none}
 html[data-keypad]:not([data-keypad="classic"]) :is(.pad button,.cnum,.cmod,.dock .back,.dock .miss,.mods button):enabled:active{background:var(--kp-edge);color:#101014;border-color:#fff;box-shadow:inset 0 3px 6px #0008,inset 0 0 0 2px #fff;filter:none;text-shadow:none;transform:translateY(1px)}
+/* Phase 6 contrast (WCAG AA): ink that follows the theme. Wherever white already passed it stays white,
+   so presets look the same; light custom colours get dark ink. Keypad styles keep their own target ink. */
+html body .bar .bt,html body .bar .bs,html body .bar .ib,html body .rnd,html body .side.active .nmbar,html body .primary:not(:disabled){color:var(--on-accent)}
+html[data-keypad="classic"] body :is(.cnum,.cmod):not(.dead):not(:disabled),html:not([data-keypad]) body :is(.cnum,.cmod):not(.dead):not(:disabled){color:var(--on-accent)}
+html[data-keypad="classic"] body .cnum:not(.dead):not(:disabled),html:not([data-keypad]) body .cnum:not(.dead):not(:disabled){text-shadow:0 0 8px var(--on-accent-glow)}
+html body .side.active .stk .avg{color:var(--accent-on-light)}
+html body .game-selection .selection-kicker,html body .setup-config .selection-kicker,html body .settings-hub .settings-kicker{color:var(--accent-on-dark)}
+html body .disp .dart.empty{color:#7a7a82}
+#board:focus{outline:none}#board:focus-visible{outline:2px solid var(--hl2);outline-offset:-2px}
+html body .bar .ib{color:var(--on-accent-ib);background-color:var(--ib-shade)}
+html body :is(.kchip,.atc .c.done,.fxt[aria-pressed="true"],.claim.on,.choice:not(.alt),.tprev .pc b,.tchips button[aria-pressed="true"],.step.on span){color:var(--on-accent)}
+html body .stk .avg{color:#ff4d4d}
+html body .side.active .stk .avg{color:var(--accent-on-light)}
+html body .pad .k.g{background:linear-gradient(#0c8231,#05521d)}
 </style>
 </head>
 <body>
@@ -1073,9 +1088,16 @@ let match = null, hist = [], screen = "setup", dialog = null, entry = "", pendin
 
 /* ---------- storage ---------- */
 function save(){ saveLocal(); recordIfOver(); if(online && screen==="game") pushState(); }
+/* Phase 6: games are saved under dartsScorer.v3 (the Phase 5 format). dartsScorer.v2 keeps only the settings
+   (and no game), so an older app version (e.g. after a rollback) never misreads the new format. A game found
+   under v2 was written by an older version (or a roll-forward after one) and is the newest: it is taken over. */
+const KEY3 = "dartsScorer.v3";
 function load(){
-  let d = null;
-  try{ d = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
+  let d = null, d2 = null;
+  try{ d2 = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
+  try{ d = JSON.parse(localStorage.getItem(KEY3) || "null"); }catch(e){}
+  if(d2 && d2.match) d = d2;
+  else if(d && d2 && d2.settings) d.settings = d2.settings;
   if(!d) return;
   if(d.settings) settings = Object.assign(settings, d.settings);
   if(!d.match) return;
@@ -1257,6 +1279,10 @@ function listen(){
     if(!m){ arcPark(d, (x, partial)=>{ if(!partial && online && online.host && (d.rev||0)>=(online.rev||0)){ online.rev = d.rev || 0; match = x; if(screen==="game") render(); } }); return; }
     online.rev = Math.max(online.rev || 0, d.rev || 0);
     match = m; entry = ""; pending = null;
+    // Phase 6: another device of this account wrote this state (e.g. the old scoreboard's last writes landing just
+    // after a takeover). Rebuild the undo history from the database too, so undo always matches the score shown.
+    hist = []; undoCache = {};
+    restoreScoreboard(code).then(()=>{ if(screen==="game") render(); }).catch(()=>{});
     saveLocal();
     if(screen==="game") render();
   }, ()=>lostAccess(code));
@@ -1620,9 +1646,9 @@ function onlineOverlay(){
    sends them as one intent once the match changes. The scoreboard replays the same events through the
    same engine in a sandbox that holds that player's own prompt state, validates every step, and commits
    state + result + intent removal in one atomic update. The scoreboard's state always wins. */
-const EV_KEYS = ["dd","rg","bobs","pick","kn","hm","hd","hmm","ch","cofin","digit","op","remainder","score","fin","n","m","i","g"];
+const EV_KEYS = ["dd","rg","bobs","pick","kn","hm","hd","hmm","ch","cofin","digit","op","remainder","score","fin","n","m","i","g","fa","da"];
 const EV_MAIN = ["dd","rg","bobs","pick","kn","hm","hd","ch","cofin","digit","op","remainder","score","fin","n"];
-const EV_ACTS = ["uireset","reverseZero","undo","back","enter","crest","rand","reuse","cancelFin","cancelCo","coEndGo","nextLeg","corkWin","corkGame"];
+const EV_ACTS = ["prefs","uireset","reverseZero","undo","back","enter","crest","rand","reuse","cancelFin","cancelCo","coEndGo","nextLeg","corkWin","corkGame"];
 const PROMPT_EV = e => e.dd!==undefined || e.fin!==undefined || e.cofin!==undefined || e.act==="cancelFin" || e.act==="cancelCo";
 function gameEvent(d){
   const e = {};
@@ -1649,7 +1675,8 @@ function applyEvent(e){
   if(e.fin!==undefined){ finish(+e.fin); return; }
   if(e.n!==undefined){ throwDart(+e.n, +e.m); return; }
   switch(e.act){
-    case "uireset": entry = ""; pending = null; ddAsk = null; coAsk = null; mod = 1; break;   // a phone that reset its screen (Phase 4B)
+    case "uireset": entry = ""; pending = null; ddAsk = null; coAsk = null; mod = 1; break;
+    case "prefs": break;          // read by runIntent (Phase 6): the phone's own scoring-question settings   // a phone that reset its screen (Phase 4B)
     case "reverseZero": if(reverseReady() && !entry && reverseKind()==="down"){ entry = "0"; render(); } break;
     case "undo": undo(); break;
     case "back": if(entry){ entry = entry.slice(0,-1); render(); } else undo(); break;
@@ -1686,6 +1713,7 @@ function guestSideFor(e){
   return mine.length ? mine[0] : null;
 }
 function gameTap(e){
+  { const c = gameEvent(e); if(c) e = c; }          // the canonical form the scoreboard checks (key order, strings)
   if(!online || online.host){ applyEvent(e); return; }
   if(myRole==="spectator"){ msg("You're watching this game"); return; }
   if(!hostPresence){ msg("Scoreboard offline: waiting for the host"); return; }
@@ -1698,7 +1726,10 @@ function gameTap(e){
   else if(gSent && gSent.kept && (gSent.side==="*" || gSent.side===side) && uiNow()===gSent.ui) gBuf = [];
 }
 async function sendIntent(side){
-  const calls = JSON.stringify(gReset ? [{ act:"uireset" }].concat(gBuf) : gBuf); gBuf = []; gReset = false;
+  // Phase 6: the scoreboard replays the move with this phone's own question settings ("darts used", "darts at double"),
+  // so both devices take exactly the same steps whatever each device's settings are
+  const head = [gameEvent({ act:"prefs", fa: prefs.finAsk ? "1" : "0", da: prefs.ddAsk ? "1" : "0" })].concat(gReset ? [{ act:"uireset" }] : []);
+  const calls = JSON.stringify(head.concat(gBuf)); gBuf = []; gReset = false;
   if(calls.length>2048){ msg("That was too much at once. Try again."); guestResync(true); return; }
   const ref = gref(online.code, "intents").push(), id = ref.key, code = online.code;
   gSent = sentUi(side);
@@ -1768,7 +1799,8 @@ function eventProblem(e, side, dev, uid){
      || bad("pick", int(e.pick,1,25)) || bad("kn", int(e.kn,0,25)) || bad("hm", int(e.hm,1,3)) || bad("hd", int(e.hd,0,25)) || bad("hmm", int(e.hmm,1,3))
      || bad("ch", int(e.ch,1,25)) || bad("cofin", int(e.cofin,1,9)) || bad("remainder", int(e.remainder,0,7)) || bad("i", int(e.i,0,7)) || bad("g", ["501","cricket"].includes(e.g)))
     return "That isn't a possible entry";
-  if(e.act==="uireset") return null;        // only clears this player's own half-typed entry and questions
+  if(e.act==="uireset") return null;
+  if(e.act==="prefs") return (e.fa===undefined || /^[01]$/.test(e.fa)) && (e.da===undefined || /^[01]$/.test(e.da)) ? null : "That isn't a possible entry";        // only clears this player's own half-typed entry and questions
   if(e.act==="undo" || (e.act==="back" && !entry)) return match.by===dev || (match.byu && match.byu===uid) ? null : "Only the player who entered the last score can undo it";
   if(e.dd!==undefined) return ddAsk ? null : "There's no darts-at-double question to answer";
   if(e.fin!==undefined || e.act==="cancelFin") return pending ? null : "There's no checkout question to answer";
@@ -1784,7 +1816,9 @@ function eventProblem(e, side, dev, uid){
 let sideUiFor = null;
 function runIntent(side, dev, events, uid){
   if(sideUiFor!==match.id){ sideUi = {}; sideUiFor = match.id; }   // each player's open questions belong to this game only
-  const saved = { entry, pending, ddAsk, coAsk, mod, dialog, confirmAct };
+  const saved = { entry, pending, ddAsk, coAsk, mod, dialog, confirmAct, fa: prefs.finAsk, da: prefs.ddAsk };
+  const pe = events.find(e=>e && e.act==="prefs");
+  if(pe){ if(pe.fa!==undefined) prefs.finAsk = pe.fa==="1"; if(pe.da!==undefined) prefs.ddAsk = pe.da==="1"; }
   const ui = sideUi[side] || { entry:"", pending:null, ddAsk:null, coAsk:null, mod:1 };
   entry = ui.entry; pending = ui.pending; ddAsk = ui.ddAsk; coAsk = ui.coAsk; mod = ui.mod;
   const m0 = shareClone(match), h0 = HS().clone();
@@ -1797,6 +1831,7 @@ function runIntent(side, dev, events, uid){
   if(err){ match = m0; hist = h0; }
   else sideUi[side] = { entry, pending, ddAsk, coAsk, mod };
   entry = saved.entry; pending = saved.pending; ddAsk = saved.ddAsk; coAsk = saved.coAsk; mod = saved.mod; dialog = saved.dialog; confirmAct = saved.confirmAct;
+  prefs.finAsk = saved.fa; prefs.ddAsk = saved.da;
   return err;
 }
 async function processIntent(code, id, it){
@@ -2104,6 +2139,12 @@ function storageFull(){
   announce(online ? "This device's storage is full, so this game can't be kept here for resuming. The online game itself is safe."
                   : "This device's storage is full, so this game can't be saved for resuming. Free some space, or finish the game now.", true);
 }
+/* IndexedDB full but localStorage still working: the game is still saved (as one larger document), so say "nearly full" */
+let storageLowWarned = false;
+function storageLow(){
+  if(storageLowWarned || storageWarned) return; storageLowWarned = true; setTimeout(netBar, 0);
+  announce("This device's storage is nearly full. This game is still being saved, but free some space soon.", true);
+}
 function localChain(n){ const L = localArc; for(let i=L.h.length;i<n;i++){ if(!L.ok[i]) return null; L.h[i] = hash32((i ? L.h[i-1] : "0") + "|" + L.s[i]); } return n ? L.h[n-1] : "0"; }
 function saveLocal(){
   if(localLoading){ localLoading.then(()=>saveLocal()); return; }     // never overwrite a save that is still being read back
@@ -2116,12 +2157,12 @@ function saveLocal(){
       if(s===null || s===localArc.s[i]) continue;
       localArc.s[i] = s; localArc.ok[i] = false; if(localArc.h.length>i) localArc.h.length = i;
       const L = localArc, key = `${match.id}/${i}`;
-      idbPut(key, s).then(()=>{ if(L.s[i]===s) L.ok[i] = true; }).catch(e=>{ if(L.s[i]===s){ L.s[i] = undefined; L.r[i] = undefined; } if(isQuota(e)) storageFull(); else idbOk = false; });
+      idbPut(key, s).then(()=>{ if(L.s[i]===s) L.ok[i] = true; }).catch(e=>{ if(L.s[i]===s){ L.s[i] = undefined; L.r[i] = undefined; } if(isQuota(e)) storageLow(); else idbOk = false; });
     }
     let c = 0; while(c<n && localArc.ok[c]) c++;            // blocks IndexedDB has confirmed
     doc = { settings, match: JSON.parse(arcActive(match, c)), larc: c ? { m: String(match.id), n: c, h: localChain(c) } : null, hist: HS().saveDoc(match) };
   } else doc = { settings, match, hist: match ? HS().saveDoc(match) : null };
-  try{ localStorage.setItem(KEY, JSON.stringify(doc)); }
+  try{ localStorage.setItem(KEY3, JSON.stringify(doc)); localStorage.setItem(KEY, JSON.stringify({ settings, match:null, hist:[] })); }
   catch(e){ if(isQuota(e)) storageFull(); }
 }
 async function loadLocalBlocks(d){
@@ -2207,7 +2248,7 @@ async function followSaved(code, failed){
 /* ---------- connection status (Phase 5) ----------
    One bar on every online device: offline / reconnecting, moves still waiting to send, a scoreboard that
    hasn't answered (with a safe way to cancel the move), and an incomplete turn history. */
-let netUp = true, netSeen = false, netConnRef = null, netDownAt = 0, gStuck = false;
+let netUp = true, netSeen = false, netConnRef = null, netDownAt = 0, gStuck = false, pendSince = 0, pendShown = false, pendTimer = null;
 function netWatch(){
   if(netConnRef || !fb) return;
   netConnRef = fb.ref(".info/connected");
@@ -2222,7 +2263,7 @@ function netWatch(){
 }
 function netBar(){
   let el = document.getElementById("netbar");
-  const localWarn = screen==="game" && !!match && (localPartialFor===match.id || storageWarned);
+  const localWarn = screen==="game" && !!match && (localPartialFor===match.id || storageWarned || storageLowWarned);
   const show = !!online || localWarn;
   if(!show){ if(el) el.hidden = true; return; }
   if(!el){
@@ -2231,16 +2272,29 @@ function netBar(){
   }
   let text = "", act = "";
   const waiting = online ? (gOut ? gOut.length : 0) : 0;
+  // Phase 6: moves shown on screen but not yet saved online are always labelled as such (never mistaken for saved ones)
+  const pend = !online ? 0 : online.host ? commitsOut : waiting;
+  if(pend){ if(!pendSince) pendSince = Date.now(); }
+  else if(pendSince){ pendSince = 0; if(pendShown){ pendShown = false; announce("All moves are saved online"); } }
+  const pendLong = !!pend && (!netUp || Date.now() - pendSince > 800);
+  if(pend && !pendLong){ clearTimeout(pendTimer); pendTimer = setTimeout(netBar, 850); }
+  const M = n => `${n} move${n===1?"":"s"}`, are = n => n===1 ? "is" : "are";
+  const cancel = `<button type="button" class="ghost small" data-act="cancelPending">Cancel ${waiting===1?"that move":"those moves"}</button>`;
   if(!online){}
   else if(!netUp){
-    text = online.host ? "Offline: reconnecting… This scoreboard keeps counting and sends the scores when it's back online."
-      : waiting ? `Offline: reconnecting… ${waiting} move${waiting===1?"":"s"} will be sent when you're back online.` : "Offline: reconnecting…";
-    if(waiting && !online.host) act = `<button type="button" class="ghost small" data-act="cancelPending">Cancel ${waiting===1?"that move":"those moves"}</button>`;
-  } else if(online.host && commitsOut>1) text = `Sending ${commitsOut} scores…`;
-  else if(gStuck && waiting){ text = "Waiting for the scoreboard to confirm your score…"; act = `<button type="button" class="ghost small" data-act="cancelPending">Cancel ${waiting===1?"that move":"those moves"}</button>`; }
+    text = online.host ? (pend ? `Offline: ${M(pend)} entered here ${are(pend)} NOT saved online yet. This scoreboard keeps counting and sends them when it's back online.`
+                               : "Offline: reconnecting… This scoreboard keeps counting and sends new moves when it's back online.")
+      : pend ? `Offline: ${M(pend)} on your screen ${are(pend)} NOT saved yet (${pend===1?"it":"they"} will be sent when you're back online).` : "Offline: reconnecting…";
+    if(waiting && !online.host) act = cancel;
+  }
+  else if(gStuck && waiting && !online.host){ text = `Waiting for the scoreboard to confirm your score… ${M(waiting)} NOT saved yet.`; act = cancel; }
+  else if(pendLong) text = online.host ? `Saving ${M(pend)}… (not saved online yet)` : `Sending ${M(pend)}… (not saved yet)`;
+  if(pendLong) pendShown = true;
+  el.classList.toggle("pending", pendLong);
   if(online && arcPartialFor && match && arcPartialFor===match.id) text = (text ? text + " " : "") + "Earlier turns of this match are still loading on this device; the scores shown are up to date.";
   if(match && localPartialFor===match.id) text = (text ? text + " " : "") + "Earlier turns of this saved match couldn't be read on this device: the scores are complete, but turn details and stats for earlier legs may be missing.";
   if(storageWarned && screen==="game") text = (text ? text + " " : "") + "Storage full: this game isn't being saved on this device.";
+  else if(storageLowWarned && screen==="game") text = (text ? text + " " : "") + "Storage nearly full: this game is still saved on this device.";
   el.hidden = !text; el.innerHTML = text ? `<span>${esc(text)}</span>${act}` : "";
 }
 /* Phase 5: save my finished games and leave. A player or spectator leaving before the session ends keeps
@@ -3688,12 +3742,12 @@ function submitRemainder(i){
 function reverseScoreMarkup(i,value){
   if(i!==match.cur || !reverseReady() || isCO(match.game)) return `<div class="big">${value}</div>`;
   const v=entryValue(), preview=is01(match.game)&&entry&&v!==null&&v<=match.leg.p[i].score ? (match.leg.p[i].score-v)+" if ENTER" : "Tap to set";
-  return `<button type="button" class="big reverse-score" data-remainder="${i}" aria-label="Current score ${value}. Tap to submit entered new score" title="Enter your new score, then tap here"><span>${value}</span><small class="reverse-preview">${preview}</small></button>`;
+  return `<button type="button" class="big reverse-score" data-remainder="${i}" aria-label="${value} ${preview}: current score; tap to submit the new score you entered" title="Enter your new score, then tap here"><span>${value}</span> <small class="reverse-preview">${preview}</small></button>`;
 }
 function reverseZero(){
   if(!reverseReady()||entry||reverseKind()!=="down") return "";
   const p=match.leg.p[match.cur], left=isCO(match.game)?p.left:p.score;
-  return checkout(left,3,isCO(match.game)||match.opts.outMode==="double") ? '<button type="button" class="k reverse-zero" data-act="reverseZero" aria-label="Enter zero remaining">0 LEFT</button>' : "";
+  return checkout(left,3,isCO(match.game)||match.opts.outMode==="double") ? '<button type="button" class="k reverse-zero" data-act="reverseZero" aria-label="0 LEFT: enter zero remaining">0 LEFT</button>' : "";
 
 }
 function submitScore(v){
@@ -4084,6 +4138,7 @@ function camApply(darts){
   if(entry){ entry = ""; }
   const ds = darts.slice(0,3).map(d=>({ n:+d.n||0, m:+d.m||0 })).map(d=>d.n && d.m ? d : { n:0, m:0 });
   const sum = ds.reduce((a,d)=>a+segVal(d.n,d.m), 0);
+  if(online && !online.host) return camGuestApply(ds, sum);
   const g = match.game, who = match.cur;
   const rest = fn => { if(!match.over && match.cur===who) fn(); save(); render(); };
   if(is01(g)){
@@ -4140,6 +4195,58 @@ function camApply(darts){
   }
   for(const d of ds){ if(match.over || match.cur!==who) break; throwDart(d.n, d.m||1); }   // cricket, cut-throat
   rest(cricketRest);
+}
+/* Phase 6: on a player's own device in an online game the camera's darts become the same taps the player would
+   make, sent to the scoreboard (which applies them); a camera on the scoreboard device works as before. */
+function camGuestApply(ds, sum){
+  const g = match.game, who = match.cur, S = v => String(v);
+  const tap = e => { if(match && !match.over && match.cur===who) gameTap(e); };
+  const typed = v => { String(v).split("").forEach(ch=>tap({ digit:ch })); tap({ act:"enter" }); };
+  if(is01(g)){
+    const p = match.leg.p[who], dbl = match.opts.outMode==="double", rem = p.score;
+    let isIn = p.isIn, total = 0, atDbl = 0, fin = 0, bust = false;
+    for(let k=0;k<ds.length;k++){
+      const d = ds[k], now = rem - total;
+      if(isIn && (now===50 || (now<=40 && now%2===0))) atDbl++;
+      if(!isIn){ if(d.m===2) isIn = true; else continue; }
+      total += segVal(d.n, d.m);
+      const left = rem - total;
+      if(left===0){ if(dbl && d.m!==2) bust = true; else fin = k+1; break; }
+      if(left<0 || (dbl && left===1)){ bust = true; break; }
+    }
+    if(bust) gameTap({ score: S(Math.min(180, rem+1)) });           // the scoreboard records it as a bust
+    else if(fin){ gameTap({ score: S(rem) }); if(pending) gameTap({ fin: S(fin) }); }
+    else gameTap({ score: S(total) });
+    if(ddAsk) gameTap({ dd: S(Math.max(ddAsk.min, Math.min(ddAsk.max, atDbl))) });
+    return;
+  }
+  if(isCO(g)){ msg("Camera darts for checkout practice are entered on the scoreboard device. Enter this visit by hand."); return; }
+  if(g==="killer"){
+    if(match.leg.phase!=="play"){ const d = ds.find(x=>x.n); if(d) tap({ pick:S(d.n) }); else msg("No number seen. Throw again or pick it on screen."); return; }
+    for(const d of ds) tap({ kn:S(d.n), m:S(d.m||1) });
+    return tap({ act:"crest" });
+  }
+  if(g==="halveit"){
+    const t = halveTarget();
+    if(t==="EVEN" || t==="ODD") return typed(sum);
+    if(t==="CHOICE" && !match.choice){ msg("Pick the Choice number on screen, then enter the darts"); return; }
+    for(const d of ds) tap({ hd:S(d.n), hmm:S(d.m||1) });
+    return tap({ act:"crest" });
+  }
+  if(isRG(g)){
+    const t = rgTarget();
+    if(g==="bobs") return tap({ bobs:S(ds.filter(d=>d.n===t && d.m===2).length) });
+    if(g==="countup") return typed(sum);
+    for(const d of ds){
+      if(g==="golf") tap({ rg:S(d.n===t ? t : 0), m:S(d.n===t ? d.m : 0) });
+      else if(isATC(g)){ const tt = rgTarget(); tap({ rg:S(d.n===tt && atcOk(g, tt, d.m||1) ? tt : 0), m:"1" }); }
+      else if(g==="jdc" && Array.isArray(rgTarget())){ const w = jdcWant(rgTarget()); tap({ rg:S(d.n===w && d.m===2 ? w : 0), m:"2" }); }
+      else tap({ rg:S(d.n), m:S(d.m||1) });
+    }
+    return tap({ act:"crest" });
+  }
+  for(const d of ds) tap({ n:S(d.n), m:S(d.m||1) });                // cricket, cut-throat
+  tap({ act:"crest" });
 }
 function camBust(atDbl){
   const L = match.leg, i = match.cur, p = L.p[i], rem = p.score;
@@ -4697,8 +4804,16 @@ function themeColors(t){
 function themeContrastWarning(c){
   return [lumHex(c.accent)>.4?"This main colour is very light, so white text on it may be hard to read.":"",lumHex(c.bg)>.25?"This background is too light for the app's light text. Choose a darker background for readable menus and scoring.":""].filter(Boolean).join(" ");
 }
+/* Phase 6 (WCAG AA): text colours that stay readable on any theme. Presets keep their look: white stays white
+   wherever it already passes; only light custom colours (and a few marginal preset cases) get darker ink. */
+const crHex = (x,y)=>{ const a = lumHex(x), b = lumHex(y); return (Math.max(a,b)+.05)/(Math.min(a,b)+.05); };
+function inkOn(bgs, need){ const w = Math.min(...bgs.map(b=>crHex("#ffffff",b))); if(w>=need) return "#ffffff"; const k = Math.min(...bgs.map(b=>crHex("#111114",b))); return k>w ? "#111114" : "#ffffff"; }
+function toward(c, target, bg, need){ for(let t=1; t>=0; t-=.04){ const x = mixHex(c, target, t); if(crHex(x,bg)>=need) return x; } return target; }
 function applyTheme(){
-  const c = themeColors(theme), A = c.accent, H = c.hl, B = c.bg, N = c.neon || mixHex(A,"#ffffff",.7);
+  const c = themeColors(theme), A = c.accent, B = c.bg, N = c.neon || mixHex(A,"#ffffff",.7);
+  // Phase 6: text colours are checked against the lightest surface they sit on (background, panels, keypad dock)
+  const surf = [B, mixHex(A, mixHex("#ffffff",B,.055), .05), mixHex(A, mixHex("#ffffff",B,.13), .07), mixHex(A,B,.13), mixHex(A,B,.24), "#2c2934", "#2b2b30"].sort((x,y)=>lumHex(y)-lumHex(x))[0];
+  const H = crHex(c.hl, surf)>=4.5 ? c.hl : toward(c.hl, "#ffffff", surf, 4.5);     // a dark custom highlight is lightened just enough to read
   const hl2 = mixHex(H,"#ffffff",.75);
   const kpTarget=mixHex(A,"#000000",.78), kpLight=mixHex(A,"#ffffff",.22);
   const v = {
@@ -4714,7 +4829,16 @@ function applyTheme(){
     "--neon":N, "--neon-glow":rgbaHex(N,.7),
     "--gold":H, "--hl2":hl2, "--hl2-a50":rgbaHex(hl2,.5), "--hl2-a20":rgbaHex(hl2,.2),
     "--back-hi":mixHex(H,"#ffffff",.85), "--back-lo":mixHex(H,"#000000",.8), "--back-bd":mixHex(H,"#ffffff",.55),
-    "--back-ink": lumHex(H) > .35 ? "#16110a" : "#ffffff"
+    "--back-ink": lumHex(H) > .35 ? "#16110a" : inkOn([mixHex(H,"#ffffff",.85), mixHex(H,"#000000",.8)], 3),
+    "--on-accent": inkOn([A, mixHex(A,"#ffffff",.82), mixHex(A,"#000000",.58)], 3),
+    "--on-accent-glow": inkOn([A, mixHex(A,"#ffffff",.82), mixHex(A,"#000000",.58)], 3)==="#ffffff" ? "rgba(255,255,255,.35)" : "transparent",
+    "--accent-on-light": toward(A, "#000000", "#ececec", 4.5),
+    "--accent-on-dark": toward(A, "#ffffff", B, 4.5),
+    "--muted": toward("#a39aab", "#ffffff", surf, 4.5),
+    ...(()=>{ // the bar's small icon buttons: if neither ink reads on the usual 25% shade, the shade gets darker
+      const ib = [mixHex(A,"#000000",.75), mixHex(mixHex(A,"#000000",.58),"#000000",.75)], k = inkOn(ib, 3), ok = Math.min(...ib.map(b=>crHex(k,b)))>=3;
+      return ok ? { "--on-accent-ib": k, "--ib-shade": "rgba(0,0,0,.25)" } : { "--on-accent-ib": "#ffffff", "--ib-shade": "rgba(0,0,0,.6)" };
+    })()
   };
   const st = document.documentElement.style;
   Object.keys(v).forEach(k=>st.setProperty(k, v[k]));
@@ -5522,7 +5646,7 @@ function renderRGDock(){
 function renderGame(){
   const x01 = is01(match.game), kil = match.game==="killer", hv = match.game==="halveit", rg = isRG(match.game), cog = isCO(match.game);
   app.innerHTML = `<div class="game">${online && myRole==="owner" ? `<div class="reqslot">${requestBar()}</div>` : ""}${kil ? `<div class="roundline"><span>${L_round()}</span><span class="mode">${modeText()}</span></div>` : renderHeader()}
-    <div class="board ${isCricket(match.game) ? "fit" : ""}" id="board">${cog ? renderCOBoard() : x01 ? render01Board() : kil ? renderKillerBoard() : hv ? renderHalveBoard() : rg ? renderRGBoard() : renderCricketBoard()}</div>
+    <div class="board ${isCricket(match.game) ? "fit" : ""}" id="board" tabindex="0" role="region" aria-label="Scoreboard">${cog ? renderCOBoard() : x01 ? render01Board() : kil ? renderKillerBoard() : hv ? renderHalveBoard() : rg ? renderRGBoard() : renderCricketBoard()}</div>
     ${renderBar()}${cog ? renderCODock() : x01 ? render01Dock() : kil ? renderKillerDock() : hv ? renderHalveDock() : rg ? renderRGDock() : renderCricketDock()}</div>${renderOverlay()}`;
   if(hv || rg || cog){ const c = document.getElementById("hcur"), b = document.getElementById("board"); if(c && b){ const bt = b.querySelector(".bigtarget"), off = bt ? bt.offsetHeight : 0; b.scrollTop = c.offsetTop - off - (b.clientHeight-off)/2 + c.offsetHeight/2; } }
   if(x01){ const b = document.getElementById("board"); b.scrollTop = b.scrollHeight; }

@@ -161,10 +161,10 @@ def local(br):
     L = dev(br, "L", "loc-a@example.com", "Ann")
     L.pg.evaluate(LOCAL_BUILD, {"game": "cricket", "players": ["Ann", "Bob"]})
     t0 = time.time(); r = drive(L, quiet=False, legs=150, every=500, pause=0); el = time.time() - t0
-    doc = L.E("localStorage.getItem(KEY).length"); full = L.E("JSON.stringify(match).length")
+    doc = L.E("localStorage.getItem(KEY3).length"); full = L.E("JSON.stringify(match).length")
     until(lambda: L.E("localArc.ok.length && localArc.ok.every(Boolean)"), 20); time.sleep(0.5); L.E("save()")
     nb = L.E("localArc.s.length"); per_ms = el * 1000 / max(1, r["acts"])
-    M["local_cricket_150_legs"] = dict(actions=r["acts"], full_bytes=full, localstorage_bytes=L.E("localStorage.getItem(KEY).length"), idb_blocks=nb, ms_per_action=round(per_ms, 1))
+    M["local_cricket_150_legs"] = dict(actions=r["acts"], full_bytes=full, localstorage_bytes=L.E("localStorage.getItem(KEY3).length"), idb_blocks=nb, ms_per_action=round(per_ms, 1))
     ok(G, f"long local match ({r['legs']} legs, {full:,} B): saved as a small document ({M['local_cricket_150_legs']['localstorage_bytes']:,} B) + {nb} blocks in IndexedDB, {per_ms:.1f} ms per action",
        M["local_cricket_150_legs"]["localstorage_bytes"] < 120000 and nb > 0, M["local_cricket_150_legs"])
     before = L.pg.evaluate(t4.RAW); steps = L.E("hist.length"); hs = L.E("JSON.stringify(hist.slice(-25))")
@@ -282,7 +282,7 @@ def extreme(br):
        per["S"] < 30000 and norm(A) == norm(B) == norm(S), (M["extreme_live"], [(d.label, d.E("online.rev"), d.E("match.tlog.length"), d.E("JSON.stringify(match.tlog.slice(-2))"), d.E("JSON.stringify({cur:match.cur, over:match.over, turn:match.turn})")) for d in devs], rev(code), norm(A) == norm(B), norm(A) == norm(S)))
     # saving on the scoreboard: small document, blocks in IndexedDB
     until(lambda: A.E("localArc.ok.length>0 && localArc.ok.every(Boolean)"), 60); A.E("save()")
-    M["extreme_local"] = dict(localstorage_bytes=A.E("localStorage.getItem(KEY).length"), idb_blocks=A.E("localArc.s.length"))
+    M["extreme_local"] = dict(localstorage_bytes=A.E("localStorage.getItem(KEY3).length"), idb_blocks=A.E("localArc.s.length"))
     ok(G, f"…saved on the device as {M['extreme_local']['localstorage_bytes']:,} B in localStorage + {M['extreme_local']['idb_blocks']:,} IndexedDB blocks", M["extreme_local"]["localstorage_bytes"] < 200000, M["extreme_local"])
     # a late spectator downloads the history once
     L = dev(br, "L", "x-l@example.com", "Lee Late"); l0 = L.down; t0 = time.time()

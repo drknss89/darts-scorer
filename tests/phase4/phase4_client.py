@@ -86,6 +86,7 @@ def undo_persistence(br):
     L.ctx.close()
     # takeover continuity
     for v in VISITS[:10]: A.E(f"submitScore({v})"); time.sleep(0.05)
+    until(lambda: not A.E("commitsOut"), 15)        # Phase 6: the old scoreboard's writes have landed (a takeover mid-write is tested in phase6)
     window = A.E("JSON.stringify(hist.slice(-20))"); pre2 = [A.pg.evaluate(RAW)]
     A2 = Dev(br, "A2").open().auth("u-a@example.com")
     A2.click(".home-online"); A2.pg.fill("#joincode", code); A2.click('[data-act="join"]'); until(lambda: A2.pg.locator('.ov [data-act="takeOver"]').is_visible(), 10); A2.click('[data-act="takeOver"]')

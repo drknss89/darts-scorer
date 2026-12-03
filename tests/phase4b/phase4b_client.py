@@ -93,6 +93,7 @@ def drive(A, **cfg):
 def norm(d): return d.pg.evaluate(p3.NORM)
 def state(code): return admin("GET", f"games/{code}/state", NS) or {}
 def synced(devs, code, t=120):
+    until(lambda: all(not d.E("online && online.host && commitsOut") for d in devs), t); time.sleep(0.3)   # host's writes all confirmed first
     st = state(code); r = st.get("rev")
     return until(lambda: all(d.E("online && online.rev") == r for d in devs if not d.E("online && online.host")) and not any(d.E("gOut.length") for d in devs), t) and r
 
