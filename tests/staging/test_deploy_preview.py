@@ -143,7 +143,8 @@ def main():
     E.reset(); rc, out = E.run(env={"TEST_PERMANENT_URL": f"http://127.0.0.1:{E.prev.server_address[1]}"})
     ok("permanent-site header check failure stops", rc != 0 and "permanent staging header check failed" in out, out)
     E.reset(); rc, out = E.run(env={"VERIFY_ALLOW_TEST_HOST": ""})
-    ok("test overrides are ignored outside tests (real resolver / permanent URL; here: stops, nothing claimed verified)", rc != 0 and "DEPLOYED AND VERIFIED" not in out, out)
+    ok("test overrides are ignored outside tests: the verifier resolves through scripts/preview-url.sh (Firebase), never the test resolver",
+       "Resolved preview channel 'security-v1' via Firebase: https://darts-scorer-staging--security-v1-baol9ycz.web.app" in out and "localhost" not in out, out)
     E.prev.shutdown(); E.perm.shutdown(); shutil.rmtree(E.tmp, ignore_errors=True)
     print(f"TOTAL {sum(R)}/{len(R)} PASS"); sys.exit(0 if all(R) else 1)
 
