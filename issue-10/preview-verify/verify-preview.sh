@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Read-only check of the deployed Security V1 staging preview (Cloud Shell). Expected files: staging candidate 3740b23 (base 039f04e, Security V1 branding). Downloads only public files; writes nothing remote.
-# Usage: bash verify-preview.sh [URL] [--headers-only]
+# Usage: see below (--resolve or an explicit URL; there is deliberately no default URL).
 #   X-Robots-Tag: on the LIVE channel (e.g. https://darts-scorer-staging.web.app) the exact configured value
 #   "noindex, nofollow" is required. On a PREVIEW channel (host contains "--") Firebase Hosting serves its own
 #   "X-Robots-Tag: noindex" instead of the configured value (observed 2026-12-03: identical firebase.json gives
@@ -8,8 +8,35 @@
 #   nofollow is reported as a NOTE, not a pass.
 #   --headers-only: only the header checks (e.g. for the permanent live site, which is a different build). There, the
 #   / no-cache rule (added in staging candidate 878b990) is reported as a NOTE, because that older build never had it.
+#
+# Which URL: never type a preview URL by hand (the random hash is easy to mistranscribe: "baol9ycz" has a lower-case L).
+#   bash scripts/verify-preview.sh --resolve [channel] [--headers-only]   resolve via Firebase (scripts/preview-url.sh)
+#   bash scripts/verify-preview.sh https://darts-scorer-staging.web.app --headers-only   the permanent (live) site
+# An explicit URL must be the permanent site or a darts-scorer-staging preview-channel URL, and must answer HTTP 200
+# at / before any check runs; otherwise the script stops (exit 2) instead of reporting dozens of failures.
 set -uo pipefail
-U="${1:-https://darts-scorer-staging--security-v1-bao19ycz.web.app}"; U="${U%/}"; MODE="${2:-}"
+DIR="$(cd "$(dirname "$0")" && pwd)"
+usage(){ echo "usage: verify-preview.sh --resolve [channel] [--headers-only] | <URL> [--headers-only]" >&2; exit 2; }
+testhost(){ [[ "${VERIFY_ALLOW_TEST_HOST:-}" == 1 && "$1" =~ ^http://(127\.0\.0\.1|localhost|[a-z0-9.-]+\.localhost)(:[0-9]+)?$ ]]; }
+[[ $# -ge 1 ]] || usage
+if [[ "$1" == "--resolve" ]]; then
+  shift; CH="security-v1"; if [[ $# -ge 1 && "$1" != --* ]]; then CH="$1"; shift; fi
+  RES="$DIR/preview-url.sh"; [[ "${VERIFY_ALLOW_TEST_HOST:-}" == 1 && -n "${PREVIEW_RESOLVER:-}" ]] && RES="$PREVIEW_RESOLVER"
+  U="$(bash "$RES" "$CH")" || { echo "STOP: could not resolve the URL of preview channel '$CH' from Firebase (see above)" >&2; exit 2; }
+  echo "Resolved preview channel '$CH' via Firebase: $U"
+else
+  U="$1"; shift
+fi
+U="${U%/}"; MODE="${1:-}"
+[[ -z "$MODE" || "$MODE" == "--headers-only" ]] || usage
+if ! testhost "$U" && ! [[ "$U" =~ ^https://darts-scorer-staging(--[a-z0-9][a-z0-9-]{0,62}-[a-z0-9]{4,16})?\.web\.app$ ]]; then
+  echo "STOP: '$U' is not the permanent staging site or a darts-scorer-staging preview-channel URL. Use --resolve." >&2; exit 2
+fi
+pre="$(curl -sS -o /dev/null -w '%{http_code}' "$U/" 2>/dev/null)" || pre="unreachable"
+if [[ "$pre" != 200 ]]; then
+  [[ "$pre" == 000 || "$pre" == unreachable ]] && pre="no answer (DNS/network/blocked)" || pre="HTTP $pre"
+  echo "STOP: $U/ gave $pre. Wrong, mistyped or expired preview URL? Resolve it with: bash scripts/verify-preview.sh --resolve" >&2; exit 2
+fi
 HOST="${U#*://}"; HOST="${HOST%%/*}"; [[ "$HOST" == *--* ]] && CHAN=preview || CHAN=live; echo "Channel: $CHAN ($HOST)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; F=0
 pass(){ echo "PASS $*"; }; fail(){ echo "FAIL $*"; F=$((F+1)); }
