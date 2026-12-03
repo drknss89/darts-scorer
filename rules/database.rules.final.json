@@ -53,12 +53,34 @@
         "secret": {
           ".read": "auth != null && root.child('games/' + $code).child('meta/owner').val() === auth.uid",
           ".write": "auth != null && newData.parent().child('meta/owner').val() === auth.uid",
-          ".validate": "newData.hasChildren(['joinKey'])",
-          "joinKey": {
-            ".validate": "newData.isString() && newData.val().matches(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$/)"
+          ".validate": "newData.hasChildren(['playerKey','spectatorKey'])",
+          "playerKey": {
+            ".validate": "newData.isString() && newData.val().matches(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{24}$/)"
+          },
+          "spectatorKey": {
+            ".validate": "newData.isString() && newData.val().matches(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{24}$/)"
           },
           "$other": {
             ".validate": "false"
+          }
+        },
+        "joins": {
+          "$uid": {
+            ".read": false,
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['k','role','t'])",
+            "k": {
+              ".validate": "newData.isString() && newData.val().matches(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{24}$/)"
+            },
+            "role": {
+              ".validate": "newData.isString() && newData.val().length <= 10 && (newData.val() === 'player' || newData.val() === 'spectator')"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": "false"
+            }
           }
         },
         "requests": {
@@ -84,16 +106,13 @@
         "members": {
           ".read": "(auth != null && root.child('games/' + $code).child('members/' + auth.uid).exists()) || (auth != null && root.child('games/' + $code).child('meta/owner').val() === auth.uid)",
           "$uid": {
-            ".write": "(auth != null && newData.parent().parent().child('meta/owner').val() === auth.uid) || (auth != null && auth.uid === $uid && !data.exists() && newData.exists() && newData.child('role').val() === 'player' && newData.child('k').val() === root.child('games/' + $code).child('secret/joinKey').val() && root.child('games/' + $code).child('lobby/joinOpen').val() === true && !root.child('games/' + $code).child('blocked/' + auth.uid).exists()) || (auth != null && auth.uid === $uid && !newData.exists())",
+            ".write": "(auth != null && newData.parent().parent().child('meta/owner').val() === auth.uid) || (auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('games/' + $code).child('lobby/joinOpen').val() === true && !root.child('games/' + $code).child('blocked/' + auth.uid).exists() && ((newData.child('role').val() === 'player' && newData.parent().parent().child('joins/' + $uid + '/k').val() === root.child('games/' + $code).child('secret/playerKey').val()) || (newData.child('role').val() === 'spectator' && newData.parent().parent().child('joins/' + $uid + '/k').val() === root.child('games/' + $code).child('secret/spectatorKey').val()))) || (auth != null && auth.uid === $uid && !newData.exists())",
             ".validate": "newData.hasChildren(['role','name'])",
             "role": {
               ".validate": "newData.isString() && newData.val().length <= 10 && (newData.val() === 'player' || newData.val() === 'spectator')"
             },
             "name": {
               ".validate": "newData.isString() && newData.val().length <= 20"
-            },
-            "k": {
-              ".validate": "newData.isString() && newData.val().matches(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$/)"
             },
             "$other": {
               ".validate": "false"
@@ -117,6 +136,12 @@
             },
             "dev": {
               ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "pid": {
+              ".validate": "newData.isString() && newData.val().length <= 200 && (newData.val() === 'u:' + newData.parent().child('uid').val() || newData.val().beginsWith('g:' + newData.parent().child('uid').val() + ':'))"
+            },
+            "pname": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
             },
             "$other": {
               ".validate": "false"

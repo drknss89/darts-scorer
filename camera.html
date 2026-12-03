@@ -685,21 +685,24 @@ async function linkTo(code){
   if(!fb){ toast("Not connected to the internet"); return; }
   if(!user){ toast("Log in to the Darts Scorer app on this phone first"); return; }
   try{
-    const s = await fb.ref(`games/${code}/cam/host`).get();
+    const s = await fb.ref(`cams/${code}/owner`).get();
     if(!s.exists()){ toast(`No scoreboard waiting with code ${code}`); return; }
-  }catch(e){ toast("Couldn't check that code. Check your connection."); return; }
+  }catch(e){
+    if(/permission/i.test(String(e && (e.code || e.message)))){ toast("That scoreboard belongs to another account. Log in with the same account as the scoreboard."); return; }
+    toast("Couldn't check that code. Check your connection."); return;
+  }
   cfg.link = { code }; saveCfg(); startInfo(); sendVisit(); toast("Linked to the scoreboard"); render();
 }
 let infoRef = null;
-function startInfo(){ stopInfo(); if(!fb || !cfg.link) return; infoRef = fb.ref(`games/${cfg.link.code}/cam/info`); infoRef.on("value", s => { info = s.val(); updateUp(); }); }
+function startInfo(){ stopInfo(); if(!fb || !cfg.link) return; infoRef = fb.ref(`cams/${cfg.link.code}/info`); infoRef.on("value", s => { info = s.val(); updateUp(); }); }
 function stopInfo(){ if(infoRef){ infoRef.off(); infoRef = null; } info = null; }
 function sendVisit(){
   if(!fb || !user || !cfg.link) return;
-  fb.ref(`games/${cfg.link.code}/cam/visit`).set({ seq: visit.seq, turn: visit.turn, darts: visit.darts.map(d => ({ n:d.n, m:d.m })), t: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+  fb.ref(`cams/${cfg.link.code}/visit`).set({ seq: visit.seq, turn: visit.turn, darts: visit.darts.map(d => ({ n:d.n, m:d.m })), t: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
 }
 function sendDone(done){
   if(!fb || !user || !cfg.link) return;
-  fb.ref(`games/${cfg.link.code}/cam/turns`).push(Object.assign(done, { t: firebase.database.ServerValue.TIMESTAMP })).catch(() => toast("Couldn't send that turn. Check your connection."));
+  fb.ref(`cams/${cfg.link.code}/turns`).push(Object.assign(done, { t: firebase.database.ServerValue.TIMESTAMP })).catch(() => toast("Couldn't send that turn. Check your connection."));
 }
 
 render(); updateUp(); fbStart();

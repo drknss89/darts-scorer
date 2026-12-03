@@ -14,7 +14,8 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
     let env;
     const as = uid => env.authenticatedContext(uid).database();
     const anon = () => env.unauthenticatedContext().database();
-    const C = "QRST", CAM = "WXYZ", KEY = "ABCDEFGH";
+    const C = "QRST", CAM = "WXYZ";
+    const PK = "ABCDEFGHJKMNPQRSTUVWXYZ2", SK = "23456789ABCDEFGHJKMNPQRS", PK2 = "ZYXWVUTSRQPNMKJHGFEDCBA9";
 
     before(async () => {
       env = await initializeTestEnvironment({ projectId, database: { rules: readFileSync(rulesFile, "utf8"), host: HOST, port: PORT } });
@@ -27,7 +28,7 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertSucceeds(as("own").ref(`games/${code}`).update({
         meta: { v: 2, owner: "own", created: TS },
         lobby: { names: { 0: "Own", 1: "Ply" }, open: { 0: false, 1: true }, joinOpen: true, ended: false, game: "501" },
-        secret: { joinKey: KEY },
+        secret: { playerKey: PK, spectatorKey: SK },
         "members/own": { role: "player", name: "Own" },
         "claims/0": { uid: "own", dev: "devown" },
         state: { match: '{"cur":0}', rev: 1, by: "own", cur: 0, phase: "play", updated: TS },
@@ -72,7 +73,7 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertFails(db.ref(g("members/out")).set({ role: "player", name: "Out" }));
       await assertFails(db.ref(g("meta/owner")).set("out"));
       await assertFails(db.ref(g("lobby/joinOpen")).set(false));
-      await assertFails(db.ref(g("secret/joinKey")).set("ZZZZZZZZ"));
+      await assertFails(db.ref(g("secret/playerKey")).set(PK2));
       await assertFails(db.ref(g("undo/1")).set("x"));
       await assertFails(db.ref(g("intents/i1")).set({ uid: "out", side: 1, baseRev: 1, calls: "[]", t: TS }));
       await assertFails(db.ref(g("live/1")).set({ darts: { 0: { n: 20, m: 3 } }, t: TS }));
@@ -118,7 +119,7 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertFails(read(db, g("undo")));
       await assertFails(db.ref(g("meta")).set({ v: 2, owner: "ply", created: TS }));
       await assertFails(read(db, g("secret")));
-      await assertFails(db.ref(g("secret/joinKey")).set("ZZZZZZZZ"));
+      await assertFails(db.ref(g("secret/playerKey")).set(PK2));
       await assertFails(db.ref(g("members/out")).set({ role: "player", name: "Out" }));
       await assertFails(db.ref(g("members/spc")).remove());
       await assertFails(db.ref(g("members/ply/role")).set("spectator"));
@@ -137,22 +138,72 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertFails(db.ref(g("live/0")).set({ darts: {}, t: TS }));
       await assertFails(read(db, g("results/own")));
       await assertSucceeds(db.ref(g("claims/1")).set({ uid: "ply", dev: "newphone" }));   // same account, new device
+      await assertSucceeds(db.ref(g("claims/1")).set({ uid: "ply", dev: "d", pid: "u:ply", pname: "Ply" }));        // own profile link
+      await assertSucceeds(db.ref(g("claims/1")).set({ uid: "ply", dev: "d", pid: "g:ply:guest1", pname: "G" }));    // own guest
+      await assertFails(db.ref(g("claims/1")).set({ uid: "ply", dev: "d", pid: "u:own", pname: "Own" }));            // someone else's stats
+      await assertFails(db.ref(g("claims/1")).set({ uid: "ply", dev: "d", pid: "g:own:guest1", pname: "X" }));
+      await assertFails(db.ref(g("claims/1")).set({ uid: "ply", dev: "d", pid: "u:plyX", pname: "X" }));
       await assertSucceeds(db.ref(g("claims/1")).remove());
     });
 
-    test("S4b invitations: correct key self-joins; wrong/rotated key and closed joining denied", async () => {
-      await assertFails(as("inv").ref(g("members/inv")).set({ role: "player", name: "Inv" }));
-      await assertFails(as("inv").ref(g("members/inv")).set({ role: "player", name: "Inv", k: "ZZZZZZZZ" }));
-      await assertFails(as("inv").ref(g("members/inv")).set({ role: "spectator", name: "Inv", k: KEY }));
-      await assertSucceeds(as("inv").ref(g("members/inv")).set({ role: "player", name: "Inv", k: KEY }));
+    const join = (uid, role, k, name = uid) => as(uid).ref(g()).update({
+      [`joins/${uid}`]: { k, role, t: TS }, [`members/${uid}`]: { role, name } });
+
+    test("S4b invitations: 24-char player and spectator keys; wrong/rotated/closed/blocked denied", async () => {
+      await assertFails(as("inv").ref(g("members/inv")).set({ role: "player", name: "Inv" }));          // no proof
+      await assertFails(join("inv", "player", PK2));                                                     // wrong key
+      await assertFails(join("inv", "player", SK));                                                      // spectator key can't make a player
+      await assertFails(join("inv", "spectator", PK));                                                   // player key can't make a spectator either
+      await assertFails(as("inv").ref(g()).update({ "joins/inv": { k: PK, role: "player", t: TS }, "members/inv": { role: "player", name: "Inv", k: PK } }));  // key on member record
+      await assertSucceeds(join("inv", "player", PK));
       await assertSucceeds(as("inv").ref(g("claims/2")).set({ uid: "inv", dev: "d" }));
-      await assertSucceeds(as("own").ref(g("secret/joinKey")).set("HGFEDCBA"));     // rotate
+      await assertSucceeds(join("watcher", "spectator", SK));
+      await assertSucceeds(read(as("watcher"), g("state")));
+      await assertFails(as("watcher").ref(g("claims/3")).set({ uid: "watcher", dev: "d" }));            // read-only
+      await assertFails(as("watcher").ref(g("intents/w1")).set({ uid: "watcher", side: 3, baseRev: 1, calls: "[]", t: TS }));
+      await assertSucceeds(as("own").ref(g("secret")).set({ playerKey: PK2, spectatorKey: SK }));         // rotate player link
       await assertSucceeds(read(as("own"), g("secret")));
-      await assertFails(as("inv2").ref(g("members/inv2")).set({ role: "player", name: "I2", k: KEY }));
+      await assertFails(join("inv2", "player", PK));
+      await assertSucceeds(join("inv2", "player", PK2));
       await assertSucceeds(as("own").ref(g("lobby/joinOpen")).set(false));
-      await assertFails(as("inv3").ref(g("members/inv3")).set({ role: "player", name: "I3", k: "HGFEDCBA" }));
+      await assertFails(join("inv3", "player", PK2));
+      await assertFails(join("inv3b", "spectator", SK));
       await assertSucceeds(as("own").ref(g()).update({ "blocked/inv4": true, "lobby/joinOpen": true }));
-      await assertFails(as("inv4").ref(g("members/inv4")).set({ role: "player", name: "I4", k: "HGFEDCBA" }));
+      await assertFails(join("inv4", "player", PK2));
+    });
+
+    test("S4c invitation keys are never readable back (joins, member records)", async () => {
+      await assertSucceeds(join("inv", "player", PK));
+      for (const u of ["own", "inv", "ply", "spc", "out"]) {
+        await assertFails(read(as(u), g("joins/inv")));
+        await assertFails(read(as(u), g("joins")));
+      }
+      for (const u of ["ply", "spc", "inv", "out"]) await assertFails(read(as(u), g("secret")));
+      let rec; await env.withSecurityRulesDisabled(async c => { rec = (await c.database().ref(g("members/inv")).get()).val(); });
+      assert.deepEqual(Object.keys(rec).sort(), ["name", "role"]);                                        // no key stored on the member
+      await assertSucceeds(as("inv").ref(g("joins/inv")).remove());                                       // joiner may clean up its proof
+    });
+
+    test("S4d removal/revocation: owner removes + blocks; member can't come back by link or request", async () => {
+      await assertSucceeds(join("inv", "player", PK));
+      await assertSucceeds(as("inv").ref(g("claims/2")).set({ uid: "inv", dev: "d" }));
+      await assertSucceeds(as("own").ref(g()).update({ "members/inv": null, "claims/2": null, "blocked/inv": true }));
+      await assertFails(read(as("inv"), g("state")));
+      await assertFails(as("inv").ref(g("claims/2")).set({ uid: "inv", dev: "d" }));
+      await assertFails(join("inv", "player", PK));
+      await assertFails(as("inv").ref(g("requests/inv")).set({ name: "Inv", role: "player", t: TS }));
+      await assertSucceeds(as("own").ref(g("blocked/inv")).remove());                                    // unblock
+      await assertSucceeds(join("inv", "player", PK));
+    });
+
+    test("S4e join answers: only the host writes, only the requester reads", async () => {
+      await assertSucceeds(as("req").ref(g("requests/req")).set({ name: "Req", role: "player", t: TS }));
+      await assertSucceeds(as("own").ref(g()).update({ "members/req": { role: "player", name: "Req" }, "requests/req": null, "results/req/join": { ok: true, rev: 0 } }));
+      await assertSucceeds(read(as("req"), g("results/req/join")));
+      await assertFails(read(as("ply"), g("results/req/join")));
+      await assertFails(as("ply").ref(g("results/req/join")).set({ ok: false, rev: 0 }));
+      await assertFails(as("req").ref(g("results/req/join")).set({ ok: true, rev: 0 }));
+      await assertSucceeds(as("req").ref(g("results/req/join")).remove());
     });
 
     test("S5 claim race: 100 trials, exactly one of two concurrent takers wins", async () => {
@@ -224,7 +275,8 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertFails(own.ref(g("claims/2")).set({ uid: "out", dev: "d" }));      // not a player member
       await assertFails(as("req").ref(g("requests/req")).set({ name: "Req", role: "player", t: 5 }));
       await assertFails(own.ref(g("lobby/names/0")).set("x".repeat(21)));
-      await assertFails(own.ref(g("secret/joinKey")).set("abcdefgh"));
+      await assertFails(own.ref(g("secret/playerKey")).set(PK.toLowerCase()));
+      await assertFails(own.ref(g("secret/playerKey")).set("ABCDEFGH"));          // 8 chars: too short
       await assertFails(own.ref(g("undo/abc")).set("x"));
       await assertFails(own.ref(g("undo/2")).set("x".repeat(64001)));
       const cap = 400000;
@@ -290,7 +342,7 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertFails(as("out").ref(g()).update({ "meta": { v: 2, owner: "out", created: TS } }));
       await assertSucceeds(as("out").ref("games/HJKM").update({
         meta: { v: 2, owner: "out", created: TS }, "members/out": { role: "player", name: "Out" },
-        lobby: { names: { 0: "Out" }, joinOpen: true, ended: false }, secret: { joinKey: "MNPQRSTU" },
+        lobby: { names: { 0: "Out" }, joinOpen: true, ended: false }, secret: { playerKey: PK2, spectatorKey: SK },
         state: { match: "{}", rev: 1, by: "out", cur: 0, phase: "play", updated: TS } }));
       await assertFails(as("out").ref("games/HJKN").update({ meta: { v: 2, owner: "own", created: TS } }));   // can't create for someone else
     });

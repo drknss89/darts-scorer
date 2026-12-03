@@ -14,8 +14,9 @@ Firebase console or with an explicit CLI command, after review. There is deliber
 
 ## Model (see issue #10)
 - **Owner** = `games/$code/meta/owner`. It is create-once, only on a brand-new code, and immutable even for the owner. Only the owner deletes the whole game.
-- **Members** (`player` / `spectator`) are written by the owner (after a join request), or self-written with the owner-issued invitation key. The rules engine reads `secret/joinKey`; only the owner's client can.
-- **Claims** `{uid, dev}`: take only when empty and you are a player member; re-take by the same account on another device; release by the holder or the owner.
+- **Members** (`player` / `spectator`) are written by the owner (after a join request), or self-joined with an invitation: the joiner writes `joins/$uid {k}` in the same update, and the rules compare `k` with `secret/playerKey` (player link) or `secret/spectatorKey` (spectator link, read-only). Keys are 24 crypto-random characters. Nobody can read `joins`; only the owner can read `secret`. Member records can hold only `role` and `name`.
+- **Claims** `{uid, dev, pid?, pname?}`: take only when empty and you are a player member; re-take by the same account on another device; release by the holder or the owner. `pid` (profile link for stats) must be the claimer's own account or one of its guests.
+- **Removal / revocation:** the owner deletes the member + its claims and sets `blocked/$uid` (no rejoin by link or request until unblocked); "Make new links" rotates both keys (old links stop working, current members stay); `lobby/joinOpen=false` stops all new joins.
 - **State** is written **only by the owner** (host-authoritative). `rev` must be +1 and `by` must be the owner uid. Guests send `intents/$id` only for a side they hold.
 - **Undo** diffs and intents are owner-only reads; results are readable only by their recipient.
 - **Camera** `cams/$code` is the same account only.
@@ -31,4 +32,5 @@ The Realtime Database can only measure **string** length in rules, so object-sha
 cd tests && npm install
 npm run rules    # S1–S12 against final AND transitional + legacy/transitional checks
 npm run compat   # S13: the current production client (git BASE) under transitional (works) and final (refused)
+npm run phase2   # Phase 2 client: lobby, requests, invitations, privacy, takeover, camera, preservation, accessibility
 ```

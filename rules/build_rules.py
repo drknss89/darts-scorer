@@ -14,7 +14,7 @@ Do not edit the JSON files by hand; edit this file and regenerate.
 import json, os
 
 CODE_RE = "/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}$/"      # same alphabet as newCode()
-KEY_RE = "/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$/"       # invitation key
+KEY_RE = "/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{24}$/"      # invitation keys: 24 chars, crypto-random (~119 bits)
 SIDE_RE = "/^[0-7]$/"                                # up to 8 sides
 ID_RE = "/^[A-Za-z0-9_-]{1,40}$/"                    # push ids, match ids
 REV_RE = "/^[0-9]{1,9}$/"
@@ -107,13 +107,28 @@ def build(transitional):
         },
 
         "secret": {
-            # Only the owner (to re-show the invitation, e.g. after a host takeover).
+            # Only the owner (to re-show the invitations, e.g. after a host takeover).
             # The rules engine reads it to check invitation keys; no other client can.
             ".read": OWNER_OLD,
             ".write": owner_new(1),
-            ".validate": v2(1, "newData.hasChildren(['joinKey'])"),
-            "joinKey": {".validate": v2(2, f"newData.isString() && newData.val().matches({KEY_RE})")},
+            ".validate": v2(1, "newData.hasChildren(['playerKey','spectatorKey'])"),
+            "playerKey": {".validate": v2(2, f"newData.isString() && newData.val().matches({KEY_RE})")},
+            "spectatorKey": {".validate": v2(2, f"newData.isString() && newData.val().matches({KEY_RE})")},
             "$other": other(2),
+        },
+
+        # Invitation proof, written by the joiner in the same update as members/$uid.
+        # Nobody can read it (not the owner, not the joiner), so keys never appear in
+        # member records or anywhere a client can read them back.
+        "joins": {
+            "$uid": {
+                ".read": False,
+                ".write": "auth != null && auth.uid === $uid",
+                ".validate": v2(2, "newData.hasChildren(['k','role','t'])"),
+                "k": {".validate": v2(3, f"newData.isString() && newData.val().matches({KEY_RE})")},
+                "role": s(10, 3, "(newData.val() === 'player' || newData.val() === 'spectator')"),
+                "t": now(3), "$other": other(3),
+            },
         },
 
         "requests": {
@@ -137,19 +152,20 @@ def build(transitional):
             "$uid": {
                 ".write": (
                     f"({owner_new(2)})"
-                    # invitation self-join: proves knowledge of the owner-issued secret
+                    # invitation self-join: player link -> player, spectator link -> spectator (read-only)
                     f" || (auth != null && auth.uid === $uid && !data.exists() && newData.exists()"
-                    f" && newData.child('role').val() === 'player'"
-                    f" && newData.child('k').val() === {G}.child('secret/joinKey').val()"
                     f" && {G}.child('lobby/joinOpen').val() === true"
-                    f" && !{G}.child('blocked/' + auth.uid).exists())"
+                    f" && !{G}.child('blocked/' + auth.uid).exists()"
+                    f" && ((newData.child('role').val() === 'player'"
+                    f" && {up(2)}.child('joins/' + $uid + '/k').val() === {G}.child('secret/playerKey').val())"
+                    f" || (newData.child('role').val() === 'spectator'"
+                    f" && {up(2)}.child('joins/' + $uid + '/k').val() === {G}.child('secret/spectatorKey').val())))"
                     # leaving
                     f" || (auth != null && auth.uid === $uid && !newData.exists())"),
                 ".validate": v2(2, "newData.hasChildren(['role','name'])"),
                 "role": s(10, 3, "(newData.val() === 'player' || newData.val() === 'spectator')"),
                 "name": s(20, 3),
-                "k": {".validate": v2(3, f"newData.isString() && newData.val().matches({KEY_RE})")},
-                "$other": other(3),
+                "$other": other(3),          # no key or any other field can be stored on a member
             },
         },
 
@@ -169,7 +185,12 @@ def build(transitional):
                 ".validate": v2(2,
                     f"$i.matches({SIDE_RE}) && newData.hasChildren(['uid','dev'])"
                     f" && {up(2)}.child('members/' + newData.child('uid').val() + '/role').val() === 'player'"),
-                "uid": s(128, 3), "dev": s(16, 3), "$other": other(3),
+                "uid": s(128, 3), "dev": s(16, 3),
+                # optional profile link for stats: the claimer's own account or one of its guests
+                "pid": s(200, 3, "(newData.val() === 'u:' + newData.parent().child('uid').val()"
+                                 " || newData.val().beginsWith('g:' + newData.parent().child('uid').val() + ':'))"),
+                "pname": s(20, 3),
+                "$other": other(3),
             },
         },
 

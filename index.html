@@ -230,6 +230,10 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .codechip{font-family:var(--display);font-weight:800;font-size:16px;color:#fff;background:rgba(0,0,0,.3);border-radius:6px;padding:3px 8px;letter-spacing:.08em;vertical-align:middle}
 .codebig{font-family:var(--display);font-weight:800;font-size:64px;letter-spacing:.2em;text-align:center;color:var(--gold);line-height:1}
 .claims{display:flex;flex-direction:column;gap:6px}
+.reqbar{position:fixed;left:8px;right:8px;top:8px;z-index:60;background:var(--panel);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.reqrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:calc(16px*var(--ts,1))}.reqrow span{flex:1 1 160px}.reqrow button{min-height:44px;min-width:88px}
+.lobbynames{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:4px}.lobbynames li{display:flex;justify-content:space-between}
+.online-room .small,.claim .small{min-height:44px;min-width:64px}
 .claim{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);font-weight:600;font-size:17px}
 .claim.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .claim .cs{font-size:13px;opacity:.85;font-weight:500}
@@ -1079,12 +1083,22 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "1060133831533",
   appId: "1:1060133831533:web:69c6586d7ed8fcff5b5064"
 };
-const ONLINE_KEY = "dartsScorer.online", ONLINE_HIST = 20;
-let online = null;        // { code, rev }
+const ONLINE_KEY = "dartsScorer.online", ONLINE_HIST = 20, INVITE_KEY = "dartsScorer.invite";
+/* Online play, schema v2 (Security Hardening V1). The database rules enforce who may do what;
+   this code only follows them. Owner = the account that created the game. The scoreboard is the
+   owner's device that holds presence/host; only it writes the game state. */
+let online = null;        // { code, rev, host, v:2 }  host = this device is the scoreboard
 let fb = null;            // firebase.database()
 let gameRef = null;
-let remoteClaims = {};    // player index -> device id
-let joinState = null;     // { code, players, claims, pick:[] } while joining
+let remoteClaims = {};    // player index -> { uid, dev }
+let gameMembers = {};     // uid -> { role, name }
+let joinRequests = {};    // uid -> { name, role, t }   (owner only)
+let hostPresence = null;  // { dev, t }
+let myRole = null;        // "owner" | "player" | "spectator"
+let joinState = null;     // join dialog: { code, mode:"request"|"claim", ... }
+let joinWait = null;      // { code, role } while waiting for the host's answer
+let inviteKeys = null;    // { playerKey, spectatorKey } held in memory only, owner's share dialog
+let presenceRef = null, connRef = null, resultRef = null;
 // Capture pre-existing app data before this launch creates its device ID.
 const keypadExistingUser = (()=>{try{return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).some(k=>k&&k.startsWith("dartsScorer."));}catch(e){return true;}})();
 const deviceId = (() => {
@@ -1102,107 +1116,396 @@ async function fbInit(){
   fb = firebase.database();
   return fb;
 }
-function newCode(){ const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let c = ""; for(let i=0;i<4;i++) c += A[Math.floor(Math.random()*A.length)]; return c; }
-function myClaims(){ return Object.keys(remoteClaims).filter(k=>remoteClaims[k]===deviceId).map(Number); }
-function isMyTurn(){ return !online || (match && myClaims().includes(match.cur)); }
-function saveOnline(){ try{ if(online) localStorage.setItem(ONLINE_KEY, JSON.stringify({ code:online.code })); else localStorage.removeItem(ONLINE_KEY); }catch(e){} }
-function savedOnline(){ try{ return JSON.parse(localStorage.getItem(ONLINE_KEY) || "null"); }catch(e){ return null; } }
-function pushState(){
-  if(!online || !fb || !match) return;
-  online.rev = (online.rev||0) + 1;
-  fb.ref(`games/${online.code}/state`).set({
-    match: JSON.stringify(match), hist: JSON.stringify(hist.slice(-ONLINE_HIST)),
-    rev: online.rev, by: deviceId, updated: firebase.database.ServerValue.TIMESTAMP
-  }).catch(()=>msg("Couldn't send that. Check your connection and try again."));
+const CODE_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+/* cryptographically random characters from the code alphabet (rejection sampling, no modulo bias) */
+function randChars(n){
+  const out = [], buf = new Uint32Array(16), lim = Math.floor(4294967296 / CODE_ABC.length) * CODE_ABC.length;
+  while(out.length < n){ crypto.getRandomValues(buf); for(const v of buf){ if(v < lim && out.length < n) out.push(CODE_ABC[v % CODE_ABC.length]); } }
+  return out.join("");
 }
-function stopListening(){ if(gameRef){ gameRef.child("state").off(); gameRef.child("claims").off(); gameRef.child("session/ended").off(); gameRef = null; } }
+function newCode(){ return randChars(4); }
+const newInviteKey = () => randChars(24);
+const TS = () => firebase.database.ServerValue.TIMESTAMP;
+const gref = (code, p) => fb.ref(`games/${code}${p ? "/" + p : ""}`);
+const isDenied = e => /permission/i.test(String(e && (e.code || e.message || e)));
+const netMsg = () => msg("Couldn't reach the online service. Check your connection.");
+const claimOf = i => { const c = remoteClaims[i]; return c && typeof c === "object" ? c : null; };
+function myClaims(){ if(!user) return []; return Object.keys(remoteClaims).filter(k=>{ const c = claimOf(k); return c && c.uid===user.uid && c.dev===deviceId; }).map(Number); }
+const isScoreboard = () => !!(online && online.host);
+/* Phase 2: the scoreboard (host device) enters every turn, like a shared wall scoreboard. Other
+   phones follow the game; their own scoring comes back with host-authoritative intents (Phase 3). */
+function isMyTurn(){ return !online || (!!match && isScoreboard()); }
+function saveOnline(){ try{ if(online) localStorage.setItem(ONLINE_KEY, JSON.stringify({ code:online.code, v:2 })); else localStorage.removeItem(ONLINE_KEY); }catch(e){} }
+function savedOnline(){ try{ return JSON.parse(localStorage.getItem(ONLINE_KEY) || "null"); }catch(e){ return null; } }
+const phaseOf = m => m && m.over && m.over.type==="match" ? "over" : "play";
+function stateDoc(rev){ return { match: JSON.stringify(match), rev, by: user.uid, cur: Math.max(0, Math.min(7, +match.cur || 0)), phase: phaseOf(match), updated: TS() }; }
+function lobbyBits(){
+  const names = {}, open = {};
+  (match ? match.players : []).slice(0,8).forEach((p,i)=>{ names[i] = String(p.name || `Player ${i+1}`).slice(0,20); open[i] = !claimOf(i); });
+  return { names, open, game: String((match && match.game) || "").slice(0,24) };
+}
+function syncLobby(){
+  if(!online || !online.host || online.creating || !match) return;
+  const b = lobbyBits(), k = JSON.stringify(b); if(k===online.lobbyKey) return;
+  online.lobbyKey = k; gref(online.code, "lobby").update(b).catch(()=>{ online.lobbyKey = null; });
+}
+/* the scoreboard applies each player's own profile link (validated by the rules) so their stats are saved */
+function applyClaimProfiles(){
+  if(!online || !online.host || online.creating || !match) return;
+  let changed = false;
+  Object.keys(remoteClaims).forEach(k=>{
+    const c = claimOf(k), p = match.players[+k];
+    if(!c || !c.pid || !p || p.bot || p.members) return;
+    if(p.pid!==c.pid){ p.pid = c.pid; if(c.pname) p.name = c.pname; changed = true; }
+  });
+  if(changed){ save(); render(); }
+}
+function pushState(){
+  if(!online || !online.host || online.creating || !fb || !match || !user) return;
+  const rev = (online.rev || 0) + 1; online.rev = rev;
+  gref(online.code, "state").set(stateDoc(rev)).catch(e=>{
+    resyncRev();
+    msg(isDenied(e) ? "This device isn't the scoreboard for this game any more." : "Couldn't send that. Check your connection and try again.");
+  });
+  syncLobby();
+}
+async function resyncRev(){ if(!online) return; try{ const s = await gref(online.code, "state/rev").get(); if(s.exists()) online.rev = s.val(); }catch(e){} }
+function startPresence(){
+  stopPresence(); if(!online || !online.host) return;
+  const ref = gref(online.code, "presence/host"); presenceRef = ref; connRef = fb.ref(".info/connected");
+  connRef.on("value", s=>{
+    if(s.val()!==true || presenceRef!==ref || !online || !online.host) return;
+    ref.onDisconnect().remove().then(()=>ref.set({ dev: deviceId, t: TS() })).catch(()=>{});
+  });
+}
+function stopPresence(){
+  if(connRef){ connRef.off(); connRef = null; }
+  if(presenceRef){ presenceRef.onDisconnect().cancel().catch(()=>{}); presenceRef = null; }
+}
+function stopListening(){
+  if(gameRef){ ["state","claims","members","requests","presence/host","session/ended","lobby/joinOpen"].forEach(p=>gameRef.child(p).off()); gameRef = null; }
+  if(resultRef){ resultRef.off(); resultRef = null; }
+  stopPresence();
+}
+function lostAccess(code){
+  if(!online || online.code!==code) return;
+  goOffline(); dialog = null; screen = profilesOn() ? "home" : "setup"; render();
+  msg(`You're no longer in game ${code}.`);
+}
 function listen(){
   stopListening();
-  gameRef = fb.ref(`games/${online.code}`);
+  const code = online.code; gameRef = gref(code);
   gameRef.child("state").on("value", snap=>{
-    const d = snap.val(); if(!d || !online) return;
-    if(d.by===deviceId && d.rev<=online.rev) return; // our own write coming back
-    online.rev = Math.max(online.rev||0, d.rev||0);
-    match = JSON.parse(d.match); hist = JSON.parse(d.hist || "[]"); entry = ""; pending = null;
+    const d = snap.val(); if(!d || !online || online.code!==code) return;
+    if(online.host && d.by===user.uid && d.rev<=online.rev) return; // our own write coming back
+    online.rev = Math.max(online.rev || 0, d.rev || 0);
+    match = JSON.parse(d.match); if(!online.host) hist = []; entry = ""; pending = null;
     try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist})); }catch(e){}
     if(screen==="game") render();
-  });
-  gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; if(screen==="game") render(); });
-  const code = online.code;
-  gameRef.child("session/ended").on("value", snap=>{ if(snap.val() && online && online.code===code) onlineSessionEnded(code); });
+  }, ()=>lostAccess(code));
+  gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; applyClaimProfiles(); syncLobby(); if(screen==="game") render(); }, ()=>{});
+  gameRef.child("members").on("value", snap=>{
+    gameMembers = snap.val() || {};
+    if(user && myRole!=="owner" && !gameMembers[user.uid]) return lostAccess(code);
+    if(screen==="game") render();
+  }, ()=>{});
+  if(myRole==="owner") gameRef.child("requests").on("value", snap=>{ joinRequests = snap.val() || {}; if(screen==="game") render(); }, ()=>{});
+  gameRef.child("presence/host").on("value", snap=>{
+    hostPresence = snap.val();
+    if(online && online.code===code && online.host){
+      if(hostPresence && hostPresence.dev!==deviceId){ online.host = false; stopPresence(); msg("The scoreboard moved to your other device. This one now follows the game."); }
+      else if(!hostPresence && presenceRef) presenceRef.set({ dev: deviceId, t: TS() }).catch(()=>{});   // re-assert after a stale disconnect
+    }
+    if(screen==="game") render();
+  }, ()=>{});
+  gameRef.child("session/ended").on("value", snap=>{ if(snap.val() && online && online.code===code) onlineSessionEnded(code); }, ()=>{});
+  gameRef.child("lobby/joinOpen").on("value", snap=>{ if(online && online.code===code){ online.joinOpen = snap.val()!==false; if(dialog==="share") render(); } }, ()=>{});
+  if(online.host) startPresence();
 }
-function goOffline(){ stopListening(); online = null; remoteClaims = {}; saveOnline(); }
+function goOffline(){
+  stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; hostPresence = null;
+  myRole = null; inviteKeys = null; joinWait = null; saveOnline();
+}
+const myName = () => String((account && account.name) || (user && user.displayName) || "Player").slice(0,20);
 async function hostOnline(){
   if(settings.game==="killer" && settings.players.length<2) return;
-  try{ await fbInit(); }catch(e){ msg("Couldn't reach the online service. Check your connection."); return; }
+  try{ await fbInit(); }catch(e){ return netMsg(); }
+  if(!user){ msg("Log in first"); return; }
   goOffline();
-  let code = newCode();
-  try{
-    for(let k=0;k<6;k++){ const s = await fb.ref(`games/${code}/state`).get(); if(!s.exists()) break; code = newCode(); }
-  }catch(e){ msg("Couldn't reach the online service. Check your connection."); return; }
-  online = { code, rev:0, host:true };
   await preparePids();
-  startMatch();            // builds the match and pushes it
-  fb.ref(`games/${code}/session/host`).set(deviceId);
-  remoteClaims = { 0: deviceId };
-  await fb.ref(`games/${code}/claims/0`).set(deviceId);
-  listen(); saveOnline(); dialog = "share"; render();
+  for(let attempt=0; attempt<8; attempt++){
+    const code = newCode();
+    online = { code, rev:1, host:true, creating:true, v:2 }; myRole = "owner";
+    remoteClaims = { 0: { uid:user.uid, dev:deviceId } };
+    startMatch();            // builds the match locally; nothing is sent until the game exists
+    const lobby = Object.assign(lobbyBits(), { joinOpen:true, ended:false });
+    try{
+      await gref(code).update({
+        meta: { v:2, owner:user.uid, created:TS() },
+        lobby,
+        secret: { playerKey:newInviteKey(), spectatorKey:newInviteKey() },
+        [`members/${user.uid}`]: { role:"player", name:myName() },
+        "claims/0": { uid:user.uid, dev:deviceId },
+        state: stateDoc(1),
+        "session/host": user.uid
+      });
+    }catch(e){ if(isDenied(e)) continue; online = null; myRole = null; remoteClaims = {}; netMsg(); render(); return; }   // code taken: try another
+    online.creating = false; online.lobbyKey = JSON.stringify(lobbyBits());
+    listen(); saveOnline(); dialog = "share"; render(); loadInviteKeys();
+    return;
+  }
+  online = null; myRole = null; remoteClaims = {}; msg("Couldn't create a game code. Try again."); render();
+}
+async function loadInviteKeys(){
+  if(!online || myRole!=="owner") return;
+  try{ inviteKeys = (await gref(online.code, "secret").get()).val(); }catch(e){ inviteKeys = null; }
+  if(dialog==="share") render();
+}
+function inviteLink(kind){
+  if(!online || !inviteKeys) return null;
+  const k = kind==="spectator" ? inviteKeys.spectatorKey : inviteKeys.playerKey;
+  return `${location.origin}${location.pathname}#join=${online.code}&${kind==="spectator" ? "sk" : "pk"}=${k}`;
+}
+/* Invitation links carry the key in the #fragment (never sent to any server). It is taken out of
+   the address bar straight away and kept only in this tab until it has been used. */
+(function takeInviteFromUrl(){
+  try{
+    const m = (location.hash || "").match(/^#join=([A-Za-z0-9]{4})&(pk|sk)=([A-Za-z0-9]{24})$/);
+    if(!m) return;
+    sessionStorage.setItem(INVITE_KEY, JSON.stringify({ code:m[1].toUpperCase(), role:m[2]==="pk" ? "player" : "spectator", k:m[3].toUpperCase() }));
+    history.replaceState(history.state, "", location.pathname + location.search);
+  }catch(e){}
+})();
+async function acceptInvite(){
+  let inv = null; try{ inv = JSON.parse(sessionStorage.getItem(INVITE_KEY) || "null"); sessionStorage.removeItem(INVITE_KEY); }catch(e){}
+  if(!inv || !user) return;
+  try{ await fbInit(); }catch(e){ return netMsg(); }
+  const { code, role } = inv;
+  const look = await gameInfo(code); if(!look) return;
+  if(look.member){ inv = null; return look.member.role==="player" ? openClaimDialog(code) : enterGame(code, "spectator"); }
+  try{
+    await gref(code).update({ [`joins/${user.uid}`]: { k:inv.k, role, t:TS() }, [`members/${user.uid}`]: { role, name:myName() } });
+  }catch(e){ inv = null; if(isDenied(e)) msg("That invitation doesn't work any more. Ask the host for a new link."); else netMsg(); return; }
+  inv = null;
+  gref(code, `joins/${user.uid}`).remove().catch(()=>{});     // tidy up the proof
+  if(role==="player") openClaimDialog(code); else enterGame(code, "spectator");
+}
+/* meta + lobby are readable by exact code; returns null after telling the user what's wrong */
+async function gameInfo(code){
+  let meta = null, lobby = null, member = null;
+  try{ meta = (await gref(code, "meta").get()).val(); }catch(e){ if(!isDenied(e)){ netMsg(); return null; } }
+  if(!meta){
+    let legacy = false; try{ legacy = (await gref(code, "state").get()).exists(); }catch(e){}
+    msg(legacy ? "That game was started on an older version of the app. Ask the host to update the app and start a new game." : `No game found with code ${code}`);
+    return null;
+  }
+  try{ lobby = (await gref(code, "lobby").get()).val(); }catch(e){ netMsg(); return null; }
+  try{ member = (await gref(code, `members/${user.uid}`).get()).val(); }catch(e){ member = null; }
+  if(!lobby || lobby.ended){ msg("That game's session has already ended"); return null; }
+  return { meta, lobby, member, owner: meta.owner===user.uid };
 }
 async function lookupGame(raw){
   const code = (raw||"").trim().toUpperCase();
   if(code.length!==4){ msg("Game codes are 4 characters"); return; }
-  try{ await fbInit(); }catch(e){ msg("Couldn't reach the online service. Check your connection."); return; }
-  let d;
-  try{ const snap = await fb.ref(`games/${code}`).get(); d = snap.val(); }catch(e){ msg("Couldn't reach the online service. Check your connection."); return; }
-  if(!d || !d.state){ msg(`No game found with code ${code}`); return; }
-  const m = JSON.parse(d.state.match);
-  if(d.session && d.session.ended){ msg("That game's session has already ended"); return; }
-  joinState = { code, players: m.players.map(p=>p.name), claims: d.claims || {}, pick: [], links: {}, state: d.state };
+  try{ await fbInit(); }catch(e){ return netMsg(); }
+  if(!user){ msg("Log in first"); return; }
+  const look = await gameInfo(code); if(!look) return;
+  if(look.owner){ return rejoinCode(code); }
+  if(look.member) return look.member.role==="player" ? openClaimDialog(code) : enterGame(code, "spectator");
+  if(look.lobby.joinOpen===false){ msg("The host has closed joining for that game"); return; }
+  const names = Object.values(look.lobby.names || {}), open = look.lobby.open || {};
+  joinState = { code, mode:"request", names, open, role:"player" };
+  if(screen!=="game" && screen!=="setup") screen = "onlineLobby";
   dialog = "join"; render();
+}
+async function sendJoinRequest(){
+  const j = joinState; if(!j || !user) return;
+  try{
+    await gref(j.code, `results/${user.uid}/join`).remove().catch(()=>{});
+    await gref(j.code, `requests/${user.uid}`).set({ name:myName(), role:j.role, t:TS() });
+  }catch(e){ msg(isDenied(e) ? "You can't ask to join that game." : "Couldn't reach the online service. Check your connection."); return; }
+  joinWait = { code:j.code, role:j.role }; joinState = null; dialog = "joinwait";
+  if(screen!=="game") screen = "onlineLobby";
+  render();
+  if(resultRef) resultRef.off();
+  resultRef = gref(j.code, `results/${user.uid}/join`);
+  resultRef.on("value", snap=>{
+    const r = snap.val(); if(!r || !joinWait) return;
+    const w = joinWait; resultRef.off(); resultRef = null; joinWait = null; dialog = null;
+    gref(w.code, `results/${user.uid}/join`).remove().catch(()=>{});
+    if(!r.ok){ msg(r.reason || "The host didn't let you in"); render(); return; }
+    if(w.role==="player") openClaimDialog(w.code); else enterGame(w.code, "spectator");
+  }, ()=>{});
+}
+function cancelJoinRequest(){
+  const w = joinWait; joinWait = null; dialog = null;
+  if(resultRef){ resultRef.off(); resultRef = null; }
+  if(w && user) gref(w.code, `requests/${user.uid}`).remove().catch(()=>{});
+  render();
+}
+async function openClaimDialog(code){
+  let st, cl;
+  try{ st = (await gref(code, "state").get()).val(); cl = (await gref(code, "claims").get()).val() || {}; }
+  catch(e){ if(isDenied(e)) msg("You're not in that game."); else netMsg(); return; }
+  if(!st){ msg("That game has ended."); return; }
+  const m = JSON.parse(st.match);
+  joinState = { code, mode:"claim", players: m.players.map(p=>p.name), claims: cl, pick: [], links: {}, state: st };
+  if(screen!=="game" && screen!=="setup") screen = "onlineLobby";
+  dialog = "join"; render();
+}
+async function enterGame(code, role, st, cl){
+  try{
+    st = st || (await gref(code, "state").get()).val();
+    cl = cl || (await gref(code, "claims").get()).val() || {};
+  }catch(e){ if(isDenied(e)) msg("You're not in that game."); else netMsg(); return; }
+  if(!st){ msg("That game has ended."); return; }
+  goOffline();
+  online = { code, rev: st.rev || 0, host:false, v:2 }; myRole = role;
+  match = JSON.parse(st.match); hist = []; remoteClaims = Object.assign({}, cl);
+  listen(); saveOnline(); joinState = null; dialog = null; screen = "game"; entry = "";
+  render();
 }
 async function confirmJoin(){
   const j = joinState; if(!j) return;
-  goOffline();
-  online = { code:j.code, rev:j.state.rev||0 };
-  match = JSON.parse(j.state.match); hist = JSON.parse(j.state.hist || "[]");
-  remoteClaims = Object.assign({}, j.claims);
+  if(j.mode==="request") return sendJoinRequest();
+  const taken = [];
+  await enterGame(j.code, "player", j.state, j.claims);
+  if(!online) return;
   for(const i of j.pick){
     const key = j.links[i] || null, person = key ? personByKey(key) : null;
-    match.players[i].name = person ? person.name : j.players[i]; match.players[i].pid = key;
-    remoteClaims[i] = deviceId; await fb.ref(`games/${j.code}/claims/${i}`).set(deviceId);
+    const claim = { uid:user.uid, dev:deviceId };
+    if(person && ownsKey(key)){ claim.pid = key; claim.pname = String(person.name).slice(0,20); }
+    try{ await gref(j.code, `claims/${i}`).set(claim); remoteClaims[i] = claim; }
+    catch(e){ taken.push(j.players[i]); }
   }
-  listen(); saveOnline(); joinState = null; dialog = null; screen = "game"; entry = "";
-  if(j.pick.length) save();
+  if(taken.length) msg(`Someone else already took ${taken.join(", ")}`);
   render();
+}
+/* rejoin a saved game; the owner may resume (or take over) the scoreboard on this device */
+async function rejoinCode(code, saved){
+  let meta = null;
+  try{ meta = (await gref(code, "meta").get()).val(); }catch(e){ if(!isDenied(e)) return netMsg(); }
+  if(!meta){
+    goOffline(); render();
+    msg(saved && !saved.v ? "That game was started on an older version of the app and can't be rejoined." : "That online game has ended.");
+    return;
+  }
+  const owner = meta.owner===user.uid;
+  let me = null, st = null, cl = {}, ended = null, pres = null;
+  try{
+    me = (await gref(code, `members/${user.uid}`).get()).val();
+    st = (await gref(code, "state").get()).val();
+    cl = (await gref(code, "claims").get()).val() || {};
+    ended = (await gref(code, "session/ended").get()).val();
+    pres = (await gref(code, "presence/host").get()).val();
+  }catch(e){ if(isDenied(e)){ goOffline(); render(); msg("You're no longer in that game."); } else netMsg(); return; }
+  if(!me || !st){ goOffline(); render(); msg("You're no longer in that game."); return; }
+  if(ended){ onlineSessionEnded(code); return; }
+  goOffline();
+  online = { code, rev: st.rev || 0, host:false, v:2 }; myRole = owner ? "owner" : me.role;
+  match = JSON.parse(st.match); hist = []; remoteClaims = cl;
+  // same account on this device: bring this account's players here
+  const moved = Object.keys(cl).filter(k=>claimOf(k) && claimOf(k).uid===user.uid && claimOf(k).dev!==deviceId);
+  if(moved.length){
+    const up = {}; moved.forEach(k=>{ up[`claims/${k}/dev`] = deviceId; });
+    try{ await gref(code).update(up); moved.forEach(k=>{ remoteClaims[k] = { uid:user.uid, dev:deviceId }; }); }catch(e){}
+  }
+  if(owner){
+    if(!pres || pres.dev===deviceId){ online.host = true; online.lobbyKey = null; }
+    else dialog = "takeover";
+  }
+  listen(); saveOnline(); screen = "game"; entry = ""; render();
 }
 async function rejoinOnline(){
   const s = savedOnline(); if(!s) return;
-  try{ await fbInit(); }catch(e){ msg("Couldn't reach the online service. Check your connection."); return; }
-  try{
-    const snap = await fb.ref(`games/${s.code}`).get(), d = snap.val();
-    if(!d || !d.state){ msg("That online game has ended."); goOffline(); render(); return; }
-    if(d.session && d.session.ended){ onlineSessionEnded(s.code); return; }
-    online = { code:s.code, rev:d.state.rev||0, host: d.session && d.session.host===deviceId };
-    match = JSON.parse(d.state.match); hist = JSON.parse(d.state.hist || "[]"); remoteClaims = d.claims || {};
-  }catch(e){ msg("Couldn't reach the online service. Check your connection."); return; }
-  listen(); screen = "game"; render();
+  try{ await fbInit(); }catch(e){ return netMsg(); }
+  if(!user) return;
+  return rejoinCode(s.code, s);
 }
-function toggleClaim(i){
-  if(!online) return;
-  const owner = remoteClaims[i];
-  if(owner && owner!==deviceId){ msg(`${match.players[i].name} is already playing on another device`); return; }
-  const ref = fb.ref(`games/${online.code}/claims/${i}`);
-  if(owner===deviceId){ delete remoteClaims[i]; ref.remove(); } else { remoteClaims[i] = deviceId; ref.set(deviceId); }
+async function takeOverScoreboard(){
+  if(!online || myRole!=="owner") return;
+  dialog = null; await resyncRev();
+  online.host = true; online.lobbyKey = null; hist = [];
+  startPresence(); render();
+  msg("This device is now the scoreboard");
+}
+async function toggleClaim(i){
+  if(!online || !user) return;
+  if(myRole==="spectator"){ msg("You're watching this game, so you can't take a player"); return; }
+  const c = claimOf(i), ref = gref(online.code, `claims/${i}`);
+  if(c && c.uid!==user.uid){ msg(`${match.players[i].name} is already playing on another device`); return; }
+  try{
+    if(c && c.dev===deviceId){ await ref.remove(); delete remoteClaims[i]; }
+    else { await ref.set({ uid:user.uid, dev:deviceId }); remoteClaims[i] = { uid:user.uid, dev:deviceId }; }
+  }catch(e){ msg(isDenied(e) ? "Someone else just took that player" : "Couldn't reach the online service. Check your connection."); }
   render();
+}
+/* owner: answer join requests, remove people, manage invitations */
+async function answerRequest(uid, allow, block){
+  if(!online || myRole!=="owner") return;
+  const r = joinRequests[uid]; if(!r) return;
+  const up = { [`requests/${uid}`]: null };
+  if(allow){ up[`members/${uid}`] = { role: r.role==="spectator" ? "spectator" : "player", name: String(r.name || "Player").slice(0,20) }; up[`results/${uid}/join`] = { ok:true, rev:0 }; }
+  else { up[`results/${uid}/join`] = { ok:false, rev:0, reason: block ? "The host blocked you from this game" : "The host didn't let you in" }; if(block) up[`blocked/${uid}`] = true; }
+  try{ await gref(online.code).update(up); }catch(e){ netMsg(); }
+}
+async function removeMember(uid){
+  if(!online || myRole!=="owner" || uid===user.uid) return;
+  const up = { [`members/${uid}`]: null, [`blocked/${uid}`]: true };
+  Object.keys(remoteClaims).forEach(k=>{ const c = claimOf(k); if(c && c.uid===uid) up[`claims/${k}`] = null; });
+  const nm = (gameMembers[uid]||{}).name || "That player";
+  try{ await gref(online.code).update(up); dialog = "share"; render(); msg(`${nm} was removed and can't rejoin this game`); }catch(e){ netMsg(); }
+}
+async function resetInvites(){
+  if(!online || myRole!=="owner") return;
+  try{ await gref(online.code, "secret").set({ playerKey:newInviteKey(), spectatorKey:newInviteKey() }); dialog = "share"; await loadInviteKeys(); render(); msg("New invitation links made. The old ones no longer work."); }
+  catch(e){ netMsg(); }
+}
+async function setJoinOpen(open){
+  if(!online || myRole!=="owner") return;
+  try{ await gref(online.code, "lobby/joinOpen").set(!!open); online.joinOpen = !!open; render(); }catch(e){ netMsg(); }
 }
 function claimRows(names, claims, mine){
   return names.map((n,i)=>{
-    const owner = claims[i], isMine = mine.includes(i), other = owner && owner!==deviceId && !isMine;
-    return `<button type="button" class="claim ${isMine?"on":""}" data-claim="${i}" ${other?"disabled":""}>
-      <span>${esc(n)}</span><span class="cs">${isMine ? "This phone" : other ? "Another phone" : "Open"}</span></button>`;
+    const c = claims[i] && typeof claims[i]==="object" ? claims[i] : null, isMine = mine.includes(i);
+    const mineOther = !isMine && c && user && c.uid===user.uid, other = !isMine && c && !mineOther;
+    return `<button type="button" class="claim ${isMine?"on":""}" data-claim="${i}" ${other?"disabled":""} aria-pressed="${isMine}">
+      <span>${esc(n)}</span><span class="cs">${isMine ? "This phone" : mineOther ? "Your other device" : other ? "Another player" : "Open"}</span></button>`;
   }).join("");
 }
+function requestBar(){
+  if(!online || myRole!=="owner") return "";
+  const reqs = Object.entries(joinRequests || {}); if(!reqs.length) return "";
+  return `<div class="reqbar" role="region" aria-label="Join requests"><div aria-live="polite">${reqs.map(([uid,r])=>`<div class="reqrow">
+    <span><b>${esc(r.name || "Someone")}</b> wants to ${r.role==="spectator" ? "watch" : "play"}</span>
+    <button type="button" class="primary small" data-req="allow" data-u="${esc(uid)}">Allow</button>
+    <button type="button" class="secondary small" data-req="deny" data-u="${esc(uid)}">Deny</button></div>`).join("")}</div></div>`;
+}
 function onlineOverlay(){
+  if(dialog==="join" && joinState && joinState.mode==="request"){
+    const j = joinState;
+    return `<div class="ov"><div class="sheet online-room" role="dialog" aria-modal="true" aria-labelledby="jh">
+      <div class="room-heading"><div class="label">Ask to join</div><h2 id="jh">Game ${esc(j.code)}</h2></div>
+      <div class="hint">The host will be asked to let you in.</div>
+      ${j.names.length ? `<ul class="lobbynames">${j.names.map((n,i)=>`<li>${esc(n)} <span class="cs">${j.open[i]===false ? "taken" : "open"}</span></li>`).join("")}</ul>` : ""}
+      <div class="label" id="jrole">Join as</div>
+      <div class="claims" role="radiogroup" aria-labelledby="jrole">
+        <button type="button" class="claim ${j.role==="player"?"on":""}" role="radio" aria-checked="${j.role==="player"}" data-jrole="player"><span>Player</span><span class="cs">Throw on this phone</span></button>
+        <button type="button" class="claim ${j.role==="spectator"?"on":""}" role="radio" aria-checked="${j.role==="spectator"}" data-jrole="spectator"><span>Spectator</span><span class="cs">Watch only</span></button></div>
+      <div class="btns"><button type="button" class="primary" data-act="confirmJoin">Ask the host</button>
+      <button type="button" class="secondary" data-act="closeDlg">Cancel</button></div></div></div>`;
+  }
+  if(dialog==="joinwait" && joinWait){
+    return `<div class="ov"><div class="sheet online-room" role="dialog" aria-modal="true" aria-labelledby="jw">
+      <h2 id="jw">Waiting for the host</h2><div class="hint" role="status" aria-live="polite">Your request to ${joinWait.role==="spectator" ? "watch" : "play"} game ${esc(joinWait.code)} has been sent. This screen moves on as soon as the host answers.</div>
+      <div class="btns"><button type="button" class="secondary" data-act="cancelJoin">Cancel request</button></div></div></div>`;
+  }
+  if(dialog==="takeover" && online){
+    return `<div class="ov"><div class="sheet online-room" role="dialog" aria-modal="true" aria-labelledby="tk">
+      <h2 id="tk">Scoreboard on another device</h2><div class="hint">This game's scoreboard is open on another of your devices. Take over the scoreboard here? The other device will just follow the game.</div>
+      <div class="btns"><button type="button" class="primary" data-act="takeOver">Take over here</button>
+      <button type="button" class="secondary" data-act="closeDlg">Just follow the game</button></div></div></div>`;
+  }
   if(dialog==="join" && joinState){
     const j = joinState;
     return `<div class="ov"><div class="sheet online-room" role="dialog" aria-modal="true" aria-labelledby="jh">
@@ -1215,14 +1518,24 @@ function onlineOverlay(){
       <button type="button" class="secondary" data-act="closeDlg">Cancel</button></div></div></div>`;
   }
   if(dialog==="share" && online && match){
-    const link = location.href.split("#")[0];
+    const owner = myRole==="owner", reqs = Object.entries(joinRequests || {});
+    const others = Object.entries(gameMembers || {}).filter(([uid])=>!user || uid!==user.uid);
     return `<div class="ov"><div class="sheet online-room" role="dialog" aria-modal="true" aria-labelledby="sh">
       <h2 id="sh">Online game</h2>
       <div class="codebig">${esc(online.code)}</div>
-      <div class="hint">Friends open <b>${esc(link)}</b>, tap Play Online (Beta), then enter this code to join.</div>
-      <button type="button" class="secondary" data-act="copyInvite">Copy invite</button>
-      <div class="label">Players on this phone</div>
-      <div class="claims">${claimRows(match.players.map(p=>p.name), remoteClaims, myClaims())}</div>
+      <div class="hint">Friends tap Play Online (Beta) and enter this code${owner ? ". You'll be asked to let them in." : "."}</div>
+      ${owner ? `<div class="label">Invitation links (join without asking)</div>
+      <div class="btns"><button type="button" class="secondary" data-act="copyInvite" ${inviteKeys?"":"disabled"}>Copy player link</button>
+      <button type="button" class="secondary" data-act="copyWatch" ${inviteKeys?"":"disabled"}>Copy spectator link</button></div>
+      <div class="hint">Anyone with a link can join straight away. Spectators can only watch. Share links privately.</div>
+      <div class="btns"><button type="button" class="ghost" data-act="resetInvites">Make new links</button>
+      <button type="button" class="ghost" data-act="${online.joinOpen===false ? "openJoin" : "closeJoin"}">${online.joinOpen===false ? "Open joining" : "Close joining"}</button></div>
+      ${reqs.length ? `<div class="label">Asking to join</div><div class="claims">${reqs.map(([uid,r])=>`<div class="claim"><span>${esc(r.name||"Someone")} <span class="cs">${r.role==="spectator"?"watch":"play"}</span></span>
+        <span><button type="button" class="primary small" data-req="allow" data-u="${esc(uid)}">Allow</button> <button type="button" class="secondary small" data-req="deny" data-u="${esc(uid)}">Deny</button> <button type="button" class="ghost small" data-req="block" data-u="${esc(uid)}">Block</button></span></div>`).join("")}</div>` : ""}
+      ${others.length ? `<div class="label">In this game</div><div class="claims">${others.map(([uid,mb])=>`<div class="claim"><span>${esc(mb.name||"Player")} <span class="cs">${mb.role==="spectator"?"watching":"playing"}</span></span>
+        <button type="button" class="ghost small" data-mem="remove" data-u="${esc(uid)}" aria-label="Remove ${esc(mb.name||"player")} from this game">Remove</button></div>`).join("")}</div>` : ""}` : ""}
+      ${myRole!=="spectator" ? `<div class="label">Players on this phone</div>
+      <div class="claims">${claimRows(match.players.map(p=>p.name), remoteClaims, myClaims())}</div>` : `<div class="hint">You're watching this game.</div>`}
       <div class="btns"><button type="button" class="primary" data-act="closeDlg">Done</button></div></div></div>`;
   }
   return "";
@@ -1245,11 +1558,11 @@ function recordIfOver(){
   if(done && !recordedIds.has(match.id)){
     const rec = buildRecord(match);
     recordedIds.add(match.id);
-    if(online){ fb.ref(`games/${online.code}/session/games/${match.id}`).set(JSON.stringify(rec)); }
+    if(online){ if(online.host) gref(online.code, `session/games/${match.id}`).set(JSON.stringify(rec)).catch(()=>{}); }
     else { const s = loadLocalSession() || { id: match.id, started: Date.now(), games: [] }; s.games = s.games.filter(g=>g.id!==rec.id).concat([rec]); saveLocalSession(s); }
   } else if(!done && recordedIds.has(match.id)){
     recordedIds.delete(match.id);
-    if(online) fb.ref(`games/${online.code}/session/games/${match.id}`).remove();
+    if(online){ if(online.host) gref(online.code, `session/games/${match.id}`).remove().catch(()=>{}); }
     else { const s = loadLocalSession(); if(s){ s.games = s.games.filter(g=>g.id!==match.id); saveLocalSession(s); } }
   }
 }
@@ -1673,7 +1986,8 @@ function abandonMatch(keep){
 async function endSession(){
   dialog = null;
   if(online){
-    await fb.ref(`games/${online.code}/session/ended`).set(Date.now());
+    if(myRole!=="owner"){ msg("Only the host can end the session"); return; }
+    await gref(online.code).update({ "session/ended": Date.now(), "lobby/ended": true });
     return; // every phone reacts to "ended" in watchSession
   }
   if(endKeep!==null){ if(unfinished()) abandonMatch(endKeep); endKeep = null; }
@@ -1692,7 +2006,7 @@ async function onlineSessionEnded(code){
     const snap = await fb.ref(`games/${code}/session`).get(), s = snap.val() || {};
     const games = Object.values(s.games||{}).map(g=>JSON.parse(g)).sort((a,b)=>a.date-b.date);
     summaryHtml = games.length ? reportHtml(games, null, null) : `<p>No finished games in this session.</p>`;
-    stopListening(); online = null; remoteClaims = {};
+    stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null;
     dialog = "summary"; screen = "home"; render();
     const r = await deliver(games, fb.ref(`games/${code}/session/sent`), games.length ? `${code}-${games[0].date}` : code);
     try{ localStorage.removeItem(ONLINE_KEY); }catch(e){}
@@ -1762,7 +2076,7 @@ function answerDD(d){
 let user = null;            // firebase auth user
 let account = null;         // { name, email, guests:{gid:{name,email}} }
 let mode = "local";         // "local" | "online" on the setup screen
-let authTab = "login", authBusy = false, authMsg = "";
+let authTab = "login", authBusy = false, authMsg = "", authDraft = { email:"", name:"" }, inviteChecked = false;
 let editing = null;         // { key|null, name, email, forRow } guest/me editor
 let confirmAct = null;      // { text, run } generic confirm dialog
 let accountRef = null;
@@ -1803,6 +2117,7 @@ async function startAuth(){
       if(!v.name) accountRef.child("name").set(account.name);
       if(screen==="loading" || screen==="auth") screen = "home";
       if(screen!=="game") render();
+      if(!inviteChecked){ inviteChecked = true; acceptInvite(); }
     });
     const so = savedOnline();
     if(so) fb.ref(`games/${so.code}/session/ended`).get().then(s=>{ if(s && s.val()) onlineSessionEnded(so.code); }).catch(()=>{});
@@ -1817,6 +2132,7 @@ async function doAuth(kind){
     catch(e){ authMsg = authError(e); }
     render(); return;
   }
+  authDraft = { email, name };
   if(kind==="signup" && !name){ authMsg = "Enter your name."; render(); return; }
   authBusy = true; authMsg = ""; render();
   try{
@@ -1923,8 +2239,8 @@ function renderAuth(){
     <div class="card">
       <div class="tabs two" role="tablist"><button type="button" role="tab" data-tab="login" aria-selected="${!su}">Log in</button><button type="button" role="tab" data-tab="signup" aria-selected="${su}">Create account</button></div>
       <form id="authform" class="aform" novalidate>
-        ${su ? `<label for="au-name">Your name</label><input id="au-name" maxlength="20" autocomplete="name" placeholder="How you show on the scoreboard">` : ""}
-        <label for="au-email">Email</label><input id="au-email" type="email" autocomplete="email" inputmode="email">
+        ${su ? `<label for="au-name">Your name</label><input id="au-name" maxlength="20" autocomplete="name" placeholder="How you show on the scoreboard" value="${esc(authDraft.name||"")}">` : ""}
+        <label for="au-email">Email</label><input id="au-email" type="email" autocomplete="email" inputmode="email" value="${esc(authDraft.email||"")}">
         <label for="au-pass">Password</label><input id="au-pass" type="password" autocomplete="${su?"new-password":"current-password"}" placeholder="${su?"At least 6 characters":""}">
         ${authMsg ? `<div class="amsg" role="alert">${esc(authMsg)}</div>` : ""}
         <button type="submit" class="primary" ${authBusy?"disabled":""}>${authBusy ? "One moment…" : su ? "Create account" : "Log in"}</button>
@@ -2801,30 +3117,33 @@ function camSaved(){ try{ return JSON.parse(localStorage.getItem(CAM_KEY) || "nu
 async function camLink(){
   try{ await fbInit(); }catch(e){ msg("Couldn't reach the online service. Check your connection."); return; }
   if(!user){ msg("Log in first"); return; }
-  let code = newCode();
-  try{
-    for(let k=0;k<6;k++){ const s = await fb.ref(`games/${code}`).get(); if(!s.exists()) break; code = newCode(); }
-    await fb.ref(`games/${code}/cam`).set({ host: deviceId, created: firebase.database.ServerValue.TIMESTAMP });
-  }catch(e){ msg("Couldn't set up the camera link. Check your connection."); return; }
-  cam = { code }; try{ localStorage.setItem(CAM_KEY, JSON.stringify(cam)); }catch(e){}
+  let code = null;
+  for(let k=0;k<8 && !code;k++){
+    const c = newCode();
+    try{ await fb.ref(`cams/${c}`).set({ owner: user.uid, created: firebase.database.ServerValue.TIMESTAMP }); code = c; }
+    catch(e){ if(!isDenied(e)){ msg("Couldn't set up the camera link. Check your connection."); return; } }   // code in use: try another
+  }
+  if(!code){ msg("Couldn't set up the camera link. Try again."); return; }
+  cam = { code, v:2 }; try{ localStorage.setItem(CAM_KEY, JSON.stringify(cam)); }catch(e){}
   await camListen(); render();
 }
 function camUnlink(){
   camStop();
-  if(cam && fb) fb.ref(`games/${cam.code}/cam`).remove().catch(()=>{});
+  if(cam && fb && cam.v===2) fb.ref(`cams/${cam.code}`).remove().catch(()=>{});
   cam = null; camVisit = null; try{ localStorage.removeItem(CAM_KEY); }catch(e){}
   render();
 }
 function camStop(){ camRefs.forEach(r=>r.off()); camRefs = []; }
 async function camListen(){
   camStop(); if(!cam || !fb) return;
-  const base = fb.ref(`games/${cam.code}/cam`), turns = base.child("turns"), live = base.child("visit");
+  const base = fb.ref(`cams/${cam.code}`), turns = base.child("turns"), live = base.child("visit");
   try{ await turns.remove(); }catch(e){}          // drop anything left over from before
   live.on("value", s=>{ camVisit = s.val(); if(screen==="game") render(); });
   turns.on("child_added", s=>{ const t = s.val(); s.ref.remove().catch(()=>{}); camVisit = null; if(t) camApply(Object.values(t.darts || {})); });
   camRefs = [live, turns]; camInfoLast = "";
 }
 cam = camSaved();
+if(cam && cam.v!==2){ cam = null; try{ localStorage.removeItem(CAM_KEY); }catch(e){} setTimeout(()=>msg("Please link the camera again (the camera link was updated)"), 1500); }
 (function camWait(){ if(!cam) return; if(fb && user) camListen(); else setTimeout(camWait, 1000); })();
 
 // tell the camera phone who is up
@@ -2844,7 +3163,7 @@ function camInfo(){
     } else o.line = match && match.over ? "Game over" : "No game running";
   }catch(e){}
   const k = JSON.stringify(o); if(k===camInfoLast) return; camInfoLast = k;
-  fb.ref(`games/${cam.code}/cam/info`).set(o).catch(()=>{});
+  fb.ref(`cams/${cam.code}/info`).set(o).catch(()=>{});
 }
 function camChip(){
   if(!cam) return "";
@@ -3982,7 +4301,7 @@ function renderOverlay(){
       <div class="dchoice" style="grid-template-columns:1fr 1fr"><button type="button" data-act="rematchGo" data-ft="bull" style="font-size:22px">Bull-off</button><button type="button" data-act="rematchGo" data-ft="random" style="font-size:22px">Random</button></div>
       <button type="button" class="secondary" data-act="closeDlg">Cancel</button></div></div>`;
   }
-  if(dialog==="share") return onlineOverlay();
+  if(dialog==="share" || dialog==="takeover") return onlineOverlay();
   if(dialog==="quit") return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qh">
     <h2 id="qh">Menu</h2><div class="hint">Leaving keeps this match saved on this device, so you can resume it from the start screen.</div>
     <div class="btns"><button type="button" class="secondary" data-act="rules">How to play ${esc(shortName(match.game))}</button>
@@ -4339,7 +4658,7 @@ function renderOnlineLobby(){
     ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
     <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
     <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
-    </div>${dialog==="join"?onlineOverlay():sessionOverlay()}`;
+    </div>${["join","joinwait"].includes(dialog)?onlineOverlay():sessionOverlay()}`;
 }
 function render(){
   if(cam) setTimeout(camInfo, 0);
@@ -4354,8 +4673,11 @@ function render(){
     botLock(); botCheck();
     if(online && !match.over && !isMyTurn()){
       const dock = app.querySelector(".dock");
-      if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg">Waiting for ${esc(whoName())}…</div>`); }
+      const mineUp = !online.host && myClaims().includes(match.cur);
+      const why = !hostPresence && !online.host ? "Scoreboard offline: waiting for the host" : mineUp ? `${esc(whoName())}: the host's scoreboard enters this turn` : `Waiting for ${esc(whoName())}…`;
+      if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg" role="status" aria-live="polite">${why}</div>`); }
     }
+    if(online && myRole==="owner"){ const rb = requestBar(); if(rb) app.insertAdjacentHTML("beforeend", rb); }
   } else if(screen==="loading") app.innerHTML = `<div class="wrap narrow"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1><div class="hint">Loading…</div></div>`;
   else if(screen==="auth") renderAuth();
   else if(screen==="home" && profilesOn()) renderHome();
@@ -4403,10 +4725,13 @@ app.addEventListener("click", e=>{
   if(d.act==="clearDefault"){ prefs.defaults = null; prefs.startWith = "last"; savePrefs(); render(); return; }
   if(prefs.wake && !wakeLock) syncWake();
   if(screen==="game" && (prefs.sound || prefs.vibrate) && b.closest(".dock,.board,.cg,.ov")) tapFeedback();
+  if(d.jrole && joinState && joinState.mode==="request"){ joinState.role = d.jrole==="spectator" ? "spectator" : "player"; render(); return; }
+  if(d.req && d.u){ answerRequest(d.u, d.req==="allow", d.req==="block"); return; }
+  if(d.mem==="remove" && d.u){ const nm = (gameMembers[d.u]||{}).name || "this player"; askConfirm(`Remove ${nm} from this game? They won't be able to rejoin it.`, "Remove", ()=>removeMember(d.u)); return; }
   if(d.claim!==undefined){
     const i = +d.claim;
     if(dialog==="join" && joinState){
-      const owner = joinState.claims[i]; if(owner && owner!==deviceId) return;
+      const c = joinState.claims[i]; if(c && typeof c==="object" && (!user || c.uid!==user.uid)) return;
       if(joinState.pick.includes(i)){ joinState.pick = joinState.pick.filter(x=>x!==i); delete joinState.links[i]; }
       else { joinState.pick = joinState.pick.concat([i]); if(!Object.values(joinState.links).includes(meKey())) joinState.links[i] = meKey(); }
       render();
@@ -4422,8 +4747,9 @@ app.addEventListener("click", e=>{
   if(d.reset){ const p = personByKey(d.reset); askConfirm(`This deletes every saved session for ${p.name}. Their stats start again from zero.`, "Reset stats", async()=>{ await fb.ref(`${basePath(d.reset)}/history`).remove(); msg(`${p.name}'s stats were reset`); }); return; }
   if(d.del){ const p = personByKey(d.del); askConfirm(`This deletes ${p.name} and all of their stats.`, "Delete player", async()=>{ await fb.ref(basePath(d.del)).remove(); msg(`${p.name} was deleted`); }); return; }
   if(d.delhist){ const key = careerView.key, sid = d.delhist; askConfirm("This removes that session's games from these stats.", "Remove session", async()=>{ await fb.ref(`${basePath(key)}/history/${sid}`).remove(); await showCareer(key); }); return; }
+  if(online && screen==="game" && match && !online.host && ["nextLeg","rematch","rematchGo","corkWin","corkGame","nextGame","undo"].includes(d.act)){ msg("The host's scoreboard does that"); return; }
   if(online && screen==="game" && match){
-    const free = ["quit","rules","closeRules","closeDlg","toSetup","share","copyInvite","nextLeg","rematch","undo","endConfirm","endSession","closeSummary","nextGame","doConfirm","cancelEdit","home","corkWin","corkGame","rematchGo"];
+    const free = ["quit","rules","closeRules","closeDlg","toSetup","share","copyInvite","copyWatch","takeOver","resetInvites","closeJoin","openJoin","cancelJoin","nextLeg","rematch","undo","endConfirm","endSession","closeSummary","nextGame","doConfirm","cancelEdit","home","corkWin","corkGame","rematchGo"];
     if(d.act==="undo" || (d.act==="back" && !entry)){
       if(match.by!==deviceId){ msg("Only the phone that entered the last score can undo it"); return; }
     } else if(!free.includes(d.act) && !match.over && !isMyTurn()){ msg(`It's ${match.players[match.cur].name}'s turn`); return; }
@@ -4503,10 +4829,18 @@ app.addEventListener("click", e=>{
     case "confirmJoin": confirmJoin(); break;
     case "rejoin": rejoinOnline(); break;
     case "forget": goOffline(); render(); break;
-    case "share": dialog = "share"; render(); break;
+    case "share": dialog = "share"; render(); loadInviteKeys(); break;
+    case "cancelJoin": cancelJoinRequest(); break;
+    case "takeOver": takeOverScoreboard(); break;
+    case "resetInvites": askConfirm("Make new invitation links? The current links stop working. People already in the game stay in.", "Make new links", resetInvites); break;
+    case "closeJoin": setJoinOpen(false); break;
+    case "openJoin": setJoinOpen(true); break;
+    case "copyWatch":
     case "copyInvite": {
-      const text = `Join my darts game: ${location.href.split("#")[0]} (code ${online ? online.code : ""})`;
-      try{ navigator.clipboard.writeText(text).then(()=>msg("Invite copied"), ()=>msg(text)); }catch(err){ msg(text); }
+      const kind = d.act==="copyWatch" ? "spectator" : "player", link = inviteLink(kind);
+      if(!link){ msg("Getting the links… try again in a moment"); loadInviteKeys(); break; }
+      const text = kind==="spectator" ? `Watch my darts game: ${link}` : `Join my darts game: ${link}`;
+      try{ navigator.clipboard.writeText(text).then(()=>msg(kind==="spectator" ? "Spectator link copied" : "Player link copied"), ()=>msg("Couldn't copy the link")); }catch(err){ msg("Couldn't copy the link"); }
       break;
     }
     case "undo": undo(); break;
@@ -4525,7 +4859,7 @@ app.addEventListener("click", e=>{
     case "corkGame": corkGame(d.g); break;
     case "quit": dialog = "quit"; render(); break;
     case "closeDlg": dialog = null; render(); break;
-    case "toSetup": dialog = null; screen = profilesOn() ? "home" : "setup"; stopListening(); online = null; remoteClaims = {}; render(); break;
+    case "toSetup": dialog = null; screen = profilesOn() ? "home" : "setup"; stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null; render(); break;
     case "rematch": dialog = "rematch"; render(); break;
     case "rematchGo": {
       const pv = match;
