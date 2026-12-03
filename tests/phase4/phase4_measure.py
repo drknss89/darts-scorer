@@ -78,7 +78,7 @@ def new_client(br):
         dd = delta(s0, snap(devs))
         lat = {d.label: (d.pg.evaluate(f"()=>(window.__rv||{{}})[{r0+1}]||0") - t0) for d in devs if d is not T and d is not A}
         size = len(admin("GET", f"games/{code}/state/match", NS_NEW) or "")
-        return dict(who=who, rev=r0 + 1, bytes=dd, latency_ms=lat, match_bytes=size)
+        return dict(who=who, rev=r0 + 1, bytes=dd, latency_ms=lat, match_bytes=size, full_bytes=A.E("JSON.stringify(match).length"))
     def run(label, n):
         rows = []
         for k in range(n):
@@ -90,10 +90,18 @@ def new_client(br):
     settle(rev()); visit("host", 26); visit("guest", 26)          # warm up
     fresh = run("fresh", 6)
     # grown match: the host loads a long match (earlier legs padded), then the same visits
-    for target in (100_000, 390_000):
+    for target in (100_000, 390_000, 1_500_000):
         big = grow(A.E("JSON.stringify(match)"), target)
+        s0 = snap(devs)
         A.E(f"snapshot(); match = JSON.parse({json.dumps(big)}); save(); render()"); settle(rev())
+        M[f"new/load{target//1000}k"] = delta(s0, snap(devs))            # the one write that sends the new history (blocks) once
         run(f"grown{target//1000}k", 3)
+    # a spectator joining a 1.5 MB match: downloads it once
+    L = wire(Dev(br, "late")); L.open().auth("m4@example.com", "Lee Late")
+    l0 = L.down; L.click(".home-online"); L.pg.fill("#joincode", code); L.click('[data-act="join"]'); until(lambda: L.pg.locator('.ov [data-act="confirmJoin"]').count(), 8)
+    L.click('.ov [data-jrole="spectator"]'); L.click('[data-act="confirmJoin"]'); until(lambda: A.pg.locator('.reqbar [data-req="allow"]').count(), 8); A.click('.reqbar [data-req="allow"]')
+    until(lambda: L.E("match && match.tlog.length") == A.E("match.tlog.length"), 60)
+    STORE["new/late_join_download"] = L.down - l0; STORE["new/late_join_match_bytes"] = A.E("JSON.stringify(match).length"); L.ctx.close()
     # storage of the whole game node after this session
     node = admin("GET", f"games/{code}", NS_NEW)
     STORE["new/storage"] = {k: len(json.dumps(v, separators=(",", ":"))) for k, v in (node or {}).items()}
@@ -150,7 +158,7 @@ def old_client(br):
 def summarise():
     out = {}
     for key, rows in M.items():
-        if not isinstance(rows, list): continue
+        if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict) or "bytes" not in rows[0]: continue
         for who in ("host", "guest", None):
             rs = [r for r in rows if r.get("who") == who] if who else rows
             if not rs: continue
@@ -162,7 +170,7 @@ def summarise():
             for r in rs:
                 for dev, v in (r.get("latency_ms") or {}).items(): lat.setdefault(dev, []).append(v)
             lat = {dev: dict(p50=statistics.median(v), p95=sorted(v)[max(0, int(len(v) * 0.95) - 1)], max=max(v), n=len(v)) for dev, v in lat.items()}
-            out[f"{key}/{who or 'all'}"] = dict(n=len(rs), match_bytes=statistics.median(r["match_bytes"] for r in rs),
+            out[f"{key}/{who or 'all'}"] = dict(n=len(rs), match_bytes=statistics.median(r["match_bytes"] for r in rs), full_bytes=statistics.median(r.get("full_bytes", r["match_bytes"]) for r in rs),
                                                  hist_bytes=statistics.median(r.get("hist_bytes", 0) for r in rs), per_device=per_dev, latency_ms=lat)
             if who is None: break
     return out

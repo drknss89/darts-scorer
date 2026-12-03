@@ -1069,11 +1069,11 @@ let settings = { game:"501", inMode:"straight", outMode:"double", points:true, l
 let match = null, hist = [], screen = "setup", dialog = null, entry = "", pending = null, mod = 1;
 
 /* ---------- storage ---------- */
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:hist.slice(-60)})); }catch(e){} recordIfOver(); if(online && screen==="game") pushState(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:HS()})); }catch(e){} recordIfOver(); if(online && screen==="game") pushState(); }
 function load(){
   try{
     const d = JSON.parse(localStorage.getItem(KEY) || "null");
-    if(d){ if(d.settings) settings = Object.assign(settings, d.settings); if(d.match){ match = d.match; hist = d.hist || []; } }
+    if(d){ if(d.settings) settings = Object.assign(settings, d.settings); if(d.match){ match = d.match; hist = Hist.from(d.hist || []); } }
   }catch(e){}
 }
 
@@ -1149,7 +1149,10 @@ function isMyTurn(){
 function saveOnline(){ try{ if(online) localStorage.setItem(ONLINE_KEY, JSON.stringify({ code:online.code, v:2 })); else localStorage.removeItem(ONLINE_KEY); }catch(e){} }
 function savedOnline(){ try{ return JSON.parse(localStorage.getItem(ONLINE_KEY) || "null"); }catch(e){ return null; } }
 const phaseOf = m => m && m.over && m.over.type==="match" ? "over" : "play";
-function stateDoc(rev){ return { match: JSON.stringify(match), rev, by: user.uid, cur: Math.max(0, Math.min(7, +match.cur || 0)), phase: phaseOf(match), updated: TS() }; }
+function stateWrites(rev){
+  const a = arcState();
+  return Object.assign({ state: { match: a.active, arc: a.arc, rev, by: user.uid, cur: Math.max(0, Math.min(7, +match.cur || 0)), phase: phaseOf(match), updated: TS() } }, a.up);
+}
 function lobbyBits(){
   const names = {}, open = {};
   (match ? match.players : []).slice(0,8).forEach((p,i)=>{ names[i] = String(p.name || `Player ${i+1}`).slice(0,20); open[i] = !claimOf(i); });
@@ -1171,20 +1174,21 @@ function applyClaimProfiles(){
   });
   if(changed){ save(); render(); }
 }
-/* the database refuses a match over 400 KB (rules CAP_MATCH; measured: about 225 legs of 2-player 501, 32 legs of
-   8-player Cricket). Say so plainly instead of a misleading "not the scoreboard" error. */
+/* the database refuses a state over 400 KB (rules CAP_MATCH). Since Phase 4B only the newest turn-log entries
+   travel in the state (measured at most ~9 KB), so this is a last-resort guard: say so plainly instead of a
+   misleading "not the scoreboard" error. */
 const MATCH_CAP = 400000;
-const tooBigOnline = () => !!match && JSON.stringify(match).length > MATCH_CAP;
+const tooBigOnline = () => { if(!match) return false; const n = arcCount(match); return JSON.stringify(n ? Object.assign({}, match, { tlog: match.tlog.slice(n*ARC_B) }) : match).length > MATCH_CAP; };
 let bigWarned = null;
 function warnTooBig(){ if(bigWarned===match.id) return; bigWarned = match.id; announce("This match is now too long to send online. The scoreboard keeps counting, but other phones stop updating. Start a new game to play on together.", true); }
 function pushState(){
   if(!online || !online.host || online.creating || replaying || !fb || !match || !user) return;
   if(tooBigOnline()){ warnTooBig(); return; }
   const rev = (online.rev || 0) + 1; online.rev = rev; revAuthor[rev] = "host";
-  gref(online.code).update(Object.assign({ state: stateDoc(rev) }, undoWrites(), promptWrites())).catch(e=>{
-    undoCache = {}; promptCache = {};
-    resyncRev();
-    msg(isDenied(e) ? "This device isn't the scoreboard for this game any more." : "Couldn't send that. Check your connection and try again.");
+  commitStart();
+  gref(online.code).update(Object.assign(stateWrites(rev), undoWrites(), promptWrites())).then(()=>commitEnd(null), e=>{
+    if(isDenied(e) && hostPresence && hostPresence.dev!==deviceId) msg("This device isn't the scoreboard for this game any more.");
+    commitEnd(e);
   });
   syncLobby();
 }
@@ -1201,8 +1205,9 @@ function stopPresence(){
   if(connRef){ connRef.off(); connRef = null; }
   if(presenceRef){ presenceRef.onDisconnect().cancel().catch(()=>{}); presenceRef = null; }
 }
-function stopListening(){
+function stopListening(keepArc){
   if(gameRef){ ["state","claims","members","requests","presence/host","session/ended","lobby/joinOpen","blocked"].forEach(p=>gameRef.child(p).off()); gameRef = null; }
+  if(!keepArc) arcUnfollow();
   if(resultRef){ resultRef.off(); resultRef = null; }
   stopPresence(); stopIntents();
 }
@@ -1212,15 +1217,18 @@ function lostAccess(code){
   msg(`You're no longer in game ${code}.`);
 }
 function listen(){
-  stopListening();
+  stopListening(true);   // the block listener stays: arcFollow switches it if this is another game
   const code = online.code; gameRef = gref(code);
   gameRef.child("state").on("value", snap=>{
     const d = snap.val(); if(!d || !online || online.code!==code) return;
+    if(d.arc) arcFollow(code, d.arc.m);
     if(!online.host){ if(gOut.length){ hostLatest = d; return; } applyHostState(d, false); return; }
     if(d.by===user.uid && d.rev<=online.rev) return; // our own write coming back
+    const m = assemble(d);
+    if(!m){ arcPark(d, ()=>{ if(online && online.host && (d.rev||0)>=(online.rev||0)){ online.rev = d.rev || 0; match = assemble(d) || match; if(screen==="game") render(); } }); return; }
     online.rev = Math.max(online.rev || 0, d.rev || 0);
-    match = JSON.parse(d.match); entry = ""; pending = null;
-    try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist})); }catch(e){}
+    match = m; entry = ""; pending = null;
+    try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:HS()})); }catch(e){}
     if(screen==="game") render();
   }, ()=>lostAccess(code));
   gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; applyClaimProfiles(); syncLobby(); if(screen==="game") render(); }, ()=>{});
@@ -1243,10 +1251,10 @@ function listen(){
   if(myRole==="owner") gameRef.child("blocked").on("value", snap=>{ gameBlocked = snap.val() || {}; if(dialog==="share") render(); }, ()=>{});
   if(online.host){ startPresence(); startIntents(); }
 }
-function goOffline(){
-  stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; hostPresence = null;
+function goOffline(keepArc){
+  stopListening(keepArc); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; hostPresence = null;
   myRole = null; inviteKeys = null; joinWait = null; gameBlocked = {}; sideUi = {}; revAuthor = {}; lastIntent = {};
-  gBuf = []; gOut = []; hostLatest = null; undoCache = {}; promptCache = {}; saveOnline();
+  gBuf = []; gOut = []; hostLatest = null; undoCache = {}; promptCache = {}; if(!keepArc) arcReset(null); commitsOut = 0; commitFail = null; gReset = false; saveOnline();
 }
 const myName = () => String((account && account.name) || (user && user.displayName) || "Player").slice(0,20);
 async function hostOnline(){
@@ -1268,7 +1276,7 @@ async function hostOnline(){
         secret: { playerKey:newInviteKey(), spectatorKey:newInviteKey() },
         [`members/${user.uid}`]: { role:"player", name:myName() },
         "claims/0": { uid:user.uid, dev:deviceId },
-        state: stateDoc(1),
+        ...stateWrites(1),
         "session/host": user.uid
       });
     }catch(e){ if(isDenied(e)) continue; online = null; myRole = null; remoteClaims = {}; netMsg(); render(); return; }   // code taken: try another
@@ -1381,9 +1389,10 @@ async function enterGame(code, role, st, cl){
     cl = cl || (await gref(code, "claims").get()).val() || {};
   }catch(e){ if(isDenied(e)) msg("You're not in that game."); else netMsg(); return; }
   if(!st){ msg("That game has ended."); return; }
-  goOffline();
+  let full; try{ full = await loadFull(code, st); }catch(e){ netMsg(); return; }
+  goOffline(true);   // keep the blocks just loaded (and their listener)
   online = { code, rev: st.rev || 0, host:false, v:2 }; myRole = role;
-  match = JSON.parse(st.match); hist = []; remoteClaims = Object.assign({}, cl); gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true };
+  match = full; hist = []; remoteClaims = Object.assign({}, cl); gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true };
   listen(); saveOnline(); joinState = null; dialog = null; screen = "game"; entry = "";
   render();
 }
@@ -1423,9 +1432,10 @@ async function rejoinCode(code, saved){
   }catch(e){ if(isDenied(e)){ goOffline(); render(); msg("You're no longer in that game."); } else netMsg(); return; }
   if(!me || !st){ goOffline(); render(); msg("You're no longer in that game."); return; }
   if(ended){ onlineSessionEnded(code); return; }
-  goOffline();
+  let full; try{ full = await loadFull(code, st); }catch(e){ netMsg(); return; }
+  goOffline(true);   // keep the blocks just loaded (and their listener)
   online = { code, rev: st.rev || 0, host:false, v:2 }; myRole = owner ? "owner" : me.role;
-  match = JSON.parse(st.match); hist = []; remoteClaims = cl; gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true };
+  match = full; hist = []; remoteClaims = cl; gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true };
   // same account on this device: bring this account's players here
   const moved = Object.keys(cl).filter(k=>claimOf(k) && claimOf(k).uid===user.uid && claimOf(k).dev!==deviceId);
   if(moved.length){
@@ -1580,7 +1590,7 @@ function onlineOverlay(){
    state + result + intent removal in one atomic update. The scoreboard's state always wins. */
 const EV_KEYS = ["dd","rg","bobs","pick","kn","hm","hd","hmm","ch","cofin","digit","op","remainder","score","fin","n","m","i","g"];
 const EV_MAIN = ["dd","rg","bobs","pick","kn","hm","hd","ch","cofin","digit","op","remainder","score","fin","n"];
-const EV_ACTS = ["reverseZero","undo","back","enter","crest","rand","reuse","cancelFin","cancelCo","coEndGo","nextLeg","corkWin","corkGame"];
+const EV_ACTS = ["uireset","reverseZero","undo","back","enter","crest","rand","reuse","cancelFin","cancelCo","coEndGo","nextLeg","corkWin","corkGame"];
 const PROMPT_EV = e => e.dd!==undefined || e.fin!==undefined || e.cofin!==undefined || e.act==="cancelFin" || e.act==="cancelCo";
 function gameEvent(d){
   const e = {};
@@ -1607,6 +1617,7 @@ function applyEvent(e){
   if(e.fin!==undefined){ finish(+e.fin); return; }
   if(e.n!==undefined){ throwDart(+e.n, +e.m); return; }
   switch(e.act){
+    case "uireset": entry = ""; pending = null; ddAsk = null; coAsk = null; mod = 1; break;   // a phone that reset its screen (Phase 4B)
     case "reverseZero": if(reverseReady() && !entry && reverseKind()==="down"){ entry = "0"; render(); } break;
     case "undo": undo(); break;
     case "back": if(entry){ entry = entry.slice(0,-1); render(); } else undo(); break;
@@ -1631,6 +1642,7 @@ let gBuf = [], gOut = [], gSide = null, hostLatest = null, gWatch = null;
 /* gSent: this phone's typing/questions as the scoreboard holds them after our last move ({side:"*"} = any player: a new game).
    Keys that change nothing and bring the phone back to that state (typed, then deleted) are dropped, so the buffer stays short. */
 let gSent = null;
+let gReset = false;   // this phone reset its screen (rejected/failed move): the next move tells the scoreboard to do the same
 const uiNow = () => JSON.stringify({ entry, pending, ddAsk, coAsk, mod });
 const UI_CLEAN = JSON.stringify({ entry:"", pending:null, ddAsk:null, coAsk:null, mod:1 });
 /* kept: nothing typed half-way, so the scoreboard keeps that state through a reload (open questions are saved in prompts/) */
@@ -1654,7 +1666,7 @@ function gameTap(e){
   else if(gSent && gSent.kept && (gSent.side==="*" || gSent.side===side) && uiNow()===gSent.ui) gBuf = [];
 }
 async function sendIntent(side){
-  const calls = JSON.stringify(gBuf); gBuf = [];
+  const calls = JSON.stringify(gReset ? [{ act:"uireset" }].concat(gBuf) : gBuf); gBuf = []; gReset = false;
   if(calls.length>2048){ msg("That was too much at once. Try again."); guestResync(true); return; }
   const ref = gref(online.code, "intents").push(), id = ref.key, code = online.code;
   gSent = sentUi(side);
@@ -1675,19 +1687,22 @@ async function sendIntent(side){
 }
 /* show the scoreboard's state: after our own intents (keep this phone's prompt state) or after a rejection (reset) */
 function guestResync(reset){
-  if(reset){ entry = ""; pending = null; ddAsk = null; coAsk = null; mod = 1; }
+  // a reset screen: the next move starts with "uireset", so the scoreboard drops this player's half-typed entry and questions too
+  if(reset){ entry = ""; pending = null; ddAsk = null; coAsk = null; mod = 1; gBuf = []; gReset = true; gSent = { side:"*", ui:UI_CLEAN, kept:true }; }
   const d = hostLatest; hostLatest = null;
   if(d) applyHostState(d, !reset);
   else if(reset) gref(online.code, "state").get().then(s=>{ if(s.exists()) applyHostState(s.val(), false); }).catch(()=>{});
 }
 function applyHostState(d, keepUi){
   if(!online || !d || (d.rev || 0) < (online.rev || 0)) return;
+  const full = assemble(d);
+  if(!full){ if(d.arc) arcFollow(online.code, d.arc.m); arcPark(d, ()=>applyHostState(d, keepUi)); return; }   // blocks still on their way
   online.rev = d.rev || 0;
   const prevId = match && match.id;
-  match = JSON.parse(d.match); hist = [];
+  match = full; hist = [];
   if(prevId!==match.id){ entry = ""; pending = null; ddAsk = null; coAsk = null; mod = 1; gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true }; }   // a new game: no questions carried over
   else if(!keepUi){ entry = ""; pending = null; }
-  try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist})); }catch(e){}
+  try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:HS()})); }catch(e){}
   if(screen==="game") render();
 }
 function setBusy(){ const d = app.querySelector(".dock"); if(d) d.setAttribute("aria-busy", gOut.length ? "true" : "false"); }
@@ -1713,6 +1728,7 @@ function eventProblem(e, side, dev, uid){
      || bad("pick", int(e.pick,1,25)) || bad("kn", int(e.kn,0,25)) || bad("hm", int(e.hm,1,3)) || bad("hd", int(e.hd,0,25)) || bad("hmm", int(e.hmm,1,3))
      || bad("ch", int(e.ch,1,25)) || bad("cofin", int(e.cofin,1,9)) || bad("remainder", int(e.remainder,0,7)) || bad("i", int(e.i,0,7)) || bad("g", ["501","cricket"].includes(e.g)))
     return "That isn't a possible entry";
+  if(e.act==="uireset") return null;        // only clears this player's own half-typed entry and questions
   if(e.act==="undo" || (e.act==="back" && !entry)) return match.by===dev || (match.byu && match.byu===uid) ? null : "Only the player who entered the last score can undo it";
   if(e.dd!==undefined) return ddAsk ? null : "There's no darts-at-double question to answer";
   if(e.fin!==undefined || e.act==="cancelFin") return pending ? null : "There's no checkout question to answer";
@@ -1731,7 +1747,7 @@ function runIntent(side, dev, events, uid){
   const saved = { entry, pending, ddAsk, coAsk, mod, dialog, confirmAct };
   const ui = sideUi[side] || { entry:"", pending:null, ddAsk:null, coAsk:null, mod:1 };
   entry = ui.entry; pending = ui.pending; ddAsk = ui.ddAsk; coAsk = ui.coAsk; mod = ui.mod;
-  const m0 = JSON.stringify(match), h0 = hist.slice();
+  const m0 = JSON.stringify(match), h0 = HS().clone();
   let err = null; replaying = { dev, side, uid };
   try{
     for(const e of events){ err = eventProblem(e, side, dev, uid); if(err) break; applyEvent(e); }
@@ -1764,16 +1780,199 @@ async function processIntent(code, id, it){
   }
   if(!err){
     lastIntent[it.uid] = id;
-    const m0 = JSON.stringify(match), h0 = hist.slice(), u0 = sideUi[it.side];
+    const m0 = JSON.stringify(match), h0 = HS().clone(), u0 = sideUi[it.side];
     err = runIntent(it.side, c.dev, events, it.uid);
     if(!err && tooBigOnline()){ match = JSON.parse(m0); hist = h0; sideUi[it.side] = u0; err = "This match is too long to send online"; warnTooBig(); }
   }
   if(err){ try{ await gref(code).update(reply(false, err)); }catch(x){} return; }
   const rev = (online.rev || 0) + 1; online.rev = rev; revAuthor[rev] = it.side;
-  try{ await gref(code).update(Object.assign({ state: stateDoc(rev) }, undoWrites(), promptWrites(), reply(true))); }
-  catch(x){ await resyncRev(); msg("Couldn't save a player's turn. Check your connection."); }
-  try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist})); }catch(x){}
+  commitStart();
+  try{ await gref(code).update(Object.assign(stateWrites(rev), undoWrites(), promptWrites(), reply(true))); commitEnd(null); }
+  catch(x){ try{ await gref(code).update(reply(false, "That move couldn't be saved online")); }catch(y){} commitEnd(x); }
+  try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:HS()})); }catch(x){}
   recordIfOver(); syncLobby();
+  if(screen==="game") render();
+}
+
+/* ---------- Phase 4B: undo history as small diffs, completed turn history sent once ----------
+   Hist: the undo history. The newest step is kept whole; every older step is a reverse diff
+   (jdiff/jpatch, byte-identical). Same API the app used on the plain array (push, pop, shift, length),
+   plus at(k) (k = 1 newest), clone(), tail(n). 400 steps of a long match cost kilobytes, not hundreds of MB. */
+class Hist {
+  constructor(){ this.d = []; this.top = null; this.o = null; }     // o: parsed newest step (never shared)
+  get length(){ return this.top===null ? 0 : this.d.length + 1; }
+  push(s){
+    const n = JSON.parse(s);
+    if(this.top!==null) this.d.push(JSON.stringify(jdiff(n, this.o || JSON.parse(this.top))));
+    this.top = s; this.o = n; return this.length;
+  }
+  pop(){
+    if(this.top===null) return undefined;
+    const s = this.top;
+    if(this.d.length){ this.o = jpatch(this.o || JSON.parse(s), JSON.parse(this.d.pop())); this.top = JSON.stringify(this.o); }
+    else { this.top = null; this.o = null; }
+    return s;
+  }
+  shift(){ if(this.d.length) this.d.shift(); else { this.top = null; this.o = null; } }
+  at(k){
+    if(k<1 || k>this.length) return undefined;
+    let o = JSON.parse(this.top);
+    for(let i=1;i<k;i++) o = jpatch(o, JSON.parse(this.d[this.d.length-i]));
+    return JSON.stringify(o);
+  }
+  clone(){ const h = new Hist(); h.d = this.d.slice(); h.top = this.top; return h; }
+  tail(n){ const h = this.clone(); while(h.length>n) h.shift(); return h; }
+  slice(a, b){                                   // whole steps, oldest first (tests and tools)
+    const out = []; let o = this.top===null ? null : JSON.parse(this.top);
+    for(let i=this.length-1;i>=0;i--){ out[i] = JSON.stringify(o); if(i>0) o = jpatch(o, JSON.parse(this.d[i-1])); }
+    return out.slice(a, b);
+  }
+  toJSON(){ return { v:2, d:this.d, top:this.top }; }
+  static from(x){
+    if(x instanceof Hist) return x;
+    const h = new Hist();
+    if(Array.isArray(x)) x.forEach(s=>{ if(typeof s==="string") h.push(s); });
+    else if(x && x.v===2 && Array.isArray(x.d)){ h.d = x.d.slice(); h.top = typeof x.top==="string" ? x.top : null; if(h.top===null) h.d = []; }
+    return h;
+  }
+}
+function HS(){ if(!(hist instanceof Hist)) hist = Hist.from(hist); return hist; }
+
+/* Archive: state/match carries the match with only its newest turn-log entries. Older entries live in
+   arc/{matchId}/{i}, blocks of ARC_B entries, written once (rewritten only if an undo ever reached back
+   into them). state/arc = { m: match id, n: blocks in use, h: hash chain over those blocks }, so a device
+   shows a state only when it holds exactly the blocks that state was built from. The newest ARC_KEEP..
+   ARC_KEEP+ARC_B-1 entries stay in the state ("darts at double" answers only touch the newest entries);
+   an undo that reaches back into a block just rewrites that block (devices pick it up as a change). */
+const ARC_B = 40, ARC_KEEP = 40;
+function hash32(s){ let h = 0x811c9dc5; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h>>>0).toString(36) + s.length.toString(36); }
+const arcCount = m => Math.max(0, Math.floor((((m && m.tlog) || []).length - ARC_KEEP) / ARC_B));
+let arcHave = { m:null, b:[], h:[] };      // blocks this device knows the database holds, for match arcHave.m
+let arcRef = null, arcWait = null, arcTimer = null;
+function arcReset(m){ arcHave = { m: m || null, b:[], h:[] }; }
+function arcSet(i, s){ if(arcHave.b[i]===s) return; arcHave.b[i] = s; if(arcHave.h.length>i) arcHave.h.length = i; }
+function arcChain(n){
+  const A = arcHave;
+  for(let i=A.h.length;i<n;i++){ if(typeof A.b[i]!=="string") return null; A.h[i] = hash32((i ? A.h[i-1] : "0") + "|" + A.b[i]); }
+  return n ? A.h[n-1] : "0";
+}
+/* the scoreboard: state doc (active part) + any block the database doesn't hold yet */
+function arcState(){
+  const n = arcCount(match), t = match.tlog || [];
+  if(arcHave.m!==match.id) arcReset(match.id);
+  const up = {};
+  for(let i=0;i<n;i++){
+    const s = JSON.stringify(t.slice(i*ARC_B, (i+1)*ARC_B));
+    if(arcHave.b[i]!==s){ arcSet(i, s); up[`arc/${match.id}/${i}`] = s; }
+  }
+  const active = n ? JSON.stringify(Object.assign({}, match, { tlog: t.slice(n*ARC_B) })) : JSON.stringify(match);
+  return { active, arc: { m: String(match.id), n, h: arcChain(n) }, up };
+}
+/* the whole match from a state doc, or null while blocks are still on their way */
+function assemble(d){
+  if(!d || typeof d.match!=="string") return null;
+  const a = d.arc, m = JSON.parse(d.match);
+  if(!a || !a.n) return m;
+  if(arcHave.m!==a.m) return null;
+  if(arcChain(a.n)!==a.h) return null;
+  let t = [];
+  for(let i=0;i<a.n;i++) t = t.concat(JSON.parse(arcHave.b[i]));
+  m.tlog = t.concat(m.tlog || []);
+  return m;
+}
+/* follow the blocks of the match the game is on (every device; each block is downloaded once) */
+function arcFollow(code, mid){
+  if(!mid || (arcRef && arcRef._mid===mid && arcRef._code===code)) return;
+  arcUnfollow();
+  if(arcHave.m!==mid) arcReset(mid);
+  const ref = gref(code, `arc/${mid}`); ref._mid = mid; ref._code = code; arcRef = ref;
+  const on = snap=>{ if(arcRef!==ref) return; arcSet(+snap.key, snap.val()); arcRetry(); };
+  ref.on("child_added", on, ()=>{}); ref.on("child_changed", on, ()=>{});
+}
+function arcUnfollow(){ if(arcRef){ arcRef.off(); arcRef = null; } clearTimeout(arcTimer); arcTimer = null; arcWait = null; }
+/* a state arrived before its blocks: keep it, apply it when they are here (or fetch them once after 3 s) */
+function arcPark(d, apply){
+  arcWait = { d, apply };
+  clearTimeout(arcTimer);
+  const code = online && online.code;
+  arcTimer = setTimeout(async()=>{
+    if(!arcWait || !online || online.code!==code) return;
+    try{ await arcFetch(code, arcWait.d.arc.m); }catch(e){}
+    arcRetry();
+  }, 3000);
+}
+function arcRetry(){
+  if(!arcWait) return;
+  const w = arcWait, m = assemble(w.d);
+  if(!m) return;
+  arcWait = null; clearTimeout(arcTimer); arcTimer = null;
+  w.apply(m);
+}
+async function arcFetch(code, mid){
+  const v = (await gref(code, `arc/${mid}`).get()).val() || {};
+  if(arcHave.m!==mid) arcReset(mid);
+  Object.keys(v).forEach(k=>arcSet(+k, v[k]));
+}
+/* one-off reads (join, rejoin, resync): the whole match, fetching blocks if needed */
+async function loadFull(code, st){
+  for(let k=0;k<3 && st;k++){
+    let m = assemble(st); if(m) return m;
+    // follow the blocks now: the game screen keeps this listener, so each block is downloaded only once
+    arcFollow(code, st.arc.m);
+    m = await new Promise(res=>{ const t0 = Date.now(), tick = ()=>{ const x = assemble(st); if(x) return res(x); if(Date.now()-t0>8000) return res(null); setTimeout(tick, 40); }; tick(); });
+    if(m) return m;
+    st = (await gref(code, "state").get()).val();      // the game moved on while we read: try the newer state
+  }
+  throw new Error("Couldn't load the whole game");
+}
+/* records of online games keep their turn log in the same blocks (any length fits the record cap);
+   the blocks themselves go out with the scoreboard's next state write */
+function recordDoc(rec){
+  const t = rec.tlog || [], n = Math.max(0, Math.floor((t.length - ARC_KEEP) / ARC_B));
+  if(!n) return JSON.stringify(rec);
+  let h = "0";
+  for(let i=0;i<n;i++) h = hash32(h + "|" + JSON.stringify(t.slice(i*ARC_B, (i+1)*ARC_B)));
+  return JSON.stringify(Object.assign({}, rec, { tlog: t.slice(n*ARC_B), tarc: { m: String(rec.id), n, h } }));
+}
+async function recordFull(code, s){
+  const g = JSON.parse(s);
+  if(!g.tarc) return g;
+  const v = (await gref(code, `arc/${g.tarc.m}`).get()).val() || {};
+  let t = [], h = "0";
+  for(let i=0;i<g.tarc.n;i++){
+    if(typeof v[i]!=="string") throw new Error("missing turn-log block");
+    h = hash32(h + "|" + v[i]); t = t.concat(JSON.parse(v[i]));
+  }
+  if(h!==g.tarc.h) throw new Error("turn-log blocks changed");
+  g.tlog = t.concat(g.tlog || []); delete g.tarc;
+  return g;
+}
+
+/* Failed writes: the database refused a scoreboard write (rules or limits). Wait until every write in
+   flight has settled, then reload the last saved state and undo history, so this scoreboard never
+   silently differs from what every other device shows. */
+let commitsOut = 0, commitFail = null;
+function commitStart(){ commitsOut++; }
+function commitEnd(e){
+  commitsOut = Math.max(0, commitsOut - 1);
+  if(e) commitFail = e;
+  if(commitsOut || !commitFail) return;
+  const err = commitFail; commitFail = null;
+  if(!online || !online.host) return;
+  if(isDenied(err) && hostPresence && hostPresence.dev!==deviceId) return;     // another device is the scoreboard now
+  reloadSaved(online.code);
+}
+async function reloadSaved(code){
+  undoCache = {}; promptCache = {}; arcUnfollow(); arcReset(null);      // forget blocks we only hoped were saved
+  try{
+    const st = (await gref(code, "state").get()).val();
+    if(!st || !online || online.code!==code) return;
+    match = await loadFull(code, st); online.rev = st.rev || 0; revAuthor = {};
+    entry = ""; pending = null; ddAsk = null; coAsk = null;
+    await restoreScoreboard(code);
+    try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:HS()})); }catch(e){}
+    announce("That score couldn't be saved online, so the scoreboard went back to the last saved score.", true);
+  }catch(e){ announce("Couldn't reach the online game. Check your connection.", true); }
   if(screen==="game") render();
 }
 
@@ -1790,25 +1989,39 @@ function jdiff(a, b){
     const ox = x!==null && typeof x==="object", oy = y!==null && typeof y==="object";
     if(!ox || !oy || Array.isArray(x)!==Array.isArray(y)){ ops.push([p, y]); return; }
     if(Array.isArray(y)){ if(x.length!==y.length) ops.push([p.concat("length"), y.length]); for(let i=0;i<y.length;i++) walk(x[i], y[i], p.concat(i)); return; }
-    const kx = Object.keys(x), ky = Object.keys(y);
-    if(kx.length!==ky.length || kx.some((k,i)=>k!==ky[i])){ ops.push([p, y]); return; }   // keys changed: whole object, so the JSON stays byte-identical
+    const kx = Object.keys(x), ky = Object.keys(y), has = (o,k)=>Object.prototype.hasOwnProperty.call(o, k);
+    if(kx.length!==ky.length || kx.some((k,i)=>k!==ky[i])){
+      // keys added, removed or reordered: rebuild the object in y's key order (so the JSON stays byte-identical),
+      // carrying the values of new keys; the shared keys are then diffed as usual (Phase 4B: no whole-object copies)
+      const add = {}; ky.forEach(k=>{ if(!has(x, k)) add[k] = y[k]; });
+      ops.push([p, { keys: ky, add }, 1]);
+      for(const k of ky) if(has(x, k)) walk(x[k], y[k], p.concat(k));
+      return;
+    }
     for(const k of ky) walk(x[k], y[k], p.concat(k));
   })(a, b, []);
   return ops;
 }
 function jpatch(o, ops){
   const root = { v:o };
-  for(const [p, v] of ops){ const path = ["v"].concat(p); let t = root; for(let i=0;i<path.length-1;i++) t = t[path[i]]; t[path[path.length-1]] = JSON.parse(JSON.stringify(v)); }
+  for(const [p, v, kind] of ops){
+    const path = ["v"].concat(p); let t = root; for(let i=0;i<path.length-1;i++) t = t[path[i]];
+    const last = path[path.length-1];
+    if(kind===1){ const old = t[last], n = {}; v.keys.forEach(k=>{ n[k] = Object.prototype.hasOwnProperty.call(v.add, k) ? JSON.parse(JSON.stringify(v.add[k])) : old[k]; }); t[last] = n; }
+    else t[last] = JSON.parse(JSON.stringify(v));
+  }
   return root.v;
 }
 let undoCache = {}, promptCache = {};
 function undoWrites(){
-  const want = {}, n = Math.min(UNDO_KEEP, hist.length);
-  let newer = match;
-  for(let k=1;k<=n;k++){
-    const older = JSON.parse(hist[hist.length-k]), d = JSON.stringify(jdiff(newer, older));
-    if(d.length>UNDO_CAP) break;          // never expected (measured max is far lower); the window just ends here
-    want[k] = d; newer = older;
+  const h = HS(), want = {}, n = Math.min(UNDO_KEEP, h.length);
+  if(n){
+    // undo/1: current match -> newest step; undo/k: the diffs the history already holds
+    const d1 = JSON.stringify(jdiff(match, h.o || (h.o = JSON.parse(h.top))));
+    if(d1.length<=UNDO_CAP){
+      want[1] = d1;
+      for(let k=2;k<=n;k++){ const d = h.d[h.d.length-(k-1)]; if(d.length>UNDO_CAP) break; want[k] = d; }   // the window just ends at an oversized step
+    }
   }
   const up = {};
   Object.keys(undoCache).forEach(k=>{ if(!(k in want)) up[`undo/${k}`] = null; });
@@ -1834,10 +2047,11 @@ function persistUi(){
 async function restoreScoreboard(code){
   let uv = {}, pv = {};
   try{ uv = (await gref(code, "undo").get()).val() || {}; pv = (await gref(code, "prompts").get()).val() || {}; }catch(e){}
-  const restored = []; let cur = JSON.parse(JSON.stringify(match)); undoCache = {};
+  const restored = new Hist(); let cur = JSON.parse(JSON.stringify(match)); undoCache = {};
   for(let k=1; k<=UNDO_KEEP && uv[k]!==undefined; k++){
     try{ cur = jpatch(cur, JSON.parse(uv[k])); }catch(e){ break; }
-    restored.unshift(JSON.stringify(cur)); undoCache[k] = uv[k];
+    if(k===1) restored.top = JSON.stringify(cur); else restored.d.unshift(uv[k]);
+    undoCache[k] = uv[k];
   }
   Object.keys(uv).forEach(k=>{ if(!(k in undoCache)) undoCache[k] = uv[k]; });   // stale extras are removed at the next commit
   hist = restored;
@@ -1875,7 +2089,7 @@ function recordIfOver(){
   if(done && !recordedIds.has(match.id)){
     const rec = buildRecord(match);
     recordedIds.add(match.id);
-    if(online){ if(online.host) gref(online.code, `session/games/${match.id}`).set(JSON.stringify(rec)).catch(()=>{}); }
+    if(online){ if(online.host) gref(online.code, `session/games/${match.id}`).set(recordDoc(rec)).catch(()=>{ recordedIds.delete(match && match.id); }); }
     else { const s = loadLocalSession() || { id: match.id, started: Date.now(), games: [] }; s.games = s.games.filter(g=>g.id!==rec.id).concat([rec]); saveLocalSession(s); }
   } else if(!done && recordedIds.has(match.id)){
     recordedIds.delete(match.id);
@@ -2321,7 +2535,8 @@ async function endSession(){
 async function onlineSessionEnded(code){
   try{
     const snap = await fb.ref(`games/${code}/session`).get(), s = snap.val() || {};
-    const games = Object.values(s.games||{}).map(g=>JSON.parse(g)).sort((a,b)=>a.date-b.date);
+    // turn logs of long games are kept in the game's blocks (Phase 4B); stats never depend on them
+    const games = (await Promise.all(Object.values(s.games||{}).map(async g=>{ try{ return await recordFull(code, g); }catch(e){ const r = JSON.parse(g); delete r.tarc; r.partialLog = true; return r; } }))).sort((a,b)=>a.date-b.date);
     summaryHtml = games.length ? reportHtml(games, null, null) : `<p>No finished games in this session.</p>`;
     stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null;
     dialog = "summary"; screen = "home"; render();
@@ -2955,9 +3170,9 @@ function botLock(){
   dock.classList.add("locked"); const bd = app.querySelector(".board"); if(bd) bd.classList.add("botwait");
   dock.insertAdjacentHTML("beforeend", `<div class="lockmsg botmsg"><div>🤖 ${esc(P.name)} is throwing…</div><div class="botd">${[0,1,2].map(k=>`<span>${shown.filter(x=>x!=="BUST")[k] ? esc(shown.filter(x=>x!=="BUST")[k]) : "·"}</span>`).join("")}${!x01 ? (match.turn.length ? `<b>${match.turnMarks} mk</b>` : "") : st && st.done==="out" ? `<b>CHECKOUT</b>` : shown.includes("BUST") ? `<b class="bust">BUST</b>` : st ? `<b>${st.tot}</b>` : ""}</div></div>`);
 }
-function snapshot(){ hist.push(JSON.stringify(match)); if(hist.length>400) hist.shift(); match.by = replaying ? replaying.dev : deviceId;
+function snapshot(){ HS().push(JSON.stringify(match)); if(hist.length>400) hist.shift(); match.by = replaying ? replaying.dev : deviceId;
   if(online && user) match.byu = replaying ? replaying.uid : user.uid; else delete match.byu; }
-function undo(){ if(!hist.length) return; botStop(); match = JSON.parse(hist.pop());
+function undo(){ if(!hist.length) return; botStop(); match = JSON.parse(HS().pop());
   while(hist.length && isBotTurn()) match = JSON.parse(hist.pop());   /* undo goes back to the last human turn */
   entry = ""; pending = null; coAsk = null; ddAsk = null; save(); render(); }
 function nextPlayer(){
@@ -3000,7 +3215,7 @@ function killerDart(n, m){
   p.darts++;
   let counted = false;
   const o = n ? L.p.findIndex(q=>q.num===n && !q.out) : -1;
-  if(o>=0 && o!==idx && (p.lives!==max || L.p[o].turns===0)){ { const prev = JSON.parse(hist.pop()); match.by = prev.by; if(prev.byu) match.byu = prev.byu; else delete match.byu; } p.darts--; return; }
+  if(o>=0 && o!==idx && (p.lives!==max || L.p[o].turns===0)){ { const prev = JSON.parse(HS().pop()); match.by = prev.by; if(prev.byu) match.byu = prev.byu; else delete match.byu; } p.darts--; return; }
   if(o===idx){
     counted = true;
     if(p.lives===max){

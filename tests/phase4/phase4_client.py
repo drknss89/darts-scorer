@@ -89,7 +89,7 @@ def undo_persistence(br):
     window = A.E("JSON.stringify(hist.slice(-20))"); pre2 = [A.pg.evaluate(RAW)]
     A2 = Dev(br, "A2").open().auth("u-a@example.com")
     A2.click(".home-online"); A2.pg.fill("#joincode", code); A2.click('[data-act="join"]'); until(lambda: A2.pg.locator('.ov [data-act="takeOver"]').is_visible(), 10); A2.click('[data-act="takeOver"]')
-    ok(G, "takeover: the new scoreboard has the same 20-step undo history", until(lambda: A2.E("online && online.host") and A2.E("JSON.stringify(hist)") == window, 10), A2.E("hist.length"))
+    ok(G, "takeover: the new scoreboard has the same 20-step undo history", until(lambda: A2.E("online && online.host") and A2.E("JSON.stringify(hist.slice(-20))") == window, 10), A2.E("hist.length"))
     hw = json.loads(window); good = True
     for k in range(5):
         r0 = rev(); undo_btn(A2).click(); until(lambda: rev() == r0 + 1, 8)
@@ -180,7 +180,7 @@ def prompts_and_accounts(br):
     errs = A.errs + B.errs + A2.errs
     ok(G, "no JavaScript errors", not errs, errs[:3])
 
-def oversize(br):
+def oversize(br):   # superseded by the Phase 4B archive tests (a long turn log no longer grows the state)
     G = "SIZE"
     A = Dev(br, "A").open().auth("z-a@example.com", "Ann Host")
     B = Dev(br, "B").open().auth("z-b@example.com", "Bob Guest")
@@ -204,7 +204,7 @@ def local_400(br):
     L = Dev(br, "L").open(); L.pg.wait_for_selector("#authform", timeout=30000)
     L.E("dialog=null; match=null; Object.assign(settings,{game:'cricket',players:['A','B'],firstThrow:'0',teams:'0',bot:0,sets:1,legs:15,links:[]}); settings.pids=[]; startMatch(); screen='game'; render()")
     L.E("for(let i=0;i<450;i++){ throwDart(0,1); if(match.turn.length>=3) endCricketTurn(); }")
-    n = L.E("hist.length"); first = L.E("hist[0]")
+    n = L.E("hist.length"); first = L.E("hist.slice(0,1)[0]")
     for _ in range(399): L.E("undo()")
     ok("LOCAL", "local play keeps 400 undo steps (unchanged)", n == 400 and L.E("hist.length") == 1, (n, L.E("hist.length")))
     L.ctx.close()
@@ -215,7 +215,7 @@ def main():
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
         h.Dev.__init__.__defaults__ = ("new", True)
-        parts = [x for x in (local_400, undo_persistence, prompts_and_accounts, oversize) if not os.environ.get("P4_ONLY") or x.__name__ == os.environ["P4_ONLY"]]
+        parts = [x for x in (local_400, undo_persistence, prompts_and_accounts) if not os.environ.get("P4_ONLY") or x.__name__ == os.environ["P4_ONLY"]]
         for part in parts:
             try: part(br)
             except Exception as e:

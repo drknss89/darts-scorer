@@ -221,6 +221,30 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertSucceeds(as("own").ref(g("prompts/1")).remove());
     });
 
+    test("S4g archived turn-log blocks (Phase 4B): owner writes, everyone in the game reads, nobody else", async () => {
+      const blk = JSON.stringify([{ k: "01", p: 0, v: 45 }]);
+      await assertSucceeds(as("own").ref(g("arc/m1/0")).set(blk));
+      await assertSucceeds(as("own").ref(g("arc/m1/12")).set(blk));
+      for (const u of ["own", "ply", "ply2", "spc"]) await assertSucceeds(read(as(u), g("arc/m1")));
+      await assertFails(read(as("out"), g("arc/m1")));
+      await assertFails(read(anon(), g("arc/m1/0")));
+      for (const u of ["ply", "spc", "out"]) await assertFails(as(u).ref(g("arc/m1/1")).set(blk));
+      await assertFails(as("own").ref(g("arc/bad id/0")).set(blk));
+      await assertFails(as("own").ref(g("arc/m1/x")).set(blk));
+      await assertFails(as("own").ref(g("arc/m1/123456")).set(blk));
+      await assertFails(as("own").ref(g("arc/m1/2")).set(5));
+      await assertFails(as("own").ref(g("arc/m1/3")).set("x".repeat(64001)));
+      await assertSucceeds(as("own").ref(g("arc/m1/3")).set("x".repeat(64000)));
+      // state/arc: { m, n, h } only
+      const st = (rev, arc) => ({ match: "{}", rev, by: "own", cur: 0, phase: "play", updated: TS, arc });
+      const r0 = (await as("own").ref(g("state/rev")).get()).val();
+      await assertFails(as("own").ref(g("state")).set(st(r0 + 1, { m: "m1", n: 2 })));
+      await assertFails(as("own").ref(g("state")).set(st(r0 + 1, { m: "bad id", n: 2, h: "x" })));
+      await assertFails(as("own").ref(g("state")).set(st(r0 + 1, { m: "m1", n: -1, h: "x" })));
+      await assertFails(as("own").ref(g("state")).set(st(r0 + 1, { m: "m1", n: 2, h: "x", z: 1 })));
+      await assertSucceeds(as("own").ref(g("state")).set(st(r0 + 1, { m: "m1", n: 2, h: "1abc" })));
+    });
+
     test("S5 claim race: 100 trials, exactly one of two concurrent takers wins", async () => {
       let ok = 0;
       for (let t = 0; t < 100; t++) {

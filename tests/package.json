@@ -8,7 +8,8 @@
     "compat": "firebase emulators:exec --config firebase.json --project demo-darts --only database,auth \"python3 compat/compat_legacy_client.py\"",
     "phase2": "firebase emulators:exec --config firebase.json --project demo-darts --only database,auth \"python3 phase2/phase2_client.py\"",
     "phase3": "firebase emulators:exec --config firebase.json --project demo-darts --only database,auth \"python3 phase3/phase3_client.py\"",
-    "phase4": "firebase emulators:exec --config firebase.json --project demo-darts --only database,auth \"python3 phase4/phase4_client.py && python3 phase4/phase4_equiv.py && python3 phase4/phase4_measure.py\""
+    "phase4": "firebase emulators:exec --config firebase.json --project demo-darts --only database,auth \"python3 phase4/phase4_client.py && python3 phase4/phase4_equiv.py && python3 phase4/phase4_measure.py\"",
+    "phase4b": "firebase emulators:exec --config firebase.json --project demo-darts --only database,auth \"python3 phase4b/phase4b_client.py && python3 phase4/phase4_measure.py\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "5.0.2",

@@ -189,8 +189,32 @@
           "updated": {
             ".validate": "newData.val() === now"
           },
+          "arc": {
+            ".validate": "newData.hasChildren(['m','n','h'])",
+            "m": {
+              ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().matches(/^[A-Za-z0-9_-]{1,40}$/)"
+            },
+            "n": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999 && newData.val() % 1 === 0"
+            },
+            "h": {
+              ".validate": "newData.isString() && newData.val().length <= 24"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          },
           "$other": {
             ".validate": "false"
+          }
+        },
+        "arc": {
+          ".read": "(auth != null && root.child('games/' + $code).child('members/' + auth.uid).exists()) || (auth != null && root.child('games/' + $code).child('meta/owner').val() === auth.uid)",
+          "$mid": {
+            "$i": {
+              ".write": "auth != null && newData.parent().parent().parent().child('meta/owner').val() === auth.uid",
+              ".validate": "$mid.matches(/^[A-Za-z0-9_-]{1,40}$/) && $i.matches(/^[0-9]{1,5}$/) && newData.isString() && newData.val().length <= 64000"
+            }
           }
         },
         "undo": {

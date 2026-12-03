@@ -74,7 +74,7 @@ class Dev:
         self.ctx = br.new_context(viewport={"width": 412, "height": 915}, service_workers="block")
         if perms: self.ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=ORIG)
         self.pg = self.ctx.new_page(); self.label = label; self.path = path; self.logs = []; self.errs = []
-        self.pg.on("console", lambda m: self.logs.append(m.text)); self.pg.on("pageerror", lambda e: self.errs.append(str(e)))
+        self.pg.on("console", lambda m: self.logs.append(m.text)); self.pg.on("pageerror", lambda e: self.errs.append(str(e) + " @ " + (getattr(e, "stack", "") or "")[:300]))
     def open(self, url=None):
         self.pg.goto(url or f"{ORIG}/{self.path}/index.html"); return self
     def auth(self, email, name=None, pw="test-pass-123"):
