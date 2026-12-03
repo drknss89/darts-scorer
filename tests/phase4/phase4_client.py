@@ -89,7 +89,8 @@ def undo_persistence(br):
     window = A.E("JSON.stringify(hist.slice(-20))"); pre2 = [A.pg.evaluate(RAW)]
     A2 = Dev(br, "A2").open().auth("u-a@example.com")
     A2.click(".home-online"); A2.pg.fill("#joincode", code); A2.click('[data-act="join"]'); until(lambda: A2.pg.locator('.ov [data-act="takeOver"]').is_visible(), 10); A2.click('[data-act="takeOver"]')
-    ok(G, "takeover: the new scoreboard has the same 20-step undo history", until(lambda: A2.E("online && online.host") and A2.E("JSON.stringify(hist.slice(-20))") == window, 10), A2.E("hist.length"))
+    ok(G, "takeover: the new scoreboard has the same 20-step undo history", until(lambda: A2.E("online && online.host") and A2.E("JSON.stringify(hist.slice(-20))") == window, 10),
+       (A2.E("hist.length"), A2.E("!!(online && online.host)"), A.E("hist.length"), A2.toasts(), A2.E("JSON.stringify(hostPresence)"), A2.E("deviceId")))
     hw = json.loads(window); good = True
     for k in range(5):
         r0 = rev(); undo_btn(A2).click(); until(lambda: rev() == r0 + 1, 8)

@@ -75,7 +75,7 @@ DRIVER = r"""(cfg)=>T(`(async()=>{
         const t = open[0] || 20, win = C.winners ? C.winners[(match.legNo-1 + (match.setNo-1)) % C.winners.length]===i : false;
         if(win){ for(let k=0;k<(C.winDarts||3) && !match.over;k++){ const u = [20,19,18,17,16,15,25].find(n=>match.leg.p[i].marks[n]<3) || 20; throwDart(u, u===25?2:3); } }
         else if(!C.winners || C.hitOthers) throwDart(t, 1);
-        if(!match.over) endCricketTurn();
+        if(!match.over){ endCricketTurn(); save(); }   // the end-turn button saves after ending the turn
       }
       acts++;
       if(!C.quiet && acts % (C.every||1) === 0){ await sleep(C.pause||0); }

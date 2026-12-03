@@ -120,6 +120,9 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 .board{flex:1;overflow-y:auto;min-height:0;position:relative}
 
 /* 01 history */
+.netbar{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;max-width:min(94vw,720px);display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:#1d1a24;color:#fff;border:2px solid var(--gold);font-size:15px;line-height:1.3;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+.netbar[hidden]{display:none}
+.netbar button{flex:none;color:#fff;border-color:#fff}
 .hist{width:100%;border-collapse:collapse;font-family:var(--display);font-variant-numeric:tabular-nums;table-layout:fixed}
 .hist td{padding:3px 6px;text-align:center;font-size:24px;font-weight:600}
 .hist td.sc{color:var(--muted);font-size:20px}
@@ -1069,12 +1072,22 @@ let settings = { game:"501", inMode:"straight", outMode:"double", points:true, l
 let match = null, hist = [], screen = "setup", dialog = null, entry = "", pending = null, mod = 1;
 
 /* ---------- storage ---------- */
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:HS()})); }catch(e){} recordIfOver(); if(online && screen==="game") pushState(); }
+function save(){ saveLocal(); recordIfOver(); if(online && screen==="game") pushState(); }
 function load(){
-  try{
-    const d = JSON.parse(localStorage.getItem(KEY) || "null");
-    if(d){ if(d.settings) settings = Object.assign(settings, d.settings); if(d.match){ match = d.match; hist = Hist.from(d.hist || []); } }
-  }catch(e){}
+  let d = null;
+  try{ d = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
+  if(!d) return;
+  if(d.settings) settings = Object.assign(settings, d.settings);
+  if(!d.match) return;
+  if(!d.larc){ match = d.match; hist = Hist.from(d.hist || [], match); return; }
+  // Phase 5: the archived turn log is in IndexedDB; the game appears once it is read back (and checked)
+  localLoading = loadLocalBlocks(d).then(tlog=>{
+    const m = d.match; m.tlog = tlog; match = m; hist = Hist.from(d.hist || [], match);
+  }).catch(()=>{
+    // missing-history recovery: the scores are all here; earlier turns are not. Say so, keep playing.
+    match = d.match; hist = []; localPartialFor = match.id;
+    msg("Earlier turns of the saved match couldn't be read on this device. The scores are complete; turn-by-turn details and stats for earlier legs may be missing.");
+  }).finally(()=>{ localLoading = null; render(); setTimeout(localGc, 2000); });
 }
 
 /* ---------- online play (Firebase Realtime Database) ---------- */
@@ -1193,13 +1206,29 @@ function pushState(){
   syncLobby();
 }
 async function resyncRev(){ if(!online) return; try{ const s = await gref(online.code, "state/rev").get(); if(s.exists()) online.rev = s.val(); }catch(e){} }
-function startPresence(){
+/* host presence. On every (re)connection the scoreboard checks first: if another device took over while this
+   one was offline, it does not take the scoreboard back but follows the saved game (Phase 5). A takeover
+   (force) claims it once. */
+function startPresence(force){
   stopPresence(); if(!online || !online.host) return;
-  const ref = gref(online.code, "presence/host"); presenceRef = ref; connRef = fb.ref(".info/connected");
-  connRef.on("value", s=>{
+  const ref = gref(online.code, "presence/host"), code = online.code; presenceRef = ref; connRef = fb.ref(".info/connected");
+  let claimed = !force;
+  connRef.on("value", async s=>{
     if(s.val()!==true || presenceRef!==ref || !online || !online.host) return;
-    ref.onDisconnect().remove().then(()=>ref.set({ dev: deviceId, t: TS() })).catch(()=>{});
+    if(!claimed){ claimed = true; ref.onDisconnect().remove().then(()=>ref.set({ dev: deviceId, t: TS() })).catch(()=>{}); return; }
+    try{ await ref.onDisconnect().remove(); }catch(e){ return; }
+    if(!await presenceAssert(ref, code)) followSaved(code);
   });
+}
+/* take the scoreboard seat only if it is free or already ours, decided on the server's value (a transaction),
+   never on a cached one: a device coming back from an outage must not take it back from a newer scoreboard */
+async function presenceAssert(ref, code){
+  try{
+    const r = await ref.transaction(cur=>(cur && cur.dev!==deviceId) ? undefined : { dev: deviceId, t: firebase.database.ServerValue.TIMESTAMP }, null, false);
+    if(r.committed) return true;
+    const v = r.snapshot && r.snapshot.val();
+    return !(v && v.dev!==deviceId);
+  }catch(e){ return true; }
 }
 function stopPresence(){
   if(connRef){ connRef.off(); connRef = null; }
@@ -1218,17 +1247,17 @@ function lostAccess(code){
 }
 function listen(){
   stopListening(true);   // the block listener stays: arcFollow switches it if this is another game
-  const code = online.code; gameRef = gref(code);
+  const code = online.code; gameRef = gref(code); netWatch();
   gameRef.child("state").on("value", snap=>{
     const d = snap.val(); if(!d || !online || online.code!==code) return;
     if(d.arc) arcFollow(code, d.arc.m);
     if(!online.host){ if(gOut.length){ hostLatest = d; return; } applyHostState(d, false); return; }
     if(d.by===user.uid && d.rev<=online.rev) return; // our own write coming back
     const m = assemble(d);
-    if(!m){ arcPark(d, ()=>{ if(online && online.host && (d.rev||0)>=(online.rev||0)){ online.rev = d.rev || 0; match = assemble(d) || match; if(screen==="game") render(); } }); return; }
+    if(!m){ arcPark(d, (x, partial)=>{ if(!partial && online && online.host && (d.rev||0)>=(online.rev||0)){ online.rev = d.rev || 0; match = x; if(screen==="game") render(); } }); return; }
     online.rev = Math.max(online.rev || 0, d.rev || 0);
     match = m; entry = ""; pending = null;
-    try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:HS()})); }catch(e){}
+    saveLocal();
     if(screen==="game") render();
   }, ()=>lostAccess(code));
   gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; applyClaimProfiles(); syncLobby(); if(screen==="game") render(); }, ()=>{});
@@ -1241,8 +1270,8 @@ function listen(){
   gameRef.child("presence/host").on("value", snap=>{
     hostPresence = snap.val();
     if(online && online.code===code && online.host){
-      if(hostPresence && hostPresence.dev!==deviceId){ online.host = false; stopPresence(); stopIntents(); sideUi = {}; msg("The scoreboard moved to your other device. This one now follows the game."); }
-      else if(!hostPresence && presenceRef) presenceRef.set({ dev: deviceId, t: TS() }).catch(()=>{});   // re-assert after a stale disconnect
+      if(hostPresence && hostPresence.dev!==deviceId) followSaved(code);
+      else if(!hostPresence && presenceRef){ const pr = presenceRef; presenceAssert(pr, code).then(mine=>{ if(!mine) followSaved(code); }); }   // re-assert after a stale disconnect
     }
     if(screen==="game") render();
   }, ()=>{});
@@ -1389,7 +1418,7 @@ async function enterGame(code, role, st, cl){
     cl = cl || (await gref(code, "claims").get()).val() || {};
   }catch(e){ if(isDenied(e)) msg("You're not in that game."); else netMsg(); return; }
   if(!st){ msg("That game has ended."); return; }
-  let full; try{ full = await loadFull(code, st); }catch(e){ netMsg(); return; }
+  let full; try{ full = await loadFull(code, st, false, true); }catch(e){ netMsg(); return; }
   goOffline(true);   // keep the blocks just loaded (and their listener)
   online = { code, rev: st.rev || 0, host:false, v:2 }; myRole = role;
   match = full; hist = []; remoteClaims = Object.assign({}, cl); gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true };
@@ -1432,7 +1461,7 @@ async function rejoinCode(code, saved){
   }catch(e){ if(isDenied(e)){ goOffline(); render(); msg("You're no longer in that game."); } else netMsg(); return; }
   if(!me || !st){ goOffline(); render(); msg("You're no longer in that game."); return; }
   if(ended){ onlineSessionEnded(code); return; }
-  let full; try{ full = await loadFull(code, st); }catch(e){ netMsg(); return; }
+  let full; try{ full = await loadFull(code, st, owner, true); }catch(e){ netMsg(); return; }
   goOffline(true);   // keep the blocks just loaded (and their listener)
   online = { code, rev: st.rev || 0, host:false, v:2 }; myRole = owner ? "owner" : me.role;
   match = full; hist = []; remoteClaims = cl; gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true };
@@ -1443,7 +1472,9 @@ async function rejoinCode(code, saved){
     try{ await gref(code).update(up); moved.forEach(k=>{ remoteClaims[k] = { uid:user.uid, dev:deviceId }; }); }catch(e){}
   }
   if(owner){
-    if(!pres || pres.dev===deviceId){ online.host = true; online.lobbyKey = null; await restoreScoreboard(code); }
+    // a scoreboard must hold the whole history (it rewrites the archive from it): with turns missing everywhere it only follows
+    if(arcPartialFor===match.id) msg("Earlier turns of this game are missing online and on this device, so this device follows the game for now.");
+    else if(!pres || pres.dev===deviceId){ online.host = true; online.lobbyKey = null; await restoreScoreboard(code); }
     else dialog = "takeover";
   } else await restoreMyPrompts(code);
   listen(); saveOnline(); screen = "game"; entry = ""; render();
@@ -1456,10 +1487,11 @@ async function rejoinOnline(){
 }
 async function takeOverScoreboard(){
   if(!online || myRole!=="owner") return;
+  if(match && arcPartialFor===match.id){ dialog = null; render(); msg("This device doesn't have the whole game history yet, so it can't take over the scoreboard."); return; }
   dialog = null; await resyncRev();
   online.host = true; online.lobbyKey = null; revAuthor = {};
   await restoreScoreboard(online.code);
-  startPresence(); startIntents(); render();
+  startPresence(true); startIntents(); render();
   msg("This device is now the scoreboard");
 }
 async function toggleClaim(i){
@@ -1660,9 +1692,9 @@ function gameTap(e){
   const side = guestSideFor(e); if(side===null){ msg("Take a player first"); return; }
   if(isUndoEv(e)){   // the scoreboard keeps the undo history; like undo() there, any open question closes
     entry = ""; pending = null; coAsk = null; ddAsk = null; gBuf = [{ act:"undo" }]; sendIntent(side); return; }
-  const before = JSON.stringify(match);
+  const before = shareClone(match);
   applyEvent(e); gBuf.push(e);
-  if(JSON.stringify(match)!==before) sendIntent(side);
+  if(jdiff(before, match).length) sendIntent(side);
   else if(gSent && gSent.kept && (gSent.side==="*" || gSent.side===side) && uiNow()===gSent.ui) gBuf = [];
 }
 async function sendIntent(side){
@@ -1675,7 +1707,7 @@ async function sendIntent(side){
   rref.on("value", snap=>{
     const r = snap.val(); if(!r) return;
     rref.off(); rref.remove().catch(()=>{});
-    gOut = gOut.filter(x=>x!==id); setBusy();
+    gOut = gOut.filter(x=>x!==id); if(!gOut.length) gStuck = false; setBusy();
     if(!online || online.code!==code) return;
     if(!r.ok){ gSent = null; gOut.forEach(x=>gref(code, `results/${user.uid}/${x}`).off()); gOut = []; gBuf = []; setBusy(); guestResync(true); announce(r.reason || "The scoreboard didn't accept that", true); return; }
     if(!gOut.length) guestResync(false);
@@ -1683,7 +1715,10 @@ async function sendIntent(side){
   try{ await ref.set({ uid:user.uid, side, baseRev: online.rev || 0, calls, t:TS() }); }
   catch(e){ gSent = null; rref.off(); gOut = gOut.filter(x=>x!==id); setBusy(); guestResync(true); announce(isDenied(e) ? "You can't score for that player" : "Couldn't send that. Check your connection.", true); }
   clearTimeout(gWatch);
-  gWatch = setTimeout(()=>{ if(gOut.length){ gOut = []; setBusy(); guestResync(true); announce("The scoreboard didn't answer. Your screen shows the scoreboard's latest score.", true); } }, 12000);
+  // Phase 5: never drop a move that may still be applied. After 12 s without an answer (while online) the
+  // phone says it is waiting and offers to cancel; the answer can still arrive and is then applied normally.
+  const watch = ()=>{ clearTimeout(gWatch); gWatch = setTimeout(()=>{ if(!gOut.length) return; if(netUp && !gStuck){ gStuck = true; netBar(); announce("Still waiting for the scoreboard to confirm your score."); } watch(); }, 12000); };
+  watch();
 }
 /* show the scoreboard's state: after our own intents (keep this phone's prompt state) or after a rejection (reset) */
 function guestResync(reset){
@@ -1693,19 +1728,24 @@ function guestResync(reset){
   if(d) applyHostState(d, !reset);
   else if(reset) gref(online.code, "state").get().then(s=>{ if(s.exists()) applyHostState(s.val(), false); }).catch(()=>{});
 }
-function applyHostState(d, keepUi){
+function applyHostState(d, keepUi, given){
   if(!online || !d || (d.rev || 0) < (online.rev || 0)) return;
-  const full = assemble(d);
-  if(!full){ if(d.arc) arcFollow(online.code, d.arc.m); arcPark(d, ()=>applyHostState(d, keepUi)); return; }   // blocks still on their way
+  let full = given || assemble(d);
+  if(!full){
+    if(d.arc) arcFollow(online.code, d.arc.m);
+    arcPark(d, m=>applyHostState(d, keepUi, m));                     // blocks still on their way
+    if(arcPartialFor!==d.arc.m) return;
+    full = JSON.parse(d.match);                                       // history already known to be incomplete here: show the scores now
+  }
   online.rev = d.rev || 0;
   const prevId = match && match.id;
   match = full; hist = [];
   if(prevId!==match.id){ entry = ""; pending = null; ddAsk = null; coAsk = null; mod = 1; gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true }; }   // a new game: no questions carried over
   else if(!keepUi){ entry = ""; pending = null; }
-  try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:HS()})); }catch(e){}
+  saveLocal();
   if(screen==="game") render();
 }
-function setBusy(){ const d = app.querySelector(".dock"); if(d) d.setAttribute("aria-busy", gOut.length ? "true" : "false"); }
+function setBusy(){ const d = app.querySelector(".dock"); if(d) d.setAttribute("aria-busy", gOut.length ? "true" : "false"); netBar(); }
 function announce(text, alert){
   let el = document.getElementById("sr-live");
   if(!el){ el = document.createElement("div"); el.id = "sr-live"; el.className = "sr-only"; document.body.appendChild(el); }
@@ -1747,14 +1787,14 @@ function runIntent(side, dev, events, uid){
   const saved = { entry, pending, ddAsk, coAsk, mod, dialog, confirmAct };
   const ui = sideUi[side] || { entry:"", pending:null, ddAsk:null, coAsk:null, mod:1 };
   entry = ui.entry; pending = ui.pending; ddAsk = ui.ddAsk; coAsk = ui.coAsk; mod = ui.mod;
-  const m0 = JSON.stringify(match), h0 = HS().clone();
+  const m0 = shareClone(match), h0 = HS().clone();
   let err = null; replaying = { dev, side, uid };
   try{
     for(const e of events){ err = eventProblem(e, side, dev, uid); if(err) break; applyEvent(e); }
   }catch(x){ err = "That move couldn't be applied"; }
   replaying = null;
-  if(!err && JSON.stringify(match)===m0) err = "Nothing changed";
-  if(err){ match = JSON.parse(m0); hist = h0; }
+  if(!err && !jdiff(m0, match).length) err = "Nothing changed";
+  if(err){ match = m0; hist = h0; }
   else sideUi[side] = { entry, pending, ddAsk, coAsk, mod };
   entry = saved.entry; pending = saved.pending; ddAsk = saved.ddAsk; coAsk = saved.coAsk; mod = saved.mod; dialog = saved.dialog; confirmAct = saved.confirmAct;
   return err;
@@ -1780,63 +1820,86 @@ async function processIntent(code, id, it){
   }
   if(!err){
     lastIntent[it.uid] = id;
-    const m0 = JSON.stringify(match), h0 = HS().clone(), u0 = sideUi[it.side];
+    const m0 = shareClone(match), h0 = HS().clone(), u0 = sideUi[it.side];
     err = runIntent(it.side, c.dev, events, it.uid);
-    if(!err && tooBigOnline()){ match = JSON.parse(m0); hist = h0; sideUi[it.side] = u0; err = "This match is too long to send online"; warnTooBig(); }
+    if(!err && tooBigOnline()){ match = m0; hist = h0; sideUi[it.side] = u0; err = "This match is too long to send online"; warnTooBig(); }
   }
   if(err){ try{ await gref(code).update(reply(false, err)); }catch(x){} return; }
   const rev = (online.rev || 0) + 1; online.rev = rev; revAuthor[rev] = it.side;
   commitStart();
   try{ await gref(code).update(Object.assign(stateWrites(rev), undoWrites(), promptWrites(), reply(true))); commitEnd(null); }
-  catch(x){ try{ await gref(code).update(reply(false, "That move couldn't be saved online")); }catch(y){} commitEnd(x); }
-  try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:HS()})); }catch(x){}
+  catch(x){
+    let gone = false; try{ gone = !(await gref(code, `intents/${id}`).get()).exists(); }catch(y){}   // the player cancelled it meanwhile
+    try{ await gref(code).update(reply(false, gone ? "Cancelled" : "That move couldn't be saved online")); }catch(y){}
+    commitEnd(x, gone);
+  }
+  saveLocal();
   recordIfOver(); syncLobby();
   if(screen==="game") render();
 }
 
-/* ---------- Phase 4B: undo history as small diffs, completed turn history sent once ----------
-   Hist: the undo history. The newest step is kept whole; every older step is a reverse diff
-   (jdiff/jpatch, byte-identical). Same API the app used on the plain array (push, pop, shift, length),
-   plus at(k) (k = 1 newest), clone(), tail(n). 400 steps of a long match cost kilobytes, not hundreds of MB. */
+/* ---------- Phase 4B/5: undo history as small diffs, completed turn history sent and saved once ----------
+   Archived turn-log entries never change, so they are frozen and shared between the match, the undo
+   history and the archive caches: copying a match copies pointers, not megabytes (Phase 5). */
+function deepFreeze(o){ if(o!==null && typeof o==="object" && !Object.isFrozen(o)){ Object.freeze(o); for(const k in o) deepFreeze(o[k]); } return o; }
+function shareClone(v){
+  if(v===null || typeof v!=="object" || Object.isFrozen(v)) return v;
+  if(Array.isArray(v)){ const a = new Array(v.length); for(let i=0;i<v.length;i++){ const x = v[i]; a[i] = x===undefined || typeof x==="function" ? null : shareClone(x); } return a; }
+  const o = {}; for(const k in v){ const x = v[k]; if(x!==undefined && typeof x!=="function") o[k] = shareClone(x); } return o;
+}
+/* set a field on a turn-log entry even if it is archived (frozen): the entry is replaced by an edited copy */
+function tlSet(li, k, v){
+  const e = match && match.tlog && match.tlog[li]; if(!e) return;
+  if(Object.isFrozen(e)) match.tlog[li] = Object.assign({}, e, { [k]: v }); else e[k] = v;
+}
+
+/* Hist: the undo history. The newest step is kept as an object (o, never shared with the live match);
+   every older step is a reverse diff (jdiff/jpatch, byte-identical). Same API the app used on the plain
+   array (push, pop, shift, length) plus popObj(), at(k) (k = 1 newest), clone(), tail(n), saveDoc(m). */
 class Hist {
-  constructor(){ this.d = []; this.top = null; this.o = null; }     // o: parsed newest step (never shared)
-  get length(){ return this.top===null ? 0 : this.d.length + 1; }
-  push(s){
-    const n = JSON.parse(s);
-    if(this.top!==null) this.d.push(JSON.stringify(jdiff(n, this.o || JSON.parse(this.top))));
-    this.top = s; this.o = n; return this.length;
+  constructor(){ this.d = []; this.o = null; this._s = null; }
+  get length(){ return this.o===null ? 0 : this.d.length + 1; }
+  get top(){ return this.o===null ? null : (this._s===null ? (this._s = JSON.stringify(this.o)) : this._s); }
+  set top(s){ this._s = typeof s==="string" ? s : null; this.o = typeof s==="string" ? JSON.parse(s) : null; }
+  push(x){
+    const n = typeof x==="string" ? JSON.parse(x) : x;
+    if(this.o!==null) this.d.push(JSON.stringify(jdiff(n, this.o)));
+    this.o = n; this._s = typeof x==="string" ? x : null; return this.length;
   }
-  pop(){
-    if(this.top===null) return undefined;
-    const s = this.top;
-    if(this.d.length){ this.o = jpatch(this.o || JSON.parse(s), JSON.parse(this.d.pop())); this.top = JSON.stringify(this.o); }
-    else { this.top = null; this.o = null; }
-    return s;
+  popObj(){
+    if(this.o===null) return undefined;
+    const cur = this.o;
+    this.o = this.d.length ? jpatch(shareClone(cur), JSON.parse(this.d.pop())) : null; this._s = null;
+    return cur;
   }
-  shift(){ if(this.d.length) this.d.shift(); else { this.top = null; this.o = null; } }
+  pop(){ const o = this.popObj(); return o===undefined ? undefined : JSON.stringify(o); }
+  shift(){ if(this.d.length) this.d.shift(); else { this.o = null; this._s = null; } }
   at(k){
     if(k<1 || k>this.length) return undefined;
-    let o = JSON.parse(this.top);
+    let o = shareClone(this.o);
     for(let i=1;i<k;i++) o = jpatch(o, JSON.parse(this.d[this.d.length-i]));
     return JSON.stringify(o);
   }
-  clone(){ const h = new Hist(); h.d = this.d.slice(); h.top = this.top; return h; }
+  clone(){ const h = new Hist(); h.d = this.d.slice(); h.o = shareClone(this.o); return h; }
   tail(n){ const h = this.clone(); while(h.length>n) h.shift(); return h; }
   slice(a, b){                                   // whole steps, oldest first (tests and tools)
-    const out = []; let o = this.top===null ? null : JSON.parse(this.top);
+    const out = []; let o = shareClone(this.o);
     for(let i=this.length-1;i>=0;i--){ out[i] = JSON.stringify(o); if(i>0) o = jpatch(o, JSON.parse(this.d[i-1])); }
     return out.slice(a, b);
   }
   toJSON(){ return { v:2, d:this.d, top:this.top }; }
-  static from(x){
+  /* for saving next to the match: the newest step as a diff from the current match (small) */
+  saveDoc(m){ return { v:3, d:this.d, t: this.o===null || !m ? null : JSON.stringify(jdiff(m, this.o)) }; }
+  static from(x, m){
     if(x instanceof Hist) return x;
     const h = new Hist();
     if(Array.isArray(x)) x.forEach(s=>{ if(typeof s==="string") h.push(s); });
-    else if(x && x.v===2 && Array.isArray(x.d)){ h.d = x.d.slice(); h.top = typeof x.top==="string" ? x.top : null; if(h.top===null) h.d = []; }
+    else if(x && x.v===2 && Array.isArray(x.d) && typeof x.top==="string"){ h.d = x.d.slice(); h.top = x.top; }
+    else if(x && x.v===3 && Array.isArray(x.d) && typeof x.t==="string" && m){ h.d = x.d.slice(); h.o = jpatch(shareClone(m), JSON.parse(x.t)); }
     return h;
   }
 }
-function HS(){ if(!(hist instanceof Hist)) hist = Hist.from(hist); return hist; }
+function HS(){ if(!(hist instanceof Hist)) hist = Hist.from(hist, match); return hist; }
 
 /* Archive: state/match carries the match with only its newest turn-log entries. Older entries live in
    arc/{matchId}/{i}, blocks of ARC_B entries, written once (rewritten only if an undo ever reached back
@@ -1847,26 +1910,56 @@ function HS(){ if(!(hist instanceof Hist)) hist = Hist.from(hist); return hist; 
 const ARC_B = 40, ARC_KEEP = 40;
 function hash32(s){ let h = 0x811c9dc5; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h>>>0).toString(36) + s.length.toString(36); }
 const arcCount = m => Math.max(0, Math.floor((((m && m.tlog) || []).length - ARC_KEEP) / ARC_B));
-let arcHave = { m:null, b:[], h:[] };      // blocks this device knows the database holds, for match arcHave.m
-let arcRef = null, arcWait = null, arcTimer = null;
-function arcReset(m){ arcHave = { m: m || null, b:[], h:[] }; }
-function arcSet(i, s){ if(arcHave.b[i]===s) return; arcHave.b[i] = s; if(arcHave.h.length>i) arcHave.h.length = i; }
+/* blocks of one match: b[i] block strings (the database's copy), x[i] strings found only on this device
+   (missing-history recovery), r[i] the frozen entries a block was made from, h hash chain, p parsed prefix */
+function arcNew(m){ return { m: m || null, b:[], x:[], r:[], h:[], p:{ n:0, h:"0", t:[] } }; }
+let arcHave = arcNew(null);
+let arcRef = null, arcWait = null, arcTimer = null, arcPartialFor = null, arcRepairT = null;
+function arcReset(m){ arcHave = arcNew(m); }
+const arcStr = i => typeof arcHave.b[i]==="string" ? arcHave.b[i] : arcHave.x[i];
+function arcDirty(i){ const A = arcHave; A.r[i] = undefined; if(A.h.length>i) A.h.length = i; if(A.p.n>i) A.p = { n:0, h:"0", t:[] }; }
+function arcSet(i, s){ if(arcHave.b[i]===s) return; const old = arcStr(i); arcHave.b[i] = s; if(old!==arcStr(i)) arcDirty(i); }
 function arcChain(n){
   const A = arcHave;
-  for(let i=A.h.length;i<n;i++){ if(typeof A.b[i]!=="string") return null; A.h[i] = hash32((i ? A.h[i-1] : "0") + "|" + A.b[i]); }
+  for(let i=A.h.length;i<n;i++){ const s = arcStr(i); if(typeof s!=="string") return null; A.h[i] = hash32((i ? A.h[i-1] : "0") + "|" + s); }
   return n ? A.h[n-1] : "0";
 }
+/* the archived entries of blocks 0..n-1 (parsed once, frozen, shared) */
+function arcPrefix(n, h){
+  const A = arcHave, P = A.p;
+  if(P.n===n && P.h===h) return P.t;
+  let t, from;
+  if(P.n>0 && P.n<=n && A.h[P.n-1]===P.h){ t = P.t.slice(); from = P.n; } else { t = []; from = 0; }
+  for(let i=from;i<n;i++){
+    let part = A.r[i];
+    if(!part){ part = JSON.parse(arcStr(i)); part.forEach(deepFreeze); A.r[i] = part; }
+    for(const e of part) t.push(e);
+  }
+  A.p = { n, h, t }; return t;
+}
+/* block i of this match from its frozen entries; null if the entries are the ones it was made from */
+function arcBlock(A, t, i){
+  const lo = i*ARC_B, r = A.r[i];
+  if(r && r.length===ARC_B){ let same = true; for(let j=0;j<ARC_B;j++) if(t[lo+j]!==r[j]){ same = false; break; } if(same) return null; }
+  const part = t.slice(lo, lo+ARC_B); part.forEach(deepFreeze); A.r[i] = part;
+  return JSON.stringify(part);
+}
 /* the scoreboard: state doc (active part) + any block the database doesn't hold yet */
+function arcActive(m, n){ return n ? JSON.stringify(Object.assign({}, m, { tlog: m.tlog.slice(n*ARC_B) })) : JSON.stringify(m); }
 function arcState(){
-  const n = arcCount(match), t = match.tlog || [];
-  if(arcHave.m!==match.id) arcReset(match.id);
+  const n = arcCount(match), t = match.tlog || [], A = arcHave.m===match.id ? arcHave : (arcReset(match.id), arcHave);
   const up = {};
   for(let i=0;i<n;i++){
-    const s = JSON.stringify(t.slice(i*ARC_B, (i+1)*ARC_B));
-    if(arcHave.b[i]!==s){ arcSet(i, s); up[`arc/${match.id}/${i}`] = s; }
+    const key = `arc/${match.id}/${i}`;
+    let s = arcBlock(A, t, i);                                     // null: the same frozen entries as last time
+    if(s===null && typeof arcStr(i)!=="string") s = JSON.stringify(t.slice(i*ARC_B, (i+1)*ARC_B));
+    if(s!==null && s!==arcStr(i)){                                 // new or changed block: (re)write it
+      const r = A.r[i]; A.b[i] = undefined; A.x[i] = undefined; arcDirty(i); A.r[i] = r;
+      A.b[i] = s; up[key] = s; continue;
+    }
+    if(typeof A.b[i]!=="string"){ A.b[i] = arcStr(i); A.x[i] = undefined; up[key] = A.b[i]; }   // the database lost it (or only this device had it)
   }
-  const active = n ? JSON.stringify(Object.assign({}, match, { tlog: t.slice(n*ARC_B) })) : JSON.stringify(match);
-  return { active, arc: { m: String(match.id), n, h: arcChain(n) }, up };
+  return { active: arcActive(match, n), arc: { m: String(match.id), n, h: arcChain(n) }, up };
 }
 /* the whole match from a state doc, or null while blocks are still on their way */
 function assemble(d){
@@ -1875,9 +1968,8 @@ function assemble(d){
   if(!a || !a.n) return m;
   if(arcHave.m!==a.m) return null;
   if(arcChain(a.n)!==a.h) return null;
-  let t = [];
-  for(let i=0;i<a.n;i++) t = t.concat(JSON.parse(arcHave.b[i]));
-  m.tlog = t.concat(m.tlog || []);
+  m.tlog = arcPrefix(a.n, a.h).concat(m.tlog || []);
+  if(arcPartialFor===a.m){ arcPartialFor = null; netBar(); }
   return m;
 }
 /* follow the blocks of the match the game is on (every device; each block is downloaded once) */
@@ -1888,9 +1980,21 @@ function arcFollow(code, mid){
   const ref = gref(code, `arc/${mid}`); ref._mid = mid; ref._code = code; arcRef = ref;
   const on = snap=>{ if(arcRef!==ref) return; arcSet(+snap.key, snap.val()); arcRetry(); };
   ref.on("child_added", on, ()=>{}); ref.on("child_changed", on, ()=>{});
+  ref.on("child_removed", snap=>{ if(arcRef!==ref) return; const i = +snap.key; arcHave.b[i] = undefined; arcDirty(i); arcRepairSoon(); }, ()=>{});
 }
 function arcUnfollow(){ if(arcRef){ arcRef.off(); arcRef = null; } clearTimeout(arcTimer); arcTimer = null; arcWait = null; }
-/* a state arrived before its blocks: keep it, apply it when they are here (or fetch them once after 3 s) */
+/* missing-history recovery, scoreboard side: put back any block the database lost (no new revision) */
+function arcRepairSoon(){ clearTimeout(arcRepairT); arcRepairT = setTimeout(arcRepair, 1500); }
+async function arcRepair(){
+  if(!online || !online.host || !match || online.creating) return;
+  const n = arcCount(match), t = match.tlog || [], up = {};
+  if(arcHave.m!==match.id) return;
+  for(let i=0;i<n;i++) if(typeof arcHave.b[i]!=="string"){ const s = JSON.stringify(t.slice(i*ARC_B, (i+1)*ARC_B)); arcHave.b[i] = s; arcDirty(i); up[`arc/${match.id}/${i}`] = s; }
+  if(!Object.keys(up).length) return;
+  try{ await gref(online.code).update(up); }catch(e){ Object.keys(up).forEach(k=>{ const i = +k.split("/").pop(); arcHave.b[i] = undefined; arcDirty(i); }); }
+}
+/* a state arrived before its blocks: keep it, apply it when they are here (or fetch them once after 3 s).
+   If they still can't be had, show the scores now and say plainly that the turn history is incomplete. */
 function arcPark(d, apply){
   arcWait = { d, apply };
   clearTimeout(arcTimer);
@@ -1899,6 +2003,10 @@ function arcPark(d, apply){
     if(!arcWait || !online || online.code!==code) return;
     try{ await arcFetch(code, arcWait.d.arc.m); }catch(e){}
     arcRetry();
+    if(arcWait && arcWait.d===d && !online.host){
+      arcPartialFor = d.arc.m; netBar();
+      const pm = JSON.parse(d.match); arcWait.apply(pm, true);      // scores are complete; earlier turns are not
+    }
   }, 3000);
 }
 function arcRetry(){
@@ -1913,67 +2021,283 @@ async function arcFetch(code, mid){
   if(arcHave.m!==mid) arcReset(mid);
   Object.keys(v).forEach(k=>arcSet(+k, v[k]));
 }
-/* one-off reads (join, rejoin, resync): the whole match, fetching blocks if needed */
-async function loadFull(code, st){
+/* one-off reads (join, rejoin, resync): the whole match, fetching blocks if needed. A scoreboard that
+   finds blocks missing online uses this device's own saved copy (and the next write puts them back). */
+async function loadFull(code, st, allowLocal, allowPartial){
   for(let k=0;k<3 && st;k++){
     let m = assemble(st); if(m) return m;
     // follow the blocks now: the game screen keeps this listener, so each block is downloaded only once
     arcFollow(code, st.arc.m);
     m = await new Promise(res=>{ const t0 = Date.now(), tick = ()=>{ const x = assemble(st); if(x) return res(x); if(Date.now()-t0>8000) return res(null); setTimeout(tick, 40); }; tick(); });
     if(m) return m;
-    st = (await gref(code, "state").get()).val();      // the game moved on while we read: try the newer state
+    if(allowLocal && await arcFromLocal(st)){ m = assemble(st); if(m){ arcRepairSoon(); return m; } }
+    const st2 = (await gref(code, "state").get()).val();      // the game moved on while we read: try the newer state
+    if(allowPartial && st2 && st2.rev===st.rev){
+      // missing-history recovery: show the scores now, keep waiting for the earlier turns, and say so
+      arcPartialFor = st.arc.m; const s0 = st;
+      setTimeout(()=>{ if(arcPartialFor===s0.arc.m) arcPark(s0, x=>applyHostState(s0, true, x)); netBar(); }, 0);
+      return JSON.parse(st.match);
+    }
+    st = st2;
   }
   throw new Error("Couldn't load the whole game");
 }
-/* records of online games keep their turn log in the same blocks (any length fits the record cap);
-   the blocks themselves go out with the scoreboard's next state write */
+/* records keep their turn log in blocks too (online: the game's blocks; on this device: its saved blocks) */
 function recordDoc(rec){
   const t = rec.tlog || [], n = Math.max(0, Math.floor((t.length - ARC_KEEP) / ARC_B));
   if(!n) return JSON.stringify(rec);
   let h = "0";
   for(let i=0;i<n;i++) h = hash32(h + "|" + JSON.stringify(t.slice(i*ARC_B, (i+1)*ARC_B)));
-  return JSON.stringify(Object.assign({}, rec, { tlog: t.slice(n*ARC_B), tarc: { m: String(rec.id), n, h } }));
+  // the per-leg breakdown is rebuilt from the turn log when the record is read back (it grows with every leg)
+  return JSON.stringify(Object.assign({}, rec, { tlog: t.slice(n*ARC_B), tarc: { m: String(rec.id), n, h }, breakdown: undefined, bdg: rec.bdg || null }));
 }
-async function recordFull(code, s){
-  const g = JSON.parse(s);
-  if(!g.tarc) return g;
-  const v = (await gref(code, `arc/${g.tarc.m}`).get()).val() || {};
+function joinBlocks(g, get){
   let t = [], h = "0";
   for(let i=0;i<g.tarc.n;i++){
-    if(typeof v[i]!=="string") throw new Error("missing turn-log block");
-    h = hash32(h + "|" + v[i]); t = t.concat(JSON.parse(v[i]));
+    const s = get(i);
+    if(typeof s!=="string") throw new Error("missing turn-log block");
+    h = hash32(h + "|" + s); t = t.concat(JSON.parse(s));
   }
   if(h!==g.tarc.h) throw new Error("turn-log blocks changed");
   g.tlog = t.concat(g.tlog || []); delete g.tarc;
+  if(!g.breakdown && g.bdg) g.breakdown = breakdown({ tlog: g.tlog, players: g.players, game: g.bdg, opts: g.opts || {} });
+  delete g.bdg;
   return g;
+}
+async function recordFull(code, s){
+  const g = typeof s==="string" ? JSON.parse(s) : s;
+  if(!g.tarc) return g;
+  const v = (await gref(code, `arc/${g.tarc.m}`).get()).val() || {};
+  return joinBlocks(g, i=>v[i]);
+}
+/* missing-history fallback for any record: keep it (all stats are in it) and mark the recap incomplete */
+function recordPartial(g){ const r = typeof g==="string" ? JSON.parse(g) : g; delete r.tarc; delete r.bdg; r.partialLog = true; return r; }
+
+/* ---------- saving on this device (Phase 5) ----------
+   localStorage keeps the small part (settings, the match without its archived turn log, the undo diffs);
+   IndexedDB keeps the archived turn-log blocks, written once. The saved document only ever points at
+   blocks IndexedDB has confirmed, so a reload never finds half a save. If IndexedDB is not available
+   the whole match goes to localStorage as before. A full storage is reported once, never silently. */
+const IDB_NAME = "dartsScorer", IDB_STORE = "blocks";
+let idbP = null, idbOk = typeof indexedDB!=="undefined";
+function idb(){
+  if(idbP) return idbP;
+  idbP = new Promise((res, rej)=>{
+    try{ const r = indexedDB.open(IDB_NAME, 1);
+      r.onupgradeneeded = ()=>{ if(!r.result.objectStoreNames.contains(IDB_STORE)) r.result.createObjectStore(IDB_STORE); };
+      r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error); r.onblocked = ()=>rej(new Error("blocked")); }
+    catch(e){ rej(e); }
+  });
+  idbP.catch(()=>{ idbOk = false; });
+  return idbP;
+}
+function idbReq(mode, fn){ return idb().then(db=>new Promise((res, rej)=>{ const tx = db.transaction(IDB_STORE, mode), st = tx.objectStore(IDB_STORE); let out; const r = fn(st); if(r) r.onsuccess = ()=>{ out = r.result; }; tx.oncomplete = ()=>res(out); tx.onerror = ()=>rej(tx.error); tx.onabort = ()=>rej(tx.error || new Error("abort")); })); }
+const idbPut = (k, v) => idbReq("readwrite", st=>st.put(v, k));
+const idbGet = k => idbReq("readonly", st=>st.get(k));
+const idbKeys = () => idbReq("readonly", st=>st.getAllKeys());
+const idbDel = keys => idbReq("readwrite", st=>{ keys.forEach(k=>st.delete(k)); return null; });
+let localArc = { m:null, s:[], ok:[], r:[], h:[] };     // blocks of match localArc.m saved on this device (ok: confirmed)
+let storageWarned = false, localPartialFor = null, localLoading = null;
+const isQuota = e => !!e && (e.name==="QuotaExceededError" || e.code===22 || e.code===1014 || /quota|exceeded|full/i.test(String(e.message||e)));
+function storageFull(){
+  if(storageWarned) return; storageWarned = true; setTimeout(netBar, 0);
+  announce(online ? "This device's storage is full, so this game can't be kept here for resuming. The online game itself is safe."
+                  : "This device's storage is full, so this game can't be saved for resuming. Free some space, or finish the game now.", true);
+}
+function localChain(n){ const L = localArc; for(let i=L.h.length;i<n;i++){ if(!L.ok[i]) return null; L.h[i] = hash32((i ? L.h[i-1] : "0") + "|" + L.s[i]); } return n ? L.h[n-1] : "0"; }
+function saveLocal(){
+  if(localLoading){ localLoading.then(()=>saveLocal()); return; }     // never overwrite a save that is still being read back
+  let doc;
+  if(match && idbOk && arcCount(match)){
+    const n = arcCount(match), t = match.tlog;
+    if(localArc.m!==match.id) localArc = { m:match.id, s:[], ok:[], r:[], h:[] };
+    for(let i=0;i<n;i++){
+      const s = arcBlock(localArc, t, i);
+      if(s===null || s===localArc.s[i]) continue;
+      localArc.s[i] = s; localArc.ok[i] = false; if(localArc.h.length>i) localArc.h.length = i;
+      const L = localArc, key = `${match.id}/${i}`;
+      idbPut(key, s).then(()=>{ if(L.s[i]===s) L.ok[i] = true; }).catch(e=>{ if(L.s[i]===s){ L.s[i] = undefined; L.r[i] = undefined; } if(isQuota(e)) storageFull(); else idbOk = false; });
+    }
+    let c = 0; while(c<n && localArc.ok[c]) c++;            // blocks IndexedDB has confirmed
+    doc = { settings, match: JSON.parse(arcActive(match, c)), larc: c ? { m: String(match.id), n: c, h: localChain(c) } : null, hist: HS().saveDoc(match) };
+  } else doc = { settings, match, hist: match ? HS().saveDoc(match) : null };
+  try{ localStorage.setItem(KEY, JSON.stringify(doc)); }
+  catch(e){ if(isQuota(e)) storageFull(); }
+}
+async function loadLocalBlocks(d){
+  const L = d.larc, keys = []; for(let i=0;i<L.n;i++) keys.push(`${L.m}/${i}`);
+  const vals = await Promise.all(keys.map(k=>idbGet(k)));
+  const g = { tarc: L, tlog: d.match.tlog };
+  joinBlocks(g, i=>vals[i]);                                  // verifies the hash chain
+  localArc = { m: L.m, s: vals.slice(), ok: vals.map(()=>true), r: [], h: [] };
+  return g.tlog;
+}
+/* a scoreboard whose online blocks are missing: use this device's own saved blocks if they match */
+async function arcFromLocal(st){
+  try{
+    const a = st.arc, keys = []; for(let i=0;i<a.n;i++) keys.push(`${a.m}/${i}`);
+    const vals = await Promise.all(keys.map(k=>idbGet(k)));
+    let h = "0"; for(let i=0;i<a.n;i++){ if(typeof vals[i]!=="string") return false; h = hash32(h + "|" + vals[i]); }
+    if(h!==a.h) return false;
+    if(arcHave.m!==a.m) arcReset(a.m);
+    vals.forEach((s,i)=>{ if(arcStr(i)!==s){ arcHave.x[i] = s; arcDirty(i); } });
+    return true;
+  }catch(e){ return false; }
+}
+/* tidy up: keep blocks of the current match and of games still in this device's session */
+async function localGc(){
+  if(!idbOk) return;
+  try{
+    const keep = new Set([match && String(match.id)]);
+    const s = loadLocalSession(); (s ? s.games : []).forEach(g=>{ if(g.tarc) keep.add(String(g.tarc.m)); });
+    const old = (await idbKeys()).filter(k=>!keep.has(String(k).split("/")[0]));
+    if(old.length) await idbDel(old);
+  }catch(e){}
 }
 
 /* Failed writes: the database refused a scoreboard write (rules or limits). Wait until every write in
    flight has settled, then reload the last saved state and undo history, so this scoreboard never
    silently differs from what every other device shows. */
 let commitsOut = 0, commitFail = null;
-function commitStart(){ commitsOut++; }
-function commitEnd(e){
-  commitsOut = Math.max(0, commitsOut - 1);
-  if(e) commitFail = e;
+function commitStart(){ commitsOut++; netBar(); }
+async function commitEnd(e, quiet){
+  commitsOut = Math.max(0, commitsOut - 1); netBar();
+  if(e) commitFail = { e, quiet: (commitFail ? commitFail.quiet : true) && quiet, n: (commitFail ? commitFail.n : 0) + 1 };
   if(commitsOut || !commitFail) return;
   const err = commitFail; commitFail = null;
-  if(!online || !online.host) return;
-  if(isDenied(err) && hostPresence && hostPresence.dev!==deviceId) return;     // another device is the scoreboard now
-  reloadSaved(online.code);
+  if(!online || !online.host) return;                            // following already: the saved game was loaded
+  const code = online.code;
+  // let the server's view of the game arrive first (after an outage, refusals come before the presence update)
+  await new Promise(r=>setTimeout(r, 1500));
+  if(!online || online.code!==code || !online.host) return;
+  const pres = hostPresence;
+  if(pres && pres.dev!==deviceId){ followSaved(code, err.n); return; }   // another device became the scoreboard (e.g. while this one was offline)
+  reloadSaved(code, err.quiet);
 }
-async function reloadSaved(code){
+async function reloadSaved(code, quiet){
   undoCache = {}; promptCache = {}; arcUnfollow(); arcReset(null);      // forget blocks we only hoped were saved
   try{
     const st = (await gref(code, "state").get()).val();
     if(!st || !online || online.code!==code) return;
-    match = await loadFull(code, st); online.rev = st.rev || 0; revAuthor = {};
+    match = await loadFull(code, st, true); online.rev = st.rev || 0; revAuthor = {};
     entry = ""; pending = null; ddAsk = null; coAsk = null;
     await restoreScoreboard(code);
-    try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:HS()})); }catch(e){}
-    announce("That score couldn't be saved online, so the scoreboard went back to the last saved score.", true);
+    saveLocal();
+    if(!quiet) announce("That score couldn't be saved online, so the scoreboard went back to the last saved score.", true);
   }catch(e){ announce("Couldn't reach the online game. Check your connection.", true); }
   if(screen==="game") render();
+}
+/* this device was the scoreboard, but another device took over (e.g. while this one was offline):
+   follow the saved game; anything entered here that the database didn't take is dropped, and said so */
+async function followSaved(code, failed){
+  if(!online || online.code!==code || !online.host) return;
+  const unsent = failed || commitsOut;
+  online.host = false; stopPresence(); stopIntents(); sideUi = {}; undoCache = {}; promptCache = {};
+  try{
+    const st = (await gref(code, "state").get()).val();
+    if(!st || !online || online.code!==code) return;
+    const m = await loadFull(code, st);
+    online.rev = st.rev || 0; match = m; hist = []; entry = ""; pending = null; ddAsk = null; coAsk = null;
+    saveLocal();
+    announce("The scoreboard moved to your other device. This one now follows the game." + (unsent ? ` ${unsent} score${unsent===1?"":"s"} entered here while offline ${unsent===1?"was":"were"} not kept.` : ""), true);
+  }catch(e){ netMsg(); }
+  if(screen==="game") render();
+}
+
+/* ---------- connection status (Phase 5) ----------
+   One bar on every online device: offline / reconnecting, moves still waiting to send, a scoreboard that
+   hasn't answered (with a safe way to cancel the move), and an incomplete turn history. */
+let netUp = true, netSeen = false, netConnRef = null, netDownAt = 0, gStuck = false;
+function netWatch(){
+  if(netConnRef || !fb) return;
+  netConnRef = fb.ref(".info/connected");
+  netConnRef.on("value", s=>{
+    const up = s.val()===true;
+    if(up===netUp && netSeen) return;
+    const was = netUp; netUp = up; netSeen = true;
+    if(!up) netDownAt = Date.now();
+    else if(!was && online){ announce("Back online"); if(online.host) setTimeout(()=>{ arcRepair(); persistUi(); }, 800); }
+    netBar();
+  });
+}
+function netBar(){
+  let el = document.getElementById("netbar");
+  const localWarn = screen==="game" && !!match && (localPartialFor===match.id || storageWarned);
+  const show = !!online || localWarn;
+  if(!show){ if(el) el.hidden = true; return; }
+  if(!el){
+    el = document.createElement("div"); el.id = "netbar"; el.setAttribute("role", "status"); el.className = "netbar"; document.body.appendChild(el);
+    el.addEventListener("click", e=>{ const b = e.target.closest("[data-act]"); if(b && b.dataset.act==="cancelPending") cancelPending(); });
+  }
+  let text = "", act = "";
+  const waiting = online ? (gOut ? gOut.length : 0) : 0;
+  if(!online){}
+  else if(!netUp){
+    text = online.host ? "Offline: reconnecting… This scoreboard keeps counting and sends the scores when it's back online."
+      : waiting ? `Offline: reconnecting… ${waiting} move${waiting===1?"":"s"} will be sent when you're back online.` : "Offline: reconnecting…";
+    if(waiting && !online.host) act = `<button type="button" class="ghost small" data-act="cancelPending">Cancel ${waiting===1?"that move":"those moves"}</button>`;
+  } else if(online.host && commitsOut>1) text = `Sending ${commitsOut} scores…`;
+  else if(gStuck && waiting){ text = "Waiting for the scoreboard to confirm your score…"; act = `<button type="button" class="ghost small" data-act="cancelPending">Cancel ${waiting===1?"that move":"those moves"}</button>`; }
+  if(online && arcPartialFor && match && arcPartialFor===match.id) text = (text ? text + " " : "") + "Earlier turns of this match are still loading on this device; the scores shown are up to date.";
+  if(match && localPartialFor===match.id) text = (text ? text + " " : "") + "Earlier turns of this saved match couldn't be read on this device: the scores are complete, but turn details and stats for earlier legs may be missing.";
+  if(storageWarned && screen==="game") text = (text ? text + " " : "") + "Storage full: this game isn't being saved on this device.";
+  el.hidden = !text; el.innerHTML = text ? `<span>${esc(text)}</span>${act}` : "";
+}
+/* Phase 5: save my finished games and leave. A player or spectator leaving before the session ends keeps
+   the stats of every finished game for this device's linked players (no emails; the session end later
+   rewrites the same history entry with all its games). Works from the game menu or from "Forget it". */
+async function leaveSafe(code){
+  code = code || (online && online.code); if(!code) return;
+  dialog = null;
+  try{ await fbInit(); }catch(e){}
+  const inGame = !!online && online.code===code;
+  const timed = (p, ms) => Promise.race([p, new Promise((_, rej)=>setTimeout(()=>rej(new Error("timeout")), ms))]);
+  let owner = inGame && myRole==="owner";
+  if(!inGame && user && netUp){ try{ const m = (await timed(gref(code, "meta").get(), 6000)).val(); owner = !!m && m.owner===user.uid; }catch(e){} }
+  if(owner){
+    askConfirm("You host this game. Leaving doesn't end the session: end the session from the game menu to save everyone's results and email them. Leave anyway?", "Leave anyway", ()=>leaveNow(code, 0));
+    return;
+  }
+  msg("Saving your finished games…");
+  let n = 0;
+  try{
+    if(!user || !netUp) throw new Error("offline");
+    const s = (await timed(gref(code, "session/games").get(), 8000)).val() || {};
+    const games = (await Promise.all(Object.values(s).map(async g=>{ try{ return await timed(recordFull(code, g), 15000); }catch(e){ return recordPartial(g); } }))).sort((a,b)=>a.date-b.date);
+    if(games.length){ const r = await timed(deliver(games, null, `${code}-${games[0].date}`, { email:false }), 20000); n = games.length; if(r && r.failed && r.failed.length) throw new Error("save"); }
+  }catch(e){
+    askConfirm("Your finished games couldn't be saved right now (are you offline?). Leave anyway? You can rejoin this game later to save them.", "Leave anyway", ()=>leaveNow(code, 0));
+    return;
+  }
+  leaveNow(code, n);
+}
+async function leaveNow(code, saved){
+  if(user){
+    try{
+      const cl = (await gref(code, "claims").get()).val() || {};
+      for(const k of Object.keys(cl)) if(cl[k] && cl[k].uid===user.uid && cl[k].dev===deviceId) await gref(code, `claims/${k}`).remove();
+    }catch(e){}
+  }
+  if(online && online.code===code){ goOffline(); match = null; hist = []; saveLocal(); }
+  try{ localStorage.removeItem(ONLINE_KEY); }catch(e){}
+  dialog = null; screen = profilesOn() ? "home" : "setup"; render();
+  msg(saved ? `Saved ${saved} finished game${saved===1?"":"s"} to your stats. You've left the game.` : "You've left the game.");
+}
+
+/* cancel moves the scoreboard hasn't taken yet: safe because the scoreboard can only accept a move whose
+   request still exists (rules), so a cancelled move can never be applied later */
+async function cancelPending(){
+  if(!online || online.host) return;
+  const code = online.code, ids = gOut.slice();
+  let applied = 0;
+  for(const id of ids){
+    try{ await gref(code, `intents/${id}`).remove(); }
+    catch(e){ applied++; }               // already gone: the scoreboard took it (its answer is on the way)
+  }
+  if(applied) return;
+  ids.forEach(id=>gref(code, `results/${user.uid}/${id}`).off());
+  gOut = []; gStuck = false; clearTimeout(gWatch); setBusy(); guestResync(true); netBar();
+  announce("Cancelled. Your screen shows the scoreboard's latest score.");
 }
 
 /* ---------- persistent online undo + open questions (Phase 4) ----------
@@ -1988,24 +2312,26 @@ function jdiff(a, b){
     if(x===y) return;
     const ox = x!==null && typeof x==="object", oy = y!==null && typeof y==="object";
     if(!ox || !oy || Array.isArray(x)!==Array.isArray(y)){ ops.push([p, y]); return; }
-    if(Array.isArray(y)){ if(x.length!==y.length) ops.push([p.concat("length"), y.length]); for(let i=0;i<y.length;i++) walk(x[i], y[i], p.concat(i)); return; }
+    if(Array.isArray(y)){ if(x.length!==y.length) ops.push([p.concat("length"), y.length]); for(let i=0;i<y.length;i++) if(x[i]!==y[i]) walk(x[i], y[i], p.concat(i)); return; }   // shared (frozen) entries are skipped at once
     const kx = Object.keys(x), ky = Object.keys(y), has = (o,k)=>Object.prototype.hasOwnProperty.call(o, k);
     if(kx.length!==ky.length || kx.some((k,i)=>k!==ky[i])){
       // keys added, removed or reordered: rebuild the object in y's key order (so the JSON stays byte-identical),
       // carrying the values of new keys; the shared keys are then diffed as usual (Phase 4B: no whole-object copies)
       const add = {}; ky.forEach(k=>{ if(!has(x, k)) add[k] = y[k]; });
       ops.push([p, { keys: ky, add }, 1]);
-      for(const k of ky) if(has(x, k)) walk(x[k], y[k], p.concat(k));
+      for(const k of ky) if(has(x, k) && x[k]!==y[k]) walk(x[k], y[k], p.concat(k));
       return;
     }
-    for(const k of ky) walk(x[k], y[k], p.concat(k));
+    for(const k of ky) if(x[k]!==y[k]) walk(x[k], y[k], p.concat(k));
   })(a, b, []);
   return ops;
 }
 function jpatch(o, ops){
   const root = { v:o };
+  // frozen (shared) parts are copied before they are changed, so other copies never see the change
+  const own = (t, k) => { const c = t[k]; if(c!==null && typeof c==="object" && Object.isFrozen(c)) t[k] = Array.isArray(c) ? c.slice() : Object.assign({}, c); return t[k]; };
   for(const [p, v, kind] of ops){
-    const path = ["v"].concat(p); let t = root; for(let i=0;i<path.length-1;i++) t = t[path[i]];
+    const path = ["v"].concat(p); let t = root; for(let i=0;i<path.length-1;i++) t = own(t, path[i]);
     const last = path[path.length-1];
     if(kind===1){ const old = t[last], n = {}; v.keys.forEach(k=>{ n[k] = Object.prototype.hasOwnProperty.call(v.add, k) ? JSON.parse(JSON.stringify(v.add[k])) : old[k]; }); t[last] = n; }
     else t[last] = JSON.parse(JSON.stringify(v));
@@ -2017,7 +2343,7 @@ function undoWrites(){
   const h = HS(), want = {}, n = Math.min(UNDO_KEEP, h.length);
   if(n){
     // undo/1: current match -> newest step; undo/k: the diffs the history already holds
-    const d1 = JSON.stringify(jdiff(match, h.o || (h.o = JSON.parse(h.top))));
+    const d1 = JSON.stringify(jdiff(match, h.o));
     if(d1.length<=UNDO_CAP){
       want[1] = d1;
       for(let k=2;k<=n;k++){ const d = h.d[h.d.length-(k-1)]; if(d.length>UNDO_CAP) break; want[k] = d; }   // the window just ends at an oversized step
@@ -2047,10 +2373,10 @@ function persistUi(){
 async function restoreScoreboard(code){
   let uv = {}, pv = {};
   try{ uv = (await gref(code, "undo").get()).val() || {}; pv = (await gref(code, "prompts").get()).val() || {}; }catch(e){}
-  const restored = new Hist(); let cur = JSON.parse(JSON.stringify(match)); undoCache = {};
+  const restored = new Hist(); let cur = shareClone(match); undoCache = {};
   for(let k=1; k<=UNDO_KEEP && uv[k]!==undefined; k++){
     try{ cur = jpatch(cur, JSON.parse(uv[k])); }catch(e){ break; }
-    if(k===1) restored.top = JSON.stringify(cur); else restored.d.unshift(uv[k]);
+    if(k===1) restored.o = shareClone(cur); else restored.d.unshift(uv[k]);
     undoCache[k] = uv[k];
   }
   Object.keys(uv).forEach(k=>{ if(!(k in undoCache)) undoCache[k] = uv[k]; });   // stale extras are removed at the next commit
@@ -2082,7 +2408,16 @@ const recordedIds = new Set();
 const profilesOn = () => onlineAvailable();
 /* sessions: local ones live on this phone, online ones live with the game code */
 function loadLocalSession(){ try{ return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }catch(e){ return null; } }
-function saveLocalSession(s){ try{ if(s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); }catch(e){} }
+function saveLocalSession(s){ try{ if(s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); }catch(e){ if(isQuota(e)) storageFull(); } }
+/* Phase 5: a long game's turn log stays in this device's saved blocks (the record keeps every stat) */
+function localRecordDoc(rec){ return idbOk && localArc.m===rec.id ? JSON.parse(recordDoc(rec)) : rec; }
+async function localRecordsFull(games){
+  return Promise.all(games.map(async g=>{
+    if(!g.tarc) return g;
+    try{ const keys = []; for(let i=0;i<g.tarc.n;i++) keys.push(`${g.tarc.m}/${i}`); const vals = await Promise.all(keys.map(k=>idbGet(k))); return joinBlocks(Object.assign({}, g), i=>vals[i]); }
+    catch(e){ return recordPartial(Object.assign({}, g)); }
+  }));
+}
 function recordIfOver(){
   if(!profilesOn() || !match) return;
   const done = match.over && match.over.type==="match";
@@ -2090,7 +2425,7 @@ function recordIfOver(){
     const rec = buildRecord(match);
     recordedIds.add(match.id);
     if(online){ if(online.host) gref(online.code, `session/games/${match.id}`).set(recordDoc(rec)).catch(()=>{ recordedIds.delete(match && match.id); }); }
-    else { const s = loadLocalSession() || { id: match.id, started: Date.now(), games: [] }; s.games = s.games.filter(g=>g.id!==rec.id).concat([rec]); saveLocalSession(s); }
+    else { const s = loadLocalSession() || { id: match.id, started: Date.now(), games: [] }; s.games = s.games.filter(g=>g.id!==rec.id).concat([localRecordDoc(rec)]); saveLocalSession(s); }
   } else if(!done && recordedIds.has(match.id)){
     recordedIds.delete(match.id);
     if(online){ if(online.host) gref(online.code, `session/games/${match.id}`).remove().catch(()=>{}); }
@@ -2197,9 +2532,10 @@ function memberStats(m, side, w, team){
 }
 function breakdown(m){
   const T = m.tlog || [], names = m.players.map(p=>p.name), out = [];
-  const keys = []; T.forEach(e=>{ const k = e.s+"-"+e.l; if(!keys.includes(k)) keys.push(k); });
-  keys.forEach(k=>{
-    const [s,l] = k.split("-"), E = T.filter(e=>e.s+"-"+e.l===k);
+  // one pass (Phase 5): legs in order of first appearance, each with its entries in order
+  const groups = new Map(); for(const e of T){ const k = e.s+"-"+e.l; let g = groups.get(k); if(!g) groups.set(k, g = []); g.push(e); }
+  groups.forEach((E, k)=>{
+    const [s,l] = k.split("-");
     const legEnd = E.find(e=>e.k==="leg");
     const head = oneGame(m.game) ? "Turn by turn" : `${m.opts.sets>1?`Set ${s}, `:""}Leg ${l}${legEnd?` · won by ${names[legEnd.p]} (${legEnd.darts} darts)`:""}`;
     const lines = names.map((n,i)=>{
@@ -2229,7 +2565,8 @@ function buildRecord(m){
   if(!done) stats.forEach(st=>{ st.raw.unfinished = true; });
   const rec = { id:m.id, game:m.base||m.game, opts:m.opts, title:gameName(m.base||m.game, m.opts) + (done ? "" : " (not finished)"), unfinished: !done || undefined, date:m.started||Date.now(), end:Date.now(), result, tlog:m.tlog||[],
     players: m.players.map((p,i)=>({ name:p.name, pid:p.pid||null, place: order.indexOf(i)+1, rows: stats[i].rows, raw: stats[i].raw })),
-    breakdown: breakdown(m) };
+    breakdown: breakdown(m), bdg: m.game };
+  if(m.id && (arcPartialFor===m.id || localPartialFor===m.id)){ rec.partialLog = true; rec.partialStats = true; }   // earlier turns weren't available here
   if(m.teams){
     rec.teams = true;
     rec.members = m.players.flatMap((p,i)=>(p.members||[]).map((mb,w)=>{
@@ -2297,11 +2634,13 @@ const fmtDur = ms => { const m = Math.max(0, Math.round(ms/60000)); return `${Ma
 const parseDart = l => { if(!l || l==="Miss") return {n:0,m:0}; if(l==="Bull") return {n:25,m:2}; if(l==="25") return {n:25,m:1};
   const m = l[0]==="T" ? 3 : l[0]==="D" ? 2 : 1; return { n: +(m>1 ? l.slice(1) : l), m }; };
 const crHit = d => { const h = d.map(parseDart).filter(x=>x.n>=15); return h.length ? h.map(x=>x.n===25 ? (x.m===2?"DB":"SB") : (x.m===3?"T":x.m===2?"D":"S")+x.n).join(", ") : "∅"; };
+/* Math.max over any number of values (spreading 100,000+ turns into Math.max overflows the stack) */
+function maxOf(a){ let m = -Infinity; for(const x of a){ if(x!==x) return NaN; if(x>m) m = x; } return m; }
 function legsOf(rec){
-  const T = rec.tlog || [], keys = [];
-  T.forEach(e=>{ const k = e.s+"-"+e.l; if(!keys.includes(k)) keys.push(k); });
-  return keys.map(k=>{
-    const E = T.filter(e=>e.s+"-"+e.l===k), [s,l] = k.split("-").map(Number);
+  const T = rec.tlog || [], groups = new Map();      // one pass (Phase 5): legs in order of first appearance
+  for(const e of T){ const k = e.s+"-"+e.l; let g = groups.get(k); if(!g) groups.set(k, g = []); g.push(e); }
+  return [...groups].map(([k, E])=>{
+    const [s,l] = k.split("-").map(Number);
     const turns = E.filter(e=>["01","cr","ki","hv","rg"].includes(e.k));
     const end = E.find(e=>e.k==="leg");
     return { s, l, E, turns, winner: end ? end.p : null, starter: turns.length ? turns[0].p : null };
@@ -2335,6 +2674,18 @@ function gameType(rec, leg){
 /* who threw a turn: the partner in team games, otherwise the player */
 function turnName(g, e){ if(g.members && e.w!==undefined){ const m = g.members.find(x=>x.side===e.p && x.w===e.w); if(m) return m.name; } return g.players[e.p] ? g.players[e.p].name : ""; }
 function reportHtml(games, forPid, career){
+  const warn = partialNote(games);
+  return warn + reportHtmlCore(games, forPid, career);
+}
+/* Phase 5: an explicit warning when a game's turn-by-turn history couldn't be read back */
+function partialNote(games){
+  const p = games.filter(g=>g.partialLog);
+  if(!p.length) return "";
+  const names = p.map(g=>esc(g.title || "a game")).join(", ");
+  const stats = p.some(g=>g.partialStats);
+  return `<p class="partial-note" role="note" style="border:2px solid #c9a227;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff8e1;color:#3a2f00"><strong>Incomplete turn history:</strong> the turn-by-turn details of ${names} couldn't be fully loaded, so the turn tables below are shortened. ${stats ? "Some stats for earlier legs of that game may be missing." : "Results, scores and saved stats are complete."}</p>`;
+}
+function reportHtmlCore(games, forPid, career){
   games = games.slice().sort((a,b)=>a.date-b.date);
   const start = games.length ? Math.min(...games.map(g=>g.date)) : Date.now(), end = games.length ? Math.max(...games.map(g=>g.end||g.date)) : Date.now();
   const names = [...new Set(games.flatMap(g=>g.players.map(p=>p.name).concat((g.members||[]).map(p=>p.name))))];
@@ -2368,15 +2719,20 @@ function reportHtml(games, forPid, career){
     + names.map((n,k)=>{ const a = agg[n]; return `<tr bgcolor="${k%2?"#f3f5f8":"#fff"}">${TD(H(n),"font-weight:bold")}${TD(a.wins,"text-align:center")}${TD(a.legs,"text-align:center")}${TD(a.pts||"–","text-align:right")}${TD(a.d01||"–","text-align:right")}${TD(avg(a.pts,a.d01),"text-align:right")}${TD(a.marks||"–","text-align:right")}${TD(a.dcr||"–","text-align:right")}${TD(avg(a.marks,a.dcr),"text-align:right")}</tr>`; }).join("")
     + `<tr style="border-top:2px solid ${NAVY}">${TD("All games","font-size:12px")}${TD(games.length,"text-align:center")}${TD(totalLegs,"text-align:center")}${TD(tot.pts||"–","text-align:right")}${TD(tot.d01||"–","text-align:right")}${TD(avg(tot.pts,tot.d01),"text-align:right")}${TD(tot.marks||"–","text-align:right")}${TD(tot.dcr||"–","text-align:right")}${TD(avg(tot.marks,tot.dcr),"text-align:right")}</tr>`);
 
-  /* leg-by-leg grid */
+  /* leg-by-leg grid (Phase 5: very long games list their last RECAP_LEGS legs, and say so) */
   let grid = "";
+  const RECAP_LEGS = 150, shortGrid = [];
   games.forEach((g,gi)=>{
     const L = legsAll[gi], pn = g.players.map(p=>p.name);
     if(!is01(g.game) && !isCricket(g.game) && g.game!=="medley"){
       grid += `<tr bgcolor="#fff" style="border-top:2px solid #ccd">${TD(`<b>${gi+1}</b>`)}${TD(H(gameType(g)))}${TD(g.players.map(p=>`${p.raw.won?"★ ":""}${H(p.name)}: ${H(p.rows[0][1])}`).join(" &nbsp;·&nbsp; "),"")}</tr>`;
       return;
     }
+    const fit = Math.max(20, Math.min(RECAP_LEGS, Math.floor(45000 / (pn.length * 120))));   // keep the list email-sized
+    const skip = Math.max(0, L.length - fit);
+    if(skip) shortGrid.push(`${H(g.title)}: the last ${fit} of ${L.length} legs are listed (every leg counts in the stats above)`);
     L.forEach((leg,li)=>{
+      if(li<skip) return;
       const cells = pn.map((n,i)=>{ const st = legPlayerStats(g, leg, i);
         const mark = (leg.starter===i ? `<span style="color:${RED}">♦</span>` : "") + (leg.winner===i ? `<span style="color:${RED}">★</span>` : "");
         return `${mark} ${H(n)} <b style="color:${leg.winner===i?RED:"#111"}">${st.score}</b> <span style="color:#666">(${(st.avg||0).toFixed(2)}, ${st.darts}d)</span>`; }).join(" &nbsp;|&nbsp; ");
@@ -2386,6 +2742,7 @@ function reportHtml(games, forPid, career){
   h += SEC("Leg by leg");
   h += `<div style="font-size:12px;color:#555">♦ threw first · ★ won the leg · numbers are score left (cricket: points), then 3-dart average or MPR and darts thrown</div>`;
   h += TBL(`<tr>${TH("Leg","text-align:left")}${TH("Game","text-align:left")}${TH("Result","text-align:left")}</tr>${grid}`);
+  if(shortGrid.length) h += `<p style="color:#555;font-size:12px">Shortened: ${shortGrid.join("; ")}.</p>`;
 
   /* game detail */
   let detail = "";
@@ -2427,7 +2784,7 @@ function reportHtml(games, forPid, career){
   /* performance + counts */
   const turns01 = games.flatMap(g=>(g.tlog||[]).filter(e=>e.k==="01").map(e=>Object.assign({ name:turnName(g,e), gid:g.id }, e)));
   const turnsCr = games.flatMap(g=>(g.tlog||[]).filter(e=>e.k==="cr").map(e=>Object.assign({ name:turnName(g,e) }, e)));
-  const leader = (arr, f) => { if(!arr.length) return null; const best = Math.max(...arr.map(f)); if(!(best>0)) return null; const who = arr.filter(e=>f(e)===best).map(e=>e.name);
+  const leader = (arr, f) => { if(!arr.length) return null; const best = maxOf(arr.map(f)); if(!(best>0)) return null; const who = arr.filter(e=>f(e)===best).map(e=>e.name);
     const c = {}; who.forEach(w=>c[w]=(c[w]||0)+1); return `${best} &nbsp; ${Object.keys(c).map(w=>`${H(w)}${c[w]>1?` ×${c[w]}`:""}`).join(", ")}`; };
   let perf = "";
   const lead = [];
@@ -2455,7 +2812,7 @@ function reportHtml(games, forPid, career){
     counts += `<div style="font-weight:bold;margin-top:10px">'01 100+ turns</div>`;
     counts += TBL(`<tr>${TH("Player","text-align:left")}${TH("Count")}${TH("High")}${B.map(b=>TH(b[0]===180?"180":`${b[0]}-${b[1]}`)).join("")}</tr>` + pl.map((n,k)=>{
       const t = turns01.filter(e=>e.name===n && !e.bust && e.v>=100);
-      return `<tr bgcolor="${k%2?"#f3f5f8":"#fff"}">${TD(H(n))}${TD(t.length,"text-align:center")}${TD(t.length?Math.max(...t.map(e=>e.v)):"–","text-align:center")}${B.map(b=>TD(t.filter(e=>e.v>=b[0]&&e.v<=b[1]).length||"–","text-align:center")).join("")}</tr>`; }).join(""));
+      return `<tr bgcolor="${k%2?"#f3f5f8":"#fff"}">${TD(H(n))}${TD(t.length,"text-align:center")}${TD(t.length?maxOf(t.map(e=>e.v)):"–","text-align:center")}${B.map(b=>TD(t.filter(e=>e.v>=b[0]&&e.v<=b[1]).length||"–","text-align:center")).join("")}</tr>`; }).join(""));
   }
   if(turnsCr.length){
     const pl = [...new Set(turnsCr.map(e=>e.name))];
@@ -2479,7 +2836,7 @@ function reportHtml(games, forPid, career){
       + SEC("Game detail") + (d || "") + (dropped ? `<p style="color:#777;font-size:12px">Some turn-by-turn tables were left out to keep this email under the size limit.</p>` : "")
       + car + `</div>`;
   };
-  const keep = games.map(()=>true);
+  const keep = games.map((g,gi)=>legsAll[gi].length<=RECAP_LEGS);     // a game this long can't fit an email's turn tables
   let html = build(keep);
   const limit = MAILER ? 95000 : 47000;
   for(let k=0; k<games.length && html.length>limit; k++){ keep[k] = false; html = build(keep); }
@@ -2508,7 +2865,7 @@ function abandonMatch(keep){
   if(keep && profilesOn() && hasThrows()){
     const rec = buildRecord(match);
     const s = loadLocalSession() || { id: match.id, started: Date.now(), games: [] };
-    s.games = s.games.filter(g=>g.id!==rec.id).concat([rec]); saveLocalSession(s);
+    s.games = s.games.filter(g=>g.id!==rec.id).concat([localRecordDoc(rec)]); saveLocalSession(s);
   }
   recordedIds.delete(match.id);
   match = null; hist = []; entry = ""; pending = null; ddAsk = null;
@@ -2522,8 +2879,9 @@ async function endSession(){
     return; // every phone reacts to "ended" in watchSession
   }
   if(endKeep!==null){ if(unfinished()) abandonMatch(endKeep); endKeep = null; }
-  const s = loadLocalSession(); saveLocalSession(null);
-  const games = s ? s.games : [];
+  const s = loadLocalSession();
+  const games = s ? await localRecordsFull(s.games) : [];
+  saveLocalSession(null); localGc();
   summaryHtml = games.length ? reportHtml(games, null, null) : `<p>No finished games in this session yet.</p>`;
   dialog = "summary"; screen = "home"; render();
   if(games.length){
@@ -2536,7 +2894,7 @@ async function onlineSessionEnded(code){
   try{
     const snap = await fb.ref(`games/${code}/session`).get(), s = snap.val() || {};
     // turn logs of long games are kept in the game's blocks (Phase 4B); stats never depend on them
-    const games = (await Promise.all(Object.values(s.games||{}).map(async g=>{ try{ return await recordFull(code, g); }catch(e){ const r = JSON.parse(g); delete r.tarc; r.partialLog = true; return r; } }))).sort((a,b)=>a.date-b.date);
+    const games = (await Promise.all(Object.values(s.games||{}).map(async g=>{ try{ return await recordFull(code, g); }catch(e){ return recordPartial(g); } }))).sort((a,b)=>a.date-b.date);
     summaryHtml = games.length ? reportHtml(games, null, null) : `<p>No finished games in this session.</p>`;
     stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null;
     dialog = "summary"; screen = "home"; render();
@@ -2600,7 +2958,7 @@ function sessionOverlay(){
 }
 function answerDD(d){
   if(!ddAsk || !match) return;
-  const e = match.tlog[ddAsk.li]; if(e) e.dd = d;
+  tlSet(ddAsk.li, "dd", d);
   ddAsk = null; recordedIds.delete(match.id); save(); render();
 }
 
@@ -2738,7 +3096,8 @@ function askConfirm(text, button, run){ confirmAct = { text, button, run }; dial
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 let sending = false;
 /* save stats + send reports for every player this account owns (the account holder and their guests) */
-async function deliver(games, sentRef, sid){
+async function deliver(games, sentRef, sid, opts){
+  opts = opts || {};
   if(sending || !games.length || !user) return { sent:[], failed:[] };
   sending = true;
   const sent = [], failed = [];
@@ -2753,7 +3112,7 @@ async function deliver(games, sentRef, sid){
       let career = null; try{ career = await careerFor(key); }catch(e){}
       const flag = key.replace(/[.#$\[\]\/:]/g,"_");
       if(sentRef){ const s = await sentRef.child(flag).get(); if(s.exists()) continue; await sentRef.child(flag).set(true); }
-      if(canEmail() && person.email){
+      if(opts.email!==false && canEmail() && person.email){
         try{ await sendEmail(person.email, `Darts results: ${games.length} game${games.length===1?"":"s"}`, reportHtml(games, key, career)); sent.push(person.name); }
         catch(e){ failed.push(person.name); }
         await sleep(1100);
@@ -3148,7 +3507,7 @@ function botX01(key, sig){
     }
     render(); botTimer = setTimeout(()=>botStep(key), st.done || st.k>=3 ? 1100 : 800); return;
   }
-  const setDD = () => { if(ddAsk){ const e = match.tlog[ddAsk.li]; if(e) e.dd = st.dd; ddAsk = null; } };
+  const setDD = () => { if(ddAsk){ tlSet(ddAsk.li, "dd", st.dd); ddAsk = null; } };
   botStop();
   fxDarts = st.ds;
   if(st.done==="out"){ finish(st.k); setDD(); save(); render(); return; }
@@ -3170,10 +3529,10 @@ function botLock(){
   dock.classList.add("locked"); const bd = app.querySelector(".board"); if(bd) bd.classList.add("botwait");
   dock.insertAdjacentHTML("beforeend", `<div class="lockmsg botmsg"><div>🤖 ${esc(P.name)} is throwing…</div><div class="botd">${[0,1,2].map(k=>`<span>${shown.filter(x=>x!=="BUST")[k] ? esc(shown.filter(x=>x!=="BUST")[k]) : "·"}</span>`).join("")}${!x01 ? (match.turn.length ? `<b>${match.turnMarks} mk</b>` : "") : st && st.done==="out" ? `<b>CHECKOUT</b>` : shown.includes("BUST") ? `<b class="bust">BUST</b>` : st ? `<b>${st.tot}</b>` : ""}</div></div>`);
 }
-function snapshot(){ HS().push(JSON.stringify(match)); if(hist.length>400) hist.shift(); match.by = replaying ? replaying.dev : deviceId;
+function snapshot(){ HS().push(shareClone(match)); if(hist.length>400) hist.shift(); match.by = replaying ? replaying.dev : deviceId;
   if(online && user) match.byu = replaying ? replaying.uid : user.uid; else delete match.byu; }
-function undo(){ if(!hist.length) return; botStop(); match = JSON.parse(HS().pop());
-  while(hist.length && isBotTurn()) match = JSON.parse(hist.pop());   /* undo goes back to the last human turn */
+function undo(){ if(!hist.length) return; botStop(); match = HS().popObj();
+  while(hist.length && isBotTurn()) match = HS().popObj();   /* undo goes back to the last human turn */
   entry = ""; pending = null; coAsk = null; ddAsk = null; save(); render(); }
 function nextPlayer(){
   const n = match.players.length;
@@ -3215,7 +3574,7 @@ function killerDart(n, m){
   p.darts++;
   let counted = false;
   const o = n ? L.p.findIndex(q=>q.num===n && !q.out) : -1;
-  if(o>=0 && o!==idx && (p.lives!==max || L.p[o].turns===0)){ { const prev = JSON.parse(HS().pop()); match.by = prev.by; if(prev.byu) match.byu = prev.byu; else delete match.byu; } p.darts--; return; }
+  if(o>=0 && o!==idx && (p.lives!==max || L.p[o].turns===0)){ { const prev = HS().popObj(); match.by = prev.by; if(prev.byu) match.byu = prev.byu; else delete match.byu; } p.darts--; return; }
   if(o===idx){
     counted = true;
     if(p.lives===max){
@@ -4840,6 +5199,7 @@ function renderOverlay(){
     <div class="btns"><button type="button" class="secondary" data-act="rules">How to play ${esc(shortName(match.game))}</button>
     ${profilesOn() && (!online || online.host) ? `<button type="button" class="secondary" data-act="endConfirm">End session &amp; email results</button>` : ""}
     <button type="button" class="primary" data-act="toSetup">Leave match (resume later)</button>
+    ${online && !online.host && myRole!=="owner" ? `<button type="button" class="secondary" data-act="leaveSafe">Save my finished games &amp; leave</button>` : ""}
     ${match.game==="c121" && !match.over ? `<button type="button" class="secondary" data-act="coEnd">End game now (keeps the result)</button>` : ""}
     ${!online && !(match.over && match.over.type==="match") ? `<button type="button" class="secondary" data-act="abandon">End match without finishing</button>` : ""}
     <button type="button" class="secondary" data-act="closeDlg">Keep playing</button></div></div></div>`;
@@ -5196,6 +5556,7 @@ function renderOnlineLobby(){
 function render(){
   if(replaying) return;
   if(online && online.host) persistUi();
+  netBar();
   if(cam) setTimeout(camInfo, 0);
   if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
   lastScreen = screen;
@@ -5285,7 +5646,7 @@ app.addEventListener("click", e=>{
   if(d.delhist){ const key = careerView.key, sid = d.delhist; askConfirm("This removes that session's games from these stats.", "Remove session", async()=>{ await fb.ref(`${basePath(key)}/history/${sid}`).remove(); await showCareer(key); }); return; }
   if(online && screen==="game" && match && !online.host && ["rematch","rematchGo","nextGame"].includes(d.act)){ msg("The host's scoreboard does that"); return; }
   if(online && screen==="game" && match){
-    const free = ["quit","rules","closeRules","closeDlg","toSetup","share","copyInvite","copyWatch","takeOver","resetInvites","closeJoin","openJoin","cancelJoin","nextLeg","rematch","undo","endConfirm","endSession","closeSummary","nextGame","doConfirm","cancelEdit","home","corkWin","corkGame","rematchGo"];
+    const free = ["quit","rules","closeRules","closeDlg","toSetup","leaveSafe","share","copyInvite","copyWatch","takeOver","resetInvites","closeJoin","openJoin","cancelJoin","nextLeg","rematch","undo","endConfirm","endSession","closeSummary","nextGame","doConfirm","cancelEdit","home","corkWin","corkGame","rematchGo"];
     if(d.act==="undo" || (d.act==="back" && !entry)){
       if(!madeLastMove()){ msg("Only the player who entered the last score can undo it"); return; }
     } else if(!free.includes(d.act) && !match.over && !isMyTurn() && !PROMPT_EV(d)){ msg(`It's ${match.players[match.cur].name}'s turn`); return; }
@@ -5356,7 +5717,8 @@ app.addEventListener("click", e=>{
     case "join": { const el = document.getElementById("joincode"); lookupGame(el ? el.value : ""); break; }
     case "confirmJoin": confirmJoin(); break;
     case "rejoin": rejoinOnline(); break;
-    case "forget": goOffline(); render(); break;
+    case "forget": { const so = savedOnline(); if(so && so.code && profilesOn()) leaveSafe(so.code); else { goOffline(); render(); } break; }
+    case "leaveSafe": leaveSafe(); break;
     case "share": dialog = "share"; render(); loadInviteKeys(); break;
     case "cancelJoin": cancelJoinRequest(); break;
     case "takeOver": takeOverScoreboard(); break;

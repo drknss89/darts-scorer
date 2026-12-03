@@ -273,7 +273,10 @@ def build(transitional):
                 "$id": {
                     ".write": f"({owner_new(3)}) || (auth != null && auth.uid === $uid && !newData.exists())",
                     ".validate": v2(3, f"$id.matches({ID_RE}) && newData.hasChildren(['ok','rev'])"),
-                    "ok": boolean(4), "reason": s(80, 4), "rev": intin(4, 0, 999999999), "$other": other(4),
+                    # Phase 5: a move is accepted only while its request still exists, so a move the player
+                    # cancelled (deleted) can never be applied afterwards
+                    "ok": {".validate": v2(4, "newData.isBoolean() && (newData.val() === false || $id === 'join' || root.child('games/' + $code + '/intents/' + $id).exists())")},
+                    "reason": s(80, 4), "rev": intin(4, 0, 999999999), "$other": other(4),
                 },
             },
         },

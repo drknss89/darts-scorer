@@ -245,6 +245,17 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertSucceeds(as("own").ref(g("state")).set(st(r0 + 1, { m: "m1", n: 2, h: "1abc" })));
     });
 
+    test("S4h cancelled moves (Phase 5): a result can accept a move only while its request exists", async () => {
+      await assertSucceeds(as("ply").ref(g("intents/c1")).set({ uid: "ply", side: 1, baseRev: 1, calls: "[]", t: TS }));
+      await assertSucceeds(as("ply").ref(g("intents/c1")).remove());                       // the player cancels
+      await assertFails(as("own").ref(g()).update({ "intents/c1": null, "results/ply/c1": { ok: true, rev: 9 } }));
+      await assertSucceeds(as("own").ref(g()).update({ "intents/c1": null, "results/ply/c1": { ok: false, rev: 9, reason: "Cancelled" } }));
+      await assertSucceeds(as("ply").ref(g("intents/c2")).set({ uid: "ply", side: 1, baseRev: 1, calls: "[]", t: TS }));
+      await assertSucceeds(as("own").ref(g()).update({ "intents/c2": null, "results/ply/c2": { ok: true, rev: 9 } }));
+      await assertFails(as("ply").ref(g("intents/c2")).remove());                          // already taken: nothing to cancel
+      await assertSucceeds(as("own").ref(g("results/ply/join")).set({ ok: true, rev: 0 }));   // join answers are not moves
+    });
+
     test("S5 claim race: 100 trials, exactly one of two concurrent takers wins", async () => {
       let ok = 0;
       for (let t = 0; t < 100; t++) {

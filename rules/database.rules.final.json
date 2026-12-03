@@ -264,7 +264,7 @@
               ".write": "(auth != null && newData.parent().parent().parent().child('meta/owner').val() === auth.uid) || (auth != null && auth.uid === $uid && !newData.exists())",
               ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['ok','rev'])",
               "ok": {
-                ".validate": "newData.isBoolean()"
+                ".validate": "newData.isBoolean() && (newData.val() === false || $id === 'join' || root.child('games/' + $code + '/intents/' + $id).exists())"
               },
               "reason": {
                 ".validate": "newData.isString() && newData.val().length <= 80"
