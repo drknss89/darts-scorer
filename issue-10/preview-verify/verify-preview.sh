@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only check of the deployed Security V1 staging preview (Cloud Shell). Expected files: staging candidate 878b990 (base 039f04e). Downloads only public files; writes nothing remote.
+# Read-only check of the deployed Security V1 staging preview (Cloud Shell). Expected files: staging candidate b7597cc (base 039f04e, Security V1 branding). Downloads only public files; writes nothing remote.
 # Usage: bash verify-preview.sh [URL] [--headers-only]
 #   X-Robots-Tag: on the LIVE channel (e.g. https://darts-scorer-staging.web.app) the exact configured value
 #   "noindex, nofollow" is required. On a PREVIEW channel (host contains "--") Firebase Hosting serves its own
@@ -17,19 +17,19 @@ while read -r sum f; do
   code="$(curl -sS -o "$T/$f" -D "$T/$f.h" -w '%{http_code}' "$U/$f")" || code="curl-error"
   got="$(sha256sum "$T/$f" 2>/dev/null | cut -d' ' -f1)"
   if [[ "$MODE" == "--headers-only" ]]; then [[ "$code" == 200 ]] || fail "$f HTTP $code"; continue; fi
-  [[ "$code" == 200 && "$got" == "$sum" ]] && pass "$f sha256 matches staging candidate 878b990" || fail "$f HTTP $code sha256 ${got:-none} (want $sum)"
+  [[ "$code" == 200 && "$got" == "$sum" ]] && pass "$f sha256 matches staging candidate b7597cc" || fail "$f HTTP $code sha256 ${got:-none} (want $sum)"
 done <<'SUMS'
-847747fde8bf8ff6e767e3f4b6e5fe2928fba763aa02353c67a8d2730435f09a index.html
+acddc8e33cc64ac690ede460b7295211406d36984160301a01164af627f11099 index.html
 2feb32dfafac154240fccdfbf4b61cb5f851f4d2b061892f2cd881e762111859 camera.html
-65cde6cb01fd93432558d6e3e22720a17d8f67b0cc63d1e2c46d31797086c49d sw.js
-98db8681dab79d0ea965b8e3492cf54f085c015d5f25851e3fd6b0a0746bdd61 manifest.webmanifest
+57dceed3a2f82aef0df5c46b50e3f30b195beb819426f767508e3c8f012f0d8c sw.js
+36dcd79c64346dbe5c7c6267eddec15f24edf5ed8d1456a21d112d609a4f2741 manifest.webmanifest
 ff3e8b1fc2c2533fabf8540ad1f7379b90dd1c202a9a2a32afc51c05ac02a0e3 animation-engine.js
 3807e241d3ddeb80b6b52b5a6a9af2e908a802821eacd30f063c6984b54cbaf8 halveit-anim.js
 0bb496361ed8eb1df29da1293205f93516b367bdba25ff14d7fab44211c26bb4 killer-skull.webp
-e583c176208ab5a37ca3c1b669ae33ef5a8679f2ab4060b90007493bcfaef861 icon-192.png
-f119d66838fb90dd7e8a3dc8fbeff175f6be62f0bd5071be1a159cd766a8278f icon-512.png
-7b778fdd740d5b67f4018618e32c5abe3139d9e5679bf92fc6b1f1e7806931c2 icon-maskable-512.png
-e35fb181e7508564e39bfd4846304f717ec3596bbd76ac5f6a65a56a5ff0cfe3 apple-touch-icon.png
+9441d28cedb45b80c90615da6ab083caf7910ffd82a5aed258f963ec255f005f icon-192.png
+252b7a2823ac4cdf55028f119b84016bb9ecc28a539b35ea20adbb15641db3fd icon-512.png
+52004c9a119879246ccbe1f30380e11025ae106f62c78bba420223924fb986e3 icon-maskable-512.png
+2a685f1ec238611a5de5e8cc99ed5705c88c0eaff4aa2fc04bf84f898cfed9c2 apple-touch-icon.png
 SUMS
 code="$(curl -sS -o "$T/root" -w '%{http_code}' "$U/")"; [[ "$code" == 200 ]] && cmp -s "$T/root" "$T/index.html" && pass "/ serves index.html" || fail "/ HTTP $code or differs from index.html"
 hdrr(){ tr -d '\r' < "$T/root.h" | grep -i "^$1:" | head -1 | cut -d' ' -f2-; }
@@ -59,12 +59,19 @@ for f in index.html camera.html; do
   grep -qE 'darts-scorer-c9db4|script\.google\.com/macros|service_akr7m1u' "$T/$f" && fail "$f mentions production/email endpoints" || pass "$f has no production project or email endpoints"
 done
 grep -q 'const MAILER = null;' "$T/index.html" && grep -q 'const EMAILJS = null;' "$T/index.html" && pass "email disabled (MAILER/EMAILJS null)" || fail "email not disabled"
-grep -q 'security 039f04e' "$T/index.html" && pass "banner names security 039f04e" || fail "banner text"
+[[ "$(grep -c 'SECURITY TESTING · V1 · build 039f04e' "$T/index.html")" == 2 ]] && pass "banner: SECURITY TESTING · V1 · build 039f04e (static and live text)" || fail "banner text"
+grep -q 'project <u>"+pid+"</u> · email off<br>board saves "+med(n.save)+" · phone moves "+med(n.move)' "$T/index.html" && pass "banner keeps live project id, email-off and timing diagnostics" || fail "banner diagnostics"
+grep -q 'background:#c62828;color:#fff;font:700 11px/15px' "$T/index.html" && grep -q 'repeating-linear-gradient(45deg,#c62828 0 8px,#fff 8px 16px)' "$T/index.html" && pass "banner red with white text (and red/white play stripe)" || fail "banner colours"
+grep -q '<link rel="apple-touch-icon" href="apple-touch-icon.png?v=sec2">' "$T/index.html" && pass "apple-touch-icon link versioned ?v=sec2" || fail "apple-touch-icon link"
 for f in index.html camera.html; do
   [[ "$(grep -c '<meta name="robots" content="noindex, nofollow">' "$T/$f")" == 1 ]] && pass "$f has the robots noindex, nofollow meta tag" || fail "$f robots meta tag missing or repeated"
 done
-grep -q 'const CACHE = "darts-staging-sec-v1"' "$T/sw.js" && pass "service worker cache darts-staging-sec-v1 (separate from production/permanent)" || fail "sw.js cache name"
-python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); assert m["id"]=="./?app=darts-staging-security" and "STAGING" in m["name"]; [open(sys.argv[2]+"/"+i["src"],"rb") for i in m["icons"]]' "$T/manifest.webmanifest" "$T" 2>/dev/null && pass "manifest: own id, STAGING name, every icon present" || fail "manifest"
+grep -q 'const CACHE = "darts-staging-sec-v2"' "$T/sw.js" && pass "service worker cache darts-staging-sec-v2 (separate from production/permanent)" || fail "sw.js cache name"
+python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); assert m["id"]=="./?app=darts-staging-security" and m["start_url"]=="./" and m["scope"]=="./" and m["display"]=="standalone" and m["name"]=="Darts Scorer SECURITY" and m["short_name"]=="Darts SEC"; assert [i["src"] for i in m["icons"]]==["icon-192.png?v=sec2","icon-512.png?v=sec2","icon-maskable-512.png?v=sec2"] and m["icons"][2].get("purpose")=="maskable"' "$T/manifest.webmanifest" 2>/dev/null && pass "manifest: id/start_url/scope unchanged; name Darts Scorer SECURITY; short_name Darts SEC; icons ?v=sec2 (maskable kept)" || fail "manifest"
+for f in icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
+  code="$(curl -sS -o "$T/v-$f" -w '%{http_code}' "$U/$f?v=sec2")"
+  [[ "$code" == 200 ]] && cmp -s "$T/v-$f" "$T/$f" && pass "$f?v=sec2 serves the same verified icon" || fail "$f?v=sec2 HTTP $code or differs"
+done
 for p in firebase.json .firebaserc STAGING.md scripts/staging-rules.sh scripts/build-staging.sh rules/database.rules.final.json tools/make_staging.py .git/config SECURITY-V1-RELEASE.md tests/package.json; do
   code="$(curl -sS -o "$T/x" -w '%{http_code}' "$U/$p")"
   if [[ "$code" == 404 ]]; then pass "/$p not published (404)"
