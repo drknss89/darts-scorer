@@ -88,10 +88,28 @@ class O4Parser(unittest.TestCase):
         ok, line = self.L.o4(J()); self.assertTrue(ok); self.assertIn("field omitted = API default", line)
         self.assertTrue(self.L.o4(J(u={"customRolesSupportLevel": "TESTING"}))[0])
         self.assertTrue(self.L.o4(J(g={"customRolesSupportLevel": "SUPPORTED"}))[0])
-        for bad in ({"customRolesSupportLevel": "NOT_SUPPORTED"}, {"customRolesSupportLevel": "SOMETHING_NEW"}, {"onlyInPredefinedRoles": True}):
+        for bad in ({"customRolesSupportLevel": "NOT_SUPPORTED"}, {"customRolesSupportLevel": "SOMETHING_NEW"}, {"onlyInPredefinedRoles": True},
+                    {"apiDisabled": True}, {"customRolesSupportLevel": None}, {"customRolesSupportLevel": ""}, {"apiDisabled": "yes"}):
             self.assertFalse(self.L.o4(J(u=bad))[0], bad)
         self.assertFalse(self.L.o4(json.dumps([{"name": "firebasehosting.sites.getIamPolicy"}, {"name": "firebasehosting.sites.update"}]))[0], "no substring match")
         for junk in ("", "{}", "null", "[1, 2]"): self.assertFalse(self.L.o4(junk)[0], junk)
+        dup = json.dumps([{"name": "firebasehosting.sites.get"}, {"name": "firebasehosting.sites.get"}, {"name": "firebasehosting.sites.update"}])
+        ok, line = self.L.o4(dup); self.assertFalse(ok); self.assertIn("DUPLICATE", line)
+
+class Revision8Script(OwnerChecks):
+    def test_o1_failure_stops_before_any_checkout_code(self):
+        marker = os.path.join(self.home, "ran")
+        code, out, log = self.run_(sha="0" * 40, env={"PYTHONSTARTUP": "", "DARTS_MARKER": marker})
+        self.assertEqual(code, 1)
+        for k in ("O2", "O3", "O4", "O6"): self.assertEqual(self.status(out, k), "NOT_RUN", k)
+        self.assertIn("STOPPED, no further code was run", out); self.assertNotIn("===== O2", log)
+    def test_log_masks_emails_and_tokens(self):
+        sc = {"raw_o4": "not json for someone@example.org ya29.SECRETTOKENVALUE", "o4_exit": 1}
+        code, out, log = self.run_(scenario=sc)
+        self.assertNotIn("someone@example.org", log); self.assertNotIn("ya29.SECRET", log); self.assertIn("<email>", log)
+    test_all_pass_and_summary_is_short_and_private = test_never_reads_production_auth_or_database = None
+    test_wrong_commit_bad_argument_and_dirty_tree = test_unsupported_hosting_permission_fails_o3_and_o4 = None
+    test_relevant_finding_blocks_until_accepted = test_o6_detects_only_the_drknss89_cli_login = None
 
 class O4EndToEnd(OwnerChecks):
     def test_observed_real_shape_passes_and_value_format_fails_closed(self):

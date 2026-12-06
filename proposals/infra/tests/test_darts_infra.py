@@ -145,6 +145,44 @@ class T(unittest.TestCase):
             code, out = run(f, "inspect", *acc); self.assertEqual(code, 0, out); self.assertIn("accepted by the owner", out)
             code, _ = run(f, "plan", *acc); self.assertEqual(code, 0)
             self.assertEqual(f.writes, [])
+    def test_privileged_user_id_is_bound_to_the_exact_set(self):
+        import re as _re
+        def fid(extra, order=False):
+            f = FakeCloud(); b = f.p["darts-scorer-c9db4"]["iam"]["bindings"]
+            b += [dict(x) for x in extra]
+            if order: b.reverse(); [x["members"].reverse() for x in b]
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out): D.main(["inspect"], g=D.Gcloud(f))
+            m = _re.findall(r"\[e\] \d+ distinct users.*?--accept-binding (\w{12})", out.getvalue())
+            return m[0] if m else None
+        base = fid([{"role": "roles/owner", "members": ["user:second@example.org"]}])
+        self.assertIsNotNone(base)
+        self.assertNotEqual(base, fid([{"role": "roles/owner", "members": ["user:third@example.org"]}]), "same-count replacement changes the id")
+        self.assertNotEqual(base, fid([{"role": "roles/editor", "members": ["user:second@example.org"]}]), "role change changes the id")
+        self.assertNotEqual(base, fid([{"role": "roles/owner", "members": ["user:second@example.org"], "condition": {"title": "t", "expression": "e"}}]), "condition change")
+        self.assertNotEqual(base, fid([{"role": "roles/owner", "members": ["user:second@example.org"]}, {"role": "roles/iam.securityAdmin", "members": ["user:second@example.org"]}]), "added role")
+        self.assertEqual(base, fid([{"role": "roles/owner", "members": ["user:second@example.org"]}], order=True), "ordering independent")
+        self.assertEqual(base, fid([{"role": "roles/owner", "members": ["user:second@example.org"]}, {"role": "roles/viewer", "members": ["user:x@example.org"]}]),
+                         "non-privileged bindings do not affect it")
+
+    def test_testable_status_rules(self):
+        T = D.testable_status
+        self.assertEqual(T({"name": "p"}), (True, "SUPPORTED (field omitted = API default)"))
+        self.assertTrue(T({"name": "p", "customRolesSupportLevel": "TESTING"})[0])
+        for bad in ({"customRolesSupportLevel": None}, {"customRolesSupportLevel": ""}, {"customRolesSupportLevel": 3},
+                    {"customRolesSupportLevel": "NOT_SUPPORTED"}, {"customRolesSupportLevel": "NEW_VALUE"}, {"apiDisabled": True},
+                    {"apiDisabled": "false"}, {"onlyInPredefinedRoles": True}, {"onlyInPredefinedRoles": None}):
+            self.assertFalse(T(dict({"name": "p"}, **bad))[0], bad)
+        self.assertFalse(T({"customRolesSupportLevel": "SUPPORTED"})[0], "missing name")
+        f = FakeCloud(); orig = f.__class__.__call__
+        def call(self_, args):
+            if args[:2] == ["iam", "list-testable-permissions"]:
+                import json as _j
+                return (0, _j.dumps([{"name": x, "apiDisabled": x == "firebasehosting.sites.update"} for v in D.ROLE_PERMS.values() for x in v]), "")
+            return orig(self_, args)
+        f.__class__ = type("F2", (FakeCloud,), {"__call__": call})
+        code, out = run1(f, "plan", "--phase", "base"); self.assertEqual(code[0], "STOP", "plan uses the same rule: apiDisabled is not usable")
+
     def test_sa_level_and_agent_classification(self):
         f = FakeCloud(); e = "github-security-deployer@darts-scorer-security.iam.gserviceaccount.com"
         f.p["darts-scorer-security"]["sas"][e]["iam"]["bindings"].append({"role": "roles/iam.serviceAccountUser", "members": ["group:ops@example.com"]})

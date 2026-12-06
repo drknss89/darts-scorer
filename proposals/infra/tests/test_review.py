@@ -46,7 +46,8 @@ class Review(unittest.TestCase):
         f.p["darts-scorer-c9db4"]["iam"]["bindings"].append({"role": "roles/iam.serviceAccountTokenCreator", "members": ["serviceAccount:" + e]})
         code, out = go(f)
         self.assertIn("home project: SEC; cross-environment (home differs from this project): YES", out)
-        self.assertIn("user-managed keys=1", out); self.assertIn("of which from other projects: 1", out)
+        self.assertIn("user-managed keys=1", out); self.assertIn("principals from other projects: 1", out)
+        self.assertIn("account policy: 1 actAs service account", out)
         self.assertNotIn("firebase-adminsdk-ab12c", out)
     def test_private_identities_only_on_a_terminal(self):
         code, out = go(observed_cloud(), "--private-identities", isatty=False); self.assertEqual(code, 2); self.assertNotIn("@", out)
@@ -66,6 +67,60 @@ class Review(unittest.TestCase):
         for e, (cls, home) in cases.items():
             c, h = RF.classify_sa(e); self.assertIn(cls, c, e); self.assertEqual(h, home, e)
 
+class DenyVerdict(unittest.TestCase):
+    def test_pass_only_when_required_form_lists_everywhere(self):
+        import diagnose_deny as DD
+        ok = lambda args: (0, "iam.googleapis.com\n", "") if args[0] == "services" else (0, "[]", "")
+        out, code = DD.run(ok); self.assertEqual(code, 0); self.assertIn("VERDICT PASS", out)
+        def alt_only(args):
+            if args[0] == "services": return (0, "iam.googleapis.com\n", "")
+            ap = [a for a in args if a.startswith("--attachment-point=")][0]
+            return (0, "[]", "") if "darts-scorer" in ap else (1, "", "ERROR: INVALID_ARGUMENT")
+        out, code = DD.run(alt_only); self.assertEqual(code, 1, "a working alternative form never turns a failure into a pass")
+        def boom(args): raise OSError("no gcloud")
+        o = io.StringIO()
+        with contextlib.redirect_stdout(o): self.assertEqual(DD.main(boom), 2)
+
+class Revision8(unittest.TestCase):
+    def test_capabilities_per_role_custom_and_conditional(self):
+        f = observed_cloud(); e = ADMINSDK["darts-scorer-staging"]; P = f.p["darts-scorer-staging"]
+        P["roles"]["impersonator"] = {"name": "projects/darts-scorer-staging/roles/impersonator", "includedPermissions": ["iam.serviceAccounts.getAccessToken"], "stage": "GA"}
+        P["sas"][e]["iam"]["bindings"] += [
+            {"role": "roles/iam.serviceAccountTokenCreator", "members": ["serviceAccount:a@darts-scorer-staging.iam.gserviceaccount.com"]},
+            {"role": "roles/iam.serviceAccountUser", "members": ["serviceAccount:b@darts-scorer-staging.iam.gserviceaccount.com"],
+             "condition": {"title": "t", "expression": "x"}},
+            {"role": "roles/viewer", "members": ["serviceAccount:c@darts-scorer-staging.iam.gserviceaccount.com"]},
+            {"role": "projects/darts-scorer-staging/roles/impersonator", "members": ["serviceAccount:d@darts-scorer-staging.iam.gserviceaccount.com"]},
+            {"role": "roles/some.unknownRole", "members": ["serviceAccount:x@darts-scorer-staging.iam.gserviceaccount.com"]}]
+        P["iam"]["bindings"].append({"role": "roles/iam.serviceAccountUser", "members": ["serviceAccount:p@darts-scorer-security.iam.gserviceaccount.com"]})
+        out = RF.review(D.Gcloud(f), None, False, "owner.person@gmail.com")[0]
+        block = out.split("Finding ")[[i for i, b in enumerate(out.split("Finding ")) if "STG (darts-scorer-staging)" in b and "[c]" in b][0]]
+        self.assertIn("account policy: 1 actAs service account, 2 token service account", block, "viewer is not counted; custom role evaluated")
+        self.assertIn("UNKNOWN effect: 1 (roles: roles/some.unknownRole)", block)
+        self.assertIn("conditional (condition not evaluated): 1", block)
+        self.assertIn("project policy (applies to all accounts): 1 actAs service account", block, "project-level inherited access is evaluated")
+        self.assertIn("principals from other projects: 1", block)
+    def test_unreadable_custom_role_is_unknown(self):
+        f = observed_cloud(); e = ADMINSDK["darts-scorer-security"]
+        f.p["darts-scorer-security"]["sas"][e]["iam"]["bindings"].append({"role": "projects/darts-scorer-security/roles/missing", "members": ["serviceAccount:z@darts-scorer-security.iam.gserviceaccount.com"]})
+        out = RF.review(D.Gcloud(f), None, False, None)[0]; self.assertIn("projects/darts-scorer-security/roles/missing", out); self.assertIn("UNKNOWN effect", out)
+        self.assertIn("you (gcloud account): UNKNOWN", out)
+    def test_incomplete_inventory_is_never_none(self):
+        f = observed_cloud(); e = ADMINSDK["darts-scorer-staging"]
+        f.faults = [("iam service-accounts get-iam-policy " + e, (1, "", "ERROR: PERMISSION_DENIED"))]
+        code, out = go(f); self.assertEqual(code, 2); self.assertIn("INVENTORY INCOMPLETE", out); self.assertIn("account policy: UNKNOWN (unreadable)", out)
+        self.assertIn("REVIEW DATA: INCOMPLETE", out)
+        f = observed_cloud(); f.faults = [("projects get-iam-policy darts-scorer-c9db4", (1, "", "ERROR: PERMISSION_DENIED"))]
+        code, out = go(f); self.assertEqual(code, 2); self.assertIn("LIVE: UNKNOWN (policy unreadable)", out)
+        f = observed_cloud(); f.faults = [("iam service-accounts keys list --iam-account " + e, (1, "", "ERROR: 500"))]
+        code, out = go(f); self.assertEqual(code, 2); self.assertIn("user-managed keys=UNKNOWN", out)
+        f = observed_cloud(); f.p["darts-scorer-staging"]["parent"] = {"type": "folder", "id": "1"}
+        code, out = go(f); self.assertEqual(code, 2); self.assertIn("inherited policies not read", out)
+    def test_default_output_is_masked(self):
+        import checks_lib as CL
+        self.assertEqual(CL.sanitize("x someone@example.org ya29.abcDEF123 ghp_" + "a" * 30), "x <email> <token> <token>")
+        self.assertIn("github-stg-hosting@darts-scorer-staging.iam.gserviceaccount.com", CL.sanitize("github-stg-hosting@darts-scorer-staging.iam.gserviceaccount.com"))
+
 class DenyDiagnosis(unittest.TestCase):
     def test_forms_and_categories_masked(self):
         import diagnose_deny as DD
@@ -77,7 +132,7 @@ class DenyDiagnosis(unittest.TestCase):
             if ap.endswith("77242497342"): return (0, "", "")
             if "c9db4" in ap: return (1, "", "ERROR: PERMISSION_DENIED: Permission 'iam.denypolicies.list' denied for someone@example.com")
             return (0, "[]", "")
-        out = DD.run(runner)
+        out, code = DD.run(runner); self.assertEqual(code, 1); self.assertIn("VERDICT FAIL", out)
         self.assertIn("iam.googleapis.com enabled", out); self.assertIn("NOT enabled", out)
         for cat in ("OK(0 policies)", "EMPTY_UNCONFIRMED", "SYNTAX", "PERMISSION_DENIED"): self.assertIn(cat, out)
         self.assertNotIn("example.com", out); self.assertIn("<email>", out)

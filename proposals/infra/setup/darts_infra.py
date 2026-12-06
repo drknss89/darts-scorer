@@ -148,6 +148,25 @@ def classify(code, out, err, want_json):
     try: return Res("OK", json.loads(out) if out.strip() else None)
     except ValueError: return Res("ERROR", detail="unparseable output (possibly truncated)")
 
+def testable_status(x):
+    """Revision 8, shared by `plan` and owner check O4: (usable, label) for one list-testable-permissions entry.
+    customRolesSupportLevel ABSENT = SUPPORTED (the API omits an enum field holding its default value). Present values
+    must be exactly SUPPORTED or TESTING; NOT_SUPPORTED, null, empty, non-string or unknown values are not usable.
+    onlyInPredefinedRoles / apiDisabled must be absent or a boolean; true makes the permission not usable (apiDisabled:
+    the service API is off in that project, so the permission would not work yet). Anything malformed is not usable."""
+    if not isinstance(x, dict) or not isinstance(x.get("name"), str): return False, "MALFORMED entry"
+    if "customRolesSupportLevel" not in x: lvl, label = "SUPPORTED", "SUPPORTED (field omitted = API default)"
+    else:
+        lvl = x["customRolesSupportLevel"]
+        if not isinstance(lvl, str) or not lvl: return False, "MALFORMED level %r" % (lvl,)
+        label = lvl
+    for f in ("onlyInPredefinedRoles", "apiDisabled"):
+        if f in x and not isinstance(x[f], bool): return False, "MALFORMED %s %r" % (f, x[f])
+    if lvl not in ("SUPPORTED", "TESTING"): return False, label if lvl == "NOT_SUPPORTED" else "UNKNOWN level %s" % lvl
+    if x.get("onlyInPredefinedRoles"): return False, label + ", onlyInPredefinedRoles"
+    if x.get("apiDisabled"): return False, label + ", apiDisabled"
+    return True, label
+
 DENY_CATEGORIES = [("API_DISABLED", r"SERVICE_DISABLED|has not been used in project|API .* is disabled|it is disabled"),
                    ("PERMISSION_DENIED", r"\bPERMISSION_DENIED\b|\b403\b|does not have .*permission"),
                    ("SYNTAX", r"INVALID_ARGUMENT|unrecognized arguments|[Ii]nvalid (choice|value)|argument --|\b400\b"),
@@ -273,7 +292,6 @@ def _inventory(g, rep, key, pid, num, P):
                                   "description": pool.get("description", ""), "providers_status": pr.status,
                                   "providers": {x["name"].split("/")[-1]: x for x in pr.data} if pr.ok else None}
                 if not pr.ok: rep.unverified("providers of pool %s/%s" % (pid, pn), pr)
-        if key == "prod": return
         r = g.read("iam", "roles", "list", "--project", pid, "--show-deleted", kind="list"); P["status"]["roles"] = r.status
         if not r.ok: rep.unverified("%s custom roles" % pid, r)
         else:
@@ -287,6 +305,7 @@ def _inventory(g, rep, key, pid, num, P):
         P["status"]["deny"] = d.status
         if d.ok: P["deny"] = d.data
         else: rep.add("UNVERIFIED", "%s IAM deny policies could not be listed" % pid, "%s: %s" % (d.status, d.detail), True)
+        if key == "prod": return      # revision 8: LIVE custom roles and deny policies are read too (metadata only)
         r = g.read("services", "list", "--enabled", "--project", pid, kind="list"); P["status"]["apis"] = r.status
         if r.ok: P["apis"] = sorted(x.get("config", {}).get("name") or x.get("name", "").split("/")[-1] for x in r.data)
         else: rep.unverified("%s enabled APIs" % pid, r)
@@ -345,6 +364,14 @@ GOOGLE_AGENT = re.compile(r"^serviceAccount:(service-\d+@gcp-sa-[a-z0-9-]+\.iam\
                           r"|service-\d+@[a-z0-9-]+\.iam\.gserviceaccount\.com|firebase-service-account@firebase-sa-management\.iam\.gserviceaccount\.com)$")
 ACCEPTED = set()          # finding ids the owner has attested (--accept-binding), for this invocation only
 
+def privileged_user_set(P):
+    """Revision 8: canonical, order-independent identity of the 'privileged users' finding = every (user, privileged
+    role, condition) binding of the project. Replacing a user, changing a role or a condition changes the id."""
+    rows = sorted({json.dumps([m, b["role"], b.get("condition")], sort_keys=True)
+                   for b in (P.get("iam") or {}).get("bindings", []) if b["role"] in PRIV_ROLES
+                   for m in b.get("members", []) if m.startswith("user:")})
+    return "users:" + hashlib.sha256("\n".join(rows).encode()).hexdigest()
+
 def finding_id(pid, scope, role, member, cond):
     return hashlib.sha256(("%s|%s|%s|%s|%s" % (pid, scope, role, member, json.dumps(cond, sort_keys=True))).encode()).hexdigest()[:12]
 
@@ -372,13 +399,13 @@ def relevant_findings(key, pid, P):
                 if r in PRIV_ROLES: agents.add(r)
                 continue
             if r not in PRIV_ROLES: continue
-            if k == "user": users.add(m); 
+            if k == "user": users.add(m)
             if k in ("group", "domain"): out.append(("a", "project", r, m, cond, "%s principal with %s; membership not expanded" % (k, r)))
             if cond: out.append(("b", "project", r, m, cond, "conditional %s for a %s (condition not evaluated)" % (r, k)))
             if k in ("service account", "workload identity set", "workload identity") and r in IMPERSONATION_ROLES:
                 out.append(("c", "project", r, m, cond, "%s holds %s on the project (can impersonate every service account here)" % (k, r)))
     if len(users) > 1:
-        out.append(("e", "project", "privileged", "%d users" % len(users), None, "%d distinct users hold privileged project roles" % len(users)))
+        out.append(("e", "project", "privileged-users", privileged_user_set(P), None, "%d distinct users hold privileged project roles" % len(users)))
     if key in ("stg", "sec"):
         for e, s_ in (P.get("sas") or {}).items():
             for b in (s_.get("iam") or {}).get("bindings", []):
@@ -403,7 +430,7 @@ def finding_details(key, pid, P):
     by_id = {finding_id(pid, sc, r, m, c): (sc, r, m, c) for sc, r, m, c in det}
     users = sorted({m for b in (P.get("iam") or {}).get("bindings", []) if b["role"] in PRIV_ROLES for m in b.get("members", [])
                     if m.startswith("user:")})
-    if len(users) > 1: by_id[finding_id(pid, "project", "privileged", "%d users" % len(users), None)] = ("project", "privileged", users, None)
+    if len(users) > 1: by_id[finding_id(pid, "project", "privileged-users", privileged_user_set(P), None)] = ("project", "privileged", users, None)
     return [(c, fid, why, by_id.get(fid)) for c, fid, why in rows]
 
 def effective_access_report(snap, rep):
@@ -519,9 +546,7 @@ def apply_changes(g, snap, rep, m=None, dry=True, phase="base"):
             else: do("api_enabled", "%s:%s" % (pid, api), ["services", "enable", api, "--project", pid])
         r = g.read("iam", "list-testable-permissions", "//cloudresourcemanager.googleapis.com/projects/" + pid, kind="list")
         if not r.ok: raise SystemExit("STOP: cannot list custom-role-supported permissions in %s (%s)" % (pid, r.status))
-        # customRolesSupportLevel is omitted when it is SUPPORTED (the API's default enum value), so absence = SUPPORTED.
-        testable = {x["name"] for x in r.data if x.get("customRolesSupportLevel", "SUPPORTED") in ("SUPPORTED", "TESTING")
-                    and not x.get("onlyInPredefinedRoles")}
+        testable = {x["name"] for x in r.data if isinstance(x, dict) and testable_status(x)[0]}
         for role in roles_for(key, phase):
             perms = ROLE_PERMS[role]
             bad = [x for x in perms if x not in testable]

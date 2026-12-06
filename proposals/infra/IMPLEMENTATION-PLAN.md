@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -230,7 +230,7 @@ python3 proposals/infra/inspect/diagnose_deny.py            # deny-policy listin
 ```
 `owner_checks.sh` prints one line per check and `OVERALL PASS|FAIL`; exit 0 only if every check passes.
 
-**B. Private: on your own terminal only; never paste, screenshot or save**
+**B. Private: on your own terminal only; never paste, screenshot or save.** The terminal-only check cannot stop screen recording, terminal scrollback or Cloud Shell session logging; clear the screen afterwards with `clear && printf '\033[3J'`.
 ```
 python3 proposals/infra/inspect/review_findings.py --private-identities     # adds e-mail addresses; refuses to write to a file or pipe
 ```
@@ -267,17 +267,17 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 ## 14. Tests (`tests/run_all.sh`; local, mocked and adversarial; nothing real)
 | Suite | Tests |
 |---|---|
-| setup tool incl. phases, gate, Hosting role, relevance gate, deny-policy classes | 43 |
+| setup tool incl. phases, gate, Hosting role, relevance gate, deny-policy classes, privileged-user id, shared O4 rule | 45 |
 | CI tools incl. Hosting rollback-previous | 19 |
 | rules release, evidence, unresolved writes, attestation, integrity, overlap check | 47 |
 | deployment monitor | 8 |
 | trust boundary (WIF matrix, build, target, evidence schema, patch, permission self-check incl. failure kinds) | 22 |
 | staging data indicator check | 7 |
-| owner checks script end to end (stub gcloud/gh) + O4 parser regression | 9 |
+| owner checks script end to end (stub gcloud/gh), O4 regression, O1 stop, log masking | 11 |
 | workflow static (incl. scopes for the self-check, rollback job) | 9 |
 | GitHub inspection incl. gates | 11 |
-| findings review aid + deny diagnosis | 7 |
-| **Total** | **182** |
+| findings review aid, capability analysis, completeness, deny diagnosis verdict | 12 |
+| **Total** | **191** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -588,3 +588,46 @@ Then either:
 
 - **Diagnosis (read-only, paste OK):** `python3 proposals/infra/inspect/diagnose_deny.py`. It tries the number, project-id and URL-encoded forms for STG, SEC and LIVE, reports whether `iam.googleapis.com` is enabled, and prints only exit codes, classes and masked last error lines.
 - **Unverified:** the real stderr wording, until Ryan's diagnosis output is available.
+
+## 24. Revision 8 corrections (review of revision 7)
+1. **Privileged-user finding id (HIGH).**
+   - The id of finding (e) is now derived from the canonical, order-independent set of every (user, privileged role, condition) binding of the project.
+   - Replacing one user with another (same count), changing or adding a role, or changing a condition gives a **new id**, which needs a fresh review. Only ordering and non-privileged bindings leave it unchanged (regression tests).
+   - Displayed output still shows only counts and per-user attributes.
+   - **Consequence:** the LIVE id `405c05af11d0` reported for revision 6 is replaced by a new id. Run group A again to get it.
+2. **Review fails closed on incomplete inventories (HIGH).**
+   - `review_findings.py` checks the inventory first: IAM policies, service-account lists, custom roles, every service account's policy and keys, malformed parts, and a parent folder or organisation.
+   - Anything missing is listed under "INVENTORY INCOMPLETE". Every dependent fact prints **UNKNOWN**, never "none", and the exit status is **2**.
+   - "none found" is printed only for data actually read.
+   - LIVE custom roles and deny policies are now read too (metadata only), so LIVE custom-role bindings can be evaluated.
+3. **Impersonation analysis by capability.** Each binding is evaluated for what its role allows over service accounts:
+
+   | Capability | What it allows |
+   |---|---|
+   | token | access token, signBlob, signJwt, implicit delegation, OIDC token |
+   | actAs | attach the account to resources |
+   | iam-admin | setIamPolicy, so it can grant itself the rest |
+   | keys | create a key for the account |
+   | none | none of the above |
+   | UNKNOWN | any other predefined role, or an unreadable custom role |
+
+   - Custom roles are evaluated from their permissions. Conditional bindings are counted separately as "condition not evaluated".
+   - **No claim of isolation is made from direct policies.**
+4. **Project-level inherited access** (bindings on the project apply to every service account in it) is evaluated alongside the account's own policy and shown as a separate level.
+   - **Remaining limits:** group membership; the effect of deny policies; organisation policies (none: there is no parent); principal access boundaries; condition evaluation; Google-internal service-agent grants; Policy Analyzer is not used.
+5. **O4 / plan metadata, one shared rule** (`darts_infra.testable_status`):
+   - a missing level is SUPPORTED (shown as the API default);
+   - SUPPORTED and TESTING are usable;
+   - NOT_SUPPORTED, null, empty, non-string or unknown levels are not;
+   - `onlyInPredefinedRoles` or `apiDisabled` = true are not usable, and non-boolean flags are malformed;
+   - duplicate entries, a missing name and unparseable output fail;
+   - `plan` STOPs on the same conditions.
+6. **`diagnose_deny.py`** ends with `VERDICT PASS|FAIL`. A project passes only if the **required number form** lists successfully; the alternative forms never turn a failure into a pass. Exit 0 means all three pass, 1 means any failure, 2 means gcloud could not be run.
+7. **Owner checks stop at O1.** If the checkout is not exactly the reviewed commit or has local or untracked changes, only git has run. The other checks show NOT_RUN and OVERALL FAIL.
+   - Before running anything, check the checkout yourself: `git -C ~/darts-prop rev-parse HEAD` must equal the reviewed SHA, and `git -C ~/darts-prop status --porcelain --untracked-files=all` must print nothing.
+8. **Sanitization:**
+   - The owner-check log, `review_findings.py` (default mode) and `diagnose_deny.py` pass output through one masking function, which masks e-mail addresses (except this plan's own `github-*` accounts) and token-like strings (Google OAuth, GitHub, API keys).
+   - O4's gcloud error output is now captured and masked instead of being appended raw.
+   - `--private-identities` runs only on an interactive terminal, and prints a warning that this does not prevent screen recording, scrollback or session logging.
+   - No tool reads credentials or production user data.
+9. **Gates unchanged.** Nothing is accepted automatically; O2 stays UNVERIFIED and O3 blocked until each finding is gone or explicitly accepted by Ryan after review.

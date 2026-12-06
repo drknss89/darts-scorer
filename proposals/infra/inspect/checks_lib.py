@@ -1,41 +1,43 @@
 #!/usr/bin/env python3
-"""Small parsers used by owner_checks.sh (revision 7), kept in Python so they can be unit-tested.
+"""Small helpers used by owner_checks.sh, kept in Python so they can be unit-tested (revision 8).
 
   checks_lib.py o4 < testable.json     -> one summary line; exit 0 PASS / 1 FAIL
+  checks_lib.py sanitize < text        -> the same text with e-mail addresses and token-like strings masked
 
-O4 discrepancy found in revision 6: `--format='value(name,customRolesSupportLevel)'` prints an EMPTY second column
-when the level is SUPPORTED, because the API omits an enum field that has its default value (SUPPORTED is the
-default of CustomRolesSupportLevel). The awk parser read that empty column as "missing". Revision 7 requests JSON
-and reads the metadata explicitly:
-  * the exact permission name must be present (no substring match);
-  * customRolesSupportLevel absent -> SUPPORTED (API default, reported as such); SUPPORTED or TESTING -> usable;
-    NOT_SUPPORTED or any other value -> FAIL;
-  * onlyInPredefinedRoles true -> FAIL;
-  * unparseable or non-list output -> FAIL (never "missing", never PASS).
-This is METADATA only; whether Hosting deploy and rollback work with the custom role is proven only by H3/H4.
+O4 uses darts_infra.testable_status, the SAME rule `plan` uses (revision 8): exact name, exactly one entry per
+permission; absent level = SUPPORTED (API default, shown as such); SUPPORTED/TESTING usable; NOT_SUPPORTED, null,
+empty, unknown or non-string level -> FAIL; onlyInPredefinedRoles or apiDisabled true -> FAIL; non-boolean flags,
+duplicates or unparseable output -> FAIL. Metadata only: deploy and rollback are proven only by H3/H4.
 """
-import json, sys
+import json, os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "setup"))
+import darts_infra as D
 
 HOSTING = ("firebasehosting.sites.get", "firebasehosting.sites.update")
+OUR_SA = re.compile(r"github-[a-z0-9-]+@darts-scorer-(?:staging|security)\.iam\.gserviceaccount\.com")
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+TOKEN = re.compile(r"\b(?:ya29\.[A-Za-z0-9._-]+|gh[opsu]_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|AIza[0-9A-Za-z_-]{20,})")
+
+def sanitize(text):
+    text = TOKEN.sub("<token>", text)
+    return EMAIL.sub(lambda m: m.group(0) if OUR_SA.fullmatch(m.group(0)) else "<email>", text)
 
 def o4(text):
     try: d = json.loads(text)
     except ValueError: return False, "O4 output is not JSON (unparseable); no decision possible"
     if not isinstance(d, list): return False, "O4 output is not a JSON list"
-    by = {x.get("name"): x for x in d if isinstance(x, dict)}
     parts, ok = [], True
     for p in HOSTING:
-        x = by.get(p)
-        if x is None: parts.append("%s=ABSENT" % p.split(".")[-1]); ok = False; continue
-        lvl = x.get("customRolesSupportLevel")
-        shown = "SUPPORTED (field omitted = API default)" if lvl is None else lvl
-        if x.get("onlyInPredefinedRoles"): shown += ", onlyInPredefinedRoles"; ok = False
-        elif (lvl or "SUPPORTED") not in ("SUPPORTED", "TESTING"): ok = False
-        if x.get("apiDisabled"): shown += ", apiDisabled"
-        parts.append("sites.%s=%s" % (p.split(".")[-1], shown))
+        hits = [x for x in d if isinstance(x, dict) and x.get("name") == p]
+        short = "sites." + p.split(".")[-1]
+        if len(hits) != 1: parts.append("%s=%s" % (short, "ABSENT" if not hits else "DUPLICATE")); ok = False; continue
+        usable, label = D.testable_status(hits[0]); ok = ok and usable
+        parts.append("%s=%s" % (short, label))
     return ok, "; ".join(parts)
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["o4"]:
         ok, line = o4(sys.stdin.read()); print(line); sys.exit(0 if ok else 1)
-    sys.exit("usage: checks_lib.py o4 < file")
+    if sys.argv[1:] == ["sanitize"]:
+        sys.stdout.write(sanitize(sys.stdin.read())); sys.exit(0)
+    sys.exit("usage: checks_lib.py o4|sanitize < file")
