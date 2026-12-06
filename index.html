@@ -750,6 +750,13 @@ html[data-keypad]:not([data-keypad="classic"]) .game .stk{min-height:calc(14px *
 html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:4px}
 html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt > .big{grid-area:1/2;width:auto;min-width:0}
 html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt > .stk{grid-area:1/1;justify-self:start;width:auto;min-height:0;border-top:0;padding-top:0}
+/* X01 / Cricket: average (or MPR) at the left edge, legs (and sets) at the right edge, all on the score's baseline. */
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack){display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:4px}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .big{grid-area:1/2;width:auto;min-width:0}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk{display:contents}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:first-child{grid-area:1/1;justify-self:start;white-space:nowrap}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:nth-child(2){grid-area:1/3;justify-self:end;white-space:nowrap}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:nth-child(n+3){grid-area:2/3;justify-self:end;white-space:nowrap}
 /* Too narrow even after fitScoreTags() shrinks the score a little: the figure goes back to its own line. */
 html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack{grid-template-columns:minmax(0,1fr)}
 html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack > .big{grid-area:1/1;justify-self:stretch}
@@ -3445,7 +3452,7 @@ function sideCard(i, cls){
   const modern = prefs.keypadStyle!=="classic";
   return `<div class="side ${cls} ${active?"active":""}" data-si="${i}">
     <div class="nmbar ${pl.members?"team":""}">${pl.members ? (()=>{ const k = upIdx(i); return pl.members.map((m,j)=>j===k ? `<b>${esc(m.name)}</b>` : `<small>${esc(m.name)}</small>`).join(" "); })() : esc(pl.name)}</div>
-    ${modern?`<div class="gp-turn">${match.over?(match.over.type==="match"?"FINISHED":match.over.type==="set"?"SET COMPLETE":"LEG COMPLETE"):active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox${(match.game==="halveit" || isRG(match.game)) ? " lt" : ""}"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
+    ${modern?`<div class="gp-turn">${match.over?(match.over.type==="match"?"FINISHED":match.over.type==="set"?"SET COMPLETE":"LEG COMPLETE"):active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox${(match.game==="halveit" || isRG(match.game)) ? " lt" : !isCO(match.game) ? " lt2" : ""}"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
     ${reverseScoreMarkup(i,bigValue(i))}</div></div>`;
 }
 function coSide(i){
@@ -4463,17 +4470,20 @@ function renderGame(){
    the score by up to 22%; if that's not enough, put the figure back on its own line. */
 let ltStacked = "";   /* match + screen width for which the figures already had to go on their own line */
 function fitScoreTags(){
-  const boxes = [...app.querySelectorAll(".game .scorebox.lt")].filter(sb=>getComputedStyle(sb).display==="grid");
+  const boxes = [...app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2")].filter(sb=>getComputedStyle(sb).display==="grid"
+    && (sb.classList.contains("lt") || getComputedStyle(sb.querySelector(":scope > .stk") || sb).display==="contents"));
   const key = match.id + "|" + window.innerWidth;
   if(ltStacked===key){ boxes.forEach(sb=>sb.classList.add("lt-stack")); return; }   /* once stacked, stay stacked: no flip-flopping */
   let k = 1;
   boxes.forEach(sb=>{
-    const big = sb.querySelector(":scope > .big"), tag = sb.querySelector(":scope > .stk");
-    if(!big || !tag || !tag.textContent.trim()) return;
+    const big = sb.querySelector(":scope > .big"), stk = sb.querySelector(":scope > .stk");
+    if(!big || !stk || !stk.textContent.trim()) return;
     const r = document.createRange(); r.selectNodeContents(big.querySelector(":scope > span") || big);
-    const a = r.getBoundingClientRect(), t = tag.getBoundingClientRect(), cx = a.left + a.width/2;
-    const room = t.left >= cx ? t.left - 6 - cx : cx - t.right - 6;          /* figure on the right / left of the score */
-    if(a.width) k = Math.min(k, room / (a.width/2));
+    const a = r.getBoundingClientRect(), cx = a.left + a.width/2;
+    const tags = sb.classList.contains("lt2") ? [...stk.children] : [stk];
+    tags.forEach(tag=>{ const t = tag.getBoundingClientRect(); if(!t.width || t.top > a.bottom) return;
+      const room = t.left >= cx ? t.left - 6 - cx : cx - t.right - 6;        /* figure on the right / left of the score */
+      if(a.width) k = Math.min(k, room / (a.width/2)); });
   });
   if(k >= 1) return;
   /* every card the same way, so the scores stay one size. Scaling (not font-size) keeps the card height and the
@@ -4553,7 +4563,7 @@ function fitGame(){
   g.style.zoom = z === 1 ? "" : String(z);
   g.style.height = z === 1 ? "" : (H/z) + "px";
 }
-window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
+window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
 if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ if(screen==="game") syncBoard(true); });
 if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>{ if(screen==="game") syncBoard(true); });
 function revealCareerTab(){
