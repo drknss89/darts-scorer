@@ -1163,7 +1163,7 @@ const app = document.getElementById("app");
 
 let settings = { game:"501", inMode:"straight", outMode:"double", points:true, lives:3, shRounds:7, cuRounds:8, coAttempts:10, legStart:"alt", firstThrow:"0", hammerMode:"open", sets:1, legs:3, emails:[], players:["Home","Away"], teams:"0", teamOf:[] };
 let match = null, hist = [], screen = "setup", dialog = null, entry = "", pending = null, mod = 1;
-let boardSig = "", boardH = -1, boardFresh = true;   /* scoreboard scrolling state (syncBoard) */
+let boardSig = "", boardH = -1, boardFresh = true, boardKeep = null;   /* scoreboard scrolling state (syncBoard) */
 
 /* ---------- storage ---------- */
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:hist.slice(-60)})); }catch(e){} recordIfOver(); if(online && screen==="game") pushState(); }
@@ -4435,8 +4435,7 @@ function renderGame(){
     <div class="board ${isCricket(match.game) ? "fit" : ""}" id="board">${cog ? renderCOBoard() : x01 ? render01Board() : kil ? renderKillerBoard() : hv ? renderHalveBoard() : rg ? renderRGBoard() : renderCricketBoard()}</div>
     ${renderBar()}${cog ? renderCODock() : x01 ? render01Dock() : kil ? renderKillerDock() : hv ? renderHalveDock() : rg ? renderRGDock() : renderCricketDock()}</div>${renderOverlay()}`;
   if(prefs.keypadStyle!=="classic"&&prefs.anim&&!prefs.animReduced&&previousActive!==undefined&&previousActive!==String(match.cur)&&!match.over){app.querySelector(".game .side.active")?.classList.add("gp-enter");}
-  const nb = document.getElementById("board"); if(nb) nb.scrollTop = keepTop;   /* positioned by syncBoard() after fitGame() */
-  boardFresh = !oldBoard;
+  boardKeep = keepTop; boardFresh = !oldBoard;   /* restored and positioned by syncBoard(), after fitGame() sets the zoom */
 }
 /* ---------- scoreboard scrolling (round tables: Shanghai, Halve-It, Baseball, Golf, Bob's 27, Count-Up, Hammer, JDC,
    checkout practice; per-player rows: Around the Clock, Killer; X01 history) ----------
@@ -4453,6 +4452,7 @@ function syncBoard(force){
   const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
   const c = document.getElementById("hcur") || b.querySelector(".atc .pr.on, .kr.active");   /* round row, or the thrower's row */
   b.style.maxHeight = "";
+  if(boardKeep !== null){ b.scrollTop = boardKeep; boardKeep = null; }
   const zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;            /* CSS zoom on tablets (fitGame) */
   /* Landscape grid: the board's grid area can run past the bottom of the game screen (which clips it). Keep the
      board inside what is on screen, so every round can be scrolled to. */
