@@ -1,0 +1,23 @@
+--- a/rules/build_rules.py	2026-12-06 16:08:08.214268478 -0500
++++ b/rules/build_rules.py	2026-12-06 16:08:08.241127790 -0500
+@@ -351,7 +351,19 @@
+         }
+     }
+ 
+-    return {"rules": {".read": False, ".write": False, "games": {"$code": code}, "cams": cams, "users": users}}
++    return add_marker({"rules": {".read": False, ".write": False, "games": {"$code": code}, "cams": cams, "users": users}})
++
++
++# Rules version marker (Milestone 8 revision 3, credential-free attestation; must match .github/ci/rules_marker.py on
++# main). Adds "_rulesver": {"<id>": {".read": true}} where id = first 32 hex of sha256 of the canonical rules WITHOUT
++# the marker. The path holds no data and nothing can be written there (root .write is false). An unauthenticated read
++# of /_rulesver/<id> succeeds only while exactly these rules are live.
++def add_marker(tree):
++    import hashlib
++    body = json.loads(json.dumps(tree)); body["rules"].pop("_rulesver", None)
++    vid = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:32]
++    body["rules"]["_rulesver"] = {vid: {".read": True}}
++    return body
+ 
+ 
+ def _plain_darts():

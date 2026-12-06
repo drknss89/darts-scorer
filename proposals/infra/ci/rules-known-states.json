@@ -1,6 +1,6 @@
 {
- "version": 2,
- "_comment": "Trusted (main). Canonical sha256 (sorted-key JSON) of rules states accepted as live when no successful CI rules deployment exists yet, with their compatibility class. Changes need a reviewed PR (CODEOWNERS).",
+ "version": 3,
+ "_comment": "Trusted (main). Canonical sha256 (sorted-key JSON) of rules states accepted as live when no successful CI rules deployment exists yet, with their compatibility class. 'marker' = the version id carried by the rules file itself (rules_marker.py); a baseline without a marker cannot be attested without credentials, so STG Hosting stays blocked until an approved rules deploy publishes marker-bearing rules. Changes need a reviewed PR (CODEOWNERS).",
  "sec": {
   "baselines": {
    "firebase-locked-mode-default (deny all)": {

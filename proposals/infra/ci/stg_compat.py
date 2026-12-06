@@ -2,8 +2,8 @@
 """Proposed location: .github/ci/stg_compat.py on main (run by trusted-stg-hosting.yml BEFORE the Hosting credential).
 
 Keeps the old deploy-preview.sh safeguard: a Hosting build may only go out when the SHARED staging database runs
-rules that build works with. The state comes from rules_attest.py (the ACTUAL live rules, attested read-only by a
-separate identity in the previous job), not from deployment history.
+rules that build works with. The state comes from rules_attest.py in the same job (the ACTUAL live rules, attested
+without any credential through the rules version marker), never from the caller.
 
   stg_compat.py --target live|preview --state <class from the attest job>     exit 0 = compatible, 1 = STOP
 """

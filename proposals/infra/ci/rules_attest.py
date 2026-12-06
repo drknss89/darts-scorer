@@ -1,55 +1,52 @@
 #!/usr/bin/env python3
-"""Proposed location: .github/ci/rules_attest.py on main (run by the `attest` job of trusted-stg-hosting.yml).
+"""Proposed location: .github/ci/rules_attest.py on main (run INSIDE the STG Hosting deploy job, before and after
+the deploy). Uses NO cloud credential and reads NO database data: see rules_marker.py.
 
-Establishes the ACTUAL rules on the shared staging database, read-only, with its own identity
-(github-stg-rules-reader, custom role dartsRtdbRulesReader). The Hosting identity never gets database access; this
-job hands the Hosting job only a class name and a hash.
+  rules_attest.py --env stg                       -> class=<original|transitional|final> + version=<id> to $GITHUB_OUTPUT
+  rules_attest.py --env stg --expect-version ID   -> re-check after the deploy (exit 1 if changed)
 
-  rules_attest.py --env stg [--expect-hash HEX]
-
-1. read the live rules (GET /.settings/rules.json; 3 tries; malformed or unreadable -> UNVERIFIED, exit 1)
-2. name them by comparing the canonical hash with trusted evidence only:
-     - the rules file of the last SUCCESSFUL `stg-rules` deployment (GitHub record + the file at that commit), and
-     - the trusted baselines in rules-known-states.json (owner-reviewed on main)
-   Caller-branch files are never used to name a state.
-3. writes `class=<original|transitional|final>` and `hash=<sha256>` to $GITHUB_OUTPUT; exit 0.
-   No match -> class=UNKNOWN, exit 1 (the Hosting job does not run).
---expect-hash (post-deploy re-check): exit 1 if the live rules changed since the first attestation.
-Nothing is printed except hashes, names and HTTP status codes.
+Candidates come ONLY from trusted evidence, and never from caller files:
+  * if any successful, provenance-checked `stg-rules` deployment exists: ONLY its rules file is acceptable (a stale
+    baseline can never be accepted over the latest authoritative deployment);
+  * otherwise the owner-reviewed baselines in rules-known-states.json that carry a self-consistent marker.
+Exit 0 only for a single verified match. UNKNOWN / AMBIGUOUS / ERROR / GitHub-evidence failure -> exit 1.
 """
 import argparse, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import rules_deploy as R
+import rules_deploy as R, rules_marker as M
+
+def candidates(env, repo, token):
+    s, _ = R.history(env, repo, token)
+    if s:
+        vid = M.marker_of(R.parse_tree(s["text"]))
+        if not vid: raise R.Stop("the last successful deployment's rules carry no valid version marker")
+        return {"last successful deployment %s (%s)" % (s["sha"][:12], s["file"]): (vid, s["class"])}
+    return {"baseline " + n: (b["marker"], b["class"]) for n, b in R.baselines(env).items() if b.get("marker")}
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(); ap.add_argument("--env", required=True, choices=["stg"]); ap.add_argument("--expect-hash")
+    ap = argparse.ArgumentParser(); ap.add_argument("--env", required=True, choices=["stg"]); ap.add_argument("--expect-version")
     a = ap.parse_args(argv)
-    out = os.environ.get("GITHUB_OUTPUT")
+    outp = os.environ.get("GITHUB_OUTPUT")
     def emit(k, v):
-        if out:
-            with open(out, "a") as f: f.write("%s=%s\n" % (k, v))
+        if outp:
+            with open(outp, "a") as f: f.write("%s=%s\n" % (k, v))
     try:
-        url = R.instance_url(a.env)
-        code, live, _ = R.read_live(url, os.environ["ACCESS_TOKEN"])
-        if live is None:
-            print("UNVERIFIED: live rules not readable (HTTP %s)%s" % (code, "; do NOT widen permissions; report" if code in (401, 403) else ""))
-            emit("class", "UNVERIFIED"); return 1
-        if a.expect_hash:
-            same = live == a.expect_hash
-            print("re-check: live %s, attested %s: %s" % (live[:16], a.expect_hash[:16], "UNCHANGED" if same else "CHANGED DURING THE DEPLOY"))
-            return 0 if same else 1
-        known = {}
-        s, _ = R.history(a.env, os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
-        if s: known["last successful stg-rules deployment %s (%s)" % (s[0][:12], s[1])] = (s[2], s[3])
-        known.update({"baseline " + k: v for k, v in R.baselines(a.env).items()})
-        hit = [(n, c) for n, (h, c) in known.items() if h == live]
-        if not hit:
-            print("UNKNOWN: live rules %s match no trusted state" % live[:16]); emit("class", "UNKNOWN"); emit("hash", live); return 1
-        name, cls = hit[0]
-        print("live rules %s = %s (class %s)" % (live[:16], name, cls)); emit("class", cls); emit("hash", live)
-        s2 = os.environ.get("GITHUB_STEP_SUMMARY")
-        if s2:
-            with open(s2, "a") as f: f.write("Staging database rules (attested, read-only): **%s** (`%s`, %s)\n\n" % (cls, live, name))
+        base = R.instance_url(a.env)[: -len("/.settings/rules.json")]
+        if a.expect_version:
+            st = M.attest(base, {"expected": (a.expect_version, "?")})
+            ok = st[0] == "OK"
+            print("re-check: version %s %s" % (a.expect_version[:12], "is STILL LIVE" if ok else "is NO LONGER LIVE (%s)" % st[0]))
+            return 0 if ok else 1
+        cands = candidates(a.env, os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
+        if not cands:
+            print("UNKNOWN: no attestable candidate (no marked baseline and no successful CI rules deployment)"); emit("class", "UNKNOWN"); return 1
+        st, name, cls, vid = M.attest(base, cands)
+        if st != "OK":
+            print("%s: live staging rules not attested (%d candidate(s))" % (st, len(cands))); emit("class", st); return 1
+        print("attested: %s = %s (class %s)" % (vid[:12], name, cls)); emit("class", cls); emit("version", vid)
+        s = os.environ.get("GITHUB_STEP_SUMMARY")
+        if s:
+            with open(s, "a") as f: f.write("Staging rules (attested without credentials): **%s**, version `%s` (%s)\n\n" % (cls, vid, name))
         return 0
     except R.Stop as e:
         print("UNVERIFIED:", e); emit("class", "UNVERIFIED"); return 1

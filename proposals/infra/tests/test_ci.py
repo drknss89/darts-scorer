@@ -4,7 +4,7 @@ import base64, contextlib, copy, gzip, hashlib, io, json, os, re, subprocess, sy
 HERE = os.path.dirname(os.path.abspath(__file__)); CI = os.path.join(HERE, "..", "ci")
 sys.path[:0] = [CI, HERE, os.path.join(HERE, "..", "setup")]
 from mockserver import Mock
-import rules_deploy as RD, hosting_deploy as HD, stg_compat as SC, verify_env as VE, check_oidc as CO, darts_infra as DI, rules_attest as RA
+import rules_deploy as RD, hosting_deploy as HD, stg_compat as SC, verify_env as VE, check_oidc as CO, darts_infra as DI
 os.environ["RULES_RETRY_DELAY"] = "0"
 
 TOKEN = "ya29.SECRET-TOKEN-VALUE"
@@ -18,117 +18,7 @@ def capture(fn, *a):
     return code, out.getvalue()
 
 # ====================================================================================================================
-class Rules(unittest.TestCase):
-    def setUp(self):
-        self.m = Mock(); self.live = {"text": DENY}; self.deps = []; self.files = {}
-        self.m.on("GET", r"/\.settings/rules\.json", lambda m, b, q: (200, self.live["text"].encode()))
-        def put(m, b, q): self.live["text"] = b.decode(); return 200, {}
-        self.m.on("PUT", r"/\.settings/rules\.json", put)
-        def deps(m, b, q):
-            page = int(q.get("page", ["1"])[0]); per = int(q.get("per_page", ["30"])[0])
-            return 200, self.deps[(page - 1) * per: page * per]
-        self.m.on("GET", r"/gh/repos/drknss89/darts-scorer/deployments", deps)
-        self.m.on("GET", r"/gh/repos/drknss89/darts-scorer/deployments/(\d+)/statuses",
-                  lambda m, b, q: (200, [{"state": next(d["_state"] for d in self.deps if d["id"] == int(m.group(1)))}]))
-        def contents(m, b, q):
-            k = (m.group(1), q["ref"][0])
-            if k not in self.files: return 404, {}
-            return 200, {"encoding": "base64", "content": base64.b64encode(self.files[k].encode()).decode()}
-        self.m.on("GET", r"/gh/repos/drknss89/darts-scorer/contents/(.+)", contents)
-        self.tmp = tempfile.mkdtemp(); os.makedirs(os.path.join(self.tmp, "rules"))
-        with open(os.path.join(self.tmp, "rules", "database.rules.final.json"), "w") as f: f.write(FINAL)
-        self.sha = hashlib.sha256(FINAL.encode()).hexdigest()
-        self.env = {"RULES_TEST_BASE": self.m.base, "GITHUB_API_URL": self.m.base + "/gh", "ACCESS_TOKEN": TOKEN,
-                    "GITHUB_TOKEN": "ghs_FAKE", "GITHUB_REPOSITORY": "drknss89/darts-scorer", "GITHUB_REF": "refs/heads/security-hardening-v1",
-                    "GITHUB_SHA": "c" * 40, "GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1"}
-        self.old = dict(os.environ); os.environ.update(self.env); os.environ.pop("GITHUB_STEP_SUMMARY", None)
-    def tearDown(self): os.environ.clear(); os.environ.update(self.old); self.m.close()
-    def rel(self, env="sec", sha=None):
-        RD.API = os.environ["GITHUB_API_URL"]
-        return capture(RD.main, ["release", "--env", env, "--target", "rules/database.rules.final.json", "--caller-dir", self.tmp, "--tested-sha256", sha or self.sha])
-    def puts(self): return self.m.calls("PUT")
-
-    def test_baseline_release_and_verify(self):
-        code, out = self.rel(); self.assertEqual(code, 0, out)
-        self.assertEqual(RD.canonical(self.live["text"]), RD.canonical(FINAL)); self.assertIn("firebase-locked-mode-default", out)
-        self.assertNotIn(TOKEN, out); self.assertNotIn("auth != null", out, "no rules text in logs")
-    def test_unexpected_live_change_blocks_without_write(self):
-        self.live["text"] = '{"rules": {".read": true, ".write": false}}'
-        code, out = self.rel(); self.assertEqual(code, 1); self.assertIn("changed outside", out); self.assertEqual(self.puts(), [])
-    def test_previous_successful_deployment_is_the_expected_state(self):
-        old = '{"rules": {".read": false, ".write": false, "x": {".read": true}}}'
-        self.deps = [{"id": 2, "sha": "b" * 40, "_state": "in_progress"}, {"id": 1, "sha": "a" * 40, "_state": "success"}]
-        self.files[("rules/deploy-target.json", "a" * 40)] = json.dumps({"env": "sec", "file": "rules/database.rules.transitional.json"})
-        self.files[("rules/database.rules.transitional.json", "a" * 40)] = old
-        code, out = self.rel(); self.assertEqual(code, 1, "live still deny-all but record says 'old' -> STOP"); self.assertEqual(self.puts(), [])
-        self.live["text"] = old; code, out = self.rel(); self.assertEqual(code, 0, out); self.assertIn("last successful deployment aaaaaaaaaaaa", out)
-    def test_deployments_are_paged(self):
-        self.deps = [{"id": i, "sha": "%040d" % i, "_state": "failure"} for i in range(150, 1, -1)] + [{"id": 1, "sha": "a" * 40, "_state": "success"}]
-        self.files[("rules/deploy-target.json", "a" * 40)] = json.dumps({"env": "sec", "file": "rules/database.rules.final.json"})
-        self.files[("rules/database.rules.final.json", "a" * 40)] = DENY
-        code, out = self.rel(); self.assertEqual(code, 0, out)
-        self.assertTrue(any("deployments?" in c[1] and "page=2" in c[1] for c in self.m.log), "second page requested")
-    def test_github_api_failure_blocks(self):
-        self.m.on("GET", r"/gh/repos/drknss89/darts-scorer/deployments", lambda m, b, q: (500, {}))
-        code, out = self.rel(); self.assertEqual(code, 1); self.assertIn("cannot establish", out); self.assertEqual(self.puts(), [])
-    def test_record_for_other_environment_rejected(self):
-        self.deps = [{"id": 1, "sha": "a" * 40, "_state": "success"}]
-        self.files[("rules/deploy-target.json", "a" * 40)] = json.dumps({"env": "stg", "file": "rules/database.rules.final.json"})
-        code, out = self.rel(); self.assertEqual(code, 1); self.assertIn("invalid deploy-target", out)
-    def test_untested_bytes_rejected(self):
-        code, out = self.rel(sha="0" * 64); self.assertEqual(code, 1); self.assertIn("exact file the tests ran on", out); self.assertEqual(self.m.log, [])
-    def test_cross_environment_attempt_rejected(self):
-        code, out = self.rel(env="stg"); self.assertEqual(code, 1); self.assertIn("may only be released from", out); self.assertEqual(self.m.log, [])
-    def test_symlink_and_disallowed_target(self):
-        p = os.path.join(self.tmp, "rules", "database.rules.final.json"); os.remove(p); os.symlink("/etc/hostname", p)
-        code, out = self.rel(); self.assertEqual(code, 1)
-    def test_read_denied_reports_without_widening(self):
-        self.m.on("GET", r"/\.settings/rules\.json", lambda m, b, q: (403, {}))
-        code, out = self.rel(); self.assertEqual(code, 1); self.assertIn("do NOT widen", out)
-    def test_malformed_live_rules_blocks(self):
-        self.live["text"] = '{"rules": '
-        code, out = self.rel(); self.assertEqual(code, 1); self.assertEqual(self.puts(), [])
-    def test_wrong_state_after_write_is_restored_and_verified(self):
-        def put(m, b, q):
-            self.live["text"] = '{"rules": {".read": true}}' if "games" in b.decode() else b.decode(); return 200, {}
-        self.m.on("PUT", r"/\.settings/rules\.json", put)
-        code, out = self.rel(); self.assertEqual(code, 2, out); self.assertIn("RESTORED and verified", out)
-        self.assertEqual(RD.canonical(self.live["text"]), RD.canonical(DENY))
-    def test_ambiguous_write_that_took_effect_is_success(self):
-        def put(m, b, q): self.live["text"] = b.decode(); return 503, {}
-        self.m.on("PUT", r"/\.settings/rules\.json", put)
-        code, out = self.rel(); self.assertEqual(code, 0, out); self.assertIn("read back equal the target", out)
-    def test_ambiguous_write_without_effect_is_verified_unchanged(self):
-        self.m.on("PUT", r"/\.settings/rules\.json", lambda m, b, q: (504, {}))
-        code, out = self.rel(); self.assertEqual(code, 1); self.assertIn("verified UNCHANGED", out)
-        self.assertEqual(RD.canonical(self.live["text"]), RD.canonical(DENY))
-    def test_malformed_verification_reads_lead_to_verified_restore(self):
-        st = {"after_write": False, "bad": 0}
-        def put(m, b, q):
-            self.live["text"] = b.decode(); st["after_write"] = "games" in b.decode(); return 200, {}
-        def get(m, b, q):
-            if st["after_write"] and st["bad"] < 3: st["bad"] += 1; return 200, b'{"rules": '
-            return 200, self.live["text"].encode()
-        self.m.on("PUT", r"/\.settings/rules\.json", put); self.m.on("GET", r"/\.settings/rules\.json", get)
-        code, out = self.rel(); self.assertEqual(code, 2, out); self.assertIn("UNREADABLE", out)
-        self.assertEqual(RD.canonical(self.live["text"]), RD.canonical(DENY))
-    def test_failed_restore_is_reported_not_recovered(self):
-        def put(m, b, q):
-            if "games" in b.decode(): self.live["text"] = '{"rules": {".read": true}}'; return 200, {}
-            return 500, {}            # the restore write fails
-        self.m.on("PUT", r"/\.settings/rules\.json", put)
-        code, out = self.rel(); self.assertEqual(code, 3); self.assertIn("NOT RECOVERED", out); self.assertNotIn("RESTORED", out)
-    def test_interrupted_previous_run_is_diagnosed(self):
-        old = '{"rules": {".read": false, ".write": false, "y": {".read": true}}}'
-        self.deps = [{"id": 2, "sha": "b" * 40, "_state": "failure"}]
-        self.files[("rules/deploy-target.json", "b" * 40)] = json.dumps({"env": "sec", "file": "rules/database.rules.transitional.json"})
-        self.files[("rules/database.rules.transitional.json", "b" * 40)] = old
-        self.live["text"] = old
-        code, out = self.rel(); self.assertEqual(code, 1); self.assertIn("UNSUCCESSFUL newer run bbbbbbbbbbbb", out); self.assertEqual(self.puts(), [])
-    def test_production_never_reachable(self):
-        self.assertTrue(all("c9db4" not in v["instance"] for v in RD.ENVS.values()))
-        os.environ["RULES_TEST_BASE"] = "https://darts-scorer-c9db4-default-rtdb.firebaseio.com"
-        code, out = self.rel(); self.assertEqual(code, 1)
+# Rules / Attest tests moved to test_recovery.py (revision 3 rewrite).
 
 # ====================================================================================================================
 class Hosting(unittest.TestCase):
@@ -156,7 +46,7 @@ class Hosting(unittest.TestCase):
         self.d = tempfile.mkdtemp()
         for n in ("index.html", "sw.js", "a.png"):
             with open(os.path.join(self.d, n), "w") as f: f.write("content " + n)
-        self.cfg = os.path.join(HERE, "..", "workflows", "caller", "firebase.stg.json")
+        self.cfg = os.path.join(HERE, "..", "ci", "firebase.stg.json")
         self.old = dict(os.environ); os.environ.update({"HOSTING_TEST_BASE": self.m.base, "ACCESS_TOKEN": TOKEN})
         self.out = os.path.join(self.d, "..", "result-%d.json" % id(self))
     def tearDown(self): os.environ.clear(); os.environ.update(self.old); self.m.close()
@@ -196,44 +86,6 @@ class Compat(unittest.TestCase):
         for st, live, prev in (("original", 0, 1), ("transitional", 0, 0), ("final", 1, 0), ("UNKNOWN", 1, 1), ("UNVERIFIED", 1, 1), ("", 1, 1)):
             self.assertEqual(capture(SC.main, ["--target", "live", "--state", st])[0], live, st)
             self.assertEqual(capture(SC.main, ["--target", "preview", "--state", st])[0], prev, st)
-
-class Attest(unittest.TestCase):
-    def setUp(self):
-        self.m = Mock(); self.live = {"text": "", "code": 200}; self.deps = []; self.files = {}
-        self.m.on("GET", r"/\.settings/rules\.json", lambda m, b, q: (self.live["code"], self.live["text"].encode()))
-        self.m.on("GET", r"/gh/repos/drknss89/darts-scorer/deployments", lambda m, b, q: (200, self.deps if q.get("page", ["1"])[0] == "1" else []))
-        self.m.on("GET", r"/gh/repos/drknss89/darts-scorer/deployments/(\d+)/statuses", lambda m, b, q: (200, [{"state": "success"}]))
-        self.m.on("GET", r"/gh/repos/drknss89/darts-scorer/contents/(.+)", lambda m, b, q:
-                  (200, {"encoding": "base64", "content": base64.b64encode(self.files[m.group(1)].encode()).decode()}))
-        self.out = tempfile.mktemp()
-        self.old = dict(os.environ); os.environ.update({"GITHUB_TOKEN": "x", "GITHUB_REPOSITORY": "drknss89/darts-scorer", "RULES_TEST_BASE": self.m.base,
-                                                         "ACCESS_TOKEN": TOKEN, "GITHUB_OUTPUT": self.out}); RD.API = self.m.base + "/gh"
-    def tearDown(self): os.environ.clear(); os.environ.update(self.old); self.m.close()
-    def outputs(self): return dict(l.strip().split("=", 1) for l in open(self.out)) if os.path.exists(self.out) else {}
-    def test_baseline_names_class(self):
-        self.live["text"] = open(os.path.join(HERE, "fixtures", "staging.observed.json")).read() if os.path.exists(os.path.join(HERE, "fixtures", "staging.observed.json")) else None
-        if self.live["text"] is None: self.skipTest("fixture missing")
-        code, out = capture(RA.main, ["--env", "stg"]); self.assertEqual(code, 0, out); self.assertEqual(self.outputs()["class"], "original")
-        self.assertNotIn(TOKEN, out)
-    def test_last_successful_deployment_names_class(self):
-        f = '{"rules": {"z": {".read": false}}}'
-        self.deps = [{"id": 1, "sha": "a" * 40}]; self.files = {"rules/deploy-target.json": json.dumps({"env": "stg", "file": "rules/database.rules.final.json"}), "rules/database.rules.final.json": f}
-        self.live["text"] = f; code, out = capture(RA.main, ["--env", "stg"]); self.assertEqual(code, 0, out); self.assertEqual(self.outputs()["class"], "final")
-    def test_unknown_live_rules(self):
-        self.live["text"] = '{"rules": {"surprise": {".read": true}}}'
-        code, out = capture(RA.main, ["--env", "stg"]); self.assertEqual(code, 1); self.assertEqual(self.outputs()["class"], "UNKNOWN")
-        self.assertNotIn("surprise", out, "no rules text in logs")
-    def test_unreadable_or_denied(self):
-        self.live.update(code=403); code, out = capture(RA.main, ["--env", "stg"]); self.assertEqual(code, 1); self.assertIn("do NOT widen", out)
-        self.assertEqual(self.outputs()["class"], "UNVERIFIED")
-        os.remove(self.out); self.live.update(code=200, text='{"rules": '); code, out = capture(RA.main, ["--env", "stg"]); self.assertEqual(code, 1)
-    def test_github_failure_is_unverified(self):
-        self.live["text"] = DENY; self.m.on("GET", r"/gh/repos/drknss89/darts-scorer/deployments", lambda m, b, q: (502, {}))
-        code, out = capture(RA.main, ["--env", "stg"]); self.assertEqual(code, 1); self.assertEqual(self.outputs()["class"], "UNVERIFIED")
-    def test_recheck(self):
-        self.live["text"] = DENY; h = RD.canonical(DENY)
-        self.assertEqual(capture(RA.main, ["--env", "stg", "--expect-hash", h])[0], 0)
-        self.assertEqual(capture(RA.main, ["--env", "stg", "--expect-hash", "0" * 64])[0], 1)
 
 # ====================================================================================================================
 def good_cloud(env="sec"):
@@ -340,7 +192,9 @@ class Verify(unittest.TestCase):
         self.assertEqual(VE.MAPPING, DI.MAPPING)
         self.assertEqual({k: sorted(v) for k, v in VE.ROLE_PERMS.items()}, {k: sorted(v) for k, v in DI.ROLE_PERMS.items()})
         self.assertEqual(VE.ROLES_FOR, DI.ROLES_FOR)
-        self.assertEqual(DI.ROLE_PERMS[DI.READER_ROLE], ["firebase.projects.get", "firebasedatabase.instances.get"])
+        # revision 3: no database-reading attestation identity exists anywhere
+        self.assertFalse([sa for sa in DI.SAS if "reader" in sa]); self.assertNotIn("dartsRtdbRulesReader", DI.ROLE_PERMS)
+        self.assertNotIn("stg-rules-attest", DI.CONDITIONS["stg"])
         for sa, (env, role, envs) in DI.SAS.items(): self.assertEqual(VE.EXPECT[env]["sas"][sa], (role, envs))
         self.assertNotIn("firebaseauth.configs.get", DI.ROLE_PERMS[DI.VERIFY_ROLE]); self.assertNotIn("firebasedatabase.instances.get", DI.ROLE_PERMS[DI.VERIFY_ROLE])
 

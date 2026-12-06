@@ -65,6 +65,27 @@ class Report:
         self.rows.append((state, what, detail)); print("  %-11s %s%s" % (state, what, (" — " + detail) if detail else ""))
     def bad(self, what, a): self.line(a.state if a.state in ("DENIED", "UNVERIFIED") else "UNVERIFIED", what, a.detail)
 
+GATES = {"sec-rules": "security-hardening-v1", "stg-rules": "staging/security-hardening-v1"}
+OWNER_ID = 93632931
+
+def approval_gate_problems(name, ent):
+    """Revision 3: the approval gate of a rules environment must be exactly: required reviewer drknss89 (and nobody
+    else, so no automation account can approve), no admin bypass, custom branch policy with exactly its one branch.
+    None of the GitHub data is trusted further than this read; incomplete data is a problem, never a pass."""
+    p = []
+    if ent is None: return ["environment %s missing" % name]
+    rules = ent.get("protection_rules") or []
+    rev = [r for r in rules if r.get("type") == "required_reviewers"]
+    if len(rev) != 1: p.append("no required-reviewers rule")
+    else:
+        who = [(x.get("type"), (x.get("reviewer") or {}).get("id")) for x in rev[0].get("reviewers") or []]
+        if who != [("User", OWNER_ID)]: p.append("reviewers must be exactly drknss89, found %s" % who)
+    if ent.get("can_admins_bypass") is not False: p.append("admin bypass is not off")
+    dbp = ent.get("deployment_branch_policy") or {}
+    if not (dbp.get("custom_branch_policies") is True and dbp.get("protected_branches") is False): p.append("branch policy is not custom")
+    if ent.get("branch_policies") != [GATES[name]]: p.append("branch policies %r, want [%r]" % (ent.get("branch_policies"), GATES[name]))
+    return p
+
 def run(g, rep):
     # ---- repository and caller
     rep.sec("Repository and the identity running this inspection")
@@ -133,6 +154,9 @@ def run(g, rep):
             rep.snap["environments"][n] = ent
             rep.line("PRESENT", "environment %s" % n, "rules=%s branches=%s" % ([y.get("type") for y in x.get("protection_rules") or []], ent.get("branch_policies", ent["deployment_branch_policy"])))
         if not e.data: rep.line("ABSENT", "environments", "none")
+        for n in GATES:   # only meaningful after G1; before that ABSENT is expected
+            pr = approval_gate_problems(n, rep.snap["environments"].get(n))
+            rep.line("PASS" if not pr else "FAIL", "approval gate %s" % n, "; ".join(pr) or "reviewer drknss89 only, no admin bypass, branch %s only" % GATES[n])
     else: rep.bad("environments", e)
 
     # ---- secret and variable NAMES (values are never returned by GitHub)

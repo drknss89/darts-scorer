@@ -82,5 +82,26 @@ class T(unittest.TestCase):
         self.assertEqual(os.stat(p).st_mode & 0o077, 0); self.assertEqual(os.stat(os.path.dirname(p)).st_mode & 0o077, 0)
         self.assertFalse(any("auth token" in c for c in f.calls))
 
+class Gate(unittest.TestCase):
+    def ok(self, n="stg-rules"):
+        return {"protection_rules": [{"type": "required_reviewers", "prevent_self_review": False,
+                                      "reviewers": [{"type": "User", "reviewer": {"login": "drknss89", "id": 93632931}}]}],
+                "can_admins_bypass": False, "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True},
+                "branch_policies": [GI.GATES[n]]}
+    def test_good(self):
+        for n in GI.GATES: self.assertEqual(GI.approval_gate_problems(n, self.ok(n)), [])
+    def test_bypasses(self):
+        import copy
+        muts = [lambda e: e["protection_rules"][0]["reviewers"].append({"type": "User", "reviewer": {"login": "drknss89-claude", "id": 365659927}}),
+                lambda e: e["protection_rules"][0]["reviewers"].__setitem__(0, {"type": "Team", "reviewer": {"id": 93632931}}),
+                lambda e: e.__setitem__("protection_rules", []),
+                lambda e: e.__setitem__("can_admins_bypass", True), lambda e: e.pop("can_admins_bypass"),
+                lambda e: e.__setitem__("deployment_branch_policy", None),
+                lambda e: e.__setitem__("branch_policies", ["staging/security-hardening-v1", "staging/*"]),
+                lambda e: e.__setitem__("branch_policies", {"_state": "DENIED"})]
+        for i, m in enumerate(muts):
+            e = copy.deepcopy(self.ok()); m(e); self.assertTrue(GI.approval_gate_problems("stg-rules", e), i)
+        self.assertTrue(GI.approval_gate_problems("stg-rules", None))
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

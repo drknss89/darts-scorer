@@ -1,44 +1,96 @@
 # PROPOSED, NOT ACTIVE. Placement when approved: .github/workflows/trusted-rules-deploy.yml on main.
-# The SEC/STG rules providers accept only tokens whose job_workflow_ref is THIS file at refs/heads/main.
+# The SEC/STG rules providers accept only tokens whose job_workflow_ref is THIS file at refs/heads/main, from a
+# GitHub-hosted runner, on a push to the one branch of that environment, in environment sec-rules / stg-rules.
 #
-# Environment, project and database instance are derived here from the caller's ref (never from inputs); the job
-# waits for Ryan's approval in sec-rules / stg-rules before it starts, so no credential exists until tests passed and
-# Ryan approved. One rules deploy per database at a time. The token (5 min, database scope) is given only to the
-# single trusted Python step; no third-party code runs in this job.
+# Revision 3 (Milestone 8 review):
+#   * NO caller inputs. The target and its exact bytes are chosen and validated by trusted code, and tested with the
+#     TRUSTED suite + lockfile from main (.github/rules-tests) in a job with no id-token permission. The caller's own
+#     tests, scripts and package files are never used here.
+#   * Trusted tools are checked out at job_workflow_sha, not a moving `main`.
+#   * The deploy job (Ryan's approval in sec-rules / stg-rules) re-reads the caller file and refuses unless it is
+#     byte-identical to what the trusted test job tested. No caller code runs in it; the token goes only to
+#     rules_deploy.py, which never restores automatically (see its docstring).
+#   * No job-level concurrency (the caller holds the workflow-level group); run_lock.py checks exclusion itself.
 name: Trusted database rules deploy
 
 on:
-  workflow_call:
-    inputs:
-      target: { type: string, required: true }
-      tested-sha256: { type: string, required: true }
+  workflow_call: {}
 
 permissions: {}
 
 jobs:
-  deploy:
+  pin:
     if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && (github.ref == 'refs/heads/security-hardening-v1' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      id-token: write
+    outputs:
+      sha: ${{ steps.p.outputs.sha }}
+    steps:
+      - id: p
+        env:
+          WANT_JWR: drknss89/darts-scorer/.github/workflows/trusted-rules-deploy.yml@refs/heads/main
+        shell: python3 {0}
+        run: |
+          import base64, json, os, re, urllib.request
+          req = urllib.request.Request(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=darts-pin",
+                                       headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          part = json.load(urllib.request.urlopen(req, timeout=20))["value"].split(".")[1]
+          c = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+          assert c.get("job_workflow_ref") == os.environ["WANT_JWR"], "STOP: job_workflow_ref %r" % c.get("job_workflow_ref")
+          assert c.get("runner_environment") == "github-hosted", "STOP: runner"
+          sha = c.get("job_workflow_sha", "")
+          assert re.fullmatch(r"[0-9a-f]{40}", sha), "STOP: job_workflow_sha"
+          print("trusted workflow commit:", sha)
+          open(os.environ["GITHUB_OUTPUT"], "a").write("sha=%s\n" % sha)
+
+  test:
+    needs: pin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read          # no id-token: no credential can exist in this job
+    env:
+      ENVKEY: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec' || 'stg' }}
+    outputs:
+      target: ${{ steps.t.outputs.target }}
+      sha256: ${{ steps.t.outputs.sha256 }}
+    steps:
+      - name: Trusted tools and trusted rules test suite at the pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.pin.outputs.sha }}
+          path: trusted
+          sparse-checkout: |
+            .github/ci
+            .github/rules-tests
+          persist-credentials: false
+      - name: Caller rules at the pushed commit (data only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ github.sha }}", path: caller, sparse-checkout: rules, persist-credentials: false }
+      - name: Trusted validation + trusted emulator tests of the exact bytes (demo- project only)
+        id: t
+        run: bash trusted/.github/ci/rules_test.sh trusted caller "$ENVKEY"
+
+  deploy:
+    needs: [pin, test]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-rules' || 'stg-rules' }}
-    concurrency:
-      group: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-database' || 'stg-shared-database' }}
-      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
+      actions: read
       deployments: read
     env:
       ENVKEY: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec' || 'stg' }}
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
-      - name: Trusted tools from main
+      - name: Trusted tools at the pinned commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          path: trusted
-          sparse-checkout: .github/ci
-          persist-credentials: false
-      - name: OIDC claims must name this trusted workflow at the commit of the tools
+        with: { ref: "${{ needs.pin.outputs.sha }}", path: trusted, sparse-checkout: .github/ci, persist-credentials: false }
+      - name: OIDC claims (this workflow, this commit, this environment, GitHub-hosted)
         env:
           EXPECT_REPOSITORY_ID: "1447799420"
           EXPECT_REPOSITORY: drknss89/darts-scorer
@@ -47,31 +99,37 @@ jobs:
           EXPECT_ENVIRONMENT: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-rules' || 'stg-rules' }}
           EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/trusted-rules-deploy.yml@refs/heads/main
         run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
-      - name: The caller's rules files at the tested commit (data only)
+      - name: Caller rules at the pushed commit (data only)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          path: caller
-          sparse-checkout: rules
-          persist-credentials: false
+        with: { ref: "${{ github.sha }}", path: caller, sparse-checkout: rules, persist-credentials: false }
+      - name: Same target and bytes as the trusted test job
+        env:
+          WANT_TARGET: ${{ needs.test.outputs.target }}
+          WANT_SHA: ${{ needs.test.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          python3 trusted/.github/ci/rules_target.py --caller caller --env "$ENVKEY" > t.env
+          . ./t.env
+          [ "$target" = "$WANT_TARGET" ] && [ "$sha256" = "$WANT_SHA" ] || { echo "STOP: target differs from the tested one"; exit 1; }
+      - name: Exclusion (no other run touching this database)
+        run: python3 trusted/.github/ci/run_lock.py --scope "$ENVKEY"
       - name: Authenticate (WIF, 5-minute token, rules deployer of this project only)
         id: auth
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
-          workload_identity_provider: ${{ env.ENVKEY == 'sec' && 'projects/77242497342/locations/global/workloadIdentityPools/github-sec-ops/providers/github' || 'projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github' }}
-          service_account: ${{ env.ENVKEY == 'sec' && 'github-sec-rules@darts-scorer-security.iam.gserviceaccount.com' || 'github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com' }}
+          workload_identity_provider: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'projects/77242497342/locations/global/workloadIdentityPools/github-sec-ops/providers/github' || 'projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github' }}
+          service_account: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'github-sec-rules@darts-scorer-security.iam.gserviceaccount.com' || 'github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com' }}
           token_format: access_token
           access_token_lifetime: 300s
           access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
           create_credentials_file: false
           export_environment_variables: false
-      - name: Check, publish, verify (single process; restores on failed verification)
+      - name: Check, record recovery evidence, publish, read back (no automatic restore)
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-          GITHUB_TOKEN: ${{ github.token }}
-          SA: ${{ env.ENVKEY == 'sec' && 'github-sec-rules@darts-scorer-security.iam.gserviceaccount.com' || 'github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com' }}
-          TARGET: ${{ inputs.target }}
-          TESTED: ${{ inputs.tested-sha256 }}
+          SA: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'github-sec-rules@darts-scorer-security.iam.gserviceaccount.com' || 'github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com' }}
+          TARGET: ${{ needs.test.outputs.target }}
+          TESTED: ${{ needs.test.outputs.sha256 }}
         run: |
           set -euo pipefail
           info=$(curl -fsS --data-urlencode "access_token=$ACCESS_TOKEN" https://oauth2.googleapis.com/tokeninfo)

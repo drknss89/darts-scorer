@@ -1,110 +1,108 @@
 # PROPOSED, NOT ACTIVE. Placement when approved: .github/workflows/trusted-stg-hosting.yml on main (changes to it
 # need Ryan's approval through the main ruleset + CODEOWNERS). The STG WIF provider only accepts tokens whose
-# job_workflow_ref is THIS file at refs/heads/main, so a caller branch cannot substitute its own deploy logic.
+# job_workflow_ref is THIS file at refs/heads/main, from a GitHub-hosted runner, on a push to staging/live or
+# staging/security-hardening-v1, with the matching environment name (see setup/darts_infra.py CONDITIONS).
 #
-# Trusted half of the STG Hosting deploy. ROUTINE: no human approval (Milestone 8 decision, pending review), because:
-#   * job 1 `attest` (environment stg-rules-attest, identity github-stg-rules-reader, read-only) establishes the
-#     ACTUAL rules on the shared staging database and passes on only a class name and a hash;
-#   * job 2 `deploy` (environment stg-hosting-live | stg-hosting-preview, identity github-stg-hosting) refuses unless
-#     that class suits this build; before its credential: OIDC claims (incl. job_workflow_ref/sha), trusted tools,
-#     artifact digest + per-file manifest, file allowlist, isolation check;
-#   * job 3 `reattest` confirms the rules did not change while deploying (else FAIL loudly).
-#   The two identities never share a job. All three jobs share one concurrency group with the STG rules deploy.
+# Revision 3 (Milestone 8 review):
+#   * NO caller inputs. The site is built HERE from the caller commit's files (data only) by trusted code in a job
+#     with no id-token permission; hashes and the manifest are produced by that trusted job, never by the caller.
+#   * Trusted tools are checked out at job_workflow_sha (the exact commit of this workflow), not a moving `main`.
+#   * One credentialed job: run-lock -> credential-free rules attestation -> compatibility -> deploy -> re-attestation.
+#     There is no read-only database identity any more (rules_marker.py), so attest/deploy/reattest share a job.
+#   * No job-level concurrency (the caller holds the workflow-level group; nesting the same group deadlocks).
+# ROUTINE: no human approval (staging site only), because every check above is trusted and fails closed.
 name: Trusted STG Hosting deploy
 
 on:
-  workflow_call:
-    inputs:
-      artifact-id: { type: string, required: true }
-      manifest-sha256: { type: string, required: true }
+  workflow_call: {}
 
 permissions: {}
 
 jobs:
-  attest:
+  pin:
+    # Reads job_workflow_sha from its own OIDC token. No checkout, no caller data, no environment (the WIF provider
+    # rejects tokens without one of the listed environments, so this token cannot be exchanged).
     if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && (github.ref == 'refs/heads/staging/live' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    environment: stg-rules-attest
-    concurrency:
-      group: stg-shared-database
-      cancel-in-progress: false
+    timeout-minutes: 2
     permissions:
-      contents: read
       id-token: write
-      deployments: read
     outputs:
-      class: ${{ steps.a.outputs.class }}
-      hash: ${{ steps.a.outputs.hash }}
+      sha: ${{ steps.p.outputs.sha }}
     steps:
-      - name: Trusted tools from main
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          path: trusted
-          sparse-checkout: .github/ci
-          persist-credentials: false
-      - name: OIDC claims
+      - id: p
         env:
-          EXPECT_REPOSITORY_ID: "1447799420"
-          EXPECT_REPOSITORY: drknss89/darts-scorer
-          EXPECT_EVENTS: push
-          EXPECT_REF: ${{ github.ref }}
-          EXPECT_ENVIRONMENT: stg-rules-attest
-          EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/trusted-stg-hosting.yml@refs/heads/main
-        run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
-      - name: Authenticate (WIF, 5-minute token, READ-ONLY rules reader)
-        id: auth
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
-        with:
-          workload_identity_provider: projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github
-          service_account: github-stg-rules-reader@darts-scorer-staging.iam.gserviceaccount.com
-          token_format: access_token
-          access_token_lifetime: 300s
-          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
-          create_credentials_file: false
-          export_environment_variables: false
-      - name: Attest the live staging rules (hash and class only)
-        id: a
-        env:
-          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-          GITHUB_TOKEN: ${{ github.token }}
+          WANT_JWR: drknss89/darts-scorer/.github/workflows/trusted-stg-hosting.yml@refs/heads/main
+        shell: python3 {0}
         run: |
-          set -euo pipefail
-          info=$(curl -fsS --data-urlencode "access_token=$ACCESS_TOKEN" https://oauth2.googleapis.com/tokeninfo)
-          python3 -c 'import json,sys; i=json.loads(sys.argv[1]); assert i.get("email")=="github-stg-rules-reader@darts-scorer-staging.iam.gserviceaccount.com", "STOP: identity"; assert int(i["expires_in"])<=300' "$info"
-          python3 trusted/.github/ci/rules_attest.py --env stg
+          import base64, json, os, re, urllib.request
+          req = urllib.request.Request(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=darts-pin",
+                                       headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          part = json.load(urllib.request.urlopen(req, timeout=20))["value"].split(".")[1]
+          c = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+          assert c.get("job_workflow_ref") == os.environ["WANT_JWR"], "STOP: job_workflow_ref %r" % c.get("job_workflow_ref")
+          assert c.get("runner_environment") == "github-hosted", "STOP: runner"
+          sha = c.get("job_workflow_sha", "")
+          assert re.fullmatch(r"[0-9a-f]{40}", sha), "STOP: job_workflow_sha"
+          print("trusted workflow commit:", sha)
+          open(os.environ["GITHUB_OUTPUT"], "a").write("sha=%s\n" % sha)
+
+  build:
+    needs: pin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read          # no id-token: nothing in this job can obtain a Google credential
+    outputs:
+      sha: ${{ steps.b.outputs.sha }}
+      artifact-id: ${{ steps.up.outputs.artifact-id }}
+    steps:
+      - name: Trusted tools at the pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ needs.pin.outputs.sha }}", path: trusted, sparse-checkout: .github/ci, persist-credentials: false }
+      - name: Caller files at the pushed commit (data only; nothing from it is executed)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ github.sha }}", path: caller, persist-credentials: false }
+      - name: Trusted build (allowlist, no symlinks or unexpected files, hashes made here)
+        id: b
+        run: python3 trusted/.github/ci/build_site.py build --src caller --out out
+      - name: Isolation check (STG only, email off, no production/SEC references)
+        env:
+          ROBOTS: ${{ github.ref == 'refs/heads/staging/live' && 'header' || 'meta' }}
+        run: python3 trusted/.github/ci/env_isolation_check.py --env stg --robots "$ROBOTS" out/site
+      - name: Hand over to the deploy job (same run; downloaded by id and digest)
+        id: up
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trusted-stg-site-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/
+          retention-days: 3
+          if-no-files-found: error
 
   deploy:
-    needs: attest
-    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && (github.ref == 'refs/heads/staging/live' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
+    needs: [pin, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
       name: ${{ github.ref == 'refs/heads/staging/live' && 'stg-hosting-live' || 'stg-hosting-preview' }}
       url: ${{ steps.deploy.outputs.url }}
-    concurrency:
-      group: stg-shared-database
-      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
       actions: read
+      deployments: read
     env:
       SITE: darts-scorer-staging
       CHANNEL: ${{ github.ref == 'refs/heads/staging/live' && 'live' || 'security-v1' }}
       TARGET: ${{ github.ref == 'refs/heads/staging/live' && 'live' || 'preview' }}
       ROBOTS: ${{ github.ref == 'refs/heads/staging/live' && 'header' || 'meta' }}
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
-      - name: Trusted tools from main
+      - name: Trusted tools at the pinned commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          path: trusted
-          sparse-checkout: .github/ci
-          persist-credentials: false
+        with: { ref: "${{ needs.pin.outputs.sha }}", path: trusted, sparse-checkout: .github/ci, persist-credentials: false }
 
-      - name: OIDC claims must name this trusted workflow at the commit of the tools
+      - name: OIDC claims (this workflow, this commit, this environment, GitHub-hosted)
         env:
           EXPECT_REPOSITORY_ID: "1447799420"
           EXPECT_REPOSITORY: drknss89/darts-scorer
@@ -114,41 +112,37 @@ jobs:
           EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/trusted-stg-hosting.yml@refs/heads/main
         run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
 
-      - name: Download the build of THIS run (digest verified)
+      - name: Exclusion (no other run touching the shared staging database)
+        run: python3 trusted/.github/ci/run_lock.py --scope stg
+
+      - name: Download the trusted build of THIS run (by id, digest verified)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          artifact-ids: ${{ inputs.artifact-id }}
-          path: build
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: dl
           digest-mismatch: error
 
-      - name: Check manifest, allowlist and every file hash
+      - name: Re-verify the build against the trusted build job's hash
         env:
-          WANT: ${{ inputs.manifest-sha256 }}
+          WANT: ${{ needs.build.outputs.sha }}
         run: |
           set -euo pipefail
-          d=$(find build -name dist-manifest.txt -printf '%h\n' | head -1); [ -n "$d" ] || { echo "STOP: no manifest"; exit 1; }
-          [ "$(cat "$d/dist-manifest.txt" "$d/dist-config.json" | sha256sum | cut -d' ' -f1)" = "$WANT" ] || { echo "STOP: manifest hash mismatch"; exit 1; }
-          (cd "$d/dist" && sha256sum --strict --quiet -c ../dist-manifest.txt) || { echo "STOP: file hash mismatch"; exit 1; }
-          python3 - "$d" <<'PY'
-          import os, sys
-          d = sys.argv[1]
-          allow = {"index.html", "camera.html", "sw.js", "manifest.webmanifest", "animation-engine.js", "halveit-anim.js",
-                   "killer-skull.webp", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"}
-          files = {os.path.relpath(os.path.join(r, n), os.path.join(d, "dist")) for r, _, ns in os.walk(os.path.join(d, "dist")) for n in ns}
-          listed = {l.split("  ", 1)[1].strip() for l in open(os.path.join(d, "dist-manifest.txt")) if l.strip()}
-          assert files == listed, "STOP: files differ from the manifest"
-          assert files <= allow and {"index.html", "camera.html"} <= files, "STOP: files outside the allowlist: %s" % sorted(files - allow)
-          print("site files:", len(files))
-          PY
-          mv "$d/dist" site && mv "$d/dist-config.json" site-config.json
+          d=$(find dl -mindepth 1 -maxdepth 2 -name manifest.txt -printf '%h\n'); [ "$(printf '%s\n' "$d" | grep -c .)" = 1 ] || { echo "STOP: expected exactly one manifest"; exit 1; }
+          python3 trusted/.github/ci/build_site.py verify --site "$d/site" --manifest "$d/manifest.txt" --sha "$WANT"
+          python3 trusted/.github/ci/env_isolation_check.py --env stg --robots "$ROBOTS" "$d/site"
+          mv "$d/site" site
 
-      - name: Isolation check (STG only, email off, no production/SEC references)
-        run: python3 trusted/.github/ci/env_isolation_check.py --env stg --robots "$ROBOTS" site
+      - name: Attest the shared staging rules (no credential, no data; version marker)
+        id: a
+        run: python3 trusted/.github/ci/rules_attest.py --env stg
 
-      - name: Shared staging database rules (attested in job 1) must suit this build
+      - name: Those rules must suit this build
         env:
-          STATE: ${{ needs.attest.outputs.class }}
+          STATE: ${{ steps.a.outputs.class }}
         run: python3 trusted/.github/ci/stg_compat.py --target "$TARGET" --state "$STATE"
+
+      - name: Exclusion re-check just before the credential
+        run: python3 trusted/.github/ci/run_lock.py --scope stg
 
       - name: Authenticate (WIF, 5-minute token, STG Hosting deployer only)
         id: auth
@@ -162,7 +156,7 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
 
-      - name: Deploy (trusted standard-library code only)
+      - name: Deploy (trusted standard-library code only; trusted Hosting config from main)
         id: deploy
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
@@ -170,7 +164,7 @@ jobs:
           set -euo pipefail
           info=$(curl -fsS --data-urlencode "access_token=$ACCESS_TOKEN" https://oauth2.googleapis.com/tokeninfo)
           python3 -c 'import json,sys; i=json.loads(sys.argv[1]); assert i.get("email")=="github-stg-hosting@darts-scorer-staging.iam.gserviceaccount.com", "STOP: identity"; assert int(i["expires_in"])<=300, "STOP: lifetime"' "$info"
-          python3 trusted/.github/ci/hosting_deploy.py deploy --site "$SITE" --channel "$CHANNEL" --dir site --config site-config.json \
+          python3 trusted/.github/ci/hosting_deploy.py deploy --site "$SITE" --channel "$CHANNEL" --dir site --config trusted/.github/ci/firebase.stg.json \
             --message "${GITHUB_REF_NAME} ${GITHUB_SHA} run ${GITHUB_RUN_ID}" --out result.json
           python3 -c 'import json; r=json.load(open("result.json")); print("url="+r["url"]); print("previous="+str(r["previous_version"])); print("version="+r["version"])' >> "$GITHUB_OUTPUT"
 
@@ -187,62 +181,30 @@ jobs:
           python3 trusted/.github/ci/env_isolation_check.py --env stg --robots "$ROBOTS" served
           curl -fsSI "${URL}/?v=${GITHUB_RUN_ID}" | grep -iq '^x-robots-tag: *noindex, *nofollow' || { echo "STOP: X-Robots-Tag missing"; exit 1; }
 
+      - name: Rules unchanged during the deploy (re-attest the same version)
+        if: ${{ always() && steps.deploy.outcome != 'skipped' }}
+        env:
+          VERSION: ${{ steps.a.outputs.version }}
+        run: |
+          python3 trusted/.github/ci/rules_attest.py --env stg --expect-version "$VERSION" && exit 0
+          echo "::error::ALERT: the shared staging rules changed while this build was being deployed. The site was NOT rolled back"
+          echo "automatically (compatibility depends on the new rules, which this run did not make). Owner: see the summary."
+          exit 1
+
       - name: Record and rollback
         if: always()
         env:
           PREV: ${{ steps.deploy.outputs.previous }}
           NEW: ${{ steps.deploy.outputs.version }}
+          CLS: ${{ steps.a.outputs.class }}
+          VER: ${{ steps.a.outputs.version }}
         run: |
           {
             echo "### STG Hosting ${SITE}/${CHANNEL}: ${{ job.status }}"
-            echo "Commit \`${GITHUB_SHA}\` (${GITHUB_REF_NAME}), run ${GITHUB_RUN_ID}. New version \`${NEW:-none}\`, replaced \`${PREV:-none}\`."
+            echo "Commit \`${GITHUB_SHA}\` (${GITHUB_REF_NAME}), run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}; trusted tools \`$(git -C trusted rev-parse HEAD)\`."
+            echo "Rules attested before the deploy: ${CLS:-none} \`${VER:-none}\`. New Hosting version \`${NEW:-none}\`, replaced \`${PREV:-none}\`."
             echo
-            echo "Rollback (Cloud Shell, owner): \`firebase hosting:clone ${SITE}:@${PREV##*/} ${SITE}:${CHANNEL} --project darts-scorer-staging\`"
-            echo "or with the trusted tool: \`hosting_deploy.py rollback --site ${SITE} --channel ${CHANNEL} --version ${PREV} --expect-current ${NEW}\`."
+            echo "If the re-attestation failed: check which rules are live now (rules_attest.py, or Cloud Shell), then EITHER keep this"
+            echo "site (it suits the new rules) OR roll back (Cloud Shell, owner): \`firebase hosting:clone ${SITE}:@${PREV##*/} ${SITE}:${CHANNEL} --project darts-scorer-staging\`"
+            echo "or \`hosting_deploy.py rollback --site ${SITE} --channel ${CHANNEL} --version ${PREV} --expect-current ${NEW}\`."
           } >> "$GITHUB_STEP_SUMMARY"
-
-  reattest:
-    needs: [attest, deploy]
-    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && (github.ref == 'refs/heads/staging/live' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    environment: stg-rules-attest
-    concurrency:
-      group: stg-shared-database
-      cancel-in-progress: false
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: Trusted tools from main
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          path: trusted
-          sparse-checkout: .github/ci
-          persist-credentials: false
-      - name: OIDC claims
-        env:
-          EXPECT_REPOSITORY_ID: "1447799420"
-          EXPECT_REPOSITORY: drknss89/darts-scorer
-          EXPECT_EVENTS: push
-          EXPECT_REF: ${{ github.ref }}
-          EXPECT_ENVIRONMENT: stg-rules-attest
-          EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/trusted-stg-hosting.yml@refs/heads/main
-        run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
-      - name: Authenticate (WIF, 5-minute token, READ-ONLY rules reader)
-        id: auth
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
-        with:
-          workload_identity_provider: projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github
-          service_account: github-stg-rules-reader@darts-scorer-staging.iam.gserviceaccount.com
-          token_format: access_token
-          access_token_lifetime: 300s
-          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
-          create_credentials_file: false
-          export_environment_variables: false
-      - name: Rules unchanged during the deploy
-        env:
-          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-          HASH: ${{ needs.attest.outputs.hash }}
-        run: python3 trusted/.github/ci/rules_attest.py --env stg --expect-hash "$HASH"

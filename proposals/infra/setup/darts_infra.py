@@ -40,17 +40,13 @@ MAPPING = {"google.subject": "assertion.sub", "attribute.repository_id": "assert
 DISPATCH = "assertion.ref == 'refs/heads/main' && assertion.event_name in ['workflow_dispatch', 'schedule']"
 def _env(env, ref, jwr, push=True):
     ev = "assertion.event_name == 'push' && assertion.ref == '%s'" % ref if push else DISPATCH
-    return "(assertion.environment == '%s' && %s && assertion.job_workflow_ref == '%s')" % (env, ev, jwr)
-# read-only rules attestation for the shared staging database, used by the trusted Hosting workflow on both STG branches
-ATTEST = ("(assertion.environment == 'stg-rules-attest' && assertion.event_name == 'push' && (assertion.ref == "
-          "'refs/heads/staging/live' || assertion.ref == 'refs/heads/staging/security-hardening-v1') && "
-          "assertion.job_workflow_ref == '%s')" % JWR_HOST)
+    return ("(assertion.environment == '%s' && %s && assertion.job_workflow_ref == '%s' && "
+            "assertion.runner_environment == 'github-hosted')" % (env, ev, jwr))
 CONDITIONS = {
   "stg": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
       _env("stg-hosting-live", "refs/heads/staging/live", JWR_HOST),
       _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST),
       _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES),
-      ATTEST,
       _env("stg-verify", None, JWR_VERIFY, push=False)])),
   "sec": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
       _env("sec-rules", "refs/heads/security-hardening-v1", JWR_RULES),
@@ -61,7 +57,7 @@ SEC_EXISTING = {"pool": "github-actions-security", "provider": "github-actions",
                 "sa": "github-security-deployer@darts-scorer-security.iam.gserviceaccount.com",
                 "condition": "assertion.repository_id == '1447799420' && assertion.ref == 'refs/heads/security-hardening-v1' && assertion.event_name == 'push'",
                 "role": "roles/firebasehosting.admin"}
-RULES_ROLE, VERIFY_ROLE, READER_ROLE = "dartsRtdbRulesDeployer", "dartsReadOnlyVerifier", "dartsRtdbRulesReader"
+RULES_ROLE, VERIFY_ROLE = "dartsRtdbRulesDeployer", "dartsReadOnlyVerifier"
 ROLE_PERMS = {
   # No rules-only permission exists for Realtime Database; this set must be PROVEN in SEC (it implies data access).
   RULES_ROLE: ["firebase.projects.get", "firebasedatabase.instances.get", "firebasedatabase.instances.list",
@@ -76,15 +72,13 @@ ROLE_PERMS = {
                 "firebasehosting.sites.list", "firebasehosting.sites.get",
                 "firebasedatabase.instances.list", "serviceusage.services.list"],
 }
-# Read-only rules (and therefore data) READ access for the staging attestation; no write, no instance management.
-ROLE_PERMS[READER_ROLE] = ["firebase.projects.get", "firebasedatabase.instances.get"]
-ROLES_FOR = {"stg": [RULES_ROLE, VERIFY_ROLE, READER_ROLE], "sec": [RULES_ROLE, VERIFY_ROLE]}
+# Removed in revision 3: no rules-reader identity (rules attestation is credential-free, ci/rules_marker.py).
+ROLES_FOR = {"stg": [RULES_ROLE, VERIFY_ROLE], "sec": [RULES_ROLE, VERIFY_ROLE]}
 # service account -> (env key, project role, [GitHub environments allowed to impersonate it])
 SAS = {
   "github-stg-hosting": ("stg", "roles/firebasehosting.admin", ["stg-hosting-live", "stg-hosting-preview"]),
   "github-stg-rules":   ("stg", "projects/darts-scorer-staging/roles/" + RULES_ROLE, ["stg-rules"]),
   "github-stg-verify":  ("stg", "projects/darts-scorer-staging/roles/" + VERIFY_ROLE, ["stg-verify"]),
-  "github-stg-rules-reader": ("stg", "projects/darts-scorer-staging/roles/" + READER_ROLE, ["stg-rules-attest"]),
   "github-sec-rules":   ("sec", "projects/darts-scorer-security/roles/" + RULES_ROLE, ["sec-rules"]),
   "github-sec-verify":  ("sec", "projects/darts-scorer-security/roles/" + VERIFY_ROLE, ["sec-verify"]),
 }
@@ -429,9 +423,34 @@ def apply_changes(g, snap, rep, m=None, dry=True):
     return planned
 
 # ------------------------------------------------------------------------------------------------------------------
+def inventory_diff(before, after):
+    """Flat before/after comparison of two snapshots: ['stg sas.github-stg-rules: absent -> present', ...].
+    Completeness is enforced separately: snapshot() reports every failed inspection as a required UNVERIFIED row
+    (verify then ends BLOCKED, exit 2), and plan/apply refused to start with any such row in the before snapshot."""
+    out = []
+    def flat(x, pre=""):
+        if isinstance(x, dict):
+            r = {}
+            for k, v in x.items(): r.update(flat(v, "%s.%s" % (pre, k) if pre else str(k)))
+            return r
+        return {pre: x}
+    for key in sorted(set(before.get("projects", {})) | set(after.get("projects", {}))):
+        b, a = flat(before["projects"].get(key) or {}), flat(after["projects"].get(key) or {})
+        for k in sorted(set(b) | set(a)):
+            if b.get(k, "<absent>") != a.get(k, "<absent>"):
+                out.append("%s %s: %s -> %s" % (key, k, "absent" if k not in b else "changed", "absent" if k not in a else "present"))
+    return out
+
 def verify(g, rep, run=None):
     snap = snapshot(g, rep)
     before = run.data["snapshot_before"] if run else None
+    if run:
+        run.data["snapshot_after"] = snap
+        run.data["inventory_diff"] = inventory_diff(before, snap)
+        run.save()
+        rep.section("Inventory before -> after (run %s)" % run.data["run"])
+        for line in run.data["inventory_diff"]:
+            rep.info(line)
     for key in ("stg", "sec"):
         pid, num = PROJECTS[key]; P = snap["projects"][key]
         rep.section("Exact verification %s (%s)" % (key.upper(), pid))

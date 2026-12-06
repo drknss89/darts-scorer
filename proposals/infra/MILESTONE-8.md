@@ -1,5 +1,7 @@
 # Milestone 8: consolidated non-production infrastructure (proposal; nothing executed)
 
+> **Revision 3 (Milestone 8 review of `98c7d7f`): see `REVISION-3.md`, which supersedes sections 2.1, 2.3, 2.4, the STG rows of 3, 4, step 5 of 6, 7 and the rules part of 8.** In particular there is no longer a rules-reader identity, and no staging data access is described as accepted.
+
 ## 1. Reconciliation with completed milestones
 | Done | Effect on this design |
 |---|---|
@@ -29,7 +31,7 @@
 5. **Fewer manual GitHub settings:** only `sec-rules` and `stg-rules` need configuration (Ryan as required reviewer, one deployment branch each). Every other environment name is still enforced by the WIF condition and needs no settings (GitHub creates it on first use, without protection, which is acceptable because it gates nothing).
 
 ## 3. Exact Google change inventory (`darts_infra.py apply`, STG + SEC only)
-`setup/PLAN-INVENTORY-mock.txt` is the `plan` output against the mock: **38 changes**. On the real projects, `plan` prints the real list; APIs that are already enabled are skipped.
+`setup/PLAN-INVENTORY-mock.txt` is the `plan` output against the mock: **34 changes** (revision 3; was 38 with the reader identity). On the real projects, `plan` prints the real list; APIs that are already enabled are skipped.
 
 | Project | Created |
 |---|---|
@@ -63,9 +65,7 @@
 | `github-sec-rules` / `github-stg-rules` | + `instances.list`, `instances.update` | **read/write** of that one database | trusted workflow + **Ryan's approval** |
 | `github-sec-verify` / `github-stg-verify` | IAM/WIF/Hosting/Firebase metadata only (no `instances.get`, no `firebaseauth.*`) | none | trusted workflow on `main`; read-only |
 
-**Data-access risk accepted by this design:** an automated, owner-reviewed job can read staging data. Staging contains test data only, and the code that holds the token is on `main` (CODEOWNERS).
-
-**Alternative if not accepted:** drop the reader identity and keep Ryan's approval on STG Hosting. The recorded-history compatibility check is then informational only.
+**Superseded (revision 3):** the reader identity is removed; attestation is credential-free. Residual data access per identity and decision D1: `REVISION-3.md`, Finding 1.
 
 **To prove at implementation (no escalation if it fails):**
 - `instances.get` alone can read `/.settings/rules.json`. This is a read, so it is proven on STG directly.
