@@ -1,0 +1,5 @@
+501: 17 DB writes each; identical after normalising ids/timestamps: True; final state identical: True
+shanghai: 64 DB writes each; identical after normalising ids/timestamps: True; final state identical: True
+halveit: 94 DB writes each; identical after normalising ids/timestamps: True; final state identical: True
+cricket: 39 DB writes each; identical after normalising ids/timestamps: True; final state identical: True
+ALL IDENTICAL
