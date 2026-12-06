@@ -22,6 +22,8 @@ POSITIVE = [
     ("stg", claims(environment="stg-rules", ref="refs/heads/staging/security-hardening-v1", job_workflow_ref=RULES), {"github-stg-rules"}),
     ("stg", claims(environment="stg-verify", ref="refs/heads/main", event_name="workflow_dispatch", job_workflow_ref=VERIFY), {"github-stg-verify"}),
     ("sec", claims(environment="sec-rules", ref="refs/heads/security-hardening-v1", job_workflow_ref=RULES), {"github-sec-rules"}),
+    ("sec", claims(environment="sec-rules", ref="refs/heads/security-hardening-v1", event_name="workflow_dispatch", job_workflow_ref=RULES), {"github-sec-rules"}),
+    ("stg", claims(environment="stg-rules", ref="refs/heads/staging/security-hardening-v1", event_name="workflow_dispatch", job_workflow_ref=RULES), {"github-stg-rules"}),
     ("stg", claims(environment="stg-verify", ref="refs/heads/main", event_name="schedule", job_workflow_ref=VERIFY), {"github-stg-verify"}),
     ("sec", claims(environment="sec-verify", ref="refs/heads/main", event_name="schedule", job_workflow_ref=VERIFY), {"github-sec-verify"}),
     ("sec", claims(environment="sec-verify", ref="refs/heads/main", event_name="workflow_dispatch", job_workflow_ref=VERIFY), {"github-sec-verify"}),
@@ -144,6 +146,8 @@ class Target(unittest.TestCase):
             "not rules doc": self.tree(text='{"rules": {}, "extra": 1}'),
             "unmarked staging rules": self.tree(text='{"rules": {".read": false}}'),
             "production": self.tree(text=json.dumps(M.add_marker({"rules": {"x": {".read": "darts-scorer-c9db4"}}}))),
+            "duplicate key in rules": self.tree(text=json.dumps(M.add_marker({"rules": {".read": False}}))[:-2] + ', ".read": true}}'),
+            "wildcard marker": self.tree(text='{"rules": {".read": false, "_rulesver": {"$v": {".read": true}}}}'),
         }
         for name, d in cases.items(): self.assertEqual(self.run_(d)[0], 1, name)
         d = self.tree(); p = os.path.join(d, "rules", "database.rules.final.json"); os.rename(p, p + ".x"); os.symlink(p + ".x", p)
@@ -152,8 +156,30 @@ class Target(unittest.TestCase):
         self.assertEqual(self.run_(d)[0], 1, "symlinked deploy-target")
         d = self.tree(); real = tempfile.mkdtemp(); os.rename(os.path.join(d, "rules"), os.path.join(real, "rules")); os.symlink(os.path.join(real, "rules"), os.path.join(d, "rules"))
         self.assertEqual(self.run_(d)[0], 1, "symlinked directory")
+        d = self.tree(); open(os.path.join(d, "rules", "deploy-target.json"), "w").write('{"env": "stg", "file": "rules/database.rules.final.json", "env": "sec"}')
+        self.assertEqual(self.run_(d)[0], 1, "duplicate key in deploy-target")
     def test_sec_may_be_unmarked(self):
         self.assertEqual(self.run_(self.tree(env="sec", text='{"rules": {".read": false}}'), env="sec")[0], 0)
+
+class Evidence(unittest.TestCase):
+    def test_schema_is_strict_and_free_of_rules_text(self):
+        import evidence as EV
+        good = {"kind": "pre-write", "env": "stg", "run_id": "1", "run_attempt": 1, "trusted_sha": "f" * 40, "commit": "c" * 40,
+                "target_file": "rules/database.rules.final.json", "target_sha256": "a" * 64,
+                "before_candidates": [{"name": "n", "sha256": "b" * 64, "provenance": "p"}]}
+        EV.validate(dict(good))
+        for k, v in (("rules", "{}"), ("token", "x")):
+            with self.assertRaises(EV.Stop): EV.validate(dict(good, **{k: v}))
+        for bad in (dict(good, env="prod"), dict(good, run_id="x"), dict(good, target_sha256="zz"), dict(good, before_candidates=[]),
+                    dict(good, before_candidates=[{"name": "n", "sha256": "b" * 64}]), dict(good, commit="main"), dict(good, kind="other")):
+            with self.assertRaises(EV.Stop): EV.validate(bad)
+    def test_test_verifier_cannot_be_used_outside_tests(self):
+        import evidence as EV
+        old = dict(os.environ)
+        try:
+            os.environ["EVIDENCE_TEST_VERIFIER"] = "/bin/true"; os.environ["RULES_TEST_BASE"] = ""
+            with self.assertRaises(EV.Stop): EV.verify_signature(__file__)
+        finally: os.environ.clear(); os.environ.update(old)
 
 class BuildRulesPatch(unittest.TestCase):
     def test_proposed_build_rules_marker_equals_trusted_helper(self):

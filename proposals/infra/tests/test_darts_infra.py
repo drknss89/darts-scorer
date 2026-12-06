@@ -6,12 +6,34 @@ os.environ["DARTS_INFRA_DIR"] = tempfile.mkdtemp(prefix="darts-infra-test-")
 import darts_infra as D
 from fake_gcloud import FakeCloud, Crash
 
-def run(fake, *argv):
+def gate_report(states=("PASS", "PASS"), age_h=0):
+    import datetime
+    t = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=age_h)).strftime("%Y%m%dT%H%M%SZ")
+    p = tempfile.mktemp(suffix=".json")
+    json.dump({"taken": t, "rows": [[states[0], "approval gate sec-rules", "", True], [states[1], "approval gate stg-rules", "", True]]}, open(p, "w"))
+    return p
+
+def run1(fake, *argv):
     out = io.StringIO(); code = None
     with contextlib.redirect_stdout(out):
         try: code = D.main(list(argv) + ["--yes"] if argv[0] in ("apply", "rollback") else list(argv), g=D.Gcloud(fake))
         except SystemExit as e: code = ("STOP", str(e))
     return code, out.getvalue()
+
+def run(fake, *argv):
+    """Tests written for a single full setup: `apply` = base phase, then rules phase (fresh PASS gate report) in the
+    same run; `plan`/`verify` default to the full (rules) state unless --phase is given."""
+    argv = list(argv)
+    if argv[0] == "plan" and "--phase" not in argv: argv += ["--phase", "base"]
+    if argv[0] == "verify" and "--phase" not in argv: argv += ["--phase", "rules"]
+    if argv[0] == "apply" and "--phase" not in argv:
+        resume = argv[argv.index("--resume") + 1] if "--resume" in argv else None
+        code, out = run1(fake, *(argv + ["--phase", "base"]))
+        if code != 0: return code, out
+        rid = resume or last_run()
+        code2, out2 = run1(fake, "apply", "--phase", "rules", "--resume", rid, "--gate-report", gate_report())
+        return code2, out + out2
+    return run1(fake, *argv)
 
 def last_run():
     d = os.path.join(D.STATE_DIR, "runs")
@@ -212,6 +234,32 @@ class T(unittest.TestCase):
     def test_manifest_is_private(self):
         rid = self.applied(); d = os.path.join(D.STATE_DIR, "runs", rid)
         self.assertEqual(os.stat(d).st_mode & 0o077, 0); self.assertEqual(os.stat(os.path.join(d, "manifest.json")).st_mode & 0o077, 0)
+
+class Phases(unittest.TestCase):
+    def setUp(self):
+        shutil.rmtree(os.path.join(D.STATE_DIR, "runs"), ignore_errors=True); self.f = FakeCloud()
+    def test_base_creates_no_database_identity_and_verifies(self):
+        code, out = run1(self.f, "apply", "--phase", "base"); self.assertEqual(code, 0, out)
+        self.assertFalse([w for w in self.f.writes if "-rules@" in w or "github-stg-rules" in w or "github-sec-rules" in w or D.RULES_ROLE in w])
+        rid = last_run(); code, out = run1(self.f, "verify", "--phase", "base", "--run", rid); self.assertEqual(code, 0, out)
+        self.assertIn("absent until the rules phase", out)
+    def test_rules_phase_refused_without_passing_fresh_gate(self):
+        run1(self.f, "apply", "--phase", "base"); rid = last_run(); n = len(self.f.writes)
+        for args in ([], ["--gate-report", "/nonexistent"], ["--gate-report", gate_report(("PASS", "FAIL"))],
+                     ["--gate-report", gate_report(("PASS", "UNVERIFIED"))], ["--gate-report", gate_report(age_h=30)]):
+            code, out = run1(self.f, "apply", "--phase", "rules", "--resume", rid, *args)
+            self.assertNotEqual(code, 0, args); self.assertEqual(len(self.f.writes), n, args)
+        code, out = run1(self.f, "apply", "--phase", "rules", "--resume", rid, "--gate-report", gate_report()); self.assertEqual(code, 0, out)
+        self.assertTrue([w for w in self.f.writes if "github-sec-rules" in w])
+    def test_rules_phase_requires_base(self):
+        os.makedirs(os.path.join(D.STATE_DIR, "runs"), exist_ok=True)
+        with contextlib.redirect_stdout(io.StringIO()): snap = D.snapshot(D.Gcloud(self.f), D.Report())
+        m = D.Manifest.new(snap)
+        code, out = run1(self.f, "apply", "--phase", "rules", "--resume", m.data["run"], "--gate-report", gate_report())
+        self.assertNotEqual(code, 0); self.assertFalse(self.f.writes)
+    def test_phase_is_mandatory(self):
+        for mode in ("plan", "apply", "verify"):
+            with self.assertRaises(SystemExit): D.main([mode, "--yes"], g=D.Gcloud(self.f))
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -38,18 +38,21 @@ MAPPING = {"google.subject": "assertion.sub", "attribute.repository_id": "assert
            "attribute.environment": "assertion.environment", "attribute.ref": "assertion.ref",
            "attribute.event_name": "assertion.event_name", "attribute.job_workflow_ref": "assertion.job_workflow_ref"}
 DISPATCH = "assertion.ref == 'refs/heads/main' && assertion.event_name in ['workflow_dispatch', 'schedule']"
-def _env(env, ref, jwr, push=True):
-    ev = "assertion.event_name == 'push' && assertion.ref == '%s'" % ref if push else DISPATCH
+def _env(env, ref, jwr, push=True, dispatch=False):
+    # dispatch=True (rules environments only): a manual run on the SAME branch is also accepted; the trusted workflow
+    # gives such a run only the read-only integrity check (rules_deploy.py refuses writes on any event but push).
+    ev = (("assertion.event_name in ['push', 'workflow_dispatch']" if dispatch else "assertion.event_name == 'push'")
+          + " && assertion.ref == '%s'" % ref) if push else DISPATCH
     return ("(assertion.environment == '%s' && %s && assertion.job_workflow_ref == '%s' && "
             "assertion.runner_environment == 'github-hosted')" % (env, ev, jwr))
 CONDITIONS = {
   "stg": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
       _env("stg-hosting-live", "refs/heads/staging/live", JWR_HOST),
       _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST),
-      _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES),
+      _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES, dispatch=True),
       _env("stg-verify", None, JWR_VERIFY, push=False)])),
   "sec": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
-      _env("sec-rules", "refs/heads/security-hardening-v1", JWR_RULES),
+      _env("sec-rules", "refs/heads/security-hardening-v1", JWR_RULES, dispatch=True),
       _env("sec-verify", None, JWR_VERIFY, push=False)])),
 }
 POOLS = {"stg": "github-stg", "sec": "github-sec-ops"}; PROVIDER = "github"
@@ -82,6 +85,29 @@ SAS = {
   "github-sec-rules":   ("sec", "projects/darts-scorer-security/roles/" + RULES_ROLE, ["sec-rules"]),
   "github-sec-verify":  ("sec", "projects/darts-scorer-security/roles/" + VERIFY_ROLE, ["sec-verify"]),
 }
+# Phases (revision 4): the rules-deployer identities (the only ones with database access) are created in a separate,
+# later phase, and only after the GitHub approval gates are proven (github_inspect.py report, both gates PASS).
+RULES_PHASE_SAS = {"github-stg-rules", "github-sec-rules"}
+def roles_for(key, phase): return [r for r in ROLES_FOR[key] if phase == "rules" or r != RULES_ROLE]
+def sas_for(phase): return {k: v for k, v in SAS.items() if phase == "rules" or k not in RULES_PHASE_SAS}
+GATE_MAX_AGE_H = 24
+
+def check_gate(path):
+    """Refuse the rules phase unless a fresh github_inspect.py report shows BOTH approval gates PASS."""
+    import datetime
+    try:
+        with open(path) as f: r = json.load(f)
+        taken = datetime.datetime.strptime(r["taken"], "%Y%m%dT%H%M%SZ").replace(tzinfo=datetime.timezone.utc)
+        rows = [tuple(x[:2]) for x in r["rows"]]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise SystemExit("STOP: gate report unreadable (%s); the rules phase needs github_inspect.py output" % e.__class__.__name__)
+    age = (datetime.datetime.now(datetime.timezone.utc) - taken).total_seconds() / 3600
+    if age > GATE_MAX_AGE_H or age < -0.1: raise SystemExit("STOP: gate report is %.1f h old; run github_inspect.py again" % age)
+    for env in ("sec-rules", "stg-rules"):
+        states = [st for st, what in rows if what == "approval gate %s" % env]
+        if states != ["PASS"]: raise SystemExit("STOP: approval gate %s is %s in the report; rules identities are not created" % (env, states or "missing"))
+    return True
+
 IMPERSONATION_ROLES = {"roles/owner", "roles/editor", "roles/iam.serviceAccountTokenCreator", "roles/iam.serviceAccountUser",
                        "roles/iam.workloadIdentityUser", "roles/iam.serviceAccountAdmin", "roles/iam.serviceAccountKeyAdmin"}
 STATE_DIR = os.path.expanduser(os.environ.get("DARTS_INFRA_DIR", "~/darts-infra"))
@@ -314,7 +340,7 @@ def tag_in(obj):
     m = re.search(r"darts-infra:[0-9TZ]+-[0-9a-f]{6}", json.dumps(obj or {}))
     return m.group(0) if m else None
 
-def apply_changes(g, snap, rep, m=None, dry=True):
+def apply_changes(g, snap, rep, m=None, dry=True, phase="base"):
     """Plans against the CURRENT inventory `snap`; ownership is judged against the manifest's pre-run snapshot.
     Creates only what is missing. Never modifies anything that existed before this run. On resume, a resource that
     appeared after the pre-run snapshot must carry THIS run's tag, otherwise the run stops."""
@@ -341,6 +367,11 @@ def apply_changes(g, snap, rep, m=None, dry=True):
                                       "Recovery: fix the cause, then `apply --resume %s`, or `rollback --run %s`." % (
                                       kind, target, r.status, r.detail, m.path, m.data["run"], m.data["run"]))
     testable = {}
+    if phase == "rules":   # all-or-nothing: no write at all unless the base phase is complete in BOTH projects
+        for key in ("stg", "sec"):
+            P = snap["projects"][key]
+            if not ((P.get("pools") or {}).get(POOLS[key]) or {}).get("providers", {}).get(PROVIDER):
+                raise SystemExit("STOP: the base phase is not complete in %s (pool/provider missing); run it and verify first" % PROJECTS[key][0])
     for key in ("stg", "sec"):
         pid, num = PROJECTS[key]; P = snap["projects"][key]; B = before[key]
         rep.section("Changes for %s (%s)" % (key.upper(), pid))
@@ -353,7 +384,7 @@ def apply_changes(g, snap, rep, m=None, dry=True):
         r = g.read("iam", "list-testable-permissions", "//cloudresourcemanager.googleapis.com/projects/" + pid, kind="list")
         if not r.ok: raise SystemExit("STOP: cannot list custom-role-supported permissions in %s (%s)" % (pid, r.status))
         testable = {x["name"] for x in r.data if x.get("customRolesSupportLevel") != "NOT_SUPPORTED"}
-        for role in ROLES_FOR[key]:
+        for role in roles_for(key, phase):
             perms = ROLE_PERMS[role]
             bad = [x for x in perms if x not in testable]
             if bad: raise SystemExit("STOP: not allowed in custom roles in %s: %s (report; no substitution)" % (pid, bad))
@@ -389,7 +420,7 @@ def apply_changes(g, snap, rep, m=None, dry=True):
                 raise SystemExit("STOP: provider %s exists with different configuration or state; not changing it" % ptarget)
             if PROVIDER in ((B["pools"].get(pool) or {}).get("providers") or {}): rep.info("provider %s pre-existing and exact; reused" % ptarget)
             else: adopt("provider_created", ptarget, prov)
-        for sa, (k2, role, envs) in SAS.items():
+        for sa, (k2, role, envs) in sas_for(phase).items():
             if k2 != key: continue
             e = email(sa, key); cur = P["sas"].get(e)
             if cur is None:
@@ -441,7 +472,7 @@ def inventory_diff(before, after):
                 out.append("%s %s: %s -> %s" % (key, k, "absent" if k not in b else "changed", "absent" if k not in a else "present"))
     return out
 
-def verify(g, rep, run=None):
+def verify(g, rep, run=None, phase="rules"):
     snap = snapshot(g, rep)
     before = run.data["snapshot_before"] if run else None
     if run:
@@ -482,7 +513,7 @@ def verify(g, rep, run=None):
                     rep.check(strip(b0) == strip(ex), "existing SEC Hosting provider identical to the pre-run snapshot")
         else: rep.add("UNVERIFIED", "%s pools/providers" % pid)
         if "roles" in P:
-            for role in ROLES_FOR[key]:
+            for role in roles_for(key, phase):
                 perms = ROLE_PERMS[role]; d = P["roles"].get(role)
                 if d is None: rep.check(False, "custom role %s present" % role); continue
                 if "_status" in d: rep.add("UNVERIFIED", "custom role %s" % role); continue
@@ -491,7 +522,10 @@ def verify(g, rep, run=None):
                           "extra %s missing %s" % (sorted(set(got) - set(perms)), sorted(set(perms) - set(got))))
         else: rep.add("UNVERIFIED", "%s custom roles" % pid)
         if "iam" in P and "sas" in P:
-            sas_here = dict((email(s, key), v) for s, v in SAS.items() if v[0] == key)
+            sas_here = dict((email(s, key), v) for s, v in sas_for(phase).items() if v[0] == key)
+            if phase == "base":
+                for s_ in RULES_PHASE_SAS:
+                    if SAS[s_][0] == key: rep.check(email(s_, key) not in P["sas"], "%s absent until the rules phase" % email(s_, key))
             if key == "sec": sas_here[SEC_EXISTING["sa"]] = ("sec", SEC_EXISTING["role"], None)
             for e, (_, role, envs) in sas_here.items():
                 got = sorted((b["role"], json.dumps(b.get("condition"), sort_keys=True)) for b in P["iam"].get("bindings", [])
@@ -579,7 +613,14 @@ def main(argv=None, g=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["inspect", "plan", "apply", "verify", "rollback", "rollback-plan"])
     ap.add_argument("--resume"); ap.add_argument("--run"); ap.add_argument("--yes", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--phase", choices=["base", "rules"], help="plan/apply/verify: base first; rules only after the approval gates PASS")
+    ap.add_argument("--gate-report", help="apply --phase rules: fresh github_inspect.py report (both approval gates PASS)")
     a = ap.parse_args(argv); g = g or Gcloud(); rep = Report()
+    if a.mode in ("plan", "apply", "verify") and not a.phase: ap.error("--phase base|rules is required for " + a.mode)
+    if a.mode == "apply" and a.phase == "rules":
+        if not a.resume: ap.error("apply --phase rules continues the base run: --resume <run id>")
+        if not a.gate_report: ap.error("apply --phase rules needs --gate-report <github_inspect.py report>")
+        check_gate(a.gate_report)
     if a.mode in ("inspect", "plan", "apply"):
         snap = snapshot(g, rep); analyse(snap, rep); staging_key_report(snap, rep)
         blocked = [r for r in rep.rows if r[0] == "UNVERIFIED" and r[3]]
@@ -589,15 +630,16 @@ def main(argv=None, g=None):
         if blocked:
             print("\nBLOCKED: %d required inspection(s) could not be completed; nothing will be planned or changed." % len(blocked)); return 2
         if a.mode == "plan":
-            p = apply_changes(g, snap, rep, dry=True); print("\nPlan: %d change(s). Nothing was changed." % len(p)); return 0
+            p = apply_changes(g, snap, rep, dry=True, phase=a.phase); print("\nPlan: %d change(s). Nothing was changed." % len(p)); return 0
         if not a.yes and input("Type APPLY to make these changes in darts-scorer-staging and darts-scorer-security: ") != "APPLY":
             raise SystemExit("not confirmed")
         m = Manifest.load(a.resume) if a.resume else Manifest.new(snap)
         print("Manifest: %s (keep it; rollback needs it)" % m.path)
-        apply_changes(g, snap, rep, m=m, dry=False)
-        print("\nApplied. Now run: python3 darts_infra.py verify --run %s" % m.data["run"]); return 0
+        m.data.setdefault("phases", []).append(a.phase); m.save()
+        apply_changes(g, snap, rep, m=m, dry=False, phase=a.phase)
+        print("\nApplied (%s phase). Now run: python3 darts_infra.py verify --phase %s --run %s" % (a.phase, a.phase, m.data["run"])); return 0
     if a.mode == "verify":
-        verify(g, rep, Manifest.load(a.run) if a.run else None)
+        verify(g, rep, Manifest.load(a.run) if a.run else None, phase=a.phase)
         o = rep.outcome(); print("\nVerify result: %s" % {0: "PASS", 1: "FAIL", 2: "BLOCKED (unverified items)"}[o]); return o
     m = Manifest.load(a.run or "")
     if a.mode == "rollback-plan": rollback(g, rep, m, dry=True); return 0

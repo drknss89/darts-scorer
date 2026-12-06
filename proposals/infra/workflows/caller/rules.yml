@@ -1,25 +1,24 @@
 # PROPOSED, NOT ACTIVE. Placement when approved: .github/workflows/rules.yml on security-hardening-v1 (SEC first;
 # STG only after the SEC proof) and later staging/security-hardening-v1, with rules/deploy-target.json.
 #
-# Revision 3: no caller test job feeds the deploy any more. Validation, tests (trusted suite + lockfile on main) and
-# the deploy all happen in the trusted workflow, which takes NO inputs. The branch may keep its own CI tests for
-# developers; they no longer influence any deployment. The workflow-level concurrency group is shared with the STG
-# Hosting caller for the staging branch (one change to the shared staging database at a time).
+# Validation, trusted tests and the deploy all happen in the trusted workflow, which takes NO inputs. A manual
+# "Run workflow" on the same branch gives Ryan the approval-gated, read-only complete integrity check (never a write).
+# Revision 4: no caller concurrency (the lock is the trusted job-level group).
 name: Database rules (tested and deployed by the trusted workflow on main)
 on:
   push:
     branches: [security-hardening-v1, staging/security-hardening-v1]
     paths: ["rules/**"]
-concurrency:
-  group: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-database' || 'stg-shared-database' }}
-  cancel-in-progress: false
+  workflow_dispatch: {}
 permissions: {}
 jobs:
   deploy:
-    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' }}
+    if: ${{ github.repository_id == 1447799420 && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     permissions:
       contents: read
       id-token: write
       actions: read
       deployments: read
+      attestations: write
+      statuses: write
     uses: drknss89/darts-scorer/.github/workflows/trusted-rules-deploy.yml@main

@@ -1,34 +1,41 @@
 #!/usr/bin/env python3
-"""Proposed location: .github/ci/rules_deploy.py on main (run only by the approval-gated job of
-trusted-rules-deploy.yml; helpers also used by rules_attest.py). Realtime Database rules for ONE non-production
-instance, in a single process.
+"""Proposed location: .github/ci/rules_deploy.py on main. Realtime Database rules for ONE non-production instance.
+Run only by trusted-rules-deploy.yml (approval-gated job); helpers also used by rules_attest.py and deploy_monitor.py.
 
-  rules_deploy.py release --env sec|stg --target rules/database.rules.final.json --caller-dir caller --tested-sha256 HEX
+  prepare --env E --target F --caller-dir D --tested-sha256 H --out evidence.json      (NO credential; GitHub API only)
+  release --env E --target F --caller-dir D --tested-sha256 H --evidence evidence.json --evidence-digest X --outcome outcome.json
+  verify  --env E                                                                      (integrity check, read-only)
 
-1. environment -> project and instance from the trusted map (never from inputs); must match the caller ref.
-2. the target must be the exact bytes the TRUSTED test job tested (hash from that job's output).
-3. evidence of what must be live now, from GitHub deployment records of this environment, all pages, newest first.
-   Each record's provenance is checked: its status log_url must point to a run of THIS repository whose
-   referenced_workflows include trusted-rules-deploy.yml@refs/heads/main.
-     success                       -> authoritative; stop scanning
-     failure | error               -> unsuccessful (may have written before failing); collected
-     in_progress | queued | pending | waiting (not this run) -> another deployment is running or stuck: STOP
-     inactive before any success   -> inconsistent history: STOP
-     any API failure               -> STOP (never treated as "no evidence")
-   No success at all -> trusted baselines (rules-known-states.json).
-4. live rules (3 reads) must equal that state. If they equal the target of a newer unsuccessful run, that run
-   wrote before failing: if THIS run's target is the same content, this run completes it (no write, exit 0);
-   otherwise STOP for the owner. Anything else: STOP, nothing written.
-5. DURABLE RECOVERY EVIDENCE is written to the job summary BEFORE the write: run id/attempt, the before hash and
-   its provenance (a git commit + path or a named baseline, i.e. content that is in the repository), the target hash.
-   No rules text, no data, no token.
-6. publish; the outcome is decided only by reading back (3 reads):
-     == target -> exit 0 | == before -> exit 1 (verified unchanged) | anything else or unreadable -> exit 3:
-     NOT RECOVERED / UNKNOWN STATE. There is NO automatic restore: a third state may be a legitimate concurrent change
-     whose ownership cannot be established here. Recovery = owner decision, using the evidence from step 5.
-Exit codes: 0 ok | 1 stopped, nothing written or verified unchanged | 3 unknown state after a write, act now
+prepare: decides which live states the write may start from ("before candidates"), from trusted evidence only, and
+  writes the pre-write evidence (evidence.py) which the workflow signs, persists and verifies BEFORE the credential.
+    * GitHub deployment records of this environment, all pages, newest first, provenance-checked (created by GitHub
+      Actions; status links to a run of this repository, at the same commit, that used trusted-rules-deploy.yml on
+      main; run attempt resolved through the jobs API, so a re-run never mistakes an earlier attempt for itself):
+        success -> authoritative, stop | failure/error -> its signed evidence decides (below) |
+        in_progress/queued/pending/waiting/no status (another run or attempt) -> STOP | inactive first -> STOP
+    * unsuccessful run with signed pre-write evidence: outcome ok -> authoritative (its target) | unchanged/rejected
+      -> no effect | unresolved/unknown/no outcome -> UNRESOLVED WRITE, unless rules-resolutions.json (main, owner
+      PR) records a decision for that run attempt. Unsuccessful run without pre-write evidence: it never had the
+      credential, so it cannot have written.
+    * UNRESOLVED writes block every deployment except one with the SAME target (completing it). No automatic overwrite.
+    * no authoritative record: owner-reviewed baselines (rules-known-states.json); plus owner-authorized
+      'accept_live' states (rules-resolutions.json, D6 reconciliation).
+release: re-derives the same plan (STOP if it changed), checks the evidence is the published one for this run,
+  then (credential) reads the live rules: they must equal a before candidate. Writes, then RECONCILES with bounded
+  re-reads (RECONCILE_READS x RECONCILE_DELAY s) and writes outcome.json for signing:
+     == target -> ok, exit 0
+     == before after a DEFINITIVE rejection (HTTP 400/401/403/404/412) -> rejected, exit 1
+     == before after a timeout / 5xx / no answer -> UNRESOLVED (a delayed write may still apply), exit 4
+     anything else or unreadable -> UNKNOWN, exit 3
+  Never restores, never overwrites a state it cannot attribute. Recovery = owner decision (resolutions file).
+verify: credentialed read, compare the COMPLETE canonical rules with the authoritative / accepted state; reports
+  hashes and marker consistency only. Never writes. This is the complete-integrity check that the credential-free
+  marker probe cannot give.
+Exit codes: 0 ok | 1 stopped (nothing written) or verified rejected | 3 unknown state | 4 unresolved write
 """
 import argparse, base64, hashlib, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import evidence as EV, rules_marker as MK
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_FULL = "drknss89/darts-scorer"
@@ -41,6 +48,7 @@ ENVS = {  # trusted map: the only place an instance is named
 }
 ALLOWED_TARGETS = {"rules/database.rules.final.json": "final", "rules/database.rules.transitional.json": "transitional"}
 FORBIDDEN = ("darts-scorer-c9db4", "1060133831533")
+DEFINITIVE = (400, 401, 403, 404, 412)
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 
 class Stop(Exception):
@@ -61,9 +69,15 @@ def strip_comments(t):
         i += 1
     return "".join(out)
 
+def _no_dups(pairs):
+    keys = [k for k, _ in pairs]
+    if len(keys) != len(set(keys)): raise ValueError("duplicate key")
+    return dict(pairs)
+
 def parse_tree(text):
-    try: tree = json.loads(strip_comments(text))
-    except ValueError as e: raise Stop("not valid rules JSON (%s)" % e.__class__.__name__)
+    """Strict: duplicate keys are refused (parsers disagree on which one wins, so a hash would not be meaningful)."""
+    try: tree = json.loads(strip_comments(text), object_pairs_hook=_no_dups)
+    except ValueError as e: raise Stop("not valid rules JSON or duplicate keys (%s)" % e.__class__.__name__)
     if not isinstance(tree, dict) or set(tree) != {"rules"} or not isinstance(tree["rules"], dict):
         raise Stop("not a rules document (must be exactly {\"rules\": {...}})")
     return tree
@@ -75,23 +89,26 @@ def try_canonical(text):
     try: return canonical(text)
     except Stop: return None
 
-def http(method, url, token, body=None, headers=None):
+def http(method, url, token, body=None, headers=None, timeout=30):
     h = {"Authorization": "Bearer " + token} if token else {}
     h.update(headers or {})
     req = urllib.request.Request(url, data=body, method=method, headers=h)
     try:
-        with urllib.request.urlopen(req, timeout=30) as r: return r.status, r.read()
+        with urllib.request.urlopen(req, timeout=timeout) as r: return r.status, r.read()
     except urllib.error.HTTPError as e: return e.code, b""
     except (urllib.error.URLError, OSError): return 0, b""   # timeout / reset: outcome unknown
 
-def instance_url(env):
-    base = ENVS[env]["instance"]
+def test_mode():
     tb = os.environ.get("RULES_TEST_BASE", "")
-    if tb:  # tests only: a local mock, never a remote host
-        if not re.fullmatch(r"http://127\.0\.0\.1:\d+", tb): raise Stop("RULES_TEST_BASE must be http://127.0.0.1:<port>")
-        base = tb
+    if tb and not re.fullmatch(r"http://127\.0\.0\.1:\d+", tb): raise Stop("RULES_TEST_BASE must be http://127.0.0.1:<port>")
+    return tb
+
+def instance_base(env):
+    base = test_mode() or ENVS[env]["instance"]
     if any(f in base for f in FORBIDDEN): raise Stop("production refused")
-    return base + "/.settings/rules.json"
+    return base
+
+def instance_url(env): return instance_base(env) + "/.settings/rules.json"
 
 def read_live(url, tok, tries=3):
     """(status, canonical hash or None, text or None)."""
@@ -119,83 +136,120 @@ def gh_file(repo, path, sha, token, allow404=False):
     if d.get("encoding") != "base64" or "content" not in d: raise Stop("cannot read %s at %s" % (path, sha[:12]))
     return base64.b64decode(d["content"]).decode("utf-8")
 
-def deployed(env, repo, sha, token, must_exist):
-    """The rules file a deployment at `sha` targeted. None only when deploy-target.json does not exist there (such a
-    run had no valid target and cannot have written). API failures always raise."""
-    raw = gh_file(repo, "rules/deploy-target.json", sha, token, allow404=not must_exist)
-    if raw is None: return None
-    try: tgt = json.loads(raw)
+def at_commit(env, repo, sha, file, token, want_hash=None):
+    if file not in ALLOWED_TARGETS: raise Stop("record names a file outside the allowlist")
+    text = gh_file(repo, file, sha, token); h = canonical(text)
+    if want_hash and h != want_hash: raise Stop("file at %s does not match its signed evidence" % sha[:12])
+    return {"sha": sha, "file": file, "hash": h, "class": ALLOWED_TARGETS[file], "text": text}
+
+def deployed(env, repo, sha, token):
+    raw = gh_file(repo, "rules/deploy-target.json", sha, token)
+    try: tgt = json.loads(raw, object_pairs_hook=_no_dups)
     except ValueError: raise Stop("deploy-target.json at %s is not JSON" % sha[:12])
     if tgt.get("env") != env or tgt.get("file") not in ALLOWED_TARGETS: raise Stop("deployment %s has an invalid deploy-target.json" % sha[:12])
-    text = gh_file(repo, tgt["file"], sha, token)
-    return {"sha": sha, "file": tgt["file"], "hash": canonical(text), "class": ALLOWED_TARGETS[tgt["file"]], "text": text}
+    return at_commit(env, repo, sha, tgt["file"], token)
 
-def run_id_of(status):
-    m = re.search(r"/actions/runs/(\d+)", status.get("log_url") or status.get("target_url") or "")
-    return m.group(1) if m else None
+def run_link(status):
+    m = re.search(r"/actions/runs/(\d+)(?:/job/(\d+))?", status.get("log_url") or status.get("target_url") or "")
+    return (m.group(1), m.group(2)) if m else (None, None)
 
-def check_provenance(repo, token, rid, dep, state):
-    """A deployment record counts only if GitHub Actions created it (not a person or app through the API), its status
-    links to a run of this repository that used the trusted rules workflow on main, at the same commit, and - for a
-    success - that run concluded successfully. Write access to the repository can create deployment records, so none
-    of these fields is taken on trust alone."""
+def provenance(repo, token, rid, jid, dep, state):
+    """Counted only if GitHub Actions created the record, its status links to a run (and job) of this repository at
+    the same commit that used the trusted rules workflow on main, and (success) that run did not conclude otherwise.
+    Returns the run attempt of the linked job."""
     if (dep.get("creator") or {}).get("login") != "github-actions[bot]": raise Stop("deployment %s was not created by GitHub Actions" % dep.get("id"))
-    if not rid: raise Stop("deployment status has no run link: provenance unknown")
+    if not rid or not jid: raise Stop("deployment status has no run/job link: provenance unknown")
     run = gh("/repos/%s/actions/runs/%s" % (repo, rid), token)
     if (run.get("repository") or {}).get("full_name") != REPO_FULL: raise Stop("deployment run %s is not from this repository" % rid)
     if run.get("head_sha") != dep.get("sha"): raise Stop("deployment %s commit differs from its run's commit" % dep.get("id"))
+    if not any(w.get("path", "") == TRUSTED_RULES_WF + "@refs/heads/main" for w in run.get("referenced_workflows") or []):
+        raise Stop("deployment run %s did not use %s@refs/heads/main" % (rid, TRUSTED_RULES_WF))
     if state == "success" and run.get("conclusion") not in ("success", None):
         raise Stop("deployment %s says success but its run concluded %r" % (dep.get("id"), run.get("conclusion")))
-    refs = [w.get("path", "") for w in run.get("referenced_workflows") or []]
-    if not any(p == TRUSTED_RULES_WF + "@refs/heads/main" for p in refs):
-        raise Stop("deployment run %s did not use %s@refs/heads/main" % (rid, TRUSTED_RULES_WF))
+    job = gh("/repos/%s/actions/jobs/%s" % (repo, jid), token)
+    if str(job.get("run_id")) != str(rid) or not isinstance(job.get("run_attempt"), int): raise Stop("deployment job %s malformed" % jid)
+    return job["run_attempt"]
+
+def resolutions(env):
+    with open(os.path.join(HERE, "rules-resolutions.json")) as f: r = json.load(f, object_pairs_hook=_no_dups)
+    if r.get("version") != 1: raise Stop("unknown rules-resolutions format")
+    return r[env]
 
 def history(env, repo, token):
-    """(last_success or None, [unsuccessful newer ones]); see module docstring for the rules."""
-    own = os.environ.get("GITHUB_RUN_ID"); page, newer = 1, []
+    """{'authoritative': record|None, 'unresolved': [record + evidence], 'source': str}. Any API failure raises."""
+    own = (os.environ.get("GITHUB_RUN_ID"), os.environ.get("GITHUB_RUN_ATTEMPT")); page = 1; unresolved = []
+    res = resolutions(env)["runs"]
     while True:
         deps = gh("/repos/%s/deployments?environment=%s&per_page=100&page=%d" % (repo, ENVS[env]["gh_env"], page), token)
         if not isinstance(deps, list): raise Stop("unexpected deployments response")
         for d in deps:  # newest first
             sts = gh("/repos/%s/deployments/%d/statuses?per_page=1" % (repo, d["id"]), token)
             if not isinstance(sts, list): raise Stop("unexpected statuses response")
-            st = sts[0] if sts else {}; state = st.get("state", "none"); rid = run_id_of(st) if sts else None
-            if own and rid == own: continue                                   # this run's own deployment
+            st = sts[0] if sts else {}; state = st.get("state", "none"); rid, jid = run_link(st) if sts else (None, None)
+            if state == "none": raise Stop("a %s deployment (%s) has no status yet: running or incomplete" % (ENVS[env]["gh_env"], d["sha"][:12]))
+            attempt = provenance(repo, token, rid, jid, d, state)
+            if (rid, str(attempt)) == own: continue                           # this run attempt's own record
             if state == "success":
-                check_provenance(repo, token, rid, d, state)
-                return deployed(env, repo, d["sha"], token, must_exist=True), newer
-            if state in ("failure", "error"):
-                check_provenance(repo, token, rid, d, state)
-                n = deployed(env, repo, d["sha"], token, must_exist=False)
-                if n: newer.append(n)
-            elif state in ("in_progress", "queued", "pending", "waiting", "none"):
-                raise Stop("another %s deployment (%s, status %s) is running or incomplete; wait or resolve it first" % (ENVS[env]["gh_env"], d["sha"][:12], state))
-            elif state == "inactive":
+                return {"authoritative": dict(deployed(env, repo, d["sha"], token), source="deployment %s (run %s/%s)" % (d["id"], rid, attempt)),
+                        "unresolved": unresolved}
+            if state in ("in_progress", "queued", "pending", "waiting"):
+                raise Stop("another %s deployment (%s, run %s attempt %s, %s) is running or waiting; wait or resolve it first"
+                           % (ENVS[env]["gh_env"], d["sha"][:12], rid, attempt, state))
+            if state == "inactive":
                 raise Stop("an inactive deployment (%s) is newer than any successful one: inconsistent history, owner to resolve" % d["sha"][:12])
-            else:
-                raise Stop("unknown deployment status %r" % state)
-        if len(deps) < 100: return None, newer
+            if state not in ("failure", "error"): raise Stop("unknown deployment status %r" % state)
+            recs = EV.records(env, rid, attempt, d["sha"], token)
+            if "pre-write" not in recs: continue                              # never had the credential: cannot have written
+            pre = recs["pre-write"]; out = recs.get("outcome")
+            key = "%s/%s" % (rid, attempt); dec = (res.get(key) or {}).get("decision")
+            rec = dict(at_commit(env, repo, d["sha"], pre["target_file"], token, pre["target_sha256"]), run=rid, attempt=attempt,
+                       before=[c["sha256"] for c in pre["before_candidates"]], outcome=(out or {}).get("state", "missing"))
+            if dec == "abandoned": continue
+            if dec == "completed" or (out and out["state"] == "ok"):
+                rec["source"] = "signed outcome of run %s" % key if not dec else "owner resolution for run %s" % key
+                return {"authoritative": rec, "unresolved": unresolved}
+            if dec is not None: raise Stop("unknown resolution %r for run %s" % (dec, key))
+            if out and out["state"] in ("unchanged", "rejected"): continue
+            unresolved.append(rec)
+        if len(deps) < 100: return {"authoritative": None, "unresolved": unresolved}
         page += 1
 
-def last_success(env, repo, token, current_run_sha=None):
-    s, _ = history(env, repo, token)
-    return None if s is None else (s["sha"], s["file"], s["hash"])
-
 def baselines(env):
-    """{name: {"sha256", "class", "marker"(optional)}} from the trusted known-states file."""
-    with open(os.path.join(HERE, "rules-known-states.json")) as f: ks = json.load(f)
+    with open(os.path.join(HERE, "rules-known-states.json")) as f: ks = json.load(f, object_pairs_hook=_no_dups)
     if ks.get("version") != 3: raise Stop("unknown known-states format")
     return ks[env]["baselines"]
+
+def plan(env, repo, token, target_c):
+    """Ordered before candidates [{name, sha256, provenance}] the write may start from; STOP on unresolved conflicts."""
+    h = history(env, repo, token)
+    if h["unresolved"]:
+        bad = [u for u in h["unresolved"] if u["hash"] != target_c]
+        if bad:
+            raise Stop("UNRESOLVED rules write by run %s (outcome %s, target %s): only a deployment of that same target may run; "
+                       "otherwise the owner records a decision in rules-resolutions.json" % (bad[0]["run"] + "/" + str(bad[0]["attempt"]), bad[0]["outcome"], bad[0]["file"]))
+        u = h["unresolved"][0]
+        cands = [{"name": "unresolved run %s/%s before-state" % (u["run"], u["attempt"]), "sha256": b, "provenance": "signed pre-write evidence of run %s/%s" % (u["run"], u["attempt"])} for b in sorted(set(x for v in h["unresolved"] for x in v["before"]))]
+        cands.append({"name": "unresolved run target (same as this target)", "sha256": target_c, "provenance": "commit %s path %s" % (u["sha"], u["file"])})
+        return cands, h
+    if h["authoritative"]:
+        a = h["authoritative"]
+        cands = [{"name": a["source"], "sha256": a["hash"], "provenance": "commit %s path %s" % (a["sha"], a["file"])}]
+    else:
+        cands = [{"name": "baseline " + n, "sha256": b["sha256"], "provenance": "trusted baseline '%s'" % n} for n, b in baselines(env).items()]
+    for x in resolutions(env)["accept_live"]:
+        cands.append({"name": "owner-accepted live state (%s)" % x.get("note", ""), "sha256": x["sha256"], "provenance": "rules-resolutions.json on main"})
+    return cands, h
 
 def summary(lines):
     s = os.environ.get("GITHUB_STEP_SUMMARY")
     if s:
-        with open(s, "a") as f: f.write("\n".join(lines) + "\n"); f.flush(); os.fsync(f.fileno())
+        with open(s, "a") as f: f.write("\n".join(lines) + "\n")
 
-# ---------------- release ----------------
-def release(a):
+# ---------------- actions ----------------
+def check_target(a):
     env = a.env; E = ENVS[env]
     if os.environ.get("GITHUB_REF") != E["branch"]: raise Stop("environment %s may only be released from %s" % (env, E["branch"]))
+    if os.environ.get("GITHUB_EVENT_NAME", "push") != "push": raise Stop("writes only on push (dispatch = integrity check only)")
     if a.target not in ALLOWED_TARGETS: raise Stop("target %s not allowed" % a.target)
     path = os.path.join(a.caller_dir, a.target)
     if not os.path.isfile(path) or os.path.islink(path): raise Stop("target file missing or a link")
@@ -203,62 +257,106 @@ def release(a):
     if hashlib.sha256(raw).hexdigest() != a.tested_sha256: raise Stop("target file is not the exact file the trusted tests ran on")
     text = raw.decode("utf-8")
     if any(f in text for f in FORBIDDEN): raise Stop("target mentions production")
-    target_c = canonical(text)
+    tree = parse_tree(text)
+    if env == "stg" and not MK.marker_of(tree): raise Stop("staging rules must carry a valid version marker")
+    return text, canonical(text)
+
+def pre_evidence(a, target_c, cands):
+    return {"kind": "pre-write", "env": a.env, "run_id": os.environ["GITHUB_RUN_ID"], "run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+            "trusted_sha": os.environ["TRUSTED_SHA"], "commit": os.environ["GITHUB_SHA"], "target_file": a.target,
+            "target_sha256": target_c, "before_candidates": cands}
+
+def prepare(a):
+    _, target_c = check_target(a)
+    cands, _ = plan(a.env, os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"], target_c)
+    dg = EV.write(a.out, pre_evidence(a, target_c, cands))
+    print("pre-write evidence %s: target %s, %d permitted before-state(s): %s" % (dg[:16], target_c[:16], len(cands), "; ".join(c["name"] for c in cands)))
+    return 0
+
+def reconcile(url, tok, target_c, before_c):
+    n, d = int(os.environ.get("RECONCILE_READS", "6")), float(os.environ.get("RECONCILE_DELAY", "10")); last = None
+    for i in range(n):
+        _, now_c, _ = read_live(url, tok); last = now_c
+        if now_c == target_c: return now_c
+        if i + 1 < n: time.sleep(d)
+    return last
+
+def release(a):
+    text, target_c = check_target(a)
     repo, gtok, tok = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"], os.environ["ACCESS_TOKEN"]
-    s, newer = history(env, repo, gtok)
-    if s: expected = {"last successful deployment %s (%s)" % (s["sha"][:12], s["file"]): (s["hash"], "commit %s path %s" % (s["sha"], s["file"]))}
-    else: expected = {"baseline " + n: (b["sha256"], "trusted baseline '%s'" % n) for n, b in baselines(env).items()}
-    url = instance_url(env)
+    raw = open(a.evidence, "rb").read()
+    if hashlib.sha256(raw).hexdigest() != a.evidence_digest: raise Stop("evidence file is not the published, verified one")
+    ev = EV.validate(json.loads(raw))
+    cands, _ = plan(a.env, repo, gtok, target_c)
+    if ev != pre_evidence(a, target_c, cands): raise Stop("history or target changed since the evidence was recorded; nothing written")
+    allowed = {c["sha256"]: c["name"] for c in cands}
+    url = instance_url(a.env)
     code, before_c, _ = read_live(url, tok)
     if before_c is None:
         raise Stop("reading live rules failed (HTTP %s)%s. Nothing written." % (code, "; permission problem? do NOT widen permissions; report" if code in (401, 403) else ""))
-    match = [k for k, v in expected.items() if v[0] == before_c]
-    print("live rules before: %s (%s)" % (before_c[:16], match[0] if match else "UNKNOWN"))
-    if not match:
-        n = next((x for x in newer if x["hash"] == before_c), None)
-        if n and n["hash"] == target_c:
-            print("live rules already equal this run's target, written by the interrupted run %s; completing it (no write)" % n["sha"][:12])
-            return {"before": before_c, "after": before_c, "state": "interrupted run %s completed" % n["sha"][:12], "changed": False}
-        if n:
-            raise Stop("live rules equal the target of an UNSUCCESSFUL newer run %s (%s): it wrote before failing. Nothing written; "
-                       "the owner decides (re-run that commit to complete it, or deploy the previous file)." % (n["sha"][:12], n["file"]))
-        raise Stop("live rules differ from every expected state; they changed outside this workflow. Nothing written.")
+    print("live rules before: %s (%s)" % (before_c[:16], allowed.get(before_c, "NOT A PERMITTED BEFORE-STATE")))
+    outcome = {"kind": "outcome", "env": a.env, "run_id": ev["run_id"], "run_attempt": ev["run_attempt"], "trusted_sha": ev["trusted_sha"],
+               "commit": ev["commit"], "pre_digest": a.evidence_digest, "after_sha256": None, "write_status": None}
+    if before_c not in allowed:
+        raise Stop("live rules differ from every permitted before-state; they changed outside this workflow or by an unresolved write. Nothing written.")
     if before_c == target_c:
-        print("live rules already equal the target; nothing to publish")
-        return {"before": before_c, "after": before_c, "state": match[0], "changed": False}
-    summary(["#### Recovery evidence (written before the change)",
-             "| | |", "|---|---|", "| Run | %s attempt %s |" % (os.environ.get("GITHUB_RUN_ID"), os.environ.get("GITHUB_RUN_ATTEMPT")),
-             "| Before (live) | `%s` = %s; content: %s |" % (before_c, match[0], expected[match[0]][1]),
-             "| Target | `%s` (`%s`) |" % (target_c, a.target), ""])
+        EV.write(a.outcome, dict(outcome, state="ok", after_sha256=before_c, write_status=0))
+        print("live rules already equal the target; nothing to publish"); return before_c, before_c, False
     wcode, _ = http("PUT", url, tok, text.encode("utf-8"), {"Content-Type": "application/json"})
-    rcode, now_c, _ = read_live(url, tok)
-    print("write HTTP %s; live after: %s" % (wcode, now_c[:16] if now_c else "UNREADABLE"))
+    now_c = reconcile(url, tok, target_c, before_c)
+    def done(state, code_=1, msg=""):
+        EV.write(a.outcome, dict(outcome, state=state, after_sha256=now_c, write_status=wcode))
+        if state != "ok": raise Stop(msg, code_)
+    print("write HTTP %s; live after reconciliation: %s" % (wcode, now_c[:16] if now_c else "UNREADABLE"))
     if now_c == target_c:
-        if wcode != 200: print("note: write status %s, but the live rules read back equal the target" % wcode)
-        print("published and verified: %s -> %s" % (before_c[:16], now_c[:16]))
-        return {"before": before_c, "after": now_c, "state": match[0], "changed": True}
+        done("ok"); print("published and verified: %s -> %s" % (before_c[:16], now_c[:16])); return before_c, now_c, True
+    if now_c == before_c and wcode in DEFINITIVE:
+        done("rejected", 1, "publish REJECTED (HTTP %s); live rules verified unchanged (%s)" % (wcode, before_c[:16]))
     if now_c == before_c:
-        raise Stop("publish did not take effect (write HTTP %s); live rules verified UNCHANGED (%s)" % (wcode, before_c[:16]), 1)
-    raise Stop("NOT RECOVERED / UNKNOWN STATE after the write: live rules are %s (read HTTP %s). Not restoring automatically "
-               "(ownership of that state cannot be established). Owner: use the recovery evidence above (before = %s)."
-               % (now_c[:16] if now_c else "UNREADABLE", rcode, before_c[:16]), 3)
+        done("unresolved", 4, "UNRESOLVED WRITE: no definitive answer (HTTP %s) and the rules still read as before after %s re-reads; "
+             "a delayed write may still apply. Further deployments of other targets are blocked until the owner records a decision "
+             "in rules-resolutions.json (run %s/%s)." % (wcode, os.environ.get("RECONCILE_READS", "6"), ev["run_id"], ev["run_attempt"]))
+    done("unknown", 3, "NOT RECOVERED / UNKNOWN STATE after the write: live rules are %s. Not restoring automatically (ownership cannot "
+         "be established). Owner: use the signed evidence (permitted before-states, target) and record a decision." % (now_c[:16] if now_c else "UNREADABLE"))
+
+def verify_live(a):
+    repo, gtok, tok = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"], os.environ["ACCESS_TOKEN"]
+    h = history(a.env, repo, gtok)
+    cands = {}
+    if h["authoritative"]: cands[h["authoritative"]["hash"]] = h["authoritative"]["source"]
+    else: cands.update({b["sha256"]: "baseline " + n for n, b in baselines(a.env).items()})
+    for x in resolutions(a.env)["accept_live"]: cands[x["sha256"]] = "owner-accepted live state"
+    code, live_c, text = read_live(instance_url(a.env), tok)
+    if live_c is None: raise Stop("reading live rules failed (HTTP %s); do NOT widen permissions" % code)
+    mk = MK.marker_of(parse_tree(text))
+    lines = ["### Rules integrity check: %s" % a.env, "| | |", "|---|---|", "| Live (complete, canonical) | `%s` |" % live_c,
+             "| Matches | %s |" % cands.get(live_c, "**NOTHING EXPECTED**"), "| Marker in live rules | %s |" % (mk or "none or inconsistent"),
+             "| Unresolved writes | %s |" % (", ".join("%s/%s" % (u["run"], u["attempt"]) for u in h["unresolved"]) or "none")]
+    summary(lines); print("\n".join(lines))
+    return 0 if live_c in cands and not h["unresolved"] else 1
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["release"])
+    ap.add_argument("action", choices=["prepare", "release", "verify"])
     ap.add_argument("--env", required=True, choices=list(ENVS))
-    ap.add_argument("--target", required=True); ap.add_argument("--caller-dir", required=True)
-    ap.add_argument("--tested-sha256", required=True)
+    ap.add_argument("--target"); ap.add_argument("--caller-dir"); ap.add_argument("--tested-sha256")
+    ap.add_argument("--out"); ap.add_argument("--evidence"); ap.add_argument("--evidence-digest"); ap.add_argument("--outcome")
     a = ap.parse_args(argv)
-    head = ["### Database rules: %s (%s), run %s attempt %s, commit `%s`" % (a.env, ENVS[a.env]["instance"].split("//")[1],
+    need = {"prepare": ("target", "caller_dir", "tested_sha256", "out"), "release": ("target", "caller_dir", "tested_sha256", "evidence", "evidence_digest", "outcome"), "verify": ()}
+    miss = [k for k in need[a.action] if not getattr(a, k)]
+    if miss: ap.error("missing %s" % miss)
+    head = ["### Database rules %s: %s (%s), run %s attempt %s, commit `%s`" % (a.action, a.env, ENVS[a.env]["instance"].split("//")[1],
             os.environ.get("GITHUB_RUN_ID"), os.environ.get("GITHUB_RUN_ATTEMPT"), os.environ.get("GITHUB_SHA"))]
     try:
-        r = release(a)
-    except Stop as e:
-        label = {1: "STOPPED (no change)", 3: "NOT RECOVERED: ACT NOW"}[e.code]
-        print("%s: %s" % (label, e)); summary(head + ["**%s**: %s" % (label, e)]); return e.code
-    summary(head + ["| | |", "|---|---|", "| Before | `%s` = %s |" % (r["before"], r["state"]), "| After | `%s` |" % r["after"],
-                    "| Target | `%s` (tested sha256 `%s`) |" % (a.target, a.tested_sha256), "| Changed | %s |" % r["changed"]])
+        if a.action == "prepare": return prepare(a)
+        if a.action == "verify": return verify_live(a)
+        before, after, changed = release(a)
+    except (Stop, EV.Stop) as e:
+        code = getattr(e, "code", 1)
+        label = {1: "STOPPED (nothing written, or verified rejected)", 3: "NOT RECOVERED: ACT NOW", 4: "UNRESOLVED WRITE: OWNER DECISION NEEDED"}[code]
+        print("%s: %s" % (label, e)); summary(head + ["**%s**: %s" % (label, e)]); return code
+    summary(head + ["| | |", "|---|---|", "| Before | `%s` |" % before, "| After | `%s` |" % after,
+                    "| Target | `%s` (tested sha256 `%s`) |" % (a.target, a.tested_sha256), "| Changed | %s |" % changed])
     return 0
 
 if __name__ == "__main__":

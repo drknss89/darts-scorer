@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Proposed location: .github/ci/run_lock.py on main. Trusted, credential-free exclusion check for the SHARED
-staging database, run inside the credentialed job before the credential, again just before the change, and after.
+"""Proposed location: .github/ci/run_lock.py on main. SECONDARY, advisory overlap check (revision 4: it is NOT the
+lock). The lock is the job-level concurrency group in the trusted workflows (darts-trusted-stg-db / -sec-db),
+enforced by GitHub server-side. This check only adds a second, independent signal; GitHub's run listing is
+eventually consistent, so it can miss a run that started a moment ago.
 
 Why: concurrency groups live in the CALLER workflows (workflow level; see CONCURRENCY.md). A caller branch could drop
 its concurrency key, so trusted code does not rely on it. This lists every queued / in-progress / waiting run in

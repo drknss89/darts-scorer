@@ -1,16 +1,19 @@
 # PROPOSED, NOT ACTIVE. Placement when approved: .github/workflows/trusted-rules-deploy.yml on main.
 # The SEC/STG rules providers accept only tokens whose job_workflow_ref is THIS file at refs/heads/main, from a
-# GitHub-hosted runner, on a push to the one branch of that environment, in environment sec-rules / stg-rules.
+# GitHub-hosted runner, on the one branch of that environment, in environment sec-rules / stg-rules (push, or a
+# manual dispatch which is only ever given the read-only integrity check).
 #
-# Revision 3 (Milestone 8 review):
-#   * NO caller inputs. The target and its exact bytes are chosen and validated by trusted code, and tested with the
-#     TRUSTED suite + lockfile from main (.github/rules-tests) in a job with no id-token permission. The caller's own
-#     tests, scripts and package files are never used here.
-#   * Trusted tools are checked out at job_workflow_sha, not a moving `main`.
-#   * The deploy job (Ryan's approval in sec-rules / stg-rules) re-reads the caller file and refuses unless it is
-#     byte-identical to what the trusted test job tested. No caller code runs in it; the token goes only to
-#     rules_deploy.py, which never restores automatically (see its docstring).
-#   * No job-level concurrency (the caller holds the workflow-level group); run_lock.py checks exclusion itself.
+# Revision 4:
+#   * SERIALIZATION: every credentialed job holds a JOB-LEVEL concurrency group defined HERE (darts-trusted-*-db),
+#     shared with the STG Hosting deploy job. GitHub enforces it server-side; callers cannot remove it. Callers must
+#     not use these names (tested); a caller that does only deadlocks its own run. run_lock.py stays as a secondary
+#     check (it is not the lock).
+#   * EVIDENCE: before the credential, the permitted before-states and the target are recorded, SIGNED (actions/attest,
+#     this workflow's identity), persisted in GitHub, retrieved again and verified (evidence.py). Failure = no credential.
+#   * AMBIGUOUS WRITES: bounded reconciliation, explicit UNRESOLVED state (exit 4), signed outcome record; unresolved
+#     writes block every other target until Ryan records a decision in .github/ci/rules-resolutions.json (main).
+#   * INTEGRITY CHECK: workflow_dispatch on the same branch runs `rules_deploy.py verify` (complete, credentialed,
+#     read-only comparison) in the same approval-gated environment. It never writes.
 name: Trusted database rules deploy
 
 on:
@@ -20,7 +23,7 @@ permissions: {}
 
 jobs:
   pin:
-    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && (github.ref == 'refs/heads/security-hardening-v1' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
+    if: ${{ github.repository_id == 1447799420 && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/security-hardening-v1' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
@@ -47,6 +50,7 @@ jobs:
 
   test:
     needs: pin
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -75,17 +79,25 @@ jobs:
 
   deploy:
     needs: [pin, test]
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-rules' || 'stg-rules' }}
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'darts-trusted-sec-db' || 'darts-trusted-stg-db' }}
+      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
       actions: read
       deployments: read
+      attestations: write
+      statuses: write
     env:
       ENVKEY: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec' || 'stg' }}
       GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+      TRUSTED_SHA: ${{ needs.pin.outputs.sha }}
     steps:
       - name: Trusted tools at the pinned commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,8 +123,22 @@ jobs:
           python3 trusted/.github/ci/rules_target.py --caller caller --env "$ENVKEY" > t.env
           . ./t.env
           [ "$target" = "$WANT_TARGET" ] && [ "$sha256" = "$WANT_SHA" ] || { echo "STOP: target differs from the tested one"; exit 1; }
-      - name: Exclusion (no other run touching this database)
+      - name: Secondary overlap check (the lock is the job concurrency group above)
         run: python3 trusted/.github/ci/run_lock.py --scope "$ENVKEY"
+      - name: Pre-write evidence (permitted before-states + target; no credential, no rules text, no data)
+        env:
+          TARGET: ${{ needs.test.outputs.target }}
+          TESTED: ${{ needs.test.outputs.sha256 }}
+        run: python3 trusted/.github/ci/rules_deploy.py prepare --env "$ENVKEY" --target "$TARGET" --caller-dir caller --tested-sha256 "$TESTED" --out evidence.json
+      - name: Sign and store the pre-write evidence (this workflow's identity)
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: evidence.json
+          predicate-type: https://github.com/drknss89/darts-scorer/rules-evidence/v1
+          predicate-path: evidence.json
+      - name: Retrieve and verify the evidence remotely, then point to it (fails closed)
+        id: ev
+        run: python3 trusted/.github/ci/evidence.py publish --file evidence.json
       - name: Authenticate (WIF, 5-minute token, rules deployer of this project only)
         id: auth
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
@@ -124,14 +150,76 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
           create_credentials_file: false
           export_environment_variables: false
-      - name: Check, record recovery evidence, publish, read back (no automatic restore)
+      - name: Check, publish, reconcile (no automatic restore; unresolved = exit 4)
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           SA: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'github-sec-rules@darts-scorer-security.iam.gserviceaccount.com' || 'github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com' }}
           TARGET: ${{ needs.test.outputs.target }}
           TESTED: ${{ needs.test.outputs.sha256 }}
+          DIGEST: ${{ steps.ev.outputs.digest }}
         run: |
           set -euo pipefail
           info=$(curl -fsS --data-urlencode "access_token=$ACCESS_TOKEN" https://oauth2.googleapis.com/tokeninfo)
           python3 -c 'import json,os,sys; i=json.loads(sys.argv[1]); assert i.get("email")==os.environ["SA"], "STOP: identity"; assert int(i["expires_in"])<=300, "STOP: lifetime"' "$info"
-          python3 trusted/.github/ci/rules_deploy.py release --env "$ENVKEY" --target "$TARGET" --caller-dir caller --tested-sha256 "$TESTED"
+          python3 trusted/.github/ci/rules_deploy.py release --env "$ENVKEY" --target "$TARGET" --caller-dir caller --tested-sha256 "$TESTED" \
+            --evidence evidence.json --evidence-digest "$DIGEST" --outcome outcome.json
+      - name: Sign and store the outcome (best effort; a missing outcome is treated as UNRESOLVED by later runs)
+        if: ${{ always() && hashFiles('outcome.json') != '' }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: outcome.json
+          predicate-type: https://github.com/drknss89/darts-scorer/rules-evidence/v1
+          predicate-path: outcome.json
+      - name: Verify and point to the outcome
+        if: ${{ always() && hashFiles('outcome.json') != '' }}
+        run: python3 trusted/.github/ci/evidence.py publish --file outcome.json
+
+  integrity:
+    # Manual dispatch on the environment's branch: complete credentialed comparison of the live rules with the
+    # authoritative / owner-accepted state. Read-only code path; same approval gate and lock as the deploy.
+    needs: pin
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-rules' || 'stg-rules' }}
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'darts-trusted-sec-db' || 'darts-trusted-stg-db' }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+      deployments: read
+      statuses: read
+    env:
+      ENVKEY: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec' || 'stg' }}
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Trusted tools at the pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ needs.pin.outputs.sha }}", path: trusted, sparse-checkout: .github/ci, persist-credentials: false }
+      - name: OIDC claims (this workflow, this commit, this environment, GitHub-hosted)
+        env:
+          EXPECT_REPOSITORY_ID: "1447799420"
+          EXPECT_REPOSITORY: drknss89/darts-scorer
+          EXPECT_EVENTS: workflow_dispatch
+          EXPECT_REF: ${{ github.ref }}
+          EXPECT_ENVIRONMENT: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-rules' || 'stg-rules' }}
+          EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/trusted-rules-deploy.yml@refs/heads/main
+        run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
+      - name: Authenticate (WIF, 5-minute token)
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'projects/77242497342/locations/global/workloadIdentityPools/github-sec-ops/providers/github' || 'projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github' }}
+          service_account: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'github-sec-rules@darts-scorer-security.iam.gserviceaccount.com' || 'github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com' }}
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Complete integrity check (read-only; hashes only in the output)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 trusted/.github/ci/rules_deploy.py verify --env "$ENVKEY"

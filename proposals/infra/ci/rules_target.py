@@ -2,7 +2,7 @@
 """Proposed location: .github/ci/rules_target.py on main. Trusted validation of the caller's rules/deploy-target.json
 and of the rules file it names, done before any test or credential. Prints shell-safe KEY=VALUE lines.
 
-Rejects: a missing / symlinked / non-regular / oversized file, JSON other than exactly {"env", "file"}, an env that is
+Rejects: a missing / symlinked / non-regular / oversized file, duplicate JSON keys anywhere, JSON other than exactly {"env", "file"}, an env that is
 not the one derived from the ref by the trusted workflow, a file outside ALLOWED_TARGETS, rules that are not exactly
 {"rules": {...}}, production identifiers, and (STG) rules without a valid self-consistent version marker.
 """
@@ -25,7 +25,7 @@ def regular(root, rel):
     return open(p, "rb").read()
 
 def check(caller, env):
-    try: t = json.loads(regular(caller, "rules/deploy-target.json"))
+    try: t = json.loads(regular(caller, "rules/deploy-target.json"), object_pairs_hook=R._no_dups)
     except ValueError: raise R.Stop("deploy-target.json is not JSON")
     if not isinstance(t, dict) or set(t) != {"env", "file"} or t["env"] != env: raise R.Stop("deploy-target.json must be exactly {env: %s, file}" % env)
     if t["file"] not in R.ALLOWED_TARGETS: raise R.Stop("target %r not allowed" % t["file"])

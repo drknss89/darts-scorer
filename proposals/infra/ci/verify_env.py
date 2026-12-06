@@ -22,15 +22,18 @@ MAPPING = {"google.subject": "assertion.sub", "attribute.repository_id": "assert
            "attribute.environment": "assertion.environment", "attribute.ref": "assertion.ref",
            "attribute.event_name": "assertion.event_name", "attribute.job_workflow_ref": "assertion.job_workflow_ref"}
 DISPATCH = "assertion.ref == 'refs/heads/main' && assertion.event_name in ['workflow_dispatch', 'schedule']"
-def _env(env, ref, jwr, push=True):
-    ev = "assertion.event_name == 'push' && assertion.ref == '%s'" % ref if push else DISPATCH
+def _env(env, ref, jwr, push=True, dispatch=False):
+    # dispatch=True (rules environments only): a manual run on the SAME branch is also accepted; the trusted workflow
+    # gives such a run only the read-only integrity check (rules_deploy.py refuses writes on any event but push).
+    ev = (("assertion.event_name in ['push', 'workflow_dispatch']" if dispatch else "assertion.event_name == 'push'")
+          + " && assertion.ref == '%s'" % ref) if push else DISPATCH
     return ("(assertion.environment == '%s' && %s && assertion.job_workflow_ref == '%s' && "
             "assertion.runner_environment == 'github-hosted')" % (env, ev, jwr))
 PROD = ("darts-scorer-c9db4", "1060133831533")
 EXPECT = {
   "sec": {"id": "darts-scorer-security", "num": "77242497342", "pool": "github-sec-ops",
           "condition": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
-              _env("sec-rules", "refs/heads/security-hardening-v1", JWR_RULES), _env("sec-verify", None, JWR_VERIFY, push=False)])),
+              _env("sec-rules", "refs/heads/security-hardening-v1", JWR_RULES, dispatch=True), _env("sec-verify", None, JWR_VERIFY, push=False)])),
           "pools": {"github-sec-ops": {"github"}, "github-actions-security": {"github-actions"}},
           "existing": {"github-actions-security/github-actions":
                        "assertion.repository_id == '1447799420' && assertion.ref == 'refs/heads/security-hardening-v1' && assertion.event_name == 'push'"},
@@ -43,7 +46,7 @@ EXPECT = {
           "condition": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
               _env("stg-hosting-live", "refs/heads/staging/live", JWR_HOST),
               _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST),
-              _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES), _env("stg-verify", None, JWR_VERIFY, push=False)])),
+              _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES, dispatch=True), _env("stg-verify", None, JWR_VERIFY, push=False)])),
           "pools": {"github-stg": {"github"}}, "existing": {},
           "sas": {"github-stg-hosting": ("roles/firebasehosting.admin", ["stg-hosting-live", "stg-hosting-preview"]),
                   "github-stg-rules": ("projects/darts-scorer-staging/roles/dartsRtdbRulesDeployer", ["stg-rules"]),

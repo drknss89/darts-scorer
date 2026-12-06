@@ -3,17 +3,13 @@
 #   staging/security-hardening-v1   (existing preview branch)
 # replacing the never-run deploy-staging.yml (and its SA-key secret reference) in the first commit of staging/live.
 #
-# Revision 3: the caller does NOTHING but call the trusted workflow. It passes no inputs, builds nothing and uploads
-# nothing; the trusted workflow builds from this commit's files itself. Its only other job is to hold the
-# WORKFLOW-LEVEL concurrency group shared with the STG rules caller (see CONCURRENCY.md). The trusted workflow does
-# not rely on it: run_lock.py re-checks exclusion with the GitHub API.
+# The caller does NOTHING but call the trusted workflow: no inputs, no build, no upload. Revision 4: it holds NO
+# concurrency group. Serialization is the job-level group inside the trusted workflow (darts-trusted-stg-db); using
+# that name here would only deadlock this caller's own run.
 name: STG hosting (deployed by the trusted workflow on main)
 on:
   push:
     branches: [staging/live, staging/security-hardening-v1]
-concurrency:
-  group: stg-shared-database
-  cancel-in-progress: false
 permissions: {}
 jobs:
   deploy:
@@ -23,4 +19,5 @@ jobs:
       id-token: write
       actions: read
       deployments: read
+      statuses: read
     uses: drknss89/darts-scorer/.github/workflows/trusted-stg-hosting.yml@main

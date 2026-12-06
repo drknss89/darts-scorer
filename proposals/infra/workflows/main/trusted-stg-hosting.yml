@@ -9,7 +9,9 @@
 #   * Trusted tools are checked out at job_workflow_sha (the exact commit of this workflow), not a moving `main`.
 #   * One credentialed job: run-lock -> credential-free rules attestation -> compatibility -> deploy -> re-attestation.
 #     There is no read-only database identity any more (rules_marker.py), so attest/deploy/reattest share a job.
-#   * No job-level concurrency (the caller holds the workflow-level group; nesting the same group deadlocks).
+#   * Revision 4 SERIALIZATION: the credentialed deploy job holds the JOB-LEVEL group darts-trusted-stg-db defined
+#     HERE and shared with the STG rules deploy/integrity jobs (server-side, callers cannot remove it; callers must
+#     not use the name). The whole transaction - attest, deploy, re-attest - is inside that one job.
 # ROUTINE: no human approval (staging site only), because every check above is trusted and fails closed.
 name: Trusted STG Hosting deploy
 
@@ -86,17 +88,22 @@ jobs:
     environment:
       name: ${{ github.ref == 'refs/heads/staging/live' && 'stg-hosting-live' || 'stg-hosting-preview' }}
       url: ${{ steps.deploy.outputs.url }}
+    concurrency:
+      group: darts-trusted-stg-db
+      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
       actions: read
       deployments: read
+      statuses: read
     env:
       SITE: darts-scorer-staging
       CHANNEL: ${{ github.ref == 'refs/heads/staging/live' && 'live' || 'security-v1' }}
       TARGET: ${{ github.ref == 'refs/heads/staging/live' && 'live' || 'preview' }}
       ROBOTS: ${{ github.ref == 'refs/heads/staging/live' && 'header' || 'meta' }}
       GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Trusted tools at the pinned commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -112,7 +119,7 @@ jobs:
           EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/trusted-stg-hosting.yml@refs/heads/main
         run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
 
-      - name: Exclusion (no other run touching the shared staging database)
+      - name: Secondary overlap check (the lock is the job concurrency group above)
         run: python3 trusted/.github/ci/run_lock.py --scope stg
 
       - name: Download the trusted build of THIS run (by id, digest verified)
@@ -132,7 +139,7 @@ jobs:
           python3 trusted/.github/ci/env_isolation_check.py --env stg --robots "$ROBOTS" "$d/site"
           mv "$d/site" site
 
-      - name: Attest the shared staging rules (no credential, no data; version marker)
+      - name: Attest the shared staging rules (no credential, no data; marker PRESENCE + latest complete record)
         id: a
         run: python3 trusted/.github/ci/rules_attest.py --env stg
 
@@ -141,7 +148,7 @@ jobs:
           STATE: ${{ steps.a.outputs.class }}
         run: python3 trusted/.github/ci/stg_compat.py --target "$TARGET" --state "$STATE"
 
-      - name: Exclusion re-check just before the credential
+      - name: Secondary overlap re-check just before the credential
         run: python3 trusted/.github/ci/run_lock.py --scope stg
 
       - name: Authenticate (WIF, 5-minute token, STG Hosting deployer only)
@@ -181,7 +188,7 @@ jobs:
           python3 trusted/.github/ci/env_isolation_check.py --env stg --robots "$ROBOTS" served
           curl -fsSI "${URL}/?v=${GITHUB_RUN_ID}" | grep -iq '^x-robots-tag: *noindex, *nofollow' || { echo "STOP: X-Robots-Tag missing"; exit 1; }
 
-      - name: Rules unchanged during the deploy (re-attest the same version)
+      - name: Rules marker unchanged during the deploy (re-attest the same version)
         if: ${{ always() && steps.deploy.outcome != 'skipped' }}
         env:
           VERSION: ${{ steps.a.outputs.version }}
