@@ -743,6 +743,10 @@ html[data-keypad]:not([data-keypad="classic"]) .game.tapset .side .big:not(.reve
 /* Column headers stay in place while the rounds scroll (below the sticky target banner, whose height JS puts in --bt-h). */
 .board .ht tr:first-child th,.board .hist tr:first-child th{position:sticky;top:var(--bt-h,0px);z-index:2;background:var(--bg)}
 .board.bt-free .bigtarget{position:relative}
+/* The current round keeps one height while players fill it in: empty cells reserve the "+N" line and the total line,
+   so the board doesn't shift when the next player starts the same round. */
+.ht tr.cur td:not(.rt):empty::before{content:"\00a0";display:block;font-size:14px;line-height:1}
+.ht tr.cur td:not(.rt):empty::after{content:"\00a0"}
 .mid .mode-stack{display:grid;justify-items:center}
 .mid .mode-stack > span{grid-area:1/1;white-space:nowrap}
 .mid .mode-stack > .mode-size{visibility:hidden}
