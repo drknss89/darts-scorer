@@ -164,3 +164,27 @@ Merged animation-danger-heart into main at 87afa92 (PR #2), owner approved. Prod
 - Enter remaining score and tap active score for X01; enter new total for Count-Up and Halve-It EVEN/ODD; tap bordered N left for Catch 40 / 121 Ladder. ENTER remains points hit. Valid checkout exposes 0 LEFT in place of 180; unchanged remaining is a miss, not a bust. Existing validation and scoring pipeline retained.
 - V2–V4 preserve preview, fixed instruction space, scalable labels, and disabled checkout-practice button dimensions. Claude simulation PASS: 120/120 checkout stability, zero keypad movement, 260/260 text scaling, 10/10 scoring equivalence, 49/49 validation/permissions, 20/20 tap-driven scoring, DB operations 4=4 and 16=16. Main index blob verified identical to tested branch; three inline scripts syntax checked.
 - Real-device/live Firebase testing of this feature still pending. Earlier real two-device Medley test passed on pre-feature production. GitHub Pages deployment not independently verified. Professional Gameplay Redesign remains separate; do not integrate or merge without user approval.
+
+## Scoreboard alignment and automatic scrolling (2026-12-06, issue #11)
+- Ryan approved production integration after Tab S4 testing on staging (`bc8be69`; feature `1309899`). Production port `510f392`, merged by PR #12 at `49b5872`. Rollback branch `backup/pre-scoreboard-alignment` at `0d1af8f`. Main `index.html` blob verified identical to the tested `510f392`; the Pages run for `49b5872` succeeded.
+- **Ported without Professional Gameplay V2:**
+  - Production cards use the Classic card layout in every style, so the Classic variant applies to all four styles.
+  - The V2-only pieces (X01 AVG/LEGS on the baseline `lt2`, gp-* surfaces) stay on the staging branches.
+- **Alignment:**
+  - The `.scorebox` is a symmetric grid (`1fr auto 1fr`), so the score sits on the name's centreline.
+  - Round games and Halve-It: `.scorebox.lt` puts the last-turn figure on the score's baseline at the outer edge. `fitScoreTags()` scales scores by up to 22%, or stacks the figures with `lt-stack`, sticky for the match.
+  - Cards narrower than 260px stack the X01 figures.
+  - `.game.tapset` reserves the Tap-to-Set hint line on every card.
+  - `modeLabels()` / `.mode-stack` fix the width of the 2-player middle column.
+- **Scrolling:**
+  - `syncBoard()`, run after `fitGame()` in `render()`, and `boardReveal()` keep the current round (+ the next when room) visible above the keypad with minimal scrolling.
+  - Manual scroll is kept on renders that don't change state (`boardState()`).
+  - Column headers are sticky (`--bt-h`). `.bt-free` lets the banner scroll when there's no room.
+  - Re-runs on resize, visualViewport changes and font load. Killer reveals the eliminated player's row before the Reaper animation.
+- **Validation:**
+  - 21 modes × 4 styles × player counts and teams: 440 cases, 6,104 turns. Game state identical to `0d1af8f` (seeded for Hammer wilds and Killer deaths).
+  - Scroll audit: 11,556 states, 0 hidden with room. Alignment: 24,336 card measurements, 0 >1px. Behaviour suite 96/96.
+  - Tap-to-Set and animations pass.
+  - Simulated two-device online play (mock RTDB): X01, Shanghai, Halve-It and Cricket DB writes identical to `0d1af8f`.
+- **Accepted deferred issues:** compact screens with less than one row of board; the narrow-screen figures fallback.
+- **Security Hardening V1 port:** a trial merge into `security-hardening-v1` has two trivial conflicts (CSS block, `renderGame` innerHTML line) and loses no security code.
