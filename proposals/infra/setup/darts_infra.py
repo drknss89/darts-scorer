@@ -1,0 +1,580 @@
+#!/usr/bin/env python3
+"""
+Darts Scorer: one-time keyless CI setup for the NON-PRODUCTION environments (issue #10). Run in Google Cloud Shell
+as the project owner. Standard library only; calls `gcloud ... --format=json`.
+
+  python3 darts_infra.py inspect              read-only inventory, staging-credential investigation, isolation evidence
+  python3 darts_infra.py plan                 read-only: inspect + every change "apply" would make
+  python3 darts_infra.py apply                makes the changes (type APPLY); writes a durable manifest first
+  python3 darts_infra.py apply --resume RUN   continues an interrupted run with the same manifest
+  python3 darts_infra.py verify [--run RUN]   read-only: exact comparison with the expected configuration
+  python3 darts_infra.py rollback --run RUN   reverses ONLY what that run created/added (type ROLLBACK)
+  python3 darts_infra.py rollback-plan --run RUN   prints what rollback would do; changes nothing
+
+Fail-closed rules
+  * Every gcloud call is classified: OK (verified result), NOT_FOUND (verified absence: the API said 404/not found),
+    DENIED (insufficient permission), ERROR (any other failure, unparseable or incomplete output). Only OK and
+    NOT_FOUND are evidence. DENIED/ERROR make the affected check UNVERIFIED, and any UNVERIFIED required check
+    blocks apply and makes verify exit 2. An empty list is "verified empty" only when the command succeeded and
+    returned a well-formed JSON list. gcloud list commands page through all results themselves.
+  * Production (darts-scorer-c9db4 / 1060133831533) is read for isolation evidence only. Every write goes through
+    one function that refuses any argument naming production.
+  * Existing resources are never modified. A same-named resource with different content stops the run.
+  * Rollback only touches what the manifest says this run created or added, and only if the live resource still
+    carries this run's tag (resources) or was absent from the pre-run snapshot (bindings).
+Output is safe for the public issue: people's addresses are redacted; no tokens, keys or secrets are requested.
+"""
+import argparse, datetime, json, os, re, secrets, subprocess, sys, tempfile
+
+REPO_ID = "1447799420"; REPO = "drknss89/darts-scorer"
+ISSUER = "https://token.actions.githubusercontent.com"
+PROD = ("darts-scorer-c9db4", "1060133831533")
+PROJECTS = {"stg": ("darts-scorer-staging", "743665199590"), "sec": ("darts-scorer-security", "77242497342")}
+WF = "drknss89/darts-scorer/.github/workflows/{}@refs/heads/main"
+JWR_HOST, JWR_RULES, JWR_VERIFY = WF.format("trusted-stg-hosting.yml"), WF.format("trusted-rules-deploy.yml"), WF.format("env-verify.yml")
+APIS = ["iam.googleapis.com", "iamcredentials.googleapis.com", "sts.googleapis.com", "cloudresourcemanager.googleapis.com",
+        "firebase.googleapis.com", "firebasehosting.googleapis.com", "firebasedatabase.googleapis.com"]
+MAPPING = {"google.subject": "assertion.sub", "attribute.repository_id": "assertion.repository_id",
+           "attribute.environment": "assertion.environment", "attribute.ref": "assertion.ref",
+           "attribute.event_name": "assertion.event_name", "attribute.job_workflow_ref": "assertion.job_workflow_ref"}
+DISPATCH = "assertion.ref == 'refs/heads/main' && assertion.event_name in ['workflow_dispatch', 'schedule']"
+def _env(env, ref, jwr, push=True):
+    ev = "assertion.event_name == 'push' && assertion.ref == '%s'" % ref if push else DISPATCH
+    return "(assertion.environment == '%s' && %s && assertion.job_workflow_ref == '%s')" % (env, ev, jwr)
+CONDITIONS = {
+  "stg": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
+      _env("stg-hosting-live", "refs/heads/staging/live", JWR_HOST),
+      _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST),
+      _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES),
+      _env("stg-verify", None, JWR_VERIFY, push=False)])),
+  "sec": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
+      _env("sec-rules", "refs/heads/security-hardening-v1", JWR_RULES),
+      _env("sec-verify", None, JWR_VERIFY, push=False)])),
+}
+POOLS = {"stg": "github-stg", "sec": "github-sec-ops"}; PROVIDER = "github"
+SEC_EXISTING = {"pool": "github-actions-security", "provider": "github-actions",
+                "sa": "github-security-deployer@darts-scorer-security.iam.gserviceaccount.com",
+                "condition": "assertion.repository_id == '1447799420' && assertion.ref == 'refs/heads/security-hardening-v1' && assertion.event_name == 'push'",
+                "role": "roles/firebasehosting.admin"}
+RULES_ROLE, VERIFY_ROLE = "dartsRtdbRulesDeployer", "dartsReadOnlyVerifier"
+ROLE_PERMS = {
+  # No rules-only permission exists for Realtime Database; this set must be PROVEN in SEC (it implies data access).
+  RULES_ROLE: ["firebase.projects.get", "firebasedatabase.instances.get", "firebasedatabase.instances.list",
+               "firebasedatabase.instances.update"],
+  # Read-only, no database data, no auth configuration (OAuth client secrets), no user records.
+  VERIFY_ROLE: ["resourcemanager.projects.get", "resourcemanager.projects.getIamPolicy",
+                "iam.serviceAccounts.list", "iam.serviceAccounts.get", "iam.serviceAccounts.getIamPolicy",
+                "iam.serviceAccountKeys.list", "iam.roles.list", "iam.roles.get",
+                "iam.workloadIdentityPools.list", "iam.workloadIdentityPools.get",
+                "iam.workloadIdentityPoolProviders.list", "iam.workloadIdentityPoolProviders.get",
+                "firebase.projects.get", "firebase.clients.list", "firebase.clients.get",
+                "firebasehosting.sites.list", "firebasehosting.sites.get",
+                "firebasedatabase.instances.list", "serviceusage.services.list"],
+}
+# service account -> (env key, project role, [GitHub environments allowed to impersonate it])
+SAS = {
+  "github-stg-hosting": ("stg", "roles/firebasehosting.admin", ["stg-hosting-live", "stg-hosting-preview"]),
+  "github-stg-rules":   ("stg", "projects/darts-scorer-staging/roles/" + RULES_ROLE, ["stg-rules"]),
+  "github-stg-verify":  ("stg", "projects/darts-scorer-staging/roles/" + VERIFY_ROLE, ["stg-verify"]),
+  "github-sec-rules":   ("sec", "projects/darts-scorer-security/roles/" + RULES_ROLE, ["sec-rules"]),
+  "github-sec-verify":  ("sec", "projects/darts-scorer-security/roles/" + VERIFY_ROLE, ["sec-verify"]),
+}
+IMPERSONATION_ROLES = {"roles/owner", "roles/editor", "roles/iam.serviceAccountTokenCreator", "roles/iam.serviceAccountUser",
+                       "roles/iam.workloadIdentityUser", "roles/iam.serviceAccountAdmin", "roles/iam.serviceAccountKeyAdmin"}
+STATE_DIR = os.path.expanduser(os.environ.get("DARTS_INFRA_DIR", "~/darts-infra"))
+
+def email(sa, env): return "%s@%s.iam.gserviceaccount.com" % (sa, PROJECTS[env][0])
+def member_for(env, gh_env):
+    return "principalSet://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s/attribute.environment/%s" % (
+        PROJECTS[env][1], POOLS[env], gh_env)
+def redact(s):
+    return re.sub(r"\b(user|group|deleted:user|domain):[^\s,;\"']+", r"\1:<redacted>", str(s))
+
+# ------------------------------------------------------------------------------------------------------------------
+class Res:
+    """Outcome of one gcloud call. status: OK | NOT_FOUND | DENIED | ERROR"""
+    def __init__(self, status, data=None, detail=""):
+        self.status, self.data, self.detail = status, data, detail
+    @property
+    def ok(self): return self.status == "OK"
+    def __repr__(self): return "Res(%s)" % self.status
+
+def classify(code, out, err, want_json):
+    e = err or ""
+    if code != 0:
+        # Only explicit API status words count. Anything else (network, quota, crash, "command not found") is ERROR.
+        if re.search(r"\bPERMISSION_DENIED\b|\b403\b", e):
+            return Res("DENIED", detail=redact(e.strip()[:300]))
+        if re.search(r"\bNOT_FOUND\b|\b404\b", e) and code == 1:
+            return Res("NOT_FOUND", detail=redact(e.strip()[:300]))
+        return Res("ERROR", detail=redact(err.strip()[:300]) or "exit %d" % code)
+    if not want_json: return Res("OK", out)
+    try: return Res("OK", json.loads(out) if out.strip() else None)
+    except ValueError: return Res("ERROR", detail="unparseable output (possibly truncated)")
+
+class Gcloud:
+    def __init__(self, runner=None): self.runner = runner or self._run
+    @staticmethod
+    def _run(args):
+        p = subprocess.run(["gcloud"] + args, capture_output=True, text=True)
+        return p.returncode, p.stdout, p.stderr
+    def read(self, *args, kind="any"):
+        code, out, err = self.runner(list(args) + ["--format=json"])
+        r = classify(code, out, err, True)
+        if r.ok and kind == "list" and not isinstance(r.data, list):
+            return Res("ERROR", detail="expected a JSON list")
+        if r.ok and kind == "obj" and not isinstance(r.data, dict):
+            return Res("ERROR", detail="expected a JSON object")
+        return r
+    def write(self, *args):
+        for a in args:
+            if PROD[0] in a or PROD[1] in a: raise SystemExit("STOP: refusing a write that names production")
+        code, out, err = self.runner(list(args) + ["--quiet"])
+        return classify(code, out, err, False)
+
+# ------------------------------------------------------------------------------------------------------------------
+class Report:
+    """Check results. Levels: PASS, FAIL, UNVERIFIED (could not be established), INFO."""
+    def __init__(self): self.rows = []
+    def add(self, level, what, detail="", required=True):
+        self.rows.append((level, what, redact(detail), required))
+        print("  %-10s %s%s" % (level, what, (" — " + redact(detail)) if detail else ""))
+    def check(self, cond, what, detail="", required=True): self.add("PASS" if cond else "FAIL", what, detail, required)
+    def unverified(self, what, res, required=True):
+        self.add("UNVERIFIED", what, "%s: %s" % (res.status, res.detail), required)
+    def info(self, what, detail=""): self.add("INFO", what, detail, False)
+    def section(self, t): print("\n=== %s ===" % t)
+    def outcome(self):
+        req = [r for r in self.rows if r[3]]
+        if any(r[0] == "FAIL" for r in req): return 1
+        if any(r[0] == "UNVERIFIED" for r in req): return 2
+        return 0
+
+# ------------------------------------------------------------------------------------------------------------------
+def snapshot(g, rep, envs=("stg", "sec"), with_prod=True):
+    """Read-only inventory. Returns dict; every part records its Res status so nothing missing is mistaken for absent."""
+    snap = {"taken": datetime.datetime.now(datetime.timezone.utc).isoformat(), "projects": {}}
+    targets = [(e,) + PROJECTS[e] for e in envs] + ([("prod",) + PROD] if with_prod else [])
+    for key, pid, num in targets:
+        rep.section("Inventory %s (%s)" % (key.upper(), pid))
+        P = {"status": {}}; snap["projects"][key] = P
+        try:
+            _inventory(g, rep, key, pid, num, P)
+        except (KeyError, TypeError, AttributeError, IndexError) as ex:
+            for part in ("iam", "sas", "pools", "roles", "apis"): P.pop(part, None)
+            P["status"]["malformed"] = repr(ex)[:200]
+            rep.add("UNVERIFIED", "%s inventory: malformed/incomplete API response" % pid, repr(ex)[:200])
+    return snap
+
+def _inventory(g, rep, key, pid, num, P):
+    if True:
+        r = g.read("projects", "describe", pid, kind="obj")
+        P["status"]["describe"] = r.status
+        if not r.ok: rep.unverified("project %s readable" % pid, r); return
+        rep.check(str(r.data.get("projectNumber")) == num, "%s is project number %s" % (pid, num), str(r.data.get("projectNumber")))
+        parent = r.data.get("parent")
+        P["parent"] = parent
+        if parent:
+            rep.add("UNVERIFIED", "%s has a parent %s/%s: inherited IAM is NOT inspected" % (pid, parent.get("type"), parent.get("id")), required=True)
+        else:
+            rep.info("%s has no parent organisation or folder (no inherited allow policies)" % pid)
+        r = g.read("projects", "get-iam-policy", pid, kind="obj"); P["status"]["iam"] = r.status
+        if r.ok: P["iam"] = r.data
+        else: rep.unverified("%s project IAM policy" % pid, r)
+        r = g.read("iam", "service-accounts", "list", "--project", pid, kind="list"); P["status"]["sas"] = r.status
+        if not r.ok: rep.unverified("%s service accounts" % pid, r)
+        else:
+            P["sas"] = {}
+            for s in r.data:
+                e = s.get("email")
+                if not e: rep.add("UNVERIFIED", "%s service account entry without email" % pid); continue
+                ent = {"disabled": s.get("disabled", False), "description": s.get("description", "")}
+                k = g.read("iam", "service-accounts", "keys", "list", "--iam-account", e, "--project", pid, "--managed-by=user", kind="list")
+                ent["keys_status"] = k.status
+                ent["keys"] = [{"id": x.get("name", "").split("/")[-1][:8], "created": x.get("validAfterTime"), "disabled": x.get("disabled", False)}
+                               for x in (k.data or [])] if k.ok else None
+                if not k.ok: rep.unverified("user-managed keys of %s" % e, k)
+                p = g.read("iam", "service-accounts", "get-iam-policy", e, "--project", pid, kind="obj")
+                ent["iam_status"] = p.status; ent["iam"] = p.data if p.ok else None
+                if not p.ok: rep.unverified("IAM policy of service account %s" % e, p)
+                P["sas"][e] = ent
+        r = g.read("iam", "workload-identity-pools", "list", "--location", "global", "--project", pid, "--show-deleted", kind="list")
+        P["status"]["pools"] = r.status
+        if not r.ok: rep.unverified("%s Workload Identity pools" % pid, r)
+        else:
+            P["pools"] = {}
+            for pool in r.data:
+                pn = pool["name"].split("/")[-1]
+                pr = g.read("iam", "workload-identity-pools", "providers", "list", "--workload-identity-pool", pn,
+                            "--location", "global", "--project", pid, "--show-deleted", kind="list")
+                P["pools"][pn] = {"state": pool.get("state"), "disabled": pool.get("disabled", False),
+                                  "description": pool.get("description", ""), "providers_status": pr.status,
+                                  "providers": {x["name"].split("/")[-1]: x for x in pr.data} if pr.ok else None}
+                if not pr.ok: rep.unverified("providers of pool %s/%s" % (pid, pn), pr)
+        if key == "prod": return
+        r = g.read("iam", "roles", "list", "--project", pid, "--show-deleted", kind="list"); P["status"]["roles"] = r.status
+        if not r.ok: rep.unverified("%s custom roles" % pid, r)
+        else:
+            P["roles"] = {}
+            for ro in r.data:
+                rn = ro["name"].split("/")[-1]
+                d = g.read("iam", "roles", "describe", rn, "--project", pid, kind="obj")
+                P["roles"][rn] = d.data if d.ok else {"_status": d.status}
+                if not d.ok: rep.unverified("custom role %s/%s" % (pid, rn), d)
+        r = g.read("services", "list", "--enabled", "--project", pid, kind="list"); P["status"]["apis"] = r.status
+        if r.ok: P["apis"] = sorted(x.get("config", {}).get("name") or x.get("name", "").split("/")[-1] for x in r.data)
+        else: rep.unverified("%s enabled APIs" % pid, r)
+
+def foreign_markers(key):
+    out = []
+    for k, (pid, num) in list(PROJECTS.items()) + [("prod", PROD)]:
+        if k != key: out += [pid, num]
+    return out
+
+def analyse(snap, rep):
+    """Isolation and impersonation evidence from DIRECT allow policies only."""
+    rep.section("Isolation and impersonation paths (direct allow policies only)")
+    for key, P in snap["projects"].items():
+        pid = (PROJECTS.get(key) or PROD)[0]
+        marks = foreign_markers(key)
+        if "iam" not in P: rep.add("UNVERIFIED", "%s: cross-project members (IAM policy unavailable)" % pid); continue
+        bad, imp = [], []
+        for b in P["iam"].get("bindings", []):
+            for m in b.get("members", []):
+                if any(x in m for x in marks): bad.append("%s %s" % (b["role"], m))
+                if b["role"] in IMPERSONATION_ROLES: imp.append("%s %s%s" % (b["role"], m, " [conditional]" if b.get("condition") else ""))
+        rep.check(not bad, "%s: no project-level member from another Darts project" % pid, "; ".join(bad))
+        rep.info("%s: project-level principals able to act as ANY service account here" % pid, "; ".join(imp) or "none")
+        if "sas" not in P: rep.add("UNVERIFIED", "%s: service-account level impersonation (list unavailable)" % pid); continue
+        for e, s in P["sas"].items():
+            if s["iam"] is None: continue   # already UNVERIFIED in snapshot
+            fx = [m for b in s["iam"].get("bindings", []) for m in b.get("members", []) if any(x in m for x in marks)]
+            rep.check(not fx, "%s: no foreign principal may impersonate it" % e, "; ".join(fx))
+        if "pools" in P:
+            for pn, pool in P["pools"].items():
+                if pool["providers"] is None: continue
+                for prn, pr in pool["providers"].items():
+                    rep.info("%s pool %s provider %s" % (pid, pn, prn), "state=%s disabled=%s issuer=%s condition=%s" % (
+                        pr.get("state"), pr.get("disabled", False), pr.get("oidc", {}).get("issuerUri"), pr.get("attributeCondition")))
+    P = snap["projects"].get("prod", {})
+    if "pools" in P:
+        active = [p for p, v in P["pools"].items() if v.get("state") == "ACTIVE"]
+        rep.check(not active, "production has no active Workload Identity pool (no CI path into production)", ", ".join(active))
+    else:
+        rep.add("UNVERIFIED", "production Workload Identity pools (could not be listed)")
+    rep.info("Scope of this evidence", "direct allow policies on 3 projects and their service accounts; deny policies, "
+             "organisation policies and effective access are NOT evaluated (needs Policy Analyzer)")
+
+def staging_key_report(snap, rep):
+    rep.section("Staging credential investigation: FIREBASE_SERVICE_ACCOUNT_DARTS_SCORER_STAGING")
+    P = snap["projects"].get("stg", {})
+    if "sas" not in P: rep.add("UNVERIFIED", "STG service accounts could not be listed: key presence UNKNOWN"); return
+    found = False
+    for e, s in P["sas"].items():
+        if s["keys"] is None: continue
+        for k in s["keys"]:
+            found = True
+            roles = sorted({b["role"] for b in P.get("iam", {}).get("bindings", []) if "serviceAccount:" + e in b.get("members", [])})
+            rep.add("FAIL", "user-managed key on %s" % e, "key %s… created %s disabled=%s; project roles %s" % (k["id"], k["created"], k["disabled"], roles), required=False)
+    unknown = [e for e, s in P["sas"].items() if s["keys"] is None]
+    if unknown: rep.add("UNVERIFIED", "keys of %d STG service account(s) could not be listed" % len(unknown), ", ".join(unknown))
+    elif not found: rep.add("PASS", "verified: no user-managed service-account keys exist in darts-scorer-staging", required=False)
+
+# ------------------------------------------------------------------------------------------------------------------
+class Manifest:
+    def __init__(self, path, data): self.path, self.data = path, data
+    @classmethod
+    def new(cls, snap):
+        rid = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(3)
+        d = os.path.join(STATE_DIR, "runs", rid); os.makedirs(d, mode=0o700, exist_ok=False)
+        m = cls(os.path.join(d, "manifest.json"), {"run": rid, "tag": "darts-infra:" + rid, "snapshot_before": snap, "ops": [], "rollback": []})
+        m.save(); return m
+    @classmethod
+    def load(cls, rid):
+        p = os.path.join(STATE_DIR, "runs", rid, "manifest.json")
+        with open(p) as f: return cls(p, json.load(f))
+    def save(self):
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(self.path))
+        with os.fdopen(fd, "w") as f: json.dump(self.data, f, indent=1); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp, self.path)
+    def op(self, kind, target, **kw):
+        for o in self.data["ops"]:
+            if o["kind"] == kind and o["target"] == target and o["state"] == "done": return o
+        o = {"kind": kind, "target": target, "state": "started", "at": datetime.datetime.now(datetime.timezone.utc).isoformat(), **kw}
+        self.data["ops"].append(o); self.save(); return o
+    def finish(self, o, ok, detail=""):
+        o["state"] = "done" if ok else "failed"; o["detail"] = detail; self.save()
+
+def exact_perms(d): return sorted(d.get("includedPermissions", []))
+
+def tag_in(obj): 
+    m = re.search(r"darts-infra:[0-9TZ]+-[0-9a-f]{6}", json.dumps(obj or {}))
+    return m.group(0) if m else None
+
+def apply_changes(g, snap, rep, m=None, dry=True):
+    """Plans against the CURRENT inventory `snap`; ownership is judged against the manifest's pre-run snapshot.
+    Creates only what is missing. Never modifies anything that existed before this run. On resume, a resource that
+    appeared after the pre-run snapshot must carry THIS run's tag, otherwise the run stops."""
+    planned = []
+    tag = m.data["tag"] if m else None
+    before = m.data["snapshot_before"]["projects"] if m else snap["projects"]
+    def adopt(kind, target, obj=None):
+        """Existing now. Ours (created earlier in this run) -> record done; pre-existing -> leave; foreign -> STOP."""
+        if m is None: return
+        if obj is not None:
+            t = tag_in(obj)
+            if t != tag: raise SystemExit("STOP: %s exists but was not created by this run (tag %s); not touching it" % (target, t))
+        o = m.op(kind, target, args=None, adopted=True)
+        if o["state"] != "done": m.finish(o, True, "found present on resume")
+    def do(kind, target, args):
+        planned.append((kind, target, args))
+        if dry: print("  WOULD  gcloud " + " ".join(args)); return
+        o = m.op(kind, target, args=args)
+        if o["state"] == "done": print("  DONE   (earlier) %s %s" % (kind, target)); return
+        print("  RUN    gcloud " + " ".join(args))
+        r = g.write(*args)
+        m.finish(o, r.ok, r.detail)
+        if not r.ok: raise SystemExit("STOP: %s %s failed (%s: %s). Manifest: %s\n"
+                                      "Recovery: fix the cause, then `apply --resume %s`, or `rollback --run %s`." % (
+                                      kind, target, r.status, r.detail, m.path, m.data["run"], m.data["run"]))
+    testable = {}
+    for key in ("stg", "sec"):
+        pid, num = PROJECTS[key]; P = snap["projects"][key]; B = before[key]
+        rep.section("Changes for %s (%s)" % (key.upper(), pid))
+        miss = [n for n in ("iam", "sas", "pools", "roles", "apis") if n not in P or n not in B]
+        if miss: raise SystemExit("STOP: inventory of %s incomplete (%s); nothing can be planned safely" % (pid, ", ".join(miss)))
+        for api in APIS:
+            if api in P["apis"]:
+                if api not in B["apis"]: adopt("api_enabled", "%s:%s" % (pid, api))
+            else: do("api_enabled", "%s:%s" % (pid, api), ["services", "enable", api, "--project", pid])
+        r = g.read("iam", "list-testable-permissions", "//cloudresourcemanager.googleapis.com/projects/" + pid, kind="list")
+        if not r.ok: raise SystemExit("STOP: cannot list custom-role-supported permissions in %s (%s)" % (pid, r.status))
+        testable = {x["name"] for x in r.data if x.get("customRolesSupportLevel") != "NOT_SUPPORTED"}
+        for role, perms in ROLE_PERMS.items():
+            bad = [x for x in perms if x not in testable]
+            if bad: raise SystemExit("STOP: not allowed in custom roles in %s: %s (report; no substitution)" % (pid, bad))
+            have = P["roles"].get(role); target = "%s/%s" % (pid, role)
+            if have is None:
+                do("role_created", target, ["iam", "roles", "create", role, "--project", pid, "--title", role, "--stage", "GA",
+                   "--description", "Darts Scorer CI, issue #10 (%s)" % (tag or "darts-infra:<run>"), "--permissions", ",".join(sorted(perms))])
+                continue
+            if "_status" in have or have.get("deleted"): raise SystemExit("STOP: role %s unreadable or deleted; not automatic" % target)
+            if exact_perms(have) != sorted(perms): raise SystemExit("STOP: role %s exists with different permissions; not changing it" % target)
+            if role in B["roles"]: rep.info("role %s pre-existing and exact; reused, never modified or removed by rollback" % target)
+            else: adopt("role_created", target, have)
+        pool = POOLS[key]; pv = P["pools"].get(pool); prov = None
+        if pv is None:
+            do("pool_created", "%s/%s" % (pid, pool), ["iam", "workload-identity-pools", "create", pool, "--location", "global", "--project", pid,
+               "--display-name", "GitHub Actions " + pool, "--description", "%s (%s) only; %s" % (REPO, REPO_ID, tag or "darts-infra:<run>")])
+        else:
+            if pv.get("state") != "ACTIVE": raise SystemExit("STOP: pool %s/%s exists but is %s; not automatic" % (pid, pool, pv.get("state")))
+            if pv.get("providers") is None: raise SystemExit("STOP: providers of %s/%s unreadable" % (pid, pool))
+            if pool not in B["pools"]: adopt("pool_created", "%s/%s" % (pid, pool), pv)
+            else: rep.info("pool %s/%s pre-existing; reused, never removed by rollback" % (pid, pool))
+            prov = pv["providers"].get(PROVIDER)
+        ptarget = "%s/%s/%s" % (pid, pool, PROVIDER)
+        if prov is None:
+            do("provider_created", ptarget, ["iam", "workload-identity-pools", "providers", "create-oidc", PROVIDER,
+               "--workload-identity-pool", pool, "--location", "global", "--project", pid, "--issuer-uri", ISSUER,
+               "--attribute-mapping", ",".join("%s=%s" % kv for kv in MAPPING.items()),
+               "--attribute-condition", CONDITIONS[key], "--display-name", "GitHub OIDC", "--description", tag or "darts-infra:<run>"])
+        else:
+            o = prov.get("oidc", {})
+            if not (prov.get("attributeCondition") == CONDITIONS[key] and prov.get("attributeMapping") == MAPPING
+                    and o.get("issuerUri") == ISSUER and not o.get("allowedAudiences") and prov.get("state") == "ACTIVE" and not prov.get("disabled")):
+                raise SystemExit("STOP: provider %s exists with different configuration or state; not changing it" % ptarget)
+            if PROVIDER in ((B["pools"].get(pool) or {}).get("providers") or {}): rep.info("provider %s pre-existing and exact; reused" % ptarget)
+            else: adopt("provider_created", ptarget, prov)
+        for sa, (k2, role, envs) in SAS.items():
+            if k2 != key: continue
+            e = email(sa, key); cur = P["sas"].get(e)
+            if cur is None:
+                do("sa_created", e, ["iam", "service-accounts", "create", sa, "--project", pid, "--display-name", sa,
+                   "--description", "Keyless GitHub identity for %s; no keys; %s" % ("/".join(envs), tag or "darts-infra:<run>")])
+                cur = {"iam": {}, "keys": []}
+            else:
+                if cur["keys"] is None or cur["iam"] is None: raise SystemExit("STOP: %s keys or policy unreadable" % e)
+                if cur["keys"]: raise SystemExit("STOP: %s has user-managed keys; not continuing" % e)
+            bound = any(b["role"] == role and "serviceAccount:" + e in b.get("members", []) and not b.get("condition")
+                        for b in P["iam"].get("bindings", []))
+            if cur is not None and e in P["sas"] and e in B["sas"]:
+                complete = bound and all(any(x["role"] == "roles/iam.workloadIdentityUser" and member_for(key, ge) in x.get("members", [])
+                                             for x in (cur["iam"] or {}).get("bindings", [])) for ge in envs)
+                if not complete:
+                    raise SystemExit("STOP: %s existed before this run and would need changes; it will not be adopted or modified" % e)
+                rep.info("%s pre-existing and already exactly configured (%s); nothing to do, never removed by this run's rollback" % (e, tag_in(cur) or "untagged"))
+                continue
+            if e in P["sas"] and e not in B["sas"]: adopt("sa_created", e, cur)
+            btarget = "%s|%s|%s" % (pid, role, e)
+            if not bound:
+                do("project_binding_added", btarget, ["projects", "add-iam-policy-binding", pid, "--member", "serviceAccount:" + e, "--role", role, "--condition=None"])
+            else: adopt("project_binding_added", btarget)
+            for ge in envs:
+                mem = member_for(key, ge); st = "%s|%s" % (e, mem)
+                if any(b["role"] == "roles/iam.workloadIdentityUser" and mem in b.get("members", []) for b in (cur["iam"] or {}).get("bindings", [])):
+                    adopt("sa_binding_added", st)
+                else:
+                    do("sa_binding_added", st, ["iam", "service-accounts", "add-iam-policy-binding", e, "--project", pid,
+                       "--role", "roles/iam.workloadIdentityUser", "--member", mem])
+    return planned
+
+# ------------------------------------------------------------------------------------------------------------------
+def verify(g, rep, run=None):
+    snap = snapshot(g, rep)
+    before = run.data["snapshot_before"] if run else None
+    for key in ("stg", "sec"):
+        pid, num = PROJECTS[key]; P = snap["projects"][key]
+        rep.section("Exact verification %s (%s)" % (key.upper(), pid))
+        if "pools" in P:
+            want_pools = {POOLS[key]: {PROVIDER}}
+            if key == "sec": want_pools[SEC_EXISTING["pool"]] = {SEC_EXISTING["provider"]}
+            active = {p: v for p, v in P["pools"].items() if v.get("state") == "ACTIVE"}
+            rep.check(set(active) == set(want_pools), "active pools exactly %s" % sorted(want_pools), "found %s" % sorted(active))
+            for pn, provs in want_pools.items():
+                pv = active.get(pn)
+                if not pv: continue
+                if pv["providers"] is None: rep.add("UNVERIFIED", "providers of %s" % pn); continue
+                act = {k: v for k, v in pv["providers"].items() if v.get("state") == "ACTIVE" and not v.get("disabled")}
+                rep.check(set(act) == provs, "pool %s active providers exactly %s" % (pn, sorted(provs)), "found %s" % sorted(act))
+            pr = ((active.get(POOLS[key]) or {}).get("providers") or {}).get(PROVIDER)
+            if pr:
+                o = pr.get("oidc", {})
+                rep.check(pr.get("attributeCondition") == CONDITIONS[key], "provider %s condition exact" % POOLS[key])
+                rep.check(pr.get("attributeMapping") == MAPPING, "provider %s attribute mapping exact" % POOLS[key], json.dumps(pr.get("attributeMapping")))
+                rep.check(o.get("issuerUri") == ISSUER, "provider %s issuer %s" % (POOLS[key], ISSUER), str(o.get("issuerUri")))
+                rep.check(not o.get("allowedAudiences"), "provider %s audience = default (its own resource name)" % POOLS[key], str(o.get("allowedAudiences")))
+                rep.check(pr.get("state") == "ACTIVE" and not pr.get("disabled"), "provider %s enabled" % POOLS[key])
+            if key == "sec":
+                ex = ((active.get(SEC_EXISTING["pool"]) or {}).get("providers") or {}).get(SEC_EXISTING["provider"])
+                rep.check(bool(ex) and ex.get("attributeCondition") == SEC_EXISTING["condition"], "existing SEC Hosting provider condition unchanged")
+                if before:
+                    b0 = (((before["projects"]["sec"].get("pools") or {}).get(SEC_EXISTING["pool"]) or {}).get("providers") or {}).get(SEC_EXISTING["provider"])
+                    strip = lambda d: {k: v for k, v in (d or {}).items() if k not in ("etag", "updateTime")}
+                    rep.check(strip(b0) == strip(ex), "existing SEC Hosting provider identical to the pre-run snapshot")
+        else: rep.add("UNVERIFIED", "%s pools/providers" % pid)
+        if "roles" in P:
+            for role, perms in ROLE_PERMS.items():
+                d = P["roles"].get(role)
+                if d is None: rep.check(False, "custom role %s present" % role); continue
+                if "_status" in d: rep.add("UNVERIFIED", "custom role %s" % role); continue
+                got = exact_perms(d)
+                rep.check(got == sorted(perms) and not d.get("deleted") and d.get("stage") == "GA", "custom role %s permissions exact, GA, not deleted" % role,
+                          "extra %s missing %s" % (sorted(set(got) - set(perms)), sorted(set(perms) - set(got))))
+        else: rep.add("UNVERIFIED", "%s custom roles" % pid)
+        if "iam" in P and "sas" in P:
+            sas_here = dict((email(s, key), v) for s, v in SAS.items() if v[0] == key)
+            if key == "sec": sas_here[SEC_EXISTING["sa"]] = ("sec", SEC_EXISTING["role"], None)
+            for e, (_, role, envs) in sas_here.items():
+                got = sorted((b["role"], json.dumps(b.get("condition"), sort_keys=True)) for b in P["iam"].get("bindings", [])
+                             if "serviceAccount:" + e in b.get("members", []))
+                rep.check(got == [(role, "null")], "%s project roles exactly [%s], unconditional" % (e, role), str(got))
+                s = P["sas"].get(e)
+                if s is None: rep.check(False, "%s exists" % e); continue
+                rep.check(not s["disabled"], "%s enabled" % e)
+                if s["keys"] is None: rep.add("UNVERIFIED", "%s keys" % e)
+                else: rep.check(s["keys"] == [], "%s has no user-managed keys" % e, str(len(s["keys"])))
+                if s["iam"] is None: rep.add("UNVERIFIED", "%s impersonation policy" % e); continue
+                binds = sorted((b["role"], m, json.dumps(b.get("condition"), sort_keys=True)) for b in s["iam"].get("bindings", []) for m in b.get("members", []))
+                if envs is None:
+                    rep.info("existing %s impersonation bindings (unchanged by this tool)" % e, redact(str(binds)))
+                    if before:
+                        b0 = before["projects"]["sec"]["sas"].get(e, {}).get("iam")
+                        rep.check(b0 is not None and sorted((b["role"], m, json.dumps(b.get("condition"), sort_keys=True))
+                                  for b in b0.get("bindings", []) for m in b.get("members", [])) == binds,
+                                  "existing %s impersonation bindings identical to the pre-run snapshot" % e)
+                else:
+                    want = sorted(("roles/iam.workloadIdentityUser", member_for(key, ge), "null") for ge in envs)
+                    rep.check(binds == want, "%s impersonable ONLY by %s" % (e, envs), redact(str(binds)))
+        else: rep.add("UNVERIFIED", "%s IAM and service accounts" % pid)
+    analyse(snap, rep)
+    return snap
+
+# ------------------------------------------------------------------------------------------------------------------
+def rollback(g, rep, m, dry=True):
+    """Reverse ONLY this run's changes, newest first. Pre-existing resources are never touched."""
+    tag = m.data["tag"]; before = m.data["snapshot_before"]["projects"]
+    todo = [o for o in reversed(m.data["ops"]) if o["state"] in ("done", "started", "failed")]
+    def pre_existing_binding(o):
+        if o["kind"] == "project_binding_added":
+            pid, role, e = o["target"].split("|"); key = [k for k, v in PROJECTS.items() if v[0] == pid][0]
+            return any(b["role"] == role and "serviceAccount:" + e in b.get("members", []) for b in before[key]["iam"].get("bindings", []))
+        e, mem = o["target"].split("|"); key = "stg" if "darts-scorer-staging" in e else "sec"
+        pol = (before[key]["sas"].get(e) or {}).get("iam") or {}
+        return any(b["role"] == "roles/iam.workloadIdentityUser" and mem in b.get("members", []) for b in pol.get("bindings", []))
+    for o in todo:
+        k, t = o["kind"], o["target"]
+        done = any(r["target"] == t and r["kind"] == k and r["state"] == "done" for r in m.data["rollback"])
+        if done: print("  DONE   (earlier) undo %s %s" % (k, t)); continue
+        args, guard = None, None
+        if k == "project_binding_added":
+            pid, role, e = t.split("|")
+            if pre_existing_binding(o): rep.info("binding existed before the run; left in place", t); continue
+            args = ["projects", "remove-iam-policy-binding", pid, "--member", "serviceAccount:" + e, "--role", role, "--condition=None"]
+        elif k == "sa_binding_added":
+            e, mem = t.split("|"); pid = e.split("@")[1].split(".")[0]
+            if pre_existing_binding(o): rep.info("binding existed before the run; left in place", t); continue
+            args = ["iam", "service-accounts", "remove-iam-policy-binding", e, "--project", pid, "--role", "roles/iam.workloadIdentityUser", "--member", mem]
+        elif k == "sa_created":
+            pid = t.split("@")[1].split(".")[0]
+            guard = g.read("iam", "service-accounts", "describe", t, "--project", pid, kind="obj")
+            args = ["iam", "service-accounts", "delete", t, "--project", pid]
+        elif k == "provider_created":
+            pid, pool, prov = t.split("/")
+            guard = g.read("iam", "workload-identity-pools", "providers", "describe", prov, "--workload-identity-pool", pool, "--location", "global", "--project", pid, kind="obj")
+            args = ["iam", "workload-identity-pools", "providers", "delete", prov, "--workload-identity-pool", pool, "--location", "global", "--project", pid]
+        elif k == "pool_created":
+            pid, pool = t.split("/")
+            guard = g.read("iam", "workload-identity-pools", "describe", pool, "--location", "global", "--project", pid, kind="obj")
+            args = ["iam", "workload-identity-pools", "delete", pool, "--location", "global", "--project", pid]
+        elif k == "role_created":
+            pid, role = t.split("/")
+            guard = g.read("iam", "roles", "describe", role, "--project", pid, kind="obj")
+            args = ["iam", "roles", "delete", role, "--project", pid]
+        elif k == "api_enabled":
+            rep.info("API enabled by this run is left enabled (harmless; disable manually if wanted)", t); continue
+        if guard is not None:
+            if guard.status == "NOT_FOUND": rep.info("not present (never created or already removed)", t); continue
+            if not guard.ok: raise SystemExit("STOP: cannot confirm ownership of %s (%s); not touching it" % (t, guard.status))
+            if tag not in json.dumps(guard.data):
+                raise SystemExit("STOP: %s does not carry this run's tag %s; it is not ours to remove" % (t, tag))
+            if guard.data.get("deleted") or guard.data.get("state") == "DELETED": rep.info("already deleted", t); continue
+        if dry: print("  WOULD  gcloud " + " ".join(args)); continue
+        r = {"kind": k, "target": t, "state": "started"}; m.data["rollback"].append(r); m.save()
+        res = g.write(*args)
+        r["state"] = "done" if res.ok or res.status == "NOT_FOUND" else "failed"; r["detail"] = res.detail; m.save()
+        if r["state"] == "failed": raise SystemExit("STOP: undo of %s failed (%s). Re-run rollback after fixing." % (t, res.status))
+        print("  UNDONE %s %s" % (k, t))
+
+# ------------------------------------------------------------------------------------------------------------------
+def main(argv=None, g=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mode", choices=["inspect", "plan", "apply", "verify", "rollback", "rollback-plan"])
+    ap.add_argument("--resume"); ap.add_argument("--run"); ap.add_argument("--yes", action="store_true", help=argparse.SUPPRESS)
+    a = ap.parse_args(argv); g = g or Gcloud(); rep = Report()
+    if a.mode in ("inspect", "plan", "apply"):
+        snap = snapshot(g, rep); analyse(snap, rep); staging_key_report(snap, rep)
+        blocked = [r for r in rep.rows if r[0] == "UNVERIFIED" and r[3]]
+        if a.mode == "inspect":
+            print("\nResult: %d FAIL, %d UNVERIFIED (required)" % (sum(r[0] == "FAIL" and r[3] for r in rep.rows), len(blocked)))
+            return rep.outcome()
+        if blocked:
+            print("\nBLOCKED: %d required inspection(s) could not be completed; nothing will be planned or changed." % len(blocked)); return 2
+        if a.mode == "plan":
+            p = apply_changes(g, snap, rep, dry=True); print("\nPlan: %d change(s). Nothing was changed." % len(p)); return 0
+        if not a.yes and input("Type APPLY to make these changes in darts-scorer-staging and darts-scorer-security: ") != "APPLY":
+            raise SystemExit("not confirmed")
+        m = Manifest.load(a.resume) if a.resume else Manifest.new(snap)
+        print("Manifest: %s (keep it; rollback needs it)" % m.path)
+        apply_changes(g, snap, rep, m=m, dry=False)
+        print("\nApplied. Now run: python3 darts_infra.py verify --run %s" % m.data["run"]); return 0
+    if a.mode == "verify":
+        verify(g, rep, Manifest.load(a.run) if a.run else None)
+        o = rep.outcome(); print("\nVerify result: %s" % {0: "PASS", 1: "FAIL", 2: "BLOCKED (unverified items)"}[o]); return o
+    m = Manifest.load(a.run or "")
+    if a.mode == "rollback-plan": rollback(g, rep, m, dry=True); return 0
+    if not a.yes and input("Type ROLLBACK to remove what run %s created: " % m.data["run"]) != "ROLLBACK": raise SystemExit("not confirmed")
+    rollback(g, rep, m, dry=False)
+    print("\nRollback complete. Note: access tokens issued before (max 10 minutes) stay valid until they expire."); return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

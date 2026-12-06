@@ -1,0 +1,58 @@
+# PROPOSED, NOT ACTIVE. Placement when approved: .github/workflows/rules.yml on security-hardening-v1 (SEC first;
+# STG only after the SEC proof) and later staging/security-hardening-v1, with rules/deploy-target.json.
+#
+# Untrusted half: emulator tests on the exact files, without any credential. The trusted half on main does the
+# credentialed work after Ryan approves in sec-rules / stg-rules.
+name: Database rules (test here, deploy via trusted workflow)
+
+on:
+  push:
+    branches: [security-hardening-v1, staging/security-hardening-v1]
+    paths: ["rules/**"]
+
+permissions: {}
+
+jobs:
+  test:
+    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      target: ${{ steps.t.outputs.target }}
+      sha256: ${{ steps.t.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Emulator suite (demo- project, never a real database)
+        working-directory: tests
+        run: |
+          npm install --no-save --no-audit --no-fund --ignore-scripts
+          npm run rules      # regenerates both rules files from rules/build_rules.py, then S1–S12 on final AND transitional
+      - name: The tested files must be the committed files
+        run: git diff --exit-code -- rules/database.rules.final.json rules/database.rules.transitional.json
+      - name: Target and the exact bytes that were tested
+        id: t
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, hashlib, os
+          t = json.load(open("rules/deploy-target.json"))
+          env = {"refs/heads/security-hardening-v1": "sec", "refs/heads/staging/security-hardening-v1": "stg"}[os.environ["GITHUB_REF"]]
+          assert t == {"env": env, "file": t["file"]}, "STOP: deploy-target.json must be exactly {env, file} for " + env
+          assert t["file"] in ("rules/database.rules.final.json", "rules/database.rules.transitional.json")
+          print("target=" + t["file"]); print("sha256=" + hashlib.sha256(open(t["file"], "rb").read()).hexdigest())
+          PY
+
+  deploy:
+    needs: test
+    permissions:
+      contents: read
+      id-token: write
+      deployments: read
+    uses: drknss89/darts-scorer/.github/workflows/trusted-rules-deploy.yml@main
+    with:
+      target: ${{ needs.test.outputs.target }}
+      tested-sha256: ${{ needs.test.outputs.sha256 }}

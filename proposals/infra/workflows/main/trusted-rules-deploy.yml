@@ -1,0 +1,79 @@
+# PROPOSED, NOT ACTIVE. Placement when approved: .github/workflows/trusted-rules-deploy.yml on main.
+# The SEC/STG rules providers accept only tokens whose job_workflow_ref is THIS file at refs/heads/main.
+#
+# Environment, project and database instance are derived here from the caller's ref (never from inputs); the job
+# waits for Ryan's approval in sec-rules / stg-rules before it starts, so no credential exists until tests passed and
+# Ryan approved. One rules deploy per database at a time. The token (5 min, database scope) is given only to the
+# single trusted Python step; no third-party code runs in this job.
+name: Trusted database rules deploy
+
+on:
+  workflow_call:
+    inputs:
+      target: { type: string, required: true }
+      tested-sha256: { type: string, required: true }
+
+permissions: {}
+
+jobs:
+  deploy:
+    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && (github.ref == 'refs/heads/security-hardening-v1' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-rules' || 'stg-rules' }}
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'rtdb-rules-darts-scorer-security-default-rtdb' || 'rtdb-rules-darts-scorer-staging-default-rtdb' }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+      deployments: read
+    env:
+      ENVKEY: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec' || 'stg' }}
+    steps:
+      - name: Trusted tools from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: trusted
+          sparse-checkout: .github/ci
+          persist-credentials: false
+      - name: OIDC claims must name this trusted workflow at the commit of the tools
+        env:
+          EXPECT_REPOSITORY_ID: "1447799420"
+          EXPECT_REPOSITORY: drknss89/darts-scorer
+          EXPECT_EVENTS: push
+          EXPECT_REF: ${{ github.ref }}
+          EXPECT_ENVIRONMENT: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-rules' || 'stg-rules' }}
+          EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/trusted-rules-deploy.yml@refs/heads/main
+        run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
+      - name: The caller's rules files at the tested commit (data only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: caller
+          sparse-checkout: rules
+          persist-credentials: false
+      - name: Authenticate (WIF, 5-minute token, rules deployer of this project only)
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.ENVKEY == 'sec' && 'projects/77242497342/locations/global/workloadIdentityPools/github-sec-ops/providers/github' || 'projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github' }}
+          service_account: ${{ env.ENVKEY == 'sec' && 'github-sec-rules@darts-scorer-security.iam.gserviceaccount.com' || 'github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com' }}
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Check, publish, verify (single process; restores on failed verification)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SA: ${{ env.ENVKEY == 'sec' && 'github-sec-rules@darts-scorer-security.iam.gserviceaccount.com' || 'github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com' }}
+          TARGET: ${{ inputs.target }}
+          TESTED: ${{ inputs.tested-sha256 }}
+        run: |
+          set -euo pipefail
+          info=$(curl -fsS --data-urlencode "access_token=$ACCESS_TOKEN" https://oauth2.googleapis.com/tokeninfo)
+          python3 -c 'import json,os,sys; i=json.loads(sys.argv[1]); assert i.get("email")==os.environ["SA"], "STOP: identity"; assert int(i["expires_in"])<=300, "STOP: lifetime"' "$info"
+          python3 trusted/.github/ci/rules_deploy.py release --env "$ENVKEY" --target "$TARGET" --caller-dir caller --tested-sha256 "$TESTED"

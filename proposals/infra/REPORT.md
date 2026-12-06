@@ -1,348 +1,381 @@
-## Development infrastructure & automation: preparation report (issue #10)
+## Infrastructure preparation, revision 2 (corrections), issue #10
 
-**Nothing in this report has been executed.** No environment, setting, credential, permission, workflow or application code was changed. Every script and workflow below is a proposal for review.
+**Nothing was executed against any real environment.**
+- No GitHub setting, IAM, Firebase, rules, Hosting, mailer or credential change.
+- No workflow activated.
+- The only writes are this report and the docs-only branch `proposal/infra-automation`. Every file there is under `proposals/infra/`; there is no `.github/` path.
 
-The full code is in this report and its follow-up comments. The same files are on the docs-only branch [`proposal/infra-automation`](https://github.com/drknss89/darts-scorer/tree/proposal/infra-automation/proposals/infra).
-- That branch holds only `proposals/infra/`.
-- It has no `.github/workflows` files, so GitHub runs none of them.
-
-Tags: ✅V = verified by me; 🟡A = assumption to be proven during implementation; ⛔N = cannot be inspected from this session.
-
----
+Tags: ✅V = verified by me; 🟡A = assumption, proven only at implementation; ⛔N = cannot be inspected from this session.
 
 ### 1. Executive summary
+1. **Two automations act as Ryan today, not one** (✅V).
+   - On this repository, both Claude (GitHub App `claude`) and ChatGPT (GitHub App `chatgpt-codex-connector`) act as `drknss89`.
+   - ChatGPT opened issues #1–#10 and PRs #1–#5, and posted 12 comments on #10.
+   - So no GitHub rule can tell Ryan from either automation, and production approval is not technically personal today.
+   - **The fix covers all automation:**
+     - CODEOWNERS = Ryan only, plus a `main` ruleset requiring a code-owner approval that isn't from the last pusher.
+     - Claude on its own **collaborator** machine account.
+     - ChatGPT on its own **non-collaborator** account: public repo, so it can still read and comment, but its approvals carry no weight.
+     - Ryan revokes both apps' authorisations on his own account.
+   - Compatibility is mostly established from documentation. The parts that need Ryan are listed (§3).
+2. **The setup tool is rewritten in Python and fails closed** (`setup/darts_infra.py`).
+   - Every gcloud answer is classified **OK / NOT_FOUND / DENIED / ERROR**.
+   - Only explicit `NOT_FOUND` counts as absence. Lists count as empty only when the command succeeded and returned a well-formed list.
+   - Any unverifiable required item **blocks** `apply` (exit 2) and fails `verify`.
+   - **Durable manifest:** the pre-run inventory, every operation with its state, tags on created resources, resume after interruption.
+   - **Rollback** reverses only this run's own changes, and refuses to touch anything without this run's tag.
+3. **Exact verification throughout:**
+   - Pools, providers, attribute mapping, condition, issuer, audience, enabled state.
+   - Exact role and permission sets; exact impersonation principals and binding conditions; keys.
+   - Pagination is followed to the last page.
+   - Direct allow policies are explicitly separated from inherited and effective access.
+4. **No secret-bearing permission.**
+   - `firebaseauth.configs.get` is removed: the auth admin API also returns OAuth client secrets.
+   - Authentication is checked only through the **public** endpoints the web client already uses (web API key, no IAM). Provider switches are best-effort and documented.
+   - Every other verifier permission was reviewed (§5).
+5. **Privileged CI is bound to trusted workflow definitions, not branch names.**
+   - Every new Workload Identity condition requires `job_workflow_ref == <trusted reusable workflow>@refs/heads/main`, in addition to repository id, ref, event and GitHub environment.
+   - The trusted tools are checked out at the exact `job_workflow_sha`.
+   - Caller branches build and test **without** credentials. Credentialed steps run only trusted, standard-library Python: no npm, no caller scripts.
+6. **Rules deploys are bound to the database and to evidence.**
+   - The "currently live" rules are established from the last *successful* deployment record, or a trusted baseline. Anything else blocks with no write.
+   - Single-process check → publish → verify, with automatic restore on a failed verification.
+   - Exact tested bytes only; one deploy per database; environment derived from the trusted side.
+   - **SEC proof first.**
+7. **STG Hosting:**
+   - Two explicit targets.
+   - **The shared-database compatibility safeguard is kept** and enforced before any credential exists. Both Hosting environments need Ryan's approval.
+   - REST deployer: an existing preview channel is updated, never created.
+8. **Mailer:** confirmed exposure, unconfirmed abuse. Read-only checklist for Ryan, with containment for both scenarios (`MAILER-CHECKLIST.md`).
+9. **Tests:** 70 local and mocked tests, all passing (§6). They are **not** real-infrastructure verification.
 
-1. **Production approval cannot be enforced technically while Claude uses Ryan's GitHub identity.**
-   - ✅V: Claude's GitHub actions run as `drknss89` with admin rights. Comments show "via claude"; PR #12 shows `merged_by: drknss89`.
-   - Any rule that Ryan can satisfy, Claude can also satisfy. That covers PR approvals, admin bypass, and (🟡A) environment approvals through the API.
-   - **Recommendation:** give Claude a separate **GitHub machine account** with write access only (no admin). Then protect `main` with a ruleset that requires one approval from someone other than the last pusher. After that, only Ryan can authorise a production change, and Ryan cannot be locked out (he stays owner).
-2. **A single Cloud Shell script sets up everything Google-side** for STG and SEC (`darts-infra-setup.sh`, §4).
-   - Modes: inspect, plan, apply, verify, rollback-plan.
-   - Explicit project ids and numbers, and it refuses to write to production.
-   - It is idempotent and fails closed.
-   - It creates one Workload Identity pool per project, keyed on GitHub **environments**, and five keyless service accounts: one per environment and purpose.
-3. **STG Hosting workflow (§5):** a push-triggered workflow on the staging branches. It has an explicit branch-to-channel map, build and served-asset isolation checks, and a recorded rollback point. It replaces the `workflow_dispatch` file, which could never run because it wasn't on `main`.
-4. **Database rules automation (§6):**
-   - Emulator tests first.
-   - Then **Ryan approves** in the GitHub environment.
-   - Then: back up the live rules, publish, verify, and keep the backup as an artifact.
-   - Rules identities are separate from the Hosting identities.
-   - **Unavoidable:** Realtime Database has no permission that covers rules only. Any identity that can publish rules can also read and write all data in that database. It is therefore confined to non-production, to one instance, to one approved branch, and to Ryan's approval.
-5. **Read-only verification (§7)** runs as a weekly or on-demand CI job using a custom role. That role has no database-data and no user-record permissions.
-6. **The exposed mailer is an open relay risk: HIGH urgency, to be confirmed** (§8.4).
-   - The production client sends `{key, to, subject, html}` to the Apps Script. Anyone can read the key in the public code.
-   - Unless the script restricts recipients, anyone can send arbitrary HTML e-mail from Ryan's Gmail.
-   - Immediate containment is read-only for now: Ryan checks the script's Executions log and Gmail's Sent folder.
-7. **Ryan's remaining manual work is two short sessions** (§9):
-   - GitHub, about 15 minutes, on a phone or desktop. Can be scripted.
-   - Cloud Shell, about 10 minutes: run `inspect`, then after approval `apply` and `verify`.
-   - After that: approvals and device testing only.
-
-### 2. Recommended production approval mechanism (LIVE)
-
-| Control | Setting | What it stops |
+### 2. Response to each correction
+| # | Requested | Done |
 |---|---|---|
-| **Separate identity for Claude** | A new machine account (e.g. `drknss89-claude`), 2FA on, invited as a **collaborator** (write). Claude's GitHub connection in claude.ai is switched to it. | Claude acting as Ryan; Claude using admin bypass; Claude approving its own work |
-| **Ruleset "LIVE production: main"** | Target: default branch (+ `ruleset-test/**` for safe testing). Enforcement: Active. Rules: restrict deletions; block force pushes; require a pull request with **1 approval**, dismiss stale approvals, **require approval of the most recent reviewable push**; merge methods merge/squash. Bypass: **Repository admin, "for pull requests only"**. | Direct pushes, force pushes and deletion of `main`; merging without Ryan's approval; commits sneaked in after approval |
-| **Ruleset "Protect non-production, backup and evidence branches"** | `security-hardening-v1`, `staging/**`, `backup/**`, `qa-evidence`: restrict deletions, block force pushes; admin bypass always | Losing rollback branches or tested history |
-| **Production deploy path unchanged** | GitHub Pages deploys from `main`/root, so a gated `main` = gated production. No CI identity has any production Google access (✅V: no WIF in production today; the script verifies this). | Any CI path into production |
+| 1 | Independent identities, all automation | §3: findings, compatibility, migration order, residual credentials; CODEOWNERS + ruleset make Ryan's approval the only one that counts |
+| 2 | Fail-closed script | Python rewrite: no `\|\| true`, no process substitution, no suppressed errors. 5 result states (§6 tests T-inspect) |
+| 3 | Exact IAM/WIF verification | `verify` + `ci/verify_env.py`: exact sets, conditions, mapping, issuer, audience, state, keys, pagination; scope stated |
+| 4 | Auth secrets | Permission removed; public endpoints only; admin check only by Ryan on demand |
+| 5 | Manifest and rollback | `~/darts-infra/runs/<run>/manifest.json` (0600, in a 0700 dir), resume, ownership-checked rollback, token-expiry note |
+| 6 | Rules safeguards | §4.3: binding, integrity, evidence-based expected state, concurrency, exact tested bytes, trusted workflow, approval before credentials |
+| 7 | STG Hosting | §4.2: exact branches/channels, trusted workflow, concurrency, credential isolation, allowlist, compat safeguard, rollback by version |
+| 8 | Mailer | `MAILER-CHECKLIST.md` (§8) |
+| 9 | Manual checklist | §9, split by type, with dependencies instead of time estimates |
+| 10 | Tests | §6 |
+| 11 | Boundaries | Respected (§13) |
 
-**How Ryan authorises a release:**
-1. Claude (machine account) opens the PR.
-2. Ryan taps **Approve** in the GitHub app.
-3. The merge then happens; either of them can press it.
+### 3. GitHub identity compatibility findings
+**What runs as whom today (✅V, this repository's API):**
 
-Claude cannot approve its own PR: GitHub forbids approving your own PR, and "most recent push" approval blocks approving after pushing. It also cannot bypass, because it isn't admin.
+| Actor | Evidence | Acts as |
+|---|---|---|
+| Claude | issue comments `performed_via_github_app: claude`; `GET /user` = `drknss89`; merged PR #12 (`merged_by: drknss89`); repo `permissions.admin: true` | **drknss89 (admin)** |
+| ChatGPT / Codex | issues #1–#10, PRs #1–#5 and 12 comments on #10 `performed_via_github_app: chatgpt-codex-connector`, user `drknss89` | **drknss89** |
+| PR #1–#5 merges | `merged_by: drknss89`; who pressed merge (Ryan or Codex) cannot be told apart | ambiguous |
 
-**Emergency rollback:**
-- Claude opens a revert PR (or uses the `backup/*` branches); Ryan approves it with one tap.
-- If Claude is unavailable, Ryan opens his own revert PR and merges it with his admin bypass, which works through PRs only.
-- As owner, Ryan can also disable the ruleset in Settings at any time. **No lockout is possible.**
+**Consequence:** with today's setup, a "Ryan approval" or a merge by `drknss89` may come from either automation. The production mechanism must therefore move **all** automation off Ryan's identity.
 
-**Limitations:**
-- 🟡A: switching the Claude connector to a second GitHub account is untested. It is proven at implementation with the checks in §11. If the connector cannot use it, fall back to the interim below and tell me.
-- **Interim, if the machine account isn't wanted:** the same rulesets still stop force pushes, deletion and *accidental* direct pushes. They **cannot** stop deliberate self-merging by any automation that holds Ryan's token. That is procedural only, which ChatGPT correctly ruled insufficient.
-- Approval of environment deployments through the API is allowed for an identity that is a listed reviewer. That's why the reviewer list must contain Ryan only, never the machine account.
-- GitHub ToS allows one free machine account per person.
+**Can Claude's integration use a separate, non-admin account?**
+- Claude's GitHub App acts with *user access tokens*. GitHub limits a user access token to resources both the user and the app can access.
+- Anthropic's docs say a cloud session can access any repository the connecting GitHub account can see. Project threads additionally need the Claude GitHub App installed on the repository, and it already is, on Ryan's account.
+- So a collaborator account connected to Claude should reach this repository with write rights and **no admin** (personal-repository collaborators never get admin).
+- 🟡A until proven: the claude.ai connector accepting a second GitHub account for the same claude.ai user. If it doesn't, the alternative is a separate claude.ai login for the machine account.
+- **Capabilities kept:** clone, push branches, open PRs, comment, read Actions, merge *after* Ryan's approval.
+- **Capabilities lost on purpose:** admin, bypass, approving its own pushes, deleting protected branches.
+- **Ownership or admin required by the integration?** No for using it. Installing the app on the repository is an owner action that is already done.
+- **Existing sessions:** this session holds Ryan's credentials. Whether a running session keeps them after Ryan revokes the authorisation is ⛔N. GitHub returns `401` to an app using a revoked user token. So: finish or close sessions, revoke, then start new ones.
 
-### 3. GitHub identity and approval-control findings
-| Finding | Evidence |
-|---|---|
-| Claude acts **as `drknss89`** | ✅V `GET /user` → `drknss89`. Issue comments: `user: drknss89`, `performed_via_github_app: claude`. PR #12: `merged_by: drknss89`. |
-| Same rights as Ryan, including **admin** | ✅V repository `permissions: {admin: true, push: true, …}` |
-| Claude can merge PRs | ✅V merged PR #12 (2026-12-06) |
-| Commits are attributed to GitHub user `claude` and signed (verified), but pushed with Ryan's token | ✅V e034d14: author/committer `claude`, verification `valid` |
-| Settings APIs are blocked for Claude by the session proxy (secrets, environments, Pages, Actions permissions, collaborators, deploy keys, hooks, ref deletion) | ✅V HTTP 403 "not permitted through this proxy". This is an Anthropic-side restriction, not something Ryan controls, so it is not relied on. |
-| Reading deployment approvals is allowed (`GET …/pending_deployments` → `[]`) | ✅V. Writing (approving) was **not tried** (⛔N, would be a write). Assume possible. |
-| Rulesets and branch protection are available | ✅V `GET rulesets` → `[]` (available, none configured); `main` "Branch not protected". The repo is public on GitHub Free: rulesets, protected branches and environments with required reviewers are all available for public repositories. |
-| A workflow that references a non-existent environment auto-creates it **without protection** | GitHub behaviour. So environments must be created and protected **before** any workflow that uses them lands (§10 order). |
+**ChatGPT:**
+- Its role is plan, review and comment. The repository is public, so a GitHub account that is **not a collaborator** can read everything and comment on issues and PRs.
+- Its PR approvals would not count toward required approvals (only reviewers with write access count), and it can never be an environment reviewer.
+- If ChatGPT/Codex must push code, it gets its own collaborator account like Claude's. CODEOWNERS then prevents the two automation accounts approving each other's PRs.
+- Whether its connector can use a second account is ⛔N (OpenAI side). Ryan checks it in ChatGPT's connector settings before anything is revoked.
 
-### 4. Consolidated Cloud Shell setup script
-- **File:** `proposals/infra/darts-infra-setup.sh`; full text in the next comment.
-- **Testing so far:** `bash -n` clean. Run against a stub `gcloud` in `plan`, `inspect`, `verify` and `rollback-plan` modes: 35 planned changes, 0 write commands executed outside `apply`, people's e-mail redacted, the staging-key finding flagged.
+**Restricted GitHub App alternative:**
+- A Ryan-owned app with minimal permissions is good for CI, but Claude's and ChatGPT's connectors use their vendors' apps and cannot use a private app's key.
+- The equivalent restriction is the machine account (+ CODEOWNERS + rulesets).
+- For Claude Code CLI sessions, a fine-grained token of the machine account limited to this one repository is a narrower option (🟡A for claude.ai).
 
-**Summary:**
-- **Preflight:** gcloud present and signed in; prints the account (redacted); validates the numbers of all three projects (STG 743665199590, SEC 77242497342, PROD 1060133831533); refuses if the active project is production.
-- **inspect (read-only):** for STG and SEC, lists service accounts with their user-managed keys and project roles, WIF pools and providers with conditions, custom roles, and owner/admin-style holders (people redacted). Includes the staging credential investigation (§8.3) and a cross-project isolation check that reads all three IAM policies, flags members from another Darts project, and confirms production has no WIF pool.
-- **plan:** inspect plus every command `apply` would run, printed as `WOULD …`.
-- **apply:** asks you to type `APPLY`. Every write goes through one function that refuses any argument naming the production id or number. Idempotent: existing items are checked, never altered. A role or provider that exists *with different content* stops the run. A permission that can't be used in custom roles also stops the run, with no silent fallback to a broader role.
-- **verify (read-only):** exact provider conditions, issuer and state; each new service account has exactly its one role, is impersonable only through its one environment, and has zero keys; custom roles are present; **the existing SEC Hosting provider condition and the `github-security-deployer` role are unchanged**; isolation is re-checked.
-- **rollback-plan:** prints the undo commands only.
-  - **Fast stop:** `providers disable` cuts off every new CI identity instantly and is reversible.
-  - **Full undo:** SA disable, then delete (undelete within 30 days); pool soft-delete (30 days); custom role delete (7 days).
+**Credentials that could keep admin after migration (Ryan checks; ⛔N to me):**
+1. User authorisations of the Claude and ChatGPT apps on **Ryan's** account (8-hour tokens plus refresh tokens) → revoke in Settings → Applications → Authorized GitHub Apps.
+2. **Installation permissions** of both apps on Ryan's account. These act as the app itself, not as a user. If they include *Administration*, an app could change settings → check them with `github-settings.sh show` (lists each installed app's permissions) and remove the repository from any app that doesn't need it.
+3. Classic or fine-grained personal access tokens, OAuth apps, SSH keys on Ryan's account; deploy keys on the repository (`show` lists deploy keys).
+4. The `gh` token Ryan would create in Cloud Shell for `github-settings.sh` → `gh auth logout` afterwards.
 
-**What it creates:**
-- STG pool `github-stg` and SEC pool `github-sec-ops`, each with provider `github`.
-- Attribute mapping: subject, repository_id, environment, ref, event_name.
-- Conditions:
-  - **STG:** repository id 1447799420 **and** one of:
-    - `stg-hosting` + push + `refs/heads/staging/*`
+**Recommended mechanism (all automation):**
+- `.github/CODEOWNERS` = `* @drknss89` (merged via PR first).
+- **Ruleset "LIVE production: main":** PR required; 1 approval; **code-owner review required**; approval of the most recent push required; stale approvals dismissed; no deletion; no force push. Admin bypass for PRs only, so Ryan can always merge or revert. Ryan stays owner and can edit or disable rulesets: **no lockout**.
+- **Ruleset "Protect non-production, backup and evidence branches":** no deletion or force push.
+- **Environments** with Ryan as the only reviewer for anything credentialed except read-only verification.
+
+**Limit:** whoever holds a token *as Ryan* can still approve as Ryan. The mechanism is only as strong as step 2 of §9 (revocations). That is why it comes first and is verified (§11).
+
+### 4. Revised scripts and workflow definitions (full code in the next comments and on the branch)
+#### 4.1 `setup/darts_infra.py` (Cloud Shell, run by Ryan)
+- **Modes:** `inspect | plan | apply [--resume RUN] | verify [--run RUN] | rollback --run RUN | rollback-plan --run RUN`.
+- **Fail-closed:**
+  - DENIED/ERROR/malformed output → `UNVERIFIED`; any required `UNVERIFIED` → exit 2; `plan`/`apply` refuse.
+  - Only an explicit `NOT_FOUND` or 404 status word counts as absence. "command not found", network, quota and generic errors are `ERROR`.
+  - A malformed list entry invalidates that project's whole inventory.
+  - Inherited policy: a project with a parent folder or organisation is `UNVERIFIED` for inherited IAM.
+- **What it creates (STG and SEC only; production is read for isolation evidence and every write refuses production):**
+  - APIs if missing.
+  - Custom roles `dartsRtdbRulesDeployer`, `dartsReadOnlyVerifier`.
+  - Pools `github-stg`, `github-sec-ops`, each with provider `github`.
+  - SAs `github-stg-hosting`, `github-stg-rules`, `github-stg-verify`, `github-sec-rules`, `github-sec-verify`.
+  - Project role bindings; `workloadIdentityUser` bindings to one or two GitHub-environment principal sets.
+- **Never modifies pre-existing resources:**
+  - A same-named SA that existed before → STOP, unless already exactly configured (then nothing to do).
+  - A role or provider with different content → STOP. A deleted or tombstoned name → STOP.
+  - A permission not allowed in custom roles → STOP (no substitution).
+- **Manifest:** written *before* each write (`started`) and after it (`done`/`failed`), atomically. Holds the pre-run snapshot (local only: it holds IAM data). Resources carry `darts-infra:<run>` in their description.
+- **Resume:** plans against a fresh inventory. Anything that appeared since the pre-run snapshot must carry this run's tag, otherwise STOP.
+- **Rollback:** newest first, re-runnable.
+  - Bindings are removed only if absent from the pre-run snapshot.
+  - SAs, providers, pools and roles are deleted only if they still carry this run's tag. Ownership unreadable → STOP.
+  - APIs it enabled are left enabled (harmless).
+  - **Tokens:** disabling or deleting a provider or SA stops *new* token exchanges. Access tokens already issued stay valid until they expire. All proposed tokens last ≤ 300 s, so wait 5 minutes for full effect.
+- **WIF conditions (exact):**
+  - **STG:** repository id `1447799420` AND one of:
+    - `stg-hosting-live` + push + `refs/heads/staging/live`
+    - `stg-hosting-preview` + push + `refs/heads/staging/security-hardening-v1`
     - `stg-rules` + push + `refs/heads/staging/security-hardening-v1`
-    - `stg-verify` + (main + dispatch/schedule, or push + staging/*)
-  - **SEC:** repository id **and** one of:
-    - `sec-rules` + push + `security-hardening-v1`
-    - `sec-verify` + (main + dispatch/schedule, or push + security-hardening-v1)
-- **Service-account bindings:** each SA is bound to `principalSet://…/attribute.environment/<one env>` with `roles/iam.workloadIdentityUser` only. A token for `stg-hosting` therefore cannot impersonate the rules or verify SA.
-- The existing SEC pool `github-actions-security` stays separate and untouched.
+    - `stg-verify` + `refs/heads/main` + dispatch/schedule
+  - **SEC:** repository id AND one of:
+    - `sec-rules` + push + `refs/heads/security-hardening-v1`
+    - `sec-verify` + main + dispatch/schedule
+  - **Every branch** also requires `job_workflow_ref` = the matching trusted file at `refs/heads/main`.
+  - **Mapping:** subject, repository_id, environment, ref, event_name, job_workflow_ref.
+- **The existing SEC Hosting pool, provider and deployer are untouched,** and `verify` asserts they are identical to the pre-run snapshot.
 
-### 5. Proposed STG Hosting workflow
-**File:** `workflows/stg-hosting-deploy.yml` (+ `firebase.stg.json`, `ci/check_oidc.py`, `ci/env_isolation_check.py`); full text in the comment after next.
+#### 4.2 STG Hosting
+- **`workflows/caller/stg-hosting.yml`** (on `staging/live` and `staging/security-hardening-v1` only):
+  - Builds with **no credential**.
+  - Writes a per-file SHA-256 manifest + the Hosting config, uploads them as an artifact.
+  - Calls `trusted-stg-hosting.yml@main`.
+- **`workflows/main/trusted-stg-hosting.yml`:**
+  - Environment `stg-hosting-live` / `stg-hosting-preview` (both: Ryan reviews); concurrency `hosting-darts-scorer-staging`.
+  - **Checks, all before any credential:**
+    - Tools checked out from main.
+    - OIDC claims including `job_workflow_ref` and `job_workflow_sha == tools commit`.
+    - The artifact of **this run** downloaded with digest verification; manifest hash = the build job's output; every file hash; file allowlist (11 files); config = the manifest's.
+    - Isolation check.
+    - `stg_compat.py`: the shared-database rules state must suit this client:
+      - live (older client): original or transitional;
+      - preview (V1 client): transitional or final;
+      - state = the rules file of the last successful `stg-rules` deployment, or "original" if none.
+  - Then a 300 s token for `github-stg-hosting`, used only by `hosting_deploy.py`.
+- **`ci/hosting_deploy.py`** (Hosting REST API, standard library):
+  - Allowlist `darts-scorer-staging`: `live`, `security-v1` (14-day TTL as today).
+  - Preview channel must already exist; it is never created.
+  - Uploads only the hashes the server asks for; finalize; release.
+  - Confirms the channel now serves the new version.
+  - Never sends the token to a host outside `firebasehosting`/`upload-firebasehosting.googleapis.com`.
+  - Records the replaced version.
+  - `rollback` re-releases a FINALIZED version of the same site only, and only if the channel still serves the expected version.
+- **Served checks:** byte equality for 6 files, isolation check on the served files, `X-Robots-Tag`.
 
-**Placement and trigger:**
-- It goes on each deploying staging branch as `.github/workflows/stg-hosting-deploy.yml`, triggered by `push`.
-- A push runs the workflow file from the pushed branch. A `workflow_dispatch` file must exist on `main`, which is why the old one never ran (✅V: 0 runs; not registered).
-- The old `deploy-staging.yml` and its SA-key secret reference are removed from the staging branches in the same change.
+#### 4.3 Database rules
+- **`workflows/caller/rules.yml`** (on `security-hardening-v1`; later `staging/security-hardening-v1`; push on `rules/**`):
+  - Emulator suite `npm run rules` (S1–S12 on final **and** transitional).
+  - Regenerated files must equal the committed files.
+  - `deploy-target.json` must be exactly `{env, file}` for the branch.
+  - Outputs the SHA-256 of the **exact target bytes tested**.
+- **`workflows/main/trusted-rules-deploy.yml`:**
+  - Environment `sec-rules` / `stg-rules`. **Ryan approves before the job starts, so no credential exists until tests and approval are done.**
+  - Concurrency `rtdb-rules-<instance>`.
+  - Tools from main at `job_workflow_sha`; caller rules checked out as data only.
+  - 300 s token with `firebase.database` scope.
+  - **One trusted Python step holds the token.**
+- **`ci/rules_deploy.py release`:**
+  - **Binding:** environment → project and instance from the trusted map only, and must match the caller ref (no cross-environment release). Production cannot be named.
+  - **Integrity:** the target bytes must hash to the tested value; symlinks refused; must be a rules document.
+  - **Expected live state from evidence:** the rules file of the newest deployment of this environment whose latest status is `success` (all pages; any GitHub API failure → STOP), or else a trusted baseline (`ci/rules-known-states.json`: SEC locked-mode deny-all; STG = the 2026-12-03 observed staging rules).
+  - **The live rules must canonically equal that state.** Otherwise STOP with no write: an unexpected change, a stale record, or a manual edit.
+  - **Publish → read back → compare.** On mismatch, restore the exact pre-deploy text (already proven to be a known state) and verify the restore.
+  - **The "backup"** is the pre-deploy state itself, identified by hash and provenance (git commit or trusted baseline). It is never uploaded as a public artifact. Rules text is never logged; only hashes, state names, run id and attempt appear in the job summary.
+  - **Rollback** = release the previous file through the same path (tests + approval), or Ryan's existing `staging-rules.sh` for STG.
+- **Trusted workflow binding:** WIF requires `job_workflow_ref` = `trusted-rules-deploy.yml@refs/heads/main`. Changing that file needs Ryan's code-owner approval on main. Branch and environment names alone are not relied on.
+- **Data access, unavoidable (stated, not hidden):**
+  - Realtime Database permissions are instance-level (`firebasedatabase.instances.*`). There is no rules-only permission.
+  - The rules identity can therefore read and write all data in its one non-production database during its 5-minute token.
+  - The custom role removes create/delete/disable/reenable/undelete.
+  - Whether exactly `get/list/update` suffice is **proven in SEC first** (and that the verifier gets 401/403 on rules and data). STG equivalents are not activated before that. No automatic escalation.
 
-**Targets (explicit; anything else is refused):**
+#### 4.4 Verification: `workflows/main/env-verify.yml` + `ci/verify_env.py`
+- Read-only, 300 s token, weekly or on dispatch; SEC and STG.
+- **Checks:** exact as in §4.1, paged, five-state, **direct allow policies only** (inherited/deny/effective access stated as not evaluated).
+- **Auth:** public endpoints (§5).
+- **Deployed rules:** not here by design.
+- **Public-log safety:** addresses redacted; no tokens; no secrets. A secret-looking field in an auth response → FAIL without printing it.
 
-| Branch | Target |
-|---|---|
-| `staging/live` | live channel (the permanent site). New branch created from the current permanent-site commit **bc8be69**, so the site is preserved. |
-| `staging/security-hardening-v1` | existing preview channel `security-v1`, 14-day expiry, same as today |
+#### 4.5 `github-settings.sh` (optional, by Ryan)
+- `show`: rulesets, environments, collaborators, **secret names**, deploy keys, **installed apps and their permissions**.
+- `apply`: refuses unless CODEOWNERS is on main. Creates the two rulesets (code-owner review on) and six environments (exact branches; Ryan as the only reviewer on all four credentialed deploy environments).
 
-**Steps:**
-1. OIDC claim check (issuer, repo id, event, ref, environment, GitHub-hosted runner).
-2. Allowlist build (`scripts/build-staging.sh`).
-3. **Build isolation check:**
-   - STG project id exactly once, STG API key.
-   - No production or SEC id, number or key; no production mailer or EmailJS.
-   - `MAILER`/`EMAILJS` null; robots meta.
-   - ✅ Tested: passes on both current staging builds; correctly rejects the SEC build and catches the permanent site's missing robots meta. That's why `staging/live` uses `--robots header`, which then requires the `X-Robots-Tag` header after deploy.
-4. WIF auth as `github-stg-hosting` (600 s token, identity asserted).
-5. **Record the release being replaced** (rollback point).
-6. firebase-tools 15.37.0 `--ignore-scripts`.
-7. Deploy with `--only hosting:darts-scorer-staging --project darts-scorer-staging --config firebase.stg.json`, or `hosting:channel:deploy security-v1 --only darts-scorer-staging`.
-8. **Served checks:** hashes equal the build for 6 files; isolation check on the served files; `X-Robots-Tag`.
-9. Job summary with commit, target, URL, replaced version and the rollback command.
-
-**Rollback:** push a revert commit (redeploys), or `firebase hosting:clone darts-scorer-staging:@<replaced version> darts-scorer-staging:<channel>`.
-
-**Approval:** the `stg-hosting` environment has no reviewer, because STG is non-production. It is restricted to `staging/*` branches. Add a reviewer if Ryan prefers one tap per staging deploy.
-
-**Note:** the old `deploy-preview.sh` also checked the shared staging **rules state** before preview deploys. That check moves into the rules workflow's verify step. The Hosting workflow never changes rules.
-
-### 6. Proposed SEC and STG database rules workflow
-**File:** `workflows/nonprod-rules-deploy.yml` + `tools/rules_deploy.py`; full text in the following comments.
-
-**Placement and trigger:**
-- On `security-hardening-v1` (SEC) and `staging/security-hardening-v1` (STG: the branch with `rules/`, `tests/` and the V1 client).
-- Push only, and only when `rules/**` changes.
-- Never on `main`: **production rules stay with Ryan.**
-
-**Job 1 `test` (no credentials):**
-- Checks `rules/deploy-target.json` (`{"env": "sec", "file": "rules/database.rules.final.json"}`) matches the branch.
-- `npm run rules`: the existing emulator suite S1–S12 against final **and** transitional, with demo project ids.
-- The rebuilt rules must equal the committed files.
-
-**Job 2 `deploy`:**
-- Needs `test`, and **waits for Ryan in environment `sec-rules` / `stg-rules`** (reviewer Ryan only, admin bypass off).
-- Then: OIDC check → WIF as `github-sec-rules` / `github-stg-rules` (scopes `firebase.database` + `userinfo.email`, 600 s) → identity assertion → **backup** of the live rules (raw text + SHA-256, artifact kept 90 days) → publish → **verify** live = file (parsed JSON equality) → record.
-- `rules_deploy.py`:
-  - Fixed instance URL per environment; refuses production names.
-  - Refuses to publish without a backup taken in the same run.
-  - Never prints the token; puts it in a header, not the URL.
-  - On HTTP 401/403 it stops with "do NOT widen permissions; report".
-  - ✅ Tested against a local mock database: refuses to publish without a backup; stops on a bad token; backup, deploy and verify pass; restore + verify pass; a mismatch is detected; a project mismatch is refused; a non-local test base is refused.
-
-**Rollback:**
-- Push a commit restoring the previous target or file (tests + approval again).
-- Or `rules_deploy.py restore` with the artifact's `*-rules-before.txt`.
-- STG also keeps Ryan's existing sealed-backup tool (`staging-rules.sh`) as an independent fallback.
-
-**Narrower permissions investigated:**
-- Google's Realtime Database roles are only Admin (`firebasedatabase.*`: create/delete/disable/get/list/reenable/undelete/update) and Viewer (get/list). There is **no rules-only permission**. Rules and data both go through the database REST API, authorised by these instance permissions.
-- Proposed **custom role `dartsRtdbRulesDeployer`** = `firebase.projects.get`, `firebasedatabase.instances.get`, `.list`, `.update`. That drops create/delete/disable/reenable/undelete, so it **cannot delete or disable the database**.
-- 🟡A: that this exact set is sufficient (and necessary) for rules GET/PUT must be proven in SEC first (§11). If it fails, the run stops and I report back. No fallback to `roles/firebasedatabase.admin` without separate approval.
-- **Unavoidable data access:** an identity that can read or write rules can read and write **all data** in that database instance. Mitigations:
-  - Non-production only; one instance; separate SA per environment.
-  - Usable only from one branch, by the push event, in an environment that needs Ryan's approval.
-  - 10-minute tokens; no keys.
-  - The rules job never reads data paths.
-  - The Hosting and verify identities have no data access.
-- Firebase Security Rules roles (`firebaserules.*`) apply to Firestore and Storage, not the Realtime Database, so they don't help here.
-
-### 7. Read-only verification and the IAM permission matrix
-**Verification:** `workflows/env-verify.yml` + `tools/verify_env.py`.
-- Lives on `main` (via a PR Ryan approves); dispatch plus weekly schedule; matrix SEC and STG; environment `sec-verify` / `stg-verify`.
-- **Checks:**
-  - IAM policy: no member from another Darts project or production; no Owner/Editor/IAM-admin on our own SAs; exact roles of every CI SA; human principals counted, not named.
-  - SAs: CI SAs have 0 user-managed keys and are impersonable only via WIF; other SAs are listed with key counts.
-  - WIF: exact provider conditions (including the existing SEC Hosting provider), issuer, ACTIVE, no unexpected pools.
-  - Custom roles: present, and without forbidden permissions.
-  - Web app config matches the deployed client.
-  - Auth: email + Google enabled, own domains authorised, no other environment's domain.
-  - Hosting: sites, channels, latest release version, time and commit message.
-  - Database instances: metadata only.
-- **Public-log safety:** e-mails are redacted. The Google provider response contains the OAuth client secret, so only `enabled` is read and the object is discarded.
-- ✅ Tested with a mocked API: all checks pass, and the secret is never printed.
-
-| Identity (keyless, 10-min tokens) | Project | Role | Data access | Usable from |
+### 5. Exact IAM permission matrix
+| Identity (keyless, ≤300 s tokens) | Project | Role | Data access | Impersonable only by |
 |---|---|---|---|---|
-| `github-security-deployer` (existing) | SEC | Firebase Hosting Admin | none | push to `security-hardening-v1` (existing provider) |
-| `github-stg-hosting` | STG | Firebase Hosting Admin | none | env `stg-hosting`, push, `staging/*` |
-| `github-sec-rules` | SEC | custom `dartsRtdbRulesDeployer` | **yes (unavoidable)** | env `sec-rules` (Ryan approves), push, `security-hardening-v1` |
-| `github-stg-rules` | STG | custom `dartsRtdbRulesDeployer` | **yes (unavoidable)** | env `stg-rules` (Ryan approves), push, `staging/security-hardening-v1` |
-| `github-sec-verify` | SEC | custom `dartsReadOnlyVerifier` | none | env `sec-verify`, main dispatch/schedule or push to `security-hardening-v1` |
-| `github-stg-verify` | STG | custom `dartsReadOnlyVerifier` | none | env `stg-verify`, main dispatch/schedule or push to `staging/*` |
-| *(none)* | **LIVE** | — | — | **no CI identity, by design** |
+| `github-security-deployer` (existing, unchanged) | SEC | Firebase Hosting Admin | none | existing pool, push to `security-hardening-v1` |
+| `github-stg-hosting` | STG | Firebase Hosting Admin | none | envs `stg-hosting-live`, `stg-hosting-preview` via `trusted-stg-hosting.yml@main` |
+| `github-sec-rules` / `github-stg-rules` | SEC / STG | `dartsRtdbRulesDeployer`: `firebase.projects.get`, `firebasedatabase.instances.get`, `.list`, `.update` | **yes, unavoidable**, one non-prod instance | env `sec-rules` / `stg-rules` via `trusted-rules-deploy.yml@main` |
+| `github-sec-verify` / `github-stg-verify` | SEC / STG | `dartsReadOnlyVerifier` (below) | none 🟡A (proven in SEC) | env `sec-verify` / `stg-verify` via `env-verify.yml@main` |
+| *(none)* | **LIVE** | — | — | no CI identity, by design |
 
-**`dartsReadOnlyVerifier` permissions:**
+**`dartsReadOnlyVerifier`:**
 - `resourcemanager.projects.get`, `resourcemanager.projects.getIamPolicy`
-- `iam.serviceAccounts.list/get/getIamPolicy`, `iam.serviceAccountKeys.list`, `iam.roles.list/get`
+- `iam.serviceAccounts.list/get/getIamPolicy`, `iam.serviceAccountKeys.list`
+- `iam.roles.list/get`
 - `iam.workloadIdentityPools.list/get`, `iam.workloadIdentityPoolProviders.list/get`
 - `firebase.projects.get`, `firebase.clients.list/get`
 - `firebasehosting.sites.list/get`
-- `firebaseauth.configs.get`
 - `firebasedatabase.instances.list`
 - `serviceusage.services.list`
 
-**Deliberately excluded:**
-- `firebasedatabase.instances.get` (would allow reading data).
-- `firebaseauth.users.*` (user records). The predefined Authentication Viewer includes `users.get`, which is why it isn't used.
-- Any write.
+**Sensitivity review:**
 
-**Deployed-rules verification** needs data-level access, so it happens only inside the approved rules job (before and after publishing).
+| Permission | What it can reveal | Decision |
+|---|---|---|
+| `firebaseauth.configs.get` | OAuth client secret via IdP config | **removed** |
+| `firebaseauth.users.*` | user records | excluded |
+| `firebasedatabase.instances.get` | believed to allow data reads | excluded |
+| `getIamPolicy` | member e-mails (personal data) | kept; never printed |
+| `serviceAccountKeys.list` | key metadata only | kept |
+| `firebase.clients.get` | public web config | kept |
+| `firebasehosting.sites.get` | release metadata | kept |
 
-Ryan's own account (Owner) runs the setup script once. Claude never holds any Google role.
+### 6. Automated test results (local and mocked only; NOT real-infrastructure verification)
+Run with `proposals/infra/tests/run_all.sh`: **70 tests, 70 passed** (Python 3.13, PyYAML; only 127.0.0.1 is contacted).
+- **`test_darts_infra.py` (32), fake gcloud:**
+  - success → verify PASS; a second run makes no change and its rollback removes nothing; `plan` makes no writes; production is never written.
+  - pre-existing same-name SA → STOP; pre-existing exact role reused and kept by rollback; different permissions → STOP; permission not allowed in custom roles → STOP.
+  - **DENIED SA list → BLOCKED (never "no keys")**; DENIED key list → not absence; `command not found` / network / "not found locally" → ERROR; truncated, non-list or malformed JSON → BLOCKED with zero writes; production IAM denied → isolation UNVERIFIED; parent organisation → UNVERIFIED.
+  - **Exact detection:** extra role permission; extra or wrong impersonation principal; extra project role; mapping change; audience set; condition change; disabled provider; unexpected pool or provider; key on a CI SA; change to the existing SEC provider vs snapshot; cross-project member; production pool.
+  - crash at writes 1/4/6/9/15 → resume completes or rollback restores the exact pre-run state; rollback keeps a binding that pre-existed; rollback refuses an untagged resource and stops when ownership is unreadable.
+  - production write refused; no personal address in output; manifest private (0600/0700).
+- **`test_ci.py` (32), 127.0.0.1 mock:**
+  - **Rules:** baseline release; unexpected live change → no write; evidence from the last successful deployment (in_progress skipped); paging to page 2; GitHub API failure → no write; record for another environment rejected; untested bytes rejected before any request; **cross-environment attempt rejected**; symlink rejected; read 403 → "do NOT widen"; malformed live rules → no write; failed verification → automatic restore verified; production unreachable; token and rules text never printed.
+  - **Hosting:** live deploy (only requested hashes uploaded, robots header carried); preview TTL; missing preview channel never created; target allowlist (including production); **token refused for a foreign upload host**; rollback to another site's version / unexpected current version refused, valid rollback works.
+  - **Compatibility matrix and API failure.**
+  - **Verifier:** all PASS on both environments with 1-item pages; failed later page → UNVERIFIED; IAM 403 → BLOCKED; 11 individual deviations each → FAIL; secret-looking auth field → FAIL, not printed; missing public auth endpoint → non-blocking UNVERIFIED; constants identical to the setup tool.
+  - **OIDC:** good claims; 8 single-claim mismatches each rejected (including a wrong `job_workflow_ref`/`sha` and a self-hosted runner); a missing expectation fails.
+  - **Isolation checker** on real staging builds.
+- **`test_workflow_steps.py` (6):**
+  - The real hand-over steps run in bash on a real staging build: good; tampered file; extra file; manifest-hash mismatch; swapped config.
+  - **Static checks on every proposed workflow:** `permissions: {}` at top; every action SHA-pinned (only the trusted reusable workflows at `@main`); credentials only in environment-gated or trusted jobs; claims checked before auth; no npm after auth; no credentials file; 300 s tokens; no `pull_request(_target)` triggers.
+- **Not locally testable:** GitHub enforcement of rulesets, CODEOWNERS and environment approvals; that WIF accepts or rejects the exact claims; IAM permission sufficiency; Hosting and Database REST behaviour beyond the documented API; Apps Script. These are covered by the implementation-time proofs in §11.
 
-### 8. Security and isolation safeguards
-1. **SEC safeguards kept unchanged:** the existing workflow, provider condition (repository id + `security-hardening-v1` + push), 600 s tokens, explicit site, build allowlist, production/staging rejection, email off, SEC branding, noindex, and served-hash checks. `verify` mode and the CI verifier both assert the SEC provider and deployer role have not changed.
-2. **Isolation:**
-   - Separate pool and SAs per project; SAs bound to single environments.
-   - Production has no CI identity.
-   - Build checks and served-asset checks name all three environments' ids, numbers and keys.
-   - Cross-project IAM checks run in the setup script (all three projects, read-only) and weekly in CI (SEC and STG).
-3. **Existing staging credential (`FIREBASE_SERVICE_ACCOUNT_DARTS_SCORER_STAGING`) investigation.** Nothing is deleted or revoked until separately approved.
-   - **In-repo dependencies** (✅V, all branches searched): referenced only by `deploy-staging.yml` on `staging/scoreboard-alignment` and `staging/professional-v2`. That workflow has **never run** and cannot run. `STAGING.md` describes it as *optional, not in use*, and says the owner chose Cloud Shell. If it was ever set up, the documented SA is `gh-staging-deploy` (Hosting Admin + API Keys Viewer) with a JSON key in environment `staging`. `firebase init hosting:github` would instead have made a `github-action-*` SA.
-   - **GitHub side (Ryan):** look in Settings → Secrets and variables → Actions → Repository secrets, and in Settings → Environments → `staging` → Environment secrets. Note only whether the name exists and its "Updated" date; values are never visible. Alternatively, `github-settings.sh show` lists secret names and dates.
-   - **Google side:** `darts-infra-setup.sh inspect` lists every STG service account with its user-managed keys (key id prefix and creation date only) and its roles, and flags any key. Optional, printed but not run: key last-authentication via the Policy Analyzer.
-   - **Outside the repository:** Ryan confirms whether he used that key file anywhere else (e.g. a local script).
-   - **Proposed removal, after approval:**
-     1. Disable the key (reversible).
-     2. Wait 7 days and watch for any failures.
-     3. Delete the GitHub secret.
-     4. Delete the key.
-     5. Remove the SA's roles, or disable the SA.
-4. **Exposed production mailer: urgency HIGH (pending confirmation of the script's own checks).**
-   - **Facts (✅V):** production `index.html` posts `{key, to, subject, html}` to the Apps Script web app. The shared key and URL are in the public site and repo. The client chooses the recipient and the HTML.
-   - **Risk:** if the script only checks the key, anyone can use Ryan's Gmail to send arbitrary HTML to arbitrary addresses. Consequences: phishing or spam in Ryan's name, Google suspending sending or the account, and the daily quota (about 100) being used up so real recaps fail.
-   - **Rotating the key alone doesn't help:** any key a public client uses is public.
-   - **Immediate containment, read-only (no production change), today:**
-     1. Apps Script editor → **Executions**: look at volume and timing for the last 30 days, compared with games actually played.
-     2. Gmail **Sent**: look for recipients or subjects that aren't recaps.
-     3. Report what you find. I'll prepare (not apply) the next step.
-   - **If abuse is seen, options needing approval** (they change production behaviour):
-     - Archive the script deployment. This stops recap e-mails; EmailJS does not take over automatically.
-     - Or add server-side limits in the script: per-day cap, recipients limited to registered accounts' e-mails, plain recap template.
-   - **Permanent fix (Security V1 scope):** the script verifies the caller's Firebase ID token and sends only to that account's own e-mail and its saved guests, or the mail moves to a server-side function.
-5. **Tracked items:** mailer (above); `test/sec-wif-negative` cleanup (step A6); IAM-level isolation (closed by `inspect` and `verify` + the weekly CI verifier); staging credential (item 3).
+### 7. Remaining limitations and blockers
+1. **Blocker:** automation acting as Ryan (§3). Until revoked, no approval is provably personal.
+2. 🟡A:
+   - the claude.ai connector works with a collaborator machine account;
+   - ChatGPT's connector can use a separate account (⛔N, OpenAI side);
+   - whether running sessions keep revoked tokens (⛔N).
+3. ⛔N:
+   - both apps' **installation** permissions (Ryan: `github-settings.sh show`);
+   - repository secrets (including `FIREBASE_SERVICE_ACCOUNT_DARTS_SCORER_STAGING`) and deploy keys;
+   - Ryan's PATs and authorisations;
+   - the Apps Script source.
+4. 🟡A, proven at implementation in SEC before any STG equivalent:
+   - `dartsRtdbRulesDeployer` suffices;
+   - verifier permissions are all custom-role-allowed (the tool checks first);
+   - the verifier has no data access;
+   - `job_workflow_ref` is present for top-level jobs (env-verify) as for reusable ones;
+   - the public auth endpoints answer from CI (the API key may be referrer-restricted → UNVERIFIED, non-blocking).
+5. **Isolation evidence** covers direct allow policies of the three projects and their SAs. Deny policies, organisation policies and effective access are **not** evaluated. A parent folder or organisation makes it UNVERIFIED. I do not claim complete isolation.
+6. **The STG compatibility check uses the recorded rules state.** Manual rules changes outside CI are invisible to it. The rules workflow refuses to deploy on top of them, and Ryan's approval prompt shows the recorded state.
+7. **Public Actions logs:** all proposed output is limited to hashes, names, counts and statuses. Any future job must keep that.
 
-### 9. Consolidated manual action checklist (Ryan)
-| # | Action | Required? | Why Claude can't | Scriptable? | Ends future manual work? | Expected result |
+### 8. Production mailer
+See `proposals/infra/MAILER-CHECKLIST.md` (full text in part 4).
+- **Confirmed:** the key and URL are public; the client controls recipient, subject and HTML.
+- **Probable:** the deployment is open to anyone.
+- **Unknown:** server-side checks; abuse.
+- **For Ryan, read-only:** steps for source, deployment settings, Executions, Gmail Sent and bounces, account security. No test e-mails.
+- **Containment:**
+  - **No abuse:** a reviewed server-side fix (verify the Firebase ID token; recipients = own and saved guests; caps; a server-side template), then retire the key.
+  - **Abuse:** keep evidence, archive the deployment (recaps stop; no EmailJS fallback), secure the account, then the fix on a new deployment.
+- All of these need separate approval.
+
+### 9. Final consolidated manual checklist
+Dependencies are listed instead of time estimates.
+
+**A. Only Ryan can do (identity and ownership):**
+
+| # | Action | Required | Why not Claude | Scriptable | Ends manual work | Expected result |
 |---|---|---|---|---|---|---|
-| A1 | Create a GitHub machine account for Claude (e.g. `drknss89-claude`), turn on 2FA, invite it on darts-scorer (Settings → Collaborators → Add people), accept the invite from it | **Required** for technical production protection | Account creation and invitations are owner actions; Claude must not hold admin | No | Yes: enables PR-only production with Ryan's approval | Collaborator listed with write, not admin |
-| A2 | In claude.ai, reconnect GitHub signed in as the machine account | Required with A1 | Your connector login | No | Yes | Claude reports `GET /user` = machine account, `admin: false` |
-| A3 | Create the two rulesets (§2) | **Required** | Settings are blocked for Claude, by design | **Yes**: `github-settings.sh apply` (does A3–A4 in one go), or the UI | Yes | `show` lists both, Active |
-| A4 | Create the environments `sec-rules`, `stg-rules` (reviewer Ryan, admin bypass off) and `stg-hosting`, `sec-verify`, `stg-verify` (no reviewer), with the branch limits in the script | **Required before** any new workflow lands | Same | **Yes** (same script) | Yes: approvals become one tap | `show` lists 5 environments with their branches |
-| A5 | Check whether the secret `FIREBASE_SERVICE_ACCOUNT_DARTS_SCORER_STAGING` exists (repository and `staging` environment); report name + date only | **Required** | Secrets list is blocked for Claude | **Yes** (`github-settings.sh show`) | — | "present, updated <date>" or "absent" |
-| A6 | Delete branch `test/sec-wif-negative` | Required (cleanup) | Ref deletion is blocked for Claude | Yes (`gh api -X DELETE repos/drknss89/darts-scorer/git/refs/heads/test/sec-wif-negative`) | — | Branch gone |
-| B1 | Cloud Shell: `bash darts-infra-setup.sh inspect`, paste the output | **Required** | Claude has no Google access, by design | It *is* the script | — | Preflight PASS ×3; key and isolation findings |
-| B2 | After approval: `bash darts-infra-setup.sh apply`, then `verify`, paste the output | **Required** | Same (IAM changes are Ryan's) | It *is* the script | **Yes**: no more console or IAM work for routine STG/SEC deploys, rules or verification | `verify` 0 failures |
-| M1 | Mailer: check Executions and Gmail Sent (read-only), report | **Required (urgent)** | Not accessible to Claude | No | — | Normal volume, or evidence of abuse |
+| A1 | Report what ChatGPT's GitHub connector allows: account choice, read-only option | Required before A4 | OpenAI settings | No | — | "can / cannot use another account" |
+| A2 | Create a machine account for Claude (+2FA); invite it as collaborator; accept | Required | Account creation | No | Yes | listed with write, not admin |
+| A3 | Connect Claude's GitHub connection as the machine account (new sessions) | Required | Your login | No | Yes | Claude reports `GET /user` = machine account, `admin:false` |
+| A4 | Revoke the Claude and ChatGPT authorisations on **your** account; give ChatGPT its own non-collaborator account (or a collaborator one if it must push) | Required | Your account | No | Yes | Authorized GitHub Apps no longer lists them under you |
+| A5 | `bash github-settings.sh show` (after `gh auth login` in Cloud Shell): app installation permissions, secrets, deploy keys; remove admin-capable apps or repositories; report names and dates only | Required | Owner token | Yes | — | no app with Administration; secret present/absent |
+| A6 | Approve the CODEOWNERS PR (opened by Claude's machine account) | Required | Code owner | — | — | `.github/CODEOWNERS` on main |
+| A7 | `bash github-settings.sh apply`, then `gh auth logout` | Required | Owner | Yes | Yes | 2 rulesets, 6 environments |
 
-**Fastest path:**
-1. A1 + A2 on the phone, about 10 minutes.
-2. In Cloud Shell: `gh auth login`, `bash github-settings.sh apply`, then `show` (A3–A5), then `bash darts-infra-setup.sh inspect` (B1). One sitting, about 10 minutes.
-3. A6 and M1 at any time.
+**B. Cloud Shell (Ryan runs; the tool does the work):**
+```
+git clone --depth 1 --branch proposal/infra-automation https://github.com/drknss89/darts-scorer /tmp/p
+cd /tmp/p && git rev-parse HEAD        # must equal the commit approved on issue #10
+cd proposals/infra/setup
+python3 darts_infra.py inspect         # paste the output; exit 0 expected, 2 = something could not be verified
+python3 darts_infra.py plan            # paste
+# only after approval:
+python3 darts_infra.py apply           # type APPLY; note the run id
+python3 darts_infra.py verify --run <run id>   # expected: "Verify result: PASS"
+```
+- **Depends on:** Owner on darts-scorer-staging and darts-scorer-security.
+- **Expected:** `inspect` and `verify` PASS. Any UNVERIFIED line means stop and report.
 
-### 10. Implementation sequence (each step needs explicit approval)
-1. **Identity and production protection:** A1, A2, then A3.
-   - I prove it on `ruleset-test/main` (§11).
-   - No production change is involved.
-2. **Investigation:** A5 + B1, then a written decision on the staging credential (no deletion yet).
-3. **Environments first** (A4), **then cloud identities** (B2 apply + verify). Order matters: a workflow that references a missing environment would create it without protection.
-4. **SEC rules:**
-   - Add `ci/` + `tools/rules_deploy.py` + `rules/deploy-target.json` + the rules workflow to `security-hardening-v1`.
-   - The test job runs.
-   - The deploy waits for Ryan, then publishes to SEC's empty, deny-all database. This also proves the custom role.
-5. **STG Hosting:**
-   - Create `staging/live` at bc8be69 with the new workflow + `firebase.stg.json` + `ci/`, removing `deploy-staging.yml`.
-   - The first run republishes the same permanent-site content and verifies hashes.
-   - Then the same for `staging/security-hardening-v1` (`security-v1` channel).
-6. **STG rules** (shared by the permanent site and the preview, see SECURITY-V1-RELEASE.md): only when Ryan chooses the target file. The workflow backs up the current rules first.
-7. **Verification on `main`:** a PR adding `env-verify.yml` + `tools/verify_env.py` + `.github/ci/check_oidc.py`; Ryan approves; first manual run.
-8. **Staging credential removal** (separate approval, §8.3).
-9. **Mailer fix** (separate Security V1 item).
+**C. Automated afterwards (Claude, through approved PRs or pushes):** the caller workflows on the branches; trusted workflows + CODEOWNERS + `.github/ci` on main (one PR, Ryan approves); the SEC rules proof; the STG Hosting first deploy; weekly verification.
 
-### 11. Testing and rollback procedures
-- **Production protection test** (after A1–A3), using Claude's machine account:
-  1. `GET /user` returns the machine account and `admin=false`.
-  2. A direct push to `ruleset-test/main` is **rejected**.
-  3. A PR into it can't be merged without approval, and Claude's own approval is refused.
-  4. Ryan approves, and the merge then works.
-  5. Pushing after Ryan's approval invalidates it.
-  - Production `main` is never used for the test.
-  - **Rollback:** Ryan disables or deletes the rulesets (owner); removes the collaborator.
-- **Cloud setup:** `plan` → `apply` → `verify` (0 failures) → `inspect` (isolation PASS).
-  - **Rollback:** `rollback-plan` lines; the emergency stop is `providers disable`.
-- **Positive and negative WIF tests per identity** (as done for SEC Hosting):
-  - Each workflow's first run proves its identity.
-  - A temporary branch per pool proves refusal: wrong environment, wrong branch, wrong event. Each must give `unauthorized_client … attribute condition`.
-  - A `stg-hosting` token must also fail to impersonate `github-stg-rules`, which proves the per-environment binding.
-- **Custom rules role proof (SEC first):**
-  - The SEC rules deploy must succeed with `dartsRtdbRulesDeployer`.
-  - The verifier must get 401/403 on `/.settings/rules.json`, which proves it has no data access.
-  - Any other result: stop and report.
-- **STG Hosting:** the first deploy republishes identical content (served hashes equal the build); job summary records the replaced version.
-  - **Rollback:** revert push or `hosting:clone …@<version>`.
-- **Rules:** emulator suite → approval → backup artifact → publish → verify.
-  - **Rollback:** restore commit (approval) or `rules_deploy.py restore` with the artifact.
-- **Verification job:** first manual run must show 0 failures, then weekly.
+**D. Routine approvals (one tap each, in the GitHub app):** production PRs; `sec-rules`/`stg-rules`; `stg-hosting-live`/`stg-hosting-preview`.
 
-### 12. Remaining limitations and blockers
-1. **Blocker for technical production protection:** the machine account (A1–A2). 🟡A: the claude.ai GitHub connector works with a collaborator account.
-2. 🟡A: `dartsRtdbRulesDeployer` is sufficient for rules REST GET/PUT. To be proven in SEC; no automatic widening.
-3. 🟡A: all verifier permissions are allowed in custom roles. The script checks this first and stops if any isn't.
-4. **Unverifiable from here (⛔N):** GitHub secrets, environments and collaborators; Google IAM, keys and auth settings; the Apps Script's own checks. These are covered by A5, B1 and M1.
-5. **Realtime Database rules automation always implies data access** for that identity (§6). That is accepted only for non-production, with approval.
-6. `staging/live` content: the permanent site's older overlay has no robots meta. The header is enforced and verified instead, until its overlay is refreshed.
-7. **GitHub Actions logs are public** (public repository). All proposed jobs print no personal data, secrets or tokens. Keep it that way in any future job.
+**E. Optional:**
+- Mailer checklist (**strongly recommended now**).
+- Add a reviewer to verification environments (not needed: read-only).
+- Retire the old staging Cloud Shell scripts once CI rules are proven.
+
+### 10. Recommended implementation sequence (each step needs explicit approval)
+1. **Mailer read-only checklist (parallel, no dependency).**
+2. **Identities:** A1 → A2 → A3 → A4 → A5. Proof: Claude's new identity is non-admin. Ryan's Authorized Apps list is clean.
+3. **Production protection:** A6 → A7. Proof on `ruleset-test/main` (§11).
+4. **Cloud identities:** B (`inspect` → `plan` → approval → `apply` → `verify`).
+5. **Trusted workflows:** one PR to main with the trusted workflows, `.github/ci`, `env-verify.yml` (Ryan approves). First `env-verify` run.
+6. **SEC rules proof:**
+   - `rules.yml` + `deploy-target.json` on `security-hardening-v1`; tests; Ryan approves; release to SEC's deny-all database.
+   - Then prove the verifier gets 401/403 on rules and data.
+   - **Stop and report.**
+7. **STG Hosting:** `staging/live` from bc8be69 + caller workflow; first deploy republishes identical content (hashes equal); then the preview branch.
+8. **STG rules:** only after the SEC proof, with Ryan choosing transitional/final and the compatibility consequences accepted.
+9. **Staging credential:** decision after A5 + `inspect` evidence (disable → observe → delete, separately approved).
+10. **Mailer fix:** as approved after the checklist.
+
+### 11. Rollback and recovery procedures
+- **Identity:** re-authorise an app on Ryan's account if something breaks (undoes A4); remove the collaborator; nothing else changes.
+- **Rulesets:** Ryan edits or disables them (owner); CODEOWNERS revert PR.
+  - **Proof before relying on them:** Claude's account pushes directly to `ruleset-test/main` → rejected; its own approval → not counted; a second automation account's approval → not counted; Ryan's approval → merge allowed; a push after approval → approval dismissed.
+- **Cloud setup:** `rollback-plan --run <id>` (prints) → `rollback --run <id>`, re-runnable, ownership-checked.
+  - **Interrupted `apply`:** `apply --resume <id>` or `rollback --run <id>`.
+  - **Emergency stop for all new CI identities:** `gcloud iam workload-identity-pools providers disable github --workload-identity-pool <pool> --location global --project <project>` (blocks new exchanges; issued tokens expire within 5 minutes).
+- **WIF negative proofs at implementation, per identity:**
+  - wrong environment, branch or event, and a workflow other than the trusted file → `unauthorized_client`;
+  - a `stg-hosting` token cannot impersonate `github-stg-rules`.
+- **Hosting:** `hosting_deploy.py rollback --version <replaced version> --expect-current <new version>`, or `firebase hosting:clone …`, or a revert push.
+- **Rules:** a revert commit through tests + approval; on a failed verification the tool restores automatically; STG fallback `staging-rules.sh` (sealed backups).
+- **Mailer:** unchanged until separately approved.
+
+### 12. Proposal branch
+- Branch `proposal/infra-automation`: previous head `15d79e6`; this revision is the next commit (hash in the comment below).
+- **Changed files** (all under `proposals/infra/`):
+  - **Added:** `setup/darts_infra.py`, `ci/{rules_deploy,hosting_deploy,stg_compat,verify_env}.py`, `ci/rules-known-states.json`, `workflows/caller/{stg-hosting,rules}.yml`, `workflows/main/{trusted-stg-hosting,trusted-rules-deploy,env-verify}.yml`, `workflows/main/CODEOWNERS`, `tests/*`, `MAILER-CHECKLIST.md`, `.gitignore`.
+  - **Changed:** `ci/check_oidc.py`, `github-settings.sh`, `REPORT.md`.
+  - **Moved:** `workflows/firebase.stg.json` → `workflows/caller/`.
+  - **Removed (superseded):** `darts-infra-setup.sh`, `tools/rules_deploy.py`, `tools/verify_env.py`, `workflows/{stg-hosting-deploy,nonprod-rules-deploy,env-verify}.yml`.
 
 ### 13. Confirmation
-During this preparation I ran only:
-- `git fetch`/`git show`/`git ls-remote` (including upstream action tags to pin SHAs: `actions/upload-artifact` v7.0.2 = `cf430e030ddbb5b0abf93d22962f4752f3646cd9`, a confirmed commit object).
-- GitHub `GET` requests.
-- Local tests in my sandbox (stub `gcloud`, mock database, mock APIs).
-- Web documentation lookups.
+LIVE, STG and SEC are unchanged:
+- **Branch heads:** `main` 7cd1445, `security-hardening-v1` e034d14, `staging/security-hardening-v1` d28dc1a, `staging/scoreboard-alignment` bc8be69.
+- **Not changed:** no workflows activated; no GitHub settings, IAM, Firebase, rules, auth, credentials or mailer; no branches deleted.
+- **What I did:** GitHub `GET` requests, `git ls-remote`/fetch of upstream action tags (`actions/download-artifact` v8.0.2 = `9000827ccba6bdab643e8b6fd33ac0654aef8333`, a confirmed commit object), web documentation lookups, and local tests.
 
-**Nothing was changed:**
-- No deployment, no workflow change, no IAM, rules, auth or settings change.
-- No credential or branch deleted; no keys created.
-- No cloud resource created.
-- Production untouched.
-
-The only write is this report and the docs-only branch `proposal/infra-automation` (files under `proposals/infra/` only; nothing GitHub executes).
-
-**Branch heads unchanged:** `main` 7cd1445, `security-hardening-v1` e034d14, `staging/security-hardening-v1` d28dc1a, `staging/scoreboard-alignment` bc8be69.
-
-**Stopping here for explicit approval before any infrastructure change.**
+**Stopping here for explicit implementation approval.**

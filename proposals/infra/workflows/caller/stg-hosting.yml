@@ -1,0 +1,62 @@
+# PROPOSED, NOT ACTIVE. Placement when approved: .github/workflows/stg-hosting.yml on exactly two branches,
+#   staging/live                    (new; created from the current permanent-site commit bc8be69)
+#   staging/security-hardening-v1   (existing preview branch)
+# together with firebase.stg.json, replacing the never-run deploy-staging.yml (and its SA-key secret reference).
+#
+# Untrusted half: builds the site WITHOUT any credential and hands the files to the trusted deploy workflow on main
+# as an artifact. Nothing in this job can obtain a Google token (no id-token permission, separate runner).
+name: STG hosting (build here, deploy via trusted workflow)
+
+on:
+  push:
+    branches: [staging/live, staging/security-hardening-v1]
+
+permissions: {}
+
+jobs:
+  build:
+    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.up.outputs.artifact-id }}
+      manifest-sha256: ${{ steps.manifest.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build dist/ from the allowlist (no credentials exist in this job)
+        run: bash scripts/build-staging.sh
+      - name: File manifest (path + sha256 of every file)
+        id: manifest
+        run: |
+          set -euo pipefail
+          (cd dist && find . -type f -printf '%P\n' | LC_ALL=C sort | xargs -d '\n' sha256sum) > dist-manifest.txt
+          cp firebase.stg.json dist-config.json
+          echo "sha=$(cat dist-manifest.txt dist-config.json | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          cat dist-manifest.txt
+      - name: Hand over the build (public site files only)
+        id: up
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stg-site-${{ github.sha }}
+          path: |
+            dist/
+            dist-manifest.txt
+            dist-config.json
+          retention-days: 3
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+      deployments: read
+    uses: drknss89/darts-scorer/.github/workflows/trusted-stg-hosting.yml@main
+    with:
+      artifact-id: ${{ needs.build.outputs.artifact-id }}
+      manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
