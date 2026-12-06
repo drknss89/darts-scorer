@@ -1,0 +1,6278 @@
+[
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-183.30"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.59,
+  "max_side_score_offset": 28.58,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-244.30"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   false,
+   28.6,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 26.52,
+  "max_side_score_offset": 26.52,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   26.5,
+   "1.000"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn4",
+   0,
+   true,
+   20.0,
+   "+4"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 26.52,
+  "max_side_score_offset": 26.52,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   26.5,
+   "+3"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   20.0,
+   "+2"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   0,
+   false,
+   20.0,
+   "+2"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   20.0,
+   "+1"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   true,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 26.51,
+  "max_side_score_offset": 26.52,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   26.5,
+   "+19"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 26.51,
+  "max_side_score_offset": 26.52,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   26.5,
+   "+4"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 26.52,
+  "max_side_score_offset": 26.52,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   26.5,
+   "+1"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.25,
+  "max_side_score_offset": 28.25,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   false,
+   28.2,
+   "Double"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 26.52,
+  "max_side_score_offset": 26.52,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   26.5,
+   "+18"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 26.01,
+  "max_side_score_offset": 26.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   26.0,
+   "620/40"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.0,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0.000"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 5.8,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "610/40"
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 28.57,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-183.30"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.58,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-244.30"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 28.59,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 28.59,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   2,
+   true,
+   28.6,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 28.59,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 24.06,
+  "max_side_score_offset": 24.06,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   24.1,
+   "1.000"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn4",
+   0,
+   true,
+   20,
+   "+4"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 24.06,
+  "max_side_score_offset": 24.06,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   24.1,
+   "+3"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   1,
+   false,
+   20.0,
+   "+2"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   1,
+   false,
+   20.0,
+   "+2"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   1,
+   false,
+   20.0,
+   "+1"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   true,
+   20,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 24.05,
+  "max_side_score_offset": 24.06,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   24.1,
+   "+19"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn2",
+   1,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn2",
+   1,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn2",
+   1,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 24.05,
+  "max_side_score_offset": 24.06,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   24.1,
+   "+4"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 24.06,
+  "max_side_score_offset": 24.06,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   24.1,
+   "+1"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.24,
+  "max_side_score_offset": 28.25,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn2",
+   1,
+   false,
+   28.2,
+   "Double"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 24.06,
+  "max_side_score_offset": 24.06,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   24.1,
+   "+18"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 23.56,
+  "max_side_score_offset": 23.55,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   23.6,
+   "620/40"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.0,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0.000"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 5.8,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "610/40"
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 28.57,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-183.30"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.58,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-244.30"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 28.59,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 28.59,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   2,
+   true,
+   28.6,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 28.59,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 23.3,
+  "max_side_score_offset": 23.3,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   23.3,
+   "1.000"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn4",
+   0,
+   true,
+   20,
+   "+4"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 23.3,
+  "max_side_score_offset": 23.3,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   23.3,
+   "+3"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 21.59,
+  "max_side_score_offset": 21.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   21.6,
+   "+2"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 21.59,
+  "max_side_score_offset": 21.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   21.6,
+   "+2"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 21.59,
+  "max_side_score_offset": 21.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   21.6,
+   "+1"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   true,
+   20,
+   "+20"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 23.29,
+  "max_side_score_offset": 23.3,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   23.3,
+   "+19"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 21.59,
+  "max_side_score_offset": 21.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   21.6,
+   "+4"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 21.59,
+  "max_side_score_offset": 21.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   21.6,
+   "+4"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 21.59,
+  "max_side_score_offset": 21.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   21.6,
+   "+20"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 23.29,
+  "max_side_score_offset": 23.3,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   23.3,
+   "+4"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 23.3,
+  "max_side_score_offset": 23.3,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   23.3,
+   "+1"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.24,
+  "max_side_score_offset": 28.25,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn2",
+   1,
+   false,
+   28.2,
+   "Double"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 23.3,
+  "max_side_score_offset": 23.3,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   23.3,
+   "+18"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.82,
+  "max_side_score_offset": 22.81,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   22.8,
+   "620/40"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.0,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0.000"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 5.7,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "610/40"
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-183.30"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-244.30"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.58,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   false,
+   28.6,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.58,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.19,
+  "max_side_score_offset": 20.19,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   20.2,
+   "1.000"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn4",
+   0,
+   true,
+   20.0,
+   "+4"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   20.0,
+   "+2"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value45",
+   0,
+   false,
+   20.0,
+   "+2"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 24.82,
+  "max_side_score_offset": 24.81,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   2,
+   false,
+   24.8,
+   "+1"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   true,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 3.2,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "turn1",
+   0,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "turn1",
+   0,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 24.82,
+  "max_side_score_offset": 24.81,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   2,
+   false,
+   24.8,
+   "+20"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.25,
+  "max_side_score_offset": 28.25,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   28.2,
+   "Double"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 9.3,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.02,
+  "max_side_score_offset": 22.02,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   22.0,
+   "610/40"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0.000"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 5.7,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "610/40"
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 35.83,
+  "max_side_score_offset": 35.83,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   35.8,
+   "-183.30"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 35.84,
+  "max_side_score_offset": 35.83,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   35.8,
+   "-244.30"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 35.83,
+  "max_side_score_offset": 35.83,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   35.8,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 35.84,
+  "max_side_score_offset": 35.83,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   2,
+   true,
+   35.8,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 35.84,
+  "max_side_score_offset": 35.83,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   35.8,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 25.3,
+  "max_side_score_offset": 25.3,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   25.3,
+   "0.000"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 25.08,
+  "max_side_score_offset": 25.08,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value333",
+   0,
+   true,
+   25.1,
+   "+4"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 25.09,
+  "max_side_score_offset": 25.09,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   25.1,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 25.09,
+  "max_side_score_offset": 25.08,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   2,
+   false,
+   25.1,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 31.3,
+  "max_side_score_offset": 31.29,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   3,
+   false,
+   31.3,
+   "+1"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 31.3,
+  "max_side_score_offset": 31.29,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   3,
+   false,
+   31.3,
+   "+1"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 25.08,
+  "max_side_score_offset": 25.08,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value333",
+   0,
+   true,
+   25.1,
+   "+5"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 25.09,
+  "max_side_score_offset": 25.09,
+  "height_var": 4.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   25.1,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 25.09,
+  "max_side_score_offset": 25.08,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   2,
+   false,
+   25.1,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 31.3,
+  "max_side_score_offset": 31.29,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   3,
+   false,
+   31.3,
+   "+20"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 31.3,
+  "max_side_score_offset": 31.29,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   3,
+   false,
+   31.3,
+   "+20"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 25.09,
+  "max_side_score_offset": 25.09,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   25.1,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 25.09,
+  "max_side_score_offset": 25.09,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   25.1,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 35.41,
+  "max_side_score_offset": 35.41,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "turn1",
+   0,
+   false,
+   35.4,
+   "Double"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 25.09,
+  "max_side_score_offset": 25.09,
+  "height_var": 0.0,
+  "width_var": 11.6,
+  "worst": [
+   "start",
+   0,
+   true,
+   25.1,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 27.61,
+  "max_side_score_offset": 27.61,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   27.6,
+   "610/40"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 25.09,
+  "max_side_score_offset": 25.08,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   25.1,
+   "0d"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value7",
+   0,
+   true,
+   0.0,
+   "AVG123.5LEGS0"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": null
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   2,
+   false,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   2,
+   false,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 19.1,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   2,
+   false,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": null
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 19.3,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0,
+  "max_side_score_offset": 0.01,
+  "height_var": 19.3,
+  "width_var": 0.0,
+  "worst": null
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 19.3,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 19.3,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 19.3,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 38.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0,
+  "max_side_score_offset": 0.01,
+  "height_var": 38.3,
+  "width_var": 0.0,
+  "worst": null
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 38.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 38.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 38.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0,
+  "max_side_score_offset": 0.01,
+  "height_var": 19.3,
+  "width_var": 0.0,
+  "worst": null
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0,
+  "max_side_score_offset": 0.01,
+  "height_var": 19.3,
+  "width_var": 0.0,
+  "worst": null
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0,
+  "max_side_score_offset": 0.01,
+  "height_var": 19.3,
+  "width_var": 0.0,
+  "worst": null
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0,
+  "max_side_score_offset": 0.01,
+  "height_var": 19.3,
+  "width_var": 9.1,
+  "worst": null
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": null
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": null
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 31.8,
+  "max_side_score_offset": 31.79,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   31.8,
+   "-183.30"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 31.8,
+  "max_side_score_offset": 31.8,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   31.8,
+   "-244.30"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 31.8,
+  "max_side_score_offset": 31.79,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   31.8,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 31.8,
+  "max_side_score_offset": 31.8,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   2,
+   true,
+   31.8,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 31.8,
+  "max_side_score_offset": 31.8,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   31.8,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.45,
+  "max_side_score_offset": 22.45,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value45",
+   1,
+   false,
+   22.5,
+   "1.000"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 22.25,
+  "max_side_score_offset": 22.24,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "turn4",
+   0,
+   true,
+   22.2,
+   "+4"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.25,
+  "max_side_score_offset": 22.25,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value45",
+   1,
+   false,
+   22.2,
+   "+3"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 22.25,
+  "max_side_score_offset": 22.24,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   22.2,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 27.75,
+  "max_side_score_offset": 27.75,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   3,
+   false,
+   27.8,
+   "+1"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 27.75,
+  "max_side_score_offset": 27.75,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   3,
+   false,
+   27.8,
+   "+1"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 22.25,
+  "max_side_score_offset": 22.24,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "turn1",
+   0,
+   true,
+   22.2,
+   "+20"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.25,
+  "max_side_score_offset": 22.25,
+  "height_var": 3.5,
+  "width_var": 0.0,
+  "worst": [
+   "turn2",
+   1,
+   false,
+   22.2,
+   "+20"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 22.25,
+  "max_side_score_offset": 22.24,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   22.2,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 27.75,
+  "max_side_score_offset": 27.75,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   3,
+   false,
+   27.8,
+   "+20"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 27.75,
+  "max_side_score_offset": 27.75,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   3,
+   false,
+   27.8,
+   "+20"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.25,
+  "max_side_score_offset": 22.25,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "turn6",
+   1,
+   false,
+   22.2,
+   "+4"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.25,
+  "max_side_score_offset": 22.25,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value45",
+   1,
+   false,
+   22.2,
+   "+1"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 31.42,
+  "max_side_score_offset": 31.42,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value45",
+   1,
+   false,
+   31.4,
+   "Double"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.25,
+  "max_side_score_offset": 22.25,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "turn2",
+   1,
+   false,
+   22.2,
+   "+20"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 24.49,
+  "max_side_score_offset": 24.5,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   24.5,
+   "610/40"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.24,
+  "max_side_score_offset": 22.24,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   22.2,
+   "0d"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.1,
+  "width_var": 0.0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   0.0,
+   "AVG114.0LEGS0"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 16.9,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   "0.000"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 17.1,
+  "width_var": 0.0,
+  "worst": [
+   "turn4",
+   0,
+   true,
+   0.0,
+   "+4"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 17.1,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 17.1,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 17.1,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 17.1,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 34.0,
+  "width_var": 0.0,
+  "worst": [
+   "turn1",
+   0,
+   true,
+   0.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 34.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 34.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 34.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 34.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 17.2,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 17.1,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 17.1,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 17.1,
+  "width_var": 6.1,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   "610/40"
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   0.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-183.30"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-244.30"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   false,
+   28.6,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.19,
+  "max_side_score_offset": 20.19,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   20.2,
+   "1.000"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn4",
+   0,
+   true,
+   20.0,
+   "+4"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   20.0,
+   "+2"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   0,
+   false,
+   20.0,
+   "+2"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   20.0,
+   "+1"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   true,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 3.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   false,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.25,
+  "max_side_score_offset": 28.25,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   28.2,
+   "Double"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.02,
+  "max_side_score_offset": 22.02,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   22.0,
+   "610/40"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0.000"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 16.2,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "610/40"
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.57,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-183.30"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.58,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-244.30"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 28.59,
+  "max_side_score_offset": 28.58,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   2,
+   false,
+   28.6,
+   "-366.50"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 28.59,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   2,
+   true,
+   28.6,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 28.59,
+  "max_side_score_offset": 28.59,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   28.6,
+   "-733.00"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.19,
+  "max_side_score_offset": 20.19,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   20.2,
+   "1.000"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn4",
+   0,
+   true,
+   20.0,
+   "+4"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   2,
+   false,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 24.48,
+  "max_side_score_offset": 24.48,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   false,
+   24.5,
+   "+2"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 24.48,
+  "max_side_score_offset": 24.48,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   true,
+   24.5,
+   "+1"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "turn1",
+   0,
+   true,
+   20.0,
+   "+20"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 3.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   2,
+   false,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 24.48,
+  "max_side_score_offset": 24.48,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   0,
+   false,
+   24.5,
+   "+4"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 24.48,
+  "max_side_score_offset": 24.48,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "value1234",
+   1,
+   false,
+   24.5,
+   "+20"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 28.25,
+  "max_side_score_offset": 28.25,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "value45",
+   0,
+   true,
+   28.2,
+   "Double"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.01,
+  "height_var": 0.0,
+  "width_var": 9.2,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 22.02,
+  "max_side_score_offset": 22.02,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   1,
+   false,
+   22.0,
+   "610/40"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 20.01,
+  "max_side_score_offset": 20.0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   20.0,
+   "0d"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "501",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "501",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "501",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "501",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "501",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.2,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "AVG0.0LEGS0"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "cricket",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0.000"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "samples": 9,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 3,
+  "samples": 33,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 30.6,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "samples": 44,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 6,
+  "samples": 66,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 30.6,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 15.4,
+  "width_var": 5.7,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   ""
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0.01,
+  "height_var": 0.0,
+  "width_var": 0.0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "610/40"
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "atc",
+  "players": 2,
+  "samples": 22,
+  "max_name_score_offset": 0.01,
+  "max_side_score_offset": 0,
+  "height_var": 0.0,
+  "width_var": 0,
+  "worst": [
+   "start",
+   0,
+   true,
+   0.0,
+   "0d"
+  ]
+ }
+]

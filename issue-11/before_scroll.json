@@ -1,0 +1,6892 @@
+[
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 14,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": [
+   [
+    6,
+    0,
+    0.76
+   ],
+   [
+    7,
+    0,
+    0.76
+   ],
+   [
+    8,
+    0,
+    0.76
+   ],
+   [
+    9,
+    0,
+    0.76
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 14,
+  "next_hidden_with_room": 14,
+  "no_room": 0,
+  "header_scrolled_away": 28,
+  "examples": [
+   [
+    6,
+    1,
+    0.94
+   ],
+   [
+    7,
+    1,
+    0.94
+   ],
+   [
+    8,
+    1,
+    0.94
+   ],
+   [
+    9,
+    1,
+    0.94
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 68,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 63,
+  "examples": [
+   [
+    3,
+    0,
+    0.68
+   ],
+   [
+    3,
+    1,
+    0.49
+   ],
+   [
+    3,
+    2,
+    0.49
+   ],
+   [
+    3,
+    3,
+    0.49
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 7,
+  "examples": [
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    6,
+    0,
+    0.76
+   ],
+   [
+    7,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 12,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": [
+   [
+    3,
+    0,
+    0.48
+   ],
+   [
+    3,
+    1,
+    0.35
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    5,
+    1,
+    0.13
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 26,
+  "next_hidden_with_room": 3,
+  "no_room": 14,
+  "header_scrolled_away": 35,
+  "examples": [
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 3,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    6,
+    1,
+    0.94
+   ],
+   [
+    7,
+    1,
+    0.94
+   ],
+   [
+    8,
+    1,
+    0.94
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 3,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    6,
+    1,
+    0.94
+   ],
+   [
+    7,
+    1,
+    0.94
+   ],
+   [
+    8,
+    1,
+    0.94
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 16,
+  "next_hidden_with_room": 15,
+  "no_room": 0,
+  "header_scrolled_away": 32,
+  "examples": [
+   [
+    5,
+    1,
+    0.94
+   ],
+   [
+    6,
+    1,
+    0.94
+   ],
+   [
+    7,
+    1,
+    0.94
+   ],
+   [
+    8,
+    1,
+    0.94
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 10,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 7,
+  "examples": [
+   [
+    3,
+    0,
+    0.48
+   ],
+   [
+    3,
+    1,
+    0.35
+   ],
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 3,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 4,
+  "examples": [
+   [
+    6,
+    1,
+    0.94
+   ],
+   [
+    7,
+    0,
+    0.88
+   ],
+   [
+    7,
+    1,
+    0.88
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 20,
+  "next_hidden_with_room": 6,
+  "no_room": 0,
+  "header_scrolled_away": 26,
+  "examples": [
+   [
+    6,
+    0,
+    0.38
+   ],
+   [
+    6,
+    1,
+    0.42
+   ],
+   [
+    7,
+    0,
+    0.38
+   ],
+   [
+    7,
+    1,
+    0.42
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 52,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 40,
+  "examples": [
+   [
+    0,
+    0,
+    0.48
+   ],
+   [
+    0,
+    1,
+    0.48
+   ],
+   [
+    0,
+    0,
+    0.48
+   ],
+   [
+    0,
+    1,
+    0.48
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 54,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 48,
+  "examples": [
+   [
+    0,
+    0,
+    0.33
+   ],
+   [
+    0,
+    0,
+    0.33
+   ],
+   [
+    0,
+    0,
+    0.33
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 100,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    3,
+    0
+   ],
+   [
+    0,
+    4,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "classic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 14,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": []
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 27,
+  "no_room": 0,
+  "header_scrolled_away": 28,
+  "examples": []
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 64,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 60,
+  "examples": [
+   [
+    4,
+    0,
+    0.44
+   ],
+   [
+    4,
+    1,
+    0.32
+   ],
+   [
+    4,
+    2,
+    0.32
+   ],
+   [
+    4,
+    3,
+    0.32
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 4,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 7,
+  "examples": [
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    7,
+    0,
+    0
+   ],
+   [
+    9,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 6,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": [
+   [
+    3,
+    0,
+    0.37
+   ],
+   [
+    3,
+    1,
+    0.27
+   ],
+   [
+    5,
+    0,
+    0.09
+   ],
+   [
+    5,
+    1,
+    0.21
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 33,
+  "next_hidden_with_room": 0,
+  "no_room": 7,
+  "header_scrolled_away": 32,
+  "examples": [
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    0.44
+   ],
+   [
+    4,
+    1,
+    0.32
+   ],
+   [
+    4,
+    2,
+    0.32
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 5,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": []
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 5,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": []
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 30,
+  "no_room": 0,
+  "header_scrolled_away": 31,
+  "examples": []
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 10,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 8,
+  "examples": [
+   [
+    3,
+    0,
+    0.37
+   ],
+   [
+    3,
+    1,
+    0.27
+   ],
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 4,
+  "examples": []
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 14,
+  "next_hidden_with_room": 11,
+  "no_room": 0,
+  "header_scrolled_away": 25,
+  "examples": [
+   [
+    6,
+    0,
+    0.49
+   ],
+   [
+    6,
+    1,
+    0.5
+   ],
+   [
+    7,
+    0,
+    0.49
+   ],
+   [
+    7,
+    1,
+    0.5
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 52,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 40,
+  "examples": [
+   [
+    0,
+    0,
+    0.62
+   ],
+   [
+    0,
+    1,
+    0.62
+   ],
+   [
+    0,
+    0,
+    0.62
+   ],
+   [
+    0,
+    1,
+    0.62
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 54,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 48,
+  "examples": [
+   [
+    0,
+    0,
+    0.65
+   ],
+   [
+    0,
+    0,
+    0.65
+   ],
+   [
+    0,
+    0,
+    0.65
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 100,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    1,
+    0.62
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    3,
+    0
+   ],
+   [
+    0,
+    4,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-412x915",
+  "style": "metallic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 19,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 17,
+  "examples": [
+   [
+    1,
+    0,
+    0.68
+   ],
+   [
+    2,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 37,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 34,
+  "examples": [
+   [
+    1,
+    1,
+    0.99
+   ],
+   [
+    2,
+    0,
+    0.32
+   ],
+   [
+    2,
+    1,
+    0.23
+   ],
+   [
+    3,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 80,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 6,
+  "next_hidden_with_room": 0,
+  "no_room": 5,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    2,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    8,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 12,
+  "next_hidden_with_room": 0,
+  "no_room": 10,
+  "header_scrolled_away": 14,
+  "examples": [
+   [
+    2,
+    0,
+    0.32
+   ],
+   [
+    2,
+    1,
+    0.23
+   ],
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 48,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 15,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 12,
+  "examples": [
+   [
+    1,
+    1,
+    0.99
+   ],
+   [
+    2,
+    0,
+    0.32
+   ],
+   [
+    2,
+    1,
+    0.23
+   ],
+   [
+    3,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 15,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 12,
+  "examples": [
+   [
+    1,
+    1,
+    0.99
+   ],
+   [
+    2,
+    0,
+    0.32
+   ],
+   [
+    2,
+    1,
+    0.23
+   ],
+   [
+    3,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 40,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 38,
+  "examples": [
+   [
+    1,
+    0,
+    0.6
+   ],
+   [
+    1,
+    1,
+    0.44
+   ],
+   [
+    2,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 16,
+  "header_scrolled_away": 12,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 13,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 10,
+  "examples": [
+   [
+    1,
+    1,
+    0.99
+   ],
+   [
+    2,
+    0,
+    0.32
+   ],
+   [
+    2,
+    1,
+    0.23
+   ],
+   [
+    3,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 35,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 32,
+  "examples": [
+   [
+    1,
+    1,
+    0.99
+   ],
+   [
+    2,
+    0,
+    0.32
+   ],
+   [
+    2,
+    1,
+    0.23
+   ],
+   [
+    3,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 60,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 60,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 121,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "classic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 3,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": [
+   [
+    0,
+    3,
+    0.3
+   ],
+   [
+    0,
+    4,
+    0
+   ],
+   [
+    0,
+    5,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 18,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 17,
+  "examples": [
+   [
+    2,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    5,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 36,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 34,
+  "examples": [
+   [
+    2,
+    0,
+    0.42
+   ],
+   [
+    2,
+    1,
+    0.31
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 80,
+  "header_scrolled_away": 72,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 6,
+  "next_hidden_with_room": 0,
+  "no_room": 5,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    2,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    8,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 12,
+  "next_hidden_with_room": 0,
+  "no_room": 10,
+  "header_scrolled_away": 16,
+  "examples": [
+   [
+    2,
+    0,
+    0.42
+   ],
+   [
+    2,
+    1,
+    0.31
+   ],
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 48,
+  "header_scrolled_away": 24,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 14,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 12,
+  "examples": [
+   [
+    2,
+    0,
+    0.42
+   ],
+   [
+    2,
+    1,
+    0.31
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 14,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 12,
+  "examples": [
+   [
+    2,
+    0,
+    0.42
+   ],
+   [
+    2,
+    1,
+    0.31
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 40,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 37,
+  "examples": [
+   [
+    1,
+    0,
+    0.7
+   ],
+   [
+    1,
+    1,
+    0.51
+   ],
+   [
+    2,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 16,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 12,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 10,
+  "examples": [
+   [
+    2,
+    0,
+    0.42
+   ],
+   [
+    2,
+    1,
+    0.31
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 34,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 32,
+  "examples": [
+   [
+    2,
+    0,
+    0.42
+   ],
+   [
+    2,
+    1,
+    0.31
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 60,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 60,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 121,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "phone-360x640",
+  "style": "metallic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 3,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": [
+   [
+    0,
+    3,
+    0.21
+   ],
+   [
+    0,
+    4,
+    0
+   ],
+   [
+    0,
+    5,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 15,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": [
+   [
+    5,
+    0,
+    0.66
+   ],
+   [
+    6,
+    0,
+    0.64
+   ],
+   [
+    7,
+    0,
+    0.64
+   ],
+   [
+    8,
+    0,
+    0.64
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 29,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 28,
+  "examples": [
+   [
+    5,
+    1,
+    0.97
+   ],
+   [
+    6,
+    0,
+    0.98
+   ],
+   [
+    6,
+    1,
+    0.85
+   ],
+   [
+    7,
+    0,
+    0.98
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 71,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 64,
+  "examples": [
+   [
+    2,
+    1,
+    0.98
+   ],
+   [
+    2,
+    2,
+    0.98
+   ],
+   [
+    2,
+    3,
+    0.98
+   ],
+   [
+    3,
+    0,
+    0.31
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 7,
+  "examples": [
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    6,
+    0,
+    0.64
+   ],
+   [
+    7,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 16,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": [
+   [
+    3,
+    0,
+    0.34
+   ],
+   [
+    3,
+    1,
+    0.25
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    5,
+    1,
+    0.04
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 28,
+  "next_hidden_with_room": 1,
+  "no_room": 15,
+  "header_scrolled_away": 36,
+  "examples": [
+   [
+    2,
+    1,
+    0.98
+   ],
+   [
+    2,
+    2,
+    0.98
+   ],
+   [
+    2,
+    3,
+    0.98
+   ],
+   [
+    3,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 7,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    5,
+    1,
+    0.97
+   ],
+   [
+    6,
+    0,
+    0.98
+   ],
+   [
+    6,
+    1,
+    0.85
+   ],
+   [
+    7,
+    0,
+    0.98
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 7,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    5,
+    1,
+    0.97
+   ],
+   [
+    6,
+    0,
+    0.98
+   ],
+   [
+    6,
+    1,
+    0.85
+   ],
+   [
+    7,
+    0,
+    0.98
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 32,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 32,
+  "examples": [
+   [
+    5,
+    0,
+    0.98
+   ],
+   [
+    5,
+    1,
+    0.85
+   ],
+   [
+    6,
+    0,
+    0.98
+   ],
+   [
+    6,
+    1,
+    0.85
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 10,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 8,
+  "examples": [
+   [
+    3,
+    0,
+    0.34
+   ],
+   [
+    3,
+    1,
+    0.25
+   ],
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 5,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 4,
+  "examples": [
+   [
+    5,
+    1,
+    0.97
+   ],
+   [
+    6,
+    0,
+    0.98
+   ],
+   [
+    6,
+    1,
+    0.85
+   ],
+   [
+    7,
+    0,
+    0.8
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 27,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 26,
+  "examples": [
+   [
+    5,
+    1,
+    0.97
+   ],
+   [
+    6,
+    0,
+    0.3
+   ],
+   [
+    6,
+    1,
+    0.35
+   ],
+   [
+    7,
+    0,
+    0.3
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 52,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 44,
+  "examples": [
+   [
+    0,
+    0,
+    0.39
+   ],
+   [
+    0,
+    1,
+    0.39
+   ],
+   [
+    0,
+    0,
+    0.39
+   ],
+   [
+    0,
+    1,
+    0.39
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 57,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 48,
+  "examples": [
+   [
+    0,
+    0,
+    0.97
+   ],
+   [
+    0,
+    0,
+    0.97
+   ],
+   [
+    0,
+    0,
+    0.97
+   ],
+   [
+    0,
+    0,
+    0.22
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 121,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    0,
+    0.87
+   ],
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    3,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "classic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 14,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": [
+   [
+    6,
+    0,
+    0.82
+   ],
+   [
+    7,
+    0,
+    0.82
+   ],
+   [
+    8,
+    0,
+    0.82
+   ],
+   [
+    9,
+    0,
+    0.82
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 14,
+  "next_hidden_with_room": 15,
+  "no_room": 0,
+  "header_scrolled_away": 28,
+  "examples": [
+   [
+    6,
+    1,
+    0.9
+   ],
+   [
+    7,
+    1,
+    0.9
+   ],
+   [
+    8,
+    1,
+    0.9
+   ],
+   [
+    9,
+    1,
+    0.9
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 68,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 63,
+  "examples": [
+   [
+    3,
+    0,
+    0.93
+   ],
+   [
+    3,
+    1,
+    0.67
+   ],
+   [
+    3,
+    2,
+    0.67
+   ],
+   [
+    3,
+    3,
+    0.67
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 7,
+  "examples": [
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    6,
+    0,
+    0.82
+   ],
+   [
+    7,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 12,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": [
+   [
+    3,
+    0,
+    0.13
+   ],
+   [
+    3,
+    1,
+    0.1
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    5,
+    1,
+    0.09
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 33,
+  "next_hidden_with_room": 3,
+  "no_room": 7,
+  "header_scrolled_away": 35,
+  "examples": [
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    0
+   ],
+   [
+    4,
+    2,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 3,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    6,
+    1,
+    0.9
+   ],
+   [
+    7,
+    1,
+    0.9
+   ],
+   [
+    8,
+    1,
+    0.9
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 3,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    6,
+    1,
+    0.9
+   ],
+   [
+    7,
+    1,
+    0.9
+   ],
+   [
+    8,
+    1,
+    0.9
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 16,
+  "next_hidden_with_room": 16,
+  "no_room": 0,
+  "header_scrolled_away": 32,
+  "examples": [
+   [
+    5,
+    1,
+    0.9
+   ],
+   [
+    6,
+    1,
+    0.9
+   ],
+   [
+    7,
+    1,
+    0.9
+   ],
+   [
+    8,
+    1,
+    0.9
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 11,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 8,
+  "examples": [
+   [
+    2,
+    1,
+    0.85
+   ],
+   [
+    3,
+    0,
+    0.13
+   ],
+   [
+    3,
+    1,
+    0.1
+   ],
+   [
+    4,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 3,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 4,
+  "examples": [
+   [
+    6,
+    1,
+    0.9
+   ],
+   [
+    7,
+    0,
+    0.86
+   ],
+   [
+    7,
+    1,
+    0.77
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 20,
+  "next_hidden_with_room": 7,
+  "no_room": 0,
+  "header_scrolled_away": 26,
+  "examples": [
+   [
+    6,
+    0,
+    0.36
+   ],
+   [
+    6,
+    1,
+    0.39
+   ],
+   [
+    7,
+    0,
+    0.36
+   ],
+   [
+    7,
+    1,
+    0.39
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 52,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 44,
+  "examples": [
+   [
+    0,
+    0,
+    0.47
+   ],
+   [
+    0,
+    1,
+    0.47
+   ],
+   [
+    0,
+    0,
+    0.47
+   ],
+   [
+    0,
+    1,
+    0.47
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 54,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 48,
+  "examples": [
+   [
+    0,
+    0,
+    0.48
+   ],
+   [
+    0,
+    0,
+    0.48
+   ],
+   [
+    0,
+    0,
+    0.48
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 100,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    1,
+    0.29
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    3,
+    0
+   ],
+   [
+    0,
+    4,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-344x882",
+  "style": "metallic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 18,
+  "no_room": 0,
+  "header_scrolled_away": 19,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 38,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 57,
+  "next_hidden_with_room": 18,
+  "no_room": 0,
+  "header_scrolled_away": 76,
+  "examples": [
+   [
+    1,
+    1,
+    0.98
+   ],
+   [
+    1,
+    2,
+    0.98
+   ],
+   [
+    1,
+    3,
+    0.98
+   ],
+   [
+    2,
+    1,
+    0.98
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 2,
+  "next_hidden_with_room": 8,
+  "no_room": 0,
+  "header_scrolled_away": 11,
+  "examples": [
+   [
+    7,
+    0,
+    0.09
+   ],
+   [
+    9,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 4,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 22,
+  "examples": [
+   [
+    7,
+    0,
+    0.77
+   ],
+   [
+    7,
+    1,
+    0.83
+   ],
+   [
+    9,
+    0,
+    0
+   ],
+   [
+    9,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 35,
+  "next_hidden_with_room": 8,
+  "no_room": 0,
+  "header_scrolled_away": 44,
+  "examples": [
+   [
+    1,
+    1,
+    0.98
+   ],
+   [
+    1,
+    2,
+    0.98
+   ],
+   [
+    1,
+    3,
+    0.98
+   ],
+   [
+    2,
+    1,
+    0.98
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 16,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 16,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 42,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": [
+   [
+    4,
+    0,
+    0.45
+   ],
+   [
+    4,
+    1,
+    0.6
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    5,
+    1,
+    0.12
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 36,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 52,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 41,
+  "examples": [
+   [
+    0,
+    0,
+    0.31
+   ],
+   [
+    0,
+    1,
+    0.31
+   ],
+   [
+    0,
+    0,
+    0.31
+   ],
+   [
+    0,
+    1,
+    0.31
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 57,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 51,
+  "examples": [
+   [
+    0,
+    0,
+    0.55
+   ],
+   [
+    0,
+    0,
+    0.55
+   ],
+   [
+    0,
+    0,
+    0.55
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 100,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    1,
+    0.19
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    3,
+    0
+   ],
+   [
+    0,
+    4,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "classic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 9,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": [
+   [
+    0,
+    5,
+    0.93
+   ],
+   [
+    0,
+    4,
+    0.91
+   ],
+   [
+    0,
+    5,
+    0
+   ],
+   [
+    0,
+    4,
+    0.91
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 18,
+  "no_room": 0,
+  "header_scrolled_away": 19,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 38,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 72,
+  "no_room": 0,
+  "header_scrolled_away": 76,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 2,
+  "next_hidden_with_room": 7,
+  "no_room": 0,
+  "header_scrolled_away": 11,
+  "examples": [
+   [
+    7,
+    0,
+    0.72
+   ],
+   [
+    9,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 2,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 22,
+  "examples": [
+   [
+    9,
+    0,
+    0
+   ],
+   [
+    9,
+    1,
+    0.16
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 31,
+  "no_room": 0,
+  "header_scrolled_away": 44,
+  "examples": [
+   [
+    7,
+    0,
+    0.72
+   ],
+   [
+    7,
+    1,
+    0.8
+   ],
+   [
+    7,
+    2,
+    0.8
+   ],
+   [
+    7,
+    3,
+    0.8
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 16,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 16,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 42,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": [
+   [
+    4,
+    0,
+    0.6
+   ],
+   [
+    4,
+    1,
+    0.71
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    5,
+    1,
+    0.23
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 36,
+  "examples": []
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 52,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 45,
+  "examples": [
+   [
+    0,
+    0,
+    0.51
+   ],
+   [
+    0,
+    1,
+    0.51
+   ],
+   [
+    0,
+    0,
+    0.51
+   ],
+   [
+    0,
+    1,
+    0.51
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 57,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 51,
+  "examples": [
+   [
+    0,
+    0,
+    0.93
+   ],
+   [
+    0,
+    0,
+    0.93
+   ],
+   [
+    0,
+    0,
+    0.93
+   ],
+   [
+    0,
+    0,
+    0.18
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 100,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    1,
+    0.45
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    3,
+    0
+   ],
+   [
+    0,
+    4,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "phone-land-915x412",
+  "style": "metallic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 9,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": [
+   [
+    0,
+    5,
+    0.91
+   ],
+   [
+    0,
+    4,
+    0.84
+   ],
+   [
+    0,
+    5,
+    0
+   ],
+   [
+    0,
+    4,
+    0.84
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 16,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 12,
+  "examples": [
+   [
+    4,
+    0,
+    0.92
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    7,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 30,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 24,
+  "examples": [
+   [
+    5,
+    0,
+    0.58
+   ],
+   [
+    5,
+    1,
+    0.42
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    6,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 64,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 48,
+  "examples": [
+   [
+    4,
+    0,
+    0.92
+   ],
+   [
+    4,
+    1,
+    0.67
+   ],
+   [
+    4,
+    2,
+    0.67
+   ],
+   [
+    4,
+    3,
+    0.67
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 10,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 5,
+  "examples": [
+   [
+    1,
+    0,
+    0.61
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    0.92
+   ],
+   [
+    5,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 17,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 10,
+  "examples": [
+   [
+    1,
+    1,
+    0.89
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    0
+   ],
+   [
+    5,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 40,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 20,
+  "examples": [
+   [
+    1,
+    0,
+    0.61
+   ],
+   [
+    1,
+    1,
+    0.44
+   ],
+   [
+    1,
+    2,
+    0.44
+   ],
+   [
+    1,
+    3,
+    0.44
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    5,
+    0,
+    0.58
+   ],
+   [
+    5,
+    1,
+    0.42
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    6,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    5,
+    0,
+    0.58
+   ],
+   [
+    5,
+    1,
+    0.42
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    6,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 34,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 27,
+  "examples": [
+   [
+    4,
+    0,
+    0.85
+   ],
+   [
+    4,
+    1,
+    0.62
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    5,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 13,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 3,
+  "examples": [
+   [
+    1,
+    1,
+    0.89
+   ],
+   [
+    2,
+    0,
+    0.21
+   ],
+   [
+    2,
+    1,
+    0.15
+   ],
+   [
+    3,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 6,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    5,
+    0,
+    0.58
+   ],
+   [
+    5,
+    1,
+    0.42
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    6,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 28,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 22,
+  "examples": [
+   [
+    5,
+    0,
+    0.58
+   ],
+   [
+    5,
+    1,
+    0.42
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    6,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 56,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 36,
+  "examples": [
+   [
+    0,
+    0,
+    0.64
+   ],
+   [
+    0,
+    1,
+    0.64
+   ],
+   [
+    0,
+    0,
+    0.64
+   ],
+   [
+    0,
+    1,
+    0.64
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 42,
+  "next_hidden_with_room": 0,
+  "no_room": 18,
+  "header_scrolled_away": 42,
+  "examples": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 100,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    1,
+    0.66
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    3,
+    0
+   ],
+   [
+    0,
+    4,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "classic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 15,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 12,
+  "examples": [
+   [
+    5,
+    0,
+    0.33
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    7,
+    0,
+    0
+   ],
+   [
+    8,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 30,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 24,
+  "examples": [
+   [
+    5,
+    0,
+    0.77
+   ],
+   [
+    5,
+    1,
+    0.56
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    6,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 63,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 48,
+  "examples": [
+   [
+    4,
+    1,
+    0.98
+   ],
+   [
+    4,
+    2,
+    0.98
+   ],
+   [
+    4,
+    3,
+    0.98
+   ],
+   [
+    5,
+    0,
+    0.33
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 9,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 5,
+  "examples": [
+   [
+    1,
+    0,
+    0.74
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    6,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 17,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 10,
+  "examples": [
+   [
+    1,
+    1,
+    0.86
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    0
+   ],
+   [
+    5,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 39,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 20,
+  "examples": [
+   [
+    1,
+    0,
+    0.74
+   ],
+   [
+    1,
+    1,
+    0.54
+   ],
+   [
+    1,
+    2,
+    0.54
+   ],
+   [
+    1,
+    3,
+    0.54
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    5,
+    0,
+    0.77
+   ],
+   [
+    5,
+    1,
+    0.56
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    6,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    5,
+    0,
+    0.77
+   ],
+   [
+    5,
+    1,
+    0.56
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    6,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 33,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 27,
+  "examples": [
+   [
+    4,
+    1,
+    0.77
+   ],
+   [
+    5,
+    0,
+    0.03
+   ],
+   [
+    5,
+    1,
+    0.02
+   ],
+   [
+    6,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 13,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 3,
+  "examples": [
+   [
+    1,
+    1,
+    0.86
+   ],
+   [
+    2,
+    0,
+    0.17
+   ],
+   [
+    2,
+    1,
+    0.12
+   ],
+   [
+    3,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 6,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    5,
+    0,
+    0.77
+   ],
+   [
+    5,
+    1,
+    0.56
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    6,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 28,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 22,
+  "examples": [
+   [
+    5,
+    0,
+    0.77
+   ],
+   [
+    5,
+    1,
+    0.56
+   ],
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    6,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 56,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 32,
+  "examples": [
+   [
+    0,
+    0,
+    0.79
+   ],
+   [
+    0,
+    1,
+    0.79
+   ],
+   [
+    0,
+    0,
+    0.79
+   ],
+   [
+    0,
+    1,
+    0.79
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 57,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 42,
+  "examples": [
+   [
+    0,
+    0,
+    0.46
+   ],
+   [
+    0,
+    0,
+    0.46
+   ],
+   [
+    0,
+    0,
+    0.46
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 80,
+  "next_hidden_with_room": 20,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    2,
+    0.03
+   ],
+   [
+    0,
+    3,
+    0
+   ],
+   [
+    0,
+    4,
+    0
+   ],
+   [
+    0,
+    5,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-inner-884x1104",
+  "style": "metallic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 13,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 12,
+  "examples": [
+   [
+    7,
+    0,
+    0.61
+   ],
+   [
+    8,
+    0,
+    0
+   ],
+   [
+    9,
+    0,
+    0
+   ],
+   [
+    10,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 25,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 23,
+  "examples": [
+   [
+    7,
+    1,
+    0.94
+   ],
+   [
+    8,
+    0,
+    0.25
+   ],
+   [
+    8,
+    1,
+    0.22
+   ],
+   [
+    9,
+    0,
+    0.12
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 52,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 48,
+  "examples": [
+   [
+    7,
+    0,
+    0.61
+   ],
+   [
+    7,
+    1,
+    0.45
+   ],
+   [
+    7,
+    2,
+    0.45
+   ],
+   [
+    7,
+    3,
+    0.45
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 6,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 5,
+  "examples": [
+   [
+    5,
+    0,
+    0.44
+   ],
+   [
+    7,
+    0,
+    0
+   ],
+   [
+    8,
+    0,
+    0
+   ],
+   [
+    9,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 11,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 9,
+  "examples": [
+   [
+    5,
+    1,
+    0.81
+   ],
+   [
+    7,
+    0,
+    0
+   ],
+   [
+    7,
+    1,
+    0
+   ],
+   [
+    8,
+    0,
+    0.25
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 27,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 20,
+  "examples": [
+   [
+    3,
+    1,
+    0.98
+   ],
+   [
+    3,
+    2,
+    0.98
+   ],
+   [
+    3,
+    3,
+    0.98
+   ],
+   [
+    5,
+    0,
+    0.44
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 3,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    7,
+    1,
+    0.94
+   ],
+   [
+    8,
+    0,
+    0.25
+   ],
+   [
+    8,
+    1,
+    0.19
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 3,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    7,
+    1,
+    0.94
+   ],
+   [
+    8,
+    0,
+    0.25
+   ],
+   [
+    8,
+    1,
+    0.19
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 28,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 26,
+  "examples": [
+   [
+    7,
+    0,
+    0.53
+   ],
+   [
+    7,
+    1,
+    0.39
+   ],
+   [
+    8,
+    0,
+    0.11
+   ],
+   [
+    8,
+    1,
+    0.24
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 2,
+  "examples": [
+   [
+    4,
+    0,
+    0.92
+   ],
+   [
+    4,
+    1,
+    0.67
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    5,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 1,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    7,
+    1,
+    0.94
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 23,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 21,
+  "examples": [
+   [
+    7,
+    1,
+    0.94
+   ],
+   [
+    8,
+    0,
+    0.25
+   ],
+   [
+    8,
+    1,
+    0.22
+   ],
+   [
+    9,
+    0,
+    0.12
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 44,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 32,
+  "examples": [
+   [
+    0,
+    0,
+    0.51
+   ],
+   [
+    0,
+    1,
+    0.51
+   ],
+   [
+    0,
+    0,
+    0.51
+   ],
+   [
+    0,
+    1,
+    0.51
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 51,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 39,
+  "examples": [
+   [
+    0,
+    0,
+    0.75
+   ],
+   [
+    0,
+    0,
+    0.75
+   ],
+   [
+    0,
+    0,
+    0.75
+   ],
+   [
+    0,
+    0,
+    0.01
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 60,
+  "next_hidden_with_room": 20,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    3,
+    0.06
+   ],
+   [
+    0,
+    4,
+    0
+   ],
+   [
+    0,
+    5,
+    0
+   ],
+   [
+    0,
+    3,
+    0.06
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "classic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 12,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 11,
+  "examples": [
+   [
+    8,
+    0,
+    0.02
+   ],
+   [
+    9,
+    0,
+    0.03
+   ],
+   [
+    10,
+    0,
+    0.04
+   ],
+   [
+    11,
+    0,
+    0.05
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 24,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 22,
+  "examples": [
+   [
+    8,
+    0,
+    0.45
+   ],
+   [
+    8,
+    1,
+    0.33
+   ],
+   [
+    9,
+    0,
+    0.24
+   ],
+   [
+    9,
+    1,
+    0.32
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 51,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 47,
+  "examples": [
+   [
+    7,
+    1,
+    0.76
+   ],
+   [
+    7,
+    2,
+    0.76
+   ],
+   [
+    7,
+    3,
+    0.76
+   ],
+   [
+    8,
+    0,
+    0.02
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 6,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 4,
+  "examples": [
+   [
+    5,
+    0,
+    0.87
+   ],
+   [
+    7,
+    0,
+    0
+   ],
+   [
+    8,
+    0,
+    0.02
+   ],
+   [
+    9,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 11,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 8,
+  "examples": [
+   [
+    5,
+    1,
+    0.95
+   ],
+   [
+    7,
+    0,
+    0
+   ],
+   [
+    7,
+    1,
+    0
+   ],
+   [
+    8,
+    0,
+    0.45
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 24,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 19,
+  "examples": [
+   [
+    5,
+    0,
+    0.87
+   ],
+   [
+    5,
+    1,
+    0.64
+   ],
+   [
+    5,
+    2,
+    0.64
+   ],
+   [
+    5,
+    3,
+    0.64
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 2,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    8,
+    0,
+    0.45
+   ],
+   [
+    8,
+    1,
+    0.33
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 2,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": [
+   [
+    8,
+    0,
+    0.45
+   ],
+   [
+    8,
+    1,
+    0.33
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 28,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 26,
+  "examples": [
+   [
+    7,
+    0,
+    0.73
+   ],
+   [
+    7,
+    1,
+    0.53
+   ],
+   [
+    8,
+    0,
+    0.24
+   ],
+   [
+    8,
+    1,
+    0.32
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 8,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 2,
+  "examples": [
+   [
+    4,
+    0,
+    0.87
+   ],
+   [
+    4,
+    1,
+    0.64
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    5,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 22,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 20,
+  "examples": [
+   [
+    8,
+    0,
+    0.45
+   ],
+   [
+    8,
+    1,
+    0.33
+   ],
+   [
+    9,
+    0,
+    0.24
+   ],
+   [
+    9,
+    1,
+    0.32
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 44,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 32,
+  "examples": [
+   [
+    0,
+    0,
+    0.66
+   ],
+   [
+    0,
+    1,
+    0.66
+   ],
+   [
+    0,
+    0,
+    0.66
+   ],
+   [
+    0,
+    1,
+    0.66
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 48,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 39,
+  "examples": [
+   [
+    0,
+    0,
+    0.33
+   ],
+   [
+    0,
+    0,
+    0.33
+   ],
+   [
+    0,
+    0,
+    0.33
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 60,
+  "next_hidden_with_room": 20,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    3,
+    0.54
+   ],
+   [
+    0,
+    4,
+    0
+   ],
+   [
+    0,
+    5,
+    0
+   ],
+   [
+    0,
+    3,
+    0.54
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-port-712x1138",
+  "style": "metallic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 16,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 32,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 67,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 9,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 18,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 36,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 9,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 9,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 36,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 5,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 5,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 30,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 33,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 45,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 40,
+  "next_hidden_with_room": 20,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    4,
+    0.06
+   ],
+   [
+    0,
+    5,
+    0
+   ],
+   [
+    0,
+    4,
+    0.06
+   ],
+   [
+    0,
+    5,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "classic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 16,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 32,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 64,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 9,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 18,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 36,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 9,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 9,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 36,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 5,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 3,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 30,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 33,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 42,
+  "examples": []
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 40,
+  "next_hidden_with_room": 20,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    4,
+    0.31
+   ],
+   [
+    0,
+    5,
+    0
+   ],
+   [
+    0,
+    4,
+    0.31
+   ],
+   [
+    0,
+    5,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "tab-s4-land-1138x712",
+  "style": "metallic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 20,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 40,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 80,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 12,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 24,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 48,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 18,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 18,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 42,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 16,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 16,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 38,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 60,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 60,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 121,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "classic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 21,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": [
+   [
+    0,
+    0,
+    0.88
+   ],
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    3,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 20,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 40,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 80,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 12,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 24,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 48,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 18,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 18,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 42,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 16,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 16,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 38,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 60,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 60,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 121,
+  "header_scrolled_away": 0,
+  "examples": []
+ },
+ {
+  "view": "fold-cover-land-882x344",
+  "style": "metallic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 21,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": [
+   [
+    0,
+    0,
+    0.86
+   ],
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    3,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 13,
+  "no_room": 0,
+  "header_scrolled_away": 14,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 26,
+  "no_room": 0,
+  "header_scrolled_away": 26,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 42,
+  "next_hidden_with_room": 16,
+  "no_room": 0,
+  "header_scrolled_away": 56,
+  "examples": [
+   [
+    6,
+    1,
+    0.85
+   ],
+   [
+    6,
+    2,
+    0.85
+   ],
+   [
+    6,
+    3,
+    0.85
+   ],
+   [
+    7,
+    1,
+    0.85
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 4,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 7,
+  "examples": [
+   [
+    3,
+    0,
+    0.55
+   ],
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    7,
+    0,
+    0
+   ],
+   [
+    9,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 7,
+  "next_hidden_with_room": 7,
+  "no_room": 0,
+  "header_scrolled_away": 11,
+  "examples": [
+   [
+    3,
+    1,
+    0.85
+   ],
+   [
+    5,
+    0,
+    0.31
+   ],
+   [
+    5,
+    1,
+    0.28
+   ],
+   [
+    7,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 28,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 28,
+  "examples": [
+   [
+    3,
+    0,
+    0.55
+   ],
+   [
+    3,
+    1,
+    0.4
+   ],
+   [
+    3,
+    2,
+    0.4
+   ],
+   [
+    3,
+    3,
+    0.4
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 4,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 4,
+  "no_room": 0,
+  "header_scrolled_away": 4,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 29,
+  "no_room": 0,
+  "header_scrolled_away": 30,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 9,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    3,
+    1,
+    0.85
+   ],
+   [
+    4,
+    0,
+    0.13
+   ],
+   [
+    4,
+    1,
+    0.09
+   ],
+   [
+    5,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 2,
+  "no_room": 0,
+  "header_scrolled_away": 2,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 24,
+  "no_room": 0,
+  "header_scrolled_away": 24,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 48,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 40,
+  "examples": [
+   [
+    0,
+    0,
+    0.65
+   ],
+   [
+    0,
+    1,
+    0.65
+   ],
+   [
+    0,
+    0,
+    0.65
+   ],
+   [
+    0,
+    1,
+    0.65
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 54,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 45,
+  "examples": [
+   [
+    0,
+    0,
+    0.89
+   ],
+   [
+    0,
+    0,
+    0.89
+   ],
+   [
+    0,
+    0,
+    0.89
+   ],
+   [
+    0,
+    0,
+    0.14
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 80,
+  "next_hidden_with_room": 20,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    2,
+    0.75
+   ],
+   [
+    0,
+    3,
+    0
+   ],
+   [
+    0,
+    4,
+    0
+   ],
+   [
+    0,
+    5,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "classic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 1,
+  "turns": 20,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 13,
+  "no_room": 0,
+  "header_scrolled_away": 13,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 2,
+  "turns": 40,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 25,
+  "no_room": 0,
+  "header_scrolled_away": 26,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "shanghai",
+  "players": 4,
+  "turns": 80,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 52,
+  "no_room": 0,
+  "header_scrolled_away": 55,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 1,
+  "turns": 12,
+  "cur_hidden": 4,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    3,
+    0,
+    0.68
+   ],
+   [
+    5,
+    0,
+    0.1
+   ],
+   [
+    7,
+    0,
+    0
+   ],
+   [
+    9,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 2,
+  "turns": 24,
+  "cur_hidden": 7,
+  "next_hidden_with_room": 6,
+  "no_room": 0,
+  "header_scrolled_away": 10,
+  "examples": [
+   [
+    3,
+    1,
+    0.81
+   ],
+   [
+    5,
+    0,
+    0.5
+   ],
+   [
+    5,
+    1,
+    0.36
+   ],
+   [
+    7,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "halveit",
+  "players": 4,
+  "turns": 48,
+  "cur_hidden": 16,
+  "next_hidden_with_room": 12,
+  "no_room": 0,
+  "header_scrolled_away": 27,
+  "examples": [
+   [
+    3,
+    0,
+    0.68
+   ],
+   [
+    3,
+    1,
+    0.49
+   ],
+   [
+    3,
+    2,
+    0.49
+   ],
+   [
+    3,
+    3,
+    0.49
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "baseball",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 4,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "golf",
+  "players": 2,
+  "turns": 18,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 3,
+  "no_room": 0,
+  "header_scrolled_away": 4,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "bobs",
+  "players": 2,
+  "turns": 42,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 29,
+  "no_room": 0,
+  "header_scrolled_away": 30,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "countup",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 9,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 6,
+  "examples": [
+   [
+    3,
+    1,
+    0.81
+   ],
+   [
+    4,
+    0,
+    0.08
+   ],
+   [
+    4,
+    1,
+    0.06
+   ],
+   [
+    5,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "hammer",
+  "players": 2,
+  "turns": 16,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 2,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "jdc",
+  "players": 2,
+  "turns": 38,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 23,
+  "no_room": 0,
+  "header_scrolled_away": 24,
+  "examples": []
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "catch40",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 48,
+  "next_hidden_with_room": 1,
+  "no_room": 0,
+  "header_scrolled_away": 40,
+  "examples": [
+   [
+    0,
+    0,
+    0.79
+   ],
+   [
+    0,
+    1,
+    0.79
+   ],
+   [
+    0,
+    0,
+    0.79
+   ],
+   [
+    0,
+    1,
+    0.79
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "c121",
+  "players": 2,
+  "turns": 60,
+  "cur_hidden": 51,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 45,
+  "examples": [
+   [
+    0,
+    0,
+    0.46
+   ],
+   [
+    0,
+    0,
+    0.46
+   ],
+   [
+    0,
+    0,
+    0.46
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "atc",
+  "players": 6,
+  "turns": 121,
+  "cur_hidden": 60,
+  "next_hidden_with_room": 20,
+  "no_room": 0,
+  "header_scrolled_away": 121,
+  "examples": [
+   [
+    0,
+    3,
+    0.11
+   ],
+   [
+    0,
+    4,
+    0
+   ],
+   [
+    0,
+    5,
+    0
+   ],
+   [
+    0,
+    3,
+    0.11
+   ]
+  ]
+ },
+ {
+  "view": "small-tablet-port-600x960",
+  "style": "metallic",
+  "game": "killer",
+  "players": 6,
+  "turns": 29,
+  "cur_hidden": 0,
+  "next_hidden_with_room": 0,
+  "no_room": 0,
+  "header_scrolled_away": 29,
+  "examples": []
+ }
+]
