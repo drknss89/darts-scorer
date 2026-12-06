@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Build dist-sec/ for the isolated SEC Firebase project (darts-scorer-security) from this checkout.
+
+Served files come from an allowlist. index.html and camera.html get the SEC project's public web config (from
+sec/firebase-web-config.json), email is switched off (MAILER/EMAILJS null) and pages are marked noindex. The build
+refuses if any served file still names the production or staging project, the production mailer, or EmailJS.
+Nothing in the repository is modified; only dist-sec/ is written."""
+import hashlib, json, os, re, shutil, sys
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+OUT = os.path.join(ROOT, "dist-sec")
+PROJECT, NUMBER = "darts-scorer-security", "77242497342"
+ALLOW = ["index.html", "camera.html", "sw.js", "manifest.webmanifest", "animation-engine.js", "halveit-anim.js",
+         "killer-skull.webp", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"]
+def die(m): sys.exit("ABORT: " + m)
+cfg_path = os.path.join(ROOT, "sec", "firebase-web-config.json")
+if not os.path.exists(cfg_path): die("sec/firebase-web-config.json is missing (the SEC project's public web config)")
+cfg = json.load(open(cfg_path))
+need = {"apiKey": r"AIza[0-9A-Za-z_\-]{35}", "authDomain": re.escape(PROJECT) + r"\.firebaseapp\.com",
+        "databaseURL": r"https://" + re.escape(PROJECT) + r"(-default-rtdb)?\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)",
+        "projectId": re.escape(PROJECT), "messagingSenderId": NUMBER, "appId": r"1:" + NUMBER + r":web:[0-9a-f]+"}
+for k, pat in need.items():
+    if not re.fullmatch(pat, str(cfg.get(k, ""))): die(f"web config field {k} is missing or not for {PROJECT}: {cfg.get(k)!r}")
+if "storageBucket" in cfg and not re.fullmatch(re.escape(PROJECT) + r"\.(appspot\.com|firebasestorage\.app)", str(cfg["storageBucket"])):
+    die(f"storageBucket is not for {PROJECT}: {cfg['storageBucket']!r}")
+# Other fields (measurementId, locationId) are ignored: only the fields above are written into the pages.
+CFG = "const FIREBASE_CONFIG = { /* SEC: darts-scorer-security only (public web config) */\n" + \
+      ",\n".join(f'  {k}: {json.dumps(cfg[k])}' for k in ["apiKey","authDomain","databaseURL","projectId","storageBucket","messagingSenderId","appId"] if k in cfg) + "\n};"
+def one(s, pat, rep, flags=0):
+    t, n = re.subn(pat, lambda m: rep, s, count=1, flags=flags)
+    if n != 1: die(f"pattern not found: {pat[:60]}")
+    return t
+shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+for f in ALLOW: shutil.copy2(os.path.join(ROOT, f), os.path.join(OUT, f))
+ROBOTS = '<meta name="robots" content="noindex, nofollow">'
+p = os.path.join(OUT, "index.html"); s = open(p, encoding="utf-8").read()
+s = one(s, r"const FIREBASE_CONFIG = \{.*?\n\};", CFG, re.S)
+s = one(s, r"const EMAILJS = \{[^\n]*", "const EMAILJS = null; /* SEC: email disabled */")
+s = one(s, r"const MAILER = \{[^\n]*", "const MAILER = null; /* SEC: production email disabled */")
+s = one(s, r"<title>Darts Scorer</title>", "<title>Darts Scorer SEC</title>\n" + ROBOTS)
+open(p, "w", encoding="utf-8").write(s)
+p = os.path.join(OUT, "camera.html"); s = open(p, encoding="utf-8").read()
+s = one(s, r"const FIREBASE_CONFIG = \{.*?\n\};", CFG, re.S)
+s = one(s, r"<title>Darts Scorer · Camera</title>", "<title>SEC – Darts Scorer · Camera</title>\n" + ROBOTS)
+open(p, "w", encoding="utf-8").write(s)
+# guards over every served file
+for f in ALLOW:
+    b = open(os.path.join(OUT, f), "rb").read()
+    for bad in (b"darts-scorer-c9db4", b"darts-scorer-staging", b"script.google.com/macros", b"service_akr7m1u", b"1060133831533", b"743665199590"):
+        if bad in b: die(f"{f} still contains {bad.decode()}")
+for f in ("index.html", "camera.html"):
+    s = open(os.path.join(OUT, f), encoding="utf-8").read()
+    if s.count(f'projectId: "{PROJECT}"') != 1: die(f"{f}: SEC projectId not present exactly once")
+    if s.count(ROBOTS) != 1: die(f"{f}: robots meta not present exactly once")
+print(f"dist-sec/ ready for {PROJECT}: {len(ALLOW)} files")
+for f in ALLOW: print(hashlib.sha256(open(os.path.join(OUT, f), "rb").read()).hexdigest() + "  " + f)

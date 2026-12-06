@@ -1,0 +1,120 @@
+# Keyless deploy of Firebase Hosting to the isolated SEC project (darts-scorer-security), issue #10.
+# Runs only for pushes to security-hardening-v1 in drknss89/darts-scorer (repository id 1447799420); the Workload
+# Identity provider enforces the same three conditions. Short-lived credentials only: no service-account keys,
+# no stored secrets. Hosting only: no database rules, no auth settings. Production and staging are never named.
+name: SEC hosting deploy (darts-scorer-security)
+
+on:
+  push:
+    branches: [security-hardening-v1]
+
+permissions: {}
+
+concurrency:
+  group: sec-hosting-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Authenticate (WIF) and deploy Hosting to darts-scorer-security
+    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && github.ref == 'refs/heads/security-hardening-v1' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SEC_PROJECT: darts-scorer-security
+      WIF_PROVIDER: projects/77242497342/locations/global/workloadIdentityPools/github-actions-security/providers/github-actions
+      SEC_SA: github-security-deployer@darts-scorer-security.iam.gserviceaccount.com
+      FIREBASE_TOOLS_VERSION: 15.37.0
+      EXPECT_REPOSITORY_ID: "1447799420"
+      EXPECT_REPOSITORY: drknss89/darts-scorer
+      EXPECT_REF: refs/heads/security-hardening-v1
+      EXPECT_EVENT: push
+    steps:
+      - name: Check out the pushed commit (no stored git credentials)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify the GitHub OIDC claims (issuer, repository id, branch, event)
+        run: python3 .github/sec/check_oidc.py
+
+      - name: Build the SEC site (offline, before any credentials)
+        id: build
+        run: |
+          # The SEC project's public web config: from the commit if present, otherwise from the SEC site's own
+          # reserved URL (public, no credentials). build_sec.py rejects any value not belonging to darts-scorer-security.
+          if [ ! -f sec/firebase-web-config.json ]; then
+            mkdir -p sec
+            if curl -fsS --max-time 20 https://darts-scorer-security.web.app/__/firebase/init.json -o sec/firebase-web-config.json; then
+              echo "Web config read from https://darts-scorer-security.web.app/__/firebase/init.json"
+            else
+              rm -f sec/firebase-web-config.json
+            fi
+          fi
+          if [ -f sec/firebase-web-config.json ] && python3 tools/build_sec.py; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Deploy skipped::No valid web config for darts-scorer-security. Authentication is still tested; nothing is deployed."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation, 10-minute token)
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SEC_SA }}
+          project_id: darts-scorer-security
+          token_format: access_token
+          access_token_lifetime: 600s
+          create_credentials_file: true
+          export_environment_variables: true
+
+      - name: Verify the short-lived identity and read-only Hosting access
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          info=$(curl -fsS --data-urlencode "access_token=$ACCESS_TOKEN" https://oauth2.googleapis.com/tokeninfo)   # token in the body, not the URL
+          python3 - "$info" <<'PY'
+          import json, sys
+          i = json.loads(sys.argv[1])
+          print({k: i.get(k) for k in ("email", "expires_in", "scope")})
+          assert i.get("email") == "github-security-deployer@darts-scorer-security.iam.gserviceaccount.com", "STOP: unexpected identity"
+          assert int(i.get("expires_in", 0)) <= 600, "STOP: token lives longer than 10 minutes"
+          print("Identity: SEC deploy service account, short-lived token.")
+          PY
+          code=$(curl -sS -o sites.json -w '%{http_code}' -H "Authorization: Bearer $ACCESS_TOKEN" \
+            "https://firebasehosting.googleapis.com/v1beta1/projects/${SEC_PROJECT}/sites")
+          if [ "$code" != 200 ]; then echo "STOP: listing Hosting sites of ${SEC_PROJECT} returned HTTP $code"; cat sites.json; exit 1; fi
+          python3 -c 'import json; s=json.load(open("sites.json")).get("sites",[]); print("Hosting sites:", [x.get("name") for x in s]); assert any(x.get("name","").endswith("/sites/darts-scorer-security") for x in s), "STOP: default site darts-scorer-security not found"'
+          rm -f sites.json
+
+      - name: Install Firebase CLI (pinned version, no install scripts)
+        if: steps.build.outputs.deploy == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/fbt" && cd "$RUNNER_TEMP/fbt"
+          npm install --no-save --no-audit --no-fund --ignore-scripts "firebase-tools@${FIREBASE_TOOLS_VERSION}"
+          "$RUNNER_TEMP/fbt/node_modules/.bin/firebase" --version
+
+      - name: Deploy Hosting to darts-scorer-security only
+        if: steps.build.outputs.deploy == 'true'
+        run: |
+          "$RUNNER_TEMP/fbt/node_modules/.bin/firebase" deploy --only hosting \
+            --project darts-scorer-security --config firebase.sec.json --non-interactive \
+            --message "security-hardening-v1 ${GITHUB_SHA}"
+
+      - name: Verify the served site matches this build
+        if: steps.build.outputs.deploy == 'true'
+        run: |
+          set -euo pipefail
+          for f in index.html camera.html sw.js manifest.webmanifest; do
+            want=$(sha256sum "dist-sec/$f" | cut -d' ' -f1)
+            got=$(curl -fsS "https://darts-scorer-security.web.app/$f?v=${GITHUB_SHA}" | sha256sum | cut -d' ' -f1)
+            [ "$want" = "$got" ] || { echo "STOP: served $f differs from the build"; exit 1; }
+            echo "served $f = build ($want)"
+          done
+          echo "Deployed commit ${GITHUB_SHA} to https://darts-scorer-security.web.app"

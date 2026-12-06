@@ -10,3 +10,5 @@ tests/phase4/out/
 tests/phase4b/out/
 tests/phase5/out/
 tests/phase6/out/
+dist-sec/
+gha-creds-*.json
