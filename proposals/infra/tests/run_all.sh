@@ -3,9 +3,9 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 rc=0
-for t in test_darts_infra.py test_ci.py test_workflow_steps.py; do
+for t in test_darts_infra.py test_ci.py test_workflow_steps.py test_github_inspect.py; do
   echo "== $t"; python3 -W ignore "$t" 2>&1 | tail -4 || rc=1
   python3 -W ignore "$t" >/dev/null 2>&1 || rc=1
 done
-bash -n ../github-settings.sh && echo "== github-settings.sh: syntax OK" || rc=1
+python3 -m py_compile ../github_inspect.py && echo "== github_inspect.py compiles" || rc=1
 exit $rc
