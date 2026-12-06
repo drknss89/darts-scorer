@@ -743,6 +743,10 @@ html[data-keypad]:not([data-keypad="classic"]) .game.tapset .side .big:not(.reve
 /* Column headers stay in place while the rounds scroll (below the sticky target banner, whose height JS puts in --bt-h). */
 .board .ht tr:first-child th,.board .hist tr:first-child th{position:sticky;top:var(--bt-h,0px);z-index:2;background:var(--bg)}
 .board.bt-free .bigtarget{position:relative}
+/* The current round keeps one height while players fill it in: empty cells reserve the "+N" line and the total line,
+   so the board doesn't shift when the next player starts the same round. */
+.ht tr.cur td:not(.rt):empty::before{content:"\00a0";display:block;font-size:14px;line-height:1}
+.ht tr.cur td:not(.rt):empty::after{content:"\00a0"}
 .mid .mode-stack{display:grid;justify-items:center}
 .mid .mode-stack > span{grid-area:1/1;white-space:nowrap}
 .mid .mode-stack > .mode-size{visibility:hidden}
@@ -1164,7 +1168,7 @@ const app = document.getElementById("app");
 
 let settings = { game:"501", inMode:"straight", outMode:"double", points:true, lives:3, shRounds:7, cuRounds:8, coAttempts:10, legStart:"alt", firstThrow:"0", hammerMode:"open", sets:1, legs:3, emails:[], players:["Home","Away"], teams:"0", teamOf:[] };
 let match = null, hist = [], screen = "setup", dialog = null, entry = "", pending = null, mod = 1;
-let boardSig = "", boardH = -1, boardFresh = true;   /* scoreboard scrolling state (syncBoard) */
+let boardSig = "", boardH = -1, boardFresh = true, boardKeep = null;   /* scoreboard scrolling state (syncBoard) */
 
 /* ---------- storage ---------- */
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:hist.slice(-60)})); }catch(e){} recordIfOver(); if(online && screen==="game") pushState(); }
@@ -4436,8 +4440,7 @@ function renderGame(){
     <div class="board ${isCricket(match.game) ? "fit" : ""}" id="board">${cog ? renderCOBoard() : x01 ? render01Board() : kil ? renderKillerBoard() : hv ? renderHalveBoard() : rg ? renderRGBoard() : renderCricketBoard()}</div>
     ${renderBar()}${cog ? renderCODock() : x01 ? render01Dock() : kil ? renderKillerDock() : hv ? renderHalveDock() : rg ? renderRGDock() : renderCricketDock()}</div>${renderOverlay()}`;
   if(prefs.keypadStyle!=="classic"&&prefs.anim&&!prefs.animReduced&&previousActive!==undefined&&previousActive!==String(match.cur)&&!match.over){app.querySelector(".game .side.active")?.classList.add("gp-enter");}
-  const nb = document.getElementById("board"); if(nb) nb.scrollTop = keepTop;   /* positioned by syncBoard() after fitGame() */
-  boardFresh = !oldBoard;
+  boardKeep = keepTop; boardFresh = !oldBoard;   /* restored and positioned by syncBoard(), after fitGame() sets the zoom */
 }
 /* ---------- scoreboard scrolling (round tables: Shanghai, Halve-It, Baseball, Golf, Bob's 27, Count-Up, Hammer, JDC,
    checkout practice; per-player rows: Around the Clock, Killer; X01 history) ----------
@@ -4454,6 +4457,7 @@ function syncBoard(force){
   const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
   const c = document.getElementById("hcur") || b.querySelector(".atc .pr.on, .kr.active");   /* round row, or the thrower's row */
   b.style.maxHeight = "";
+  if(boardKeep !== null){ b.scrollTop = boardKeep; boardKeep = null; }
   const zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;            /* CSS zoom on tablets (fitGame) */
   /* Landscape grid: the board's grid area can run past the bottom of the game screen (which clips it). Keep the
      board inside what is on screen, so every round can be scrolled to. */
@@ -4490,8 +4494,8 @@ function boardReveal(c, withNext){
   const n = withNext ? c.nextElementSibling : null;
   if(n && (n.tagName==="TR" || n.classList.contains("pr") || n.classList.contains("kr"))){ const nr = n.getBoundingClientRect(); if(nr.bottom - lo <= bot - top - 2*m) hi = nr.bottom; }
   let d = 0;
-  if(hi > bot - m || lo < top + m) d = hi - (bot - m);        /* show current (+ next) at the bottom, earlier rounds above */
-  if(lo - d < top + m) d = lo - (top + m);                     /* never push the current round under the headers */
+  if(hi > bot + .5 || lo < top - .5) d = hi - (bot - m);     /* clipped: show current (+ next) at the bottom, earlier rounds above */
+  if(d && lo - d < top + m) d = lo - (top + m);                /* never push the current round under the headers */
   if(Math.abs(d) >= 1) b.scrollTop += d / zf;
 }
 /* scale the game screen to fill tablets and unfolded phones */
