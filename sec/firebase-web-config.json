@@ -1,0 +1,9 @@
+{
+  "apiKey": "AIzaSyC5tVclrrU2KTjJLFK6V4KCho8ju_NNiuA",
+  "authDomain": "darts-scorer-security.firebaseapp.com",
+  "databaseURL": "https://darts-scorer-security-default-rtdb.firebaseio.com",
+  "projectId": "darts-scorer-security",
+  "storageBucket": "darts-scorer-security.firebasestorage.app",
+  "messagingSenderId": "77242497342",
+  "appId": "1:77242497342:web:ea849417520f15f4d3146f"
+}

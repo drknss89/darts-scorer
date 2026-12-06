@@ -45,7 +45,7 @@ open(p, "w", encoding="utf-8").write(s)
 # guards over every served file
 for f in ALLOW:
     b = open(os.path.join(OUT, f), "rb").read()
-    for bad in (b"darts-scorer-c9db4", b"darts-scorer-staging", b"script.google.com/macros", b"service_akr7m1u", b"1060133831533", b"743665199590"):
+    for bad in (b"darts-scorer-c9db4", b"darts-scorer-staging", b"script.google.com/macros", b"service_akr7m1u", b"1060133831533", b"743665199590", b"AIzaSyC8Sr2pECf2HQO8fUOI8vSeaainMrXQUSs"):
         if bad in b: die(f"{f} still contains {bad.decode()}")
 for f in ("index.html", "camera.html"):
     s = open(os.path.join(OUT, f), encoding="utf-8").read()

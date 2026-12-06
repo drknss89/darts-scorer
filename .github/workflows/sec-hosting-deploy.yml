@@ -105,7 +105,8 @@ jobs:
       - name: Deploy Hosting to darts-scorer-security only
         if: steps.build.outputs.deploy == 'true'
         run: |
-          "$RUNNER_TEMP/fbt/node_modules/.bin/firebase" deploy --only hosting \
+          python3 -c 'import json,sys; s=json.load(open("firebase.sec.json"))["hosting"].get("site"); print("Hosting site:", s); sys.exit(0 if s=="darts-scorer-security" else "STOP: firebase.sec.json must target site darts-scorer-security")'
+          "$RUNNER_TEMP/fbt/node_modules/.bin/firebase" deploy --only hosting:darts-scorer-security \
             --project darts-scorer-security --config firebase.sec.json --non-interactive \
             --message "security-hardening-v1 ${GITHUB_SHA}"
 
@@ -119,4 +120,16 @@ jobs:
             [ "$want" = "$got" ] || { echo "STOP: served $f differs from the build"; exit 1; }
             echo "served $f = build ($want)"
           done
+          mkdir -p served
+          for f in index.html camera.html sw.js manifest.webmanifest animation-engine.js halveit-anim.js; do
+            curl -fsS "https://darts-scorer-security.web.app/$f?v=${GITHUB_SHA}" -o "served/$f"
+          done
+          if grep -lE 'darts-scorer-c9db4|darts-scorer-staging|script\.google\.com/macros|service_akr7m1u|AIzaSyC8Sr2pECf2HQO8fUOI8vSeaainMrXQUSs' served/*; then
+            echo "STOP: served files reference production/staging Firebase or the production mailer"; exit 1; fi
+          grep -q 'projectId: "darts-scorer-security"' served/index.html
+          grep -q 'const MAILER = null' served/index.html && grep -q 'const EMAILJS = null' served/index.html
+          grep -q '<title>Darts Scorer SEC</title>' served/index.html
+          grep -q 'name="robots" content="noindex, nofollow"' served/index.html
+          curl -fsSI "https://darts-scorer-security.web.app/?v=${GITHUB_SHA}" | grep -i '^x-robots-tag'
+          echo "Served assets: SEC config, SEC title, email disabled, noindex, no production/staging references."
           echo "Deployed commit ${GITHUB_SHA} to https://darts-scorer-security.web.app"
