@@ -148,6 +148,32 @@ def classify(code, out, err, want_json):
     try: return Res("OK", json.loads(out) if out.strip() else None)
     except ValueError: return Res("ERROR", detail="unparseable output (possibly truncated)")
 
+DENY_CATEGORIES = [("API_DISABLED", r"SERVICE_DISABLED|has not been used in project|API .* is disabled|it is disabled"),
+                   ("PERMISSION_DENIED", r"\bPERMISSION_DENIED\b|\b403\b|does not have .*permission"),
+                   ("SYNTAX", r"INVALID_ARGUMENT|unrecognized arguments|[Ii]nvalid (choice|value)|argument --|\b400\b"),
+                   ("UNSUPPORTED_RESOURCE", r"\bNOT_FOUND\b|\b404\b|not supported|UNIMPLEMENTED"),
+                   ("UNAUTHENTICATED", r"UNAUTHENTICATED|\b401\b|reauthenticat|gcloud auth login")]
+
+def deny_category(err):
+    for name, rx in DENY_CATEGORIES:
+        if re.search(rx, err or ""): return name
+    return "OTHER"
+
+def deny_policies(g, num):
+    """Revision 7: list deny policies on cloudresourcemanager.googleapis.com/projects/<NUMBER> (the documented gcloud
+    form). Exit 0 with '[]', or exit 0 with no output AND gcloud's 'Listed 0 items.' notice, is an empty list.
+    Anything else is NOT a pass: error -> category (API_DISABLED, PERMISSION_DENIED, SYNTAX, UNSUPPORTED_RESOURCE,
+    UNAUTHENTICATED, OTHER); exit 0 with empty output and no notice, or unparseable output -> EMPTY_UNCONFIRMED/MALFORMED."""
+    code, out, err = g.runner(["iam", "policies", "list", "--attachment-point=cloudresourcemanager.googleapis.com/projects/%s" % num,
+                               "--kind=denypolicies", "--format=json"])
+    if code != 0: return Res(deny_category(err), detail=redact((err or "").strip().splitlines()[-1][:200] if (err or "").strip() else "exit %d" % code))
+    if not (out or "").strip():
+        return Res("OK", []) if re.search(r"Listed 0 items", err or "") else Res("EMPTY_UNCONFIRMED", detail="exit 0 without output or 'Listed 0 items.'")
+    try: d = json.loads(out)
+    except ValueError: return Res("MALFORMED", detail="unparseable output")
+    if not isinstance(d, list): return Res("MALFORMED", detail="expected a JSON list")
+    return Res("OK", [x.get("name", "?").split("/")[-1] for x in d])
+
 class Gcloud:
     def __init__(self, runner=None): self.runner = runner or self._run
     @staticmethod
@@ -257,11 +283,10 @@ def _inventory(g, rep, key, pid, num, P):
                 d = g.read("iam", "roles", "describe", rn, "--project", pid, kind="obj")
                 P["roles"][rn] = d.data if d.ok else {"_status": d.status}
                 if not d.ok: rep.unverified("custom role %s/%s" % (pid, rn), d)
-        d = g.read("iam", "policies", "list", "--attachment-point=cloudresourcemanager.googleapis.com/projects/" + pid,
-                   "--kind=denypolicies", kind="list")
+        d = deny_policies(g, num)
         P["status"]["deny"] = d.status
-        if d.ok: P["deny"] = [x.get("name", "?").split("/")[-1] for x in d.data]
-        else: rep.add("UNVERIFIED", "%s IAM deny policies (deny only removes access; informational)" % pid, "%s" % d.status, False)
+        if d.ok: P["deny"] = d.data
+        else: rep.add("UNVERIFIED", "%s IAM deny policies could not be listed" % pid, "%s: %s" % (d.status, d.detail), True)
         r = g.read("services", "list", "--enabled", "--project", pid, kind="list"); P["status"]["apis"] = r.status
         if r.ok: P["apis"] = sorted(x.get("config", {}).get("name") or x.get("name", "").split("/")[-1] for x in r.data)
         else: rep.unverified("%s enabled APIs" % pid, r)
@@ -364,6 +389,22 @@ def relevant_findings(key, pid, P):
                     if k == "google-managed service agent": continue
                     out.append(("d", e, b["role"], m, b.get("condition"), "%s may act as %s via %s" % (k, "<a service account in this project>", b["role"])))
     return [(c, finding_id(pid, sc, r, m, cond), why) for c, sc, r, m, cond, why in out], sorted(agents)
+
+def finding_details(key, pid, P):
+    """Same findings with their raw members, for the owner's private review tool only (never written to reports)."""
+    rows, _ = relevant_findings(key, pid, P)
+    det = []
+    for b in (P.get("iam") or {}).get("bindings", []):
+        for m in b.get("members", []):
+            det.append(("project", b["role"], m, b.get("condition")))
+    for e, s_ in (P.get("sas") or {}).items():
+        for b in (s_.get("iam") or {}).get("bindings", []):
+            for m in b.get("members", []): det.append((e, b["role"], m, b.get("condition")))
+    by_id = {finding_id(pid, sc, r, m, c): (sc, r, m, c) for sc, r, m, c in det}
+    users = sorted({m for b in (P.get("iam") or {}).get("bindings", []) if b["role"] in PRIV_ROLES for m in b.get("members", [])
+                    if m.startswith("user:")})
+    if len(users) > 1: by_id[finding_id(pid, "project", "privileged", "%d users" % len(users), None)] = ("project", "privileged", users, None)
+    return [(c, fid, why, by_id.get(fid)) for c, fid, why in rows]
 
 def effective_access_report(snap, rep):
     """Revision 5/6: indicators from direct policies, and a BLOCKING relevance gate for cross-environment access."""
@@ -478,7 +519,9 @@ def apply_changes(g, snap, rep, m=None, dry=True, phase="base"):
             else: do("api_enabled", "%s:%s" % (pid, api), ["services", "enable", api, "--project", pid])
         r = g.read("iam", "list-testable-permissions", "//cloudresourcemanager.googleapis.com/projects/" + pid, kind="list")
         if not r.ok: raise SystemExit("STOP: cannot list custom-role-supported permissions in %s (%s)" % (pid, r.status))
-        testable = {x["name"] for x in r.data if x.get("customRolesSupportLevel") != "NOT_SUPPORTED"}
+        # customRolesSupportLevel is omitted when it is SUPPORTED (the API's default enum value), so absence = SUPPORTED.
+        testable = {x["name"] for x in r.data if x.get("customRolesSupportLevel", "SUPPORTED") in ("SUPPORTED", "TESTING")
+                    and not x.get("onlyInPredefinedRoles")}
         for role in roles_for(key, phase):
             perms = ROLE_PERMS[role]
             bad = [x for x in perms if x not in testable]

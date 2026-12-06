@@ -73,5 +73,35 @@ class OwnerChecks(unittest.TestCase):
         for what in ("gh still logged in", "helper still configured", "git-credentials"): self.assertIn(what, out)
         self.assertNotIn("q" * 10, out + log); self.assertNotIn("gho_*", out + log)
 
+class O4Parser(unittest.TestCase):
+    """Regression for the Phase I1 / revision 6 O4 discrepancy."""
+    def setUp(self):
+        import sys; sys.path.insert(0, os.path.join(INFRA, "inspect")); import checks_lib; self.L = checks_lib
+    def test_root_cause_value_format_has_empty_level_for_supported(self):
+        observed = "firebasehosting.sites.get\t\nfirebasehosting.sites.update\t\n"   # value(name,customRolesSupportLevel), level omitted
+        awk = subprocess.run(["bash", "-c", "printf '%s' \"$1\" | awk -v p=firebasehosting.sites.get '$1==p{print $2}'", "_", observed],
+                             capture_output=True, text=True).stdout.strip()
+        self.assertEqual(awk, "", "the revision 6 parser saw an empty level and reported 'missing'")
+        ok, line = self.L.o4(observed); self.assertFalse(ok); self.assertIn("not JSON", line)
+    def test_metadata_classification(self):
+        J = lambda **kw: json.dumps([dict({"name": "firebasehosting.sites.get"}, **kw.get("g", {})), dict({"name": "firebasehosting.sites.update"}, **kw.get("u", {}))])
+        ok, line = self.L.o4(J()); self.assertTrue(ok); self.assertIn("field omitted = API default", line)
+        self.assertTrue(self.L.o4(J(u={"customRolesSupportLevel": "TESTING"}))[0])
+        self.assertTrue(self.L.o4(J(g={"customRolesSupportLevel": "SUPPORTED"}))[0])
+        for bad in ({"customRolesSupportLevel": "NOT_SUPPORTED"}, {"customRolesSupportLevel": "SOMETHING_NEW"}, {"onlyInPredefinedRoles": True}):
+            self.assertFalse(self.L.o4(J(u=bad))[0], bad)
+        self.assertFalse(self.L.o4(json.dumps([{"name": "firebasehosting.sites.getIamPolicy"}, {"name": "firebasehosting.sites.update"}]))[0], "no substring match")
+        for junk in ("", "{}", "null", "[1, 2]"): self.assertFalse(self.L.o4(junk)[0], junk)
+
+class O4EndToEnd(OwnerChecks):
+    def test_observed_real_shape_passes_and_value_format_fails_closed(self):
+        code, out, _ = self.run_(); self.assertEqual(self.status(out, "O4"), "PASS"); self.assertIn("API default", out)
+        code, out, _ = self.run_(scenario={"raw_o4": "firebasehosting.sites.get\t\nfirebasehosting.sites.update\t\n"})
+        self.assertEqual(self.status(out, "O4"), "FAIL"); self.assertIn("not JSON", out)
+        src = open(os.path.join(INFRA, "inspect", "owner_checks.sh")).read(); self.assertNotIn("value(name,customRolesSupportLevel)", src)
+    test_all_pass_and_summary_is_short_and_private = test_never_reads_production_auth_or_database = None
+    test_wrong_commit_bad_argument_and_dirty_tree = test_unsupported_hosting_permission_fails_o3_and_o4 = None
+    test_relevant_finding_blocks_until_accepted = test_o6_detects_only_the_drknss89_cli_login = None
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

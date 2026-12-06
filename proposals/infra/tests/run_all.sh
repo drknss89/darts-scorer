@@ -3,7 +3,7 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 rc=0
-for t in test_darts_infra.py test_ci.py test_recovery.py test_monitor.py test_trust.py test_isolation.py test_owner_checks.py test_workflow_steps.py test_github_inspect.py; do
+for t in test_darts_infra.py test_ci.py test_recovery.py test_monitor.py test_trust.py test_isolation.py test_owner_checks.py test_review.py test_workflow_steps.py test_github_inspect.py; do
   echo "== $t"; python3 -W ignore "$t" 2>&1 | tail -4 || rc=1
   python3 -W ignore "$t" >/dev/null 2>&1 || rc=1
 done

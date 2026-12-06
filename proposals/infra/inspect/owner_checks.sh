@@ -11,7 +11,7 @@
 #   O1 checkout is exactly the reviewed commit and clean
 #   O2 Google Cloud inventory incl. cross-environment relevance gate      (darts_infra.py inspect)
 #   O3 base plan: STG 14, SEC 6, LIVE 0 expected                           (darts_infra.py plan --phase base)
-#   O4 custom-role SUPPORT METADATA of the 2 Hosting permissions          (metadata only; deploy/rollback proof is H3/H4)
+#   O4 custom-role SUPPORT METADATA of the 2 Hosting permissions (JSON; omitted level = SUPPORTED default; metadata only)
 #   O6 temporary GitHub CLI login for drknss89 removed                    (yes/no only; no token is read)
 #
 # Owner-accepted findings from O2 (ids it prints) can be passed as:  ACCEPT_BINDINGS="id1 id2" bash ...owner_checks.sh <sha>
@@ -52,15 +52,13 @@ s=$(cnt darts-scorer-staging); e=$(cnt darts-scorer-security); l=$(cnt darts-sco
 if [ $rc -eq 0 ] && [ "$s" = 14 ] && [ "$e" = 6 ] && [ "$l" = 0 ]; then ST[O3]=PASS; DT[O3]="STG 14, SEC 6, LIVE 0 (nothing changed)"
 elif [ $rc -ne 0 ]; then ST[O3]=FAIL; DT[O3]="plan did not complete (exit $rc); see log"
 else ST[O3]=FAIL; DT[O3]="unexpected counts STG $s, SEC $e, LIVE $l (expected 14/6/0); review before I2"; fi
-# ---- O4
-detail O4; o4=$(gcloud iam list-testable-permissions //cloudresourcemanager.googleapis.com/projects/darts-scorer-staging \
-  --filter='name:(firebasehosting.sites.get OR firebasehosting.sites.update)' --format='value(name,customRolesSupportLevel)' 2>>"$log"); rc=$?
-printf '%s\n' "$o4" >> "$log"
-lvl(){ printf '%s\n' "$o4" | awk -v p="$1" '$1==p{print $2}'; }
-g=$(lvl firebasehosting.sites.get); u=$(lvl firebasehosting.sites.update)
-if [ $rc -eq 0 ] && [[ "$g" =~ ^(SUPPORTED|TESTING)$ ]] && [[ "$u" =~ ^(SUPPORTED|TESTING)$ ]]; then
-  ST[O4]=PASS; DT[O4]="sites.get=$g sites.update=$u (metadata only; not proof that deploy/rollback works)"
-else ST[O4]=FAIL; DT[O4]="sites.get=${g:-missing} sites.update=${u:-missing} (exit $rc): decision H5 before I2, no admin fallback"; fi
+# ---- O4 (revision 7: JSON + explicit metadata; the value() format printed an empty level for SUPPORTED)
+detail O4; o4json=$(gcloud iam list-testable-permissions //cloudresourcemanager.googleapis.com/projects/darts-scorer-staging \
+  --filter='name:(firebasehosting.sites.get OR firebasehosting.sites.update)' --format=json 2>>"$log"); rc=$?
+printf '%s\n' "$o4json" >> "$log"
+o4line=$(printf '%s' "$o4json" | python3 proposals/infra/inspect/checks_lib.py o4); prc=$?
+if [ $rc -eq 0 ] && [ $prc -eq 0 ]; then ST[O4]=PASS; DT[O4]="$o4line (metadata only; deploy/rollback proof is H3/H4)"
+else ST[O4]=FAIL; DT[O4]="${o4line:-no output} (gcloud exit $rc): decision H5 before I2, no admin fallback"; fi
 # ---- O6 (targeted at the temporary drknss89 GitHub CLI login only; prints nothing secret)
 detail O6; left=()
 if command -v gh >/dev/null 2>&1 && gh auth status --hostname github.com 2>&1 | grep -qE '(account|as) drknss89\b'; then left+=("gh still logged in as drknss89"); fi

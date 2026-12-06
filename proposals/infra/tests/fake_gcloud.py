@@ -46,9 +46,12 @@ class FakeCloud:
     def _dispatch(self, a, opt, pid):
         J = lambda o: (0, json.dumps(o), "")
         if a[:3] == ["iam", "policies", "list"]:
-            att = [x for x in a if x.startswith("--attachment-point=")][0].split("/")[-1]
-            if ("deny", att) in getattr(self, "deny_fail", set()): return (1, "", "ERROR: PERMISSION_DENIED")
-            return J(getattr(self, "deny", {}).get(att, []))
+            num = [x for x in a if x.startswith("--attachment-point=")][0].split("/")[-1]
+            pid = next(p for p, v in self.p.items() if v["num"] == num)
+            mode = getattr(self, "deny_mode", {}).get(pid)
+            if mode: return mode                                   # (code, stdout, stderr) as observed in real gcloud
+            if ("deny", pid) in getattr(self, "deny_fail", set()): return (1, "", "ERROR: (gcloud.iam.policies.list) PERMISSION_DENIED: denied")
+            return J(getattr(self, "deny", {}).get(pid, []))
         if a[:2] == ["projects", "describe"]:
             P = self.p[a[2]]; d = {"projectId": a[2], "projectNumber": P["num"]}
             if P["parent"]: d["parent"] = P["parent"]

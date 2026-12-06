@@ -105,7 +105,26 @@ class T(unittest.TestCase):
         P.pop()
         self.f.deny_fail = {("deny", "darts-scorer-staging")}
         code, out = run(self.f, "inspect"); self.assertIn("deny policies", out)
-        self.assertEqual(code, 0, "deny-policy read failure is informational, not blocking")
+        self.assertEqual(code, 2, "revision 7: a deny-policy read failure is never a pass")
+
+    def test_deny_policy_outputs_and_error_categories(self):
+        ok = {"[]": None, "": "Listed 0 items.\n"}
+        for out, err in ok.items():
+            f = FakeCloud(); f.deny_mode = {p: (0, out, err or "") for p in f.p}
+            code, txt = run(f, "inspect"); self.assertEqual(code, 0, (out, txt)); self.assertIn("IAM deny policies — 0", txt)
+        cases = {"API_DISABLED": "ERROR: (gcloud.iam.policies.list) PERMISSION_DENIED: Identity and Access Management (IAM) API has not been used in project 1 before or it is disabled. SERVICE_DISABLED",
+                 "PERMISSION_DENIED": "ERROR: (gcloud.iam.policies.list) PERMISSION_DENIED: Permission 'iam.denypolicies.list' denied",
+                 "SYNTAX": "ERROR: (gcloud.iam.policies.list) INVALID_ARGUMENT: Invalid attachment point",
+                 "UNSUPPORTED_RESOURCE": "ERROR: (gcloud.iam.policies.list) NOT_FOUND: Requested entity was not found.",
+                 "UNAUTHENTICATED": "ERROR: (gcloud.iam.policies.list) There was a problem refreshing your current auth tokens; run gcloud auth login",
+                 "OTHER": "ERROR: something unexpected"}
+        for cat, err in cases.items():
+            f = FakeCloud(); f.deny_mode = {"darts-scorer-staging": (1, "", err)}
+            code, txt = run(f, "inspect"); self.assertEqual(code, 2, cat); self.assertIn("deny policies could not be listed — %s" % cat, txt)
+        for out, err, cat in (("", "", "EMPTY_UNCONFIRMED"), ("{oops", "", "MALFORMED"), ('{"a": 1}', "", "MALFORMED")):
+            f = FakeCloud(); f.deny_mode = {"darts-scorer-security": (0, out, err)}
+            code, txt = run(f, "inspect"); self.assertEqual(code, 2, cat); self.assertIn(cat, txt)
+        f = FakeCloud(); run(f, "inspect")
 
     def test_cross_environment_relevance_blocks_until_owner_accepts(self):
         import re as _re

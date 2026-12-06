@@ -8,9 +8,18 @@ from fake_gcloud import FakeCloud
 sc = json.loads(os.environ.get("FAKE_SCENARIO", "{}"))
 args = sys.argv[1:]
 if args[:2] == ["iam", "list-testable-permissions"] and any(a.startswith("--filter") for a in args):
-    lv = sc.get("hosting_support", {"firebasehosting.sites.get": "SUPPORTED", "firebasehosting.sites.update": "SUPPORTED"})
+    if "raw_o4" in sc: sys.stdout.write(sc["raw_o4"]); sys.exit(sc.get("o4_exit", 0))
+    # real API shape: customRolesSupportLevel is OMITTED when SUPPORTED (default enum value)
+    lv = sc.get("hosting_support", {"firebasehosting.sites.get": None, "firebasehosting.sites.update": None})
+    out = []
     for p in ("firebasehosting.sites.get", "firebasehosting.sites.update"):
-        if lv.get(p): print("%s\t%s" % (p, lv[p]))
+        if p not in lv: continue
+        e = {"name": p, "stage": "GA", "title": p}
+        if lv[p]: e["customRolesSupportLevel"] = lv[p]
+        out.append(e)
+    if "--format=json" in args: print(json.dumps(out, indent=2))
+    else:
+        for e in out: print("%s\t%s" % (e["name"], e.get("customRolesSupportLevel", "")))   # what value() printed in revision 6
     sys.exit(sc.get("o4_exit", 0))
 f = FakeCloud()
 f.p["darts-scorer-security"]["apis"] |= {"iamcredentials.googleapis.com", "sts.googleapis.com", "cloudresourcemanager.googleapis.com",

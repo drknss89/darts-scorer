@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 6 separates the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -215,30 +215,31 @@ Each line is a **separate explicit approval**. Stop and report after each step.
 6. For emergencies or unresolved writes: PRs to `ci/rules-resolutions.json`; the §13 procedure.
 7. Activate the non-production ruleset (I10).
 
-## 12. Read-only owner checks (one command; replace `<SHA>` with the revision commit in the report)
+## 12. Owner commands (revision 7), in three groups
+Check out the reviewed commit once:
 ```
 cd ~/darts-prop 2>/dev/null || git clone https://github.com/drknss89/darts-scorer.git ~/darts-prop && cd ~/darts-prop
 git fetch origin <SHA> && git checkout --detach <SHA>
-bash proposals/infra/inspect/owner_checks.sh <SHA>
 ```
-**What it runs:**
 
-| Check | Required result |
-|---|---|
-| O1 | the checkout is exactly `<SHA>` and clean |
-| O2 | `inspect`: no failure, nothing unverified, and no unreviewed cross-environment finding |
-| O3 | base plan exactly STG 14, SEC 6, LIVE 0 |
-| O4 | custom-role **support metadata** of the two Hosting permissions. This is not a deploy proof |
-| O6 | no leftover drknss89 GitHub CLI login |
+**A. Sanitized: the output may be pasted into the issue**
+```
+bash proposals/infra/inspect/owner_checks.sh <SHA>          # O1–O4 + O6: summary + OVERALL; detail in a private log
+python3 proposals/infra/inspect/review_findings.py          # the blocking findings, classified without identities (§22)
+python3 proposals/infra/inspect/diagnose_deny.py            # deny-policy listing per project and form, error classes (§23)
+```
+`owner_checks.sh` prints one line per check and `OVERALL PASS|FAIL`; exit 0 only if every check passes.
 
-- **Output:** the terminal shows one line per check plus `OVERALL PASS|FAIL`. Exit 0 **only** when every check passes; any FAIL, UNVERIFIED or unexpected count gives OVERALL FAIL and exit 1.
-- **Log:** full detail goes to `~/darts-owner-checks/<time>.log` (folder 700, file 600). Tokens, e-mails, identifiers and service-account names other than ours are never printed.
-- **It does not run O5** and reads no production Auth accounts, e-mails, identifiers or database contents.
-- **Findings Ryan has reviewed** (ids printed in the log, §17) can be passed back as `ACCEPT_BINDINGS="id1 id2" bash …/owner_checks.sh <SHA>`.
+**B. Private: on your own terminal only; never paste, screenshot or save**
+```
+python3 proposals/infra/inspect/review_findings.py --private-identities     # adds e-mail addresses; refuses to write to a file or pipe
+```
+Plus the console and audit-log steps in §22. After the review, re-run A with only the ids you accepted:
+`ACCEPT_BINDINGS="id1 id2" bash proposals/infra/inspect/owner_checks.sh <SHA>`
 
-**O5 is separate:**
-- `python3 proposals/infra/inspect/staging_isolation.py` reads staging only.
-- `--compare-production` additionally reads production Auth ids and e-mails, after a typed confirmation. It needs separate explicit approval.
+**C. Separately gated: production user data stays separate**
+- `python3 proposals/infra/inspect/staging_isolation.py` reads staging only (§17).
+- `--compare-production` needs its own explicit approval.
 
 ## 13. Rollback and emergency containment
 **Containment, fastest first:**
@@ -266,16 +267,17 @@ bash proposals/infra/inspect/owner_checks.sh <SHA>
 ## 14. Tests (`tests/run_all.sh`; local, mocked and adversarial; nothing real)
 | Suite | Tests |
 |---|---|
-| setup tool incl. phases, gate, Hosting role, relevance gate | 42 |
+| setup tool incl. phases, gate, Hosting role, relevance gate, deny-policy classes | 43 |
 | CI tools incl. Hosting rollback-previous | 19 |
 | rules release, evidence, unresolved writes, attestation, integrity, overlap check | 47 |
 | deployment monitor | 8 |
 | trust boundary (WIF matrix, build, target, evidence schema, patch, permission self-check incl. failure kinds) | 22 |
 | staging data indicator check | 7 |
-| owner checks script end to end (stub gcloud/gh) | 6 |
+| owner checks script end to end (stub gcloud/gh) + O4 parser regression | 9 |
 | workflow static (incl. scopes for the self-check, rollback job) | 9 |
 | GitHub inspection incl. gates | 11 |
-| **Total** | **171** |
+| findings review aid + deny diagnosis | 7 |
+| **Total** | **182** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -412,6 +414,9 @@ Evidence labels:
 
 **Proof plan** (non-production; STG Hosting only; SEC Hosting untouched):
 - **H1 (O4, read-only):** both permissions are SUPPORTED or TESTING for custom roles in `darts-scorer-staging`. **This is metadata only.** It proves neither deploy nor rollback; only H3 and H4 do.
+  - **Revision 7 fix:** O4 now reads JSON. The API **omits** `customRolesSupportLevel` when it is SUPPORTED (the default enum value), so the revision 6 `value(name,customRolesSupportLevel)` output had an empty second column, and its awk parser reported "missing".
+  - Rules: exact names; an absent level means SUPPORTED, and is shown as such; TESTING is allowed; NOT_SUPPORTED, `onlyInPredefinedRoles` or unparseable output → FAIL.
+  - `darts_infra.py plan` applies the same rule. Regression tests use the observed output shape.
 - **H2 (I2):** `verify --phase base` shows the role is exact, bound unconditionally to `github-stg-hosting` only, and impersonable only from `stg-hosting-live` and `stg-hosting-preview`.
 - **H3 (I8, first run, preview channel only):** right after authentication, `perm_check.py --profile stg-hosting` calls `testIamPermissions` (side-effect free; the token carries the `cloud-platform` scope it needs) and requires:
   - exactly `sites.get` + `sites.update` on STG;
@@ -457,27 +462,29 @@ Rules phase: 8 (4 per project), only after I3 and I5. The run is resumable (`app
 6. **Defaults confirmed good** ([Owner]): workflow token read-only by default; Actions cannot approve PRs.
 7. **Deployment-record creator assumption:** see §15. Verified in I7 before any reliance.
 
-## 20. Cleanup of the temporary GitHub CLI login in Cloud Shell (targeted; revision 6)
-Claude never reads, displays or requests the token. Ryan does these steps. They touch **only** the drknss89 login created by `gh auth login` in Cloud Shell, and its git helper.
+## 20. Cleanup of the temporary GitHub CLI login in Cloud Shell (targeted; updated in revision 7)
+**Done by Ryan on 2026-12-06 ([Owner]):**
+- The GitHub CLI OAuth authorization was revoked on GitHub.
+- Local logout needed `--no-revoke`, because the authorization was already revoked.
+- The helper found was exactly `!/usr/bin/gh auth git-credential`.
+- `gh auth status` now exits 1, and O6 PASSes.
 
-**1. GitHub side**
-- **Identify it:** github.com → Settings → Applications → **Authorized OAuth Apps**. Find **GitHub CLI**; its "last used" date is shown there.
-  - If you **do not** use GitHub CLI anywhere else: **Revoke**. This removes exactly this authorization.
-  - If you **do** use it elsewhere: revoking also signs those devices out. Either accept that and run `gh auth login` there again (recommended: an OAuth token does not expire by itself), or skip the revocation and rely on step 2. The token would then stay valid but would be stored nowhere.
-- **Personal access token:** if one was created for this session instead, delete **only that token** under Settings → Developer settings → Personal access tokens.
+The procedure for any future temporary login follows. Claude never reads, displays or requests the token.
 
-**2. Cloud Shell**
+**1. GitHub side:** github.com → Settings → Applications → **Authorized OAuth Apps** → **GitHub CLI** → Revoke. If GitHub CLI is used on other devices, they need `gh auth login` again. For a temporary personal access token, delete only that token.
+
+**2. Cloud Shell** (observed order: revoke first, so logout must not try to revoke again):
 ```
-gh auth logout --hostname github.com --user drknss89            # removes only this account's stored token
+gh auth logout --hostname github.com --user drknss89 --no-revoke     # removes only this account's stored token
 git config --global --get-all credential.https://github.com.helper   # shows helper names only, never a secret
-git config --global --unset credential.https://github.com.helper 'gh auth git-credential'
+git config --global --unset credential.https://github.com.helper 'gh auth git-credential'   # matches !/usr/bin/gh auth git-credential
 git config --global --unset credential.https://gist.github.com.helper 'gh auth git-credential'
 ```
-- The two `--unset` lines remove only the helper entries that `gh auth setup-git` added; other helpers stay.
-- An empty `credential.https://github.com.helper` entry may also have been added by gh. It is harmless; remove it only if the listing shows it next to the gh entry: `git config --global --unset credential.https://github.com.helper '^$'`.
-- **Do not delete** `~/.config/gh/hosts.yml`, `~/.git-credentials` or shell history wholesale.
-- Only if O6 reports a drknss89 github.com line in `~/.git-credentials`, remove just that line: `sed -i -E '\#://drknss89(:[^@]*)?@github\.com#d' ~/.git-credentials`
-- Only if O6 reports a token-like line in history, remove just those lines: `sed -i -E '/gh[opsu]_[A-Za-z0-9]{20,}/d' ~/.bash_history`, then open a new Cloud Shell tab.
+- If you log out **before** revoking, plain `gh auth logout --hostname github.com --user drknss89` is enough.
+- `gh auth setup-git` may also add an empty helper entry. Remove it only if the listing shows it: `git config --global --unset credential.https://github.com.helper '^$'`.
+- Do not delete `~/.config/gh/hosts.yml`, `~/.git-credentials` or shell history wholesale. Remove a single drknss89 line only if O6 reports one:
+  - `sed -i -E '\#://drknss89(:[^@]*)?@github\.com#d' ~/.git-credentials`
+  - `sed -i -E '/gh[opsu]_[A-Za-z0-9]{20,}/d' ~/.bash_history`
 
 **3. Verify without exposing anything:** run `owner_checks.sh` (O6 = PASS). Optionally, `gh auth status --hostname github.com >/dev/null 2>&1; echo $?` should print `1`.
 
@@ -496,3 +503,88 @@ Legacy secrets bypass IAM and Firebase rules, and no API lists them. Firebase li
 
 Any non-zero count is a cross-environment risk to review: who holds that secret? Removing a secret is a separate owner decision. If the page or the entry is not offered, report "not shown" rather than 0.
 
+
+## 22. Reviewing the four blocking findings (revision 7; nothing is accepted for you)
+**Owner-reported from revision 6 ([Owner]):**
+
+| Check | Result |
+|---|---|
+| O1 | PASS |
+| O2 | UNVERIFIED: 0 FAIL, 4 required findings |
+| O3 | FAIL: plan blocked, exit 2, **correctly**, because of the findings |
+| O4 | FAIL: a parser bug, fixed (§18, `inspect/checks_lib.py`) |
+| O6 | PASS |
+| O5 | not run |
+
+**The four findings:**
+
+| Id | Project | Finding |
+|---|---|---|
+| `4e536c0332cf` | STG | project-level **Service Account Token Creator** held by a non-human principal |
+| `c9c55a8da437` | SEC | same |
+| `9ab5540199f4` | LIVE | same |
+| `405c05af11d0` | LIVE | **two distinct users** with privileged roles |
+
+**Why they matter:**
+- A principal with Token Creator on a project can mint tokens for **every** service account in that project. That includes the github-* accounts this plan would create in STG and SEC, so it is a path around the WIF and approval gates.
+- It becomes **cross-environment** if the principal is controlled from another project or environment, for example:
+  - it belongs to another project;
+  - another project's principals can act as it;
+  - its key files are used elsewhere.
+- One such principal in each of the three projects is consistent with Firebase's own Admin SDK accounts (`firebase-adminsdk-…`). Firebase grants them Token Creator so the Admin SDK can sign custom tokens. **That is a hypothesis to verify, not an assumption.**
+
+**Step 1, sanitized (paste OK):** `python3 proposals/infra/inspect/review_findings.py`. For each finding it shows:
+- the principal type and its **classification**: Firebase Admin SDK account, App Engine or Compute default, other user-created account, Google-managed agent, or another project's account;
+- its home project and whether that is **cross-environment**;
+- roles it holds in the other Darts projects;
+- whether it is disabled, its user-managed key count, and who can act as it (counts, and how many of those are from other projects);
+- for `405c05af11d0`: per user, whether it is the account you are signed in as, its roles, and consumer domain or not.
+
+**Step 2, private (do not paste):** `python3 proposals/infra/inspect/review_findings.py --private-identities` on your terminal, or the console:
+- **Token Creator principals:**
+  - Google Cloud console → select the project → **IAM & Admin → IAM**, filter **Role: Service Account Token Creator**.
+  - Click the principal and check its description, its keys (**Keys** tab, count only), and **Permissions → principals with access to this service account**.
+  - In Firebase console → Project settings → **Service accounts**, the Firebase Admin SDK account's e-mail is shown. Compare it, but do **not** generate a key.
+- **The two privileged LIVE users:**
+  - IAM page for `darts-scorer-c9db4`, filter **Role: Owner** (and Editor).
+  - In Firebase console → Project settings → **Users and permissions**, recognise each member.
+  - *Optional:* who added each one, and when (Admin Activity audit log; read-only; output contains e-mail addresses, keep it private):
+    ```
+    gcloud logging read 'protoPayload.methodName="SetIamPolicy" AND protoPayload.serviceName="cloudresourcemanager.googleapis.com"' \
+      --project=darts-scorer-c9db4 --freshness=400d --limit=50 \
+      --format='table(timestamp, protoPayload.authenticationInfo.principalEmail)'
+    ```
+
+**Step 3, decide each finding yourself.** For each one, answer the questions the tool prints:
+- Is it expected?
+- Who controls it?
+- Does it have keys, and where are they?
+- Who can act as it?
+- Is the role still needed?
+
+Then either:
+- accept it explicitly (re-run group A with `ACCEPT_BINDINGS="<id> …"`), and record a sanitized reason in the issue (e.g. "STG: Firebase Admin SDK account of STG, no keys, nobody else can act as it"); or
+- keep it unaccepted. I2 then stays blocked, and any change to the binding (for example removing Token Creator, or removing a user) is a **separate owner decision outside this plan**.
+
+**Ids are tied to the exact binding.** If a binding changes, its id changes and needs a fresh review. O3 stays FAIL until every finding is either gone or explicitly accepted.
+
+## 23. IAM deny-policy listing (revision 7)
+- **Cause found locally.** Revision 6 treated any non-list output as an error. When a project has no deny policies, `gcloud iam policies list … --format=json` may print **nothing** (with "Listed 0 items." on stderr), and revision 6 reported that as an inspection error.
+- **Revision 7** uses the documented gcloud form with the project **number**. It accepts only:
+  - exit 0 with a JSON list;
+  - exit 0 with no output **and** gcloud's "Listed 0 items." notice.
+- **Everything else is a required UNVERIFIED item, never a pass,** with one of these classes:
+
+  | Class | Meaning |
+  |---|---|
+  | API_DISABLED | the IAM API is not enabled |
+  | PERMISSION_DENIED | no permission to list deny policies |
+  | SYNTAX | the command or attachment point was rejected |
+  | UNSUPPORTED_RESOURCE | not found or not supported |
+  | UNAUTHENTICATED | the gcloud login needs refreshing |
+  | EMPTY_UNCONFIRMED | exit 0, no output and no "Listed 0 items." notice |
+  | MALFORMED | the output is not a JSON list |
+  | OTHER | anything else |
+
+- **Diagnosis (read-only, paste OK):** `python3 proposals/infra/inspect/diagnose_deny.py`. It tries the number, project-id and URL-encoded forms for STG, SEC and LIVE, reports whether `iam.googleapis.com` is enabled, and prints only exit codes, classes and masked last error lines.
+- **Unverified:** the real stderr wording, until Ryan's diagnosis output is available.
