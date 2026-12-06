@@ -35,7 +35,7 @@
 | `633eb5f` | trial CODEOWNERS on `ruleset-test/main` | `refs/pull/14/head`, `refs/pull/15/head` (ancestor) |
 | `0af4b20`, `d777437` | PR #14 commits | `refs/pull/14/head` |
 | `a79dd84` | PR #15 commit | `refs/pull/15/head` |
-| `66c79a20700cf0496e040108da381203fa467fee` | trial merge commit | **only `ruleset-test/main`**. Preserve with the tag `evidence/issue-10-ruleset-trial` before that branch is deleted |
+| `66c79a20700cf0496e040108da381203fa467fee` | trial merge commit | **permanent preservation branch `evidence/issue-10-ruleset-trial`** (created 2026-12-06; tag creation is refused by Claude's connector) |
 | `637471b` → `9ce2bc5` | production CODEOWNERS PR and merge | `main` |
 
 ## Runs and deployments
@@ -43,3 +43,6 @@
 - **Deployment 8331828850:** `github-pages` @ `9ce2bc5`, success.
 - **No other run or deployment during the trial.**
 - **Rulesets:** 28884547 is the TRIAL (to be removed); 28885379 is production.
+
+## Preservation branch
+`evidence/issue-10-ruleset-trial` → `66c79a20700cf0496e040108da381203fa467fee`. It is permanent: never delete it and never commit to it. It is included as `refs/heads/evidence/**` in the proposed non-production ruleset (deletion and force-push protection) for when that ruleset is approved.

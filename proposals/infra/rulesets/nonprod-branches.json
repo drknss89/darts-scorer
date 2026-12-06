@@ -4,15 +4,29 @@
   "enforcement": "active",
   "conditions": {
     "ref_name": {
-      "include": ["refs/heads/security-hardening-v1", "refs/heads/staging/**", "refs/heads/backup/**", "refs/heads/qa-evidence"],
+      "include": [
+        "refs/heads/security-hardening-v1",
+        "refs/heads/staging/**",
+        "refs/heads/backup/**",
+        "refs/heads/qa-evidence",
+        "refs/heads/evidence/**"
+      ],
       "exclude": []
     }
   },
   "bypass_actors": [
-    { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }
+    {
+      "actor_id": 5,
+      "actor_type": "RepositoryRole",
+      "bypass_mode": "always"
+    }
   ],
   "rules": [
-    { "type": "deletion" },
-    { "type": "non_fast_forward" }
+    {
+      "type": "deletion"
+    },
+    {
+      "type": "non_fast_forward"
+    }
   ]
 }
