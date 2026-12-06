@@ -4489,8 +4489,8 @@ function boardReveal(c, withNext){
   const n = withNext ? c.nextElementSibling : null;
   if(n && (n.tagName==="TR" || n.classList.contains("pr") || n.classList.contains("kr"))){ const nr = n.getBoundingClientRect(); if(nr.bottom - lo <= bot - top - 2*m) hi = nr.bottom; }
   let d = 0;
-  if(hi > bot - m || lo < top + m) d = hi - (bot - m);        /* show current (+ next) at the bottom, earlier rounds above */
-  if(lo - d < top + m) d = lo - (top + m);                     /* never push the current round under the headers */
+  if(hi > bot + .5 || lo < top - .5) d = hi - (bot - m);     /* clipped: show current (+ next) at the bottom, earlier rounds above */
+  if(d && lo - d < top + m) d = lo - (top + m);                /* never push the current round under the headers */
   if(Math.abs(d) >= 1) b.scrollTop += d / zf;
 }
 /* scale the game screen to fill tablets and unfolded phones */
