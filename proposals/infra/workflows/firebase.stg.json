@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "darts-scorer-staging",
+    "public": "dist",
+    "cleanUrls": false,
+    "headers": [
+      { "source": "/", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+      { "source": "**/*.@(html|js|webmanifest)", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+      { "source": "**/*.@(png|webp)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=3600" } ] },
+      { "source": "**", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] }
+    ]
+  }
+}

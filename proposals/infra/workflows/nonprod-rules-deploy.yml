@@ -1,0 +1,139 @@
+# PROPOSED (not active). Placement when approved: .github/workflows/nonprod-rules-deploy.yml on security-hardening-v1
+# (SEC) and staging/security-hardening-v1 (STG: the branch that carries rules/, tests/ and the Security V1 client). Never on main: production rules stay with Ryan.
+#
+# Realtime Database rules for Darts SEC / Darts STG:
+#   1. test    emulator suite (demo- project, no credentials, no network to Firebase projects)
+#   2. deploy  WAITS for Ryan's approval in GitHub environment sec-rules / stg-rules, then: OIDC check -> keyless
+#              token for the rules SA of that project -> backup live rules (artifact, 90 days) -> publish the file named
+#              in rules/deploy-target.json -> verify live rules == file -> record.
+# Triggered only by pushes that change rules/** on the two branches. Hosting identities are never used here.
+name: Non-production database rules (SEC / STG)
+
+on:
+  push:
+    branches: [security-hardening-v1, staging/security-hardening-v1]
+    paths: ["rules/**"]
+
+permissions: {}
+
+concurrency:
+  group: rules-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Emulator rules tests (no credentials)
+    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve target and check the rules file
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          t = json.load(open("rules/deploy-target.json"))
+          want = {"refs/heads/security-hardening-v1": "sec", "refs/heads/staging/security-hardening-v1": "stg"}[os.environ["GITHUB_REF"]]
+          assert t["env"] == want, f"STOP: rules/deploy-target.json env {t['env']!r} on {os.environ['GITHUB_REF']}"
+          assert t["file"] in ("rules/database.rules.final.json", "rules/database.rules.transitional.json"), "STOP: unknown rules file"
+          print("target", t)
+          PY
+      - name: Run the emulator suite (pinned packages, no install scripts)
+        working-directory: tests
+        run: |
+          npm install --no-save --no-audit --no-fund --ignore-scripts
+          npm run rules      # builds rules from rules/build_rules.py and runs S1–S12 against final AND transitional
+      - name: Rebuilt rules must equal the committed files
+        run: git diff --exit-code -- rules/database.rules.final.json rules/database.rules.transitional.json
+
+  deploy:
+    name: Deploy rules (needs Ryan's approval)
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-rules' || 'stg-rules' }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select the environment (explicit map)
+        id: env
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/security-hardening-v1)
+              { echo "env=sec"; echo "gh_env=sec-rules"; echo "project=darts-scorer-security"
+                echo "provider=projects/77242497342/locations/global/workloadIdentityPools/github-sec-ops/providers/github"
+                echo "sa=github-sec-rules@darts-scorer-security.iam.gserviceaccount.com"; } >> "$GITHUB_OUTPUT" ;;
+            refs/heads/staging/security-hardening-v1)
+              { echo "env=stg"; echo "gh_env=stg-rules"; echo "project=darts-scorer-staging"
+                echo "provider=projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github"
+                echo "sa=github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com"; } >> "$GITHUB_OUTPUT" ;;
+            *) echo "STOP: no rules target for $GITHUB_REF"; exit 1 ;;
+          esac
+          echo "file=$(python3 -c 'import json; print(json.load(open("rules/deploy-target.json"))["file"])')" >> "$GITHUB_OUTPUT"
+      - name: Verify the GitHub OIDC claims
+        env:
+          EXPECT_REPOSITORY_ID: "1447799420"
+          EXPECT_REPOSITORY: drknss89/darts-scorer
+          EXPECT_EVENTS: push
+          EXPECT_REF: ${{ github.ref }}
+          EXPECT_ENVIRONMENT: ${{ steps.env.outputs.gh_env }}
+        run: python3 .github/ci/check_oidc.py
+      - name: Authenticate (WIF, 10-minute token, rules deployer of this project only)
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ steps.env.outputs.provider }}
+          service_account: ${{ steps.env.outputs.sa }}
+          project_id: ${{ steps.env.outputs.project }}
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: false
+      - name: Verify the identity
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          SA: ${{ steps.env.outputs.sa }}
+        run: |
+          info=$(curl -fsS --data-urlencode "access_token=$ACCESS_TOKEN" https://oauth2.googleapis.com/tokeninfo)
+          python3 -c 'import json,os,sys; i=json.loads(sys.argv[1]); assert i.get("email")==os.environ["SA"], "STOP: unexpected identity"; assert int(i["expires_in"])<=600; print("Identity:", i["email"])' "$info"
+      - name: Back up the live rules
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          EXPECT_PROJECT: ${{ steps.env.outputs.project }}
+        run: python3 tools/rules_deploy.py backup --env "${{ steps.env.outputs.env }}" --out rules-backup
+      - name: Keep the backup (artifact, 90 days)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rules-backup-${{ steps.env.outputs.env }}-${{ github.sha }}
+          path: rules-backup/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Publish the rules
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          EXPECT_PROJECT: ${{ steps.env.outputs.project }}
+        run: python3 tools/rules_deploy.py deploy --env "${{ steps.env.outputs.env }}" --file "${{ steps.env.outputs.file }}"
+      - name: Verify the live rules equal the file
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          EXPECT_PROJECT: ${{ steps.env.outputs.project }}
+        run: python3 tools/rules_deploy.py verify --env "${{ steps.env.outputs.env }}" --file "${{ steps.env.outputs.file }}"
+      - name: Deployment record and rollback
+        if: always()
+        run: |
+          {
+            echo "### Rules deploy (${{ steps.env.outputs.env }} / ${{ steps.env.outputs.project }}): ${{ job.status }}"
+            echo "Commit \`${GITHUB_SHA}\`, file \`${{ steps.env.outputs.file }}\`, approved in environment \`${{ steps.env.outputs.gh_env }}\`."
+            [ -f rules-backup/*.sha256 ] && echo "Backup: $(cat rules-backup/*.sha256)"
+            echo
+            echo "Rollback: push a commit that restores the previous rules/deploy-target.json or rules file (same approval),"
+            echo "or publish the artifact's \`*-rules-before.txt\` with \`tools/rules_deploy.py restore\` from this job's identity."
+          } >> "$GITHUB_STEP_SUMMARY"

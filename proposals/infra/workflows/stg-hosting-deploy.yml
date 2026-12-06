@@ -1,0 +1,169 @@
+# PROPOSED (not active). Placement when approved: .github/workflows/stg-hosting-deploy.yml on staging/live and
+# staging/security-hardening-v1, replacing the never-run deploy-staging.yml on the staging branches. A push-triggered
+# workflow runs from the pushed branch's own copy, so it must live on each deploying branch (workflow_dispatch would
+# instead need main, which is why deploy-staging.yml could never run).
+#
+# Keyless deploy of Firebase Hosting for Darts STG (darts-scorer-staging) only.
+#   staging/live                    -> live channel   https://darts-scorer-staging.web.app   (the permanent staging site)
+#   staging/security-hardening-v1   -> channel security-v1 (existing preview channel), expires 14d
+#   any other branch                -> refused (explicit map; add a line here to add a target)
+# Defence in depth: workflow trigger + job guard + GitHub environment "stg-hosting" (deployment branches staging/*)
+# + WIF provider github-stg (repository id + environment + ref + event) + SA github-stg-hosting (Hosting Admin, STG only).
+name: STG hosting deploy (darts-scorer-staging)
+
+on:
+  push:
+    branches: [staging/live, staging/security-hardening-v1]
+
+permissions: {}
+
+concurrency:
+  group: stg-hosting-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, check isolation, deploy STG Hosting, verify
+    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/staging/') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: stg-hosting
+      url: ${{ steps.target.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: darts-scorer-staging
+      SITE: darts-scorer-staging
+      WIF_PROVIDER: projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github
+      SA: github-stg-hosting@darts-scorer-staging.iam.gserviceaccount.com
+      FIREBASE_TOOLS_VERSION: 15.37.0
+      EXPECT_REPOSITORY_ID: "1447799420"
+      EXPECT_REPOSITORY: drknss89/darts-scorer
+      EXPECT_EVENTS: push
+      EXPECT_REF: ${{ github.ref }}
+      EXPECT_ENVIRONMENT: stg-hosting
+    steps:
+      - name: Check out the pushed commit (no stored git credentials)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve the explicit Hosting target for this branch
+        id: target
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/staging/live)                  ch=live;        url="https://${SITE}.web.app";  robots=header ;;
+            refs/heads/staging/security-hardening-v1) ch=security-v1; url="";                         robots=meta ;;
+            *) echo "STOP: $GITHUB_REF has no STG Hosting target"; exit 1 ;;
+          esac
+          # robots=header: the permanent site's older overlay has no robots meta; the X-Robots-Tag header is verified after deploy
+          { echo "channel=$ch"; echo "url=$url"; echo "robots=$robots"; } >> "$GITHUB_OUTPUT"
+          echo "Target: site $SITE, channel $ch"
+
+      - name: Verify the GitHub OIDC claims before any credential exchange
+        run: python3 .github/ci/check_oidc.py
+
+      - name: Build dist/ from the allowlist (offline, no credentials)
+        run: bash scripts/build-staging.sh
+
+      - name: Build-time isolation check (STG only, email off, no production/SEC references)
+        run: python3 .github/ci/env_isolation_check.py --env stg --robots "${{ steps.target.outputs.robots }}" dist
+
+      - name: Authenticate (Workload Identity Federation, 10-minute token, STG Hosting deployer)
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SA }}
+          project_id: darts-scorer-staging
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: true
+          export_environment_variables: true
+
+      - name: Verify identity and record the release being replaced (for rollback)
+        id: before
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          CH: ${{ steps.target.outputs.channel }}
+        run: |
+          set -euo pipefail
+          info=$(curl -fsS --data-urlencode "access_token=$ACCESS_TOKEN" https://oauth2.googleapis.com/tokeninfo)
+          python3 - "$info" <<'PY'
+          import json, os, sys
+          i = json.loads(sys.argv[1])
+          assert i.get("email") == os.environ["SA"], "STOP: unexpected identity"
+          assert int(i.get("expires_in", 0)) <= 600, "STOP: token lives longer than 10 minutes"
+          print("Identity:", i["email"], "expires_in", i["expires_in"])
+          PY
+          code=$(curl -sS -o ch.json -w '%{http_code}' -H "Authorization: Bearer $ACCESS_TOKEN" \
+            "https://firebasehosting.googleapis.com/v1beta1/sites/${SITE}/channels/${CH}")
+          prev="none"
+          if [ "$code" = 200 ]; then prev=$(python3 -c 'import json; print(json.load(open("ch.json")).get("release",{}).get("version",{}).get("name","none").split("/")[-1])'); fi
+          [ "$code" = 200 ] || [ "$code" = 404 ] || { echo "STOP: reading channel $CH returned HTTP $code"; exit 1; }
+          rm -f ch.json
+          echo "previous=$prev" >> "$GITHUB_OUTPUT"
+          echo "Release being replaced on ${SITE}/${CH}: ${prev}"
+
+      - name: Install Firebase CLI (pinned version, no install scripts)
+        run: |
+          mkdir -p "$RUNNER_TEMP/fbt" && cd "$RUNNER_TEMP/fbt"
+          npm install --no-save --no-audit --no-fund --ignore-scripts "firebase-tools@${FIREBASE_TOOLS_VERSION}"
+          echo "FB=$RUNNER_TEMP/fbt/node_modules/.bin/firebase" >> "$GITHUB_ENV"
+
+      - name: Deploy to darts-scorer-staging only
+        id: deploy
+        env:
+          CH: ${{ steps.target.outputs.channel }}
+        run: |
+          set -euo pipefail
+          python3 -c 'import json,sys; h=json.load(open("firebase.stg.json"))["hosting"]; sys.exit(0 if h.get("site")=="darts-scorer-staging" and h.get("public")=="dist" and "predeploy" not in h else "STOP: firebase.stg.json must target site darts-scorer-staging, public dist, no predeploy")'
+          if [ "$CH" = live ]; then
+            "$FB" deploy --only "hosting:${SITE}" --project "$PROJECT" --config firebase.stg.json --non-interactive \
+              --message "${GITHUB_REF_NAME} ${GITHUB_SHA}"
+            echo "url=https://${SITE}.web.app" >> "$GITHUB_OUTPUT"
+          else
+            "$FB" hosting:channel:deploy "$CH" --only "$SITE" --project "$PROJECT" --config firebase.stg.json \
+              --expires 14d --non-interactive --json > channel.json
+            url=$(python3 -c 'import json; d=json.load(open("channel.json")); r=d.get("result",{}); print(next(iter(r.values()))["url"])')
+            rm -f channel.json
+            echo "url=$url" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify the served site (hashes, isolation, branding, email off, noindex)
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          mkdir -p served
+          for f in index.html camera.html sw.js manifest.webmanifest animation-engine.js halveit-anim.js; do
+            curl -fsS "${URL}/${f}?v=${GITHUB_SHA}" -o "served/$f"
+            [ "$(sha256sum < "dist/$f")" = "$(sha256sum < "served/$f")" ] || { echo "STOP: served $f differs from the build"; exit 1; }
+            echo "served $f = build ($(sha256sum < "dist/$f" | cut -c1-16)…)"
+          done
+          python3 .github/ci/env_isolation_check.py --env stg --robots "${{ steps.target.outputs.robots }}" served
+          curl -fsSI "${URL}/?v=${GITHUB_SHA}" | grep -iq '^x-robots-tag: *noindex, *nofollow' || { echo "STOP: X-Robots-Tag header missing"; exit 1; }
+          echo "Served assets verified at ${URL}"
+
+      - name: Deployment record and rollback instructions
+        if: always()
+        env:
+          CH: ${{ steps.target.outputs.channel }}
+          PREV: ${{ steps.before.outputs.previous }}
+          URL: ${{ steps.deploy.outputs.url }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          {
+            echo "### STG Hosting deploy: ${OUTCOME}"
+            echo "| | |"; echo "|---|---|"
+            echo "| Commit | \`${GITHUB_SHA}\` (${GITHUB_REF_NAME}) |"
+            echo "| Target | ${SITE} / ${CH} |"
+            echo "| URL | ${URL:-not deployed} |"
+            echo "| Replaced version | \`${PREV:-unknown}\` |"
+            echo
+            echo "Rollback (any of): push a revert commit to ${GITHUB_REF_NAME} (redeploys through this workflow), or in Cloud Shell:"
+            echo "\`firebase hosting:clone ${SITE}:@${PREV:-<version>} ${SITE}:${CH} --project ${PROJECT}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
