@@ -732,12 +732,28 @@ html[data-keypad]:not([data-keypad="classic"]) .game .side.active.gp-enter{anima
   :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .stk,
   :root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox > .stk{grid-area:l;justify-self:center;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:10px;min-height:1.1em;text-align:center}
 }
+/* Round games and Halve-It (Classic): the last-turn figure stays beside the score, on its baseline, at every width. */
+:root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt{align-items:baseline}
+@container (max-width:259.98px){
+  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt:not(.lt-stack){grid-template-columns:1fr auto 1fr;grid-template-areas:"l big r";grid-template-rows:auto}
+  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt:not(.lt-stack) > .stk{grid-area:l;justify-self:start;flex-direction:column;min-height:0}
+  :root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox.lt:not(.lt-stack) > .stk{grid-area:r;justify-self:end}
+}
 @media (max-width:380px){
   :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
   @container (max-width:259.98px){:root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}}
 }
 /* Professional styles already stack the figures under the score; reserve their line so the card never changes height. */
 html[data-keypad]:not([data-keypad="classic"]) .game .stk{min-height:calc(14px * var(--ts,1) * 1.25 + 4px);box-sizing:border-box}
+/* Round games and Halve-It: the last-turn figure ("+11") sits at the card's left edge on the score's baseline instead
+   of a line of its own; the score stays in the centre column of a symmetric grid, so the figure can't move it. */
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:4px}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt > .big{grid-area:1/2;width:auto;min-width:0}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt > .stk{grid-area:1/1;justify-self:start;width:auto;min-height:0;border-top:0;padding-top:0}
+/* Too narrow even after fitScoreTags() shrinks the score a little: the figure goes back to its own line. */
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack{grid-template-columns:minmax(0,1fr)}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack > .big{grid-area:1/1;justify-self:stretch}
+html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack > .stk{grid-area:2/1;justify-self:stretch;min-height:calc(14px * var(--ts,1) * 1.25 + 4px);border-top:1px solid #ffffff26;padding-top:1px}
 /* …and reserve the tap-to-set hint line on every card of those games, so the active card isn't taller than the rest. */
 html[data-keypad]:not([data-keypad="classic"]) .game.tapset .side .big:not(.reverse-score)::after{content:"";display:block;height:calc(min(calc(11px * var(--ts,1)),calc(100cqw / 10)) * 1.2 + 2px)}
 /* Column headers stay in place while the rounds scroll (below the sticky target banner, whose height JS puts in --bt-h). */
@@ -748,7 +764,8 @@ html[data-keypad]:not([data-keypad="classic"]) .game.tapset .side .big:not(.reve
 .ht tr.cur td:not(.rt):empty::before{content:"\00a0";display:block;font-size:14px;line-height:1}
 .ht tr.cur td:not(.rt):empty::after{content:"\00a0"}
 .mid .mode-stack{display:grid;justify-items:center}
-.mid .mode-stack > span{grid-area:1/1;white-space:nowrap}
+.mid .mode-stack{width:min-content}
+.mid .mode-stack > span{grid-area:1/1;text-align:center}
 .mid .mode-stack > .mode-size{visibility:hidden}
 :root:is(:not([data-keypad]),[data-keypad="classic"]) .game.tapset .scorebox > .big:not(.reverse-score)::after{content:"";display:block;height:calc(min(calc(11px * var(--ts,1)),calc(100cqw / 10)) * 1.2 + 2px)}
 </style>
@@ -3428,7 +3445,7 @@ function sideCard(i, cls){
   const modern = prefs.keypadStyle!=="classic";
   return `<div class="side ${cls} ${active?"active":""}" data-si="${i}">
     <div class="nmbar ${pl.members?"team":""}">${pl.members ? (()=>{ const k = upIdx(i); return pl.members.map((m,j)=>j===k ? `<b>${esc(m.name)}</b>` : `<small>${esc(m.name)}</small>`).join(" "); })() : esc(pl.name)}</div>
-    ${modern?`<div class="gp-turn">${match.over?(match.over.type==="match"?"FINISHED":match.over.type==="set"?"SET COMPLETE":"LEG COMPLETE"):active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
+    ${modern?`<div class="gp-turn">${match.over?(match.over.type==="match"?"FINISHED":match.over.type==="set"?"SET COMPLETE":"LEG COMPLETE"):active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox${(match.game==="halveit" || isRG(match.game)) ? " lt" : ""}"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
     ${reverseScoreMarkup(i,bigValue(i))}</div></div>`;
 }
 function coSide(i){
@@ -4442,6 +4459,33 @@ function renderGame(){
   if(prefs.keypadStyle!=="classic"&&prefs.anim&&!prefs.animReduced&&previousActive!==undefined&&previousActive!==String(match.cur)&&!match.over){app.querySelector(".game .side.active")?.classList.add("gp-enter");}
   boardKeep = keepTop; boardFresh = !oldBoard;   /* restored and positioned by syncBoard(), after fitGame() sets the zoom */
 }
+/* Professional styles, round games: the last-turn figure shares the score's line. If it would touch the score, shrink
+   the score by up to 22%; if that's not enough, put the figure back on its own line. */
+let ltStacked = "";   /* match + screen width for which the figures already had to go on their own line */
+function fitScoreTags(){
+  const boxes = [...app.querySelectorAll(".game .scorebox.lt")].filter(sb=>getComputedStyle(sb).display==="grid");
+  const key = match.id + "|" + window.innerWidth;
+  if(ltStacked===key){ boxes.forEach(sb=>sb.classList.add("lt-stack")); return; }   /* once stacked, stay stacked: no flip-flopping */
+  let k = 1;
+  boxes.forEach(sb=>{
+    const big = sb.querySelector(":scope > .big"), tag = sb.querySelector(":scope > .stk");
+    if(!big || !tag || !tag.textContent.trim()) return;
+    const r = document.createRange(); r.selectNodeContents(big.querySelector(":scope > span") || big);
+    const a = r.getBoundingClientRect(), t = tag.getBoundingClientRect(), cx = a.left + a.width/2;
+    const room = t.left >= cx ? t.left - 6 - cx : cx - t.right - 6;          /* figure on the right / left of the score */
+    if(a.width) k = Math.min(k, room / (a.width/2));
+  });
+  if(k >= 1) return;
+  /* every card the same way, so the scores stay one size. Scaling (not font-size) keeps the card height and the
+     baseline: the score shrinks towards its own baseline. */
+  boxes.forEach(sb=>{ const big = sb.querySelector(":scope > .big"); if(!big) return;
+    if(k >= .78){
+      const m = document.createElement("span"); m.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+      (big.querySelector(":scope > span") || big).appendChild(m); const by = m.getBoundingClientRect().top - big.getBoundingClientRect().top; m.remove();
+      const z = big.getBoundingClientRect().height / big.offsetHeight || 1;
+      big.style.transformOrigin = `50% ${by / z}px`; big.style.transform = `scale(${Math.max(k, .78).toFixed(3)})`;
+    } else { sb.classList.add("lt-stack"); ltStacked = key; } });
+}
 /* ---------- scoreboard scrolling (round tables: Shanghai, Halve-It, Baseball, Golf, Bob's 27, Count-Up, Hammer, JDC,
    checkout practice; per-player rows: Around the Clock, Killer; X01 history) ----------
    The current round (and the next one when there is room) is kept inside the part of the board that is really visible:
@@ -4509,7 +4553,7 @@ function fitGame(){
   g.style.zoom = z === 1 ? "" : String(z);
   g.style.height = z === 1 ? "" : (H/z) + "px";
 }
-window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); syncBoard(true); } });
+window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
 if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ if(screen==="game") syncBoard(true); });
 if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>{ if(screen==="game") syncBoard(true); });
 function revealCareerTab(){
@@ -4534,6 +4578,7 @@ function render(){
   if(screen==="game" && match){
     renderGame();
     fitGame();
+    fitScoreTags();
     syncBoard();
     callerCheck();
     deathCheck();
