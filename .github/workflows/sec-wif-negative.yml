@@ -1,0 +1,58 @@
+# NEGATIVE TEST ONLY (issue #10): a push to this branch must NOT be able to obtain SEC credentials.
+# Attempts the same Workload Identity exchange as the SEC deploy workflow; the job passes only if Google refuses it.
+# Never deploys anything. Delete this branch after the test.
+name: SEC WIF negative test (unauthorized branch)
+on:
+  push:
+    branches: [test/sec-wif-negative]
+permissions: {}
+jobs:
+  must-not-authenticate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Show the OIDC context of this run
+        run: echo "repository_id=${{ github.repository_id }} ref=${{ github.ref }} event=${{ github.event_name }}"
+      - name: Try to authenticate as the SEC deployer (expected to be refused)
+        id: auth
+        continue-on-error: true
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/77242497342/locations/global/workloadIdentityPools/github-actions-security/providers/github-actions
+          service_account: github-security-deployer@darts-scorer-security.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 300s
+          create_credentials_file: false
+      - name: Try direct federated access without the service account (expected to be refused)
+        id: auth_direct
+        continue-on-error: true
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/77242497342/locations/global/workloadIdentityPools/github-actions-security/providers/github-actions
+          create_credentials_file: true
+          export_environment_variables: false
+      - name: Direct federated token must not reach SEC Hosting
+        if: steps.auth_direct.outcome == 'success'
+        run: |
+          set -u
+          f=$(ls "$GITHUB_WORKSPACE"/gha-creds-*.json 2>/dev/null | head -1)
+          echo "Direct WIF credentials file was created (the STS exchange happens on first use); trying a read-only call:"
+          python3 - "$f" <<'PY'
+          import json, sys, urllib.request, urllib.parse, os
+          c = json.load(open(sys.argv[1])); src = c["credential_source"]
+          r = urllib.request.Request(src["url"], headers=src.get("headers", {})); subj = json.load(urllib.request.urlopen(r))[src["format"]["subject_token_field_name"]]
+          body = urllib.parse.urlencode({"grant_type":"urn:ietf:params:oauth:grant-type:token-exchange","audience":c["audience"],"scope":"https://www.googleapis.com/auth/cloud-platform","requested_token_type":"urn:ietf:params:oauth:token-type:access_token","subject_token_type":c["subject_token_type"],"subject_token":subj}).encode()
+          try:
+              t = json.load(urllib.request.urlopen(urllib.request.Request(c["token_url"], data=body), timeout=20))
+              print("STS ISSUED A TOKEN: this branch CAN authenticate (BAD)"); sys.exit(1)
+          except urllib.error.HTTPError as e:
+              print("STS refused:", e.code, e.read().decode()[:400]); sys.exit(0)
+          PY
+      - name: Assert the service-account exchange was refused
+        run: |
+          echo "auth outcome: ${{ steps.auth.outcome }}"
+          if [ "${{ steps.auth.outcome }}" = "success" ]; then echo "FAIL: an unauthorized branch obtained SEC credentials"; exit 1; fi
+          echo "PASS: unauthorized branch could not obtain SEC credentials"
