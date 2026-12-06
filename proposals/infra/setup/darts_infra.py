@@ -41,11 +41,16 @@ DISPATCH = "assertion.ref == 'refs/heads/main' && assertion.event_name in ['work
 def _env(env, ref, jwr, push=True):
     ev = "assertion.event_name == 'push' && assertion.ref == '%s'" % ref if push else DISPATCH
     return "(assertion.environment == '%s' && %s && assertion.job_workflow_ref == '%s')" % (env, ev, jwr)
+# read-only rules attestation for the shared staging database, used by the trusted Hosting workflow on both STG branches
+ATTEST = ("(assertion.environment == 'stg-rules-attest' && assertion.event_name == 'push' && (assertion.ref == "
+          "'refs/heads/staging/live' || assertion.ref == 'refs/heads/staging/security-hardening-v1') && "
+          "assertion.job_workflow_ref == '%s')" % JWR_HOST)
 CONDITIONS = {
   "stg": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
       _env("stg-hosting-live", "refs/heads/staging/live", JWR_HOST),
       _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST),
       _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES),
+      ATTEST,
       _env("stg-verify", None, JWR_VERIFY, push=False)])),
   "sec": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
       _env("sec-rules", "refs/heads/security-hardening-v1", JWR_RULES),
@@ -56,7 +61,7 @@ SEC_EXISTING = {"pool": "github-actions-security", "provider": "github-actions",
                 "sa": "github-security-deployer@darts-scorer-security.iam.gserviceaccount.com",
                 "condition": "assertion.repository_id == '1447799420' && assertion.ref == 'refs/heads/security-hardening-v1' && assertion.event_name == 'push'",
                 "role": "roles/firebasehosting.admin"}
-RULES_ROLE, VERIFY_ROLE = "dartsRtdbRulesDeployer", "dartsReadOnlyVerifier"
+RULES_ROLE, VERIFY_ROLE, READER_ROLE = "dartsRtdbRulesDeployer", "dartsReadOnlyVerifier", "dartsRtdbRulesReader"
 ROLE_PERMS = {
   # No rules-only permission exists for Realtime Database; this set must be PROVEN in SEC (it implies data access).
   RULES_ROLE: ["firebase.projects.get", "firebasedatabase.instances.get", "firebasedatabase.instances.list",
@@ -71,11 +76,15 @@ ROLE_PERMS = {
                 "firebasehosting.sites.list", "firebasehosting.sites.get",
                 "firebasedatabase.instances.list", "serviceusage.services.list"],
 }
+# Read-only rules (and therefore data) READ access for the staging attestation; no write, no instance management.
+ROLE_PERMS[READER_ROLE] = ["firebase.projects.get", "firebasedatabase.instances.get"]
+ROLES_FOR = {"stg": [RULES_ROLE, VERIFY_ROLE, READER_ROLE], "sec": [RULES_ROLE, VERIFY_ROLE]}
 # service account -> (env key, project role, [GitHub environments allowed to impersonate it])
 SAS = {
   "github-stg-hosting": ("stg", "roles/firebasehosting.admin", ["stg-hosting-live", "stg-hosting-preview"]),
   "github-stg-rules":   ("stg", "projects/darts-scorer-staging/roles/" + RULES_ROLE, ["stg-rules"]),
   "github-stg-verify":  ("stg", "projects/darts-scorer-staging/roles/" + VERIFY_ROLE, ["stg-verify"]),
+  "github-stg-rules-reader": ("stg", "projects/darts-scorer-staging/roles/" + READER_ROLE, ["stg-rules-attest"]),
   "github-sec-rules":   ("sec", "projects/darts-scorer-security/roles/" + RULES_ROLE, ["sec-rules"]),
   "github-sec-verify":  ("sec", "projects/darts-scorer-security/roles/" + VERIFY_ROLE, ["sec-verify"]),
 }
@@ -350,7 +359,8 @@ def apply_changes(g, snap, rep, m=None, dry=True):
         r = g.read("iam", "list-testable-permissions", "//cloudresourcemanager.googleapis.com/projects/" + pid, kind="list")
         if not r.ok: raise SystemExit("STOP: cannot list custom-role-supported permissions in %s (%s)" % (pid, r.status))
         testable = {x["name"] for x in r.data if x.get("customRolesSupportLevel") != "NOT_SUPPORTED"}
-        for role, perms in ROLE_PERMS.items():
+        for role in ROLES_FOR[key]:
+            perms = ROLE_PERMS[role]
             bad = [x for x in perms if x not in testable]
             if bad: raise SystemExit("STOP: not allowed in custom roles in %s: %s (report; no substitution)" % (pid, bad))
             have = P["roles"].get(role); target = "%s/%s" % (pid, role)
@@ -453,8 +463,8 @@ def verify(g, rep, run=None):
                     rep.check(strip(b0) == strip(ex), "existing SEC Hosting provider identical to the pre-run snapshot")
         else: rep.add("UNVERIFIED", "%s pools/providers" % pid)
         if "roles" in P:
-            for role, perms in ROLE_PERMS.items():
-                d = P["roles"].get(role)
+            for role in ROLES_FOR[key]:
+                perms = ROLE_PERMS[role]; d = P["roles"].get(role)
                 if d is None: rep.check(False, "custom role %s present" % role); continue
                 if "_status" in d: rep.add("UNVERIFIED", "custom role %s" % role); continue
                 got = exact_perms(d)

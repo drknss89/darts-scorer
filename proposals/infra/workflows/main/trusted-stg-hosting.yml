@@ -2,12 +2,14 @@
 # need Ryan's approval through the main ruleset + CODEOWNERS). The STG WIF provider only accepts tokens whose
 # job_workflow_ref is THIS file at refs/heads/main, so a caller branch cannot substitute its own deploy logic.
 #
-# Trusted half of the STG Hosting deploy:
-#   environment stg-hosting-live (ref staging/live) or stg-hosting-preview (ref staging/security-hardening-v1),
-#   both with Ryan as required reviewer; one STG Hosting deploy at a time.
-#   Before any credential: OIDC claims (incl. job_workflow_ref/sha), trusted tools from the same commit, artifact
-#   digest + per-file manifest, file allowlist, isolation check, shared-database rules compatibility.
-#   Then a 5-minute token for github-stg-hosting, used only by trusted standard-library Python (no npm).
+# Trusted half of the STG Hosting deploy. ROUTINE: no human approval (Milestone 8 decision, pending review), because:
+#   * job 1 `attest` (environment stg-rules-attest, identity github-stg-rules-reader, read-only) establishes the
+#     ACTUAL rules on the shared staging database and passes on only a class name and a hash;
+#   * job 2 `deploy` (environment stg-hosting-live | stg-hosting-preview, identity github-stg-hosting) refuses unless
+#     that class suits this build; before its credential: OIDC claims (incl. job_workflow_ref/sha), trusted tools,
+#     artifact digest + per-file manifest, file allowlist, isolation check;
+#   * job 3 `reattest` confirms the rules did not change while deploying (else FAIL loudly).
+#   The two identities never share a job. All three jobs share one concurrency group with the STG rules deploy.
 name: Trusted STG Hosting deploy
 
 on:
@@ -19,7 +21,62 @@ on:
 permissions: {}
 
 jobs:
+  attest:
+    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && (github.ref == 'refs/heads/staging/live' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: stg-rules-attest
+    concurrency:
+      group: stg-shared-database
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+      deployments: read
+    outputs:
+      class: ${{ steps.a.outputs.class }}
+      hash: ${{ steps.a.outputs.hash }}
+    steps:
+      - name: Trusted tools from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: trusted
+          sparse-checkout: .github/ci
+          persist-credentials: false
+      - name: OIDC claims
+        env:
+          EXPECT_REPOSITORY_ID: "1447799420"
+          EXPECT_REPOSITORY: drknss89/darts-scorer
+          EXPECT_EVENTS: push
+          EXPECT_REF: ${{ github.ref }}
+          EXPECT_ENVIRONMENT: stg-rules-attest
+          EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/trusted-stg-hosting.yml@refs/heads/main
+        run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
+      - name: Authenticate (WIF, 5-minute token, READ-ONLY rules reader)
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github
+          service_account: github-stg-rules-reader@darts-scorer-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Attest the live staging rules (hash and class only)
+        id: a
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          info=$(curl -fsS --data-urlencode "access_token=$ACCESS_TOKEN" https://oauth2.googleapis.com/tokeninfo)
+          python3 -c 'import json,sys; i=json.loads(sys.argv[1]); assert i.get("email")=="github-stg-rules-reader@darts-scorer-staging.iam.gserviceaccount.com", "STOP: identity"; assert int(i["expires_in"])<=300' "$info"
+          python3 trusted/.github/ci/rules_attest.py --env stg
+
   deploy:
+    needs: attest
     if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && (github.ref == 'refs/heads/staging/live' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -27,13 +84,12 @@ jobs:
       name: ${{ github.ref == 'refs/heads/staging/live' && 'stg-hosting-live' || 'stg-hosting-preview' }}
       url: ${{ steps.deploy.outputs.url }}
     concurrency:
-      group: hosting-darts-scorer-staging
+      group: stg-shared-database
       cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
       actions: read
-      deployments: read
     env:
       SITE: darts-scorer-staging
       CHANNEL: ${{ github.ref == 'refs/heads/staging/live' && 'live' || 'security-v1' }}
@@ -89,10 +145,10 @@ jobs:
       - name: Isolation check (STG only, email off, no production/SEC references)
         run: python3 trusted/.github/ci/env_isolation_check.py --env stg --robots "$ROBOTS" site
 
-      - name: Shared staging database rules must suit this build
+      - name: Shared staging database rules (attested in job 1) must suit this build
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python3 trusted/.github/ci/stg_compat.py --target "$TARGET"
+          STATE: ${{ needs.attest.outputs.class }}
+        run: python3 trusted/.github/ci/stg_compat.py --target "$TARGET" --state "$STATE"
 
       - name: Authenticate (WIF, 5-minute token, STG Hosting deployer only)
         id: auth
@@ -144,3 +200,49 @@ jobs:
             echo "Rollback (Cloud Shell, owner): \`firebase hosting:clone ${SITE}:@${PREV##*/} ${SITE}:${CHANNEL} --project darts-scorer-staging\`"
             echo "or with the trusted tool: \`hosting_deploy.py rollback --site ${SITE} --channel ${CHANNEL} --version ${PREV} --expect-current ${NEW}\`."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  reattest:
+    needs: [attest, deploy]
+    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && (github.ref == 'refs/heads/staging/live' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: stg-rules-attest
+    concurrency:
+      group: stg-shared-database
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Trusted tools from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: trusted
+          sparse-checkout: .github/ci
+          persist-credentials: false
+      - name: OIDC claims
+        env:
+          EXPECT_REPOSITORY_ID: "1447799420"
+          EXPECT_REPOSITORY: drknss89/darts-scorer
+          EXPECT_EVENTS: push
+          EXPECT_REF: ${{ github.ref }}
+          EXPECT_ENVIRONMENT: stg-rules-attest
+          EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/trusted-stg-hosting.yml@refs/heads/main
+        run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
+      - name: Authenticate (WIF, 5-minute token, READ-ONLY rules reader)
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github
+          service_account: github-stg-rules-reader@darts-scorer-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Rules unchanged during the deploy
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          HASH: ${{ needs.attest.outputs.hash }}
+        run: python3 trusted/.github/ci/rules_attest.py --env stg --expect-hash "$HASH"

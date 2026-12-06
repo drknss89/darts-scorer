@@ -26,6 +26,9 @@ def _env(env, ref, jwr, push=True):
     ev = "assertion.event_name == 'push' && assertion.ref == '%s'" % ref if push else DISPATCH
     return "(assertion.environment == '%s' && %s && assertion.job_workflow_ref == '%s')" % (env, ev, jwr)
 PROD = ("darts-scorer-c9db4", "1060133831533")
+ATTEST = ("(assertion.environment == 'stg-rules-attest' && assertion.event_name == 'push' && (assertion.ref == "
+          "'refs/heads/staging/live' || assertion.ref == 'refs/heads/staging/security-hardening-v1') && "
+          "assertion.job_workflow_ref == '%s')" % JWR_HOST)
 EXPECT = {
   "sec": {"id": "darts-scorer-security", "num": "77242497342", "pool": "github-sec-ops",
           "condition": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
@@ -42,15 +45,18 @@ EXPECT = {
           "condition": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
               _env("stg-hosting-live", "refs/heads/staging/live", JWR_HOST),
               _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST),
-              _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES), _env("stg-verify", None, JWR_VERIFY, push=False)])),
+              _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES), ATTEST, _env("stg-verify", None, JWR_VERIFY, push=False)])),
           "pools": {"github-stg": {"github"}}, "existing": {},
           "sas": {"github-stg-hosting": ("roles/firebasehosting.admin", ["stg-hosting-live", "stg-hosting-preview"]),
                   "github-stg-rules": ("projects/darts-scorer-staging/roles/dartsRtdbRulesDeployer", ["stg-rules"]),
-                  "github-stg-verify": ("projects/darts-scorer-staging/roles/dartsReadOnlyVerifier", ["stg-verify"])},
+                  "github-stg-verify": ("projects/darts-scorer-staging/roles/dartsReadOnlyVerifier", ["stg-verify"]),
+                  "github-stg-rules-reader": ("projects/darts-scorer-staging/roles/dartsRtdbRulesReader", ["stg-rules-attest"])},
           "web": {"apiKey": "AIzaSyCMNJID6i6ifj1aO7SGrSI_Ne4ium5ryps", "appId": "1:743665199590:web:9bb497fc244512ef2d8e27"},
           "domains": {"darts-scorer-staging.web.app", "darts-scorer-staging.firebaseapp.com"}, "site": "darts-scorer-staging"},
 }
+ROLES_FOR = {"stg": ["dartsRtdbRulesDeployer", "dartsReadOnlyVerifier", "dartsRtdbRulesReader"], "sec": ["dartsRtdbRulesDeployer", "dartsReadOnlyVerifier"]}
 ROLE_PERMS = {
+  "dartsRtdbRulesReader": ["firebase.projects.get", "firebasedatabase.instances.get"],
   "dartsRtdbRulesDeployer": ["firebase.projects.get", "firebasedatabase.instances.get", "firebasedatabase.instances.list", "firebasedatabase.instances.update"],
   "dartsReadOnlyVerifier": ["firebase.clients.get", "firebase.clients.list", "firebase.projects.get", "firebasedatabase.instances.list",
       "firebasehosting.sites.get", "firebasehosting.sites.list", "iam.roles.get", "iam.roles.list", "iam.serviceAccountKeys.list",
@@ -172,7 +178,8 @@ def run(env):
                 chk(o.get("issuerUri") == ISSUER, "provider %s issuer" % path, str(o.get("issuerUri")))
                 chk(not o.get("allowedAudiences"), "provider %s default audience" % path, str(o.get("allowedAudiences")))
     # custom roles: exact permission sets
-    for role, perms in ROLE_PERMS.items():
+    for role in ROLES_FOR[env]:
+        perms = ROLE_PERMS[role]
         r = http_json("GET", "https://iam.googleapis.com/v1/projects/%s/roles/%s" % (P, role))
         if not r.ok: unv("custom role %s" % role, r); continue
         got = sorted(r.data.get("includedPermissions", []))

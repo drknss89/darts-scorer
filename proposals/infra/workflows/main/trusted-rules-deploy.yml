@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 10
     environment: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-rules' || 'stg-rules' }}
     concurrency:
-      group: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'rtdb-rules-darts-scorer-security-default-rtdb' || 'rtdb-rules-darts-scorer-staging-default-rtdb' }}
+      group: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'sec-database' || 'stg-shared-database' }}
       cancel-in-progress: false
     permissions:
       contents: read
