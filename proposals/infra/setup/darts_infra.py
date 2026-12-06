@@ -24,7 +24,7 @@ Fail-closed rules
     carries this run's tag (resources) or was absent from the pre-run snapshot (bindings).
 Output is safe for the public issue: people's addresses are redacted; no tokens, keys or secrets are requested.
 """
-import argparse, datetime, json, os, re, secrets, subprocess, sys, tempfile
+import argparse, hashlib, datetime, json, os, re, secrets, subprocess, sys, tempfile
 
 REPO_ID = "1447799420"; REPO = "drknss89/darts-scorer"
 ISSUER = "https://token.actions.githubusercontent.com"
@@ -39,16 +39,16 @@ MAPPING = {"google.subject": "assertion.sub", "attribute.repository_id": "assert
            "attribute.event_name": "assertion.event_name", "attribute.job_workflow_ref": "assertion.job_workflow_ref"}
 DISPATCH = "assertion.ref == 'refs/heads/main' && assertion.event_name in ['workflow_dispatch', 'schedule']"
 def _env(env, ref, jwr, push=True, dispatch=False):
-    # dispatch=True (rules environments only): a manual run on the SAME branch is also accepted; the trusted workflow
-    # gives such a run only the read-only integrity check (rules_deploy.py refuses writes on any event but push).
+    # dispatch=True: a manual run on the SAME branch is also accepted. The trusted workflow gives such a run only the
+    # read-only integrity check (rules) or a rollback to the previously live version (Hosting); never new content.
     ev = (("assertion.event_name in ['push', 'workflow_dispatch']" if dispatch else "assertion.event_name == 'push'")
           + " && assertion.ref == '%s'" % ref) if push else DISPATCH
     return ("(assertion.environment == '%s' && %s && assertion.job_workflow_ref == '%s' && "
             "assertion.runner_environment == 'github-hosted')" % (env, ev, jwr))
 CONDITIONS = {
   "stg": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
-      _env("stg-hosting-live", "refs/heads/staging/live", JWR_HOST),
-      _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST),
+      _env("stg-hosting-live", "refs/heads/staging/live", JWR_HOST, dispatch=True),
+      _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST, dispatch=True),
       _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES, dispatch=True),
       _env("stg-verify", None, JWR_VERIFY, push=False)])),
   "sec": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
@@ -123,7 +123,8 @@ def member_for(env, gh_env):
     return "principalSet://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s/attribute.environment/%s" % (
         PROJECTS[env][1], POOLS[env], gh_env)
 def redact(s):
-    return re.sub(r"\b(user|group|deleted:user|domain):[^\s,;\"']+", r"\1:<redacted>", str(s))
+    s = re.sub(r"\b(user|group|deleted:user|domain):[^\s,;\"']+", r"\1:<redacted>", str(s))
+    return re.sub(r"\bserviceAccount:(?!github-)[^\s,;\"']+", "serviceAccount:<redacted>", s)   # only our github-* SAs are named
 
 # ------------------------------------------------------------------------------------------------------------------
 class Res:
@@ -312,26 +313,76 @@ BROAD_ROLES = {"roles/owner", "roles/editor", "roles/firebase.admin", "roles/fir
                "roles/firebase.sdkAdminServiceAgent", "roles/firebasehosting.admin", "roles/iam.serviceAccountAdmin",
                "roles/resourcemanager.projectIamAdmin", "roles/iam.securityAdmin"}
 
+PRIV_ROLES = IMPERSONATION_ROLES | {"roles/iam.securityAdmin", "roles/resourcemanager.projectIamAdmin", "roles/iam.workloadIdentityPoolAdmin",
+                                     "roles/iam.roleAdmin", "roles/firebase.admin", "roles/firebasedatabase.admin",
+                                     "roles/firebasehosting.admin", "roles/firebaseauth.admin"}
+GOOGLE_AGENT = re.compile(r"^serviceAccount:(service-\d+@gcp-sa-[a-z0-9-]+\.iam\.gserviceaccount\.com|\d+@cloudservices\.gserviceaccount\.com"
+                          r"|service-\d+@[a-z0-9-]+\.iam\.gserviceaccount\.com|firebase-service-account@firebase-sa-management\.iam\.gserviceaccount\.com)$")
+ACCEPTED = set()          # finding ids the owner has attested (--accept-binding), for this invocation only
+
+def finding_id(pid, scope, role, member, cond):
+    return hashlib.sha256(("%s|%s|%s|%s|%s" % (pid, scope, role, member, json.dumps(cond, sort_keys=True))).encode()).hexdigest()[:12]
+
+def kind_of(member):
+    k = member.split(":", 1)[0]
+    if GOOGLE_AGENT.match(member): return "google-managed service agent"
+    return {"user": "user", "group": "group", "domain": "domain", "serviceAccount": "service account",
+            "principalSet": "workload identity set", "principal": "workload identity"}.get(k, k)
+
+def relevant_findings(key, pid, P):
+    """Bindings relevant to CROSS-ENVIRONMENT access before privileged automation is enabled (revision 6):
+    (a) group/domain principals with a privileged role (membership unknown);
+    (b) conditional bindings on a privileged role (condition not evaluated);
+    (c) non-human principals (service accounts, workload identities) that can impersonate service accounts or administer
+        IAM at project level - an impersonation path into every service account of the project, incl. ours;
+    (d) any non-owner principal on the IAM policy of an existing service account in STG/SEC (direct impersonation path);
+    (e) more than one human user with privileged project roles (someone besides the owner).
+    Google-managed service agents are listed separately (trusted by design, not evaluated)."""
+    out, users, agents = [], set(), set()
+    for b in (P.get("iam") or {}).get("bindings", []):
+        r, cond = b["role"], b.get("condition")
+        for m in b.get("members", []):
+            k = kind_of(m)
+            if k == "google-managed service agent":
+                if r in PRIV_ROLES: agents.add(r)
+                continue
+            if r not in PRIV_ROLES: continue
+            if k == "user": users.add(m); 
+            if k in ("group", "domain"): out.append(("a", "project", r, m, cond, "%s principal with %s; membership not expanded" % (k, r)))
+            if cond: out.append(("b", "project", r, m, cond, "conditional %s for a %s (condition not evaluated)" % (r, k)))
+            if k in ("service account", "workload identity set", "workload identity") and r in IMPERSONATION_ROLES:
+                out.append(("c", "project", r, m, cond, "%s holds %s on the project (can impersonate every service account here)" % (k, r)))
+    if len(users) > 1:
+        out.append(("e", "project", "privileged", "%d users" % len(users), None, "%d distinct users hold privileged project roles" % len(users)))
+    if key in ("stg", "sec"):
+        for e, s_ in (P.get("sas") or {}).items():
+            for b in (s_.get("iam") or {}).get("bindings", []):
+                for m in b.get("members", []):
+                    k = kind_of(m)
+                    if k in ("workload identity set", "workload identity") and "/projects/%s/" % PROJECTS[key][1] in m:
+                        continue   # this project's own pools (ours: exact check in verify; SEC Hosting: unchanged check)
+                    if k == "google-managed service agent": continue
+                    out.append(("d", e, b["role"], m, b.get("condition"), "%s may act as %s via %s" % (k, "<a service account in this project>", b["role"])))
+    return [(c, finding_id(pid, sc, r, m, cond), why) for c, sc, r, m, cond, why in out], sorted(agents)
+
 def effective_access_report(snap, rep):
-    """Revision 5 (Phase I1 'effective IAM' finding): what the direct policies already tell us beyond membership."""
-    rep.section("Effective-access indicators (direct policies; read-only)")
+    """Revision 5/6: indicators from direct policies, and a BLOCKING relevance gate for cross-environment access."""
+    rep.section("Effective-access indicators and cross-environment relevance (direct policies; read-only)")
     for key, P in snap["projects"].items():
         pid = (PROJECTS.get(key) or PROD)[0]
         if "iam" not in P: continue
         members = [(b["role"], m, bool(b.get("condition"))) for b in P["iam"].get("bindings", []) for m in b.get("members", [])]
         pub = [m for _, m, _ in members if m in ("allUsers", "allAuthenticatedUsers")]
         if "sas" in P:
-            pub += ["%s on %s" % (m, e) for e, s_ in P["sas"].items() if s_["iam"] for b in s_["iam"].get("bindings", [])
+            pub += ["%s on a service account" % m for e, s_ in P["sas"].items() if s_["iam"] for b in s_["iam"].get("bindings", [])
                     for m in b.get("members", []) if m in ("allUsers", "allAuthenticatedUsers")]
         rep.check(not pub, "%s: no public principal (allUsers / allAuthenticatedUsers) in project or service-account policies" % pid, "; ".join(pub))
-        grp = sorted({"%s %s" % (r, m.split(":")[0]) for r, m, _ in members if m.split(":")[0] in ("group", "domain")})
-        if grp: rep.add("UNVERIFIED", "%s: group/domain principals; their membership is not expanded (effective access unknown)" % pid, "; ".join(grp), False)
-        else: rep.info("%s: no group or domain principals" % pid)
-        cond = sorted({r for r, _, c in members if c})
-        if cond: rep.info("%s: conditional bindings present (condition not evaluated)" % pid, ", ".join(cond))
-        broad = sorted({"%s -> %s" % (m.split(":", 1)[0] + ":" + ("<this project SA>" if m.endswith(pid + ".iam.gserviceaccount.com") else "<other>"), r)
-                        for r, m, _ in members if m.startswith("serviceAccount:") and r in BROAD_ROLES})
-        rep.info("%s: service accounts with broad project roles (impersonating one gives that access)" % pid, "; ".join(broad) or "none")
+        found, agents = relevant_findings(key, pid, P)
+        for cat, fid, why in found:
+            if fid in ACCEPTED: rep.info("%s: [%s] %s" % (pid, cat, why), "id %s accepted by the owner (--accept-binding)" % fid)
+            else: rep.add("UNVERIFIED", "%s: [%s] %s" % (pid, cat, why), "id %s: confirm it cannot reach another environment, then pass --accept-binding %s" % (fid, fid), True)
+        if not found: rep.info("%s: no group/domain, conditional, non-human impersonation or extra-admin findings" % pid)
+        if agents: rep.info("%s: Google-managed service agents hold privileged roles (trusted by design; not evaluated)" % pid, ", ".join(agents))
         if "sas" in P:
             keyed = sum(1 for s_ in P["sas"].values() if s_["keys"])
             unknown = sum(1 for s_ in P["sas"].values() if s_["keys"] is None)
@@ -659,8 +710,11 @@ def main(argv=None, g=None):
     ap.add_argument("--resume"); ap.add_argument("--run"); ap.add_argument("--yes", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--phase", choices=["base", "rules"], help="plan/apply/verify: base first; rules only after the approval gates PASS")
     ap.add_argument("--gate-report", help="apply --phase rules: fresh github_inspect.py report (both approval gates PASS)")
+    ap.add_argument("--accept-binding", action="append", default=[], metavar="ID",
+                    help="owner attests that this cross-environment finding (id printed by inspect) cannot reach another environment")
     a = ap.parse_args(argv); g = g or Gcloud(); rep = Report()
     if a.mode in ("plan", "apply", "verify") and not a.phase: ap.error("--phase base|rules is required for " + a.mode)
+    ACCEPTED.clear(); ACCEPTED.update(x.strip().lower() for x in a.accept_binding)
     if a.mode == "apply" and a.phase == "rules":
         if not a.resume: ap.error("apply --phase rules continues the base run: --resume <run id>")
         if not a.gate_report: ap.error("apply --phase rules needs --gate-report <github_inspect.py report>")

@@ -12,7 +12,7 @@ def all_wf():
             if n.endswith(".yml"): yield os.path.relpath(os.path.join(root, n), WF), yaml.safe_load(open(os.path.join(root, n))), open(os.path.join(root, n)).read()
 TRUSTED = ("main/trusted-stg-hosting.yml", "main/trusted-rules-deploy.yml")
 CALLERS = ("caller/stg-hosting.yml", "caller/rules.yml")
-CRED_JOBS = [(TRUSTED[0], "deploy"), (TRUSTED[1], "deploy"), (TRUSTED[1], "integrity")]
+CRED_JOBS = [(TRUSTED[0], "deploy"), (TRUSTED[0], "rollback"), (TRUSTED[1], "deploy"), (TRUSTED[1], "integrity")]
 TRUSTED_RUN = re.compile(r"^(python3 trusted/\.github/ci/[\w]+\.py|bash trusted/\.github/ci/[\w]+\.sh|TRUSTED_SHA=\"\$\(git -C trusted rev-parse HEAD\)\" python3 trusted/\.github/ci/check_oidc\.py)")
 
 class Static(unittest.TestCase):
@@ -54,7 +54,12 @@ class Static(unittest.TestCase):
             job = wf["jobs"]["deploy"]
             self.assertTrue(job["uses"].endswith("@main")); self.assertNotIn("with", job); self.assertNotIn("secrets", job)
         self.assertIn("workflow_dispatch", on(load(CALLERS[1])), "manual integrity check")
-        self.assertNotIn("workflow_dispatch", on(load(CALLERS[0])))
+        self.assertIn("workflow_dispatch", on(load(CALLERS[0])), "manual rollback")
+        jobs = load(TRUSTED[0])["jobs"]
+        self.assertEqual(jobs["deploy"]["if"], "${{ github.event_name == 'push' }}"); self.assertEqual(jobs["build"]["if"], "${{ github.event_name == 'push' }}")
+        self.assertEqual(jobs["rollback"]["if"], "${{ github.event_name == 'workflow_dispatch' }}")
+        rb = " ".join(s_.get("run", "") for s_ in jobs["rollback"]["steps"])
+        self.assertIn("rollback-previous", rb); self.assertNotIn("hosting_deploy.py deploy", rb); self.assertNotIn("caller", rb)
 
     def test_monitor_is_read_only(self):
         wf = load("main/deploy-monitor.yml"); job = wf["jobs"]["monitor"]
@@ -96,6 +101,9 @@ class Static(unittest.TestCase):
             a = steps[auth]["with"]
             self.assertFalse(a.get("create_credentials_file")); self.assertFalse(a.get("export_environment_variables"))
             self.assertEqual(a.get("access_token_lifetime"), "300s")
+            scopes = a.get("access_token_scopes", "").split(",")
+            self.assertTrue({"https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/cloud-platform.read-only"} & set(scopes),
+                            "%s/%s: token needs a scope accepted by testIamPermissions" % (n, j))
             for s in steps:
                 if "uses" in s:
                     self.assertTrue(any(x in s["uses"] for x in ("actions/checkout@", "actions/download-artifact@", "actions/attest@", "google-github-actions/auth@")), n + s["uses"])

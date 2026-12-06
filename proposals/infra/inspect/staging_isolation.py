@@ -1,37 +1,36 @@
 #!/usr/bin/env python3
-"""Owner-only, READ-ONLY, privacy-preserving check: was production user or game data ever copied into staging?
-(Phase I1 finding C4, recorded as UNVERIFIED until this check runs.)
+"""Owner-only, READ-ONLY, privacy-preserving INDICATOR check for production data in staging (Phase I1 finding C4).
+Revision 6: separated from the consolidated owner checks; two explicit modes.
 
-Run by Ryan in Cloud Shell with his own Google/Firebase login:
-    python3 proposals/infra/inspect/staging_isolation.py
+  python3 proposals/infra/inspect/staging_isolation.py                       # STAGING ONLY (default)
+  python3 proposals/infra/inspect/staging_isolation.py --compare-production  # ALSO reads production Auth ids/e-mails;
+                                                                             # needs separate explicit owner approval and
+                                                                             # a typed confirmation at the prompt
+Default mode reads ONLY staging: Firebase Auth account ids, e-mails and creation times of darts-scorer-staging, shallow
+key lists (no values) of /users, /games, /cams in the staging database, and the staging project's creation time.
+It reads NOTHING from production. --compare-production additionally reads production Firebase Auth account ids and
+e-mails (no other production data; the production database is never read). Nothing is written, deleted, exported or
+saved; everything stays in memory, identifiers are reduced at once to HMAC-SHA256 values under a random key created
+for this run and never shown, and only COUNTS are printed.
 
-What it reads (never writes, never deletes, never exports, never saves a file):
-  * Firebase Auth user lists of darts-scorer-staging and darts-scorer-c9db4 (Identity Toolkit accounts:batchGet,
-    paged, owner token from `gcloud auth print-access-token`): user id, e-mail, creation time;
-  * SHALLOW key lists (no values) of /users, /games, /cams in the STAGING database only (`firebase database:get
-    --shallow`). Data minimization: nothing is read from the production database; production is read only for its
-    Auth user ids and e-mails (needed for E1, E3, R1);
-  * the creation time of the staging project.
-Everything stays in memory. Identifiers are reduced at once to HMAC-SHA256 values under a random key created for
-this run and never stored or shown, then only SET SIZES and OVERLAP COUNTS are compared. Nothing identifying (no
-e-mail, user id, game code, token or record) is printed. Optionally Ryan can type (hidden) his own e-mail addresses
-so that his own sign-ins in both projects are not counted as a copy; they are also only HMAC'd.
-
-Evidence of a copy (any one is enough):
-  E1 a staging Auth user id equals a production Auth user id (ids are per project; only an import keeps them);
-  E2 a staging Auth account was created BEFORE the staging project existed (only an import can do that);
-  E3 a staging /users key equals a production Auth user id (user data copied with its key).
-Needs review: R1 e-mails present in both projects other than the owner's own; R2 staging /users keys with no staging
-account. Informational: staging /games and /cams key counts.
-Limits: data copied under NEW identifiers, or game content re-keyed, is not detectable by key comparison; this check
-deliberately does not read record contents.
-Exit: 0 no evidence of a copy | 1 evidence found | 2 UNVERIFIED (a read failed) | 3 review needed
+INDICATORS (each needs investigation; none is proof of an import):
+  I-A staging accounts created before the staging project existed (normally only an Auth import keeps old creation
+      times; clock or tooling anomalies are possible)                                                  [staging only]
+  I-B staging /users keys with no staging account (user data without a matching sign-in)               [staging only]
+  I-C staging Auth ids equal to production Auth ids (ids are generated per project; an import keeps them) [comparison]
+  I-D staging /users keys equal to production Auth ids                                                  [comparison]
+  I-E e-mails present in both projects, other than the owner's own (typed hidden, optional)             [comparison]
+NOT DETECTABLE by this check (zero indicators is NOT proof of isolation): data copied under new ids or re-keyed,
+game or history content copied into new records, accounts re-created by hand with the same e-mail when the owner's
+exclusion list hides them, copies already deleted, and anything outside Auth, /users, /games and /cams.
+Exit: 0 no indicators found (not proof) | 1 indicators found -> investigate | 2 UNVERIFIED (a read failed)
 """
-import datetime, getpass, hashlib, hmac, json, os, secrets, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import argparse, datetime, getpass, hashlib, hmac, json, os, secrets, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 STG, PROD = "darts-scorer-staging", "darts-scorer-c9db4"
-INSTANCES = {STG: "darts-scorer-staging-default-rtdb", PROD: os.environ.get("DARTS_PROD_INSTANCE", "darts-scorer-c9db4-default-rtdb")}
+STG_INSTANCE = "darts-scorer-staging-default-rtdb"
 PATHS = ("users", "games", "cams")
+CONFIRM = "COMPARE PRODUCTION AUTH"
 
 class Unverified(Exception): pass
 
@@ -48,7 +47,7 @@ def http_get(url, headers):
     except (urllib.error.URLError, OSError, ValueError) as e: raise Unverified("%s from %s" % (e.__class__.__name__, urllib.parse.urlsplit(url).netloc))
 
 class Reader:
-    """All external reads in one place (replaced by a fake in the tests)."""
+    """All external reads in one place (replaced by a fake in the tests). The production database is never read."""
     def __init__(self): self._tok = None
     def token(self):
         if self._tok is None: self._tok = sh(["gcloud", "auth", "print-access-token"]).strip()
@@ -64,8 +63,8 @@ class Reader:
                          {"Authorization": "Bearer " + self.token(), "X-Goog-User-Project": pid})
             out += d.get("users", []); page = d.get("nextPageToken")
             if not page: return out
-    def shallow_keys(self, pid, path):
-        raw = sh(["firebase", "database:get", "/" + path, "--shallow", "--project", pid, "--instance", INSTANCES[pid]])
+    def staging_shallow_keys(self, path):
+        raw = sh(["firebase", "database:get", "/" + path, "--shallow", "--project", STG, "--instance", STG_INSTANCE])
         try: d = json.loads(raw or "null")
         except ValueError: raise Unverified("unparseable shallow read")
         if d is None: return []
@@ -75,68 +74,77 @@ class Reader:
 def ts(iso):
     return datetime.datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
 
-def run(reader, own_emails=()):
+def run(reader, compare=False, own_emails=()):
     key = secrets.token_bytes(32)                      # this run only; never stored or shown
     H = lambda v: hmac.new(key, v.encode(), hashlib.sha256).digest()
-    res = {"status": {}, "counts": {}}
+    res = {"mode": "staging + production Auth comparison" if compare else "staging only (production not read)", "status": {}, "counts": {}}
     def get(label, fn, *a):
         try: v = fn(*a); res["status"][label] = "OK"; return v
         except Unverified as e: res["status"][label] = "UNVERIFIED (%s)" % e; return None
     created = get("staging project creation time", reader.project_created, STG)
-    au = {p: get("Auth users %s" % p, reader.auth_users, p) for p in (STG, PROD)}
-    keys = {(STG, k): get("/%s keys %s" % (k, STG), reader.shallow_keys, STG, k) for k in PATHS}
-    own = {H(e.strip().lower()) for e in own_emails if e.strip()}
+    su = get("staging Auth accounts", reader.auth_users, STG)
+    keys = {k: get("staging /%s keys" % k, reader.staging_shallow_keys, k) for k in PATHS}
+    pu = get("production Auth accounts (ids, e-mails only)", reader.auth_users, PROD) if compare else None
     sets = {}
-    for p, users in au.items():
-        if users is None: continue
-        sets[(p, "uid")] = {H(u["localId"]) for u in users if u.get("localId")}
-        sets[(p, "email")] = {H(u["email"].lower()) for u in users if u.get("email")}
-    for (p, k), v in keys.items():
-        if v is not None: sets[(p, k)] = {H(x) for x in v}
-    c = res["counts"]
-    for p in (STG, PROD):
-        for k in ("uid",) + PATHS:
-            if (p, k) in sets: c["%s %s" % (p, "Auth accounts" if k == "uid" else "/" + k + " keys")] = len(sets[(p, k)])
-    def both(a, b): return len(sets[a] & sets[b]) if a in sets and b in sets else None
-    ev = {"E1 staging Auth ids equal to production Auth ids": both((STG, "uid"), (PROD, "uid")),
-          "E3 staging /users keys equal to production Auth ids": both((STG, "users"), (PROD, "uid"))}
-    if au[STG] is not None and created:
+    if su is not None:
+        sets["s_uid"] = {H(u["localId"]) for u in su if u.get("localId")}
+        sets["s_mail"] = {H(u["email"].lower()) for u in su if u.get("email")}
+        res["counts"]["staging Auth accounts"] = len(sets["s_uid"])
+    for k, v in keys.items():
+        if v is not None: sets["s_" + k] = {H(x) for x in v}; res["counts"]["staging /%s keys" % k] = len(v)
+    ind = {}
+    if su is not None and created:
         try:
             t0 = ts(created) * 1000
-            ev["E2 staging accounts created before the staging project"] = sum(1 for u in au[STG] if u.get("createdAt") and int(u["createdAt"]) < t0)
-        except (ValueError, TypeError): ev["E2 staging accounts created before the staging project"] = None
-    else: ev["E2 staging accounts created before the staging project"] = None
-    rv = {"R1 e-mails in both projects (excluding the owner's own)": (len((sets[(STG, "email")] & sets[(PROD, "email")]) - own)
-                                                                    if (STG, "email") in sets and (PROD, "email") in sets else None),
-          "R2 staging /users keys without a staging account": (len(sets[(STG, "users")] - sets[(STG, "uid")])
-                                                              if (STG, "users") in sets and (STG, "uid") in sets else None)}
-    info = {"I1 staging /games keys": len(sets[(STG, "games")]) if (STG, "games") in sets else None,
-            "I2 staging /cams keys": len(sets[(STG, "cams")]) if (STG, "cams") in sets else None}
-    res.update(evidence=ev, review=rv, info=info, own_emails_given=len(own))
-    if any(v for v in ev.values()): res["verdict"], res["exit"] = "EVIDENCE OF A PRODUCTION COPY", 1
-    elif any(v is None for v in list(ev.values()) + list(rv.values())): res["verdict"], res["exit"] = "UNVERIFIED (a required read failed)", 2
-    elif any(v for v in rv.values()): res["verdict"], res["exit"] = "REVIEW NEEDED", 3
-    else: res["verdict"], res["exit"] = "NO EVIDENCE OF A PRODUCTION COPY (key-level check; see limits)", 0
+            ind["I-A staging accounts created before the staging project"] = sum(1 for u in su if u.get("createdAt") and int(u["createdAt"]) < t0)
+        except (ValueError, TypeError): ind["I-A staging accounts created before the staging project"] = None
+    else: ind["I-A staging accounts created before the staging project"] = None
+    ind["I-B staging /users keys without a staging account"] = len(sets["s_users"] - sets["s_uid"]) if "s_users" in sets and "s_uid" in sets else None
+    if compare:
+        own = {H(e.strip().lower()) for e in own_emails if e.strip()}
+        if pu is not None:
+            sets["p_uid"] = {H(u["localId"]) for u in pu if u.get("localId")}
+            sets["p_mail"] = {H(u["email"].lower()) for u in pu if u.get("email")}
+            res["counts"]["production Auth accounts"] = len(sets["p_uid"])
+        both = lambda a, b: len(sets[a] & sets[b]) if a in sets and b in sets else None
+        ind["I-C staging Auth ids equal to production Auth ids"] = both("s_uid", "p_uid")
+        ind["I-D staging /users keys equal to production Auth ids"] = both("s_users", "p_uid")
+        ind["I-E e-mails in both projects (owner's own excluded)"] = (len((sets["s_mail"] & sets["p_mail"]) - own)
+                                                                     if "s_mail" in sets and "p_mail" in sets else None)
+        res["own_emails_given"] = len(own)
+    res["indicators"] = ind
+    if any(v is None for v in ind.values()): res["verdict"], res["exit"] = "UNVERIFIED (a required read failed); not a pass", 2
+    elif any(ind.values()): res["verdict"], res["exit"] = "INDICATORS FOUND: investigate (not proof of an import)", 1
+    else: res["verdict"], res["exit"] = "NO INDICATORS FOUND by this %s check. This is NOT proof of isolation (see limits)." % (
+        "comparison" if compare else "staging-only"), 0
     del key
     return res
 
 def report(res):
-    L = ["Staging isolation check (read-only; counts only; no identifiers)", ""]
-    for k, v in res["status"].items(): L.append("  read  %-40s %s" % (k, v))
+    L = ["Staging data indicator check (read-only; counts only; no identifiers). Mode: " + res["mode"], ""]
+    for k, v in res["status"].items(): L.append("  read      %-46s %s" % (k, v))
     L.append("")
-    for k, v in res["counts"].items(): L.append("  count %-48s %d" % (k, v))
-    for title, d in (("evidence", res["evidence"]), ("review", res["review"]), ("info", res["info"])):
-        L.append("")
-        for k, v in d.items(): L.append("  %-7s %-62s %s" % (title, k, "UNVERIFIED" if v is None else v))
-    L += ["", "  owner e-mails excluded (hashed in memory): %d" % res["own_emails_given"], "", "VERDICT: " + res["verdict"]]
+    for k, v in res["counts"].items(): L.append("  count     %-46s %d" % (k, v))
+    L.append("")
+    for k, v in res["indicators"].items(): L.append("  indicator %-56s %s" % (k, "UNVERIFIED" if v is None else v))
+    if "own_emails_given" in res: L.append("  owner e-mails excluded (hashed in memory): %d" % res["own_emails_given"])
+    L += ["", "VERDICT: " + res["verdict"],
+          "Limits: re-keyed or independently copied data, copied content in new records and deleted copies are not detectable."]
     return "\n".join(L)
 
-def main(argv=None, reader=None, ask=True):
+def main(argv=None, reader=None, interactive=True):
+    ap = argparse.ArgumentParser(description="read-only staging data indicator check")
+    ap.add_argument("--compare-production", action="store_true", help="ALSO read production Auth ids/e-mails (separate owner approval)")
+    a = ap.parse_args(argv)
     own = []
-    if ask and sys.stdin.isatty():
-        s = getpass.getpass("Optional: your own e-mail addresses used in BOTH projects, comma separated (hidden; Enter to skip): ")
-        own = [x for x in s.split(",") if x.strip()]
-    res = run(reader or Reader(), own)
+    if a.compare_production:
+        if interactive:
+            if not sys.stdin.isatty(): print("STOP: --compare-production needs an interactive terminal for the confirmation"); return 2
+            if input("This reads production Firebase Auth account ids and e-mails into memory. Type '%s' to continue: " % CONFIRM) != CONFIRM:
+                print("not confirmed; nothing was read"); return 2
+            s = getpass.getpass("Optional: your own e-mail addresses used in BOTH projects, comma separated (hidden; Enter to skip): ")
+            own = [x for x in s.split(",") if x.strip()]
+    res = run(reader or Reader(), a.compare_production, own)
     print(report(res))
     return res["exit"]
 

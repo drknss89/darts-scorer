@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) adds §17–§20 and the least-privilege Hosting role. This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 6 separates the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -24,7 +24,7 @@ These decisions approve the design. They do **not** authorize any infrastructure
 | Identity | Created in | Can access database data? | Gate |
 |---|---|---|---|
 | marker attestation, deploy monitor | none (no credential) | **no** (data-free marker paths and public Hosting files only) | trusted code |
-| `github-stg-hosting` | base phase | **no**. Revision 5: custom role `dartsHostingDeployer` = `firebasehosting.sites.get` + `firebasehosting.sites.update` only (no site create/delete/list, no database, no IAM). Every run checks this with `perm_check.py` | trusted workflow, routine (D2) |
+| `github-stg-hosting` (push: deploy; manual dispatch: rollback to the previous version only) | base phase | **no**. Revision 5: custom role `dartsHostingDeployer` = `firebasehosting.sites.get` + `firebasehosting.sites.update` only (no site create/delete/list, no database, no IAM). Every run checks this with `perm_check.py` | trusted workflow, routine (D2) |
 | `github-security-deployer` (existing SEC Hosting) | existing, **unchanged** | no (`roles/firebasehosting.admin`: Hosting incl. site create/delete; no database) | existing SEC workflow; tightening is a separate future decision (§19) |
 | `github-stg-verify`, `github-sec-verify` | base phase | **no** (no `instances.get`; expected 401/403, proven in I4) | trusted `env-verify.yml` on `main` |
 | `github-sec-rules`, `github-stg-rules` | **rules phase, only after the approval gates PASS** | **yes, read/write of that one database** (D1) | Ryan's approval per run; 5-min token; trusted code that only GETs/PUTs `/.settings/rules.json` |
@@ -177,7 +177,9 @@ Each line is a **separate explicit approval**. Stop and report after each step.
 |---|---|---|---|
 | I0 | Approve this plan | ChatGPT review, Ryan | nothing executes |
 | I1 | Read-only inventory C1–C5 | Ryan, Cloud Shell | **done** (findings §17) |
-| I1b | Consolidated owner checks O1–O6 (§12), plus GitHub CLI credential cleanup (§20) | Ryan, Cloud Shell | read-only (staging isolation reads production Auth ids and e-mails in memory only; approve explicitly) |
+| I1b | Owner checks O1–O4 + O6 (§12, one command), GitHub CLI cleanup (§20), legacy database secret counts (§21) | Ryan, Cloud Shell / console | read-only; no production user data |
+| I1c | O5 staging data indicators, **staging only** (§17) | Ryan, Cloud Shell | read-only; no production data |
+| I1d | *Optional, separate explicit approval:* O5 `--compare-production` (reads production Auth ids and e-mails into memory) | Ryan | read-only; counts only |
 | I2 | `apply --phase base`, then `verify --phase base --run <id>` | Ryan, Cloud Shell | STG/SEC only; **no identity with database access exists afterwards**; the Hosting identity has the custom role only |
 | I3 | Create the `sec-rules`/`stg-rules` gates (§7); run C2; both gates PASS | Ryan, GitHub UI | settings only |
 | I4 | PR to `main`: trusted workflows, `.github/ci/*`, `.github/rules-tests/` + lockfile (D7), `rules-resolutions.json`, `deploy-monitor.yml`, `env-verify.yml`, CODEOWNERS unchanged | Claude opens, Ryan approves | one Pages rebuild of unchanged content (`.github` is not published). Then a dispatched `env-verify` gives PASS and the verifier gets 401/403 on database rules and data |
@@ -205,7 +207,7 @@ Each line is a **separate explicit approval**. Stop and report after each step.
 **Never in this plan:** production cloud permissions, LIVE changes, production rules markers (D3), automatic redeploys, administrator bypass.
 
 ## 11. Administrative actions required from Ryan
-1. Done: C1–C5. Next: run `inspect/owner_checks.sh` once (O1–O6; one hidden optional prompt) and paste the log. Then do the GitHub CLI cleanup (§20), revoking first.
+1. Done: C1–C5. Next: GitHub CLI cleanup (§20); then `inspect/owner_checks.sh` (O1–O4, O6) and paste the terminal summary; legacy secret counts (§21); O5 staging-only. The production comparison is a separate decision.
 2. Approve and run the base phase (I2) and the rules phase (I6) in Cloud Shell. You type `APPLY` yourself.
 3. Create the two environment gates (I3) exactly as in §7.
 4. Approve the `main` PR (I4) after reviewing the lockfile (D7).
@@ -219,18 +221,24 @@ cd ~/darts-prop 2>/dev/null || git clone https://github.com/drknss89/darts-score
 git fetch origin <SHA> && git checkout --detach <SHA>
 bash proposals/infra/inspect/owner_checks.sh <SHA>
 ```
-The script runs O1–O6. It prints no tokens, e-mails, ids or records, and writes only its own log in `~/darts-owner-checks/` (mode 600).
+**What it runs:**
 
-| Check | What it does |
+| Check | Required result |
 |---|---|
-| O1 | the checkout is exactly the reviewed commit and is clean |
-| O2 | `darts_infra.py inspect`, incl. the new effective-access indicators (§17) |
-| O3 | `plan --phase base` with a per-project count (expected STG 14, SEC 6, LIVE 0) |
-| O4 | custom-role support of `firebasehosting.sites.get/update` |
-| O5 | staging data isolation (§17, C4). One optional hidden prompt for your own e-mail addresses, which are hashed in memory only |
-| O6 | local GitHub CLI credential state, yes/no only |
+| O1 | the checkout is exactly `<SHA>` and clean |
+| O2 | `inspect`: no failure, nothing unverified, and no unreviewed cross-environment finding |
+| O3 | base plan exactly STG 14, SEC 6, LIVE 0 |
+| O4 | custom-role **support metadata** of the two Hosting permissions. This is not a deploy proof |
+| O6 | no leftover drknss89 GitHub CLI login |
 
-The GitHub gate report (C2) is needed again only in I3. Use the short-lived method in §20 for it.
+- **Output:** the terminal shows one line per check plus `OVERALL PASS|FAIL`. Exit 0 **only** when every check passes; any FAIL, UNVERIFIED or unexpected count gives OVERALL FAIL and exit 1.
+- **Log:** full detail goes to `~/darts-owner-checks/<time>.log` (folder 700, file 600). Tokens, e-mails, identifiers and service-account names other than ours are never printed.
+- **It does not run O5** and reads no production Auth accounts, e-mails, identifiers or database contents.
+- **Findings Ryan has reviewed** (ids printed in the log, §17) can be passed back as `ACCEPT_BINDINGS="id1 id2" bash …/owner_checks.sh <SHA>`.
+
+**O5 is separate:**
+- `python3 proposals/infra/inspect/staging_isolation.py` reads staging only.
+- `--compare-production` additionally reads production Auth ids and e-mails, after a typed confirmation. It needs separate explicit approval.
 
 ## 13. Rollback and emergency containment
 **Containment, fastest first:**
@@ -258,15 +266,16 @@ The GitHub gate report (C2) is needed again only in I3. Use the short-lived meth
 ## 14. Tests (`tests/run_all.sh`; local, mocked and adversarial; nothing real)
 | Suite | Tests |
 |---|---|
-| setup tool incl. phases, gate, Hosting role, effective-access indicators | 40 |
-| CI tools | 18 |
+| setup tool incl. phases, gate, Hosting role, relevance gate | 42 |
+| CI tools incl. Hosting rollback-previous | 19 |
 | rules release, evidence, unresolved writes, attestation, integrity, overlap check | 47 |
 | deployment monitor | 8 |
-| trust boundary (WIF matrix, build, target, evidence schema, patch, permission self-check) | 20 |
-| staging isolation check | 7 |
-| workflow static | 9 |
+| trust boundary (WIF matrix, build, target, evidence schema, patch, permission self-check incl. failure kinds) | 22 |
+| staging data indicator check | 7 |
+| owner checks script end to end (stub gcloud/gh) | 6 |
+| workflow static (incl. scopes for the self-check, rollback job) | 9 |
 | GitHub inspection incl. gates | 11 |
-| **Total** | **160** |
+| **Total** | **171** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -281,7 +290,9 @@ The GitHub gate report (C2) is needed again only in I3. Use the short-lived meth
   - whether the existing SEC Hosting automation serves the branch files byte for byte (the monitor assumes it; adjust in I7 if not);
   - **whether a custom role can grant Hosting deploy access.** Firebase documents that custom roles may not control Hosting; the proof is H1–H5;
   - **who GitHub records as the creator of Actions environment deployments.** History provenance requires `github-actions[bot]`, while the Pages deployment `8331828850` was created by `drknss89-claude`. If Actions records differ, history STOPs (fail closed) and needs a reviewed adjustment, verified in I7;
-  - staging data isolation (C4) is UNVERIFIED until O5 runs;
+  - staging data isolation (C4) stays UNVERIFIED: O5 can only find indicators, never prove isolation;
+  - `perm_check.py` covers a finite list of project-level permissions; O4 is metadata only;
+  - the rollback dispatch can be started by anyone with write access (Claude included). It only re-releases the previous staging version, under the same lock and checks.
   - effective IAM (group membership, service agents, legacy database secrets) is only partly evidenced (§17).
 
 ## 16. File index
@@ -339,34 +350,44 @@ Evidence labels:
 
 **Conclusion: no repository evidence of a copy, but console imports (JSON import in the Realtime Database console, `auth:import` run by hand) leave no repository trace.** This stays [Unverified] until O5 runs.
 
-**O5 (`inspect/staging_isolation.py`), owner-run and read-only:**
-- Reads staging Auth ids, e-mails and creation times; production Auth ids and e-mails; and **shallow key lists of the staging database only**. Production database data is never read.
-- Everything stays in memory and is HMAC'd under a random per-run key. Only counts are printed.
-- **Evidence of a copy:**
-  - E1: the same Auth id in both projects (ids are per project; only an import keeps them);
-  - E2: a staging account created before the staging project existed;
-  - E3: a staging `/users` key equal to a production Auth id.
-- **Review:**
-  - R1: e-mails in both projects other than Ryan's own, which he may type in hidden;
-  - R2: staging user data without a staging account.
-- Any failed read means UNVERIFIED, never PASS.
-- **Limit:** data re-keyed under new ids is not detectable without reading contents, which this check deliberately avoids.
-- If O5 reports evidence or review items, the STG rules identity stays unused. Clearing them is an owner decision; this plan deletes nothing.
+**O5 (`inspect/staging_isolation.py`), owner-run, read-only, separate from the owner checks:**
+- **Default (staging only):** staging Auth ids, e-mails and creation times; the staging project's creation time; **shallow key lists of the staging database**. Nothing from production.
+- **`--compare-production`** (separate explicit owner approval and a typed confirmation): also production **Auth** ids and e-mails. The production database is never read.
+- Everything stays in memory, HMAC'd under a random per-run key. Only counts are printed.
+- **Indicators, each requiring investigation; none is proof of an import:**
+  - I-A: staging accounts created before the staging project existed;
+  - I-B: staging `/users` keys without a staging account;
+  - I-C: Auth ids equal in both projects (comparison mode);
+  - I-D: staging `/users` keys equal to production Auth ids (comparison mode);
+  - I-E: e-mails in both projects other than Ryan's own, which he may type in hidden (comparison mode).
+- **"No indicators found" is not proof of isolation.** Not detectable:
+  - data copied under new ids or re-keyed;
+  - game or history content copied into new records;
+  - accounts re-created by hand with the same e-mail (hidden by the owner exclusion);
+  - copies that have since been deleted;
+  - anything outside Auth, `/users`, `/games` and `/cams`.
+- Any failed read means UNVERIFIED.
+- Indicators, or an owner decision that the staging-only check is insufficient, keep the STG rules identity unused until Ryan decides. This plan never deletes data.
 
-**Effective IAM:**
-- **Evidenced today:** direct allow policies of all 3 projects and of every service account; keys; WIF pools.
-- **Added to O2:**
-  - public principals (FAIL if any);
-  - group and domain principals (membership not expanded → UNVERIFIED, non-blocking);
-  - conditional bindings;
-  - service accounts holding broad roles;
-  - user-managed key counts per project;
-  - IAM deny-policy presence.
-- **Still needed:**
-  - (a) group membership, if O2 shows any group or domain principal;
-  - (b) **legacy Realtime Database secrets**: they bypass IAM and have no API, so Ryan checks once per project in Firebase console → Project settings → Service accounts → Database secrets, and reports counts only;
-  - (c) a complete effective-access computation would need Policy Analyzer (Cloud Asset API). Enabling it is a change, so it is an optional, separate decision.
-- Google-managed service agents are trusted by design and not evaluated.
+**Effective IAM and the cross-environment relevance gate (`inspect`, revision 6):**
+- **Evidenced:**
+  - direct allow policies of all 3 projects and every service account;
+  - public principals (FAIL);
+  - user-managed key counts;
+  - deny-policy presence;
+  - WIF pools.
+- **Relevance gate.** Before any privileged automation, every one of these is a **required UNVERIFIED item** that blocks `plan`/`apply` until Ryan has reviewed it:
+  - (a) group/domain principals with a privileged role (membership unknown);
+  - (b) conditional bindings on a privileged role;
+  - (c) non-human principals that can impersonate service accounts or administer IAM at project level;
+  - (d) any non-owner principal on an existing STG/SEC service account's policy, other than the project's own workload-identity pools;
+  - (e) more than one human user holding privileged roles.
+
+  Reviewing a finding means confirming it cannot reach another environment, then passing its printed id with `--accept-binding` (or `ACCEPT_BINDINGS` for the owner checks). Identities are never printed. Google-managed service agents are listed as trusted by design.
+- **Still outside automated evidence:**
+  - group membership itself (Ryan confirms in the console);
+  - **legacy Realtime Database secrets** (§21);
+  - a complete effective-access computation, which would need Policy Analyzer (an optional, separate decision, since enabling it is a change).
 
 ## 18. Least-privilege STG Hosting role and base-plan reconciliation
 **Operations and the permission each needs** ([Verified] from `ci/hosting_deploy.py`; Hosting has exactly five permissions):
@@ -390,15 +411,22 @@ Evidence labels:
 - `perm_check.py` stops any run whose token has anything else.
 
 **Proof plan** (non-production; STG Hosting only; SEC Hosting untouched):
-- **H1 (O4, read-only):** both permissions are SUPPORTED or TESTING for custom roles in `darts-scorer-staging`.
+- **H1 (O4, read-only):** both permissions are SUPPORTED or TESTING for custom roles in `darts-scorer-staging`. **This is metadata only.** It proves neither deploy nor rollback; only H3 and H4 do.
 - **H2 (I2):** `verify --phase base` shows the role is exact, bound unconditionally to `github-stg-hosting` only, and impersonable only from `stg-hosting-live` and `stg-hosting-preview`.
-- **H3 (I8, first run, preview channel only):** right after authentication, `perm_check.py --profile stg-hosting` calls `testIamPermissions` (side-effect free) and requires:
+- **H3 (I8, first run, preview channel only):** right after authentication, `perm_check.py --profile stg-hosting` calls `testIamPermissions` (side-effect free; the token carries the `cloud-platform` scope it needs) and requires:
   - exactly `sites.get` + `sites.update` on STG;
   - none of `sites.create`, `sites.delete`, `sites.list`, database, IAM, Auth or service-usage permissions;
-  - **nothing at all on SEC or LIVE** (negative cross-project test).
+  - on SEC and LIVE, none of the tested permissions, or no visibility (negative cross-project test).
+
+  Scope errors, a disabled API, an untestable permission or any other API failure are reported separately and STOP. A PASS covers **only the tested list** of project-level permissions on the three projects; it is not proof of complete isolation, because resource-level grants, untested permissions, other projects and data-plane access are not covered. Google describes `testIamPermissions` as a tool for permission-aware interfaces, not as an authorization check.
 
   Then a full preview deploy exercises every call in the table above.
-- **H4 rollback:** a rollback is the same release call (same permission) with an older version. It is exercised in I8 by redeploying the previous preview commit. Ryan's Cloud Shell `firebase hosting:clone` remains the emergency path.
+- **H4 rollback, actually executed:** after two preview deploys, a manual dispatch of the STG Hosting workflow on `staging/security-hardening-v1` runs the trusted `rollback` job:
+  - `hosting_deploy.py rollback-previous` finds the previous version in the channel's release history (`sites.get`);
+  - it re-releases that version (`sites.update`);
+  - it confirms the channel serves it.
+
+  The job has the same lock, claims check and permission self-check. Ryan's Cloud Shell `firebase hosting:clone` remains the emergency path.
 - **H5 failure handling:** a 403 or missing support → STOP and report the exact call. Ryan's options, each a separate approval:
   - (a) add **one** named permission, and justify it;
   - (b) explicitly approve `roles/firebasehosting.admin` for `github-stg-hosting`, with the documented create/delete risk;
@@ -429,19 +457,42 @@ Rules phase: 8 (4 per project), only after I3 and I5. The run is resumable (`app
 6. **Defaults confirmed good** ([Owner]): workflow token read-only by default; Actions cannot approve PRs.
 7. **Deployment-record creator assumption:** see §15. Verified in I7 before any reliance.
 
-## 20. Cleanup of the temporary GitHub CLI login in Cloud Shell
-Claude never reads, displays or requests the token. Ryan does these steps.
-1. **Revoke on GitHub first.** This invalidates the token wherever it is stored: github.com → Settings → Applications → **Authorized OAuth Apps** → **GitHub CLI** → Revoke. This also signs out GitHub CLI on any other machine, which then needs `gh auth login` again. If a personal access token was used instead: Settings → Developer settings → Personal access tokens → delete it.
-2. **Local cleanup in Cloud Shell** (nothing is printed):
-   ```
-   gh auth logout --hostname github.com || true
-   git config --global --unset-all credential.https://github.com.helper || true
-   git config --global --unset-all credential.https://gist.github.com.helper || true
-   rm -f ~/.config/gh/hosts.yml
-   grep -q github.com ~/.git-credentials 2>/dev/null && sed -i '/github\.com/d' ~/.git-credentials || true
-   ```
-   Then re-run only O6 of `owner_checks.sh`, or the whole script: every answer must be "no". If shell history ever held a token, also run `history -c && : > ~/.bash_history`.
-3. **Next time a GitHub report is needed (I3):** avoid a stored login.
-   - Create a **fine-grained token** for `drknss89/darts-scorer` only, read-only (Administration, Environments, Actions, Deployments, Metadata), expiring in 1 day.
-   - Enter it with `read -rs GH_TOKEN && export GH_TOKEN` (hidden, not in history), and do **not** run `gh auth setup-git`.
-   - Run `github_inspect.py`, then `unset GH_TOKEN`, and delete the token on GitHub.
+## 20. Cleanup of the temporary GitHub CLI login in Cloud Shell (targeted; revision 6)
+Claude never reads, displays or requests the token. Ryan does these steps. They touch **only** the drknss89 login created by `gh auth login` in Cloud Shell, and its git helper.
+
+**1. GitHub side**
+- **Identify it:** github.com → Settings → Applications → **Authorized OAuth Apps**. Find **GitHub CLI**; its "last used" date is shown there.
+  - If you **do not** use GitHub CLI anywhere else: **Revoke**. This removes exactly this authorization.
+  - If you **do** use it elsewhere: revoking also signs those devices out. Either accept that and run `gh auth login` there again (recommended: an OAuth token does not expire by itself), or skip the revocation and rely on step 2. The token would then stay valid but would be stored nowhere.
+- **Personal access token:** if one was created for this session instead, delete **only that token** under Settings → Developer settings → Personal access tokens.
+
+**2. Cloud Shell**
+```
+gh auth logout --hostname github.com --user drknss89            # removes only this account's stored token
+git config --global --get-all credential.https://github.com.helper   # shows helper names only, never a secret
+git config --global --unset credential.https://github.com.helper 'gh auth git-credential'
+git config --global --unset credential.https://gist.github.com.helper 'gh auth git-credential'
+```
+- The two `--unset` lines remove only the helper entries that `gh auth setup-git` added; other helpers stay.
+- An empty `credential.https://github.com.helper` entry may also have been added by gh. It is harmless; remove it only if the listing shows it next to the gh entry: `git config --global --unset credential.https://github.com.helper '^$'`.
+- **Do not delete** `~/.config/gh/hosts.yml`, `~/.git-credentials` or shell history wholesale.
+- Only if O6 reports a drknss89 github.com line in `~/.git-credentials`, remove just that line: `sed -i -E '\#://drknss89(:[^@]*)?@github\.com#d' ~/.git-credentials`
+- Only if O6 reports a token-like line in history, remove just those lines: `sed -i -E '/gh[opsu]_[A-Za-z0-9]{20,}/d' ~/.bash_history`, then open a new Cloud Shell tab.
+
+**3. Verify without exposing anything:** run `owner_checks.sh` (O6 = PASS). Optionally, `gh auth status --hostname github.com >/dev/null 2>&1; echo $?` should print `1`.
+
+**4. Next time a GitHub report is needed (I3):**
+- Create a **fine-grained token** for `drknss89/darts-scorer` only, read-only (Administration, Environments, Actions, Deployments, Metadata), expiring in 1 day.
+- Enter it with `read -rs GH_TOKEN && export GH_TOKEN` (hidden, not in history); never run `gh auth login` or `gh auth setup-git`.
+- Run `github_inspect.py`, then `unset GH_TOKEN`, and delete the token.
+
+## 21. Legacy Realtime Database secrets: count only, never reveal
+Legacy secrets bypass IAM and Firebase rules, and no API lists them. Firebase lists them in the Service Accounts section of the console. For **each** project (darts-scorer-staging, darts-scorer-security, darts-scorer-c9db4):
+1. Open https://console.firebase.google.com and select the project.
+2. Click the **gear icon** next to "Project Overview" → **Project settings** → **Service accounts** tab.
+3. In the left-hand list, click **Database secrets** (under "Legacy credentials"). Each secret is a masked row (dots) with a **Show** link.
+4. **Count the rows only.** Do **not** click **Show**, **Add secret**, the delete/revoke icon or any other button. No screenshot is needed.
+5. Report: "STG n, SEC n, LIVE n".
+
+Any non-zero count is a cross-environment risk to review: who holds that secret? Removing a secret is a separate owner decision. If the page or the entry is not offered, report "not shown" rather than 0.
+

@@ -147,7 +147,7 @@ jobs:
           service_account: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'github-sec-rules@darts-scorer-security.iam.gserviceaccount.com' || 'github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com' }}
           token_format: access_token
           access_token_lifetime: 300s
-          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/cloud-platform.read-only,https://www.googleapis.com/auth/userinfo.email
           create_credentials_file: false
           export_environment_variables: false
       - name: Permission self-check (rules role only; nothing on other Darts projects; side-effect free)
@@ -220,7 +220,7 @@ jobs:
           service_account: ${{ github.ref == 'refs/heads/security-hardening-v1' && 'github-sec-rules@darts-scorer-security.iam.gserviceaccount.com' || 'github-stg-rules@darts-scorer-staging.iam.gserviceaccount.com' }}
           token_format: access_token
           access_token_lifetime: 300s
-          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/cloud-platform.read-only,https://www.googleapis.com/auth/userinfo.email
           create_credentials_file: false
           export_environment_variables: false
       - name: Permission self-check (rules role only; nothing on other Darts projects; side-effect free)

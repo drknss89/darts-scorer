@@ -102,11 +102,37 @@ class T(unittest.TestCase):
         P = self.f.p["darts-scorer-c9db4"]["iam"]["bindings"]
         P.append({"role": "roles/viewer", "members": ["allUsers"]})
         code, out = run(self.f, "inspect"); self.assertEqual(code, 1); self.assertIn("no public principal", out)
-        P.pop(); P.append({"role": "roles/editor", "members": ["group:team@example.com"]})
-        code, out = run(self.f, "inspect"); self.assertIn("membership is not expanded", out); self.assertNotIn("team@example.com", out)
+        P.pop()
         self.f.deny_fail = {("deny", "darts-scorer-staging")}
         code, out = run(self.f, "inspect"); self.assertIn("deny policies", out)
-        self.assertNotEqual(code, 2, "deny-policy read failure is informational, not blocking")
+        self.assertEqual(code, 0, "deny-policy read failure is informational, not blocking")
+
+    def test_cross_environment_relevance_blocks_until_owner_accepts(self):
+        import re as _re
+        cases = [("darts-scorer-c9db4", {"role": "roles/editor", "members": ["group:team@example.com"]}, "[a]"),
+                 ("darts-scorer-staging", {"role": "roles/owner", "members": ["user:someone@example.com"],
+                                           "condition": {"title": "t", "expression": "request.time < timestamp('2030-01-01T00:00:00Z')"}}, "[b]"),
+                 ("darts-scorer-security", {"role": "roles/iam.serviceAccountTokenCreator",
+                                            "members": ["serviceAccount:firebase-adminsdk-x@darts-scorer-security.iam.gserviceaccount.com"]}, "[c]"),
+                 ("darts-scorer-c9db4", {"role": "roles/owner", "members": ["user:second@example.com"]}, "[e]")]
+        for pid, binding, cat in cases:
+            f = FakeCloud(); f.p[pid]["iam"]["bindings"].append(binding)
+            code, out = run(f, "inspect"); self.assertEqual(code, 2, cat); self.assertIn(cat, out)
+            self.assertFalse([x for x in ("team@example.com", "someone@", "firebase-adminsdk-x", "second@") if x in out], "no identity printed")
+            code, _ = run(f, "plan"); self.assertEqual(code, 2, "plan blocked by an unevaluated relevant finding")
+            acc = [x for fid in sorted(set(_re.findall(r"--accept-binding (\w{12})", out))) for x in ("--accept-binding", fid)]
+            code, out2 = run(f, "inspect", *acc[:2]) if len(acc) > 2 else (None, None)
+            if out2 is not None: self.assertEqual(code, 2, "accepting only some findings still blocks")
+            code, out = run(f, "inspect", *acc); self.assertEqual(code, 0, out); self.assertIn("accepted by the owner", out)
+            code, _ = run(f, "plan", *acc); self.assertEqual(code, 0)
+            self.assertEqual(f.writes, [])
+    def test_sa_level_and_agent_classification(self):
+        f = FakeCloud(); e = "github-security-deployer@darts-scorer-security.iam.gserviceaccount.com"
+        f.p["darts-scorer-security"]["sas"][e]["iam"]["bindings"].append({"role": "roles/iam.serviceAccountUser", "members": ["group:ops@example.com"]})
+        code, out = run(f, "inspect"); self.assertEqual(code, 2); self.assertIn("[d]", out)
+        f = FakeCloud(); f.p["darts-scorer-staging"]["iam"]["bindings"].append(
+            {"role": "roles/editor", "members": ["serviceAccount:743665199590@cloudservices.gserviceaccount.com"]})
+        code, out = run(f, "inspect"); self.assertEqual(code, 0, out); self.assertIn("Google-managed service agents", out)
 
     # ---------------- inspection failures never look like absence ----------------
     def test_service_account_list_denied_blocks(self):

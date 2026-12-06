@@ -80,6 +80,22 @@ class Hosting(unittest.TestCase):
         code, out = capture(HD.main, ["rollback", "--site", "darts-scorer-staging", "--channel", "live", "--version", "sites/darts-scorer-staging/versions/OLD", "--expect-current", new])
         self.assertEqual(code, 0, out); self.assertEqual(self.ch["live"], "sites/darts-scorer-staging/versions/OLD")
 
+    def test_rollback_previous_uses_release_history(self):
+        hist = []
+        def rel(m, b, q):
+            self.ch[m.group(1)] = q["versionName"][0]; hist.insert(0, {"version": {"name": q["versionName"][0]}, "type": "DEPLOY"}); return 200, {}
+        self.m.on("POST", r"/sites/darts-scorer-staging/channels/([\w-]+)/releases", rel)
+        self.m.on("GET", r"/sites/darts-scorer-staging/channels/([\w-]+)/releases", lambda m, b, q: (200, {"releases": list(hist)}))
+        code, out = capture(HD.main, ["rollback-previous", "--site", "darts-scorer-staging", "--channel", "security-v1"])
+        self.assertEqual(code, 1); self.assertIn("no earlier version", out)
+        self.deploy(ch="security-v1"); first = self.ch["security-v1"]; self.deploy(ch="security-v1"); second = self.ch["security-v1"]
+        code, out = capture(HD.main, ["rollback-previous", "--site", "darts-scorer-staging", "--channel", "security-v1"])
+        self.assertEqual(code, 0, out); self.assertEqual(self.ch["security-v1"], first); self.assertNotEqual(first, second)
+        hist.insert(0, {"version": {"name": "sites/darts-scorer-security/versions/X"}, "type": "DEPLOY"}); self.ch["security-v1"] = "sites/darts-scorer-staging/versions/Q"
+        code, out = capture(HD.main, ["rollback-previous", "--site", "darts-scorer-staging", "--channel", "security-v1"])
+        self.assertEqual(code, 1); self.assertIn("another site", out)
+        code, out = capture(HD.main, ["rollback-previous", "--site", "darts-scorer-security", "--channel", "live"]); self.assertEqual(code, 1)
+
 # ====================================================================================================================
 class Compat(unittest.TestCase):
     def test_matrix(self):

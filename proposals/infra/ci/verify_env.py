@@ -23,8 +23,8 @@ MAPPING = {"google.subject": "assertion.sub", "attribute.repository_id": "assert
            "attribute.event_name": "assertion.event_name", "attribute.job_workflow_ref": "assertion.job_workflow_ref"}
 DISPATCH = "assertion.ref == 'refs/heads/main' && assertion.event_name in ['workflow_dispatch', 'schedule']"
 def _env(env, ref, jwr, push=True, dispatch=False):
-    # dispatch=True (rules environments only): a manual run on the SAME branch is also accepted; the trusted workflow
-    # gives such a run only the read-only integrity check (rules_deploy.py refuses writes on any event but push).
+    # dispatch=True: a manual run on the SAME branch is also accepted. The trusted workflow gives such a run only the
+    # read-only integrity check (rules) or a rollback to the previously live version (Hosting); never new content.
     ev = (("assertion.event_name in ['push', 'workflow_dispatch']" if dispatch else "assertion.event_name == 'push'")
           + " && assertion.ref == '%s'" % ref) if push else DISPATCH
     return ("(assertion.environment == '%s' && %s && assertion.job_workflow_ref == '%s' && "
@@ -44,8 +44,8 @@ EXPECT = {
           "domains": {"darts-scorer-security.web.app", "darts-scorer-security.firebaseapp.com"}, "site": "darts-scorer-security"},
   "stg": {"id": "darts-scorer-staging", "num": "743665199590", "pool": "github-stg",
           "condition": "assertion.repository_id == '%s' && (%s)" % (REPO_ID, " || ".join([
-              _env("stg-hosting-live", "refs/heads/staging/live", JWR_HOST),
-              _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST),
+              _env("stg-hosting-live", "refs/heads/staging/live", JWR_HOST, dispatch=True),
+              _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST, dispatch=True),
               _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES, dispatch=True), _env("stg-verify", None, JWR_VERIFY, push=False)])),
           "pools": {"github-stg": {"github"}}, "existing": {},
           "sas": {"github-stg-hosting": ("projects/darts-scorer-staging/roles/dartsHostingDeployer", ["stg-hosting-live", "stg-hosting-preview"]),

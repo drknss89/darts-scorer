@@ -12,54 +12,68 @@ class Fake:
                                {"localId": "stgUid2", "email": "owner@example.com", "createdAt": ms("2026-12-03T11:00:00Z")}],
                       SI.PROD: [{"localId": "prodUid1", "email": "player@example.com", "createdAt": ms("2026-10-01T10:00:00Z")},
                                 {"localId": "prodUid2", "email": "owner@example.com", "createdAt": ms("2026-10-02T10:00:00Z")}]}
-        self.keys = {(SI.STG, "users"): ["stgUid1", "stgUid2"], (SI.STG, "games"): ["ABCD"], (SI.STG, "cams"): [],
-                     (SI.PROD, "users"): ["prodUid1", "prodUid2"], (SI.PROD, "games"): ["WXYZ", "QRST"], (SI.PROD, "cams"): ["QRST"]}
-        self.fail = set()
+        self.keys = {"users": ["stgUid1", "stgUid2"], "games": ["ABCD"], "cams": []}
+        self.fail = set(); self.calls = []
     def project_created(self, pid):
+        self.calls.append(("created", pid))
         if "created" in self.fail: raise SI.Unverified("denied")
         return CREATED
     def auth_users(self, pid):
+        self.calls.append(("auth", pid))
         if ("auth", pid) in self.fail: raise SI.Unverified("HTTP 403")
         return self.users[pid]
-    def shallow_keys(self, pid, path):
-        if (pid, path) in self.fail: raise SI.Unverified("exit 1")
-        return self.keys[(pid, path)]
+    def staging_shallow_keys(self, path):
+        self.calls.append(("keys", path))
+        if path in self.fail: raise SI.Unverified("exit 1")
+        return self.keys[path]
 
-def go(fake, own=()):
-    res = SI.run(fake, own); return res, SI.report(res)
+def go(fake, compare=False, own=()):
+    res = SI.run(fake, compare, own); return res, SI.report(res)
 
 class Isolation(unittest.TestCase):
-    def test_clean_staging_with_owner_email_excluded(self):
-        res, out = go(Fake(), ["Owner@Example.com"]); self.assertEqual(res["exit"], 0, out)
-        res, out = go(Fake()); self.assertEqual(res["exit"], 3, "owner e-mail in both projects needs review unless excluded")
-    def test_imported_auth_ids(self):
+    def test_default_mode_never_reads_production(self):
+        f = Fake(); res, out = go(f); self.assertEqual(res["exit"], 0, out)
+        self.assertFalse([c for c in f.calls if SI.PROD in c], "production is not read by default")
+        self.assertIn("NOT proof of isolation", out); self.assertIn("staging only", out)
+    def test_cli_default_and_unconfirmed_comparison(self):
+        f = Fake(); o = io.StringIO()
+        with contextlib.redirect_stdout(o): code = SI.main([], reader=f, interactive=False)
+        self.assertEqual(code, 0); self.assertFalse([c for c in f.calls if SI.PROD in c])
+        f = Fake(); o = io.StringIO()
+        import builtins; orig = builtins.input; builtins.input = lambda *a: "yes"
+        try:
+            old = sys.stdin.isatty; sys.stdin.isatty = lambda: True
+            with contextlib.redirect_stdout(o): code = SI.main(["--compare-production"], reader=f)
+        finally: builtins.input = orig; sys.stdin.isatty = old
+        self.assertEqual(code, 2); self.assertEqual(f.calls, [], "nothing is read without the exact typed confirmation")
+    def test_comparison_with_owner_email_excluded(self):
+        res, out = go(Fake(), True, ["Owner@Example.com"]); self.assertEqual(res["exit"], 0, out)
+        res, out = go(Fake(), True); self.assertEqual(res["exit"], 1, "owner e-mail in both projects is an indicator unless excluded")
+        self.assertIn("investigate", out); self.assertIn("not proof", out)
+    def test_indicators_not_proof(self):
         f = Fake(); f.users[SI.STG].append({"localId": "prodUid1", "email": "player@example.com", "createdAt": ms("2026-10-01T10:00:00Z")})
-        res, out = go(f, ["owner@example.com"]); self.assertEqual(res["exit"], 1)
-        self.assertEqual(res["evidence"]["E1 staging Auth ids equal to production Auth ids"], 1)
-        self.assertEqual(res["evidence"]["E2 staging accounts created before the staging project"], 1)
-    def test_copied_user_data(self):
-        f = Fake(); f.keys[(SI.STG, "users")].append("prodUid2")
-        res, out = go(f, ["owner@example.com"]); self.assertEqual(res["exit"], 1)
-        self.assertEqual(res["evidence"]["E3 staging /users keys equal to production Auth ids"], 1)
-    def test_production_database_is_never_read(self):
-        f = Fake(); calls = []
-        orig = f.shallow_keys
-        f.shallow_keys = lambda pid, path: (calls.append(pid), orig(pid, path))[1]
-        res, out = go(f, ["owner@example.com"]); self.assertEqual(res["exit"], 0, out)
-        self.assertEqual(set(calls), {SI.STG}, "only staging database keys are read")
+        res, out = go(f, True, ["owner@example.com"]); self.assertEqual(res["exit"], 1)
+        self.assertEqual(res["indicators"]["I-C staging Auth ids equal to production Auth ids"], 1)
+        self.assertEqual(res["indicators"]["I-A staging accounts created before the staging project"], 1)
+        self.assertNotIn("EVIDENCE", out); self.assertNotIn("PROOF", out.upper().replace("NOT PROOF", ""))
+        f = Fake(); f.keys["users"].append("prodUid2")
+        res, out = go(f, True, ["owner@example.com"]); self.assertEqual(res["indicators"]["I-D staging /users keys equal to production Auth ids"], 1)
+        f = Fake(); f.keys["users"].append("orphan")
+        res, out = go(f); self.assertEqual(res["exit"], 1); self.assertEqual(res["indicators"]["I-B staging /users keys without a staging account"], 1)
     def test_any_failed_read_is_unverified_never_pass(self):
-        for fail in ({("auth", SI.PROD)}, {(SI.STG, "users")}, {"created"}, {("auth", SI.STG)}):
-            f = Fake(); f.fail = fail; res, out = go(f, ["owner@example.com"])
-            self.assertEqual(res["exit"], 2, fail); self.assertIn("UNVERIFIED", out)
+        for compare, fail in ((False, {("auth", SI.STG)}), (False, {"users"}), (False, {"created"}), (True, {("auth", SI.PROD)})):
+            f = Fake(); f.fail = fail; res, out = go(f, compare, ["owner@example.com"])
+            self.assertEqual(res["exit"], 2, fail); self.assertIn("not a pass", out)
     def test_report_contains_no_identifiers(self):
         f = Fake(); f.users[SI.STG].append({"localId": "prodUid1", "email": "player@example.com", "createdAt": "1"})
-        res, out = go(f, ["owner@example.com"])
-        for secret in ("stgUid1", "prodUid1", "player@example.com", "owner@example.com", "ryan+stg1", "ABCD", "WXYZ", "QRST"):
+        res, out = go(f, True, ["owner@example.com"])
+        for secret in ("stgUid1", "prodUid1", "player@example.com", "owner@example.com", "ryan+stg1", "ABCD"):
             self.assertNotIn(secret, out)
-    def test_never_writes(self):
+    def test_source_has_no_write_or_production_database_access(self):
         import inspect as I
         src = I.getsource(SI)
-        for bad in ("database:set", "database:update", "database:push", "database:remove", "auth:export", "auth:import", " open(", "PUT", "POST", "DELETE"):
+        for bad in ("database:set", "database:update", "database:push", "database:remove", "auth:export", "auth:import", " open(",
+                    "method=\"POST\"", "DELETE", "c9db4-default-rtdb"):
             self.assertNotIn(bad, src, bad)
 
 if __name__ == "__main__":

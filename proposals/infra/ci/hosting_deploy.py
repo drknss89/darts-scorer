@@ -6,6 +6,8 @@ never handed to an npm dependency tree (firebase-tools) or to the caller branch'
 
   hosting_deploy.py deploy   --site S --channel C --dir DIR --config firebase.stg.json --message M --out result.json
   hosting_deploy.py rollback --site S --channel C --version sites/S/versions/V --expect-current sites/S/versions/X
+  hosting_deploy.py rollback-previous --site S --channel C     (revision 6: re-release the version that was live
+      before the current one, found from the channel's own release history; used for the rollback proof H4)
 Targets are an explicit allowlist below (site -> channel -> TTL). An existing preview channel is required (it is
 updated in place, never created, so the existing channel is preserved); the live channel always exists.
 ACCESS_TOKEN comes from the environment and is sent only to *.googleapis.com hosts on the allowlist.
@@ -113,15 +115,37 @@ def rollback(a):
     if now != a.version: raise Stop("rollback not effective")
     print("rolled back %s/%s to %s" % (a.site, a.channel, a.version))
 
+def previous_version(site, channel):
+    """(current, previous) from the channel's release history (newest first). Needs only firebasehosting.sites.get."""
+    now, _ = current_release(site, channel)
+    code, d = call("GET", "%s/sites/%s/channels/%s/releases?pageSize=20" % (_base(), site, channel)); need(code, "listing releases")
+    for r in d.get("releases", []):
+        v = (r.get("version") or {}).get("name")
+        if v and v != now and r.get("type", "DEPLOY") in ("DEPLOY", "ROLLBACK"):
+            if not v.startswith("sites/%s/versions/" % site): raise Stop("release history names another site")
+            return now, v
+    raise Stop("no earlier version in the channel's recent release history")
+
+def rollback_previous(a):
+    check_target(a.site, a.channel)
+    now, prev = previous_version(a.site, a.channel)
+    a.version, a.expect_current = prev, now
+    rollback(a)
+    res = {"site": a.site, "channel": a.channel, "rolled_back_from": now, "version": prev}
+    if getattr(a, "out", None):
+        with open(a.out, "w") as f: json.dump(res, f)
+    print(json.dumps(res))
+
 def main(argv=None):
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
-    d = sub.add_parser("deploy"); r = sub.add_parser("rollback")
-    for p in (d, r): p.add_argument("--site", required=True); p.add_argument("--channel", required=True)
+    d = sub.add_parser("deploy"); r = sub.add_parser("rollback"); rp = sub.add_parser("rollback-previous")
+    for p in (d, r, rp): p.add_argument("--site", required=True); p.add_argument("--channel", required=True)
+    rp.add_argument("--out")
     d.add_argument("--dir", required=True); d.add_argument("--config", required=True)
     d.add_argument("--message", required=True); d.add_argument("--out", required=True)
     r.add_argument("--version", required=True); r.add_argument("--expect-current", required=True)
     a = ap.parse_args(argv)
-    try: (deploy if a.cmd == "deploy" else rollback)(a); return 0
+    try: {"deploy": deploy, "rollback": rollback, "rollback-previous": rollback_previous}[a.cmd](a); return 0
     except Stop as e: print("STOP:", e); return 1
 
 if __name__ == "__main__":

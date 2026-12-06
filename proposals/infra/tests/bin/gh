@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# test-only gh stand-in
+if [ "$1 $2" = "auth status" ]; then
+  if [ "${FAKE_GH_LOGGED_IN:-0}" = 1 ]; then echo "github.com"; echo "  ✓ Logged in to github.com account drknss89 (/home/x/.config/gh/hosts.yml)"; echo "  - Token: gho_************************************"; exit 0; fi
+  echo "You are not logged into any GitHub hosts." >&2; exit 1
+fi
+exit 1

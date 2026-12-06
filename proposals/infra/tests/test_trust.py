@@ -19,6 +19,8 @@ def can_impersonate(project, c):
 POSITIVE = [
     ("stg", claims(environment="stg-hosting-live", ref="refs/heads/staging/live", job_workflow_ref=HOST), {"github-stg-hosting"}),
     ("stg", claims(environment="stg-hosting-preview", ref="refs/heads/staging/security-hardening-v1", job_workflow_ref=HOST), {"github-stg-hosting"}),
+    ("stg", claims(environment="stg-hosting-live", ref="refs/heads/staging/live", event_name="workflow_dispatch", job_workflow_ref=HOST), {"github-stg-hosting"}),
+    ("stg", claims(environment="stg-hosting-preview", ref="refs/heads/staging/security-hardening-v1", event_name="workflow_dispatch", job_workflow_ref=HOST), {"github-stg-hosting"}),
     ("stg", claims(environment="stg-rules", ref="refs/heads/staging/security-hardening-v1", job_workflow_ref=RULES), {"github-stg-rules"}),
     ("stg", claims(environment="stg-verify", ref="refs/heads/main", event_name="workflow_dispatch", job_workflow_ref=VERIFY), {"github-stg-verify"}),
     ("sec", claims(environment="sec-rules", ref="refs/heads/security-hardening-v1", job_workflow_ref=RULES), {"github-sec-rules"}),
@@ -198,6 +200,7 @@ class PermCheck(unittest.TestCase):
     def test_least_privilege_hosting_passes(self):
         self.grants = {"darts-scorer-staging": {"firebasehosting.sites.get", "firebasehosting.sites.update"}}
         code, out = self.run_(); self.assertEqual(code, 0, out); self.assertNotIn("ya29", out)
+        self.assertIn("TESTED", out); self.assertIn("Not a proof of complete isolation", out); self.assertIn("no visibility", out)
     def test_admin_role_or_extra_permissions_stop(self):
         for extra in ("firebasehosting.sites.create", "firebasehosting.sites.delete", "firebasehosting.sites.list",
                       "firebasedatabase.instances.get", "iam.serviceAccounts.actAs", "resourcemanager.projects.setIamPolicy"):
@@ -217,6 +220,26 @@ class PermCheck(unittest.TestCase):
         code, out = self.run_("sec-rules"); self.assertEqual(code, 1); self.assertIn("UNVERIFIED", out)
         self.m.on("POST", r"/v1/projects/([^/:]+):testIamPermissions", lambda m, b, q: (200, {"permissions": ["something.else"]}))
         self.assertEqual(self.run_("sec-rules")[0], 1)
+
+    def err(self, code, status, reason=None, msg=""):
+        body = {"error": {"code": code, "status": status, "message": msg, "details": ([{"reason": reason}] if reason else [])}}
+        self.m.on("POST", r"/v1/projects/([^/:]+):testIamPermissions", lambda m, b, q: (code, body))
+    def test_failure_kinds_are_distinguished_and_stop(self):
+        for args, kind in (((403, "PERMISSION_DENIED", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"), "SCOPE_INSUFFICIENT"),
+                           ((403, "PERMISSION_DENIED", "SERVICE_DISABLED"), "API_DISABLED"),
+                           ((400, "INVALID_ARGUMENT", None, "Permission x is not valid for this resource."), "UNSUPPORTED_TEST"),
+                           ((403, "PERMISSION_DENIED"), "DENIED on own project"), ((401, "UNAUTHENTICATED"), "ERROR"),
+                           ((429, "RESOURCE_EXHAUSTED"), "ERROR")):
+            self.err(*args); code, out = self.run_(); self.assertEqual(code, 1, kind); self.assertIn(kind.split()[0], out)
+    def test_cross_project_failure_other_than_denial_stops(self):
+        self.grants = {"darts-scorer-staging": {"firebasehosting.sites.get", "firebasehosting.sites.update"}}
+        own = self.m.routes[0][2]
+        def tip(m, b, q):
+            if m.group(1) == "darts-scorer-c9db4":
+                return 403, {"error": {"status": "PERMISSION_DENIED", "details": [{"reason": "ACCESS_TOKEN_SCOPE_INSUFFICIENT"}]}}
+            return own(m, b, q)
+        self.m.on("POST", r"/v1/projects/([^/:]+):testIamPermissions", tip)
+        code, out = self.run_(); self.assertEqual(code, 1); self.assertIn("SCOPE_INSUFFICIENT on darts-scorer-c9db4", out)
 
 class BuildRulesPatch(unittest.TestCase):
     def test_proposed_build_rules_marker_equals_trusted_helper(self):

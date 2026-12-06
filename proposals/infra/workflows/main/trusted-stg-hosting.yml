@@ -9,6 +9,8 @@
 #   * Trusted tools are checked out at job_workflow_sha (the exact commit of this workflow), not a moving `main`.
 #   * One credentialed job: run-lock -> credential-free rules attestation -> compatibility -> deploy -> re-attestation.
 #     There is no read-only database identity any more (rules_marker.py), so attest/deploy/reattest share a job.
+#   * Revision 6: a manual dispatch (same two branches) runs ONLY `rollback` - re-release the previously live version
+#     of that branch's channel (rollback proof H4 and emergency use). No build, no new content.
 #   * Revision 4 SERIALIZATION: the credentialed deploy job holds the JOB-LEVEL group darts-trusted-stg-db defined
 #     HERE and shared with the STG rules deploy/integrity jobs (server-side, callers cannot remove it; callers must
 #     not use the name). The whole transaction - attest, deploy, re-attest - is inside that one job.
@@ -24,7 +26,7 @@ jobs:
   pin:
     # Reads job_workflow_sha from its own OIDC token. No checkout, no caller data, no environment (the WIF provider
     # rejects tokens without one of the listed environments, so this token cannot be exchanged).
-    if: ${{ github.repository_id == 1447799420 && github.event_name == 'push' && (github.ref == 'refs/heads/staging/live' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
+    if: ${{ github.repository_id == 1447799420 && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/staging/live' || github.ref == 'refs/heads/staging/security-hardening-v1') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
@@ -51,6 +53,7 @@ jobs:
 
   build:
     needs: pin
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -83,6 +86,7 @@ jobs:
 
   deploy:
     needs: [pin, build]
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -219,4 +223,64 @@ jobs:
             echo "If the re-attestation failed: check which rules are live now (rules_attest.py, or Cloud Shell), then EITHER keep this"
             echo "site (it suits the new rules) OR roll back (Cloud Shell, owner): \`firebase hosting:clone ${SITE}:@${PREV##*/} ${SITE}:${CHANNEL} --project darts-scorer-staging\`"
             echo "or \`hosting_deploy.py rollback --site ${SITE} --channel ${CHANNEL} --version ${PREV} --expect-current ${NEW}\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  rollback:
+    # Manual dispatch only: re-release the version that was live before the current one on this branch's channel.
+    needs: pin
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ${{ github.ref == 'refs/heads/staging/live' && 'stg-hosting-live' || 'stg-hosting-preview' }}
+    concurrency:
+      group: darts-trusted-stg-db
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+    env:
+      SITE: darts-scorer-staging
+      CHANNEL: ${{ github.ref == 'refs/heads/staging/live' && 'live' || 'security-v1' }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Trusted tools at the pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ needs.pin.outputs.sha }}", path: trusted, sparse-checkout: .github/ci, persist-credentials: false }
+      - name: OIDC claims (this workflow, this commit, this environment, GitHub-hosted)
+        env:
+          EXPECT_REPOSITORY_ID: "1447799420"
+          EXPECT_REPOSITORY: drknss89/darts-scorer
+          EXPECT_EVENTS: workflow_dispatch
+          EXPECT_REF: ${{ github.ref }}
+          EXPECT_ENVIRONMENT: ${{ github.ref == 'refs/heads/staging/live' && 'stg-hosting-live' || 'stg-hosting-preview' }}
+          EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/trusted-stg-hosting.yml@refs/heads/main
+        run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
+      - name: Secondary overlap check (the lock is the job concurrency group above)
+        run: python3 trusted/.github/ci/run_lock.py --scope stg
+      - name: Authenticate (WIF, 5-minute token, STG Hosting deployer only)
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github
+          service_account: github-stg-hosting@darts-scorer-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Permission self-check (exactly sites.get + sites.update; nothing on SEC/LIVE; side-effect free)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 trusted/.github/ci/perm_check.py --profile stg-hosting
+      - name: Roll back to the previously live version (trusted standard-library code only)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 trusted/.github/ci/hosting_deploy.py rollback-previous --site "$SITE" --channel "$CHANNEL" --out result.json
+      - name: Record
+        if: always()
+        run: |
+          {
+            echo "### STG Hosting rollback ${SITE}/${CHANNEL}: ${{ job.status }} (run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT})"
+            [ -f result.json ] && python3 -c 'import json; r=json.load(open("result.json")); print("From `%s` to `%s`." % (r["rolled_back_from"], r["version"]))'
           } >> "$GITHUB_STEP_SUMMARY"
