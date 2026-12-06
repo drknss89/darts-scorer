@@ -1,44 +1,41 @@
-# Production branch protection: implementation step (proposal; needs Ryan's approval to apply)
+# Production branch protection (issue #10)
 
-## Pre-change snapshot (taken by Claude, read-only, 2026-12-06)
-- `GET /repos/drknss89/darts-scorer/rulesets` → `[]`
-- `GET /repos/drknss89/darts-scorer/rules/branches/main` → `[]`
-- `main` = `7cd1445`. Collaborators: `drknss89` (admin), `drknss89-claude` (write).
+## Files
+| File | Purpose | Status |
+|---|---|---|
+| `trial-ruleset-test-main.json` | Temporary ruleset, targets **only** `ruleset-test/main` | to be imported by Ryan now |
+| `live-main.json` | Production ruleset: identical rules, target = default branch only | prepared; activation needs separate approval after the trial |
+| `CODEOWNERS` | `* @drknss89` (becomes `.github/CODEOWNERS`) | already on `ruleset-test/main` (commit 633eb5f); added to `main` only through an approved PR |
+| `nonprod-branches.json` | No deletion or force push on `security-hardening-v1`, `staging/**`, `backup/**`, `qa-evidence` | prepared, **not** to be activated yet |
 
-## Apply (Ryan, about 6 taps per file; nothing else changes)
-1. On this branch, open `proposals/infra/rulesets/live-main.json` → **Raw**, and save the file.
-2. Repository → **Settings → Rules → Rulesets → New ruleset ▾ → Import a ruleset** → choose `live-main.json`.
-3. The form opens pre-filled. Check that it shows:
+## Rules (trial and production are identical)
+- **Pull request required**, with:
+  - at least **1 approval**;
+  - **code-owner review required** (only `@drknss89`);
+  - **stale approvals dismissed** on new commits;
+  - **approval of the most recent reviewable push required**, from someone other than whoever pushed it.
+- **No deletion, no force push.** A pull request is required, so direct pushes are refused.
+- **Bypass:** only *Repository admin* (Ryan is the only admin), mode **"For pull requests only"**. No automation account or GitHub App is on the list.
+- **CODEOWNERS and `.github/workflows/**`** are files on the protected branch. Changing them needs the same PR and code-owner approval. GitHub takes CODEOWNERS from the **base** branch, so a PR that edits it is still judged by the current one.
+
+## Owner bypass: what it does and doesn't do
+- Ryan can merge his **own** PR without a second approval. His own approval can't count, because GitHub doesn't allow approving your own PR.
+- In "pull requests only" mode, direct push, force push and deletion stay blocked, even for Ryan.
+- **Emergency:** if Ryan ever needs a direct push or deletion, he disables the ruleset for that moment.
+- Nobody else, including both automation accounts, can bypass.
+
+## Activate the trial (Ryan)
+1. On branch `proposal/infra-automation`, open `proposals/infra/rulesets/trial-ruleset-test-main.json` → **Raw** → save the file.
+2. Repository **Settings → Rules → Rulesets → New ruleset ▾ → Import a ruleset** → choose the file.
+3. Check the form:
    - Enforcement **Active**.
-   - Targets: **Default** and `ruleset-test/main`.
-   - Bypass: **Repository admin**, "For pull requests only".
-   - Rules: **Restrict deletions**, **Block force pushes**, **Require a pull request** (1 approval, dismiss stale, require approval of the most recent push).
-4. Tap **Create**.
-5. Repeat steps 1–4 with `nonprod-branches.json`. Bypass: Repository admin, "Always".
+   - Target **only** `ruleset-test/main`.
+   - Bypass: Repository admin, *For pull requests only*.
+   - Rules: Restrict deletions; Block force pushes; Require a pull request (1 approval, dismiss stale approvals, require review from Code Owners, require approval of the most recent reviewable push).
+4. **Create.**
 
-## Verification (Claude; read-only, plus tests on a throwaway branch only)
-1. `GET rulesets` lists both rulesets. Their details equal these JSON files field for field.
-2. `GET rules/branches/main` and `GET rules/branches/ruleset-test/main` each return `deletion`, `non_fast_forward` and `pull_request` (1, stale dismissed, last-push approval).
-3. `GET rules/branches/security-hardening-v1` returns `deletion` and `non_fast_forward`.
-4. Behaviour on `ruleset-test/main`, created from `main` **before** the import. Production `main` is never pushed to.
-
-   | Test | Expected |
-   |---|---|
-   | a. Claude pushes directly | rejected |
-   | b. Claude force-pushes | rejected |
-   | c. Claude opens a PR and tries to merge | blocked: review required |
-   | d. Claude tries to approve its own PR | refused by GitHub |
-   | e. Ryan approves, then Claude merges | allowed |
-   | f. Claude pushes after Ryan's approval, then tries to merge | approval dismissed, merge blocked |
-
-5. Production unchanged: `main` still `7cd1445`, Pages deployment unchanged, no workflow run triggered on `main`.
-
-## Rollback (Ryan; immediate, cannot lock him out: he is the owner)
-- **Settings → Rules → Rulesets → (ruleset) → Enforcement status: Disabled → Save.** Reversible.
-- Or delete the ruleset. The JSON files here recreate it.
-- The pre-change state is "no rulesets" (snapshot above).
-
-## Day-to-day effect
-- Production changes = a PR from Claude, then **Ryan taps Approve** in the GitHub app, then merge (Claude or Ryan).
-- Ryan's own emergency change = his own PR, merged with his admin bypass (pull requests only).
-- Non-production branches can no longer be force-pushed or deleted, except by Ryan. Staging overlays are regenerated on new branch names instead.
+## Rollback
+- Settings → Rules → Rulesets → the ruleset → **Enforcement status: Disabled** (reversible) or **Delete**.
+- The pre-change state was "no rulesets".
+- Ryan is the owner, so there's no lockout path.
+- Disposable branches `ruleset-test/*` are Ryan's to delete afterwards.
