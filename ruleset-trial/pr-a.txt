@@ -1,1 +1,2 @@
 Ruleset trial PR A (issue #10). Harmless test file on a disposable branch; never merged into main.
+Second line added after the owner approval (stale-dismissal test).
