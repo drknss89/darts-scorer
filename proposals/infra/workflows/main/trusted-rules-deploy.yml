@@ -150,6 +150,10 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
           create_credentials_file: false
           export_environment_variables: false
+      - name: Permission self-check (rules role only; nothing on other Darts projects; side-effect free)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 trusted/.github/ci/perm_check.py --profile "$ENVKEY-rules"
       - name: Check, publish, reconcile (no automatic restore; unresolved = exit 4)
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
@@ -219,6 +223,10 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
           create_credentials_file: false
           export_environment_variables: false
+      - name: Permission self-check (rules role only; nothing on other Darts projects; side-effect free)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 trusted/.github/ci/perm_check.py --profile "$ENVKEY-rules"
       - name: Complete integrity check (read-only; hashes only in the output)
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}

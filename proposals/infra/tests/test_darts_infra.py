@@ -83,6 +83,31 @@ class T(unittest.TestCase):
         self.f.testable_unsupported = {"firebasedatabase.instances.update"}
         code, _ = run(self.f, "apply"); self.assertEqual(code[0], "STOP"); self.assertIn("no substitution", code[1])
 
+    def test_hosting_role_unsupported_stops_without_admin_fallback(self):
+        for p in ("firebasehosting.sites.update", "firebasehosting.sites.get"):
+            f = FakeCloud(); f.testable_unsupported = {p}
+            code, out = run1(f, "plan", "--phase", "base"); self.assertEqual(code[0], "STOP", p); self.assertIn("no substitution", code[1])
+            self.assertEqual(f.writes, []); self.assertFalse([l for l in out.splitlines() if "WOULD" in l and "firebasehosting.admin" in l])
+    def test_hosting_role_is_least_privilege(self):
+        self.assertEqual(sorted(D.ROLE_PERMS[D.HOSTING_ROLE]), ["firebasehosting.sites.get", "firebasehosting.sites.update"])
+        self.assertTrue(D.SAS["github-stg-hosting"][1].endswith("/roles/" + D.HOSTING_ROLE))
+        self.assertNotIn("roles/firebasehosting.admin", json.dumps(D.SAS))
+        self.assertIn(D.HOSTING_ROLE, D.roles_for("stg", "base"))
+    def test_extra_admin_binding_on_hosting_identity_fails_verify(self):
+        rid = self.applied(); e = "github-stg-hosting@darts-scorer-staging.iam.gserviceaccount.com"
+        self.f.p["darts-scorer-staging"]["iam"]["bindings"].append({"role": "roles/firebasehosting.admin", "members": ["serviceAccount:" + e]})
+        code, out = run(self.f, "verify", "--run", rid); self.assertEqual(code, 1); self.assertIn("project roles exactly", out)
+
+    def test_effective_access_indicators(self):
+        P = self.f.p["darts-scorer-c9db4"]["iam"]["bindings"]
+        P.append({"role": "roles/viewer", "members": ["allUsers"]})
+        code, out = run(self.f, "inspect"); self.assertEqual(code, 1); self.assertIn("no public principal", out)
+        P.pop(); P.append({"role": "roles/editor", "members": ["group:team@example.com"]})
+        code, out = run(self.f, "inspect"); self.assertIn("membership is not expanded", out); self.assertNotIn("team@example.com", out)
+        self.f.deny_fail = {("deny", "darts-scorer-staging")}
+        code, out = run(self.f, "inspect"); self.assertIn("deny policies", out)
+        self.assertNotEqual(code, 2, "deny-policy read failure is informational, not blocking")
+
     # ---------------- inspection failures never look like absence ----------------
     def test_service_account_list_denied_blocks(self):
         self.f.faults = [("service-accounts list --project darts-scorer-staging", (1, "", "ERROR: PERMISSION_DENIED: no"))]
@@ -203,7 +228,7 @@ class T(unittest.TestCase):
     def test_rollback_keeps_binding_that_existed_before(self):
         e = "github-stg-hosting@darts-scorer-staging.iam.gserviceaccount.com"
         # a project binding for this member existed before (e.g. added by hand); the SA itself is new
-        self.f.p["darts-scorer-staging"]["iam"]["bindings"].append({"role": "roles/firebasehosting.admin", "members": ["serviceAccount:" + e]})
+        self.f.p["darts-scorer-staging"]["iam"]["bindings"].append({"role": "projects/darts-scorer-staging/roles/dartsHostingDeployer", "members": ["serviceAccount:" + e]})
         orig = self.f.comparable(); rid = self.applied()
         code, out = run(self.f, "rollback", "--run", rid); self.assertEqual(code, 0, out)
         self.assertIn("binding existed before the run; left in place", out)

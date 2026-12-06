@@ -163,6 +163,11 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
 
+      - name: Permission self-check (exactly sites.get + sites.update; nothing on SEC/LIVE; side-effect free)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 trusted/.github/ci/perm_check.py --profile stg-hosting
+
       - name: Deploy (trusted standard-library code only; trusted Hosting config from main)
         id: deploy
         env:

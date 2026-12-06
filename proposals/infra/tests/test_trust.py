@@ -76,7 +76,8 @@ class Wif(unittest.TestCase):
 
     def test_no_identity_reads_production_or_has_reader_role(self):
         self.assertFalse(any(p in json.dumps(DI.CONDITIONS) for p in DI.PROD))
-        self.assertEqual(set(DI.ROLES_FOR["stg"]), {DI.RULES_ROLE, DI.VERIFY_ROLE})
+        self.assertEqual(set(DI.ROLES_FOR["stg"]), {DI.RULES_ROLE, DI.VERIFY_ROLE, DI.HOSTING_ROLE})
+        self.assertFalse([p for p in DI.ROLE_PERMS[DI.HOSTING_ROLE] if not p.startswith("firebasehosting.")])
         self.assertNotIn("firebasedatabase.instances.get", DI.ROLE_PERMS[DI.VERIFY_ROLE])
         self.assertEqual(VE.EXPECT["stg"]["condition"], DI.CONDITIONS["stg"])
 
@@ -180,6 +181,42 @@ class Evidence(unittest.TestCase):
             os.environ["EVIDENCE_TEST_VERIFIER"] = "/bin/true"; os.environ["RULES_TEST_BASE"] = ""
             with self.assertRaises(EV.Stop): EV.verify_signature(__file__)
         finally: os.environ.clear(); os.environ.update(old)
+
+class PermCheck(unittest.TestCase):
+    def setUp(self):
+        from mockserver import Mock
+        import perm_check as PC; self.PC = PC
+        self.m = Mock(); self.grants = {}
+        def tip(m, b, q):
+            p = m.group(1); want = json.loads(b)["permissions"]
+            if p not in self.grants: return 403, {}
+            return 200, {"permissions": [x for x in want if x in self.grants[p]]}
+        self.m.on("POST", r"/v1/projects/([^/:]+):testIamPermissions", tip)
+        self.old = dict(os.environ); os.environ.update({"PERM_TEST_BASE": self.m.base, "ACCESS_TOKEN": "ya29.T"})
+    def tearDown(self): os.environ.clear(); os.environ.update(self.old); self.m.close()
+    def run_(self, prof="stg-hosting"): return quiet(self.PC.main, ["--profile", prof])
+    def test_least_privilege_hosting_passes(self):
+        self.grants = {"darts-scorer-staging": {"firebasehosting.sites.get", "firebasehosting.sites.update"}}
+        code, out = self.run_(); self.assertEqual(code, 0, out); self.assertNotIn("ya29", out)
+    def test_admin_role_or_extra_permissions_stop(self):
+        for extra in ("firebasehosting.sites.create", "firebasehosting.sites.delete", "firebasehosting.sites.list",
+                      "firebasedatabase.instances.get", "iam.serviceAccounts.actAs", "resourcemanager.projects.setIamPolicy"):
+            self.grants = {"darts-scorer-staging": {"firebasehosting.sites.get", "firebasehosting.sites.update", extra}}
+            code, out = self.run_(); self.assertEqual(code, 1, extra); self.assertIn(extra, out)
+    def test_missing_required_or_cross_project_stop(self):
+        self.grants = {"darts-scorer-staging": {"firebasehosting.sites.get"}}
+        self.assertEqual(self.run_()[0], 1)
+        for other in ("darts-scorer-security", "darts-scorer-c9db4"):
+            self.grants = {"darts-scorer-staging": {"firebasehosting.sites.get", "firebasehosting.sites.update"}, other: {"firebasehosting.sites.update"}}
+            code, out = self.run_(); self.assertEqual(code, 1, other); self.assertIn("cross-project", out)
+    def test_rules_profiles_and_errors(self):
+        self.grants = {"darts-scorer-security": {"firebasedatabase.instances.get", "firebasedatabase.instances.update"}}
+        self.assertEqual(self.run_("sec-rules")[0], 0)
+        self.grants["darts-scorer-security"].add("firebasehosting.sites.update"); self.assertEqual(self.run_("sec-rules")[0], 1)
+        self.m.on("POST", r"/v1/projects/([^/:]+):testIamPermissions", lambda m, b, q: (500, {}))
+        code, out = self.run_("sec-rules"); self.assertEqual(code, 1); self.assertIn("UNVERIFIED", out)
+        self.m.on("POST", r"/v1/projects/([^/:]+):testIamPermissions", lambda m, b, q: (200, {"permissions": ["something.else"]}))
+        self.assertEqual(self.run_("sec-rules")[0], 1)
 
 class BuildRulesPatch(unittest.TestCase):
     def test_proposed_build_rules_marker_equals_trusted_helper(self):

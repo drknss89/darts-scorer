@@ -91,6 +91,8 @@ class Static(unittest.TestCase):
             auth = idx(lambda s: "google-github-actions/auth" in s.get("uses", ""))
             oidc = idx(lambda s: "check_oidc.py" in s.get("run", ""))
             self.assertLess(oidc, auth)
+            pc = idx(lambda s: "perm_check.py" in s.get("run", ""))
+            self.assertEqual(pc, auth + 1, "%s/%s: permission self-check immediately after authentication" % (n, j))
             a = steps[auth]["with"]
             self.assertFalse(a.get("create_credentials_file")); self.assertFalse(a.get("export_environment_variables"))
             self.assertEqual(a.get("access_token_lifetime"), "300s")

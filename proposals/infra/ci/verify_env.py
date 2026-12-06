@@ -48,14 +48,15 @@ EXPECT = {
               _env("stg-hosting-preview", "refs/heads/staging/security-hardening-v1", JWR_HOST),
               _env("stg-rules", "refs/heads/staging/security-hardening-v1", JWR_RULES, dispatch=True), _env("stg-verify", None, JWR_VERIFY, push=False)])),
           "pools": {"github-stg": {"github"}}, "existing": {},
-          "sas": {"github-stg-hosting": ("roles/firebasehosting.admin", ["stg-hosting-live", "stg-hosting-preview"]),
+          "sas": {"github-stg-hosting": ("projects/darts-scorer-staging/roles/dartsHostingDeployer", ["stg-hosting-live", "stg-hosting-preview"]),
                   "github-stg-rules": ("projects/darts-scorer-staging/roles/dartsRtdbRulesDeployer", ["stg-rules"]),
                   "github-stg-verify": ("projects/darts-scorer-staging/roles/dartsReadOnlyVerifier", ["stg-verify"])},
           "web": {"apiKey": "AIzaSyCMNJID6i6ifj1aO7SGrSI_Ne4ium5ryps", "appId": "1:743665199590:web:9bb497fc244512ef2d8e27"},
           "domains": {"darts-scorer-staging.web.app", "darts-scorer-staging.firebaseapp.com"}, "site": "darts-scorer-staging"},
 }
-ROLES_FOR = {"stg": ["dartsRtdbRulesDeployer", "dartsReadOnlyVerifier"], "sec": ["dartsRtdbRulesDeployer", "dartsReadOnlyVerifier"]}
+ROLES_FOR = {"stg": ["dartsRtdbRulesDeployer", "dartsReadOnlyVerifier", "dartsHostingDeployer"], "sec": ["dartsRtdbRulesDeployer", "dartsReadOnlyVerifier"]}
 ROLE_PERMS = {
+  "dartsHostingDeployer": ["firebasehosting.sites.get", "firebasehosting.sites.update"],
   "dartsRtdbRulesDeployer": ["firebase.projects.get", "firebasedatabase.instances.get", "firebasedatabase.instances.list", "firebasedatabase.instances.update"],
   "dartsReadOnlyVerifier": ["firebase.clients.get", "firebase.clients.list", "firebase.projects.get", "firebasedatabase.instances.list",
       "firebasehosting.sites.get", "firebasehosting.sites.list", "iam.roles.get", "iam.roles.list", "iam.serviceAccountKeys.list",

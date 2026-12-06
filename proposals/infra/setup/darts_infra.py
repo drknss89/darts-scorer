@@ -60,8 +60,14 @@ SEC_EXISTING = {"pool": "github-actions-security", "provider": "github-actions",
                 "sa": "github-security-deployer@darts-scorer-security.iam.gserviceaccount.com",
                 "condition": "assertion.repository_id == '1447799420' && assertion.ref == 'refs/heads/security-hardening-v1' && assertion.event_name == 'push'",
                 "role": "roles/firebasehosting.admin"}
-RULES_ROLE, VERIFY_ROLE = "dartsRtdbRulesDeployer", "dartsReadOnlyVerifier"
+RULES_ROLE, VERIFY_ROLE, HOSTING_ROLE = "dartsRtdbRulesDeployer", "dartsReadOnlyVerifier", "dartsHostingDeployer"
 ROLE_PERMS = {
+  # Revision 5 (Phase I1 finding C3): least-privilege STG Hosting deployer instead of roles/firebasehosting.admin.
+  # Hosting has only five permissions; deploy/preview/release/rollback all use sites.get + sites.update. Excluded:
+  # sites.create, sites.delete, sites.list and every non-Hosting permission. Firebase documents that custom roles may
+  # not control Hosting access: `plan` STOPs if either permission is not supported in custom roles, and the first
+  # STG deploy proves it; there is NO automatic fallback to the predefined admin role (owner decision if it fails).
+  HOSTING_ROLE: ["firebasehosting.sites.get", "firebasehosting.sites.update"],
   # No rules-only permission exists for Realtime Database; this set must be PROVEN in SEC (it implies data access).
   RULES_ROLE: ["firebase.projects.get", "firebasedatabase.instances.get", "firebasedatabase.instances.list",
                "firebasedatabase.instances.update"],
@@ -76,10 +82,10 @@ ROLE_PERMS = {
                 "firebasedatabase.instances.list", "serviceusage.services.list"],
 }
 # Removed in revision 3: no rules-reader identity (rules attestation is credential-free, ci/rules_marker.py).
-ROLES_FOR = {"stg": [RULES_ROLE, VERIFY_ROLE], "sec": [RULES_ROLE, VERIFY_ROLE]}
+ROLES_FOR = {"stg": [RULES_ROLE, VERIFY_ROLE, HOSTING_ROLE], "sec": [RULES_ROLE, VERIFY_ROLE]}
 # service account -> (env key, project role, [GitHub environments allowed to impersonate it])
 SAS = {
-  "github-stg-hosting": ("stg", "roles/firebasehosting.admin", ["stg-hosting-live", "stg-hosting-preview"]),
+  "github-stg-hosting": ("stg", "projects/darts-scorer-staging/roles/" + HOSTING_ROLE, ["stg-hosting-live", "stg-hosting-preview"]),
   "github-stg-rules":   ("stg", "projects/darts-scorer-staging/roles/" + RULES_ROLE, ["stg-rules"]),
   "github-stg-verify":  ("stg", "projects/darts-scorer-staging/roles/" + VERIFY_ROLE, ["stg-verify"]),
   "github-sec-rules":   ("sec", "projects/darts-scorer-security/roles/" + RULES_ROLE, ["sec-rules"]),
@@ -250,6 +256,11 @@ def _inventory(g, rep, key, pid, num, P):
                 d = g.read("iam", "roles", "describe", rn, "--project", pid, kind="obj")
                 P["roles"][rn] = d.data if d.ok else {"_status": d.status}
                 if not d.ok: rep.unverified("custom role %s/%s" % (pid, rn), d)
+        d = g.read("iam", "policies", "list", "--attachment-point=cloudresourcemanager.googleapis.com/projects/" + pid,
+                   "--kind=denypolicies", kind="list")
+        P["status"]["deny"] = d.status
+        if d.ok: P["deny"] = [x.get("name", "?").split("/")[-1] for x in d.data]
+        else: rep.add("UNVERIFIED", "%s IAM deny policies (deny only removes access; informational)" % pid, "%s" % d.status, False)
         r = g.read("services", "list", "--enabled", "--project", pid, kind="list"); P["status"]["apis"] = r.status
         if r.ok: P["apis"] = sorted(x.get("config", {}).get("name") or x.get("name", "").split("/")[-1] for x in r.data)
         else: rep.unverified("%s enabled APIs" % pid, r)
@@ -291,8 +302,41 @@ def analyse(snap, rep):
         rep.check(not active, "production has no active Workload Identity pool (no CI path into production)", ", ".join(active))
     else:
         rep.add("UNVERIFIED", "production Workload Identity pools (could not be listed)")
-    rep.info("Scope of this evidence", "direct allow policies on 3 projects and their service accounts; deny policies, "
-             "organisation policies and effective access are NOT evaluated (needs Policy Analyzer)")
+    effective_access_report(snap, rep)
+    rep.info("Scope of this evidence", "direct allow policies on 3 projects and their service accounts (+ public/group/domain "
+             "principals, keys, broad service accounts, deny-policy presence); EFFECTIVE access is NOT computed (group "
+             "membership, Google-managed service agents' internal grants and data-plane secrets need Policy Analyzer "
+             "and console checks; see IMPLEMENTATION-PLAN.md section 17)")
+
+BROAD_ROLES = {"roles/owner", "roles/editor", "roles/firebase.admin", "roles/firebasedatabase.admin", "roles/firebaseauth.admin",
+               "roles/firebase.sdkAdminServiceAgent", "roles/firebasehosting.admin", "roles/iam.serviceAccountAdmin",
+               "roles/resourcemanager.projectIamAdmin", "roles/iam.securityAdmin"}
+
+def effective_access_report(snap, rep):
+    """Revision 5 (Phase I1 'effective IAM' finding): what the direct policies already tell us beyond membership."""
+    rep.section("Effective-access indicators (direct policies; read-only)")
+    for key, P in snap["projects"].items():
+        pid = (PROJECTS.get(key) or PROD)[0]
+        if "iam" not in P: continue
+        members = [(b["role"], m, bool(b.get("condition"))) for b in P["iam"].get("bindings", []) for m in b.get("members", [])]
+        pub = [m for _, m, _ in members if m in ("allUsers", "allAuthenticatedUsers")]
+        if "sas" in P:
+            pub += ["%s on %s" % (m, e) for e, s_ in P["sas"].items() if s_["iam"] for b in s_["iam"].get("bindings", [])
+                    for m in b.get("members", []) if m in ("allUsers", "allAuthenticatedUsers")]
+        rep.check(not pub, "%s: no public principal (allUsers / allAuthenticatedUsers) in project or service-account policies" % pid, "; ".join(pub))
+        grp = sorted({"%s %s" % (r, m.split(":")[0]) for r, m, _ in members if m.split(":")[0] in ("group", "domain")})
+        if grp: rep.add("UNVERIFIED", "%s: group/domain principals; their membership is not expanded (effective access unknown)" % pid, "; ".join(grp), False)
+        else: rep.info("%s: no group or domain principals" % pid)
+        cond = sorted({r for r, _, c in members if c})
+        if cond: rep.info("%s: conditional bindings present (condition not evaluated)" % pid, ", ".join(cond))
+        broad = sorted({"%s -> %s" % (m.split(":", 1)[0] + ":" + ("<this project SA>" if m.endswith(pid + ".iam.gserviceaccount.com") else "<other>"), r)
+                        for r, m, _ in members if m.startswith("serviceAccount:") and r in BROAD_ROLES})
+        rep.info("%s: service accounts with broad project roles (impersonating one gives that access)" % pid, "; ".join(broad) or "none")
+        if "sas" in P:
+            keyed = sum(1 for s_ in P["sas"].values() if s_["keys"])
+            unknown = sum(1 for s_ in P["sas"].values() if s_["keys"] is None)
+            rep.info("%s: service accounts with user-managed keys" % pid, "%d of %d%s" % (keyed, len(P["sas"]), (", %d unreadable" % unknown) if unknown else ""))
+        if "deny" in P: rep.info("%s: IAM deny policies" % pid, "%d" % len(P["deny"]))
 
 def staging_key_report(snap, rep):
     rep.section("Staging credential investigation: FIREBASE_SERVICE_ACCOUNT_DARTS_SCORER_STAGING")
