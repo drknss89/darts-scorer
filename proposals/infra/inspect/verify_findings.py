@@ -68,20 +68,26 @@ def read_audit(g, labels):
     res = {}
     for key in ("stg", "sec", "prod"):
         flt = ('logName="projects/%s/logs/cloudaudit.googleapis.com%%2Factivity" AND '
-               '(protoPayload.methodName:"SetIamPolicy" OR protoPayload.methodName:"SetIAMPolicy")' % PID[key])
+               '(protoPayload.methodName:"SetIamPolicy" OR protoPayload.methodName:"SetIAMPolicy" OR '
+               'protoPayload.methodName:"ProjectOwnership")' % PID[key])
         code, txt, _err = g.runner(["logging", "read", flt, "--project", PID[key], "--freshness=400d",
                                     "--limit=%d" % AUDIT_LIMIT, "--format=json"])
         try: ev = json.loads(txt or "[]") if code == 0 else None
         except ValueError: ev = None
         if not isinstance(ev, list) or not all(isinstance(e, dict) for e in ev):
             res[key] = {"events": [], "ok": False, "note": "log not readable (exit %d)" % code}; continue
+        ev = sorted(ev, key=lambda x: x.get("timestamp") or "")
+        num = (D.PROJECTS.get(key) or D.PROD)[1]
+        watch = {norm(m) for m in labels if m.startswith("user:")}
+        own, _notes = ownership_evidence(ev, PID[key], num, watch)
         out = []
-        for e in ev:
+        for i, e in enumerate(ev):
             pp = e.get("protoPayload") or {}
             rn = pp.get("resourceName") or ""
             out.append({"ts": e.get("timestamp") or "", "actor": (pp.get("authenticationInfo") or {}).get("principalEmail") or "",
                         "service": pp.get("serviceName") or "?", "scope": "account" if "serviceAccounts/" in rn else "project",
-                        "deltas": entry_deltas(pp), "policy": entry_policy(pp)})
+                        "deltas": entry_deltas(pp), "policy": entry_policy(pp), "own": own.get(i, []),
+                        "method": pp.get("methodName") or "?"})
         out.sort(key=lambda x: x["ts"])
         res[key] = {"events": out, "ok": len(ev) < AUDIT_LIMIT,
                     "note": "limit reached: older events missing" if len(ev) >= AUDIT_LIMIT else ""}
@@ -117,6 +123,93 @@ def entry_policy(pp):
             return role_map(pol["bindings"])
     return None
 
+# ---------------------------------------------------------------------------------------------- ownership invitations
+# Revision 13. For projects without an organisation, Owner is granted through a console invitation that the invitee
+# accepts. Google logs these as Resource Manager Admin Activity entries (CIS GCP benchmark filter: "ProjectOwnership OR
+# projectOwnerInvitee"); their exact field layout is not documented, so the rules are strict and fail closed:
+#   invite  = method starting with InsertProjectOwnershipInvite (incl. ...ForPantheon, the console), successful, for
+#             THIS project, naming exactly one invitee in a field whose key contains "invitee";
+#   accept  = method AcceptProjectOwnership, successful, for THIS project, by the invitee (actor = invitee; an invitee
+#             field, if present, must agree), strictly AFTER an unconsumed successful invite for that principal and
+#             with no cancellation of that invite in between; an acceptance consumes every earlier pending invite of
+#             that principal (duplicates such as ...ForPantheon + plain are one invitation);
+#   cancel  = an ownership method mentioning Delete/Revoke/Cancel/Reject/Decline for an identified invitee;
+#   read-only checks (CheckInvitationRequired, Get*/List*) carry no state.
+# A matched acceptance is evidence ACCEPT (Owner held from then on). An acceptance without a matching invite, any
+# other ownership method naming the principal, or an invite whose invitee cannot be identified becomes "?" evidence
+# for that principal's Owner role, which makes the reconciliation AMBIGUOUS (NOT MET). Later REMOVE/ABSENT evidence
+# still overrides an acceptance (normal last-evidence rule). Failed entries (status code != 0) count for nothing.
+OWN_RX = re.compile(r"ProjectOwnership", re.I)
+CANCEL_RX = re.compile(r"delete|revoke|cancel|reject|decline", re.I)
+NOSTATE_RX = re.compile(r"^(CheckInvitationRequired|Get|List)", re.I)
+
+def _invitees(obj, path=""):
+    """Values of every string field whose key contains 'invitee' (any depth), as norm members."""
+    out = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if "invitee" in str(k).lower() and isinstance(v, str): out.append(norm(v if ":" in v else "user:" + v))
+            elif "invitee" in str(k).lower() and isinstance(v, list):
+                out += [norm(x if ":" in x else "user:" + x) for x in v if isinstance(x, str)]
+            else: out += _invitees(v)
+    elif isinstance(obj, list):
+        for v in obj: out += _invitees(v)
+    return out
+
+def _this_project(entry, pid, num):
+    pp = entry.get("protoPayload") or {}
+    lab = ((entry.get("resource") or {}).get("labels") or {}).get("project_id")
+    rn = pp.get("resourceName") or ""
+    ok_rn = rn in ("projects/%s" % pid, "projects/%s" % num)
+    if lab is not None and lab not in (pid, num): return False
+    if rn and not ok_rn: return False
+    return bool(ok_rn or lab in (pid, num))
+
+def _succeeded(entry):
+    st = (entry.get("protoPayload") or {}).get("status")
+    if st in (None, {}): return entry.get("severity") not in ("ERROR", "CRITICAL", "ALERT", "EMERGENCY")
+    return isinstance(st, dict) and st.get("code", 0) in (0, None)
+
+def ownership_evidence(entries, pid, num, watch):
+    """entries: raw log entries sorted oldest first. watch: set of norm members of interest.
+    Returns ({index: [(norm member, 'ACCEPT'|'?', note)]}, [notes])."""
+    ev, notes, pending = {}, [], {}
+    for i, e in enumerate(entries):
+        pp = e.get("protoPayload") or {}
+        method = pp.get("methodName") or ""
+        if not OWN_RX.search(method) and not method.startswith("InsertProjectOwnershipInvite"): continue
+        if NOSTATE_RX.search(method): continue
+        actor = norm("user:" + ((pp.get("authenticationInfo") or {}).get("principalEmail") or ""))
+        inv = sorted(set(_invitees({k: v for k, v in pp.items() if k != "authenticationInfo"})))
+        text = json.dumps(e).lower()
+        named = {m for m in watch if m.split(":", 1)[1] in text}
+        ts = e.get("timestamp") or ""
+        if not _succeeded(e): notes.append("%s %s: failed (status/severity) - ignored" % (ts[:19], method)); continue
+        if not _this_project(e, pid, num): notes.append("%s %s: other or unknown project - ignored" % (ts[:19], method)); continue
+        if method.startswith("InsertProjectOwnershipInvite"):
+            if len(inv) != 1:
+                for m in named: ev.setdefault(i, []).append((m, "?", "invite with %d identifiable invitees" % len(inv)))
+                continue
+            pending.setdefault(inv[0], []).append(ts)
+        elif method.lower() == "acceptprojectownership":
+            who = actor if not inv else (inv[0] if len(inv) == 1 and inv[0] == actor else None)
+            if who is None:
+                for m in named | ({actor} & watch): ev.setdefault(i, []).append((m, "?", "acceptance: invitee and actor disagree"))
+                continue
+            before = [t for t in pending.get(who, []) if t < ts]
+            if before:
+                # one acceptance fulfils every earlier pending invite of that principal (the console logs the same
+                # invitation twice: ...ForPantheon and plain); a later acceptance needs a NEW invite.
+                pending[who] = [t for t in pending[who] if t >= ts]
+                if who in watch: ev.setdefault(i, []).append((who, "ACCEPT", "accepted invite of %s" % max(before)[:19]))
+            elif who in watch: ev.setdefault(i, []).append((who, "?", "acceptance without an earlier successful invite"))
+        elif CANCEL_RX.search(method) and len(inv) == 1:
+            pending.pop(inv[0], None)
+            if inv[0] in watch: notes.append("%s %s: invite cancelled" % (ts[:19], method))
+        else:
+            for m in named: ev.setdefault(i, []).append((m, "?", "unrecognised ownership method " + method))
+    return ev, notes
+
 def actor_label(a, labels):
     if not a: return "unknown actor"
     if "user:" + a in labels: return labels["user:" + a]
@@ -132,12 +225,13 @@ def last_delta(events, member, role):
     for e in events:
         if e["scope"] != "project": continue
         acts = {act for act, r, m in e["deltas"] if norm(m) == key and r == role}
+        if role == "roles/owner": acts |= {a for m, a, _n in e.get("own", []) if m == key}
         if e.get("policy") is not None:
             acts.add("PRESENT" if key in e["policy"].get(role, set()) else "ABSENT")
         if not acts: continue
-        state = {"ADD": "+", "PRESENT": "+", "REMOVE": "-", "ABSENT": "-"}
+        state = {"ADD": "+", "PRESENT": "+", "ACCEPT": "+", "REMOVE": "-", "ABSENT": "-"}
         signs = {state.get(a, "?") for a in acts}
-        act = ("ADD" if "ADD" in acts else "PRESENT") if signs == {"+"} else ("REMOVE" if "REMOVE" in acts else "ABSENT") if signs == {"-"} else "AMBIGUOUS"
+        act = ("ADD" if "ADD" in acts else "ACCEPT" if "ACCEPT" in acts else "PRESENT") if signs == {"+"} else ("REMOVE" if "REMOVE" in acts else "ABSENT") if signs == {"-"} else "AMBIGUOUS"
         if hit and hit[1] == e["ts"] and state.get(hit[0]) != state.get(act): act = "AMBIGUOUS"
         hit = (act, e["ts"], e["actor"])
     return hit
@@ -146,14 +240,15 @@ def reconcile(P, events, member):
     """Compare the logged history with the current project policy for one member. Returns [(role, state, text)]."""
     cur = {b["role"] for b in (P.get("iam") or {}).get("bindings", []) if member in b.get("members", [])}
     logged = {r for e in events if e["scope"] == "project" for _a, r, m in e["deltas"] if norm(m) == norm(member)}
+    if any(m == norm(member) for e in events for m, _a, _n in e.get("own", [])): logged.add("roles/owner")
     out = []
     for r in sorted(cur | logged):
         ld = last_delta(events, member, r)
         if ld and ld[0] == "AMBIGUOUS": out.append((r, "MISMATCH", "events at %s disagree (order unknown)" % ld[1][:19]))
         elif r in cur and ld is None: out.append((r, "PREDATES", "held now; no change logged in 400 days"))
-        elif r in cur and ld[0] in ("ADD", "PRESENT"): out.append((r, "OK", "held now; last logged evidence %s %s" % (ld[0], ld[1][:10])))
+        elif r in cur and ld[0] in ("ADD", "PRESENT", "ACCEPT"): out.append((r, "OK", "held now; last logged evidence %s %s" % (ld[0], ld[1][:10])))
         elif r in cur: out.append((r, "MISMATCH", "held now, but the last logged evidence is %s %s" % (ld[0], ld[1][:10])))
-        elif ld[0] in ("ADD", "PRESENT"): out.append((r, "MISMATCH", "not held now, but the last logged evidence is %s %s" % (ld[0], ld[1][:10])))
+        elif ld[0] in ("ADD", "PRESENT", "ACCEPT"): out.append((r, "MISMATCH", "not held now, but the last logged evidence is %s %s" % (ld[0], ld[1][:10])))
         else: out.append((r, "OK", "not held now; last logged change %s %s" % (ld[0], ld[1][:10])))
     return out
 
@@ -307,6 +402,9 @@ def audit_section(audit, snap, labels):
                 if r in D.PRIV_ROLES or r in FIREBASE_PROVISIONED or m in labels:
                     rel.append("  %s  %-24s %-6s %-40s -> %s  [%s, %s]" % (e["ts"][:10], actor_label(e["actor"], labels), act, r,
                                kind_label(m, labels), e["service"], e["scope"]))
+            for m, act, note in e.get("own", []):
+                rel.append("  %s  %-24s %-6s %-40s -> %s  [%s: %s]" % (e["ts"][:10], actor_label(e["actor"], labels), act, "roles/owner (invitation)",
+                           kind_label(m, labels), e["method"], note))
         out.append("%s: %d events, %d relevant%s" % (ENV[key], len(a["events"]), len(rel), ("; " + a["note"]) if a["note"] else ""))
         out += rel
     out.append("Grants older than 400 days are not in the log (PREDATES). A MISMATCH means the current policy differs from the last "

@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -279,7 +279,8 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 | findings review aid, capability analysis, completeness incl. unverified checks, deny diagnosis verdict, structure report, `--help`, shared duplicate rule | 18 |
 | findings verification: criteria, labels, cross-environment, keys, audit log masking; provenance, role metadata, history reconciliation, escalation targets, workloads, Admin/Writer in the gate | 14 |
 | ownership history diagnostic and reconciliation fixes | 10 |
-| **Total** | **223** |
+| ownership invitations/acceptances: exact sequence, failed, unrelated, ambiguous, cancelled, revoked, structure | 9 |
+| **Total** | **232** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -911,3 +912,78 @@ I recommend (a) or (b), not (c).
 8. **Decide each id yourself:**
    - accept `4e536c0332cf`, `c9c55a8da437` and `9ab5540199f4` with `ACCEPT_BINDINGS="…"` only after steps 4–6;
    - for `31dec0e455ef`, choose (a), (b) or (c) as above.
+
+## 29. Revision 13: ownership invitations and acceptances (proposal; nothing is accepted for you)
+**Owner-reported from revision 12 ([Owner]):** clean checkout; DATA complete; nothing changed. The LIVE Admin Activity log on 2026-11-06 shows:
+
+| Time | Event | Actor | Named |
+|---|---|---|---|
+| 03:31:48 | CreateProject | U2 | |
+| 08:57:46 | InsertProjectOwnershipInviteForPantheon + InsertProjectOwnershipInvite | U2 | U1, U2 |
+| 08:58:13 | AcceptProjectOwnership | U1 | |
+| 09:02:03 | SetIamPolicy: ADD Admin to U1, REMOVE Owner from U1 | U2 | |
+| 09:06:31 | CheckInvitationRequired | U2 | |
+| 09:06:48 | InsertProjectOwnershipInvite | U2 | U1, U2 |
+| 09:06:49 | AcceptProjectOwnership | U1 | |
+
+The current policy is U1 Owner + Admin and U2 Owner. Revision 12 still said UNEXPLAINED because it did not treat an acceptance as evidence.
+
+### 1. What these events are
+- **[Docs]** Owner on a project without an organisation must be granted in the console. The invitee must accept, and is only then added as Owner.
+- **[Docs, CIS GCP benchmark]** The recommended alert filter for ownership changes matches Resource Manager entries containing `ProjectOwnership` or `projectOwnerInvitee`, plus `roles/owner` ADD/REMOVE policy deltas. It notes that this covers invitations sent, accepted or rejected.
+- **Not documented:** Google does not document the exact field layout of these entries. So the parser is strict and fails closed, and `ownership_history.py --structure` prints the actual layout (key paths and value classes only, no values) so the rules can be confirmed against your real entries.
+- **Reading of the sequence [Inference]:**
+  - U2 created LIVE and was automatically Owner.
+  - U2 invited U1 as Owner, and U1 accepted.
+  - Four minutes later U2 swapped U1's Owner for Admin.
+  - U2 then invited U1 as Owner again, and U1 accepted a second later.
+  - That explains U1 holding both roles today.
+
+### 2. Strict reconciliation (`verify_findings.ownership_evidence`, used by both tools)
+An acceptance counts as evidence **ACCEPT** (Owner held from then on) only if:
+- the method is exactly `AcceptProjectOwnership`;
+- it succeeded (no non-zero `status.code`, not ERROR severity);
+- it is for **this** project (resource label or resource name);
+- the actor is the invitee; if the entry has an invitee field, it must agree;
+- it comes **strictly after** a successful `InsertProjectOwnershipInvite*` for this project that names **exactly one** invitee (a field whose key contains `invitee`), equal to that principal;
+- that invite was not cancelled in between (an ownership method containing Delete/Revoke/Cancel/Reject/Decline).
+
+**How invites are consumed:** one acceptance consumes every earlier pending invite of that principal, because the console logs the same invitation twice (`…ForPantheon` and plain). A **later acceptance needs a new invite**. Without this rule, the second acceptance would have been matched to the leftover duplicate from 08:57.
+
+**What fails closed:**
+- These never count: failed entries, entries for another project, and acceptances by someone else.
+- These count as evidence "?", which makes the result **AMBIGUOUS → U-g NOT MET**:
+  - an acceptance without a fresh matching invite;
+  - an invite with zero or several identifiable invitees;
+  - an invitee field that disagrees with the actor;
+  - any other ownership method naming the principal.
+- A later REMOVE/ABSENT still overrides an acceptance.
+- `CheckInvitationRequired`, `Get*` and `List*` carry no state.
+- The verifier's audit filter now also includes `ProjectOwnership` methods.
+
+U-g is not weakened. It passes only when the last evidence for each current privileged role is unambiguous and matches the current policy. If the real entries do not identify the invitee as above, U1's Owner stays UNEXPLAINED. Your `--structure` output will then show what to adjust in a later revision.
+
+### 3. Least privilege: U1 holds Owner and Admin (recommendations only; no change)
+- Owner (legacy) and Admin are both owner-level basic roles: each can set the project's IAM policy, and so grant itself anything. **Holding both adds no meaningful capability, only another binding to review.** The command below shows the exact permission difference.
+- The sequence suggests the Admin grant was a step U2 took before re-inviting U1 as Owner. So Admin is probably a leftover; you confirm the intent.
+- **Recommendation 1:** keep **one** owner-level role for U1. Keep Owner if you manage Firebase through the console, which shows and expects Owner. The alternative is Admin, which supports IAM Conditions. Removing the other is a separate change for later, with its own approval.
+- **Recommendation 2:** keep a second owner-level account only if it is yours and needed, for example as a recovery account. Never remove owner-level access from both. Make the change from the account that keeps it, and only after confirming the other still works.
+- **Recommendation 3:** STG and SEC need no change for this. U1 is Owner there, and U2 has no role.
+- Any role change also changes the privileged-users finding id, which then needs a fresh review.
+
+### 4. Owner commands
+**A. Paste OK:**
+```
+bash proposals/infra/inspect/owner_checks.sh <SHA>
+python3 proposals/infra/inspect/verify_findings.py --audit
+python3 proposals/infra/inspect/ownership_history.py --structure
+for r in owner admin; do gcloud iam roles describe roles/$r --format='value(includedPermissions)' | tr ';' '\n' | sort -u > /tmp/role-$r.txt; done
+echo "Owner-only permissions: $(comm -23 /tmp/role-owner.txt /tmp/role-admin.txt | wc -l)"; echo "Admin-only permissions: $(comm -13 /tmp/role-owner.txt /tmp/role-admin.txt | wc -l)"
+comm -13 /tmp/role-owner.txt /tmp/role-admin.txt | head -20
+```
+The role commands print only Google's public role metadata.
+
+**Expected:**
+- `ownership_history.py`: `U1 (you) roles/owner: … EXPLAINED (last evidence ACCEPT 2026-11-06T09:06:49…)`.
+- `verify_findings.py`: `[MET] U-g` for the privileged-users finding (`31dec0e455ef`, unless a binding changed), which then shows only OWNER items.
+- If instead it shows `ambiguous` or REMOVE, paste the `--structure` section.
