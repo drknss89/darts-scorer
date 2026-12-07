@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -277,7 +277,8 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 | workflow static (incl. scopes for the self-check, rollback job) | 9 |
 | GitHub inspection incl. gates | 11 |
 | findings review aid, capability analysis, completeness incl. unverified checks, deny diagnosis verdict, structure report, `--help`, shared duplicate rule | 18 |
-| **Total** | **199** |
+| findings verification: criteria, labels, cross-environment, keys, audit log masking | 7 |
+| **Total** | **206** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -668,3 +669,57 @@ Then either:
 3. Group B (private, never paste): `review_findings.py --private-identities` and the §22 console steps. For each Token Creator id, establish: is it the project's own Firebase Admin SDK account, does it have user-managed keys (count), who can act as it, and does any other Darts project's principal appear. For `4863c61ea10d`, recognise every privileged LIVE user and whether each role is still needed.
 4. Decide each id yourself: accept it with a sanitized reason in issue #10 and re-run group A with `ACCEPT_BINDINGS="<ids>"`, or leave it unaccepted (I2 stays blocked). Removing a role or user is a separate owner decision outside this plan.
 5. Report the new O1–O6 summary, the diagnosis verdict, and which ids (if any) you accepted.
+
+## 26. Verifying the four blocking findings (revision 10 proposal; nothing is accepted for you)
+**Owner-reported from revision 9 ([Owner]):** O1 PASS; O2 UNVERIFIED (0 FAIL, 4 required findings; the three deny-policy rows are gone); O3 FAIL (blocked, exit 2, correctly); O4 PASS; O5 not run; O6 PASS.
+
+**What is known without your data:**
+- The three Token Creator findings are each a *non-human principal of the project's own kind* with project-level `roles/iam.serviceAccountTokenCreator`. The gate excludes Google-managed service agents (`service-…@gcp-sa-…`, `…@cloudservices…`), so these are **service accounts that live in a project**, not Google's internal agents. The likeliest explanation is each project's **Firebase Admin SDK account** (`firebase-adminsdk-xxxxx@<project>.iam.gserviceaccount.com`). Firebase creates it with that role so the Admin SDK can sign custom auth tokens. **[Hypothesis]** until the tool below shows it.
+- **Effective reach of that role:** token, ID-token, signBlob and signJwt for **every** service account in the same project. In STG and SEC that includes the `github-*` accounts this plan creates or already has (`github-security-deployer`). In LIVE the Admin SDK account also has full Firebase admin access to production data by design. Whoever holds a key for it, or can act as it, inherits all of that.
+- The LIVE privileged-users finding is two distinct `user:` principals with privileged roles. Whether both are yours is something only you can confirm.
+
+**One command (paste OK), from the checked-out reviewed commit:**
+```
+python3 proposals/infra/inspect/verify_findings.py --audit
+```
+For each finding it prints every fact below with **MET / NOT MET / OWNER**, a per-finding line, and a summary. Identities appear only as labels: `U1`, `U2`, `you`, `<ENV> Admin SDK`, or a principal *kind*. Key ids and e-mail addresses are never printed. Exit 2 means the inventory or the audit log was incomplete: treat it as not eligible. `--audit` reads Admin Activity `SetIamPolicy` events (400 days; IAM metadata only, no app data). Omit `--audit` if you prefer.
+
+**Acceptance criteria: Token Creator findings** (`4e536c0332cf` STG, `c9c55a8da437` SEC, `9ab5540199f4` LIVE). Accept only if **all** hold:
+
+| # | Criterion | Checked by |
+|---|---|---|
+| T1 | principal is a service account, not a Google-managed agent | tool |
+| T2 | it is the Firebase Admin SDK account **of the same project** | tool |
+| T3 | its project roles are only `roles/iam.serviceAccountTokenCreator` and optionally `roles/firebase.sdkAdminServiceAgent` (Firebase's default) | tool |
+| T4 | the binding is unconditional | tool |
+| T5 | no user-managed keys, or every key is accounted for (you know where it is stored; it is in no CI secret and no other environment) | tool + you |
+| T6 | nobody from another project, no UNKNOWN-effect role and no conditional binding can act as it | tool |
+| T7 | it holds no role in any other Darts project | tool |
+| T8 | it is the account shown in Firebase console → Project settings → **Service accounts** for that project, and you want Firebase's default grant kept | you |
+
+Any NOT MET means **do not accept**. Keep it blocked and decide separately (outside this plan) whether to change it. For T5 with unexplained keys, deleting or disabling a key is also a separate decision; this plan does not do it.
+
+**Acceptance criteria: LIVE privileged users** (`4863c61ea10d`). Accept only if **all** hold:
+
+| # | Criterion | Checked by |
+|---|---|---|
+| U-a | exactly two users | tool |
+| U-b | no conditional privileged binding | tool |
+| U-c | one of them is the account running the check (`you`) | tool |
+| U-d | you recognise the other (your own second account, or a named person you trust) and its role is still needed | you |
+| U-e | both accounts have 2-Step Verification on | you, privately, for each account |
+| U-f | the audit lines show no privileged grant by an actor you do not recognise | tool output + you |
+
+The tool also shows, per user, its domain type and whether it holds roles in STG/SEC. The same person owning all three projects is expected for a one-person project; a second user present in LIVE only is the thing to explain.
+
+**Private steps (never paste):**
+- To see who `U2` actually is: `python3 proposals/infra/inspect/review_findings.py --private-identities`, or Firebase console → Project settings → **Users and permissions** for LIVE.
+- To see the Admin SDK account e-mail: the Firebase console page in T8. Do **not** click "Generate new private key".
+- 2-Step Verification: myaccount.google.com → Security, signed in as each account.
+
+**Decision and record (you only):**
+- For each id that meets every criterion, post a sanitized line in issue #10. For example: "`4e536c0332cf` STG: Admin SDK of STG, baseline roles, 0 keys, no foreign actors, matches console — accepted". Then run `ACCEPT_BINDINGS="<ids>" bash proposals/infra/inspect/owner_checks.sh <SHA>`.
+- Ids are bound to the exact binding. If the tool shows a finding as **NEW** or a reported id as **NOT FOUND**, the binding changed: review the new id instead.
+- O3 passes only when every remaining finding is accepted or gone. Nothing in this plan accepts, removes or changes any binding.
+
+**Not covered:** group membership, IAM conditions, deny-policy effects, Google-internal agent grants, and grants older than the 400-day log. Their origin stays UNKNOWN; Firebase creates the Admin SDK grant when the project is set up.
