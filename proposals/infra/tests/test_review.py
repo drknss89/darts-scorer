@@ -73,13 +73,13 @@ class DenyVerdict(unittest.TestCase):
         ok = lambda args: (0, "iam.googleapis.com\n", "") if args[0] == "services" else (0, "[]", "")
         out, code = DD.run(ok); self.assertEqual(code, 0); self.assertIn("VERDICT PASS", out)
         def alt_only(args):
-            if args[0] == "services": return (0, "iam.googleapis.com\n", "")
+            if args[0] in ("services", "config"): return (0, "iam.googleapis.com\n", "")
             ap = [a for a in args if a.startswith("--attachment-point=")][0]
             return (0, "[]", "") if "darts-scorer" in ap else (1, "", "ERROR: INVALID_ARGUMENT")
         out, code = DD.run(alt_only); self.assertEqual(code, 1, "a working alternative form never turns a failure into a pass")
         def boom(args): raise OSError("no gcloud")
         o = io.StringIO()
-        with contextlib.redirect_stdout(o): self.assertEqual(DD.main(boom), 2)
+        with contextlib.redirect_stdout(o): self.assertEqual(DD.main([], boom), 2)
 
 class Revision8(unittest.TestCase):
     def test_capabilities_per_role_custom_and_conditional(self):
@@ -125,6 +125,7 @@ class DenyDiagnosis(unittest.TestCase):
     def test_forms_and_categories_masked(self):
         import diagnose_deny as DD
         def runner(args):
+            if args[0] == "config": return (0, "(unset)\n", "")
             if args[0] == "services": return (0, "iam.googleapis.com\n", "") if "darts-scorer-staging" in args else (0, "", "")
             ap = [a for a in args if a.startswith("--attachment-point=")][0]
             if "%2F" in ap: return (1, "", "ERROR: (gcloud.iam.policies.list) INVALID_ARGUMENT: bad attachment point for me@example.com")
@@ -133,9 +134,57 @@ class DenyDiagnosis(unittest.TestCase):
             if "c9db4" in ap: return (1, "", "ERROR: PERMISSION_DENIED: Permission 'iam.denypolicies.list' denied for someone@example.com")
             return (0, "[]", "")
         out, code = DD.run(runner); self.assertEqual(code, 1); self.assertIn("VERDICT FAIL", out)
-        self.assertIn("iam.googleapis.com enabled", out); self.assertIn("NOT enabled", out)
+        self.assertIn("iam.googleapis.com enabled (full list) / enabled (filtered query)", out); self.assertIn("not enabled", out)
         for cat in ("OK(0 policies)", "EMPTY_UNCONFIRMED", "SYNTAX", "PERMISSION_DENIED"): self.assertIn(cat, out)
         self.assertNotIn("example.com", out); self.assertIn("<email>", out)
+
+class Revision9(unittest.TestCase):
+    ENVELOPE = '{"policies": [{"name": "policies/x/denypolicies/secret-name", "uid": "u", "rules": [{"denyRule": {"deniedPrincipals": ["principal://goog/subject/me@example.com"]}}]}]}'
+    def test_structure_report_has_no_values(self):
+        import diagnose_deny as DD
+        s = DD.structure(self.ENVELOPE)
+        self.assertEqual(s, "object{policies: list[1] of object with keys {name,rules,uid}}")
+        for bad in ("secret-name", "example.com", "denyRule"): self.assertNotIn(bad, s)
+        self.assertEqual(DD.structure("{}"), "object{} (empty)"); self.assertEqual(DD.structure(""), "no output")
+        self.assertEqual(DD.structure('{"policies": [], "nextPageToken": "tok"}'), "object{nextPageToken: string, policies: list[0] of nothing}")
+        self.assertEqual(DD.structure('{"we ird": 1}'), "object{<non-standard key>: number}"); self.assertIn("not JSON", DD.structure("{x"))
+    def test_envelope_is_accepted_and_paging_fails_closed(self):
+        import diagnose_deny as DD
+        def mk(answer):
+            def r(args):
+                if args[0] == "config": return (0, "darts-scorer-security\n", "")
+                if args[0] == "services": return (0, "iam.googleapis.com\nsts.googleapis.com\n", "") if "darts-scorer-security" in args else (0, "firebase.googleapis.com\n", "")
+                return (0, answer, "")
+            return r
+        out, code = DD.run(mk("{}\n")); self.assertEqual(code, 0, out); self.assertIn("OK(0 policies)", out)
+        self.assertIn("gcloud active project: SEC; billing/quota_project: SEC", out)
+        self.assertIn("SEC: iam.googleapis.com enabled (full list)", out); self.assertIn("STG: iam.googleapis.com not enabled (full list)", out)
+        out, code = DD.run(mk(self.ENVELOPE)); self.assertEqual(code, 0); self.assertIn("OK(1 policies)", out); self.assertNotIn("secret-name", out)
+        out, code = DD.run(mk('{"policies": [], "nextPageToken": "t"}')); self.assertEqual(code, 1); self.assertIn("INCOMPLETE", out)
+        out, code = DD.run(mk('{"policies": [], "surprise": true}')); self.assertEqual(code, 1); self.assertIn("UNKNOWN_SCHEMA", out)
+    def test_filter_disagreement_is_shown(self):
+        import diagnose_deny as DD
+        def r(args):
+            if args[0] == "services": return (0, "iam.googleapis.com\n", "") if not any(a.startswith("--filter") for a in args) else (0, "", "")
+            return (0, "[]", "")
+        out, _ = DD.run(r); self.assertIn("DISAGREE", out)
+    def test_help(self):
+        import diagnose_deny as DD
+        o = io.StringIO()
+        with contextlib.redirect_stdout(o), self.assertRaises(SystemExit) as cm: DD.main(["--help"])
+        self.assertEqual(cm.exception.code, 0); self.assertIn("READ-ONLY", o.getvalue())
+        e = io.StringIO()
+        with contextlib.redirect_stderr(e), self.assertRaises(SystemExit) as cm: DD.main(["--bogus"])
+        self.assertEqual(cm.exception.code, 2)
+    def test_review_propagates_unverified_inventory(self):
+        f = observed_cloud(); f.deny_mode = {"darts-scorer-security": (0, '{"policies": [], "nextPageToken": "t"}', "")}
+        code, out = go(f); self.assertEqual(code, 2, out); self.assertIn("inventory check UNVERIFIED", out); self.assertIn("REVIEW DATA: INCOMPLETE", out)
+    def test_o4_and_plan_share_duplicate_rule(self):
+        import checks_lib as CL, json as _j
+        one = [{"name": "firebasehosting.sites.get"}, {"name": "firebasehosting.sites.update"}]
+        self.assertTrue(CL.o4(_j.dumps(one))[0])
+        ok, msg = CL.o4(_j.dumps(one + [{"name": "firebasehosting.sites.get"}])); self.assertFalse(ok); self.assertIn("get=DUPLICATE", msg)
+        self.assertEqual(D.permission_support(one + [one[0]], ["firebasehosting.sites.get"])["firebasehosting.sites.get"], (False, "DUPLICATE"))
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

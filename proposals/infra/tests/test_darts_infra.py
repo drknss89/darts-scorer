@@ -121,7 +121,7 @@ class T(unittest.TestCase):
         for cat, err in cases.items():
             f = FakeCloud(); f.deny_mode = {"darts-scorer-staging": (1, "", err)}
             code, txt = run(f, "inspect"); self.assertEqual(code, 2, cat); self.assertIn("deny policies could not be listed — %s" % cat, txt)
-        for out, err, cat in (("", "", "EMPTY_UNCONFIRMED"), ("{oops", "", "MALFORMED"), ('{"a": 1}', "", "MALFORMED")):
+        for out, err, cat in (("", "", "EMPTY_UNCONFIRMED"), ("{oops", "", "MALFORMED"), ('{"a": 1}', "", "UNKNOWN_SCHEMA")):
             f = FakeCloud(); f.deny_mode = {"darts-scorer-security": (0, out, err)}
             code, txt = run(f, "inspect"); self.assertEqual(code, 2, cat); self.assertIn(cat, txt)
         f = FakeCloud(); run(f, "inspect")
@@ -145,6 +145,32 @@ class T(unittest.TestCase):
             code, out = run(f, "inspect", *acc); self.assertEqual(code, 0, out); self.assertIn("accepted by the owner", out)
             code, _ = run(f, "plan", *acc); self.assertEqual(code, 0)
             self.assertEqual(f.writes, [])
+    def test_deny_listing_schema_revision9(self):
+        P = D.parse_deny_listing
+        ok = {"{}": 0, '{"policies": []}': 0, '{"policies": [{"name": "policies/x/denypolicies/a"}]}': 1,
+              '[{"name": "policies/x/denypolicies/a"}, {"name": "policies/x/denypolicies/b"}]': 2, "[]": 0, '{"nextPageToken": ""}': 0}
+        for out, n in ok.items():
+            r = P(0, out, ""); self.assertEqual((r.status, len(r.data)), ("OK", n), out)
+        bad = {'{"policies": [], "nextPageToken": "abc"}': "INCOMPLETE", '{"policies": "x"}': "MALFORMED", "null": "MALFORMED",
+               '"text"': "MALFORMED", "[1]": "MALFORMED", '[{"uid": "1"}]': "MALFORMED", '{"policies": [], "extra": 1}': "UNKNOWN_SCHEMA",
+               '{"nextPageToken": 5}': "MALFORMED"}
+        for out, st in bad.items(): self.assertEqual(P(0, out, "").status, st, out)
+        self.assertEqual(P(0, "", "Listed 0 items.").status, "OK"); self.assertEqual(P(0, "", "").status, "EMPTY_UNCONFIRMED")
+        f = FakeCloud(); f.deny_mode = {p: (0, "{}\n", "") for p in f.p}
+        code, txt = run(f, "inspect"); self.assertEqual(code, 0, txt)
+
+    def test_plan_rejects_duplicate_permission_metadata(self):
+        f = FakeCloud(); orig = f.__class__.__call__
+        def call(self_, args):
+            if args[:2] == ["iam", "list-testable-permissions"]:
+                import json as _j
+                es = [{"name": x} for v in D.ROLE_PERMS.values() for x in v] + [{"name": "firebasehosting.sites.get"}]
+                return (0, _j.dumps(es), "")
+            return orig(self_, args)
+        f.__class__ = type("F3", (FakeCloud,), {"__call__": call})
+        code, out = run1(f, "plan", "--phase", "base"); self.assertEqual(code[0], "STOP"); self.assertIn("DUPLICATE", code[1])
+        self.assertEqual(f.writes, [])
+
     def test_privileged_user_id_is_bound_to_the_exact_set(self):
         import re as _re
         def fid(extra, order=False):

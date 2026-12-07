@@ -4,7 +4,7 @@
   checks_lib.py o4 < testable.json     -> one summary line; exit 0 PASS / 1 FAIL
   checks_lib.py sanitize < text        -> the same text with e-mail addresses and token-like strings masked
 
-O4 uses darts_infra.testable_status, the SAME rule `plan` uses (revision 8): exact name, exactly one entry per
+O4 uses darts_infra.permission_support / testable_status, the SAME functions `plan` uses (revision 9): exact name, exactly one entry per
 permission; absent level = SUPPORTED (API default, shown as such); SUPPORTED/TESTING usable; NOT_SUPPORTED, null,
 empty, unknown or non-string level -> FAIL; onlyInPredefinedRoles or apiDisabled true -> FAIL; non-boolean flags,
 duplicates or unparseable output -> FAIL. Metadata only: deploy and rollback are proven only by H3/H4.
@@ -26,14 +26,8 @@ def o4(text):
     try: d = json.loads(text)
     except ValueError: return False, "O4 output is not JSON (unparseable); no decision possible"
     if not isinstance(d, list): return False, "O4 output is not a JSON list"
-    parts, ok = [], True
-    for p in HOSTING:
-        hits = [x for x in d if isinstance(x, dict) and x.get("name") == p]
-        short = "sites." + p.split(".")[-1]
-        if len(hits) != 1: parts.append("%s=%s" % (short, "ABSENT" if not hits else "DUPLICATE")); ok = False; continue
-        usable, label = D.testable_status(hits[0]); ok = ok and usable
-        parts.append("%s=%s" % (short, label))
-    return ok, "; ".join(parts)
+    sup = D.permission_support(d, HOSTING)          # the SAME function plan uses (revision 9)
+    return all(v[0] for v in sup.values()), "; ".join("sites.%s=%s" % (p.split(".")[-1], sup[p][1]) for p in HOSTING)
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["o4"]:

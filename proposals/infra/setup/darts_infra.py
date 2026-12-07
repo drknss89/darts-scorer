@@ -167,6 +167,16 @@ def testable_status(x):
     if x.get("apiDisabled"): return False, label + ", apiDisabled"
     return True, label
 
+def permission_support(entries, names):
+    """Revision 9: shared by `plan` and owner check O4. {name: (usable, label)} for each wanted permission. Exactly one
+    entry per name is required: ABSENT and DUPLICATE are not usable (even if the duplicates agree)."""
+    out = {}
+    for n in names:
+        hits = [x for x in entries if isinstance(x, dict) and x.get("name") == n]
+        if len(hits) != 1: out[n] = (False, "ABSENT" if not hits else "DUPLICATE")
+        else: out[n] = testable_status(hits[0])
+    return out
+
 DENY_CATEGORIES = [("API_DISABLED", r"SERVICE_DISABLED|has not been used in project|API .* is disabled|it is disabled"),
                    ("PERMISSION_DENIED", r"\bPERMISSION_DENIED\b|\b403\b|does not have .*permission"),
                    ("SYNTAX", r"INVALID_ARGUMENT|unrecognized arguments|[Ii]nvalid (choice|value)|argument --|\b400\b"),
@@ -178,20 +188,42 @@ def deny_category(err):
         if re.search(rx, err or ""): return name
     return "OTHER"
 
-def deny_policies(g, num):
-    """Revision 7: list deny policies on cloudresourcemanager.googleapis.com/projects/<NUMBER> (the documented gcloud
-    form). Exit 0 with '[]', or exit 0 with no output AND gcloud's 'Listed 0 items.' notice, is an empty list.
-    Anything else is NOT a pass: error -> category (API_DISABLED, PERMISSION_DENIED, SYNTAX, UNSUPPORTED_RESOURCE,
-    UNAUTHENTICATED, OTHER); exit 0 with empty output and no notice, or unparseable output -> EMPTY_UNCONFIRMED/MALFORMED."""
-    code, out, err = g.runner(["iam", "policies", "list", "--attachment-point=cloudresourcemanager.googleapis.com/projects/%s" % num,
-                               "--kind=denypolicies", "--format=json"])
-    if code != 0: return Res(deny_category(err), detail=redact((err or "").strip().splitlines()[-1][:200] if (err or "").strip() else "exit %d" % code))
+def parse_deny_listing(code, out, err):
+    """Revision 9: classify one `gcloud iam policies list ... --kind=denypolicies --format=json` answer.
+    Expected schemas (the API's ListPoliciesResponse is {"policies": [Policy...], "nextPageToken": string}; proto3 JSON
+    omits an empty list, so no policies = {}):
+      * JSON object whose keys are only "policies" / "nextPageToken": policies must be a list of objects that each have
+        a string "name"; a non-empty nextPageToken means more pages that were NOT read -> INCOMPLETE (not a pass);
+      * JSON list of such objects (gcloud's usual flattened list output);
+      * no output with exit 0 AND gcloud's "Listed 0 items." notice.
+    Anything else is not a pass: errors -> category (deny_category); exit 0 with no output and no notice ->
+    EMPTY_UNCONFIRMED; unknown keys -> UNKNOWN_SCHEMA; other JSON or bad items -> MALFORMED.
+    Returns Res(status, data=[policy ids] on OK, detail=text)."""
+    if code != 0:
+        e = (err or "").strip()
+        return Res(deny_category(err), detail=redact(e.splitlines()[-1][:200] if e else "exit %d" % code))
     if not (out or "").strip():
-        return Res("OK", []) if re.search(r"Listed 0 items", err or "") else Res("EMPTY_UNCONFIRMED", detail="exit 0 without output or 'Listed 0 items.'")
+        return Res("OK", [], "empty output with 'Listed 0 items.'") if re.search(r"Listed 0 items", err or "") else \
+               Res("EMPTY_UNCONFIRMED", detail="exit 0 without output or 'Listed 0 items.'")
     try: d = json.loads(out)
     except ValueError: return Res("MALFORMED", detail="unparseable output")
-    if not isinstance(d, list): return Res("MALFORMED", detail="expected a JSON list")
-    return Res("OK", [x.get("name", "?").split("/")[-1] for x in d])
+    form = "list"
+    if isinstance(d, dict):
+        form = "object envelope"
+        extra = sorted(set(d) - {"policies", "nextPageToken"})
+        if extra: return Res("UNKNOWN_SCHEMA", detail="unexpected top-level keys: %d" % len(extra))
+        if "nextPageToken" in d and not isinstance(d["nextPageToken"], str): return Res("MALFORMED", detail="nextPageToken is not a string")
+        if d.get("nextPageToken"): return Res("INCOMPLETE", detail="more pages (nextPageToken present) were not read")
+        d = d.get("policies", [])
+    if not isinstance(d, list): return Res("MALFORMED", detail="policies are not a list")
+    if any(not isinstance(x, dict) or not isinstance(x.get("name"), str) for x in d): return Res("MALFORMED", detail="policy entries without a name")
+    return Res("OK", [x["name"].split("/")[-1] for x in d], "%s, %d policies" % (form, len(d)))
+
+def deny_policies(g, num):
+    """List deny policies on cloudresourcemanager.googleapis.com/projects/<NUMBER> (the documented gcloud form)."""
+    code, out, err = g.runner(["iam", "policies", "list", "--attachment-point=cloudresourcemanager.googleapis.com/projects/%s" % num,
+                               "--kind=denypolicies", "--format=json"])
+    return parse_deny_listing(code, out, err)
 
 class Gcloud:
     def __init__(self, runner=None): self.runner = runner or self._run
@@ -546,10 +578,11 @@ def apply_changes(g, snap, rep, m=None, dry=True, phase="base"):
             else: do("api_enabled", "%s:%s" % (pid, api), ["services", "enable", api, "--project", pid])
         r = g.read("iam", "list-testable-permissions", "//cloudresourcemanager.googleapis.com/projects/" + pid, kind="list")
         if not r.ok: raise SystemExit("STOP: cannot list custom-role-supported permissions in %s (%s)" % (pid, r.status))
-        testable = {x["name"] for x in r.data if isinstance(x, dict) and testable_status(x)[0]}
+        if not isinstance(r.data, list): raise SystemExit("STOP: testable-permission list of %s is malformed" % pid)
         for role in roles_for(key, phase):
             perms = ROLE_PERMS[role]
-            bad = [x for x in perms if x not in testable]
+            sup = permission_support(r.data, perms)
+            bad = ["%s (%s)" % (x, sup[x][1]) for x in perms if not sup[x][0]]
             if bad: raise SystemExit("STOP: not allowed in custom roles in %s: %s (report; no substitution)" % (pid, bad))
             have = P["roles"].get(role); target = "%s/%s" % (pid, role)
             if have is None:

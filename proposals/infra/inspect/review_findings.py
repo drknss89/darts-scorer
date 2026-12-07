@@ -166,6 +166,9 @@ def review(g, ids=None, private=False, me=None):
     rep = D.Report()
     with contextlib.redirect_stdout(io.StringIO()): snap = D.snapshot(g, rep)
     miss = completeness(snap)
+    # revision 9: every required inventory check that did not PASS (UNVERIFIED deny listing, unreadable parts, FAIL) makes
+    # the review incomplete; nothing unreadable is silently treated as "none".
+    miss += ["inventory check %s: %s" % (lvl, what) for lvl, what, _d, req in rep.rows if req and lvl in ("UNVERIFIED", "FAIL")]
     lines, seen = [], set()
     if miss: lines += ["INVENTORY INCOMPLETE - dependent facts are UNKNOWN and this review is not complete:"] + ["  - " + m for m in sorted(set(miss))]
     for key, P in snap["projects"].items():

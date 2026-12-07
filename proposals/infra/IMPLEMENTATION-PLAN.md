@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -226,7 +226,7 @@ git fetch origin <SHA> && git checkout --detach <SHA>
 ```
 bash proposals/infra/inspect/owner_checks.sh <SHA>          # O1–O4 + O6: summary + OVERALL; detail in a private log
 python3 proposals/infra/inspect/review_findings.py          # the blocking findings, classified without identities (§22)
-python3 proposals/infra/inspect/diagnose_deny.py            # deny-policy listing per project and form, error classes (§23)
+python3 proposals/infra/inspect/diagnose_deny.py            # deny listing: structure (no values), classes, IAM API, quota project (§23, §25)
 ```
 `owner_checks.sh` prints one line per check and `OVERALL PASS|FAIL`; exit 0 only if every check passes.
 
@@ -267,7 +267,7 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 ## 14. Tests (`tests/run_all.sh`; local, mocked and adversarial; nothing real)
 | Suite | Tests |
 |---|---|
-| setup tool incl. phases, gate, Hosting role, relevance gate, deny-policy classes, privileged-user id, shared O4 rule | 45 |
+| setup tool incl. phases, gate, Hosting role, relevance gate, deny-policy classes and response schema, privileged-user id, shared O4 rule incl. duplicates | 47 |
 | CI tools incl. Hosting rollback-previous | 19 |
 | rules release, evidence, unresolved writes, attestation, integrity, overlap check | 47 |
 | deployment monitor | 8 |
@@ -276,8 +276,8 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 | owner checks script end to end (stub gcloud/gh), O4 regression, O1 stop, log masking | 11 |
 | workflow static (incl. scopes for the self-check, rollback job) | 9 |
 | GitHub inspection incl. gates | 11 |
-| findings review aid, capability analysis, completeness, deny diagnosis verdict | 12 |
-| **Total** | **191** |
+| findings review aid, capability analysis, completeness incl. unverified checks, deny diagnosis verdict, structure report, `--help`, shared duplicate rule | 18 |
+| **Total** | **199** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -583,7 +583,7 @@ Then either:
   | UNSUPPORTED_RESOURCE | not found or not supported |
   | UNAUTHENTICATED | the gcloud login needs refreshing |
   | EMPTY_UNCONFIRMED | exit 0, no output and no "Listed 0 items." notice |
-  | MALFORMED | the output is not a JSON list |
+  | MALFORMED | the output is not a JSON list (superseded in revision 9: the documented object envelope is accepted, §25) |
   | OTHER | anything else |
 
 - **Diagnosis (read-only, paste OK):** `python3 proposals/infra/inspect/diagnose_deny.py`. It tries the number, project-id and URL-encoded forms for STG, SEC and LIVE, reports whether `iam.googleapis.com` is enabled, and prints only exit codes, classes and masked last error lines.
@@ -631,3 +631,40 @@ Then either:
    - `--private-identities` runs only on an interactive terminal, and prints a warning that this does not prevent screen recording, scrollback or session logging.
    - No tool reads credentials or production user data.
 9. **Gates unchanged.** Nothing is accepted automatically; O2 stays UNVERIFIED and O3 blocked until each finding is gone or explicitly accepted by Ryan after review.
+
+## 25. Revision 9 corrections (after the owner ran revision 8)
+**Owner-reported from revision 8 ([Owner]):** O1 PASS; O2 0 FAIL, 7 required UNVERIFIED; O3 FAIL (blocked, exit 2); O4 PASS (both Hosting permissions supported through the omitted-field API default); O6 PASS; O5 not run. `diagnose_deny.py`: every attachment-point form in STG, SEC and LIVE returned exit 0 with "MALFORMED: not a JSON list"; `iam.googleapis.com` reported enabled in SEC only.
+
+1. **What the deny listing actually returns.**
+   - The IAM v2 `policies.list` method returns a JSON **object**, `{"policies": [Policy…], "nextPageToken": "…"}`; `nextPageToken` is absent on the last page. In proto3 JSON an empty list is omitted, so "no deny policies" is the object `{}`. Revision 8's "not a JSON list" result is consistent with that envelope ([Docs] IAM v2 REST reference, `policies.list` response body).
+   - **Not assumed:** that the owner's output was `{}`. The structure report below shows the shape without values; until the owner runs it, which shape was returned stays **[Unverified]**.
+2. **Values-free structure report.** `diagnose_deny.py` now prints, per project and form, the exit code, the class, and only the shape of the answer: JSON type, top-level key names and value types, list lengths and the key names inside list items, e.g. `object{policies: list[1] of object with keys {name,rules,uid}}` or `object{} (empty)`. No policy names, rules, principals or etags are printed; unusual key names print as `<non-standard key>`; output is masked as before. `--help` prints the description and exits 0; an unknown option exits 2.
+3. **Parser, fail-closed** (`darts_infra.parse_deny_listing`, used by `inspect`, the review and the diagnosis):
+
+   | Answer | Result |
+   |---|---|
+   | object with only `policies` (a list of objects with a string `name`) and/or `nextPageToken`, no further pages | OK (count of policies; `{}` = 0) |
+   | JSON list of such objects | OK |
+   | no output, exit 0, with "Listed 0 items." | OK, 0 |
+   | `nextPageToken` non-empty | **INCOMPLETE** (more pages not read) |
+   | unexpected top-level key | **UNKNOWN_SCHEMA** |
+   | other JSON, non-list `policies`, entries without a name, non-string token | **MALFORMED** |
+   | no output, no notice | EMPTY_UNCONFIRMED |
+   | non-zero exit | API_DISABLED / PERMISSION_DENIED / SYNTAX / UNSUPPORTED_RESOURCE / UNAUTHENTICATED / OTHER |
+
+   Only OK passes; every other class stays a **required UNVERIFIED** row. The policy count is information; deny-policy *effects* are still not evaluated.
+4. **IAM API enablement difference (read-only explanation; nothing enabled).**
+   - The report (enabled in SEC, not in STG or LIVE) matches the known state: SEC already has a WIF pool, and Google's WIF setup enables `iam.googleapis.com` in the pool project; STG has none yet and LIVE was never set up for CI ([Docs] Google "Configure Workload Identity Federation with deployment pipelines").
+   - **Why the listing still works in STG and LIVE:** a call is checked against the API enablement and quota of the caller's *quota project* (gcloud's `billing/quota_project`, otherwise the active project), not of the project being inspected. If Cloud Shell's active project is SEC, every listing is charged to SEC. **[Inference]**, which the diagnosis now verifies by printing the active and quota project as STG / SEC / LIVE / another / unset (never the raw value).
+   - The diagnosis reads the full enabled-service list as well as the filtered query and prints `DISAGREE` if they differ, so a filter error cannot masquerade as "not enabled".
+   - **Plan impact: none new.** `iam.googleapis.com` was already in the base plan's API list for STG and SEC (enabled in STG during I2 apply; SEC has it). LIVE gets no API changes. O3 expectations (STG 14, SEC 6, LIVE 0) are unchanged.
+5. **Duplicate Hosting metadata, one rule.** `darts_infra.permission_support` returns per permission `(usable, label)` and is used by both `plan` and O4. Exactly one entry per permission is required; ABSENT and DUPLICATE are not usable, even if duplicates agree. `plan` now STOPs with the label (e.g. `firebasehosting.sites.get (DUPLICATE)`) instead of silently using a set. O4's omitted-field rule (revision 8) is unchanged.
+6. **Review failure propagation.** `review_findings.py` now treats every required inventory row that is UNVERIFIED or FAIL (e.g. an INCOMPLETE or UNKNOWN_SCHEMA deny listing) as "INVENTORY INCOMPLETE" and exits 2, in addition to the revision-8 completeness checks.
+7. **The four outstanding findings are unchanged and still block O3:** STG Token Creator `4e536c0332cf`; SEC Token Creator `c9c55a8da437`; LIVE Token Creator `9ab5540199f4`; LIVE privileged users `4863c61ea10d`. Nothing is accepted by any tool.
+
+**Consolidated owner steps (read-only; nothing is accepted for you).**
+1. Check out the reviewed SHA and confirm it is clean (§12, §24 item 7).
+2. Group A (paste OK): `bash proposals/infra/inspect/owner_checks.sh <SHA>`, `python3 proposals/infra/inspect/diagnose_deny.py`, `python3 proposals/infra/inspect/review_findings.py`. Expect O2 to show the four findings and, if the listing is now parsed, no deny-policy UNVERIFIED rows; paste any remaining class plus its structure line.
+3. Group B (private, never paste): `review_findings.py --private-identities` and the §22 console steps. For each Token Creator id, establish: is it the project's own Firebase Admin SDK account, does it have user-managed keys (count), who can act as it, and does any other Darts project's principal appear. For `4863c61ea10d`, recognise every privileged LIVE user and whether each role is still needed.
+4. Decide each id yourself: accept it with a sanitized reason in issue #10 and re-run group A with `ACCEPT_BINDINGS="<ids>"`, or leave it unaccepted (I2 stays blocked). Removing a role or user is a separate owner decision outside this plan.
+5. Report the new O1–O6 summary, the diagnosis verdict, and which ids (if any) you accepted.
