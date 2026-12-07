@@ -60,7 +60,9 @@ detail O3; plan=$(python3 proposals/infra/setup/darts_infra.py plan --phase base
 printf '%s\n' "$plan" | sed -E 's/--description .*//' | san >> "$log"
 cnt(){ printf '%s\n' "$plan" | grep -E '^\s+WOULD' | grep -cE -- "(--project|projects add-iam-policy-binding) $1( |$)"; }
 s=$(cnt darts-scorer-staging); e=$(cnt darts-scorer-security); l=$(cnt darts-scorer-c9db4)
-if [ $rc -eq 0 ] && [ "$s" = 14 ] && [ "$e" = 6 ] && [ "$l" = 0 ]; then ST[O3]=PASS; DT[O3]="STG 14, SEC 6, LIVE 0 (nothing changed)"
+nd=$(printf '%s\n' "$plan" | grep -cE '^\s+DEFERRED ')
+dtxt=""; [ "$nd" -gt 0 ] && dtxt="; $nd permission(s) DEFERRED to apply-time revalidation (listed in the log)"
+if [ $rc -eq 0 ] && [ "$s" = 14 ] && [ "$e" = 6 ] && [ "$l" = 0 ]; then ST[O3]=PASS; DT[O3]="STG 14, SEC 6, LIVE 0 (nothing changed)$dtxt"
 elif [ $rc -eq 2 ]; then
   # revision 14: say WHY plan stopped. Exit 2 = "BLOCKED: N required inspection(s)"; each unaccepted relevance finding
   # is one of them (ids printed by inspect). Anything else unverified is counted separately.

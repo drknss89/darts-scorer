@@ -24,7 +24,7 @@ Fail-closed rules
     carries this run's tag (resources) or was absent from the pre-run snapshot (bindings).
 Output is safe for the public issue: people's addresses are redacted; no tokens, keys or secrets are requested.
 """
-import argparse, hashlib, datetime, json, os, re, secrets, subprocess, sys, tempfile
+import argparse, hashlib, datetime, json, os, re, secrets, subprocess, sys, tempfile, time
 
 REPO_ID = "1447799420"; REPO = "drknss89/darts-scorer"
 ISSUER = "https://token.actions.githubusercontent.com"
@@ -178,6 +178,57 @@ def permission_support(entries, names):
         if len(hits) != 1: out[n] = (False, "ABSENT" if not hits else "DUPLICATE")
         else: out[n] = testable_status(hits[0])
     return out
+
+# Revision 15. Which service API each permission in ROLE_PERMS belongs to (the REST service that serves the resource:
+# workload identity pools/providers, service accounts, keys and roles are all served by iam.googleapis.com).
+# Explicit and reviewed: a permission missing here can never be deferred.
+PERM_API_PREFIX = {"iam.": "iam.googleapis.com", "firebasehosting.": "firebasehosting.googleapis.com",
+                   "firebasedatabase.": "firebasedatabase.googleapis.com", "firebase.": "firebase.googleapis.com",
+                   "resourcemanager.": "cloudresourcemanager.googleapis.com", "serviceusage.": "serviceusage.googleapis.com"}
+
+def perm_api(name):
+    hits = [api for pre, api in PERM_API_PREFIX.items() if name.startswith(pre)]
+    return max(hits, key=len) if hits else None    # longest prefix ("firebasehosting." before "firebase.")
+
+def plan_permission_status(entries, names, enabled_now, enabled_by_plan):
+    """Revision 15, `plan` only. {name: (state, label)} with state OK, DEFERRED or STOP.
+    DEFERRED only when ALL hold: exactly one entry; its ONLY obstacle is apiDisabled=true (support level SUPPORTED or
+    TESTING, not onlyInPredefinedRoles, well-formed); the permission's API (PERM_API_PREFIX) is NOT enabled now; and
+    THIS plan enables that API in this project. apiDisabled for an API that is already enabled is a contradiction
+    (STOP); apiDisabled for an API the plan does not enable is STOP. A deferred permission must be usable at apply
+    time before the role is created (apply_revalidate); nothing is assumed eligible."""
+    out = {}
+    for n, (ok, label) in permission_support(entries, names).items():
+        if ok: out[n] = ("OK", label); continue
+        hits = [x for x in entries if isinstance(x, dict) and x.get("name") == n]
+        if len(hits) != 1 or hits[0].get("apiDisabled") is not True:
+            out[n] = ("STOP", label); continue
+        ok2, label2 = testable_status(dict(hits[0], apiDisabled=False))
+        api = perm_api(n)
+        if not ok2: out[n] = ("STOP", label)
+        elif api is None: out[n] = ("STOP", label + "; API of this permission unknown, cannot defer")
+        elif api in enabled_now: out[n] = ("STOP", label + "; but %s is already enabled (contradiction)" % api)
+        elif api not in enabled_by_plan: out[n] = ("STOP", label + "; %s is not enabled by this plan" % api)
+        else: out[n] = ("DEFERRED", label + "; %s is enabled by this plan; revalidated at apply before the role is created" % api)
+    return out
+
+REVALIDATE_TRIES = int(os.environ.get("DARTS_REVALIDATE_TRIES", "10"))
+REVALIDATE_WAIT_S = float(os.environ.get("DARTS_REVALIDATE_WAIT_S", "30"))
+SLEEP = time.sleep
+
+def apply_revalidate(g, pid, perms):
+    """Revision 15, apply only: before creating a custom role, every permission must be STRICTLY usable
+    (permission_support; no deferral). Re-reads up to REVALIDATE_TRIES times (API enablement propagates), waiting
+    REVALIDATE_WAIT_S between reads. Returns the final support map; the caller STOPs unless all usable."""
+    sup = {}
+    for i in range(max(1, REVALIDATE_TRIES)):
+        r = g.read("iam", "list-testable-permissions", "//cloudresourcemanager.googleapis.com/projects/" + pid, kind="list")
+        if r.ok and isinstance(r.data, list):
+            sup = permission_support(r.data, perms)
+            if all(v[0] for v in sup.values()): return sup
+        else: sup = {p: (False, "list unreadable (%s)" % r.status) for p in perms}
+        if i + 1 < REVALIDATE_TRIES: SLEEP(REVALIDATE_WAIT_S)
+    return sup
 
 DENY_CATEGORIES = [("API_DISABLED", r"SERVICE_DISABLED|has not been used in project|API .* is disabled|it is disabled"),
                    ("PERMISSION_DENIED", r"\bPERMISSION_DENIED\b|\b403\b|does not have .*permission"),
@@ -574,18 +625,37 @@ def apply_changes(g, snap, rep, m=None, dry=True, phase="base"):
         rep.section("Changes for %s (%s)" % (key.upper(), pid))
         miss = [n for n in ("iam", "sas", "pools", "roles", "apis") if n not in P or n not in B]
         if miss: raise SystemExit("STOP: inventory of %s incomplete (%s); nothing can be planned safely" % (pid, ", ".join(miss)))
+        enabled_by_plan = set()
         for api in APIS:
             if api in P["apis"]:
                 if api not in B["apis"]: adopt("api_enabled", "%s:%s" % (pid, api))
-            else: do("api_enabled", "%s:%s" % (pid, api), ["services", "enable", api, "--project", pid])
+            else:
+                do("api_enabled", "%s:%s" % (pid, api), ["services", "enable", api, "--project", pid]); enabled_by_plan.add(api)
         r = g.read("iam", "list-testable-permissions", "//cloudresourcemanager.googleapis.com/projects/" + pid, kind="list")
         if not r.ok: raise SystemExit("STOP: cannot list custom-role-supported permissions in %s (%s)" % (pid, r.status))
         if not isinstance(r.data, list): raise SystemExit("STOP: testable-permission list of %s is malformed" % pid)
         for role in roles_for(key, phase):
             perms = ROLE_PERMS[role]
-            sup = permission_support(r.data, perms)
-            bad = ["%s (%s)" % (x, sup[x][1]) for x in perms if not sup[x][0]]
-            if bad: raise SystemExit("STOP: not allowed in custom roles in %s: %s (report; no substitution)" % (pid, bad))
+            # Revision 15: the plan is read-only, so APIs it would enable are still off and their permissions report
+            # apiDisabled. plan: such permissions are DEFERRED (listed, never assumed eligible); apply: every
+            # permission must be strictly usable (revalidated after the APIs were enabled) BEFORE the role is created.
+            if dry:
+                st = plan_permission_status(r.data, perms, set(P["apis"]), enabled_by_plan)
+                bad = ["%s (%s)" % (x, st[x][1]) for x in perms if st[x][0] == "STOP"]
+                if bad: raise SystemExit("STOP: not allowed in custom roles in %s: %s (report; no substitution)" % (pid, bad))
+                for x in perms:
+                    if st[x][0] == "DEFERRED": rep.add("DEFERRED", "%s/%s: %s" % (pid, role, x), st[x][1], required=False)
+            else:
+                sup = permission_support(r.data, perms)
+                # wait/re-read ONLY when every obstacle is apiDisabled (propagation after enabling); a genuinely
+                # unsupported, duplicate, absent or malformed permission STOPs at once
+                only_api = all(ok or (lbl.endswith(", apiDisabled")) for ok, lbl in sup.values())
+                if not all(v[0] for v in sup.values()) and only_api: sup = apply_revalidate(g, pid, perms)
+                bad = ["%s (%s)" % (x, sup[x][1]) for x in perms if not sup[x][0]]
+                if bad: raise SystemExit("STOP: before creating %s/%s: permissions not usable in custom roles after revalidation: %s "
+                                         "(no substitution; the APIs this run enabled are recorded in the manifest and stay enabled, also after rollback; "
+                                         "wait or fix, then `apply --resume` (re-checks again) or `rollback`)"
+                                         % (pid, role, bad))
             have = P["roles"].get(role); target = "%s/%s" % (pid, role)
             if have is None:
                 do("role_created", target, ["iam", "roles", "create", role, "--project", pid, "--title", role, "--stage", "GA",
@@ -831,7 +901,12 @@ def main(argv=None, g=None):
         if blocked:
             print("\nBLOCKED: %d required inspection(s) could not be completed; nothing will be planned or changed." % len(blocked)); return 2
         if a.mode == "plan":
-            p = apply_changes(g, snap, rep, dry=True, phase=a.phase); print("\nPlan: %d change(s). Nothing was changed." % len(p)); return 0
+            p = apply_changes(g, snap, rep, dry=True, phase=a.phase)
+            nd = sum(1 for r in rep.rows if r[0] == "DEFERRED")
+            print("\nPlan: %d change(s). Nothing was changed." % len(p))
+            if nd: print("Deferred validation: %d permission(s) report apiDisabled only because this plan enables their API; "
+                         "apply re-checks them after enabling it and STOPs before creating the role unless all are usable." % nd)
+            return 0
         if not a.yes and input("Type APPLY to make these changes in darts-scorer-staging and darts-scorer-security: ") != "APPLY":
             raise SystemExit("not confirmed")
         m = Manifest.load(a.resume) if a.resume else Manifest.new(snap)

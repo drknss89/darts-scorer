@@ -25,8 +25,15 @@ f = FakeCloud()
 f.p["darts-scorer-security"]["apis"] |= {"iamcredentials.googleapis.com", "sts.googleapis.com", "cloudresourcemanager.googleapis.com",
                                          "firebasehosting.googleapis.com", "firebasedatabase.googleapis.com"}
 f.p["darts-scorer-staging"]["apis"] |= {"firebasehosting.googleapis.com", "firebasedatabase.googleapis.com"}
+# revision 15: real STG (owner-reported revision 14): iam, iamcredentials and sts are NOT enabled; Resource Manager is
+f.p["darts-scorer-staging"]["apis"] -= {"iam.googleapis.com"}; f.p["darts-scorer-staging"]["apis"] |= {"cloudresourcemanager.googleapis.com"}
 for pid, b in sc.get("extra_bindings", []): f.p[pid]["iam"]["bindings"].append(b)
 f.testable_unsupported = set(sc.get("unsupported", []))
+# revision 15: the real Phase I1 shape: level omitted when SUPPORTED; the four workload identity permissions report
+# apiDisabled while iam.googleapis.com is off (STG). Disable with {"api_disabled": {}}.
+f.omit_supported = True
+f.api_disabled = sc.get("api_disabled", {p: "iam.googleapis.com" for p in ("iam.workloadIdentityPools.list", "iam.workloadIdentityPools.get",
+                                                                       "iam.workloadIdentityPoolProviders.list", "iam.workloadIdentityPoolProviders.get")})
 code, out, err = f(args)
 if f.writes:
     with open(os.environ["FAKE_WRITES"], "a") as w: w.write("\n".join(f.writes) + "\n")

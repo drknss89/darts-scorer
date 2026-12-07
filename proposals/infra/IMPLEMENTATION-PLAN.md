@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -281,7 +281,8 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 | ownership history diagnostic and reconciliation fixes | 10 |
 | ownership invitations/acceptances: exact sequence, failed, unrelated, ambiguous, cancelled, revoked, structure | 9 |
 | revision 14: provenance vs observations, request.member, sub-second order, fingerprints, O3 reason | 11 |
-| **Total** | **243** |
+| revision 15: apiDisabled deferral, apply-time revalidation, no substitution, O3 counts | 11 |
+| **Total** | **254** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -1062,3 +1063,75 @@ python3 proposals/infra/inspect/ownership_history.py --structure
 - O3 says `blocked by design (exit 2): 4 unaccepted finding(s) … other unverified items: 0`.
 
 **If anything else appears:** paste the relevant lines; they contain labels only.
+
+## 31. Revision 15: permissions whose API the plan itself enables (proposal; nothing applied)
+**Owner-reported from revision 14 final checks ([Owner]):**
+- O1 PASS; O2 PASS (all four findings accepted, nothing unverified; acceptance in issue #10 comment 7491895192); O3 FAIL (exit 1); O4 PASS; O6 PASS; O5 not run.
+- O3 planned enabling `iam.googleapis.com`, `iamcredentials.googleapis.com` and `sts.googleapis.com` in STG. It then stopped on `iam.workloadIdentityPools.list/get` and `iam.workloadIdentityPoolProviders.list/get`. Each was reported as "SUPPORTED (field omitted = API default), apiDisabled".
+
+### Cause (confirmed in the code and reproduced)
+- **Read-only plan vs order of steps.** The plan prints the API enablements but does not perform them. So when it reads `list-testable-permissions`, the IAM API in STG is still off, and Google marks that API's permissions `apiDisabled: true`.
+  - The read-only verifier role `dartsReadOnlyVerifier` contains the four workload identity permissions, so its check failed.
+  - Revision 8 made `apiDisabled` not usable (fail closed), so `plan` STOPped with exit 1 (`SystemExit` message) before reaching the role.
+  - SEC was not affected: its IAM API is already enabled.
+- **Apply had a related weakness.** It enables the APIs and immediately reads the list once. Enablement takes time to propagate, so a valid run could stop. Worse, without the revision-8 rule it could have created a role from a stale read.
+- **Not a genuine lack of support.** The level is SUPPORTED (an omitted field means the API default), and the only obstacle is the disabled API.
+
+### Correction
+**Plan (read-only):** `plan_permission_status` is used only by `plan`. A permission is **DEFERRED** only if **all** of these hold:
+- it has exactly one well-formed entry with support level SUPPORTED or TESTING, and is not `onlyInPredefinedRoles`;
+- its **only** obstacle is `apiDisabled: true`;
+- its API, from an explicit, reviewed prefix table (`PERM_API_PREFIX`: `iam.` → `iam.googleapis.com`, …), is **not enabled now**;
+- **this plan** enables that API in this project.
+
+Everything else STOPs as before, with no substitution:
+- NOT_SUPPORTED, TESTING-unknown levels, predefined-only, malformed, duplicate or absent entries;
+- a permission whose API is unknown;
+- `apiDisabled` for an API that is **already enabled** (a contradiction);
+- `apiDisabled` for an API this plan does **not** enable.
+
+**How deferral is reported:**
+- Each deferred permission is a `DEFERRED` row in the plan output.
+- The plan ends with "Deferred validation: N permission(s) … apply re-checks them … and STOPs before creating the role unless all are usable".
+- O3 adds "; N permission(s) DEFERRED to apply-time revalidation".
+
+**Apply (separately authorized I2):**
+- The APIs are enabled first, as before.
+- Then, **before each custom role is created**, every permission of the role must be **strictly** usable. There is no deferral at apply time.
+- If the only obstacles are `apiDisabled`, apply re-reads the list up to `DARTS_REVALIDATE_TRIES` times (default 10), waiting `DARTS_REVALIDATE_WAIT_S` seconds between reads (default 30), to allow for propagation.
+- If any permission is still not usable, apply STOPs **before the role is created**. The enabled APIs are recorded in the manifest and stay enabled (rollback leaves APIs enabled). The run can be resumed, which re-checks again, or rolled back.
+- A genuinely unsupported permission STOPs at once, without waiting.
+- No predefined role is ever substituted. Tests assert that only this plan's custom roles and `roles/iam.workloadIdentityUser` are ever granted.
+
+**Unchanged:**
+- The four accepted fingerprints (`4e536c0332cf`, `c9c55a8da437`, `9ab5540199f4`, `31dec0e455ef`) and the gate. The findings check still runs **before** any planning: with an unaccepted finding, plan is BLOCKED (exit 2) and nothing is deferred.
+- O4 (the Hosting permissions in STG, which are not in the IAM API).
+- All masking.
+
+### Expected plan (verified against the real-shaped mock)
+**STG 14:**
+- 3 API enablements (`iam`, `iamcredentials`, `sts`);
+- 2 custom roles (`dartsReadOnlyVerifier`, `dartsHostingDeployer`);
+- 1 pool and 1 provider;
+- 2 service accounts (`github-stg-hosting`, `github-stg-verify`), each with 1 project binding;
+- 3 workload identity bindings.
+
+**SEC 6:** 1 role, 1 pool, 1 provider, 1 service account, 1 binding and 1 workload identity binding.
+
+**LIVE 0.**
+
+**Deferred:** 4 permissions, all in STG `dartsReadOnlyVerifier`.
+
+### Owner commands (paste OK; read-only)
+```
+cd ~/darts-prop && git fetch origin <SHA> && git checkout --detach <SHA>
+test "$(git rev-parse HEAD)" = <SHA> && test -z "$(git status --porcelain --untracked-files=all)" && echo CLEAN || echo STOP
+ACCEPT_BINDINGS="4e536c0332cf c9c55a8da437 9ab5540199f4 31dec0e455ef" bash proposals/infra/inspect/owner_checks.sh <SHA>
+```
+
+**Expected:**
+- O1, O2, O4 and O6 PASS.
+- **O3 PASS: "STG 14, SEC 6, LIVE 0 (nothing changed); 4 permission(s) DEFERRED to apply-time revalidation"**.
+- OVERALL PASS. The log lists the four DEFERRED rows.
+
+**Any other O3 result:** paste the O3 line and the plan's STOP or DEFERRED lines from the log. I2 stays separately authorized; during I2, a STOP "after revalidation" means do not substitute; report it.

@@ -25,6 +25,10 @@ class FakeCloud:
             "oidc": {"issuerUri": "https://token.actions.githubusercontent.com"}}}}
         self.faults = []; self.writes = []; self.crash_after = None
         self.testable_unsupported = set()
+        # revision 15: realistic list-testable-permissions. api_disabled: {permission: api}; the entry carries
+        # apiDisabled=true while that API is not enabled in the project (stale_reads more reads after enabling it);
+        # omit_supported: omit customRolesSupportLevel when SUPPORTED (real API shape).
+        self.api_disabled, self.stale_reads, self.omit_supported, self.testable_reads = {}, 0, False, []
 
     # --------------------------------------------------------------------------------------------------------
     def __call__(self, args):
@@ -67,7 +71,17 @@ class FakeCloud:
             perms = set()
             import darts_infra as D
             for v in D.ROLE_PERMS.values(): perms |= set(v)
-            return J([{"name": x, "customRolesSupportLevel": "NOT_SUPPORTED" if x in self.testable_unsupported else "SUPPORTED"} for x in sorted(perms)])
+            tp = a[2].rsplit("/", 1)[-1]; self.testable_reads.append(tp)
+            out = []
+            for x in sorted(perms):
+                e = {"name": x, "stage": "GA"}
+                lvl = "NOT_SUPPORTED" if x in self.testable_unsupported else "SUPPORTED"
+                if not (self.omit_supported and lvl == "SUPPORTED"): e["customRolesSupportLevel"] = lvl
+                api = self.api_disabled.get(x)
+                if api and (api not in self.p[tp]["apis"] or self.stale_reads > 0): e["apiDisabled"] = True
+                out.append(e)
+            if any(self.api_disabled.get(x) in self.p[tp]["apis"] for x in self.api_disabled) and self.stale_reads > 0: self.stale_reads -= 1
+            return J(out)
         if a[:3] == ["iam", "service-accounts", "list"]:
             return J([{"email": e, "disabled": s["disabled"], "description": s["description"]} for e, s in self.p[pid]["sas"].items()])
         if a[:4] == ["iam", "service-accounts", "keys", "list"]:
