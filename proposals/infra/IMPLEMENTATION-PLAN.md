@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 18 (docs only) closes I2 (§34) and proposes I3 (§35). Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -180,7 +180,7 @@ Each line is a **separate explicit approval**. Stop and report after each step.
 | I1b | Owner checks O1–O4 + O6 (§12, one command), GitHub CLI cleanup (§20), legacy database secret counts (§21) | Ryan, Cloud Shell / console | read-only; no production user data |
 | I1c | O5 staging data indicators, **staging only** (§17) | Ryan, Cloud Shell | read-only; no production data |
 | I1d | *Optional, separate explicit approval:* O5 `--compare-production` (reads production Auth ids and e-mails into memory) | Ryan | read-only; counts only |
-| I2 | `apply --phase base`, then `verify --phase base --run <id>` | Ryan, Cloud Shell | STG/SEC only; **no identity with database access exists afterwards**; the Hosting identity has the custom role only |
+| I2 | `apply --phase base`, then `verify --phase base --run <id>` (**complete**, run `20261207T211406Z-a6cb65`, §34) | Ryan, Cloud Shell | STG/SEC only; **no identity with database access exists afterwards**; the Hosting identity has the custom role only |
 | I3 | Create the `sec-rules`/`stg-rules` gates (§7); run C2; both gates PASS | Ryan, GitHub UI | settings only |
 | I4 | PR to `main`: trusted workflows, `.github/ci/*`, `.github/rules-tests/` + lockfile (D7), `rules-resolutions.json`, `deploy-monitor.yml`, `env-verify.yml`, CODEOWNERS unchanged | Claude opens, Ryan approves | one Pages rebuild of unchanged content (`.github` is not published). Then a dispatched `env-verify` gives PASS and the verifier gets 401/403 on database rules and data |
 | I5 | Push `rules.yml` + marked `deploy-target.json` (+ D3 marker patch) to `security-hardening-v1` | Claude push, after approval | also redeploys SEC Hosting with the same content. The rules job waits: confirm only Ryan can approve; **Ryan rejects**; no credential can exist (no rules SA yet) |
@@ -1335,3 +1335,141 @@ python3 proposals/infra/setup/darts_infra.py verify --phase base --run <RUN>
 
 ### Not authorized by this document
 I2 itself, any IAM or API change, deployments, merges, workflow activation, production changes, O5 `--compare-production`.
+
+## 34. Phase I2 closeout (revision 18, documentation only)
+**Status: COMPLETE.**
+- Run `20261207T211406Z-a6cb65`, from reviewed commit `3fd8d79`.
+- Authorized by Ryan (G0); evidence approved by ChatGPT's independent review (all 12 acceptance criteria).
+
+**Original failure and recovery ([Owner]):**
+- **The failure:** the first `apply --phase base` stopped on one `project_binding_added` write in STG. The manifest marked that entry `failed`, with the masked error in its `detail` field.
+  - The error text is kept in the manifest and was not posted.
+  - **Cause [Inference, not stated in the record]:** Google IAM's propagation delay right after a service account is created.
+- **The recovery:** `apply --resume 20261207T211406Z-a6cb65` (with the four accepted ids), after a verified backup of the pre-resume manifest. The retry succeeded (1 successful retry) as a **new** entry. The `failed` entry was neither overwritten nor removed (`Manifest.op` reuses only `done` entries).
+- **Why the retry is safe:** `add-iam-policy-binding` is idempotent, and `verify` PASS confirms exactly one unconditional project role per service account.
+
+**Final evidence ([Owner], 2026-12-07):**
+| Item | Result |
+|---|---|
+| `verify --phase base --run …` | **PASS** (snapshot after recorded: True) |
+| `inspect` with the four accepted ids | **0 FAIL, 0 UNVERIFIED** |
+| Manifest | **20** completed operations, **1** historical failure (kept), **0** rollback records |
+| Inventory diff | SEC 32 lines, STG 47 lines, **no production differences** |
+| LIVE policy members naming GitHub/principal/staging/security | **0** |
+| User-managed keys on the new service accounts | **0** |
+| Firebase CLI | no authorized accounts |
+| GitHub CLI | not logged in to any host |
+
+**Rollback integrity (mock reproduction of the same sequence):**
+- `rollback` would make 17 writes: 20 done minus 3 APIs, which stay enabled.
+- It removes the once-failed binding **once**, skips the historical `failed` entry, and keeps it.
+- **Cosmetic:** `rollback-plan` previews that binding twice (18 lines). A de-duplicated preview is a candidate for a later reviewed revision.
+- **Retention:** keep `~/darts-infra/runs/20261207T211406Z-a6cb65/manifest.json`, its pre-resume backup and the apply/verify logs. **No rollback is planned.**
+
+**Deferred and still open after I2 (carried forward unchanged):**
+1. **Legacy Realtime Database secrets: STG 1, SEC 1, LIVE 1.** Identify who or what uses each (read-only, never *Show*). **Blocker before I6;** removal is a separate decision.
+2. **Effective-access limitations:**
+   - the new identities are unusable until the trusted workflows exist on `main` (I4);
+   - the broad existing SEC Hosting provider;
+   - Admin SDK Token Creator reach to every service account in its project (Option A);
+   - project owners;
+   - group membership, conditions, deny effects, org policy and Google-internal grants are not evaluated;
+   - APIs enabled by I2 stay enabled.
+3. **Proofs pending by design:** verifier 401/403 (I4), rejection (I5), WIF refusal for a non-trusted workflow (I7), Hosting H3–H5 on the preview channel first (I8).
+4. **Candidate tool improvements** (separate review): a retry after service-account creation; a de-duplicated `rollback-plan`.
+
+## 35. Phase I3 proposal: GitHub approval gates (revision 18; NOT authorized)
+**Goal:** create the two approval gates and prove their configuration **before** any identity with database access exists (§7). This is a GitHub settings change only: no Google Cloud, Firebase, rules, workflow or production change.
+
+### Prerequisites
+- P-a: I2 complete (§34).
+- P-b: ChatGPT review of this proposal, then **Ryan's explicit written I3 authorization** in issue #10.
+- P-c: Ryan signed in to GitHub as **drknss89** (the only repository admin). Claude's account has no admin and **cannot** change environments.
+- P-d: Firebase CLI and GitHub CLI logged out in Cloud Shell (true at I2 close).
+- P-e: Inspection credential chosen (see "Temporary credential"). Nothing else is needed.
+
+### Security boundaries
+- **Settings only:**
+  - new environments `sec-rules` and `stg-rules`;
+  - **optionally** `stg-hosting-live` and `stg-hosting-preview` (branch policies only).
+- **No changes to:**
+  - existing environments (`github-pages`), rulesets, branch protection;
+  - Actions settings, secrets or variables (no environment secrets or variables are added);
+  - collaborators, workflows, Google Cloud, Firebase, rules, production.
+- **Nothing runs:** no workflow run, deployment or push. Creating an environment triggers nothing.
+- **The gates protect nothing until I6:** no service account exists for `sec-rules`/`stg-rules`, and no trusted workflow exists until I4.
+
+### Steps (Ryan, GitHub web UI)
+**1. `sec-rules`:** Repository → **Settings → Environments → New environment** → name **exactly** `sec-rules` → **Configure environment**:
+- **Required reviewers:** on; add **drknss89** only.
+- **Prevent self-review:** **off**. You are the only reviewer, and rules pushes come from Claude's account.
+- **Wait timer:** off.
+- **Allow administrators to bypass configured protection rules:** **off**.
+- **Deployment branches and tags:** **Selected branches and tags** → add a **Branch** rule `security-hardening-v1`, exactly, no wildcard.
+- **Environment secrets / variables:** none.
+- **Save protection rules.**
+
+**2. `stg-rules`:** identical, with the branch rule `staging/security-hardening-v1`.
+
+**3. Optional, recommended (§19):**
+- `stg-hosting-live`: branch rule `staging/live` only.
+- `stg-hosting-preview`: branch rule `staging/security-hardening-v1` only.
+- Both with **no** required reviewers (routine Hosting, D2), admin bypass setting left as default, no secrets.
+- If skipped, they are auto-created **unprotected** at first use in I8. WIF still restricts the ref and workflow.
+
+### Proof (C2, read-only, Cloud Shell, as drknss89)
+**Temporary credential.** Choose one; both are removed afterwards.
+- **(a) Recommended:** a **fine-grained personal access token**:
+  - resource owner drknss89; repository access **only** `darts-scorer`; expiry **1 day**;
+  - permissions **read-only**: Administration, Environments, Secrets, Variables, Dependabot secrets, Codespaces secrets, Webhooks, Pages, Deployments, Actions, plus Metadata (automatic);
+  - **no write permission of any kind.**
+- **(b)** `gh auth login` as drknss89 (OAuth), as in C2 before, with the §20 cleanup afterwards.
+
+**Commands:**
+```
+cd ~/darts-prop && git fetch origin <SHA> && git checkout --detach <SHA>
+test "$(git rev-parse HEAD)" = <SHA> && test -z "$(git status --porcelain --untracked-files=all)" && echo CLEAN || echo STOP
+read -rs GH_TOKEN && export GH_TOKEN     # (a) only: paste the token, nothing is shown; skip for (b)
+python3 proposals/infra/github_inspect.py | tee ~/darts-i3-inspect.txt
+unset GH_TOKEN                           # (a); for (b) do the §20 cleanup instead
+```
+
+**Then delete the token** (github.com → Settings → Developer settings → Fine-grained tokens → the token → Delete). Confirm `gh auth status` exits non-zero and `printenv GH_TOKEN` prints nothing. Paste only the report lines listed below. The report contains no secrets or values.
+
+### Acceptance criteria
+| # | Criterion | Evidence |
+|---|---|---|
+| C1 | `approval gate sec-rules` **PASS**: exactly one required-reviewers rule whose only reviewer is User 93632931 (drknss89); `can_admins_bypass == false`; custom branch policy, exactly `security-hardening-v1` | report line |
+| C2 | `approval gate stg-rules` **PASS**: as C1, with `staging/security-hardening-v1` | report line |
+| C3 | No environment secrets in `sec-rules`/`stg-rules` (variables checked in the UI) | report + Ryan |
+| C4 | Collaborators unchanged; `drknss89-claude` (and any automation account) is **not** admin or maintain | report "collaborator …" lines |
+| C5 | Ruleset 28885379 still the only one, active; `github-pages` environment unchanged | report + Claude's read-only check |
+| C6 | No workflow run or deployment was created (Actions run count unchanged at 72; latest deployment 8331828850) | Claude's read-only check |
+| C7 | Optional hosting environments, if created: branch policy exactly one branch each, no secrets | report lines |
+| C8 | Temporary credential removed: token deleted (or §20 cleanup); `GH_TOKEN` unset; GitHub CLI not logged in; Firebase CLI no accounts | Ryan, by name only |
+| C9 | The private JSON snapshot (`~/darts-github-snapshots/<time>.json`) is kept; it is the format `apply --phase rules --gate-report` reads | Ryan |
+
+**Note on C9:** I6 needs a gate report **less than 24 hours old**, so C2 will be repeated just before I6. The I3 report proves the configuration; it is **not** the I6 input unless I6 follows within 24 hours.
+
+**If any C1–C2 check FAILs:** correct the setting in the UI and re-run the proof.
+**If GitHub does not offer required reviewers or the admin-bypass switch:** STOP. I6 must not run; the §7 owner-controlled alternative applies.
+
+### Rollback
+- **Before I6** (now): each new environment can be deleted (Settings → Environments → the environment → **Delete environment**).
+  - Nothing depends on them yet: no rules service accounts, no trusted workflows, no runs.
+  - Deleting an optional hosting environment is equally harmless.
+- **After I6:** **never delete or rename a rules gate** while its rules identity exists. A workflow job naming a missing environment makes GitHub auto-create it **unprotected**. Containment is instead:
+  - disable the WIF provider (§13);
+  - reject pending runs;
+  - disable the caller workflows.
+- A mis-set protection is corrected in place, then C2 is re-run.
+
+### Outstanding risks
+1. **I3 proves configuration, not enforcement.** Live enforcement is proven in I5 (Ryan rejects the first rules run while no credential exists) and in I7 (a non-trusted workflow, approved on purpose, is still refused by WIF).
+2. **Environment names are case-sensitive in the WIF conditions.** A typo creates a gate that no identity uses, while the real name would be auto-created unprotected later. C1/C2 check the exact names.
+3. **Admin privilege.** drknss89 can always change or bypass settings as owner. Admin bypass is off for deployments, but an admin can edit the rule itself. This is inherent; GitHub records changes in the security log.
+4. **Temporary credential exposure.** Read-only, repository-scoped, 1-day token (or OAuth with cleanup); never pasted or stored in files.
+5. **Prevent self-review off.** A run Ryan triggers himself could be approved by Ryan. This is acceptable: he is the sole approver by design. Rules pushes are made by Claude's account, so self-review does not arise for them.
+6. **Carried forward:** the legacy database secrets (blocker before I6) and the §34 effective-access limitations.
+
+**Not authorized by this proposal:** I3 itself (needs Ryan's written authorization after review), I4–I10, the rules phase, any infrastructure, production, workflow, rules or deployment change.
