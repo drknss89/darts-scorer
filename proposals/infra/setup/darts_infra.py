@@ -398,11 +398,11 @@ GOOGLE_AGENT = re.compile(r"^serviceAccount:(service-\d+@gcp-sa-[a-z0-9-]+\.iam\
                           r"|service-\d+@[a-z0-9-]+\.iam\.gserviceaccount\.com|firebase-service-account@firebase-sa-management\.iam\.gserviceaccount\.com)$")
 ACCEPTED = set()          # finding ids the owner has attested (--accept-binding), for this invocation only
 
-def privileged_user_set(P):
+def privileged_user_set(P, roles=None):
     """Revision 8: canonical, order-independent identity of the 'privileged users' finding = every (user, privileged
     role, condition) binding of the project. Replacing a user, changing a role or a condition changes the id."""
     rows = sorted({json.dumps([m, b["role"], b.get("condition")], sort_keys=True)
-                   for b in (P.get("iam") or {}).get("bindings", []) if b["role"] in PRIV_ROLES
+                   for b in (P.get("iam") or {}).get("bindings", []) if b["role"] in (PRIV_ROLES if roles is None else roles)
                    for m in b.get("members", []) if m.startswith("user:")})
     return "users:" + hashlib.sha256("\n".join(rows).encode()).hexdigest()
 

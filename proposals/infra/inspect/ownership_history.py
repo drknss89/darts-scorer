@@ -105,57 +105,51 @@ def run(g, key="live", since="2026-11-01", me=None, structure=False):
     cur = VF.role_map(res.data.get("bindings", []))
     lines = ["Project %s; privileged users now: %s" % (key.upper(), ", ".join(
         "%s holds %s" % (lab[VF.norm(u)], ", ".join(sorted(r for r, ms in cur.items() if VF.norm(u) in ms and r in D.PRIV_ROLES))) for u in users))]
-    complete, evidence, struct = True, {}, []
+    complete, struct = True, []
     num = {"live": D.PROD[1], "stg": D.PROJECTS["stg"][1], "sec": D.PROJECTS["sec"][1]}[key]
+    raw = []
     for kind in ("activity", "system_event"):
         ev, note = read_log(g, pid, kind, since)
         if ev is None: lines.append("%s log: %s" % (kind, note)); complete = False; continue
         if note: complete = False
-        ev = sorted(ev, key=lambda x: x.get("timestamp") or "")
-        own, own_notes = VF.ownership_evidence(ev, pid, num, set(lab))
-        shown = 0
-        for i, e in enumerate(ev):
-            pp = e.get("protoPayload") or {}
-            text = json.dumps(e).lower()
-            who = [l for n, l in lab.items() if n.split(":", 1)[1] in text]
-            method, svc = pp.get("methodName") or "?", pp.get("serviceName") or "?"
-            if not (who or any(r in text for r in WATCH_ROLES) or METHOD_RX.search(method)): continue
-            shown += 1
-            actor = (pp.get("authenticationInfo") or {}).get("principalEmail") or ""
-            al = lab.get(VF.norm("user:" + actor)) or VF.actor_label(actor, {})
-            parts = []
-            for act, r, m in VF.entry_deltas(pp):
-                if r in WATCH_ROLES and VF.norm(m) in lab:
-                    parts.append("%s %s %s" % (act, r, lab[VF.norm(m)])); evidence.setdefault((VF.norm(m), r), []).append((e.get("timestamp", ""), act))
-            for m, act, n in own.get(i, []):
-                parts.append("%s Owner %s (%s)" % (act, lab[m], n)); evidence.setdefault((m, "roles/owner"), []).append((e.get("timestamp", ""), act))
-            if structure and (VF.OWN_RX.search(method) or "invit" in method.lower()):
-                struct.append("  %s %s: %s" % ((e.get("timestamp") or "")[:19], method, shape(e, lab, pid, num)))
-            pol = VF.entry_policy(pp)
-            if pol is not None:
-                for n, l in lab.items():
-                    for r in WATCH_ROLES:
-                        has = n in pol.get(r, set()); parts.append("after: %s %s=%s" % (l, r.split("/")[1], "yes" if has else "no"))
-                        evidence.setdefault((n, r), []).append((e.get("timestamp", ""), "PRESENT" if has else "ABSENT"))
-            lines.append("  %s  %-12s %-36s %-50s actor=%s%s%s" % ((e.get("timestamp") or "")[:19], kind, svc, method[:50], al,
-                         ("; names " + ",".join(who)) if who else "", ("; " + "; ".join(parts)) if parts else ""))
-        lines.insert(len(lines) - shown, "%s log since %s: %d entries, %d shown%s" % (kind, since, len(ev), shown, ("; " + note) if note else ""))
-        lines += ["  note: " + n for n in own_notes]
+        for e in ev:
+            if isinstance(e, dict): e["_log"] = kind
+        raw += [e for e in ev if isinstance(e, dict)]
+        lines.append("%s log since %s: %d entries%s" % (kind, since, len(ev), ("; " + note) if note else ""))
+    # one evidence model for both tools (revision 14): changes vs recorded policies, exact timestamp order
+    events, notes, ts_ok = VF.to_events(raw, pid, num, set(lab)); complete = complete and ts_ok
+    good = sorted((e for e in raw if VF.ts_key(e.get("timestamp")) is not None), key=lambda e: VF.ts_key(e["timestamp"]))
+    shown = 0
+    for e, x in zip(good, events):
+        pp = e.get("protoPayload") or {}
+        text = json.dumps(e).lower()
+        who = [l for n, l in lab.items() if n.split(":", 1)[1] in text]
+        method, svc = pp.get("methodName") or "?", pp.get("serviceName") or "?"
+        if not (who or any(r in text for r in WATCH_ROLES) or METHOD_RX.search(method)): continue
+        shown += 1
+        al = lab.get(VF.norm("user:" + x["actor"])) or VF.actor_label(x["actor"], {})
+        parts = ["%s %s %s" % (act, r, lab[VF.norm(m)]) for act, r, m in x["deltas"] if r in WATCH_ROLES and VF.norm(m) in lab]
+        parts += ["%s Owner %s (%s)" % (act, lab[m], n) for m, act, n in x["own"]]
+        if x["policy"] is not None:
+            parts += ["recorded: %s %s=%s" % (l, r.split("/")[1], "yes" if n in x["policy"].get(r, set()) else "no") for n, l in lab.items() for r in WATCH_ROLES]
+        if not x["ok"]: parts.append("FAILED entry")
+        if structure and (VF.OWN_RX.search(method) or "invit" in method.lower()):
+            struct.append("  %s %s: %s" % (e["timestamp"], method, shape(e, lab, pid, num)))
+        lines.append("  %s  %-12s %-36s %-45s actor=%s%s%s" % (e["timestamp"], e["_log"], svc, method[:45], al,
+                     ("; names " + ",".join(who)) if who else "", ("; " + "; ".join(parts)) if parts else ""))
+    lines.append("%d entries shown" % shown)
+    lines += ["  note: " + n for n in notes]
     a_lines, a_ok = asset_history(g, pid, since, lab); lines += a_lines; complete = complete and a_ok
-    lines.append("RECONCILIATION (current policy vs last evidence in this window):")
+    lines.append("RECONCILIATION (current policy vs logged changes; recorded policies only confirm or contradict):")
     for u in users:
         n = VF.norm(u)
         for r in WATCH_ROLES:
-            held = n in cur.get(r, set()); evs = sorted(evidence.get((n, r), []))
-            last = evs[-1] if evs else None
-            same = {a for t, a in evs if last and t == last[0]}
-            plus, minus = {"ADD", "PRESENT", "ACCEPT"}, {"REMOVE", "ABSENT"}
-            if last is None: st = "NO EVIDENCE in window (granted earlier, or by a path not logged)"
-            elif "?" in same or (same & plus and same & minus):
-                st = "UNEXPLAINED (ambiguous evidence at %s: %s)" % (last[0][:19], ",".join(sorted(same)))
-            else:
-                ok = (last[1] in plus) == held
-                st = ("EXPLAINED" if ok else "UNEXPLAINED") + " (last evidence %s %s)" % (last[1], last[0][:19])
+            held = n in cur.get(r, set()); h = VF.role_history(events, u, r); lc = h["last_change"]
+            cite = ("last change %s %s" % (lc[0], lc[1])) if lc else "no logged change, %d recorded policies" % h["observed"]
+            if h["problems"]: st = "UNEXPLAINED (%s)" % "; ".join(h["problems"])
+            elif h["state"] is None: st = "NO EVIDENCE in window (granted earlier, or by a path not logged)"
+            elif h["state"] == held: st = "EXPLAINED (%s)" % cite
+            else: st = "UNEXPLAINED (%s)" % cite
             lines.append("  %s %s: held now=%s; %s" % (lab[n], r, "yes" if held else "no", st))
     if structure:
         lines += ["STRUCTURE of ownership/invitation entries (key paths and value classes only):"] + (struct or ["  none found"])

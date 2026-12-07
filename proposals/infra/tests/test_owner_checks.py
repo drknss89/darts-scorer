@@ -60,6 +60,7 @@ class OwnerChecks(unittest.TestCase):
         self.assertEqual(self.status(out, "O2"), "UNVERIFIED"); self.assertEqual(self.status(out, "O3"), "FAIL")
         self.assertNotIn("team@example.com", out + log)
         fid = re.search(r"--accept-binding (\w{12})", log).group(1)
+        self.assertIn("blocked by design (exit 2): 1 unaccepted finding(s): %s" % fid, out)   # revision 14: O3 says why
         code, out, _ = self.run_(scenario=sc, env={"ACCEPT_BINDINGS": fid}); self.assertEqual(code, 0, out)
         self.assertEqual(self.run_(scenario=sc, env={"ACCEPT_BINDINGS": "not-an-id"})[0], 2)
     def test_o6_detects_only_the_drknss89_cli_login(self):

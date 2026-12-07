@@ -33,7 +33,7 @@ def oh(f, act, **kw):
 class History(unittest.TestCase):
     def test_unexplained_when_only_the_removal_is_logged(self):
         out, code = oh(r11_cloud(), [NOV6]); self.assertEqual(code, 0, out)
-        self.assertIn("U1 (you) roles/owner: held now=yes; UNEXPLAINED (last evidence REMOVE 2026-11-06", out)
+        self.assertIn("U1 (you) roles/owner: held now=yes; UNEXPLAINED (last change REMOVE 2026-11-06", out)
         self.assertIn("U1 (you) roles/admin: held now=yes; EXPLAINED", out)
         self.assertIn("U2 roles/owner: held now=yes; NO EVIDENCE", out)
         self.assertIn("not enabled; this tool does not enable it", out)
@@ -42,8 +42,11 @@ class History(unittest.TestCase):
         later = ev("2026-11-08T09:00:00Z", "SetIamPolicy", svc="firebase.googleapis.com", actor=ME,
                    policy={"roles/owner": ["user:" + ME.upper(), "user:" + U2], "roles/admin": ["user:" + ME]})
         out, _ = oh(r11_cloud(), [NOV6, later])
-        self.assertIn("firebase.googleapis.com", out); self.assertIn("after: U1 (you) owner=yes", out)
-        self.assertIn("U1 (you) roles/owner: held now=yes; EXPLAINED (last evidence PRESENT 2026-11-08", out)
+        self.assertIn("firebase.googleapis.com", out); self.assertIn("recorded: U1 (you) owner=yes", out)
+        # revision 14: a recorded policy is an OBSERVATION; PRESENT after a logged REMOVE with no logged re-grant is a
+        # contradiction (an unlogged re-grant), never an explanation
+        self.assertIn("U1 (you) roles/owner: held now=yes; UNEXPLAINED (policy at 2026-11-08T09:00:00", out)
+        self.assertIn("shows PRESENT but the last logged change REMOVE 2026-11-06", out)
     def test_invitation_like_entries_are_shown_but_do_not_explain(self):
         inv = ev("2026-11-07T08:00:00Z", "AcceptProjectInvitation", svc="cloudresourcemanager.googleapis.com", actor=ME,
                  extra={"request": {"invitee": ME}})
@@ -53,7 +56,7 @@ class History(unittest.TestCase):
         out, _ = oh(r11_cloud(), [NOV6], sysev=[sys_e]); self.assertIn("system_event", out); self.assertNotIn("SomeSystemThing", out)
     def test_metadata_location_delta(self):
         later = ev("2026-11-09T09:00:00Z", "SetIamPolicy", where="metadata", deltas=[("ADD", "roles/owner", "user:" + ME)])
-        out, _ = oh(r11_cloud(), [NOV6, later]); self.assertIn("EXPLAINED (last evidence ADD 2026-11-09", out)
+        out, _ = oh(r11_cloud(), [NOV6, later]); self.assertIn("EXPLAINED (last change ADD 2026-11-09", out)
     def test_asset_history_only_if_already_enabled(self):
         f = r11_cloud(); f.p[LIVE]["apis"].add("cloudasset.googleapis.com")
         win = [{"window": {"startTime": "2026-11-06T11:00:00Z"}, "asset": {"iamPolicy": {"bindings": [{"role": "roles/owner", "members": ["user:" + U2]}]}}},
@@ -80,7 +83,7 @@ class Reconcile(unittest.TestCase):
     def test_same_timestamp_conflict_is_mismatch(self):
         tie = ev("2026-11-06T11:00:00Z", "SetIamPolicy", deltas=[("ADD", "roles/owner", "user:" + ME)])
         out, _ = go(r11_cloud(), True, logs=self.logs_with(tie))
-        self.assertIn("roles/owner: MISMATCH - events at 2026-11-06T11:00:00 disagree", out); self.assertIn("[NOT MET] U-g", out)
+        self.assertIn("roles/owner: MISMATCH - opposite changes at the same instant 2026-11-06T11:00:00", out); self.assertIn("[NOT MET] U-g", out)
     def test_distinct_principals_not_bindings(self):
         out, _ = go(r11_cloud(), True, logs=r11_logs())
         live = [b for b in out.split("Finding ") if " LIVE (" in b.split("\n")[0] and "Admin SDK" in b][0]

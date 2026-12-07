@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -280,7 +280,8 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 | findings verification: criteria, labels, cross-environment, keys, audit log masking; provenance, role metadata, history reconciliation, escalation targets, workloads, Admin/Writer in the gate | 14 |
 | ownership history diagnostic and reconciliation fixes | 10 |
 | ownership invitations/acceptances: exact sequence, failed, unrelated, ambiguous, cancelled, revoked, structure | 9 |
-| **Total** | **232** |
+| revision 14: provenance vs observations, request.member, sub-second order, fingerprints, O3 reason | 11 |
+| **Total** | **243** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -987,3 +988,77 @@ The role commands print only Google's public role metadata.
 - `ownership_history.py`: `U1 (you) roles/owner: … EXPLAINED (last evidence ACCEPT 2026-11-06T09:06:49…)`.
 - `verify_findings.py`: `[MET] U-g` for the privileged-users finding (`31dec0e455ef`, unless a binding changed), which then shows only OWNER items.
 - If instead it shows `ambiguous` or REMOVE, paste the `--structure` section.
+
+## 30. Revision 14 (revision 13 rejected): root causes and corrections (proposal; nothing is accepted for you)
+**Owner-reported from revision 13 ([Owner], commit 4f41a9b):**
+- Owner checks: O1 PASS; O2 UNVERIFIED; O3 FAIL (exit 2); O4 PASS; O6 PASS; O5 not run.
+- Diagnostics: DATA complete; nothing accepted or changed.
+- **Regressions:**
+  - T3b failed in STG, SEC and LIVE.
+  - U-g still NOT MET: "invite with 0 identifiable invitees", "acceptance without an earlier successful invite", and mismatches for U1 (09:06:49) and U2 (09:06:48).
+- The structure dump showed the invitee in `protoPayload.request.member`.
+
+### Root causes
+1. **T3b regression (introduced in revision 12).**
+   - Revision 12 began using the full policy that a `SetIamPolicy` entry records (its response) as evidence. It folded that evidence into the same "last evidence" as real changes, together with **the actor of that entry**.
+   - Every later policy change in a project therefore became the "last grant" of the Admin SDK roles, attributed to whoever changed something else. For example, in LIVE that was U2's 09:02 change to U1's roles.
+   - T3b then saw "last evidence PRESENT by a human" and failed. No test covered T3b with later policy changes.
+2. **Invitee not recognised (revision 13).**
+   - The parser only read fields whose key contains `invitee`, inferred from the CIS benchmark filter. Your real entries use `request.member`.
+   - Both invites were therefore unusable, and both acceptances had no matching invite, so they became "?".
+3. **U2 blamed (revision 13).** "Named" principals were taken from the **whole** entry, including `authenticationInfo` (the actor). An ambiguous invitation sent by U2 was therefore attributed to U2's own Owner role.
+4. **Timestamp order.** Entries were sorted as text. RFC 3339 fractions of different lengths sort wrongly as text: `…48.5Z` sorts after `…48.50001Z`.
+
+### Corrections (`verify_findings.py`; `ownership_history.py` now uses the same model)
+- **Changes vs observations** (`role_history`):
+  - **Changes** are ADD/REMOVE deltas and ACCEPT (a strictly matched ownership acceptance).
+  - **Observations** are the PRESENT/ABSENT state of a policy recorded with an entry.
+  - **Provenance comes only from changes.** An observation never attributes a grant to the actor of the entry that recorded it.
+  - Each observation must agree with the state the changes imply. A disagreement (an unlogged removal or re-grant) is a problem, and it stays a problem even if the state later matches again.
+- **T3b** (`provenance`) is MET only if:
+  - the last **change** for each role is an ADD by a Google-managed service agent;
+  - the implied state is "held";
+  - there is no problem.
+
+  It prints how many later recorded policies were consistent. A real removal and re-grant by a person fails; a re-grant by the Google agent passes.
+- **U-g** uses the same model. A role is OK only if its last change, or an unchanged recorded state, matches the current policy with no problem.
+- **Invitations:**
+  - The invitee is `request.member` (with or without `user:`), plus any field whose key contains `invitee`. All of these must agree on exactly one user.
+  - The actor who sends an invite is never the invitee.
+  - An unusable invite carries no state for anyone; it is only noted.
+  - Unknown ownership methods mark only principals named in the request/response, never the actor.
+  - A cancellation without an identifiable invitee clears all pending invites (fail closed).
+  - Acceptance rules are unchanged: successful, this project, by the invitee, strictly after an unconsumed successful invite, and an invitation alone never counts.
+- **Exact time.** Events are ordered by (UTC seconds, nanoseconds) parsed from the timestamp, and outputs print the full timestamp.
+  - Entries without a valid timestamp make DATA incomplete (exit 2).
+  - At the same instant, opposite changes, changes by different actors, or an ambiguous ownership event are a problem. No order is invented.
+
+### Finding ids
+- **Token Creator ids** `4e536c0332cf` (STG), `c9c55a8da437` (SEC) and `9ab5540199f4` (LIVE) are fingerprints of (project, scope, role, member, condition). They have not changed since revision 9.
+- **The privileged-users id** is a fingerprint of every (user, privileged role, condition) row.
+  - Revision 11 made `roles/admin` and `roles/writer` privileged, which added the row (U1, `roles/admin`). So `4863c61ea10d` became `31dec0e455ef`.
+  - The verifier now recomputes the id of the **current** policy under the revision-10 rule:
+    - if that reproduces `4863c61ea10d`, it prints **EXPECTED fingerprint change (rule change only; same users, nothing missing)**;
+    - otherwise it prints **NOT reproduced**, meaning the users or roles themselves changed and need review.
+  - Which line appears is confirmed by your run.
+
+### O3 exit 2: investigated
+- **Code path:** `darts_infra.py plan` builds the same inventory as `inspect`. If any **required UNVERIFIED** row exists, it prints `BLOCKED: N required inspection(s) …` and returns 2 before planning.
+- Each unaccepted relevance finding is such a row. With four unaccepted findings, exit 2 is the gate working as designed, not a fault.
+- `owner_checks.sh` now says this in the summary: `blocked by design (exit 2): K unaccepted finding(s): <ids>; other unverified items: M`. If M > 0, something besides the findings is blocking and needs review.
+- O3 will pass only when no required item is unverified and the counts are STG 14 / SEC 6 / LIVE 0, which requires your explicit decisions on the findings.
+
+### Owner commands (paste OK), after the clean checkout
+```
+bash proposals/infra/inspect/owner_checks.sh <SHA>
+python3 proposals/infra/inspect/verify_findings.py --audit
+python3 proposals/infra/inspect/ownership_history.py --structure
+```
+
+**Expected if the real logs match the observed sequence:**
+- The Token Creator findings show `[MET] T3b`, with "ADD … by Google agent gcp-sa-firebase; N later recorded policies consistent".
+- `31dec0e455ef` shows `[MET] U-g`, and `U1 (you) roles/owner: … EXPLAINED (last change ACCEPT 2026-11-06T09:06:49…)`.
+- The id section says `previous id 4863c61ea10d: EXPECTED fingerprint change`.
+- O3 says `blocked by design (exit 2): 4 unaccepted finding(s) … other unverified items: 0`.
+
+**If anything else appears:** paste the relevant lines; they contain labels only.

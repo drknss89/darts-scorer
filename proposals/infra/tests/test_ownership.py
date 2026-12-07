@@ -45,49 +45,49 @@ def ug(out): return [l for l in out.splitlines() if "U-g" in l][0]
 class Ownership(unittest.TestCase):
     def test_exact_owner_sequence_is_explained(self):
         out, code = oh(r11_cloud(), seq()); self.assertEqual(code, 0, out)
-        self.assertIn("EXPLAINED (last evidence ACCEPT 2026-11-06T09:06:49", u1_owner(out))
+        self.assertIn("EXPLAINED (last change ACCEPT 2026-11-06T09:06:49", u1_owner(out))
         self.assertIn("ACCEPT Owner U1 (you) (accepted invite of 2026-11-06T09:06:48", out)
         self.assertIn("ACCEPT Owner U1 (you) (accepted invite of 2026-11-06T08:57:46", out)
         self.assertIn("U2 roles/owner: held now=yes; NO EVIDENCE", out)
         out, code = go(r11_cloud(), True, logs=vlogs(seq())); self.assertEqual(code, 0, out)
-        self.assertIn("[MET] U-g", ug(out)); self.assertIn("history U1 (you) roles/owner: OK - held now; last logged evidence ACCEPT 2026-11-06", out)
+        self.assertIn("[MET] U-g", ug(out)); self.assertIn("history U1 (you) roles/owner: OK - held now; last logged change ACCEPT 2026-11-06T09:06:49", out)
         self.assertIn("AcceptProjectOwnership: accepted invite of 2026-11-06T09:06:48", out)
         for bad in (ME, U2, "example.org"): self.assertNotIn(bad, out)
     def test_failed_acceptance_counts_for_nothing(self):
         for bad in (e("2026-11-06T09:06:49.000Z", "AcceptProjectOwnership", ME, status={"code": 7, "message": "PERMISSION_DENIED"}),
                     e("2026-11-06T09:06:49.000Z", "AcceptProjectOwnership", ME, severity="ERROR")):
             s = with_(seq(), 7, bad)
-            out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (last evidence REMOVE", u1_owner(out)); self.assertIn("failed", out)
+            out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (last change REMOVE", u1_owner(out)); self.assertIn("failed", out)
             out, _ = go(r11_cloud(), True, logs=vlogs(s)); self.assertIn("[NOT MET] U-g", ug(out))
     def test_unrelated_project_or_principal(self):
         s = with_(seq(), 7, e("2026-11-06T09:06:49.000Z", "AcceptProjectOwnership", ME, project="some-other-project"))
-        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (last evidence REMOVE", u1_owner(out)); self.assertIn("other or unknown project", out)
+        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (last change REMOVE", u1_owner(out)); self.assertIn("other or unknown project", out)
         s = with_(seq(), 7, e("2026-11-06T09:06:49.000Z", "AcceptProjectOwnership", U2))
-        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (last evidence REMOVE", u1_owner(out))
+        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (last change REMOVE", u1_owner(out))
         s = with_(seq(), 6, e("2026-11-06T09:06:48.000Z", "InsertProjectOwnershipInvite", U2, {"projectOwnerInvitee": "someone@else.example"}))
-        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (ambiguous evidence", u1_owner(out))
+        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (ambiguous ownership event", u1_owner(out))
     def test_acceptance_without_a_fresh_invite_is_ambiguous(self):
         s = with_(seq(), drop=(6,))                       # second invite missing: the first one was already consumed
-        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (ambiguous evidence", u1_owner(out))
-        out, _ = go(r11_cloud(), True, logs=vlogs(s)); self.assertIn("[NOT MET] U-g", ug(out)); self.assertIn("disagree", out)
+        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (ambiguous ownership event", u1_owner(out))
+        out, _ = go(r11_cloud(), True, logs=vlogs(s)); self.assertIn("[NOT MET] U-g", ug(out)); self.assertIn("ambiguous ownership event", out)
         s = with_(seq(), 6, e("2026-11-06T09:06:49.000Z", "InsertProjectOwnershipInvite", U2, {"projectOwnerInvitee": ME}))  # same instant
-        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (ambiguous evidence", u1_owner(out))
+        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (ambiguous ownership event", u1_owner(out))
     def test_unidentifiable_or_double_invitee(self):
         for req in ({}, {"projectOwnerInvitee": [ME, U2]}, {"a": {"projectOwnerInvitee": ME}, "b": {"inviteeEmail": U2}}):
             s = with_(seq(), 6, e("2026-11-06T09:06:48.000Z", "InsertProjectOwnershipInvite", U2, req))
             out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED", u1_owner(out), req)
     def test_invitee_field_must_match_the_actor(self):
         s = with_(seq(), 7, e("2026-11-06T09:06:49.000Z", "AcceptProjectOwnership", ME, {"projectOwnerInvitee": U2}))
-        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (ambiguous evidence", u1_owner(out))
+        out, _ = oh(r11_cloud(), s); self.assertIn("UNEXPLAINED (ambiguous ownership event", u1_owner(out))
     def test_cancelled_invite_then_acceptance(self):
         s = seq()[:7] + [e("2026-11-06T09:06:48.500Z", "DeleteProjectOwnershipInvite", U2, {"projectOwnerInvitee": ME}), seq()[7]]
-        out, _ = oh(r11_cloud(), s); self.assertIn("invite cancelled", out); self.assertIn("UNEXPLAINED (ambiguous evidence", u1_owner(out))
+        out, _ = oh(r11_cloud(), s); self.assertIn("invite(s) cancelled", out); self.assertIn("UNEXPLAINED (ambiguous ownership event", u1_owner(out))
     def test_subsequent_revocation_or_unknown_ownership_event_overrides(self):
         later = e("2026-11-06T09:10:00.000Z", "SetIamPolicy", U2, deltas=[("REMOVE", "roles/owner", "user:" + ME)])
-        out, _ = oh(r11_cloud(), seq() + [later]); self.assertIn("UNEXPLAINED (last evidence REMOVE 2026-11-06T09:10", u1_owner(out))
+        out, _ = oh(r11_cloud(), seq() + [later]); self.assertIn("UNEXPLAINED (last change REMOVE 2026-11-06T09:10", u1_owner(out))
         out, _ = go(r11_cloud(), True, logs=vlogs(seq() + [later])); self.assertIn("[NOT MET] U-g", ug(out))
         odd = e("2026-11-06T09:12:00.000Z", "TransferProjectOwnership", U2, {"projectOwnerInvitee": ME})
-        out, _ = oh(r11_cloud(), seq() + [odd]); self.assertIn("UNEXPLAINED (ambiguous evidence", u1_owner(out))
+        out, _ = oh(r11_cloud(), seq() + [odd]); self.assertIn("UNEXPLAINED (ambiguous ownership event", u1_owner(out))
     def test_structure_dump_has_no_values(self):
         out, _ = OH.run(D.Gcloud(__import__("test_history").Hist(r11_cloud(), seq())), "live", "2026-11-01", ME, True)
         st = out.split("STRUCTURE")[1]

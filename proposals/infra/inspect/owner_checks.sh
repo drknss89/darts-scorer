@@ -61,6 +61,12 @@ printf '%s\n' "$plan" | sed -E 's/--description .*//' | san >> "$log"
 cnt(){ printf '%s\n' "$plan" | grep -E '^\s+WOULD' | grep -cE -- "(--project|projects add-iam-policy-binding) $1( |$)"; }
 s=$(cnt darts-scorer-staging); e=$(cnt darts-scorer-security); l=$(cnt darts-scorer-c9db4)
 if [ $rc -eq 0 ] && [ "$s" = 14 ] && [ "$e" = 6 ] && [ "$l" = 0 ]; then ST[O3]=PASS; DT[O3]="STG 14, SEC 6, LIVE 0 (nothing changed)"
+elif [ $rc -eq 2 ]; then
+  # revision 14: say WHY plan stopped. Exit 2 = "BLOCKED: N required inspection(s)"; each unaccepted relevance finding
+  # is one of them (ids printed by inspect). Anything else unverified is counted separately.
+  ids=$(printf '%s\n' "$plan" | grep -E '^\s+UNVERIFIED' | grep -oE 'id [0-9a-f]{12}: confirm' | cut -d' ' -f2 | sort -u | tr '\n' ' ')
+  nid=$(printf '%s' "$ids" | wc -w); nall=$(printf '%s\n' "$plan" | grep -cE '^\s+UNVERIFIED')
+  ST[O3]=FAIL; DT[O3]="blocked by design (exit 2): $nid unaccepted finding(s): ${ids:-none}; other unverified items: $((nall - nid)); nothing planned"
 elif [ $rc -ne 0 ]; then ST[O3]=FAIL; DT[O3]="plan did not complete (exit $rc); see log"
 else ST[O3]=FAIL; DT[O3]="unexpected counts STG $s, SEC $e, LIVE $l (expected 14/6/0); review before I2"; fi
 # ---- O4 (JSON + the same metadata rule as plan)

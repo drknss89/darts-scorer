@@ -103,7 +103,7 @@ class Verify(unittest.TestCase):
         self.assertIn("by Google agent gcp-sa-firebase", out); self.assertEqual(out.count("[OWNER] T3c"), 3)
         live = [b for b in out.split("Finding ") if "privileged users" in b][0]
         self.assertIn("U1 (you): you (gcloud account): YES", live); self.assertIn("roles/admin", live)
-        self.assertIn("history U1 (you) roles/owner: MISMATCH - held now, but the last logged evidence is REMOVE 2026-11-06", live)
+        self.assertIn("history U1 (you) roles/owner: MISMATCH - held now, but last logged change REMOVE 2026-11-06", live)
         self.assertIn("[NOT MET] U-g", live); self.assertIn("NOT ELIGIBLE", live)
         self.assertRegex(out, r"2026-11-06  U2 +ADD +roles/admin +-> U1 \(you\)")
         for bad in ("example.org", ME, "firebase-adminsdk-ab12c", "service-1060133831533"): self.assertNotIn(bad, out)
