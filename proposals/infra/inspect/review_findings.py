@@ -135,7 +135,9 @@ def who_can_act_as(snap, email):
     P = snap["projects"][home]
     res = {"levels": {}, "unknown": [], "conditional": 0, "foreign": 0}
     def add(level, bindings, scope):
-        caps_count = {}
+        # revision 12: count DISTINCT principals per capability (one user holding Owner and Admin is one user);
+        # the number of bindings is shown separately when it differs.
+        caps_count, who, nb = {}, {}, {}
         for b in bindings:
             caps = role_caps(b["role"], P, scope)
             for m in b.get("members", []):
@@ -146,7 +148,9 @@ def who_can_act_as(snap, email):
                 if b.get("condition"): res["conditional"] += 1
                 h = member_home(m)
                 if h and h != home: res["foreign"] += 1
-                for c in caps: caps_count["%s %s" % (c, D.kind_of(m))] = caps_count.get("%s %s" % (c, D.kind_of(m)), 0) + 1
+                for c in caps:
+                    k = "%s %s" % (c, D.kind_of(m)); who.setdefault(k, set()).add(m.lower()); nb[k] = nb.get(k, 0) + 1
+        for k, ms in who.items(): caps_count[k + ("" if nb[k] == len(ms) else " (%d bindings)" % nb[k])] = len(ms)
         res["levels"][level] = caps_count
     if acct.get("iam") is None: res["levels"]["account policy"] = None
     else: add("account policy", acct["iam"].get("bindings", []), "account")

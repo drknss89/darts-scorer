@@ -81,13 +81,41 @@ def read_audit(g, labels):
             rn = pp.get("resourceName") or ""
             out.append({"ts": e.get("timestamp") or "", "actor": (pp.get("authenticationInfo") or {}).get("principalEmail") or "",
                         "service": pp.get("serviceName") or "?", "scope": "account" if "serviceAccounts/" in rn else "project",
-                        "deltas": [(d.get("action", "?"), d.get("role", ""), d.get("member", ""))
-                                   for d in ((pp.get("serviceData") or {}).get("policyDelta") or {}).get("bindingDeltas") or []
-                                   if isinstance(d, dict)]})
+                        "deltas": entry_deltas(pp), "policy": entry_policy(pp)})
         out.sort(key=lambda x: x["ts"])
         res[key] = {"events": out, "ok": len(ev) < AUDIT_LIMIT,
                     "note": "limit reached: older events missing" if len(ev) >= AUDIT_LIMIT else ""}
     return res
+
+def norm(member):
+    """Member key for matching log entries with the policy (revision 12): case-insensitive, without the 'deleted:'
+    prefix and '?uid=' suffix that IAM uses for deleted principals."""
+    m = (member or "").strip().lower()
+    if m.startswith("deleted:"): m = m[len("deleted:"):]
+    return m.split("?uid=")[0]
+
+def entry_deltas(pp):
+    """Binding deltas from either documented location of IAM AuditData (serviceData or metadata)."""
+    out = []
+    for holder in (pp.get("serviceData"), pp.get("metadata")):
+        if isinstance(holder, dict):
+            for d in ((holder.get("policyDelta") or {}).get("bindingDeltas") or []):
+                if isinstance(d, dict): out.append((d.get("action", "?"), d.get("role", ""), d.get("member", "")))
+    return out
+
+def role_map(bindings):
+    """{role: set(norm member)}; a role may appear in several bindings (e.g. with different conditions): union them."""
+    out = {}
+    for b in bindings or []:
+        if isinstance(b, dict): out.setdefault(b.get("role"), set()).update(norm(m) for m in b.get("members", []))
+    return out
+
+def entry_policy(pp):
+    """Full policy recorded with the entry (response, else request.policy), as {role: set(norm member)}, or None."""
+    for pol in ((pp.get("response") or {}), ((pp.get("request") or {}).get("policy") or {})):
+        if isinstance(pol, dict) and isinstance(pol.get("bindings"), list):
+            return role_map(pol["bindings"])
+    return None
 
 def actor_label(a, labels):
     if not a: return "unknown actor"
@@ -97,25 +125,35 @@ def actor_label(a, labels):
     return "another user"
 
 def last_delta(events, member, role):
-    """(action, timestamp, actor) of the last project-level delta for (member, role), or None."""
-    hit = None
+    """(action, timestamp, actor) of the last project-level delta for (member, role), or None. Matching is on norm().
+    Revision 12: a full policy recorded with a later entry counts as evidence too (action PRESENT/ABSENT); two
+    different results at the same timestamp give action AMBIGUOUS."""
+    hit, key = None, norm(member)
     for e in events:
         if e["scope"] != "project": continue
-        for act, r, m in e["deltas"]:
-            if m == member and r == role: hit = (act, e["ts"], e["actor"])
+        acts = {act for act, r, m in e["deltas"] if norm(m) == key and r == role}
+        if e.get("policy") is not None:
+            acts.add("PRESENT" if key in e["policy"].get(role, set()) else "ABSENT")
+        if not acts: continue
+        state = {"ADD": "+", "PRESENT": "+", "REMOVE": "-", "ABSENT": "-"}
+        signs = {state.get(a, "?") for a in acts}
+        act = ("ADD" if "ADD" in acts else "PRESENT") if signs == {"+"} else ("REMOVE" if "REMOVE" in acts else "ABSENT") if signs == {"-"} else "AMBIGUOUS"
+        if hit and hit[1] == e["ts"] and state.get(hit[0]) != state.get(act): act = "AMBIGUOUS"
+        hit = (act, e["ts"], e["actor"])
     return hit
 
 def reconcile(P, events, member):
     """Compare the logged history with the current project policy for one member. Returns [(role, state, text)]."""
     cur = {b["role"] for b in (P.get("iam") or {}).get("bindings", []) if member in b.get("members", [])}
-    logged = {r for e in events if e["scope"] == "project" for _a, r, m in e["deltas"] if m == member}
+    logged = {r for e in events if e["scope"] == "project" for _a, r, m in e["deltas"] if norm(m) == norm(member)}
     out = []
     for r in sorted(cur | logged):
         ld = last_delta(events, member, r)
-        if r in cur and ld is None: out.append((r, "PREDATES", "held now; no change logged in 400 days"))
-        elif r in cur and ld[0] == "ADD": out.append((r, "OK", "held now; last logged change ADD %s" % ld[1][:10]))
-        elif r in cur: out.append((r, "MISMATCH", "held now, but the last logged change is %s %s" % (ld[0], ld[1][:10])))
-        elif ld[0] == "ADD": out.append((r, "MISMATCH", "not held now, but the last logged change is ADD %s" % ld[1][:10]))
+        if ld and ld[0] == "AMBIGUOUS": out.append((r, "MISMATCH", "events at %s disagree (order unknown)" % ld[1][:19]))
+        elif r in cur and ld is None: out.append((r, "PREDATES", "held now; no change logged in 400 days"))
+        elif r in cur and ld[0] in ("ADD", "PRESENT"): out.append((r, "OK", "held now; last logged evidence %s %s" % (ld[0], ld[1][:10])))
+        elif r in cur: out.append((r, "MISMATCH", "held now, but the last logged evidence is %s %s" % (ld[0], ld[1][:10])))
+        elif ld[0] in ("ADD", "PRESENT"): out.append((r, "MISMATCH", "not held now, but the last logged evidence is %s %s" % (ld[0], ld[1][:10])))
         else: out.append((r, "OK", "not held now; last logged change %s %s" % (ld[0], ld[1][:10])))
     return out
 

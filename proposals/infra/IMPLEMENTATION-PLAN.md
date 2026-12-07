@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -278,7 +278,8 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 | GitHub inspection incl. gates | 11 |
 | findings review aid, capability analysis, completeness incl. unverified checks, deny diagnosis verdict, structure report, `--help`, shared duplicate rule | 18 |
 | findings verification: criteria, labels, cross-environment, keys, audit log masking; provenance, role metadata, history reconciliation, escalation targets, workloads, Admin/Writer in the gate | 14 |
-| **Total** | **213** |
+| ownership history diagnostic and reconciliation fixes | 10 |
+| **Total** | **223** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -843,3 +844,70 @@ print(sys.argv[1], d.get("stage"), len(p), "permissions;", ", ".join("%s=%s" % (
 - **U-e:** is 2SV on for both accounts?
 - **Option A or B** for the Token Creator grants. B is a separate change needing its own approval.
 - **Per id:** accept with a reason (`ACCEPT_BINDINGS`), or leave it blocking.
+
+## 28. Revision 12: the remaining LIVE ownership question (proposal; nothing is accepted for you)
+**Owner-reported from revision 11 ([Owner]):** clean checkout; DATA complete.
+- STG `4e536c0332cf`, SEC `c9c55a8da437` and LIVE `9ab5540199f4`: all automated data criteria MET.
+  - Each Admin SDK account has 0 keys and Google-managed grant provenance.
+  - No direct cross-environment permissions were found.
+- `4863c61ea10d`: NOT FOUND, as expected.
+- The new LIVE privileged-users finding `31dec0e455ef` is **NOT ELIGIBLE**. The only failing data criterion is **U-g**: U1 holds Admin and Owner and U2 holds Owner, but the log shows U2 removing U1's Owner on 2026-11-06 and nothing restoring it.
+
+### 1. Is the reconciliation itself wrong? (checked; fixed where it could be)
+| Possible misreading | Revision 11 | Revision 12 |
+|---|---|---|
+| member text differs in case, or carries `deleted:` / `?uid=` | exact match: a re-grant in a different case was missed | case-insensitive match without those parts |
+| policy delta stored under `metadata` instead of `serviceData` | only `serviceData` read | both read |
+| entry records the full resulting policy (response / request.policy) but no delta | ignored | used as evidence (PRESENT/ABSENT) |
+| two entries at the same timestamp disagree | order arbitrary | AMBIGUOUS → MISMATCH (NOT MET) |
+| a role appears in more than one binding | n/a in revision 11 | members unioned per role |
+| a change made by a method other than SetIamPolicy | not searched | searched by the new diagnostic (below) |
+
+None of these fixes loosens U-g: evidence must still exist **in the log** and match the current policy.
+
+### 2. "3 actAs user" on LIVE: three users, or duplicate bindings?
+- The capability lines counted **bindings**, not principals.
+- U1 holds Owner and Admin, and U2 holds Owner: that is 2 users with 3 bindings.
+- U-a ("exactly two users") already counted distinct users and was MET.
+- The lines now count distinct principals and show the binding count when it differs, for example `2 actAs user (3 bindings)`.
+
+### 3. The diagnostic: `inspect/ownership_history.py` (read-only, paste OK)
+- **What it reads:** every LIVE Admin Activity **and** System Event entry since 2026-11-01, oldest first, with no method filter.
+- **Which entries it shows:** any entry that names U1 or U2 anywhere, mentions Owner or Admin, or has an IAM-, membership- or invitation-like method name. An ownership invitation and its acceptance would appear here **if Google logs them**; how that is logged is undocumented.
+- **What it prints per entry:** time, log, service, method, actor label, deltas, and the full policy where one is recorded (`after: U1 owner=yes`).
+- **Asset Inventory history:** read only if `cloudasset.googleapis.com` is **already** enabled. It keeps 35 days, so it covers 2026-11-06 only until about 2026-12-11. Enabling that API is a change and needs your separate approval; this tool never enables it.
+- **Result:** ends with EXPLAINED / UNEXPLAINED / NO EVIDENCE per role of U1 and U2.
+
+### 4. If U1's Owner role is still unexplained
+**Hypotheses:**
+- **H1:** Owner was restored by accepting a console ownership invitation. Projects without an organisation must grant Owner in the console **[Docs]**. The acceptance may not be logged as a policy change.
+- **H2:** U2 created LIVE (the creator gets Owner automatically **[Docs]**) and changed U1's roles on the day Firebase was set up.
+
+**U-g stays NOT MET**, and the verifier will keep reporting `31dec0e455ef` as NOT ELIGIBLE. The choices are yours:
+- (a) leave it blocking;
+- (b) approve enabling the Cloud Asset API (read-only data, but an infrastructure change) before about 2026-12-11 to see the policy history around 2026-11-06;
+- (c) explicitly accept the finding with a recorded reason, despite the gap.
+
+I recommend (a) or (b), not (c).
+
+**Option A** for the Token Creator grants remains the proposal, subject to your final approval and confirmations.
+
+### 5. Step by step for you
+1. **Get the reviewed code.** In Cloud Shell, run the two checkout lines from the issue comment. The second must print `CLEAN`.
+2. **Run three commands and paste their output into issue #10:**
+   ```
+   bash proposals/infra/inspect/owner_checks.sh <SHA>
+   python3 proposals/infra/inspect/verify_findings.py --audit
+   python3 proposals/infra/inspect/ownership_history.py
+   ```
+3. **Look at the last lines of `ownership_history.py`.** If `U1 (you) roles/owner` says EXPLAINED, the entry above it shows how. If it says UNEXPLAINED or NO EVIDENCE, tell me which of (a), (b) or (c) you choose.
+4. **Firebase console check** (private, don't paste):
+   - Open console.firebase.google.com → **darts-scorer-c9db4** → ⚙ **Project settings**.
+   - **Users and permissions:** confirm you recognise both accounts. Is U2 your own second account? Is it the one that created the project?
+   - **Service accounts:** note the `firebase-adminsdk-…` address and check it matches the Admin SDK account. Do this in STG and SEC too. Do **not** click "Generate new private key".
+5. **2-Step Verification** (private): at myaccount.google.com → **Security**, check it is on, once signed in as each account.
+6. **Dates** (private): do 2026-12-02 (STG), 2026-12-06 (SEC) and 2026-11-06 (LIVE) match when you set up Firebase or the Realtime Database there? What did you set up in SEC on 2026-12-06?
+7. **Post one line per item in issue #10.** No e-mail addresses. Example: "U2 = my second Google account, created LIVE, Owner still needed; 2SV on for both; dates match setup."
+8. **Decide each id yourself:**
+   - accept `4e536c0332cf`, `c9c55a8da437` and `9ab5540199f4` with `ACCEPT_BINDINGS="…"` only after steps 4–6;
+   - for `31dec0e455ef`, choose (a), (b) or (c) as above.
