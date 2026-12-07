@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -272,7 +272,7 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 | rules release, evidence, unresolved writes, attestation, integrity, overlap check | 47 |
 | deployment monitor | 8 |
 | trust boundary (WIF matrix, build, target, evidence schema, patch, permission self-check incl. failure kinds) | 22 |
-| staging data indicator check | 7 |
+| staging data indicator check; classified masked failures, --diagnose (revision 16) | 13 |
 | owner checks script end to end (stub gcloud/gh), O4 regression, O1 stop, log masking | 11 |
 | workflow static (incl. scopes for the self-check, rollback job) | 9 |
 | GitHub inspection incl. gates | 11 |
@@ -282,7 +282,7 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 | ownership invitations/acceptances: exact sequence, failed, unrelated, ambiguous, cancelled, revoked, structure | 9 |
 | revision 14: provenance vs observations, request.member, sub-second order, fingerprints, O3 reason | 11 |
 | revision 15: apiDisabled deferral, apply-time revalidation, no substitution, O3 counts | 11 |
-| **Total** | **254** |
+| **Total** | **260** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -1135,3 +1135,63 @@ ACCEPT_BINDINGS="4e536c0332cf c9c55a8da437 9ab5540199f4 31dec0e455ef" bash propo
 - OVERALL PASS. The log lists the four DEFERRED rows.
 
 **Any other O3 result:** paste the O3 line and the plan's STOP or DEFERRED lines from the log. I2 stays separately authorized; during I2, a STOP "after revalidation" means do not substitute; report it.
+
+## 32. Revision 16: O5 shallow reads failed (proposal; nothing changed)
+**Owner-reported ([Owner]):** revision 15 owner checks OVERALL PASS (issue #10 comment 7493238942).
+
+**O5, separately authorized and run staging-only:**
+- **Worked:** staging project creation time OK; staging Auth accounts OK (34); I-A 0.
+- **Failed:** `/users`, `/games` and `/cams` key reads were all UNVERIFIED ("firebase database:get … failed, exit 2"), so I-B was UNVERIFIED. VERDICT UNVERIFIED, exit 2.
+- Production was not read.
+
+### Review of the failing step
+**Command:** `firebase database:get /<path> --shallow --project darts-scorer-staging --instance darts-scorer-staging-default-rtdb`.
+- **Project and instance:** correct as far as the repository shows. Every staging build of the app uses `darts-scorer-staging-default-rtdb.firebaseio.com`, which is the default-instance name in `us-central1`. The diagnosis below confirms it from Google's instance list.
+- **Arguments:** `--shallow`, `--project` and `--instance` are the documented `database:get` options. All three paths failed the same way, which points to something common to every call (login, CLI or network), not to a path.
+- **Failure reporting (a real defect):** `sh()` discarded stderr and reported only the exit code. The Firebase CLI exits with the same code for almost every error, so the cause was invisible.
+  - A missing CLI would have raised an exception instead of UNVERIFIED (fail-closed, but undiagnosable).
+  - The two other reads (project creation time, Auth) use gcloud and the gcloud token, so they say nothing about the Firebase CLI's own login.
+- **Most likely cause [Inference, unverified]:** the Firebase CLI in Cloud Shell has its **own** login (`firebase login`), separate from gcloud's. Nothing in this plan has logged it in, and the CLI fails with "Failed to authenticate…".
+- **Other possibilities:**
+  - an old CLI version or an option mismatch;
+  - a permission or instance error;
+  - a network error.
+- **The failure was handled correctly:** it was reported as UNVERIFIED, never as empty data.
+
+### Correction (`inspect/staging_isolation.py`)
+**Classified, masked failures.** A failing command now reports `exit N, CLASS: <one masked error line>`.
+- **Classes:** CLI_AUTH, PERMISSION, NOT_FOUND, CLI_USAGE, NETWORK, API_DISABLED, OTHER; plus CLI_MISSING and TIMEOUT, which are now UNVERIFIED rather than an exception.
+- **Masking:** e-mail addresses, access/ID tokens, long secrets and URL query strings are removed.
+- The output of a failed command is never parsed or shown.
+- Counts-only output, the verdicts and the exit codes are unchanged. A failed read is still UNVERIFIED (never empty); a successful `null` read is still 0 keys.
+
+**`--diagnose`** (read-only, staging only; it cannot be combined with `--compare-production`) runs, in order:
+1. Firebase CLI presence and version.
+2. Firebase CLI login state, as a **count** of accounts only.
+3. Whether gcloud has an account and can produce an access token. The token is not shown.
+4. The staging Realtime Database instances from the management API (`firebasedatabase.googleapis.com …/locations/-/instances`): name, type, state, location. It checks that `darts-scorer-staging-default-rtdb` exists and is ACTIVE.
+5. A shallow read of `/` with the Firebase CLI. It prints exit, class and masked line, or the **shape** only: the number of top-level keys and whether `users`, `games`, `cams` exist.
+6. The same shallow read via the REST API with the gcloud token (in a header, never in the URL). It prints the HTTP status and the shape only.
+
+It ends with `DIAGNOSIS`, exit 0 if every step is OK and 2 otherwise. It never prints database keys or values, e-mail addresses or tokens, and it touches nothing in production.
+
+### What the diagnosis decides (next revision, after your result)
+| Diagnosis | Meaning | Proposed next step (each needs your approval) |
+|---|---|---|
+| CLI login FAIL, CLI read CLI_AUTH, REST read OK | the CLI is not logged in; gcloud credentials work | **Preferred:** revision 17 reads the three paths over REST with the gcloud token. No new credential. Same counts-only output. |
+| as above, REST read FAIL (HTTP 401) | the default gcloud token is not accepted by the Realtime Database REST API (scope) | **Option:** you run `firebase login --no-localhost` once, then O5, then `firebase logout` (a temporary CLI credential, removed afterwards, like the O6 cleanup). |
+| instance not found / not ACTIVE | wrong or missing instance | correct the instance (code) after you confirm it |
+| PERMISSION | your account lacks database read access in staging | report; no IAM change in this plan |
+| CLI_MISSING / CLI_USAGE | Cloud Shell's CLI is missing or too old | use the REST path (revision 17) |
+| NETWORK / OTHER | transient or unknown | re-run once; paste the masked line |
+
+### Owner commands (paste OK)
+O5 diagnostics read staging metadata and the top-level shape only. They fall under your O5 staging-only authorization only if you confirm that.
+```
+cd ~/darts-prop && git fetch origin <SHA> && git checkout --detach <SHA>
+test "$(git rev-parse HEAD)" = <SHA> && test -z "$(git status --porcelain --untracked-files=all)" && echo CLEAN || echo STOP
+python3 proposals/infra/inspect/staging_isolation.py --diagnose; echo "exit=$?"
+python3 proposals/infra/inspect/staging_isolation.py; echo "exit=$?"
+```
+- The second command repeats O5 staging-only, now with classified reasons. Run it only if you want O5 repeated.
+- **Do not** run `firebase login` unless you decide on that option.

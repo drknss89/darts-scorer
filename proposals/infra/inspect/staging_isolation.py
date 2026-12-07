@@ -25,7 +25,7 @@ game or history content copied into new records, accounts re-created by hand wit
 exclusion list hides them, copies already deleted, and anything outside Auth, /users, /games and /cams.
 Exit: 0 no indicators found (not proof) | 1 indicators found -> investigate | 2 UNVERIFIED (a read failed)
 """
-import argparse, datetime, getpass, hashlib, hmac, json, os, secrets, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import argparse, datetime, getpass, hashlib, hmac, json, os, re, secrets, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 STG, PROD = "darts-scorer-staging", "darts-scorer-c9db4"
 STG_INSTANCE = "darts-scorer-staging-default-rtdb"
@@ -34,9 +34,40 @@ CONFIRM = "COMPARE PRODUCTION AUTH"
 
 class Unverified(Exception): pass
 
+# Revision 16: a failed external command used to be reported only as "failed (exit N)", which hid the cause (the
+# Firebase CLI exits 2 for almost every error). Failures are now CLASSIFIED and carry one MASKED error line. Masking:
+# e-mail addresses, tokens and URL query strings are removed; stdout of a failed command is never used or shown.
+CLI_CLASSES = [
+    ("CLI_AUTH", r"firebase login|Failed to authenticate|not logged in|No currently active project|credentials|reauth|invalid_grant|token.*(expired|revoked)"),
+    ("PERMISSION", r"Permission denied|PERMISSION_DENIED|\b401\b|\b403\b|Unauthorized|does not have permission"),
+    ("NOT_FOUND", r"\b404\b|not found|does not exist|Cannot find|Invalid project|No project"),
+    ("CLI_USAGE", r"unknown option|unknown command|Unknown argument|is not a Firebase command|error: option|missing required"),
+    ("NETWORK", r"ENOTFOUND|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|network|getaddrinfo"),
+    ("API_DISABLED", r"SERVICE_DISABLED|has not been used in project|API .* disabled"),
+]
+EMAIL_RX = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+TOKEN_RX = re.compile(r"\b(ya29\.[\w.-]+|eyJ[\w-]+\.[\w-]+\.[\w-]+|[A-Za-z0-9_-]{40,})\b")
+
+def mask(text):
+    t = EMAIL_RX.sub("<email>", text or "")
+    t = TOKEN_RX.sub("<token>", t)
+    return re.sub(r"(https?://[^\s?]+)\?\S*", r"\1?<query>", t)
+
+def classify(err):
+    for name, rx in CLI_CLASSES:
+        if re.search(rx, err or "", re.I): return name
+    return "OTHER"
+
+def last_line(err):
+    lines = [l.strip() for l in (err or "").splitlines() if l.strip() and not l.strip().startswith(("Having trouble?", "i ", "\u2714"))]
+    return mask(lines[-1])[:200] if lines else "no error output"
+
 def sh(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
-    if r.returncode != 0: raise Unverified("%s failed (exit %d)" % (" ".join(cmd[:3]), r.returncode))
+    try: r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    except FileNotFoundError: raise Unverified("%s: CLI_MISSING (%s is not installed or not on PATH)" % (" ".join(cmd[:3]), cmd[0]))
+    except subprocess.TimeoutExpired: raise Unverified("%s: TIMEOUT after 300 s" % " ".join(cmd[:3]))
+    if r.returncode != 0:
+        raise Unverified("%s failed (exit %d, %s: %s)" % (" ".join(cmd[:3]), r.returncode, classify(r.stderr + "\n" + r.stdout), last_line(r.stderr or r.stdout)))
     return r.stdout
 
 def http_get(url, headers):
@@ -132,10 +163,79 @@ def report(res):
           "Limits: re-keyed or independently copied data, copied content in new records and deleted copies are not detectable."]
     return "\n".join(L)
 
+# ---------------------------------------------------------------------------------------------- --diagnose
+INSTANCES_URL = "https://firebasedatabase.googleapis.com/v1beta/projects/%s/locations/-/instances"
+
+def _probe_shape(raw):
+    """Shape of a shallow read of '/': never the keys themselves except the three expected path names."""
+    try: d = json.loads(raw or "null")
+    except ValueError: return "not JSON"
+    if d is None: return "null (empty database or no access)"
+    if not isinstance(d, dict): return "not an object (%s)" % type(d).__name__
+    return "object with %d top-level keys; users=%s games=%s cams=%s" % (len(d), *("yes" if k in d else "no" for k in PATHS))
+
+def diagnose(run_cmd=None, http=None):
+    """Revision 16: READ-ONLY, STAGING-ONLY diagnosis of the shallow-read failure. Prints tool presence, CLI login
+    state (count only), the staging database instance(s) from the Realtime Database management API (metadata), and
+    two probes of the shallow read of '/' (Firebase CLI and REST with the gcloud token), each as status + shape only.
+    Returns (text, exit): 0 every step OK, 2 otherwise. Never prints database keys (other than whether users/games/cams
+    exist at the top level), values, e-mail addresses or tokens. Production is not touched."""
+    def default_run(cmd):
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=300); return r.returncode, r.stdout, r.stderr
+        except FileNotFoundError: return 127, "", "%s: command not found" % cmd[0]
+        except subprocess.TimeoutExpired: return 124, "", "timeout"
+    def default_http(url, headers):
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r: return r.status, r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e: return e.code, (e.read() or b"").decode("utf-8", "replace")
+        except (urllib.error.URLError, OSError) as e: return 0, e.__class__.__name__
+    run_cmd, http = run_cmd or default_run, http or default_http
+    L, ok = ["Staging shallow-read diagnosis (read-only; staging only; no keys, values, e-mails or tokens)", ""], True
+    def step(label, good, detail): 
+        nonlocal ok
+        ok = ok and good; L.append("  %-4s %-34s %s" % ("OK" if good else "FAIL", label, detail))
+    c, o, e = run_cmd(["firebase", "--version"])
+    step("Firebase CLI installed", c == 0, ("version " + o.strip()[:20]) if c == 0 else "%s: %s" % (classify(e), last_line(e)))
+    c, o, e = run_cmd(["firebase", "login:list", "--non-interactive"])
+    n = len(EMAIL_RX.findall(o)) if c == 0 else 0
+    step("Firebase CLI login", c == 0 and n > 0, ("%d account(s) logged in" % n) if c == 0 else "%s: %s" % (classify(e + o), last_line(e or o)))
+    c, o, e = run_cmd(["gcloud", "config", "get-value", "account"])
+    step("gcloud account set", c == 0 and "@" in o, "yes" if c == 0 and "@" in o else "no")
+    c, tok, e = run_cmd(["gcloud", "auth", "print-access-token"]); tok = tok.strip() if c == 0 else ""
+    step("gcloud access token", bool(tok), "obtained (not shown)" if tok else "%s: %s" % (classify(e), last_line(e)))
+    url = None
+    if tok:
+        st, body = http(INSTANCES_URL % STG, {"Authorization": "Bearer " + tok, "X-Goog-User-Project": STG})
+        try: inst = (json.loads(body) or {}).get("instances", []) if st == 200 else None
+        except ValueError: inst = None
+        if inst is None: step("database instances (management API)", False, "HTTP %s: %s" % (st, classify(body) if st else body))
+        else:
+            want = [i for i in inst if i.get("name", "").endswith("/instances/" + STG_INSTANCE)]
+            for i in inst:
+                L.append("       instance %s: type %s, state %s, location %s" % (i.get("name", "?").rsplit("/", 1)[-1], i.get("type"), i.get("state"),
+                                                                             (i.get("name", "").split("/locations/") + ["?"])[1].split("/")[0]))
+            good = len(want) == 1 and want[0].get("state") == "ACTIVE"
+            step("expected instance " + STG_INSTANCE, good, "found, ACTIVE" if good else "not found or not ACTIVE (%d instance(s) listed)" % len(inst))
+            if want: url = want[0].get("databaseUrl")
+    c, o, e = run_cmd(["firebase", "database:get", "/", "--shallow", "--project", STG, "--instance", STG_INSTANCE])
+    step("CLI shallow read of /", c == 0, _probe_shape(o) if c == 0 else "exit %d, %s: %s" % (c, classify(e + "\n" + o), last_line(e or o)))
+    if tok and url:
+        st, body = http(url.rstrip("/") + "/.json?shallow=true", {"Authorization": "Bearer " + tok})
+        step("REST shallow read of / (gcloud token)", st == 200, ("HTTP 200, " + _probe_shape(body)) if st == 200 else "HTTP %s: %s" % (st, classify(body)))
+    elif tok: step("REST shallow read of /", False, "skipped: database URL not resolved")
+    L += ["", "DIAGNOSIS: %s" % ("all steps OK" if ok else "see FAIL lines; nothing was changed")]
+    return mask("\n".join(L)), (0 if ok else 2)
+
 def main(argv=None, reader=None, interactive=True):
     ap = argparse.ArgumentParser(description="read-only staging data indicator check")
     ap.add_argument("--compare-production", action="store_true", help="ALSO read production Auth ids/e-mails (separate owner approval)")
+    ap.add_argument("--diagnose", action="store_true", help="read-only, staging-only diagnosis of the database shallow-read step (revision 16)")
     a = ap.parse_args(argv)
+    if a.diagnose:
+        if a.compare_production: ap.error("--diagnose is staging-only; do not combine it with --compare-production")
+        text, code = diagnose(); print(text); return code
     own = []
     if a.compare_production:
         if interactive:
