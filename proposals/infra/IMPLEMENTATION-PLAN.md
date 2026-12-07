@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -1195,3 +1195,143 @@ python3 proposals/infra/inspect/staging_isolation.py; echo "exit=$?"
 ```
 - The second command repeats O5 staging-only, now with classified reasons. Run it only if you want O5 repeated.
 - **Do not** run `firebase login` unless you decide on that option.
+
+## 33. Pre-implementation readiness and proposed I2 sequence (revision 17, documentation only)
+### O5 result, staging only ([Owner], commit 836ae06)
+**`--diagnose`:** every step OK; CLI and REST shallow reads OK (HTTP 200); exit 0.
+
+**O5:**
+- All five required reads were OK.
+- Counts: staging Auth accounts 34; `/users` keys 34; `/games` keys 10; `/cams` keys 5.
+- **I-A 0, I-B 0.** **VERDICT: NO INDICATORS FOUND**, exit 0.
+- Production was not read; nothing was changed.
+- Owner note: the authentication issue was resolved by the owner. The Firebase CLI and gcloud are both logged in, in Cloud Shell.
+
+**Limitations (unchanged, §17):**
+- "No indicators found" is **not proof** of isolation. These are not detectable:
+  - data copied under new ids or re-keyed;
+  - game or history content copied into new records;
+  - accounts re-created by hand with the same e-mail;
+  - copies that were later deleted;
+  - anything outside Auth, `/users`, `/games` and `/cams`.
+- The production comparison (`--compare-production`, I-C/I-D/I-E) was **not** run. It stays optional, with a separate approval.
+- **C4 stays [Unverified] in principle.** The **D1 condition** for using the STG rules identity (I8: "O5 shows no evidence of production data in staging") **is met** by this result.
+
+### Reconciling revision 15 checks with revision 16/17
+- Revision 15 owner checks (O1–O4, O6: OVERALL PASS, issue #10 comment 7493238942) ran at `bd4265d`.
+- Revisions 16 and 17 changed only `inspect/staging_isolation.py`, its tests and this document. The files I2 runs are **byte-identical** at `bd4265d`, `836ae06` and the revision-17 commit:
+
+  | File | Blob |
+  |---|---|
+  | `setup/darts_infra.py` | `d6eaf99f09fb` |
+  | `inspect/owner_checks.sh` | `ee3fdb57ee59` |
+  | `inspect/checks_lib.py` | `b2bfa00ff35d` |
+
+- **So the revision-15 results are still valid evidence for the I2 code.** They are, however, **point-in-time**, and O1 binds a run to one exact commit. A **re-run at the final commit, immediately before I2, in the same Cloud Shell session, is required (gate P1)**, because:
+  - I2 must be run from exactly the commit that was checked;
+  - the IAM state and the accepted fingerprints must still match at that moment;
+  - the credential state changed after revision 15 (Firebase CLI login), and O6 checks only the GitHub CLI.
+- O5 needs no re-run.
+
+### Open items before I2
+| # | Item | Status | Needed before |
+|---|---|---|---|
+| R1 | ChatGPT independent review of this readiness report | pending | I2 |
+| R2 | Ryan's explicit written I2 authorization in issue #10 | pending | I2 |
+| R3 | **Firebase CLI logout** (temporary credential from the O5 fix; I2 does not use it) | pending | I2 (recommended now) |
+| R4 | Legacy Realtime Database secret counts (§21: "STG n, SEC n, LIVE n"; count only) | **not reported yet** | I6 (recommended before I2) |
+| R5 | Fresh owner checks at the final commit (gate P1) | pending | I2 |
+| R6 | Optional: O5 `--compare-production` | not run; optional | never required by this plan |
+| R7 | Option A for the Firebase Admin SDK grants | approved with the acceptance | done |
+
+### Credential cleanup requirements
+- **Firebase CLI (R3).** In Cloud Shell:
+  - run `firebase logout`, then `firebase login:list`. Expected: no authorized accounts.
+  - Optionally also remove "Firebase CLI" under myaccount.google.com → Security → **Third-party apps with account access**, if it is not used elsewhere.
+  - Never paste tokens or the account list.
+- **Application Default Credentials (only if they were created** with `gcloud auth application-default login` during the O5 fix): `gcloud auth application-default revoke`. Then `gcloud auth application-default print-access-token >/dev/null 2>&1; echo $?` should print a non-zero exit.
+- **GitHub CLI:** already removed (§20). O6 must stay PASS.
+- **After each session:** `clear && printf '\033[3J'`.
+- **I2 creates no keys.** `verify` fails if any `github-*` account has a user-managed key. No credential is produced by I2 for anyone to store.
+- **Not covered by O6:** O6 does not check the Firebase CLI or ADC. Confirm R3 (and ADC, if used) in issue #10 by name only ("Firebase CLI: no accounts; ADC: not used / revoked").
+
+### Proposed I2 execution sequence (each gate is a separate explicit approval)
+**G0, approvals:** R1 and R2 are recorded in issue #10. Without both, nothing below runs.
+
+**P1, pre-flight** (Cloud Shell, one session, immediately before S1):
+```
+cd ~/darts-prop && git fetch origin <FINAL_SHA> && git checkout --detach <FINAL_SHA>
+test "$(git rev-parse HEAD)" = <FINAL_SHA> && test -z "$(git status --porcelain --untracked-files=all)" && echo CLEAN || echo STOP
+firebase login:list            # R3: expect no authorized accounts (do not paste any account names)
+ACCEPT_BINDINGS="4e536c0332cf c9c55a8da437 9ab5540199f4 31dec0e455ef" bash proposals/infra/inspect/owner_checks.sh <FINAL_SHA>
+```
+**Continue only if:**
+- CLEAN;
+- OVERALL PASS;
+- O3 = "STG 14, SEC 6, LIVE 0 (nothing changed); 4 permission(s) DEFERRED to apply-time revalidation";
+- `gcloud config get-value account` is your own owner account (U1).
+
+**Any other result:** stop and report. If a finding id changed, it needs a new review.
+
+**S1, apply the base phase** (you type `APPLY` yourself):
+```
+python3 proposals/infra/setup/darts_infra.py apply --phase base \
+  --accept-binding 4e536c0332cf --accept-binding c9c55a8da437 --accept-binding 9ab5540199f4 --accept-binding 31dec0e455ef
+```
+- **The tool re-runs** the full inventory and the findings gate, and refuses on any unverified item.
+- **It writes the manifest first:** `~/darts-infra/runs/<RUN>/manifest.json`. Note the run id; **keep the manifest**.
+- **Expected order in STG:**
+  1. Enable `iam`, `iamcredentials` and `sts`.
+  2. **Revalidate** before `dartsReadOnlyVerifier` is created. The **four deferred permissions** (`iam.workloadIdentityPools.list/get`, `iam.workloadIdentityPoolProviders.list/get`) must be strictly usable. Apply re-reads up to 10 × 30 s while the only obstacle is `apiDisabled`.
+  3. The 2 custom roles.
+  4. The pool and provider.
+  5. 2 service accounts with their project bindings, then 3 workload identity bindings.
+- **Then SEC:** 1 role, pool, provider, service account, binding, workload identity binding.
+- **LIVE: nothing.** Every write naming production is refused.
+- **Expected total:** 20 changes (14 + 6).
+
+**If S1 STOPs:**
+- **"after revalidation"** (a deferred permission is still not usable): no substitution, no role created. Wait a few minutes (API propagation), then `apply --phase base --resume <RUN> --accept-binding …` (the same four ids). It re-checks.
+  - If it STOPs again with the same permission, report it. Possible decisions, each separate: a smaller verifier role without the four permissions, or a later retry. **No predefined role.**
+- **Any other STOP:** paste the output; do not retry blindly. Choose `--resume` after the cause is fixed, or the rollback below.
+
+**S2, verify** (read-only):
+```
+python3 proposals/infra/setup/darts_infra.py verify --phase base --run <RUN>
+```
+- **Expect `Verify result: PASS`:**
+  - exact roles, pool, provider, conditions, service accounts and bindings;
+  - **no** user-managed keys;
+  - **no** identity with database access (rules-phase identities do not exist yet);
+  - the Hosting identity has only the custom role.
+- **FAIL or BLOCKED:** stop and report; rollback is an option.
+- **After I2, O3 will no longer show 14/6/0**, because there is nothing left to plan. The post-I2 evidence is `verify`, not O3.
+
+**S3, report:** paste the S1 summary lines and the S2 result into issue #10, with the run id (no e-mails). Then do the credential cleanup check above and clear the scrollback.
+
+**Stop after S3.** I3 (environment gates), I4 (`main` PR), I5 (rejection proof), I6 (rules phase; R4 required), I7, I8, I9 and I10 are each a separate later approval (§10).
+
+### Rollback procedures (I2)
+1. **Contain first, if needed:** disable the new providers (§13). Tokens already issued expire within 10 minutes.
+2. **Preview** (read-only): `python3 proposals/infra/setup/darts_infra.py rollback-plan --run <RUN>`.
+3. **Roll back** (type `ROLLBACK`): `python3 proposals/infra/setup/darts_infra.py rollback --run <RUN>`.
+   - It removes only what the manifest says this run created or added, and only if the live resource still carries this run's tag or the binding was absent before the run.
+   - Pre-existing resources are never touched.
+   - **APIs this run enabled stay enabled.** They are listed as INFO; disable them by hand only if wanted.
+4. **Verify the rollback:** `verify --phase base` should now show the pre-run state. Report the result.
+5. **Interrupted runs:** the manifest records every operation. `--resume` continues; `rollback` reverses the completed operations.
+6. **Pool deletion:** a deleted pool or provider enters Google's soft-delete period (about 30 days). Re-creating the same name in that window needs undelete. Report it rather than improvising.
+
+### Approval gates, summary
+| Gate | Approves | By |
+|---|---|---|
+| G0 | readiness review | ChatGPT |
+| G0 | I2 execution | Ryan (issue #10) |
+| P1 | pre-flight result | Ryan runs; must be PASS |
+| S1 | typing `APPLY` | Ryan, in Cloud Shell |
+| S2 | verify PASS | evidence, reported |
+| Rollback | typing `ROLLBACK` | Ryan, only if needed |
+| I3–I10 | each later phase | Ryan, separately |
+
+### Not authorized by this document
+I2 itself, any IAM or API change, deployments, merges, workflow activation, production changes, O5 `--compare-production`.
