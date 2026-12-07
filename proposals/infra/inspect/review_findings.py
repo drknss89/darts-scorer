@@ -53,6 +53,31 @@ ROLE_CAPS = {  # predefined roles: capabilities over service accounts (Google's 
     "roles/firebasehosting.admin": set(), "roles/firebasehosting.viewer": set(),
 }
 PROJECT_ONLY = {"roles/resourcemanager.projectIamAdmin"}   # only meaningful at project scope
+# Revision 11: predefined roles outside ROLE_CAPS are evaluated from Google's own role metadata
+# (`gcloud iam roles describe ROLE`, includedPermissions). Unreadable metadata keeps the effect UNKNOWN.
+PREDEF = {}
+
+def load_role_metadata(g, snap):
+    """Read includedPermissions of every predefined role bound anywhere in the inventory that ROLE_CAPS does not cover.
+    Returns {role: permission count or None (unreadable)}."""
+    PREDEF.clear(); roles = set()
+    for P in snap["projects"].values():
+        for b in (P.get("iam") or {}).get("bindings", []): roles.add(b["role"])
+        for s_ in (P.get("sas") or {}).values():
+            for b in ((s_ or {}).get("iam") or {}).get("bindings", []): roles.add(b["role"])
+    out = {}
+    for r in sorted(x for x in roles if x.startswith("roles/") and x not in ROLE_CAPS):
+        if True:
+            res = g.read("iam", "roles", "describe", r, kind="obj")
+            perms = res.data.get("includedPermissions") if res.ok else None
+            PREDEF[r] = set(perms) if isinstance(perms, list) and all(isinstance(p, str) for p in perms) else None
+        out[r] = None if PREDEF[r] is None else len(PREDEF[r])
+    return out
+
+def caps_from_perms(perms, scope):
+    c = {cap for cap, ps in CAP_PERMS.items() if perms & ps}
+    if scope != "project" and "iam-admin" in c and "iam.serviceAccounts.setIamPolicy" not in perms: c.discard("iam-admin")
+    return c
 
 def classify_sa(email):
     m = re.match(r"^firebase-adminsdk-[a-z0-9]+@([a-z0-9-]+)\.iam\.gserviceaccount\.com$", email)
@@ -73,11 +98,13 @@ def role_caps(role, P, scope):
         c = set(ROLE_CAPS[role])
         if scope != "project" and role in PROJECT_ONLY: c = set()
         return c
+    if role.startswith("roles/") and PREDEF.get(role) is not None:     # predefined, from Google's metadata (revision 11)
+        return caps_from_perms(PREDEF[role], scope)
     if "/roles/" in role:                      # custom role: evaluate from its permissions if the inventory has them
         d = (P.get("roles") or {}).get(role.rsplit("/", 1)[1]) if role.startswith("projects/") else None
         if not d or "_status" in d or "includedPermissions" not in d: return None
         perms = set(d["includedPermissions"])
-        return {cap for cap, ps in CAP_PERMS.items() if perms & ps}
+        return caps_from_perms(perms, "project" if scope == "project" else "account")
     return None
 
 def member_home(m):
@@ -165,12 +192,14 @@ LIMITS = ("Limits: direct allow policies only. Group membership, the effect of d
 def review(g, ids=None, private=False, me=None):
     rep = D.Report()
     with contextlib.redirect_stdout(io.StringIO()): snap = D.snapshot(g, rep)
+    meta = load_role_metadata(g, snap)
     miss = completeness(snap)
     # revision 9: every required inventory check that did not PASS (UNVERIFIED deny listing, unreadable parts, FAIL) makes
     # the review incomplete; nothing unreadable is silently treated as "none".
     miss += ["inventory check %s: %s" % (lvl, what) for lvl, what, _d, req in rep.rows if req and lvl in ("UNVERIFIED", "FAIL")]
     lines, seen = [], set()
     if miss: lines += ["INVENTORY INCOMPLETE - dependent facts are UNKNOWN and this review is not complete:"] + ["  - " + m for m in sorted(set(miss))]
+    if meta: lines.append("Role metadata read from Google (revision 11): " + "; ".join("%s %s" % (r, "UNREADABLE -> effect UNKNOWN" if n is None else "%d permissions" % n) for r, n in meta.items()))
     for key, P in snap["projects"].items():
         pid = (D.PROJECTS.get(key) or D.PROD)[0]
         for cat, fid, why, det in D.finding_details(key, pid, P):

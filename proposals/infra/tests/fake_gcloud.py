@@ -87,6 +87,11 @@ class FakeCloud:
             return self._unbind(self.p[pid]["sas"][a[3]]["iam"], opt("--role"), opt("--member"))
         if a[:3] == ["iam", "roles", "list"]:
             return J([{"name": "projects/%s/roles/%s" % (pid, r), "deleted": v.get("deleted", False)} for r, v in self.p[pid]["roles"].items()])
+        if a[:3] == ["iam", "roles", "describe"] and a[3].startswith("roles/"):      # predefined role metadata (revision 11)
+            v = getattr(self, "predef", {}).get(a[3])
+            return J({"name": a[3], "includedPermissions": sorted(v), "stage": "GA"}) if v is not None else (1, "", "ERROR: NOT_FOUND: role")
+        if a[:3] == ["run", "services", "list"]: return J(getattr(self, "workloads", {}).get((pid, "run"), []))
+        if a[:2] == ["functions", "list"]: return J(getattr(self, "workloads", {}).get((pid, "functions"), []))
         if a[:3] == ["iam", "roles", "describe"]:
             v = self.p[pid]["roles"][a[3]]; return J(dict(v, name="projects/%s/roles/%s" % (pid, a[3])))
         if a[:3] == ["iam", "roles", "create"]:

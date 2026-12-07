@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -277,8 +277,8 @@ Plus the console and audit-log steps in §22. After the review, re-run A with on
 | workflow static (incl. scopes for the self-check, rollback job) | 9 |
 | GitHub inspection incl. gates | 11 |
 | findings review aid, capability analysis, completeness incl. unverified checks, deny diagnosis verdict, structure report, `--help`, shared duplicate rule | 18 |
-| findings verification: criteria, labels, cross-environment, keys, audit log masking | 7 |
-| **Total** | **206** |
+| findings verification: criteria, labels, cross-environment, keys, audit log masking; provenance, role metadata, history reconciliation, escalation targets, workloads, Admin/Writer in the gate | 14 |
+| **Total** | **213** |
 
 ## 15. Remaining limitations
 - **Marker presence ≠ integrity.** Between integrity checks, Hosting relies on A1–A5 (§3).
@@ -723,3 +723,123 @@ The tool also shows, per user, its domain type and whether it holds roles in STG
 - O3 passes only when every remaining finding is accepted or gone. Nothing in this plan accepts, removes or changes any binding.
 
 **Not covered:** group membership, IAM conditions, deny-policy effects, Google-internal agent grants, and grants older than the 400-day log. Their origin stays UNKNOWN; Firebase creates the Admin SDK grant when the project is set up.
+
+## 27. Revision 11: the four findings, investigated (proposal; nothing is accepted for you)
+**Owner-reported from revision 10 ([Owner], commit a0d43ff):** DATA complete.
+- **Not eligible:** `4e536c0332cf` (STG), `c9c55a8da437` (SEC) and `9ab5540199f4` (LIVE).
+- **`4863c61ea10d`** (LIVE users): data criteria met; owner items pending.
+- **Admin SDK accounts:** each holds four project roles: `firebase.sdkAdminServiceAgent`, `firebaseauth.admin`, `firebasedatabase.admin` and `iam.serviceAccountTokenCreator`. Each has 0 keys and no roles in the other projects. The Token Creator grant is unconditional.
+- **Who granted those roles:** Google-managed service agents, on STG 2026-12-02, SEC 2026-12-06 and LIVE 2026-11-06.
+- **LIVE impersonation criterion:** failed on one UNKNOWN-effect binding, `roles/admin`.
+- **LIVE history:** on 2026-11-06, U2 added `roles/admin` to U1 and removed `roles/owner` from U1. Both users hold `roles/owner` now.
+
+### 1. The Admin SDK role set
+- **[Docs] Firebase:** the `firebase-adminsdk-…` account is "added at the time of creating a Firebase project / adding Firebase services", to provide Admin SDK credentials. Firebase's page **does not list its roles**.
+- **[Docs] Google IAM role reference:** `roles/firebase.sdkAdminServiceAgent` is a *service agent role* ("don't grant service agent roles to any principals except service agents"). The Admin SDK account is not a Google-managed agent, so Firebase granting it this role is Firebase's own design, not something we can confirm from documentation.
+- **Consequence:**
+  - There is no authoritative published list to allowlist. The only evidence is your audit log, which shows Google-managed agents granting the four roles.
+  - The verifier therefore does **not** just widen the allowlist. A role passes only if:
+    - **T3a:** it is in the observed four-role set; **and**
+    - **T3b:** the audit log shows its last change was an ADD **by a Google-managed service agent**. A role granted by a person, a grant older than the log, or a missing or incomplete log is NOT MET.
+  - **T3c (you):** the grant dates match when Firebase or a Firebase product was set up in that project. **SEC's grants are dated 2026-12-06 (the day of revision 9/10)**: confirm what was set up in SEC that day.
+
+### 2. `roles/admin`
+- **[Docs] IAM "Roles overview":** Admin (`roles/admin`), Writer and Reader are Google's current basic roles; Owner, Editor and Viewer are now the *legacy* basic roles. Admin contains all Writer permissions plus sensitive actions such as managing roles and permissions for a project. Unlike the legacy roles, it supports IAM Conditions.
+- **Fixes, both fail-closed:**
+  - **Effect from metadata.** The review and the verifier read `includedPermissions` from Google's role metadata (`gcloud iam roles describe ROLE`) for every predefined role outside the built-in table, and evaluate token, actAs, iam-admin and keys capabilities from them. Unreadable metadata keeps the effect **UNKNOWN** and makes the run exit 2. Nothing is suppressed.
+  - **Gate.** `roles/admin` and `roles/writer` are now in the privileged and impersonation sets, like Owner and Editor. Previously a service account holding Admin or Writer would not have been flagged at all.
+    - **Consequence:** U1's Admin grant is now part of the privileged-users set, so finding `4863c61ea10d` **will get a new id** on the next run. Review the new id; the old one shows NOT FOUND.
+
+### 3. U1's Owner role on LIVE: history vs now
+- **What revision 10 could and could not see:** it only read `SetIamPolicy` events from `cloudresourcemanager.googleapis.com`, and did not compare history with the current policy.
+- **Revision 11 reads more and compares:**
+  - every `SetIamPolicy`/`SetIAMPolicy` event in the Admin Activity log from any service, oldest first, with the service and project/account scope;
+  - a limit of 1,000; reaching it is reported as incomplete;
+  - **criterion U-g:** each current privileged role is reconciled with its last logged change:
+    - **OK:** last change ADD;
+    - **PREDATES:** no change in 400 days;
+    - **MISMATCH:** the role is held now but its last logged change is REMOVE, or the reverse. A mismatch is NOT MET.
+- **Hypotheses (unverified until you run it):**
+  - **H1. Restored through the console invitation flow.** **[Docs]** For a project without an organisation, Owner must be granted in the console. If U1's Owner role was restored that way, the change may not appear as a project `SetIamPolicy` delta. How that is logged is not documented.
+  - **H2. Restored by a service revision 10 filtered out.** Revision 11's wider filter would show it.
+  - **H3. U2 created LIVE.** Project creators are granted Owner automatically **[Docs]**, and U2's change was made on the same day Firebase was provisioned. You confirm which account created the project.
+- **If the MISMATCH remains,** run the private B2 command below. It lists every Admin Activity entry since 2026-11-06 so you can see what restored the role.
+
+### 4. What project-wide Token Creator reaches
+- **Reach.** Each Admin SDK account can mint access/ID tokens and sign as **every** service account in its project, now and in future:
+  - **STG:** this plan's `github-stg-hosting`, `github-stg-rules` and `github-stg-verify` (Hosting deploy, staging rules publish, verify).
+  - **SEC:** the existing `github-security-deployer` (SEC Hosting) and the planned `github-sec-rules` and `github-sec-verify`.
+  - **LIVE:** every LIVE service account. The verifier lists them as escalation targets (T9). Any other account with Editor/Owner-level roles, for example a Compute or App Engine default account, would be an escalation and is NOT MET.
+  - Anyone using that path bypasses GitHub environment approvals and the WIF conditions.
+- **Who can use it today:**
+  - user-managed key holders: none (0 keys);
+  - principals able to act as it: the project's owners/admins, who already control the project;
+  - workloads running as it: T10 checks Cloud Run and Cloud Functions, only where those APIs are already enabled;
+  - Firebase's own backends: trusted by design and not inspectable.
+  - **So today it adds no reach beyond the project's owners.**
+- **It becomes a live path if:**
+  - a key is created for it;
+  - a workload runs as it;
+  - a principal with key-creation or actAs rights but less than owner is added. Editor and Writer have keys/actAs capability, which is why they are flagged.
+- **Cross-environment:**
+  - no direct roles across projects (T7);
+  - the same human (U1) owns all three projects, which is inherent;
+  - a future key stored as a GitHub secret would bridge environments (see §17).
+  - U2 holds roles in LIVE only.
+- **Firebase data roles.** `firebaseauth.admin` and `firebasedatabase.admin` give full Auth and Realtime Database access. In LIVE that is production user data. They are data-plane powers, not an IAM escalation path.
+
+### 5. Recommendation: keep or narrow the default grants
+**Option A (recommended now): keep Firebase's defaults** and decide acceptance per id on the criteria. Add detection to the planned monitor (separate approval), which fails on any of:
+- a user-managed key on a `firebase-adminsdk-` account;
+- a new principal able to act as it;
+- a role outside the provisioned set;
+- a Run or Functions workload running as it.
+
+Nothing changes in the cloud.
+
+**Option B (later, separate decision, STG first): narrow Token Creator.**
+- Replace the project-level grant with Token Creator on the Admin SDK account **itself**. That keeps self-signing, for example `createCustomToken` when the SDK runs as this account, and removes the path to the `github-*` accounts.
+- **Expected app impact: none.**
+  - The app runs in the browser with the client SDK.
+  - Recap e-mails use Apps Script.
+  - No Cloud Functions are deployed.
+  - Undocumented Firebase features that rely on the project-wide grant are **[Unverified]**.
+- **Risks:**
+  - Firebase may re-add the grant when it re-provisions; SEC's grants are from 2026-12-06. Option A's detection is still needed.
+  - Firebase support may require the default.
+- **Try it in STG only**, then smoke-test the console Auth user list, Realtime Database console and rules, and Hosting deploy. LIVE only with explicit approval.
+
+Removing `firebaseauth.admin`/`firebasedatabase.admin` is **not** recommended: they are Firebase-managed and needed for any Admin SDK use.
+
+### 6. Owner commands
+**A. Paste OK**, from the checked-out reviewed commit:
+```
+bash proposals/infra/inspect/owner_checks.sh <SHA>
+python3 proposals/infra/inspect/verify_findings.py --audit
+for r in roles/admin roles/owner roles/writer roles/editor; do gcloud iam roles describe "$r" --format=json | python3 -c '
+import json,sys; d=json.load(sys.stdin); p=set(d.get("includedPermissions",[]))
+k=["resourcemanager.projects.setIamPolicy","iam.serviceAccounts.setIamPolicy","iam.serviceAccounts.actAs","iam.serviceAccounts.getAccessToken","iam.serviceAccountKeys.create"]
+print(sys.argv[1], d.get("stage"), len(p), "permissions;", ", ".join("%s=%s" % (x, "yes" if x in p else "no") for x in k))' "$r"; done
+```
+- Expect O2/O3 to show the **new** privileged-users id; the verifier marks it NEW.
+- The role loop prints only public role metadata.
+
+**B. Private, never paste:**
+1. Firebase console → Project settings → **Users and permissions** (LIVE): who U1 and U2 are, and which roles the console shows. IAM page for `darts-scorer-c9db4`, filter **Role: Admin** and **Role: Owner**.
+2. Every Admin Activity entry in LIVE since U2's change (e-mail addresses shown):
+   ```
+   gcloud logging read 'logName="projects/darts-scorer-c9db4/logs/cloudaudit.googleapis.com%2Factivity" AND timestamp>="2026-11-06T00:00:00Z"' \
+     --project=darts-scorer-c9db4 --limit=300 --order=asc \
+     --format='table(timestamp, protoPayload.serviceName, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail)'
+   ```
+   Clear the screen afterwards: `clear && printf '\033[3J'`.
+3. 2-Step Verification for both accounts (myaccount.google.com → Security).
+
+**Manual confirmations (you only), one sanitized line each in issue #10:**
+- **T3c:** do the grant dates (STG 12-02, SEC 12-06, LIVE 11-06) match when Firebase or Realtime Database was set up, and what was done in SEC on 12-06?
+- **T8:** does each Admin SDK account match its Firebase console Service accounts page?
+- **H3/U-d:** is U2 your own account (e.g. the one that created LIVE) or a named person, and is its Owner role still needed?
+- **U-g/B2:** what restored U1's Owner role after 11-06?
+- **U-e:** is 2SV on for both accounts?
+- **Option A or B** for the Token Creator grants. B is a separate change needing its own approval.
+- **Per id:** accept with a reason (`ACCEPT_BINDINGS`), or leave it blocking.

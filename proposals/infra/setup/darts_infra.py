@@ -114,7 +114,9 @@ def check_gate(path):
         if states != ["PASS"]: raise SystemExit("STOP: approval gate %s is %s in the report; rules identities are not created" % (env, states or "missing"))
     return True
 
-IMPERSONATION_ROLES = {"roles/owner", "roles/editor", "roles/iam.serviceAccountTokenCreator", "roles/iam.serviceAccountUser",
+# Revision 11: the newer basic roles Admin (roles/admin) and Writer (roles/writer) are Owner/Editor counterparts
+# (IAM "Roles overview"); they are treated at least as strictly as Owner/Editor (fail-closed: more findings, not fewer).
+IMPERSONATION_ROLES = {"roles/admin", "roles/writer", "roles/owner", "roles/editor", "roles/iam.serviceAccountTokenCreator", "roles/iam.serviceAccountUser",
                        "roles/iam.workloadIdentityUser", "roles/iam.serviceAccountAdmin", "roles/iam.serviceAccountKeyAdmin"}
 STATE_DIR = os.path.expanduser(os.environ.get("DARTS_INFRA_DIR", "~/darts-infra"))
 
@@ -385,7 +387,7 @@ def analyse(snap, rep):
              "membership, Google-managed service agents' internal grants and data-plane secrets need Policy Analyzer "
              "and console checks; see IMPLEMENTATION-PLAN.md section 17)")
 
-BROAD_ROLES = {"roles/owner", "roles/editor", "roles/firebase.admin", "roles/firebasedatabase.admin", "roles/firebaseauth.admin",
+BROAD_ROLES = {"roles/admin", "roles/writer", "roles/owner", "roles/editor", "roles/firebase.admin", "roles/firebasedatabase.admin", "roles/firebaseauth.admin",
                "roles/firebase.sdkAdminServiceAgent", "roles/firebasehosting.admin", "roles/iam.serviceAccountAdmin",
                "roles/resourcemanager.projectIamAdmin", "roles/iam.securityAdmin"}
 
