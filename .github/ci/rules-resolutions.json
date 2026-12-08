@@ -1,0 +1,6 @@
+{
+ "version": 1,
+ "_comment": "Trusted (main; changes only through a PR Ryan approves = explicit owner recovery authorization). 'runs': decisions for unresolved or unknown rules writes, keyed 'run_id/attempt': {'decision': 'abandoned' (the write did not take effect / is superseded) | 'completed' (its target is the live state), 'note'}. 'accept_live': owner-authorized live states after an emergency manual change (D6), each {'sha256': canonical hash, 'class': original|transitional|final|locked, 'marker': version id or null, 'note'}. Never edited by automation.",
+ "sec": {"runs": {}, "accept_live": []},
+ "stg": {"runs": {}, "accept_live": []}
+}

@@ -1,0 +1,28 @@
+{
+ "version": 3,
+ "_comment": "Trusted (main). Canonical sha256 (sorted-key JSON) of rules states accepted as live when no successful CI rules deployment exists yet, with their compatibility class. 'marker' = the version id carried by the rules file itself (rules_marker.py); a baseline without a marker cannot be attested without credentials, so STG Hosting stays blocked until an approved rules deploy publishes marker-bearing rules. Changes need a reviewed PR (CODEOWNERS).",
+ "sec": {
+  "baselines": {
+   "firebase-locked-mode-default (deny all)": {
+    "sha256": "015b3c9522d817bcb4544d5df22b987b57dd6aa615028779c68cd0c6903428ab",
+    "class": "locked"
+   }
+  }
+ },
+ "stg": {
+  "baselines": {
+   "staging-observed-2026-12-03 (rules/previous/staging.observed.json)": {
+    "sha256": "c9b63bdec9eb2f1ca826076daf3392538f52834ef153da10839134a3017b4805",
+    "class": "original"
+   },
+   "transitional @ e034d14 (published by scripts/staging-rules.sh)": {
+    "sha256": "90707bf9d00949061cce4b0e59f3ec2a5ec3d5026a5e510f2d0a6d4a3890baf5",
+    "class": "transitional"
+   },
+   "final @ e034d14 (published by scripts/staging-rules.sh)": {
+    "sha256": "f10c7e3af41fd824b5de873abb7ecd9b3416a68383a30f096c1a758aeec44113",
+    "class": "final"
+   }
+  }
+ }
+}

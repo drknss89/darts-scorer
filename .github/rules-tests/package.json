@@ -1,0 +1,11 @@
+{
+  "name": "darts-scorer-trusted-rules-tests",
+  "private": true,
+  "type": "module",
+  "description": "Trusted Realtime Database rules tests (D7). Emulator only (demo- project ids). Run by .github/ci/rules_test.sh with npm ci --ignore-scripts.",
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.2",
+    "firebase": "12.19.0",
+    "firebase-tools": "15.37.0"
+  }
+}

@@ -1,0 +1,32 @@
+# PROPOSED, NOT ACTIVE. Placement when approved: .github/workflows/deploy-monitor.yml on main.
+# Owner decision D5: read-only deployment monitor (cancelled/superseded/failed/missed deployments, intended vs served
+# versions). No id-token, no cloud credential, no database data, never deploys or re-runs anything. A discrepancy
+# fails the run, so GitHub notifies Ryan. LIVE is out of scope.
+name: Deployment monitor (read-only)
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  monitor:
+    if: ${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      deployments: read
+      statuses: read
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Trusted tools (this commit of main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ github.sha }}", path: trusted, sparse-checkout: .github/ci, persist-credentials: false }
+      - name: Compare intended and served versions
+        run: python3 trusted/.github/ci/deploy_monitor.py

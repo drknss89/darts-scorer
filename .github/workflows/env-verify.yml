@@ -1,0 +1,63 @@
+# PROPOSED, NOT ACTIVE. Placement when approved: .github/workflows/env-verify.yml on main (dispatch and schedule
+# only run from the default branch). Read-only. Public-log safe: no addresses, tokens, secrets or rules content.
+name: Verify non-production environments (read-only)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1"     # Mondays 09:17 UTC
+
+permissions: {}
+
+jobs:
+  verify:
+    name: Verify ${{ matrix.env }}
+    if: ${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - env: sec
+            gh_env: sec-verify
+            provider: projects/77242497342/locations/global/workloadIdentityPools/github-sec-ops/providers/github
+            sa: github-sec-verify@darts-scorer-security.iam.gserviceaccount.com
+          - env: stg
+            gh_env: stg-verify
+            provider: projects/743665199590/locations/global/workloadIdentityPools/github-stg/providers/github
+            sa: github-stg-verify@darts-scorer-staging.iam.gserviceaccount.com
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ${{ matrix.gh_env }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          sparse-checkout: .github/ci
+          persist-credentials: false
+      - name: OIDC claims
+        env:
+          EXPECT_REPOSITORY_ID: "1447799420"
+          EXPECT_REPOSITORY: drknss89/darts-scorer
+          EXPECT_EVENTS: workflow_dispatch,schedule
+          EXPECT_REF: refs/heads/main
+          EXPECT_ENVIRONMENT: ${{ matrix.gh_env }}
+          EXPECT_JOB_WORKFLOW_REF: drknss89/darts-scorer/.github/workflows/env-verify.yml@refs/heads/main
+        run: TRUSTED_SHA="$(git -C trusted rev-parse HEAD)" python3 trusted/.github/ci/check_oidc.py
+      - name: Authenticate (WIF, 5-minute token, read-only verifier)
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ matrix.provider }}
+          service_account: ${{ matrix.sa }}
+          token_format: access_token
+          access_token_lifetime: 300s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Read-only checks
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 trusted/.github/ci/verify_env.py --env "${{ matrix.env }}"
