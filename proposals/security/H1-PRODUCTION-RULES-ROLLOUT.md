@@ -1,6 +1,6 @@
 # H1: production Realtime Database rules rollout (proposal only; NOT authorized)
 
-**Status:** proposal for review (revision 21, 2026-12-08; four sections added at ChatGPT's request in comment 7521123646). Nothing here is executed. Only the plan and R0 (emulator-only tests at `e034d14`) are authorized; R1–R6 each need a separate approval.
+**Status:** proposal for review (revision 22, 2026-12-08; four sections added in revision 21 at ChatGPT's request in comment 7521123646; R0 runner made fail-closed in revision 22). Nothing here is executed. Only the plan and R0 (emulator-only tests at `e034d14`) are authorized; R1–R6 each need a separate approval.
 
 **Finding H1 (§36 of the infrastructure plan):** the production rules (`rules/previous/production.observed.json`, observed 2026-12-03) let **any signed-in user read, overwrite or delete any online game** under `/games/$code`. Anyone can create an account. `/users/$uid` is already owner-only.
 
@@ -101,7 +101,9 @@ Gaps to close in R1 (not automatable here): real Firebase latency/offline reconn
 
 ## Dependencies and open points
 - **The legacy database secrets** (M1) bypass any rules. H1 limits ordinary users, not holders of a secret.
-- **R0 has not been run yet.** The emulator and npm dependencies need network access; owner instructions are in issue #10 (revision 21). It must be run and posted before R1.
+- **R0 has not been run yet.** The emulator and npm dependencies need network access. Revision 22: run only with `inspect/owner_r22.py` (`r0-prepare`, `r0-rules`, `r0-clients`): real exit codes, positive summaries required, stop at the first failed test with diagnostics kept, private working directory (plan §41). It must be run and posted before R1.
+- **Third-party code in Cloud Shell (N2):** R0 runs npm packages, Playwright and Chromium where Ryan's Google credentials are available. Owner decision on the mitigation (plan §41.7) before R0.
+- **No test lockfile on `security-hardening-v1` (N3):** R0's transitive dependencies resolve at run time; the direct versions are checked.
 - **Java:** the Firebase emulators need a Java runtime (firebase-tools 15: JDK 21 or newer is expected [unverified]); R0 records `java -version`.
 - **Caps are provisional** until the Phase 4 measurements are re-confirmed on staging (`rules/README.md`).
 - **Independent of the I-phases**, except R1, which uses I8's staging rules path. If I8 is not yet available, R1 can use Ryan's manual staging publication (`tools/staging-rules.sh`).

@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 20 reconciles I3 (§37), proposes I4 (§38), adds the roadmap (§39, with the H1 production rules rollout proposal in `proposals/security/`) and a fail-closed key-count check. Revision 19 (docs only) adds the consolidated final security review (§36). Revision 18 (docs only) closes I2 (§34) and proposes I3 (§35). Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 22 applies ChatGPT's six required corrections to revision 21: fail-closed owner commands, stop at the first failed test, private never-deleted working directories, full SHA-512 integrity validation, dispatch-only workflows with a two-key schedule activation, and the verifier environment specification (§41). Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 20 reconciles I3 (§37), proposes I4 (§38), adds the roadmap (§39, with the H1 production rules rollout proposal in `proposals/security/`) and a fail-closed key-count check. Revision 19 (docs only) adds the consolidated final security review (§36). Revision 18 (docs only) closes I2 (§34) and proposes I3 (§35). Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -150,7 +150,7 @@ Any failure in steps 2–4 means no credential is requested.
 **If GitHub's required reviewers or admin-bypass control turn out to be unavailable or unenforced:** STOP and do not run the rules phase. The owner-controlled alternative: no CI rules identity at all; CI only tests and signs the evidence, and Ryan publishes the marked rules from Cloud Shell with `staging-rules.sh`, followed by an integrity check.
 
 ## 8. Deployment monitoring (D5)
-- `deploy-monitor.yml` runs on `main` every 6 hours and on demand. Permissions are read-only, there is no id-token, and LIVE is out of scope.
+- `deploy-monitor.yml` runs on `main` on demand; every 6 hours only after the two-key schedule activation (revision 22, §41.5). Permissions are read-only, there is no id-token, and LIVE is out of scope.
 - **Hosting targets** (STG permanent, STG preview, SEC): the six served text files are compared byte for byte with the branch head. The preview URL comes from the recorded deployment.
 - **Rules targets** (SEC, STG): the marker of the head's target file is probed without credentials (presence only, §3), plus the unresolved-write state.
 - **States:**
@@ -1657,6 +1657,7 @@ for p in darts-scorer-staging darts-scorer-security darts-scorer-c9db4; do n=0; 
 **Two workflows can start on their own after the merge (both read-only, no database access):**
 - `env-verify.yml`: weekly schedule (Monday 09:17 UTC) and dispatch. It uses `stg-verify`/`sec-verify` and the verifier identities. **Expected:** PASS, and **401/403** on database rules and data (the I4 proof).
 - `deploy-monitor.yml`: every 6 hours (minute 17) and dispatch; no `id-token`, no cloud credential; reads public state only.
+- **Revision 22: superseded.** Both now ship **dispatch-only**; schedules need a separate activation PR **and** the owner's variable (§41.5). Nothing can start on its own after the merge.
 
 **Not published by Pages:** the Pages build is Jekyll on `main` with no `.nojekyll`, and Jekyll excludes dot-directories by default **[Inference]**. One Pages rebuild of **unchanged** site content follows the merge. It also confirms L4 (`github-pages` admin bypass disabled) works.
 
@@ -1668,7 +1669,8 @@ for p in darts-scorer-staging darts-scorer-security darts-scorer-c9db4; do n=0; 
 - A3: the Pages build after the merge succeeds; the live site is unchanged (same `index.html` hash), and nothing under `.github` is served (404).
 - A4: dispatched `env-verify` PASS for SEC and STG; the verifier gets **401/403** on rules and data reads.
 - A5: `deploy-monitor` runs read-only, with no failure attributable to the change.
-- A6: no other workflow runs; no deployment except Pages.
+- A6: no other workflow runs; no deployment except Pages. (Revision 22: no workflow has a schedule trigger, so no run can appear without a dispatch.)
+- A7 (revision 22): `verifier_envs.py` PASS for `sec-verify` and `stg-verify` **before** the A4 dispatch (§41.6).
 
 ### Rollback
 - Revert the merge with a PR on `main` (same review path). The workflows disappear; the identities become unusable again.
@@ -1676,7 +1678,7 @@ for p in darts-scorer-staging darts-scorer-security darts-scorer-c9db4; do n=0; 
 - A Pages problem rolls back with the same revert.
 
 ### Risks
-- A scheduled `env-verify` uses identities that exist since I2. They have read-only scope and no database access. If unwanted, keep it disabled until the A4 dispatch.
+- ~~A scheduled `env-verify`…~~ Revision 22: removed; no schedule exists until the two-key activation (§41.5).
 - Lockfile supply chain: mitigated by the review and pinned versions, and by `npm ci` refusing an unreviewed tree.
 - Pages: an unexpected build difference; A3 checks it.
 
@@ -1713,4 +1715,68 @@ python3 proposals/infra/inspect/sa_key_counts.py; echo "exit=$?"
 
 ### I4 review-plan checks (added to §38)
 - **Pages exclusion (A3 pre-check):** `main` already has `.github/CODEOWNERS` (no workflows yet). Owner check now: `curl -s -o /dev/null -w '%{http_code}\n' https://drknss89.github.io/darts-scorer/.github/CODEOWNERS` → expect **404**; repeat after the merge for `.github/ci/rules_target.py` and `.github/rules-tests/package.json`.
-- **Scheduled workflows:** GitHub runs `schedule` triggers only from the **default branch**, so nothing runs from `infra/i4-review` (verified: the Actions run count stayed 72 after the push). After a merge: `deploy-monitor` within 6 h, `env-verify` on the next Monday 09:17 UTC. **Proposal:** disable both in Actions immediately after the merge, until the A4 dispatch, then enable them; `workflow_call` workflows never run on their own.
+- **Scheduled workflows:** GitHub runs `schedule` triggers only from the **default branch**, so nothing runs from `infra/i4-review` (verified: the Actions run count stayed 72 after the push). ~~After a merge: … disable both in Actions immediately after the merge~~ **Revision 22 replaces this manual step** with a fail-closed mechanism (§41.5); `workflow_call` workflows never run on their own.
+
+
+## 41. Revision 22: ChatGPT's six required corrections to revision 21 (approved by Ryan; nothing executed)
+**Boundaries unchanged:** no merge to `main`, deployment, live workflow run, production change, IAM change or credential rotation/deletion. **I3 stays open** (L5 evidence). **I6 stays blocked** (legacy secret dependency review).
+
+### 41.1 Fail-closed owner commands (item 1)
+- Revision 21's commands piped test output into `tail`/`grep`, so the visible exit status could be the filter's, not the test's. **Withdrawn.**
+- New runner `inspect/owner_r22.py`: runs every command **without a shell and without pipes**, writes the full output to a log, echoes summary lines only, and decides from the command's **own exit status plus a positive summary**:
+  - `node --test`: exit 0 **and** exactly one `# pass N` with N > 0 **and** `# fail 0`, no `not ok`, no cancelled/todo;
+  - client suites: exit 0 **and** the expected number of `TOTAL a/a PASS` lines (compat, phase2, phase3, phase6: 1; phase4: 3; phase4b: 2; phase5: 2), no `FAIL` line;
+  - audits are reports: exit 0 and no failure text;
+  - a missing program, a timeout or an unexpected state = **NOT VERIFIED** (exit 2), never PASS.
+- Exit status: 0 PASS, 1 FAIL, 2 not verified. Owner commands end with `; echo "exit=$?"` directly after the runner, so the printed status is the runner's.
+- `tests/run_all.sh` itself was fixed the same way: each suite runs once and its own exit status decides (it was run twice, once only for display).
+
+### 41.2 Stop at the first failed test (item 2)
+- The runner reads test output line by line. At the first `not ok`, `FAIL` or Python traceback it stops the **whole process group** (test client, emulator and browser), SIGTERM then SIGKILL after 15 s.
+- Kept for diagnosis: the full log `W/logs/<step>.log`, the suite's own `tests/out/` (screenshots, result JSON), and the last 40 log lines printed for review. Later suites are **not run**.
+- Tested: a fake suite printing `not ok` is stopped within seconds, its child process is stopped too, and the verdict is FAIL.
+
+### 41.3 Working directories (item 3)
+- No `rm -rf` anywhere. Step 0 creates one private directory: `mktemp -d "$HOME/darts-r22.XXXXXX"` (unique, mode 0700).
+- The runner refuses any other directory (must be directly under `$HOME`, named `darts-r22.*`, owned by the user, mode 0700, not a symlink) and **never reuses or overwrites** a sub-directory (`r0`, `i4`, `i4-uploaded`): if one exists, start a new working directory. Nothing is deleted; Ryan can remove old working directories himself when he chooses.
+
+### 41.4 Lockfile integrity (item 4)
+`lockfile_review.py` now requires, for every package entry, **exactly one** integrity value that is a complete SHA-512 SRI string: `sha512-` + canonical standard Base64 (86 characters + `==`), decoding to **exactly 64 bytes**, re-encoding identically. Rejected (tested): prefix-only, short/long digests (32, 63, 65 bytes), sha1/sha384, upper-case prefix, missing or extra padding, URL-safe alphabet, invalid characters, whitespace, two hashes, option suffixes, non-canonical padding bits, non-strings. `inBundle: true` entries without their own `resolved`/`integrity` are accepted (they are inside the parent's verified tarball) and counted; with their own URL they are checked normally.
+
+### 41.5 Scheduled workflows: two-key activation (item 5)
+- **I4 content is dispatch-only:** `env-verify.yml` and `deploy-monitor.yml` have **no `schedule` trigger**, so after the I4 merge nothing can start on its own (no manual disabling needed).
+- **Key 1, code:** a separate, reviewed activation PR adds only the `schedule:` lines (`workflows/activation/schedules.diff`; a test applies it and proves it changes nothing else). Allowed only after A4 and A7 pass.
+- **Key 2, owner setting:** every job also requires `github.event_name == 'workflow_dispatch'` **or** (`schedule` **and** repository variable `DARTS_SCHEDULED_CHECKS` == exactly `enabled`). An unset variable evaluates to empty, so the job is skipped. Repository variables are managed by the owner (repository admin) [per GitHub documentation; Claude's account has write only].
+- **Deactivation:** delete the variable (immediate, no PR). **Containment:** revert the activation PR.
+- `verifier_envs.py` (V5) checks the variable is **absent** until activation is approved.
+
+### 41.6 Verifier environments `sec-verify` and `stg-verify` (item 6)
+**Required configuration (each):**
+| # | Setting | Required | Why |
+|---|---|---|---|
+| V1 | Name | exactly `sec-verify` / `stg-verify`, lower case | WIF compares `assertion.environment` exactly; a job naming a missing environment makes GitHub auto-create it **unprotected** |
+| V2 | Deployment branches | **Selected branches and tags** → exactly one rule: branch `main` | only trusted, ruleset-protected code on `main` can enter the environment |
+| V3 | Protection rules | branch policy only: **no** required reviewers, **no** wait timer | read-only checks run unattended; a reviewer rule would hold every scheduled run |
+| V4 | Environment secrets / variables | **none** | credentials come only from WIF |
+| V5 | Repository variable `DARTS_SCHEDULED_CHECKS` | absent until the separately approved activation | key 2 of §41.5 |
+
+**Credential boundary (already in place, verified by tests and I2's `verify`):**
+- **WIF (I2, `darts_infra.py CONDITIONS`):** repository id **and** environment `<env>-verify` **and** ref `refs/heads/main` **and** event `workflow_dispatch`/`schedule` **and** `job_workflow_ref` = `env-verify.yml@refs/heads/main` **and** GitHub-hosted runner. Each verifier account is bound only to its own environment (`SAS`).
+- **Role:** custom `dartsReadOnlyVerifier` (list/get metadata only; no `firebasedatabase.instances.get`, no data, no auth configuration). Expected 401/403 on rules and data (A4).
+- **Keys:** none (user-managed keys counted by `sa_key_counts.py`).
+- **Workflow (`test_workflow_steps.py` VerifierBoundary):** job permissions exactly `contents: read`, `id-token: write`; no `secrets.` and no other `vars.`; OIDC claims checked before authentication; 300 s token, no credentials file, no exported variables; no persisted git credentials; after authentication only `verify_env.py` runs.
+- **Dispatch:** collaborators with write (Claude's account) can dispatch `env-verify` on `main`. That runs only the reviewed code on `main` with a read-only token; accepted, recorded here.
+
+**Status:** the two environments were **not part of I3**; per the record they do not exist yet (new finding **N1**). Creating them is a GitHub settings change and is **not authorized**. Proposal for a separate approval (prerequisite P5 of I4): Settings → Environments → New environment → `sec-verify` → Deployment branches and tags: *Selected branches and tags* → Add rule → branch `main`; no reviewers, no wait timer, no secrets or variables; then the same for `stg-verify`; then `verifier_envs.py` must PASS (A7).
+
+### 41.7 New findings
+| Id | Severity | Finding | Proposal |
+|---|---|---|---|
+| N1 | medium | `sec-verify`/`stg-verify` not created in I3; a dispatch before they exist would auto-create them unprotected (the WIF condition still limits the token to `env-verify.yml` on `main`) | P5 before any `env-verify` run; A7 |
+| N2 | medium | R0, P3 and lockfile generation run third-party code (npm packages, Playwright, Chromium, the emulator) in Cloud Shell, which holds Ryan's Google credentials (and a GitHub token while signed in) | owner decision: (a) accept, with the credentialed steps first, `gh auth logout` before any third-party step, `--ignore-scripts`; or (b) run them in a credential-free machine or container; or (c) a reviewed credential-free CI job (needs workflow approval) |
+| N3 | low | `security-hardening-v1` has no test lockfile: R0's transitive npm dependencies resolve at run time | the runner checks the three direct versions; the trusted suite on `main` (I4) uses the reviewed lockfile |
+| N4 | low | revision 21 owner commands: piped exit codes, `rm -rf`, one wrong step reference ("Step 7" for the Pages check, which was step 8) | withdrawn and replaced by §41.1–41.3 and the new steps |
+
+### 41.8 Branches
+- `infra/i4-review` at `1310b48e38b06633e71a4e92acbedf600c51e6a2` (from `91031ad`): the two workflows updated, byte-identical to `workflows/main/`; still no lockfile, no PR.
+- Owner runner constants: R0 `e034d14d018d59546967451f1174e14528f357d8`, I4 `1310b48…`.

@@ -65,7 +65,7 @@ class Static(unittest.TestCase):
         wf = load("main/deploy-monitor.yml"); job = wf["jobs"]["monitor"]
         self.assertEqual(job["permissions"], {"contents": "read", "actions": "read", "deployments": "read", "statuses": "read"})
         self.assertFalse([s for s in job["steps"] if "google-github-actions" in s.get("uses", "")])
-        self.assertEqual(set(on(wf)), {"schedule", "workflow_dispatch"})
+        self.assertEqual(set(on(wf)), {"workflow_dispatch"}, "revision 22: no schedule until the activation PR")
         self.assertNotIn("environment", job)
 
     def test_trusted_tools_pinned_to_job_workflow_sha(self):
@@ -133,6 +133,76 @@ class Static(unittest.TestCase):
         self.assertEqual(jobs["deploy"]["if"], "${{ github.event_name == 'push' }}")
         self.assertFalse([s for s in jobs["integrity"]["steps"] if "release" in s.get("run", "") or "prepare" in s.get("run", "")], "integrity never writes")
         self.assertIn("EXPECT_EVENTS", str(jobs["integrity"]["steps"])); self.assertIn("workflow_dispatch", str(jobs["integrity"]["steps"][1]["env"]["EXPECT_EVENTS"]))
+
+
+
+SCHED = ("main/env-verify.yml", "main/deploy-monitor.yml")
+GATE = "(github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.DARTS_SCHEDULED_CHECKS == 'enabled'))"
+class ScheduleActivation(unittest.TestCase):
+    """Revision 22 (ChatGPT item 5): no scheduled execution can happen after the I4 merge until a separate activation
+    PR adds the trigger AND the owner sets DARTS_SCHEDULED_CHECKS=enabled."""
+    def test_no_workflow_on_main_has_a_schedule(self):
+        for n, wf, txt in all_wf():
+            if n.startswith("main/"): self.assertNotIn("schedule", on(wf), n)
+    def test_every_job_is_gated(self):
+        for n in SCHED:
+            for j, job in load(n)["jobs"].items():
+                self.assertTrue(job["if"].startswith("${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && "), n)
+                self.assertTrue(job["if"].endswith(GATE + " }}"), "%s/%s: %s" % (n, j, job["if"]))
+    def _apply(self):
+        import shutil, subprocess, tempfile
+        d = tempfile.mkdtemp(); os.makedirs(os.path.join(d, ".github", "workflows"))
+        for n in SCHED: shutil.copy(os.path.join(WF, n), os.path.join(d, ".github", "workflows"))
+        r = subprocess.run(["git", "apply", os.path.join(WF, "activation", "schedules.diff")], cwd=d, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return {n: yaml.safe_load(open(os.path.join(d, ".github", "workflows", os.path.basename(n)))) for n in SCHED}
+    def test_activation_diff_only_adds_the_schedule_and_keeps_the_gate(self):
+        after = self._apply()
+        self.assertEqual(on(after["main/env-verify.yml"])["schedule"], [{"cron": "17 9 * * 1"}])
+        self.assertEqual(on(after["main/deploy-monitor.yml"])["schedule"], [{"cron": "17 */6 * * *"}])
+        for n in SCHED:
+            before = load(n); a = after[n]
+            self.assertEqual(a["jobs"], before["jobs"], n + ": jobs (and their gate) unchanged by activation")
+            self.assertEqual({k: v for k, v in on(a).items() if k != "schedule"}, on(before))
+    def test_gate_semantics(self):
+        # GitHub evaluates an unset variable as ''. Only the exact value 'enabled' lets a scheduled event run.
+        def runs(event, var):
+            return event == "workflow_dispatch" or (event == "schedule" and var == "enabled")
+        self.assertFalse(runs("schedule", "")); self.assertFalse(runs("schedule", "true")); self.assertFalse(runs("schedule", "Enabled"))
+        self.assertTrue(runs("schedule", "enabled")); self.assertTrue(runs("workflow_dispatch", ""))
+        self.assertFalse(runs("push", "enabled")); self.assertFalse(runs("pull_request", "enabled"))
+
+class VerifierBoundary(unittest.TestCase):
+    """Revision 22 (ChatGPT item 6): the verifier job's credential boundary in the workflow itself."""
+    def test_env_verify_job(self):
+        txt = open(os.path.join(WF, "main/env-verify.yml")).read(); job = load("main/env-verify.yml")["jobs"]["verify"]
+        self.assertNotIn("secrets.", txt); self.assertNotIn("vars.", txt.replace("vars.DARTS_SCHEDULED_CHECKS", ""))
+        self.assertEqual(job["permissions"], {"contents": "read", "id-token": "write"})
+        self.assertEqual(job["environment"], "${{ matrix.gh_env }}")
+        inc = job["strategy"]["matrix"]["include"]
+        self.assertEqual([(x["env"], x["gh_env"]) for x in inc], [("sec", "sec-verify"), ("stg", "stg-verify")])
+        for x in inc:
+            self.assertEqual(x["sa"].split("@")[0], "github-%s-verify" % x["env"])
+        steps = job["steps"]; names = [s.get("uses", s.get("run", "")) for s in steps]
+        oidc = next(i for i, s in enumerate(names) if "check_oidc.py" in s); auth = next(i for i, s in enumerate(names) if "google-github-actions/auth@" in s)
+        self.assertLess(oidc, auth)
+        env = steps[oidc]["env"]
+        self.assertEqual(env["EXPECT_ENVIRONMENT"], "${{ matrix.gh_env }}"); self.assertEqual(env["EXPECT_REF"], "refs/heads/main")
+        self.assertEqual(env["EXPECT_JOB_WORKFLOW_REF"], "drknss89/darts-scorer/.github/workflows/env-verify.yml@refs/heads/main")
+        a = steps[auth]["with"]
+        self.assertEqual(a["access_token_lifetime"], "300s"); self.assertIs(a["create_credentials_file"], False); self.assertIs(a["export_environment_variables"], False)
+        self.assertIn("persist-credentials", steps[0]["with"]); self.assertIs(steps[0]["with"]["persist-credentials"], False)
+        for s in steps[auth + 1:]:
+            self.assertNotIn("uses", s); self.assertTrue(s["run"].startswith("python3 trusted/.github/ci/verify_env.py"), s)
+    def test_wif_condition_binds_verify_envs_to_env_verify_on_main(self):
+        import sys; sys.path.insert(0, os.path.join(HERE, "..", "setup")); import darts_infra as D
+        for key in ("stg", "sec"):
+            c = D.CONDITIONS[key]; env = "%s-verify" % key
+            part = [x for x in c.split(" || ") if "'%s'" % env in x]
+            self.assertEqual(len(part), 1, c)
+            self.assertIn("assertion.ref == 'refs/heads/main'", part[0]); self.assertIn("env-verify.yml@refs/heads/main", part[0])
+            self.assertIn("'workflow_dispatch', 'schedule'", part[0]); self.assertIn("runner_environment == 'github-hosted'", part[0])
+            self.assertEqual(D.SAS["github-%s-verify" % key][2], [env])
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

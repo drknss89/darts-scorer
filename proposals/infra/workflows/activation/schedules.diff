@@ -1,0 +1,30 @@
+Activation PR content (revision 22): NOT authorized, NOT part of I4. Apply only in a separate, reviewed PR after
+I4 is merged, the verifier environments pass verifier_envs.py, and the A4 dispatch passed. Scheduled jobs still do
+not run until the owner also sets the repository variable DARTS_SCHEDULED_CHECKS=enabled (both are required).
+
+diff --git a/.github/workflows/deploy-monitor.yml b/.github/workflows/deploy-monitor.yml
+index 1c98761..9fcc781 100644
+--- a/.github/workflows/deploy-monitor.yml
++++ b/.github/workflows/deploy-monitor.yml
+@@ -9,6 +9,8 @@ name: Deployment monitor (read-only)
+ # trigger (proposals/infra/workflows/activation/schedules.diff) AND (2) the repository variable DARTS_SCHEDULED_CHECKS
+ # set to exactly `enabled` by the owner. Either missing = no scheduled job runs. Deactivation: delete the variable.
+ on:
++  schedule:
++    - cron: "17 */6 * * *"
+   workflow_dispatch: {}
+ 
+ permissions: {}
+diff --git a/.github/workflows/env-verify.yml b/.github/workflows/env-verify.yml
+index fc99e28..1d5e4d8 100644
+--- a/.github/workflows/env-verify.yml
++++ b/.github/workflows/env-verify.yml
+@@ -8,6 +8,8 @@ name: Verify non-production environments (read-only)
+ # set to exactly `enabled` by the owner. Either missing = no scheduled job runs. Deactivation: delete the variable.
+ on:
+   workflow_dispatch:
++  schedule:
++    - cron: "17 9 * * 1"     # Mondays 09:17 UTC
+ 
+ permissions: {}
+ 
