@@ -1,9 +1,21 @@
-# A1: controlled first activation of `emulator-deps-prepare` (PROPOSAL ONLY, NOT AUTHORIZED TO RUN)
+# A1: controlled first activation of `emulator-deps-prepare` (PROPOSAL ONLY, NOT AUTHORIZED TO RUN), Revision 2
 
 **Scope:** one owner dispatch of `.github/workflows/emulator-deps-prepare.yml` on `main` at
 `17943c79166289b8d3bad39ec0be99b4abd87632`.
 
-Nothing here has been done. Executing it requires **separate, explicit owner approval**.
+Nothing here has been done.
+
+**Revision 2** (ChatGPT review 7531371804). R2 changes only this document: no code, no workflow and no settings.
+1. **Variable deletion is not a control** for runs that are already queued or for re-runs. Documented GitHub behaviour is separated from unverified behaviour (§4.0). Any unexpected queued or running run is explicitly cancelled, and its terminal state is verified. The R2 text also covers re-run actor privileges and the uncertainty about when the variable value is read.
+2. **Cleanup on cancellation, forced termination or job timeout:** `always()` is not guaranteed there. The plan separates *attempted* from *verified* cleanup, and fails closed on any missing evidence (§5).
+3. **The time limits are manual:** the 15-minute limit is not enforced by anything. R2 adds recovery for browser or network loss, an explicit owner fallback, deletion of the variable right after the gate passes *or on any uncertainty*, and **no retries** (§4).
+4. **The tests workflow *can start*** while the shared gate is enabled, even though target validation then stops it. Dispatching it is not authorized (§4.3).
+5. **The artifact is handled as an untrusted archive:** its contents are never executed (§7).
+
+**Labels used in R2:**
+- **[GH-doc]:** stated in GitHub's documentation (URL given).
+- **[repo]:** read from the workflow files on `main`.
+- **[unverified]:** not documented, or not checked by Claude. The plan does not rely on it. Executing it requires **separate, explicit owner approval**.
 
 **Not part of A1:**
 - the tests workflow;
@@ -12,7 +24,7 @@ Nothing here has been done. Executing it requires **separate, explicit owner app
 - Firebase or deployment;
 - C2.
 
-## 0. No-drift baseline (Claude, read-only, 2026-12-08)
+## 0. No-drift baseline (Claude, read-only, 2026-12-08; re-checked for R2: unchanged)
 
 **Repository state:**
 
@@ -113,120 +125,193 @@ Both match `C1-REVIEW.md`.
 5. **Archive window:** the R30 archive check-to-rename window is irrelevant in A1, because A1 never installs a binary.
 6. **Cleanup after a filesystem failure** is best effort. The runner is ephemeral and is discarded after the job.
 
-## 4. Owner UI steps (only after separate approval)
+## 4. Owner procedure (only after separate approval)
 
-**Preflight**, about 2 minutes. Stop if any answer is unexpected.
-1. **`main` has not moved.** On the repo page, `main` shows commit `17943c7` ("Merge pull request #17…"). If it has moved, **stop** and ask for a re-check.
-2. **Nothing is running.** Under **Actions**, nothing is *Queued* or *In progress*. In particular, no `Emulator …` run.
-3. **No variables exist.** Under **Settings → Secrets and variables → Actions → Variables**, *Repository variables* is empty.
-4. **Note the run count** on the Actions page (currently 73, plus any Pages runs since).
+### 4.0 Gate semantics: what is documented and what is not
 
-**Enable, dispatch, disable.** Target window: **under 10 minutes**; hard limit **15 minutes**.
+**Documented by GitHub:**
 
-5. **Set the variable.** In **Settings → Secrets and variables → Actions → Variables → New repository variable**, set:
-   - Name: `DARTS_EMULATOR_CI`
-   - Value: `enabled` (lower case, no spaces).
+| # | Statement | Source |
+|---|---|---|
+| D1 | A job's `if` is processed by GitHub Actions, and the job is sent to a runner only if the result is true. | [GH-doc] https://docs.github.com/en/actions/reference/workflows-and-actions/contexts (context availability) |
+| D2 | `jobs.<job_id>.if` can use `vars`. | [GH-doc] same page |
+| D3 | A re-run uses the **same `GITHUB_SHA` and `GITHUB_REF`** as the original event. | [GH-doc] https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs |
+| D4 | A re-run uses the **privileges of the actor who triggered the original run**, not those of the person re-running it. `github.triggering_actor` is the person who started the re-run. | [GH-doc] same page; https://github.blog/changelog/2022-07-19-differentiating-triggering-actor-from-executing-actor |
+| D5 | People with **write** permission can re-run. Re-runs are possible **up to 30 days** after the original run, at most 50 times. A run **cannot be re-run while its workflow is disabled**. | [GH-doc] re-run page (GHES mirrors of the same text) |
+| D6 | A concurrency group has at most one running and one pending item. A newly pending item **cancels the existing pending item**, unless `queue: max` is set (it is not set here). | [GH-doc] https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency |
+| D7 | Every hosted job runs on a **new VM that is decommissioned** when the job ends. | [GH-doc] https://docs.github.com/en/actions/how-tos/manage-runners/github-hosted-runners/use-github-hosted-runners |
 
-   Note the time.
-6. **Start the run.** Under **Actions**, open **"Emulator dependencies - prepare for review (credential-free)"**, then **Run workflow**. Choose **Branch: main**, then **Run workflow**.
-7. **Confirm it started.** Open the new run and wait until the job **`prepare`** shows **In progress** (the spinner). This confirms the job-level gate was evaluated and passed. A running job does not re-read the variable.
-8. **Delete the variable immediately.** In **Settings → … → Variables**, delete `DARTS_EMULATOR_CI` and confirm the list is empty. Note the time. The run continues by itself, for up to 90 minutes.
+**Not documented, or not verified:**
 
-**If the job shows Skipped:** the gate was not met (wrong value or branch, for example). Go to step 8, then stop and report. **Do not** try again without a new approval.
-
-**If the job sits in Queued for more than 5 minutes:** go to step 8, cancel the run, and report.
-
-## 5. Timeout, cancellation and failure handling
-
-**How each outcome ends:**
-
-| Situation | What happens automatically | Evidence | Owner action |
+| # | Question | Status | How the plan handles it |
 |---|---|---|---|
-| All steps exit 0, cleanup verified, files valid | class **PASS** | artifact `emulator-prepare-pass-<run_id>-<attempt>` | §7 review |
-| A workload step fails, or a file is absent or invalid, after verified cleanup | class **DIAGNOSTIC** | artifact `emulator-prepare-diagnostic-…`, with `status.json` stating **"DIAGNOSTIC - NOT ACCEPTABLE AS PASSING EVIDENCE"** | report; never accepted as passing |
-| A step times out or is interrupted (exit 124 or 137, or the runner exits with 3) | `Excluded` | **nothing is published** | report the run URL and failed step |
-| Isolation proof fails or is inconclusive (exit 97, or 1 or 2 from the checker) | the step fails and later workload steps do not run | DIAGNOSTIC at most | report; **do not re-run** |
-| Cleanup could not be verified | the `ev` and upload steps do not run | none | report |
-| Owner presses **Cancel workflow** | `collect` and `clean` still run (`always()`); `ev` and upload are skipped (`!cancelled()`) | none | report |
-| Job reaches its 90-minute timeout | the job is cancelled by GitHub; same as a cancel | none | report |
+| U1 | **When is `vars.DARTS_EMULATOR_CI` read** for a job that waits in the concurrency queue? At dispatch, at queue entry, or when the job is assigned? | **[unverified]** | Do not rely on deleting the variable to stop a run that is already queued: **cancel it**. |
+| U2 | **Does a re-run read the variable's *current* value or a snapshot** from the original attempt? | **[unverified]** | **No re-runs**, and any re-run that appears is **cancelled**. |
+| U3 | **Does a running job ever re-read `vars`?** | Not for this workflow: **no step uses `vars`** [repo]. The only use is the job `if` (D1). | — |
 
-**Owner action in every case:**
-- check that `DARTS_EMULATOR_CI` is already deleted (step 8);
-- **do not** use **Re-run**;
-- post the run URL and its conclusion to issue #10.
+**What follows for the gate:**
+- **Re-runs:** by D3 and D4, a re-run by any user with write access passes the `triggering_actor` check **only if that user is `drknss89`**. Its outcome then depends on U2. The re-run privileges would be the original actor's: `contents: read` only, no secrets.
+- **Who can dispatch:** any user other than `drknss89` with write access can dispatch, but their job is **skipped** by the actor check. A dispatch from any ref other than `main` is skipped by the ref check.
+- **Emergency fallback E2 (§4.4):** **Actions → the workflow → ⋯ → Disable workflow** stops new runs and re-runs (D5). It is an owner-only action, used only if deleting the variable or cancelling a run cannot be done.
 
-## 6. Guaranteed manual cleanup checklist
+### 4.1 Preflight (owner, about 2 minutes; stop on any unexpected answer)
+1. **`main` has not moved:** `main` shows `17943c7` ("Merge pull request #17…"). If it has moved, **stop**.
+2. **Nothing is running:** the Actions list has **nothing Queued, Waiting or In progress**. Wait if a Pages run is in progress.
+3. **Both workflows are idle:**
+   - "Emulator dependencies - prepare for review (credential-free)" has **0 runs**;
+   - "Emulator tests - R0 and P3 (credential-free)" has **0 runs**;
+   - neither is disabled.
+4. **No variables exist:** **Settings → Secrets and variables → Actions → Variables → Repository variables** is **empty**.
+5. **A second way in is ready:** the GitHub app or a browser on a **second device** (for example the phone), signed in, open on that same Variables page. This is the recovery path in §4.4.
+6. **Write down** the time and the current Actions run count.
 
-Do this **after every outcome**: success, failure, skip, cancel or timeout. The variable should already be gone after step 8; this list confirms it.
+### 4.2 Enable, dispatch, disable
+The time limits in this section are **manual. Nothing enforces them.**
+- **Target:** the variable exists for under 5 minutes.
+- **Hard limit:** 15 minutes. On reaching it, follow §4.4 even if everything looks fine.
 
-1. **No variables remain.** Under **Settings → Secrets and variables → Actions → Variables**, *Repository variables* is **empty**: `DARTS_EMULATOR_CI` absent and `DARTS_SCHEDULED_CHECKS` absent.
-2. **Only one new emulator run.** The Actions run count equals the count at step 4 **+ 1**, apart from any Pages runs. The only new non-Pages run is this prepare run.
-3. **The tests workflow never ran.** **"Emulator tests - R0 and P3"** still has **0 runs**.
-4. **Nothing else changed:**
-   - **Environments:** unchanged from before. A1 creates none.
-   - **Secrets:** unchanged.
-   - **Settings:** unchanged.
-   - **Branches:** `main` is still `17943c7` (the run does not push; `contents: read`).
-5. **Nothing left running:** no run is *Queued* or *In progress*.
-6. **Record:** post the run URL, its conclusion, the enable and delete times, and the answers to 1–5 to issue #10.
+1. **Set the variable:** **New repository variable**, `DARTS_EMULATOR_CI` = `enabled`. Note the time **T0**.
+2. **Dispatch once:** **Actions → Emulator dependencies - prepare… → Run workflow → Branch: main → Run workflow.** Press it **once**. If nothing seems to happen, **do not press again**: refresh the page and look for the run (§4.4 R1).
+3. **Find the run:** a new run appears. Open it.
+4. **Delete the variable as soon as either of these happens:**
+   - the job **`prepare`** shows **In progress** (D1: the gate was evaluated and passed); or
+   - **anything is uncertain:** the job is still Queued after 2 minutes, two runs appeared, the job shows Skipped, the page will not load, or you are interrupted.
 
-**Optional command-line check:** with `gh`, run `gh variable list -R drknss89/darts-scorer` and expect no output, and `gh run list -R drknss89/darts-scorer -L 5`.
+   To delete it, go to **Settings → … → Variables**, delete `DARTS_EMULATOR_CI`, and confirm the list is empty. Note the time **T1**.
+5. **Check for extra runs:** look at the Actions list again. If **any run other than the one intended** is Queued, Waiting or In progress (a second prepare run, any `Emulator tests` run, or a re-run attempt), **cancel it** and confirm its terminal state (§4.4 R3).
+6. **If the intended job was Skipped, or never started:** cancel the run if it is not finished, then **stop and report**. **No retry**: a new attempt needs a new approval.
 
-Claude can independently check items 2, 3 and 5 and the branch state. Claude **cannot** read variables or environments: those endpoints return 403 from this session, so items 1 and 4 (environments) are owner-attested.
+**Once the variable is deleted (step 4),** the intended run continues on its own, for up to 90 minutes. The owner only watches it.
 
-## 7. Artifacts, retention and independent review criteria
+### 4.3 The tests workflow while the gate is enabled
+- **It can start:** `emulator-tests.yml` has the **same job gate** [repo]. If it is dispatched by `drknss89` while the variable exists, its job **starts on a runner**.
+- **What it does then:**
+  - it checks out the trusted tools;
+  - `ci_targets.py tests` **stops** (`main` has no reviewed `.github/ci-tests/r0/package-lock.json` or `requirements.txt`, and `binaries` is `null`);
+  - every later step is skipped. The `collect`, `clean`, `ev` and upload steps require `steps.sandbox.outcome == 'success'`, and the sandbox step never ran [repo].
+- **Nothing third-party runs, but it would still be a real run on a runner.** It is **not authorized**. If one appears, **cancel it** (§4.2 step 5) and report it as a deviation.
 
-**Retention:**
-- The artifact is kept **14 days** (`retention-days: 14`).
-- The owner downloads the zip from the run page **within that window** and records its sha256 (PowerShell: `Get-FileHash <zip> -Algorithm SHA256`).
-- Keep the zip until the review is complete. After the review, the artifact may be left to expire.
-- The public run log needs no action. It holds no workload output, by design.
+### 4.4 Recovery and fallback
+| ID | Situation | Owner action |
+|---|---|---|
+| R1 | Browser crash, page error, or not sure whether the dispatch was sent | **Do not dispatch again.** From either device, open the Actions list. **No run:** delete the variable, stop, report. **One run:** carry on from §4.2 step 4. **Two or more runs:** delete the variable, keep the **oldest** prepare run, cancel the others (R3). |
+| R2 | Network or device lost while the variable exists | On the **second device** (§4.1 step 5): delete the variable **first**, then review the Actions list as in R1. Optional command line: `gh variable delete DARTS_EMULATOR_CI -R drknss89/darts-scorer`. |
+| R3 | A run must be cancelled | Open the run → **Cancel workflow**. A cancelled run is not finished until it shows **Cancelled** (completed). [GH-doc] Cancellation re-evaluates step conditions, lets `always()` steps run, and **forcibly terminates** whatever is still running after a **5-minute** cancellation timeout: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-cancellation. If a run is **still not Completed 10 minutes after the cancel**, record it as **stuck**, do not start anything else, and report. GitHub notes that self-service cancellation may not clear a stuck run, and that a stuck run in a concurrency group can block that group. |
+| R4 | The variable cannot be deleted, or a run cannot be cancelled (UI failing on both devices) | **Emergency fallback E2:** **Actions → each emulator workflow → ⋯ → Disable workflow**. This blocks new runs and re-runs (D5). Report it. Re-enabling either workflow later needs approval. |
+| R5 | Unsure about anything, at any point | Delete the variable first. Then cancel every emulator run that is not already completed. Then report. **No retries.** |
 
-**Expected contents** (allowlist; anything else is reported by name class only, never read):
-- `status.json`: the class, workload steps and their exits, and per-file validation;
-- `r0-package-lock.json` and `rules-tests-package-lock.json` (≤ 8 MiB each);
-- `requirements.txt` (≤ 64 KiB, hashed);
-- `binaries-candidates.json`: name, URL, final URL, sha256, size, provenance per binary;
-- `chromium-origin-comparison.json`.
+## 5. Timeout, cancellation and failure: attempted vs verified cleanup
 
-**A1 counts as PASS evidence only if all of these hold:**
-1. **Run integrity:**
-   - the run is on `main` at `17943c7`, triggered by `drknss89`, via `workflow_dispatch`, with **attempt 1** (no re-runs);
-   - the run conclusion is *success*, and the artifact name contains `-pass-` with `status.json` class **PASS**;
-   - all five workload steps (`locks`, `deps`, `discover`, `candidates`, `compare`) exited 0, and cleanup was verified for each.
-2. **Isolation:** the public log shows the isolation proofs passed, with no UNVERIFIED and no inconclusive results.
-3. **Public log is clean:** no tokens, no environment dumps, no package output (only the expected fixed messages).
-4. **Artifact integrity:** the artifact sha256 is recorded, and its files match their `status.json` entries.
-5. **Lockfiles reviewed** with `lockfile_review.py`:
+### 5.1 The two kinds of cleanup
+- **Attempted cleanup:**
+  - the `collect` and `clean` steps run under `if: always() && steps.sandbox.outcome == 'success'`, and `ci_run.sh` has its own traps (INT/TERM/HUP) and timeouts;
+  - on cancellation these steps *may* run, but only until GitHub's **5-minute** cancellation timeout, after which everything is **forcibly terminated** (§4.4 R3);
+  - a job timeout is reported by GitHub as a cancellation of the job [GH-doc, workflow syntax `timeout-minutes`: "automatically cancels it"]. **Whether `always()` steps get time after a job timeout is [unverified].**
+  - **A forced termination or a lost runner gives no guarantee at all.**
+- **Verified cleanup:** **only** when the `clean` step **succeeded**, which means `cleanup_verify.py` confirmed every started sandbox step, **and** a published `status.json` records it.
+- **Anything else** is *unverified* (never assumed). This applies even if the attempted cleanup probably ran.
+- **What this means for safety:** there is no persistent machine to clean. Each job runs on a **fresh VM that is decommissioned** afterwards (D7), and A1 holds **no secrets or cloud credentials**. Unverified cleanup therefore affects **evidence**, not exposure.
+
+### 5.2 Outcome table (fail closed)
+| Outcome | Cleanup | Evidence | A1 result |
+|---|---|---|---|
+| All steps exit 0; `clean` succeeded; files valid; `status.json` says PASS | **verified** | `emulator-prepare-pass-<run_id>-1` | candidate PASS; §7 review decides |
+| A workload step failed, or a file is absent or invalid, but `clean` succeeded | **verified** | `emulator-prepare-diagnostic-…`; `status.json` says **"DIAGNOSTIC - NOT ACCEPTABLE AS PASSING EVIDENCE"** | **FAIL** (diagnostic only) |
+| Isolation proof failed or was inconclusive | verified or unverified | DIAGNOSTIC at most | **FAIL** |
+| Step timeout or interruption (exit 124 or 137; runner exit 3) | as recorded | **none** (`Excluded`) | **FAIL** |
+| Cancelled by the owner or by concurrency | **attempted, unverified** | none (`!cancelled()`) | **FAIL** |
+| Job timeout (90 minutes), forced termination, or lost runner | **unverified** | none | **FAIL** |
+| Run completed but **no artifact**, artifact expired, `status.json` missing or unreadable, the zip fails §7.1, or the run conclusion and `status.json` disagree | unverified | missing or invalid | **FAIL** |
+
+**No outcome other than the first row can count as PASS.** In every row:
+- **no re-run and no retry**;
+- §6 is completed;
+- the run URL, conclusion, T0 and T1 are reported.
+
+## 6. Mandatory manual cleanup and verification checklist (after every outcome)
+1. **No variables remain:** **Settings → Secrets and variables → Actions → Variables** is empty (`DARTS_EMULATOR_CI` and `DARTS_SCHEDULED_CHECKS` absent). Record T1.
+2. **Every emulator run is finished:** every `Emulator …` run shows **Completed** with a conclusion (Success, Failure, Cancelled or Skipped). None is Queued, Waiting or In progress. Any run that is not finished goes through §4.4 R3.
+3. **Exactly the intended runs exist:**
+   - **one** prepare run, attempt **1**;
+   - **zero** tests runs, or the only ones present are **cancelled** deviations, which are reported;
+   - every other new run is a Pages run.
+4. **No re-run:** the run page shows no "Attempt #2" or higher.
+5. **Nothing else changed:**
+   - environments and secrets unchanged;
+   - no workflow disabled, or E2 is reported if it was used;
+   - `main` is still `17943c7`.
+6. **Report to issue #10:**
+   - the run URL;
+   - the conclusion;
+   - T0 and T1;
+   - the §5.2 row that applies;
+   - answers to items 1–5;
+   - any deviation, and any use of R1–R5.
+
+**Afterwards, Claude independently checks** items 2–4 and `main`. The variables and environments remain **owner-attested**, because those APIs return 403 from Claude's session.
+
+## 7. Artifacts: untrusted handling, retention and review criteria
+
+### 7.1 Untrusted-archive procedure
+**The zip is untrusted input. Nothing in it is ever executed, installed or opened by an application that could run it.** Its contents were produced from third-party registries.
+1. **Download it into an empty folder** of its own, for example `C:\a1-review\`. Do not extract it anywhere else.
+2. **Hash it before opening:** `Get-FileHash .\<zip> -Algorithm SHA256`. Record the hash.
+3. **List the entries without extracting:**
+   ```
+   Add-Type -A System.IO.Compression.FileSystem
+   [IO.Compression.ZipFile]::OpenRead("$PWD\<zip>").Entries | Select FullName,Length
+   ```
+   It must show **only** these entry names, each with no folder, no `..` and no absolute path:
+   - `status.json`;
+   - plus, depending on the run, some of `r0-package-lock.json`, `rules-tests-package-lock.json`, `requirements.txt`, `binaries-candidates.json`, `chromium-origin-comparison.json`.
+
+   Sizes must be within the bounds in §7.3. **Anything else means stop: FAIL, and do not extract.**
+4. **Only then extract** into a sub-folder.
+5. **Read the files as text or JSON only.** Use a plain text viewer, or `Get-Content`, or the JSON tooling below.
+   - **Never** run `npm install`, `pip install`, `npm ci` or any script against these files.
+   - **Never** open the URLs they contain in a browser that is signed in.
+   - **Never** download the listed binaries from those URLs.
+6. **Claude's review copy:** if Claude reviews the zip (for example the owner attaches it), Claude does the same:
+   - it goes into a new empty directory;
+   - its entries are listed and checked **without extracting** (Python `zipfile` run with `-I` from a different directory);
+   - only text is parsed;
+   - nothing is installed or executed.
+
+### 7.2 Retention
+- **Keep window:** the artifact is kept for **14 days**. The owner downloads it **within 2 days** of the run, so the review is not lost to expiry.
+- **Missing artifact:** if it is missing or expired before §7.1 has been done, the result is **FAIL** (§5.2).
+- **Afterwards:** keep the zip and its sha256 until the review closes. The copy on GitHub may then be left to expire.
+
+### 7.3 Independent review criteria (all must hold for PASS)
+1. **Run identity:** `main` @ `17943c7`, `workflow_dispatch`, `drknss89`, **attempt 1**, conclusion success. §6 complete, with no unexplained deviation.
+2. **Artifact and class:** the artifact name contains `-pass-`, and `status.json` gives class **PASS**. All five workload steps (`locks`, `deps`, `discover`, `candidates`, `compare`) exited 0, with cleanup **verified** for each.
+3. **Archive checks:** §7.1 passed. Entry names and sizes are within these bounds:
+   - lockfiles ≤ 8 MiB each;
+   - `requirements.txt` ≤ 64 KiB;
+   - each JSON ≤ 64 KiB.
+
+   The sha256 is recorded.
+4. **Public log:** the isolation proofs passed, with nothing UNVERIFIED or inconclusive. There are no tokens, no environment dumps and no workload output.
+5. **Lockfiles reviewed** (`lockfile_review.py`, run **by Claude on the extracted text in an isolated directory**):
    - registry URLs only;
-   - integrity hashes on every entry;
-   - no `git`, `file:` or tarball-URL dependencies;
-   - versions consistent with the R0 and I4 manifests.
-6. **Binary candidates:** every first URL and final URL is inside `binary_hosts`, every candidate has sha256 and size, and the provenance type is stated.
-7. **Chromium comparison:** a mismatch is reported, not hidden.
-8. **Cleanup checklist:** §6 is complete, with the variable absent afterwards.
+   - integrity on every entry;
+   - no `git:`, `file:` or tarball-URL dependencies;
+   - consistent with the R0 and I4 manifests.
+6. **Binary candidates:** every first URL and final URL is inside `binary_hosts`. Each candidate has sha256, size and a stated provenance type.
+7. **Chromium comparison:** the result is reported as found, whether it matched or not.
 
-**What PASS leads to:** a PASS here is **input** to the next phase, not trust. Populating `i4_test_sha`, `binaries`, the reviewed R0 lockfile and `requirements.txt` on `main` is a **separate code-owner PR**, and so is any tests-workflow activation. Each needs its own approval.
+**A PASS is input to the next phase, not trust.** Changing `targets.json` or the reviewed lockfiles on `main`, and any activation of the tests workflow, are separate code-owner PRs, each with its own approval.
 
-## 8. Gate behaviour: re-runs and concurrent dispatches
-
-**Re-runs:**
-- **Re-run jobs / Re-run failed jobs** re-evaluates the job `if`, with the **same commit and ref** as the original run and the **re-running user** as `triggering_actor`, and it reads the variable **as it is at re-run time**.
-- **With the variable deleted:** a re-run is **skipped**.
-- **While the variable exists:** a re-run by `drknss89` would run again.
-- **Plan:** **no re-runs.** Any second attempt is a **new dispatch under a new approval**. The `-<attempt>` suffix in the artifact name makes any re-run visible.
-
-**Concurrent dispatches:**
-- Both C1 workflows share the concurrency group `darts-emulator-ci` with `cancel-in-progress: false`. At most **one** run executes. A second dispatch waits as *pending*, and a third replaces (cancels) the pending one. A running job is never cancelled by a newer dispatch.
-- **Within the A1 window:**
-  - a stray second prepare dispatch would only queue;
-  - deleting the variable before it starts makes its job **skip** when it is evaluated;
-  - a tests dispatch would stop in `ci_targets.py`.
-- **Plan:** exactly one dispatch, and preflight step 2 ensures nothing else is queued.
-
-**Other actors and branches:**
-- only users with write access can dispatch;
-- any actor other than `drknss89`, or any ref other than `main`, makes the job skip, even while the variable is set.
+## 8. Concurrency and re-runs: summary
+- **Concurrency:** both C1 workflows share the group `darts-emulator-ci`, with `cancel-in-progress: false` and no `queue: max` [repo].
+  - **Running item:** at most **one runs**, and it is never cancelled by a newer dispatch.
+  - **Pending item:** a newer pending item **cancels the older pending one** (D6).
+  - **Duplicates:** a stray duplicate dispatch therefore queues, and may displace another pending run. In either case the plan **cancels it explicitly** (§4.2 step 5). The plan does not rely on the variable having been deleted, because of U1.
+- **Re-runs:**
+  - the plan contains **none**;
+  - any re-run that appears is **cancelled** (§4.4 R3) and reported (§6 item 4);
+  - variable deletion is **not** relied on to stop it (U2);
+  - workflow disable (E2) is the documented block (D5).
 
 ## 9. Fixture-test gap (`env_isolation_check.py`)
 
