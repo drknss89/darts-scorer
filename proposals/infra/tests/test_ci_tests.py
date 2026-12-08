@@ -258,6 +258,16 @@ class Manifest(unittest.TestCase):
             got = subprocess.run(["git", "hash-object", f], capture_output=True, text=True).stdout.strip()
             self.assertEqual(got, blob, path); self.assertEqual(sum(1 for _ in open(f, "rb")), int(n), path)
 
+class C1Review(unittest.TestCase):
+    def test_review_table_current(self):
+        t = open(os.path.join(HERE, "..", "c1", "C1-REVIEW.md")).read()
+        rows = re.findall(r"^\| `([^`]+)` \| `([^`]+)` \| `([0-9a-f]{64})` \|$", t, re.M)
+        self.assertEqual({d: src for d, src, _ in rows}, C1_MAP)
+        for d, src, h in rows:
+            self.assertEqual(hashlib.sha256(open(os.path.join(HERE, "..", src), "rb").read()).hexdigest(), h, d)
+        dh = hashlib.sha256(open(os.path.join(HERE, "..", "c1", "C1-review.diff"), "rb").read()).hexdigest()
+        self.assertIn(dh, t, "diff sha256 in the review materials is current")
+
 class Cleanup(unittest.TestCase):
     def test_integration_script_is_opt_in(self):
         env = {k: v for k, v in os.environ.items() if k != "DARTS_CI_INTEGRATION"}

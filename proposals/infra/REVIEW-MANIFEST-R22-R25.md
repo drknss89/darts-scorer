@@ -45,8 +45,9 @@
 | `workflows/main/env-verify.yml` | `fc99e28873c6a097d3450488201a78ba786761b8` | 65 | dispatch-only verifier workflow (I4 content) | 22 |
 | `workflows/main/deploy-monitor.yml` | `1c98761d1acb5741916231403d5cc036d86e8501` | 34 | dispatch-only monitor (I4 content) | 22 |
 | `workflows/activation/schedules.diff` | `4652c0877ca5608fc80baa6a80be24fa6f3581c9` | 30 | two-key schedule activation (separate PR, not authorized) | 22 |
+| `c1/C1-REVIEW.md` | `f9ed4db519627b1171b392950d9df1a08971c7ae` | 107 | C1 review materials: file table with sha256, gate, draft PR text, checklist, merge checks, E1/E2 conditions | 27 |
 | `c1/C1-review.diff` | `08b3a3aa78a2083828c165bb7c9f8567a3c2dae8` | 1809 | C1 placement diff against main 9ce2bc5 (review only) | 25 |
-| `tests/test_ci_tests.py` | `0d175eabb9e3903c23ae818a186316d8c6af8dce` | 671 | CI static + adversarial tests (57) | 23-25 |
+| `tests/test_ci_tests.py` | `e859b0192197c76febf4c37bac166e286cd07301` | 681 | CI static + adversarial tests (58) | 23-25 |
 | `tests/integration_ci_run.sh` | `a922f523efcd235f0464451baa84c60769c0d6b1` | 76 | opt-in local integration (root, throwaway container): 10 scenarios | 25 |
 | `tests/test_owner_r22.py` | `b0ef992f8c6a12d4bf4ec1180b16db78e380ffe0` | 117 | option B runner tests (15) | 22-23 |
 | `tests/test_lockfile.py` | `eb8f21bb2f85bda872b680a984269111ea1f048d` | 76 | lockfile tests (8) | 21-23 |
@@ -116,7 +117,7 @@
 | **R27** Chromium option B: exact Google-origin vs Playwright-CDN comparison, pinned version/platform, owner-independent sha256 + size, fail closed, common-origin limits | `fetch_binaries.py compare`, prepare step, `evidence_publish.py` `v_comparison`, plan §46 | `test_ci_tests.py` OptionB, Publish |
 
 ## 5. Evidence classes (do not mix)
-- **Local unit and adversarial tests:** `tests/run_all.sh` → 358 pass, 20 suites (R27) (Claude's container).
+- **Local unit and adversarial tests:** `tests/run_all.sh` → 359 pass, 20 suites (after the §47 reconciliation) (Claude's container).
 - **Local integration (root, opt-in):** `tests/integration_ci_run.sh` → 10/10 PASS (R26 adds I/J: pgrep failures). This is Claude's container with simulated runner paths and Java via a symlink. It is **not** a GitHub runner.
 - **GitHub-hosted runner evidence: none.** No workflow from this proposal has run. The first hosted evidence would come from C3 (prepare) and C6 (tests), each separately approved.
 - **Owner read-only evidence** (revision 22 steps 0–5) is separate and is not CI evidence.
@@ -132,7 +133,8 @@
 4. **Hosted-runner behaviour is unverified:** sudo, `unshare`, `setpriv`, iptables owner match, the Java path, whether `always()` steps run after a job timeout. The design fails closed if any differs.
 5. **Raw diagnostics are not kept** (public repository); deeper diagnosis needs option B.
 6. **The online acquisition phase** trusts the runner image's npm and pip clients.
-7. **Earlier items still open:**
+7. **Owner evidence steps 0–5** (2026-12-08) are reconciled in plan §47: L5 evidenced (I3 closable), M1 review done (not exhaustive), N1 confirmed (P5/A7 blocked). Evidence-acceptance conditions **E1** (no evidence from timed-out or cancelled runs) and **E2** (audits informational until a positive summary exists) are retained.
+8. **Earlier items still open:**
    - I3 (L5 evidence);
    - I6 (legacy secret dependency review);
    - N1/P5 (verifier environments not created);
