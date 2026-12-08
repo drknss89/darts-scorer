@@ -46,7 +46,7 @@
   - `refs/heads/main`;
   - event `workflow_dispatch`;
   - `triggering_actor == drknss89`;
-  - repository variable `DARTS_EMULATOR_CI == enabled`, which is **absent today**.
+  - repository variable `DARTS_EMULATOR_CI == enabled`. Its absence still needs **fresh owner evidence** (§5): Claude's account cannot read Actions variables (HTTP 403 through its proxy, 2026-12-08).
 - **Permissions:** top level `{}`; job `contents: read`. No `id-token`, no `environment`, no `secrets.`, no cloud authentication, no deployment step.
 - **On merge:** only Pages rebuilds `main` (unchanged site content). `.github/` is not served: the step 5 owner check returned 404 for `.github/CODEOWNERS` and `.github/`.
 - **Files:** the `.github/ci/*` tools and `targets.json` are data until a gated job runs. `targets.json` has `binaries: null` and `i4_test_sha: null`, so the **tests** workflow would refuse even if dispatched.
@@ -77,31 +77,44 @@
 - [ ] **`targets.json`:** `binaries: null`, `i4_test_sha: null`.
 - [ ] **Ownership:** `CODEOWNERS` (`* @drknss89`) covers all new paths, and ruleset 28885379 (PR, code-owner review, last-push approval, no bypass) is active.
 
-## 5. Checks around a future C1 merge (owner and Claude, read-only)
+## 5. Checks around a future C1 merge (read-only)
+*Checklist clarification, 2026-12-08 (ChatGPT comment 7528986063). The verified C1 patch is **unchanged**: sha256 `41d856f210504f88d114e1e2fb40cce95ef2d6541b1664bce4f5e52693a401f2`.*
+
 **Before the merge:**
-- `main` still at the base, or the diff re-checked against the new head;
-- ruleset unchanged;
-- Actions run count noted;
-- `DARTS_EMULATOR_CI` absent (`verifier_envs.py` V5 already checks this).
+1. `main` is still at the base, or the diff is re-checked against the new head (`git apply --check`).
+2. Ruleset 28885379 is unchanged and active. Note the Actions run count.
+3. **`DARTS_EMULATOR_CI` is absent.** This is **not** covered by `verifier_envs.py`, whose V5 checks only `DARTS_SCHEDULED_CHECKS`. Claude cannot read Actions variables (403), so this is an **owner read-only check**. Use a read-only fine-grained token (Variables: read), as in step 4, and print variable **names** only, never values:
+   ```
+   gh api repos/drknss89/darts-scorer/actions/variables --paginate --jq '.variables[].name' > "$HOME/darts-vars.txt"; echo "exit=$?"
+   ```
+   ```
+   grep -cx DARTS_EMULATOR_CI "$HOME/darts-vars.txt"; grep -cx DARTS_SCHEDULED_CHECKS "$HOME/darts-vars.txt"
+   ```
+   **Required:** `exit=0`, then `0` and `0`. Any non-zero exit, or any count other than 0, means **stop**. Afterwards run `gh auth logout`, revoke the token, and delete the file yourself. Post only the three lines.
 
-**After the merge:**
-- **Runs:** no workflow run other than the Pages build appears. The new workflows show **no runs**.
-- **Pages:** the site returns 200, and new paths return 404:
-  - `/.github/ci/ci_run.sh`
-  - `/.github/workflows/emulator-tests.yml`
-  - `/.github/ci-tests/targets.json`
+   UI alternative: Settings → Secrets and variables → Actions → **Variables** tab. No repository variable named `DARTS_EMULATOR_CI` should exist. The jobs use no environment, so environment variables do not apply.
 
-  Use `inspect/owner_r22.py pages`, extended with these paths in the C1 PR, or `curl -s -o /dev/null -w '%{http_code}\n' <url>`.
-- **Settings:** the variable is still absent; no environment was created.
+**After the merge:** read-only `curl`. Nothing is added to the C1 patch for this.
+```
+for p in .github/ci/ci_run.sh .github/workflows/emulator-tests.yml .github/ci-tests/targets.json index.html; do printf '%s ' "$p"; curl -s -o /dev/null -w '%{http_code}\n' "https://drknss89.github.io/darts-scorer/$p"; done
+```
+- **Required:** `404 404 404 200`. Anything else means stop and report.
+- **Runs:** no workflow run other than the Pages build. The two new workflows show **no runs**.
+- **Settings:** the variable is still absent (repeat the check above); no environment created.
 
-**Rollback:** revert the PR. The files are inert, so a revert has no runtime effect beyond a Pages rebuild.
+**Rollback:** revert the PR. The files are inert, so a revert only rebuilds Pages.
+
+**Accepting hosted evidence later (C3, C6), all required:**
+1. The run's final Actions **conclusion is `success`**: the job and every step, not cancelled, not timed out.
+2. A **PASS artifact**: its name contains `-pass-`, and its `status.json` has `"evidence_class": "PASS"`. `diagnostic` artifacts and runs without an artifact are **never** accepted.
+3. For C6, `status.json` records audits as informational unless a positive audit summary exists (§6, E2).
 
 ## 6. Conditions that apply after C1 (not to C1 itself)
 - **Before C2/C3 (activation, first prepare run):** the independent consolidated source review, and a separate approval.
 - **Evidence-acceptance rules: implemented in revision 28** (were the retained concerns E1/E2):
   - **E1, timeouts and cancellation:** a cancelled job publishes nothing (`!cancelled()`). Any workload step that ended in a time limit or an interruption (exit 124/3/137, recorded by `ci_run.sh` after verified cleanup) makes `evidence_publish.py` **exclude** the run: nothing is written or uploaded. Whether `always()` steps run after a **job-level** timeout is still unverified on hosted runners; either way no passing evidence can result.
   - **E2, audits:** `r0-audits` is PASS only with a positive summary for both audits (`AUDIT a11y|contrast PASS checked=N violations=0`). Otherwise it is **INFO: informational, never passing evidence**. The audit scripts at the pinned commit print no such line, so today they are informational. `status.json` states this.
-  - **E3, overall success:** the evidence class is **PASS** only if every workload step exited 0 after verified cleanup, every expected file is valid and (tests) the summary has all gating steps PASS. Otherwise the upload is named and marked **DIAGNOSTIC - NOT ACCEPTABLE AS PASSING EVIDENCE**.
+  - **E3, overall success:** acceptance also needs the run's final Actions conclusion `success` (§5). The evidence class is **PASS** only if every workload step exited 0 after verified cleanup, every expected file is valid and (tests) the summary has all gating steps PASS. Otherwise the upload is named and marked **DIAGNOSTIC - NOT ACCEPTABLE AS PASSING EVIDENCE**.
 - **Before C5:**
   - Ryan's Chromium decision: option B comparison evidence, then a risk acceptance, or a separately approved substitution;
   - the binaries' sha256 values (option B procedure, plan §46).

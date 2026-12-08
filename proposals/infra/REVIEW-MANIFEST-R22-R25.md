@@ -46,7 +46,7 @@
 | `workflows/main/env-verify.yml` | `fc99e28873c6a097d3450488201a78ba786761b8` | 65 | dispatch-only verifier workflow (I4 content) | 22 |
 | `workflows/main/deploy-monitor.yml` | `1c98761d1acb5741916231403d5cc036d86e8501` | 34 | dispatch-only monitor (I4 content) | 22 |
 | `workflows/activation/schedules.diff` | `4652c0877ca5608fc80baa6a80be24fa6f3581c9` | 30 | two-key schedule activation (separate PR, not authorized) | 22 |
-| `c1/C1-REVIEW.md` | `800d532f6dcd3f07782c05db36ae89693a2751d1` | 108 | C1 review materials: file table with sha256, gate, draft PR text, checklist, merge checks, E1/E2 conditions | 27 |
+| `c1/C1-REVIEW.md` | `af97f25c60fc7af381c2804167140a9382747928` | 121 | C1 review materials: file table with sha256, gate, draft PR text, checklist, merge checks, E1/E2 conditions | 27 |
 | `c1/C1-review.diff` | `bb92fb5973a60b99b1593faab296c54a6c77df43` | 1995 | C1 placement diff against main 9ce2bc5 (review only) | 25 |
 | `tests/test_ci_tests.py` | `705547ef3df9ea6662c08e9b1bae5211df4924ba` | 852 | CI static + adversarial tests (71) | 23-25 |
 | `tests/integration_ci_run.sh` | `92d7313a6ee7fab6d14b461005ecc8a2a7efaf2f` | 82 | opt-in local integration (root, throwaway container): 11 scenarios | 25 |
