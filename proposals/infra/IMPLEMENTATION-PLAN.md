@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 26 fixes process-detection failures and redirect validation, and reports the Chromium provenance investigation (§45). Revision 25 consolidates the remaining review findings for review (§44, `REVIEW-MANIFEST-R22-R25.md`, C1 review diff). Revision 24 applies ChatGPT's five required corrections to revision 23 (§43). Revision 23 proposes credential-free CI for dependency preparation and emulator tests (owner decision N2 = option C, §42). Revision 22 applies ChatGPT's six required corrections to revision 21: fail-closed owner commands, stop at the first failed test, private never-deleted working directories, full SHA-512 integrity validation, dispatch-only workflows with a two-key schedule activation, and the verifier environment specification (§41). Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 20 reconciles I3 (§37), proposes I4 (§38), adds the roadmap (§39, with the H1 production rules rollout proposal in `proposals/security/`) and a fail-closed key-count check. Revision 19 (docs only) adds the consolidated final security review (§36). Revision 18 (docs only) closes I2 (§34) and proposes I3 (§35). Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 27 adds the approved Chromium option B comparison procedure (§46). Revision 26 fixes process-detection failures and redirect validation, and reports the Chromium provenance investigation (§45). Revision 25 consolidates the remaining review findings for review (§44, `REVIEW-MANIFEST-R22-R25.md`, C1 review diff). Revision 24 applies ChatGPT's five required corrections to revision 23 (§43). Revision 23 proposes credential-free CI for dependency preparation and emulator tests (owner decision N2 = option C, §42). Revision 22 applies ChatGPT's six required corrections to revision 21: fail-closed owner commands, stop at the first failed test, private never-deleted working directories, full SHA-512 integrity validation, dispatch-only workflows with a two-key schedule activation, and the verifier environment specification (§41). Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 20 reconciles I3 (§37), proposes I4 (§38), adds the roadmap (§39, with the H1 production rules rollout proposal in `proposals/security/`) and a fail-closed key-count check. Revision 19 (docs only) adds the consolidated final security review (§36). Revision 18 (docs only) closes I2 (§34) and proposes I3 (§35). Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -2141,3 +2141,67 @@ The full independent review is still outstanding.
 | Local unit and adversarial tests (`tests/run_all.sh`) | **353 pass, 20 suites** (`test_ci_tests.py` 52) |
 | Local integration (`tests/integration_ci_run.sh`, Claude's container, root) | **10/10 PASS** (A–H, plus I/J pgrep failures) |
 | GitHub-hosted runner evidence | **none** |
+
+
+## 46. Revision 27: Chromium option B comparison procedure (approved for preparation and comparison only)
+Source: ChatGPT comment 7527418961. Ryan approved Chromium **option B** for **preparation and comparison only**. CI option C is unchanged. **Not authorized:** executing any binary, substituting the browser, accepting residual risk, activating C1, PR/merge/dispatch/deployment, production/settings/IAM changes. All gates stay. This is the smallest change that makes the procedure exact; there is no redesign.
+
+### 46.1 Pinned inputs
+- **Playwright:** 1.59.0 (`targets.json` `playwright`).
+- **Chrome for Testing version:** whatever that pinned Playwright reports in the **offline** dry run of the prepare job. Public reports show Playwright 1.59.1 downloading CfT **147.0.7727.15** ("chromium v1217"). For 1.59.0 that is **to confirm by the dry run**, never assumed.
+- **Platform:** `linux64` only (`ubuntu-24.04`, x86_64).
+- **Assets:** `chrome-linux64.zip` and `chrome-headless-shell-linux64.zip`. Any other asset, platform or URL shape cannot be compared and **fails**.
+
+### 46.2 URLs compared (exact)
+| Copy | URL |
+|---|---|
+| Google origin | `https://storage.googleapis.com/chrome-for-testing-public/<V>/linux64/<asset>` |
+| Playwright CDN | `https://cdn.playwright.dev/builds/cft/<V>/linux64/<asset>` (the URL from the dry run; the `/dbazure/download/playwright/builds/cft/` form maps to the same origin URL) |
+
+### 46.3 CI step (prepare workflow only; trusted code; nothing executed)
+`fetch_binaries.py compare <candidates> /opt/darts-ci/targets.json <out>` runs through `ci_run.sh online compare`, after the candidates step.
+- For each Chromium candidate it derives the origin URL from the CDN URL (strict pattern), then downloads **both** copies through the hop-by-hop validated `download()`. It records each copy's **final URL**, sha256 and size.
+- **It fails closed (exit 1) on:**
+  - origin ≠ CDN;
+  - either ≠ the candidate;
+  - the candidates disagreeing on the CfT version;
+  - a non-comparable candidate;
+  - an unapproved redirect.
+- **Output:** `out/chromium-origin-comparison.json`. Publication accepts only all-MATCH records with a strict schema.
+- **If the CDN's final URL is on Google's host:** the record says `independent_paths: false`, and the log says **COMMON ORIGIN, not independent**.
+
+### 46.4 Owner's independent hashes (read-only download; on Ryan's own machine; after the prepare run)
+Nothing is unpacked or executed. Take `<V>` from the published `chromium-origin-comparison.json`.
+```
+V=<cft_version>; D="$(mktemp -d "$HOME/darts-cft.XXXXXX")" && echo "D=$D"
+for A in chrome-linux64.zip chrome-headless-shell-linux64.zip; do
+  curl -fsS --proto '=https' --tlsv1.2 --max-redirs 0 -o "$D/origin-$A" "https://storage.googleapis.com/chrome-for-testing-public/$V/linux64/$A"; echo "origin $A exit=$?"
+  curl -fsS --proto '=https' --proto-redir '=https' --tlsv1.2 -L --max-redirs 5 -w 'cdn final URL %{url_effective}\n' -o "$D/cdn-$A" "https://cdn.playwright.dev/builds/cft/$V/linux64/$A"; echo "cdn $A exit=$?"
+done
+sha256sum "$D"/*; stat -c '%s %n' "$D"/*
+```
+**Post:** every `exit=` line, the four sha256 lines, the four sizes, and the CDN final URLs.
+
+**Stop at the first non-zero exit.** The values are accepted for review only if **all of these are identical per asset:** CI origin, CI CDN, CI candidate, owner origin, owner CDN. **Any difference means stop:** no `binaries` entry, and the tests job keeps refusing.
+
+### 46.5 Common-origin limitations
+1. **The CDN may simply serve Google's object.** Docker's documentation says `cdn.playwright.dev` redirects amd64 Chromium to Google's Chrome-for-Testing bucket. Then both "copies" are the **same object**, and a match proves only transport consistency. It is recorded as `independent_paths: false`.
+2. **One upstream build.** Even when the CDN serves its own copy, it mirrors Google's build. A compromise in Google's build or publishing pipeline would appear identically in both.
+3. **TLS authenticates servers, not builds.** No published checksum or signature exists for these assets (§45.3).
+4. **The owner's second download** (another network, another time) rules out tampering at one runner, edge or path. It does not add authenticity.
+
+**Conclusion:** option B gives **consistency evidence, not authenticated provenance**. `provenance: none` keeps requiring a recorded owner risk acceptance before C5. **Nothing is accepted here.**
+
+### 46.6 Changes and tests
+- **Changed:**
+  - `ci/fetch_binaries.py`: the `compare` mode, `origin_pair()`, and `download()` now also returns the final URL;
+  - the prepare workflow: one step;
+  - `ci/evidence_collect.py` / `ci/evidence_publish.py`: one allowlisted file plus a strict schema;
+  - the C1 review diff and the manifest, regenerated.
+- **Tests** (`OptionB` and `Publish`):
+  - URL mapping, including 6 non-comparable inputs and a version pin;
+  - a match with independent paths;
+  - a **common origin** reported;
+  - **fail closed** on origin ≠ CDN, CDN ≠ candidate, a forged size, a non-comparable candidate, mixed versions, no Chromium candidate, and an unapproved redirect from the origin (never followed);
+  - workflow placement (prepare only);
+  - publication rejects a mismatch, a forged match, another origin, an extra key, and another platform.

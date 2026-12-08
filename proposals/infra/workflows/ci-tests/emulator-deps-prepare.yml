@@ -73,6 +73,9 @@ jobs:
       - name: Hash the candidate binaries and check upstream checksums (online, trusted code; nothing executed)
         timeout-minutes: 18
         run: sudo bash /opt/darts-ci/ci_run.sh online candidates 900 -- python3 -I /opt/darts-ci/fetch_binaries.py candidates /home/darts-test/w/out/discovered.json /opt/darts-ci/targets.json /home/darts-test/w/out/binaries-candidates.json
+      - name: Compare Chromium from Google's origin with the Playwright CDN (online, trusted code; nothing executed)
+        timeout-minutes: 18
+        run: sudo bash /opt/darts-ci/ci_run.sh online compare 900 -- python3 -I /opt/darts-ci/fetch_binaries.py compare /home/darts-test/w/out/binaries-candidates.json /opt/darts-ci/targets.json /home/darts-test/w/out/chromium-origin-comparison.json
       - name: Collect evidence (sandbox user, offline, allowlisted files only)
         id: collect
         if: ${{ always() && steps.sandbox.outcome == 'success' }}

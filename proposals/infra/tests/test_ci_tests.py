@@ -417,7 +417,7 @@ class Binaries(unittest.TestCase):
         CFT = "https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.15/linux64/chrome-linux64.zip"
         MID = "https://cdn.playwright.dev/builds/cft/147.0.7727.15/linux64/chrome-linux64.zip"
         ok = Opener({CFT: b"zipbytes"}, routes={self.URL: (302, {"Location": MID}, b""), MID: (307, {"Location": CFT}, b"")})
-        path, digest, n = FB.download(self.URL, HOSTS, ok)
+        path, digest, n, final = FB.download(self.URL, HOSTS, ok); self.assertEqual(final, CFT)
         self.assertEqual(ok.calls, [self.URL, MID, CFT], "multi-hop chain within the allowlist"); self.assertEqual(digest, hashlib.sha256(b"zipbytes").hexdigest())
         rel = Opener({MID: b"x"}, routes={self.URL: (301, {"Location": "/builds/cft/147.0.7727.15/linux64/chrome-linux64.zip"}, b"")})
         self.assertEqual(FB.download(self.URL, HOSTS, rel)[2], 1); self.assertEqual(rel.calls, [self.URL, MID], "relative Location resolved, then validated")
@@ -463,6 +463,56 @@ class Binaries(unittest.TestCase):
         for dest in ("../.ssh/x", ".cache/ms-playwright/../../x-1", "/abs/chromium-1", ".cache/other/chromium-1"):
             e = self.entries(z, j); e[0]["dest"] = dest
             with self.assertRaises(FB.Bad, msg=dest): FB.check_entry(e[0], HOSTS)
+
+class OptionB(unittest.TestCase):
+    """Revision 27: Chromium from Google's origin vs the Playwright CDN; hashes and sizes only, fail closed."""
+    VER = "147.0.7727.15"
+    CDN = "https://cdn.playwright.dev/builds/cft/%s/linux64/chrome-linux64.zip" % VER
+    HS = "https://cdn.playwright.dev/builds/cft/%s/linux64/chrome-headless-shell-linux64.zip" % VER
+    ORIG = "https://storage.googleapis.com/chrome-for-testing-public/%s/linux64/chrome-linux64.zip" % VER
+    HSO = "https://storage.googleapis.com/chrome-for-testing-public/%s/linux64/chrome-headless-shell-linux64.zip" % VER
+    def cand(self, url, data, name="chromium"):
+        return {"name": name, "kind": "zip", "url": url, "dest": ".cache/ms-playwright/chromium-1217", "sha256": hashlib.sha256(data).hexdigest(),
+                "size": len(data), "provenance": {"type": "none", "risk_acceptance": None}}
+    def test_origin_pair(self):
+        self.assertEqual(FB.origin_pair(self.CDN), (self.VER, "linux64", "chrome-linux64.zip", self.ORIG))
+        self.assertEqual(FB.origin_pair(self.CDN.replace("/builds/", "/dbazure/download/playwright/builds/"))[3], self.ORIG)
+        for bad in ("https://cdn.playwright.dev/builds/chromium/1217/chromium-linux.zip", self.CDN.replace("linux64", "mac-arm64"),
+                    self.CDN.replace("chrome-linux64.zip", "chromedriver-linux64.zip"), self.CDN.replace(self.VER, "147.0"), "https://evil.example/" + self.VER, ""):
+            with self.assertRaises(FB.Bad, msg=bad): FB.origin_pair(bad)
+        with self.assertRaises(FB.Bad): FB.origin_pair(self.CDN, expect_version="148.0.0.1")
+    def test_match_independent(self):
+        z, h = b"chrome-zip", b"shell-zip"; op = Opener({self.CDN: z, self.ORIG: z, self.HS: h, self.HSO: h})
+        res, out = quiet(FB.compare, [self.cand(self.CDN, z), self.cand(self.HS, h, "chromium-headless-shell"), {"name": "database-emulator", "url": "x"}], HOSTS, requester=op)
+        self.assertEqual([r["asset"] for r in res], ["chrome-linux64.zip", "chrome-headless-shell-linux64.zip"])
+        self.assertTrue(all(r["match"] and r["independent_paths"] for r in res)); self.assertIn("MATCH", out)
+        self.assertEqual(op.calls, [self.ORIG, self.CDN, self.HSO, self.HS], "only the two validated URLs per asset; nothing executed")
+    def test_common_origin_is_reported(self):
+        z = b"chrome-zip"; op = Opener({self.ORIG: z}, routes={self.CDN: (302, {"Location": self.ORIG}, b"")})
+        res, out = quiet(FB.compare, [self.cand(self.CDN, z)], HOSTS, requester=op)
+        self.assertTrue(res[0]["match"]); self.assertFalse(res[0]["independent_paths"]); self.assertIn("COMMON ORIGIN", out)
+    def test_fail_closed(self):
+        z = b"chrome-zip"
+        cases = {"origin differs": ({self.CDN: z, self.ORIG: z + b"x"}, self.cand(self.CDN, z)),
+                 "CDN differs from the candidate": ({self.CDN: z + b"x", self.ORIG: z + b"x"}, self.cand(self.CDN, z)),
+                 "candidate size forged": ({self.CDN: z, self.ORIG: z}, dict(self.cand(self.CDN, z), size=99)),
+                 "not comparable": ({}, self.cand("https://cdn.playwright.dev/builds/chromium/1217/chromium-linux.zip", z))}
+        for why, (blobs, c) in cases.items():
+            with self.assertRaises(FB.Bad, msg=why) as e: quiet(FB.compare, [c], HOSTS, requester=Opener(blobs))
+            self.assertEqual(e.exception.code, 1, why)
+        with self.assertRaises(FB.Bad): FB.compare([{"name": "database-emulator", "url": "x"}], HOSTS, requester=Opener({}))
+        mixed = [self.cand(self.CDN, z), self.cand(self.HS.replace(self.VER, "148.0.7778.1"), b"h", "chromium-headless-shell")]
+        op = Opener({self.CDN: z, self.ORIG: z, mixed[1]["url"]: b"h", FB.origin_pair(mixed[1]["url"])[3]: b"h"})
+        with self.assertRaises(FB.Bad): quiet(FB.compare, mixed, HOSTS, requester=op)
+        bad = Opener({self.CDN: z}, routes={self.ORIG: (302, {"Location": "https://evil.example/x.zip"}, b"")})
+        with self.assertRaises(FB.Bad): quiet(FB.compare, [self.cand(self.CDN, z)], HOSTS, requester=bad)
+        self.assertEqual(bad.calls, [self.ORIG], "an unapproved redirect from the origin is never followed")
+    def test_workflow_step(self):
+        st = steps("emulator-deps-prepare.yml"); runs = [s.get("run", "") for s in st]
+        i = next(i for i, r in enumerate(runs) if "fetch_binaries.py compare" in r)
+        self.assertIn("ci_run.sh online compare ", runs[i]); self.assertGreater(i, next(i for i, r in enumerate(runs) if "fetch_binaries.py candidates" in r))
+        self.assertLess(i, next(i for i, s in enumerate(st) if s.get("id") == "collect"))
+        self.assertNotIn("compare", "".join(s.get("run", "") for s in steps("emulator-tests.yml")), "comparison only in the prepare workflow")
 
 class Runner(unittest.TestCase):
     DRY = """browser: chromium version 140.0.7339.16
@@ -547,6 +597,13 @@ def lockfile(extra_entry=None, deprecated=None):
 def bundle(kind, files, rejected=None):
     return json.dumps({"kind": kind, "files": {k: base64.b64encode(v.encode()).decode() for k, v in files.items()}, "rejected": rejected or {}}).encode()
 
+CMP_OK = {"asset": "chrome-linux64.zip", "cft_version": "147.0.7727.15", "platform": "linux64",
+          "cdn_url": "https://cdn.playwright.dev/builds/cft/147.0.7727.15/linux64/chrome-linux64.zip",
+          "cdn_final_url": "https://cdn.playwright.dev/builds/cft/147.0.7727.15/linux64/chrome-linux64.zip", "cdn_sha256": "a" * 64, "cdn_size": 9,
+          "origin_url": "https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.15/linux64/chrome-linux64.zip",
+          "origin_final_url": "https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.15/linux64/chrome-linux64.zip",
+          "origin_sha256": "a" * 64, "origin_size": 9, "candidate_sha256": "a" * 64, "candidate_size": 9, "match": True, "independent_paths": True}
+
 class Publish(unittest.TestCase):
     PIN = {"r0": LR.PINNED, "rules-tests": LR.PINNED}
     def pub(self, kind, raw):
@@ -574,10 +631,11 @@ class Publish(unittest.TestCase):
         f = {"out/r0-package-lock.json": lockfile(), "out/rules-tests-package-lock.json": lockfile(),
              "out/requirements.txt": "# Reviewed Python requirements for the emulator client tests (revision 23). Wheels only, hashes pinned.\nplaywright==1.59.0 --hash=sha256:" + "a" * 64 + "\n",
              "out/binaries-candidates.json": json.dumps([{"name": "chromium", "kind": "zip", "url": "https://cdn.playwright.dev/x.zip", "dest": ".cache/ms-playwright/chromium-1", "sha256": "b" * 64, "size": 3,
-                                                          "provenance": {"type": "none", "risk_acceptance": None}}])}
+                                                          "provenance": {"type": "none", "risk_acceptance": None}}]),
+             "out/chromium-origin-comparison.json": json.dumps([CMP_OK])}
         f.update(over); return bundle("prepare", f)
     def test_prepare_good(self):
-        (res, bad), out = self.pub("prepare", self.prep()); self.assertEqual(bad, 0, res); self.assertEqual(len(os.listdir(out)), 4)
+        (res, bad), out = self.pub("prepare", self.prep()); self.assertEqual(bad, 0, res); self.assertEqual(len(os.listdir(out)), 5)
         self.assertEqual(open(os.path.join(out, "r0-package-lock.json")).read(), lockfile(), "verbatim when valid")
     def test_prepare_sensitive_or_unexpected_rejected(self):
         cases = {"email in lockfile": {"out/r0-package-lock.json": lockfile(deprecated=None, extra_entry={"deprecated": "contact me@gmail.com"})},
@@ -590,6 +648,11 @@ class Publish(unittest.TestCase):
                  "binaries extra key": {"out/binaries-candidates.json": json.dumps([{"name": "c", "kind": "zip", "url": "https://x/y", "dest": "d", "sha256": "b" * 64, "size": 1, "x": 1}])},
                  "binaries bad hash": {"out/binaries-candidates.json": json.dumps([{"name": "c", "kind": "zip", "url": "https://x/y", "dest": "d", "sha256": "B" * 64, "size": 1, "provenance": {"type": "none", "risk_acceptance": None}}])},
                  "binaries pre-accepted risk": {"out/binaries-candidates.json": json.dumps([{"name": "c", "kind": "zip", "url": "https://x/y", "dest": "d", "sha256": "b" * 64, "size": 1, "provenance": {"type": "none", "risk_acceptance": "issue-10#1234567"}}])},
+                 "comparison mismatch": {"out/chromium-origin-comparison.json": json.dumps([dict(CMP_OK, origin_sha256="b" * 64, match=False)])},
+                 "comparison forged match": {"out/chromium-origin-comparison.json": json.dumps([dict(CMP_OK, origin_size=10)])},
+                 "comparison other origin": {"out/chromium-origin-comparison.json": json.dumps([dict(CMP_OK, origin_url="https://evil.example/chrome-for-testing-public/x.zip")])},
+                 "comparison extra key": {"out/chromium-origin-comparison.json": json.dumps([dict(CMP_OK, note="x")])},
+                 "comparison other platform": {"out/chromium-origin-comparison.json": json.dumps([dict(CMP_OK, platform="mac-arm64")])},
                  "binaries no provenance": {"out/binaries-candidates.json": json.dumps([{"name": "c", "kind": "zip", "url": "https://x/y", "dest": "d", "sha256": "b" * 64, "size": 1, "provenance": None}])}}
         for why, over in cases.items():
             (res, bad), out = self.pub("prepare", self.prep(**over))

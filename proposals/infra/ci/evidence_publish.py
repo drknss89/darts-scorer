@@ -103,12 +103,38 @@ def v_binaries(text):
                                        re.fullmatch(r"firebase-tools@\d+\.\d+\.\d+", str(p["package"])) and re.fullmatch(r"database\.[A-Za-z0-9]{1,40}", str(p["field"]))))
         if not ok: raise Reject("bad provenance")
 
+CMP_KEYS = {"asset", "cft_version", "platform", "cdn_url", "cdn_final_url", "cdn_sha256", "cdn_size", "origin_url", "origin_final_url",
+            "origin_sha256", "origin_size", "candidate_sha256", "candidate_size", "match", "independent_paths"}
+def v_comparison(text):
+    """Revision 27: Chromium option B comparison record. Published only if every asset MATCHES (the producing step
+    already failed closed otherwise)."""
+    if sensitive(text): raise Reject("sensitive or control content")
+    try: d = json.loads(text)
+    except ValueError: raise Reject("not JSON")
+    if not isinstance(d, list) or not 1 <= len(d) <= 4: raise Reject("bad shape")
+    for e in d:
+        if not isinstance(e, dict) or set(e) != CMP_KEYS: raise Reject("bad keys")
+        if e["asset"] not in ("chrome-linux64.zip", "chrome-headless-shell-linux64.zip") or e["platform"] != "linux64": raise Reject("bad asset/platform")
+        if not re.fullmatch(r"\d{2,4}\.\d{1,3}\.\d{1,6}\.\d{1,4}", str(e["cft_version"])): raise Reject("bad version")
+        for k in ("cdn_sha256", "origin_sha256", "candidate_sha256"):
+            if not (isinstance(e[k], str) and re.fullmatch(r"[0-9a-f]{64}", e[k])): raise Reject("bad hash")
+        for k in ("cdn_size", "origin_size", "candidate_size"):
+            if not (type(e[k]) is int and e[k] > 0): raise Reject("bad size")
+        for k in ("cdn_url", "cdn_final_url", "origin_url", "origin_final_url"):
+            if not (isinstance(e[k], str) and re.fullmatch(r"https://[A-Za-z0-9.-]+/[A-Za-z0-9/._~-]{1,300}", e[k])): raise Reject("bad URL")
+        if not e["origin_url"].startswith("https://storage.googleapis.com/chrome-for-testing-public/"): raise Reject("bad origin URL")
+        if e["match"] is not True or not (e["cdn_sha256"] == e["origin_sha256"] == e["candidate_sha256"] and e["cdn_size"] == e["origin_size"] == e["candidate_size"]):
+            raise Reject("mismatch")
+        if type(e["independent_paths"]) is not bool: raise Reject("bad independent_paths")
+
 def validators(pinned):
     return {"logs/summary.json": lambda t: v_summary(t, "tests"),
             "out/r0-package-lock.json": lambda t: v_lock(t, pinned["r0"]), "out/rules-tests-package-lock.json": lambda t: v_lock(t, pinned["rules-tests"]),
-            "out/requirements.txt": v_requirements, "out/binaries-candidates.json": v_binaries}
+            "out/requirements.txt": v_requirements, "out/binaries-candidates.json": v_binaries,
+            "out/chromium-origin-comparison.json": v_comparison}
 EXPECTED = {"tests": {"logs/summary.json"},
-            "prepare": {"out/r0-package-lock.json", "out/rules-tests-package-lock.json", "out/requirements.txt", "out/binaries-candidates.json"}}
+            "prepare": {"out/r0-package-lock.json", "out/rules-tests-package-lock.json", "out/requirements.txt", "out/binaries-candidates.json",
+                        "out/chromium-origin-comparison.json"}}
 
 def publish(kind, raw, out, pinned):
     if len(raw) > MAX_BUNDLE: raise Reject("bundle too large")

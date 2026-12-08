@@ -14,7 +14,8 @@ import base64, json, os, stat, sys
 
 ALLOW = {"tests": {"logs/summary.json": 256 * 1024},
          "prepare": {"out/r0-package-lock.json": 8 * 1024 * 1024, "out/rules-tests-package-lock.json": 8 * 1024 * 1024,
-                     "out/requirements.txt": 64 * 1024, "out/binaries-candidates.json": 64 * 1024}}
+                     "out/requirements.txt": 64 * 1024, "out/binaries-candidates.json": 64 * 1024,
+                     "out/chromium-origin-comparison.json": 64 * 1024}}
 
 def read_safely(root_fd, rel, bound, uid):
     parts = rel.split("/")

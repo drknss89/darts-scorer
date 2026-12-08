@@ -4,6 +4,8 @@ runs as the sandbox user in ONLINE mode, before any third-party code executes.
 
   fetch_binaries.py candidates <discovered.json> /opt/darts-ci/targets.json <out.json>  (prepare: download, hash; no install)
   fetch_binaries.py install    /opt/darts-ci/targets.json --upstream <rules-tests dir>  (tests: VERIFY, download, install)
+  fetch_binaries.py compare    <candidates.json> /opt/darts-ci/targets.json <out.json>   (prepare, revision 27: Chromium
+                               from Google's origin vs the Playwright CDN; hashes and sizes only, nothing executed)
 targets.json (root-owned copy of the reviewed file on main) holds `binary_hosts` and the reviewed `binaries`.
 
 Revision 25, provenance. Two matching downloads only show the same bytes were served twice, not that they are
@@ -115,7 +117,7 @@ def https_request(url, timeout=120):
     return _Resp(conn, conn.getresponse())
 
 def download(url, hosts, requester=None):
-    """-> (path, sha256, size). Revision 26: redirects are followed by THIS loop, one hop at a time, and every target
+    """-> (path, sha256, size, final URL). Revision 26: redirects are followed by THIS loop, one hop at a time, and every target
     (the first URL and each intermediate and final Location) is validated against HTTPS and the reviewed host/path
     allowlist BEFORE any connection to it. Unapproved, malformed or downgraded targets, a 3xx without Location, more
     than MAX_REDIRECTS hops, or any status other than 200 at the end are refused."""
@@ -141,7 +143,7 @@ def download(url, hosts, requester=None):
                     n += len(b)
                     if n > MAX_DOWNLOAD: raise Bad(1, "download too large")
                     h.update(b); f.write(b)
-            return path, h.hexdigest(), n
+            return path, h.hexdigest(), n, url
         finally: r.close()
     raise Bad(1, "too many redirects")
 
@@ -184,7 +186,7 @@ def install(entries, hosts, home=None, requester=None, upstream_dir=None):
             if not upstream_dir: raise Bad(2, "upstream provenance needs --upstream")
             if upstream_value(upstream_dir, e["provenance"]) != e["sha256"]: raise Bad(1, "%s: reviewed sha256 differs from the upstream package's" % e["name"])
     for e in entries:
-        path, digest, size = download(e["url"], hosts, requester)
+        path, digest, size, _final = download(e["url"], hosts, requester)
         if digest != e["sha256"] or size != e["size"]: raise Bad(1, "%s: sha256/size MISMATCH, not installed" % e["name"])
         dest = os.path.join(home, e["dest"])
         if e["kind"] == "zip": safe_unzip(path, dest)
@@ -199,11 +201,54 @@ def candidates(found, hosts, requester=None, upstream_dir=None):
         up = e.get("upstream_sha256")
         e = {k: v for k, v in e.items() if k != "upstream_sha256"}
         e = dict(e, sha256=None, size=None); check_entry(e, hosts, need_hash=False)
-        _, digest, size = download(e["url"], hosts, requester)
+        _, digest, size, _final = download(e["url"], hosts, requester)
         if e["provenance"]["type"] == "upstream-package" and digest != up:
             raise Bad(1, "%s: download does not match the checksum published in the upstream package" % e["name"])
         out.append(dict(e, sha256=digest, size=size))
         print("candidate %s sha256 %s size %d (NOT trusted until independently reviewed)" % (e["name"], digest, size))
+    return out
+
+# ---------------------------------------------------------------- revision 27: Chromium option B comparison
+# Ryan approved option B for PREPARATION AND COMPARISON ONLY: nothing here is executed, substituted, installed or
+# accepted. For each Chromium candidate from the pinned Playwright, the same Chrome for Testing asset is fetched from
+# Google's origin bucket AND from the Playwright CDN, each through the hop-by-hop validated download(); sha256 and
+# size must be identical to each other and to the candidate, otherwise FAIL (exit 1). Pinned platform: linux64.
+CFT_PLATFORM = "linux64"
+CFT_ASSETS = ("chrome-linux64.zip", "chrome-headless-shell-linux64.zip")
+CFT_CDN = re.compile(r"\Ahttps://cdn\.playwright\.dev/(?:dbazure/download/playwright/)?builds/cft/(\d{2,4}\.\d{1,3}\.\d{1,6}\.\d{1,4})/"
+                     r"(linux64)/(chrome-linux64\.zip|chrome-headless-shell-linux64\.zip)\Z")
+CFT_ORIGIN = "https://storage.googleapis.com/chrome-for-testing-public/%s/%s/%s"
+GOOGLE_HOST = "storage.googleapis.com"
+
+def origin_pair(cdn_url, expect_version=None):
+    """CDN asset URL -> (version, platform, asset, Google origin URL). Anything else cannot be compared: FAIL."""
+    m = CFT_CDN.match(cdn_url or "")
+    if not m: raise Bad(1, "Chromium candidate is not a pinned linux64 Chrome for Testing asset; cannot compare")
+    ver, plat, asset = m.groups()
+    if expect_version is not None and ver != expect_version: raise Bad(1, "Chrome for Testing version differs from the pinned one")
+    return ver, plat, asset, CFT_ORIGIN % (ver, plat, asset)
+
+def compare(cands, hosts, requester=None, expect_version=None):
+    chrom = [c for c in cands if str(c.get("name", "")).startswith("chromium")]
+    if not chrom: raise Bad(1, "no Chromium candidate to compare")
+    out, versions = [], set()
+    for c in chrom:
+        ver, plat, asset, origin = origin_pair(c["url"], expect_version); versions.add(ver)
+        _, o_sha, o_size, o_final = download(origin, hosts, requester)
+        _, c_sha, c_size, c_final = download(c["url"], hosts, requester)
+        common = urllib.parse.urlsplit(c_final).hostname == GOOGLE_HOST
+        rec = {"asset": asset, "cft_version": ver, "platform": plat, "cdn_url": c["url"], "cdn_final_url": c_final,
+               "cdn_sha256": c_sha, "cdn_size": c_size, "origin_url": origin, "origin_final_url": o_final,
+               "origin_sha256": o_sha, "origin_size": o_size, "candidate_sha256": c.get("sha256"), "candidate_size": c.get("size"),
+               "match": c_sha == o_sha == c.get("sha256") and c_size == o_size == c.get("size"),
+               "independent_paths": not common}
+        out.append(rec)
+        print("compare %s %s: origin sha256 %s size %d; CDN sha256 %s size %d; %s%s" % (
+            asset, ver, o_sha, o_size, c_sha, c_size, "MATCH" if rec["match"] else "MISMATCH",
+            "" if rec["independent_paths"] else " (CDN was served from Google's origin: COMMON ORIGIN, not independent)"))
+    if len(versions) != 1: raise Bad(1, "Chromium candidates disagree on the Chrome for Testing version")
+    bad = [r["asset"] for r in out if not r["match"]]
+    if bad: raise Bad(1, "MISMATCH between Google's origin and the Playwright CDN for %d asset(s): fail closed" % len(bad))
     return out
 
 def main(argv=None):
@@ -213,6 +258,11 @@ def main(argv=None):
             with open(a[1]) as f: found = json.load(f)
             if not isinstance(found, list) or not 1 <= len(found) <= 6: raise Bad(1, "malformed discovery")
             res = candidates(found, load_hosts(load_targets(a[2])))
+            with open(a[3], "x") as f: json.dump(res, f, indent=1)
+        elif len(a) == 4 and a[0] == "compare":
+            with open(a[1]) as f: cands = json.load(f)
+            if not isinstance(cands, list) or not 1 <= len(cands) <= 6: raise Bad(1, "malformed candidates")
+            res = compare(cands, load_hosts(load_targets(a[2])))
             with open(a[3], "x") as f: json.dump(res, f, indent=1)
         elif len(a) == 4 and a[0] == "install" and a[2] == "--upstream":
             t = load_targets(a[1]); ents = t.get("binaries")
