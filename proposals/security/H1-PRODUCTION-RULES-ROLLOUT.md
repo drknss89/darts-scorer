@@ -21,7 +21,7 @@
 ## Rollout sequence
 | Step | What | Who | Gate |
 |---|---|---|---|
-| R0 | **Tests at the exact commit**, emulator only (`demo-` projects): `npm run rules` (S1–S12, final + transitional), `npm run compat` (S13: current production client works under transitional, is refused under final), `npm run phase2` … `phase6` (incl. `phase4b`), `npm run audits` | Ryan in Cloud Shell, or a reviewed CI run | all PASS; results posted with the commit SHA |
+| R0 | **Tests at the exact commit**, emulator only (`demo-` projects), in credential-free CI (plan §42, revision 23): `npm run rules` (S1–S12, final + transitional), `npm run compat` (S13: current production client works under transitional, is refused under final), `npm run phase2` … `phase6` (incl. `phase4b`), `npm run audits` | Ryan in Cloud Shell, or a reviewed CI run | all PASS; results posted with the commit SHA |
 | R1 | **Staging rehearsal:** STG gets transitional rules (I8), then the hardened app on the staging site; two-device online play, camera, Killer/Medley, history, Android-sized screens; then final rules on STG | Ryan approves; staging only | R0 PASS; I8 complete |
 | R2 | **Snapshot production** rules from the console; compare byte-for-byte (normalised JSON) with `production.observed.json`. **Any difference: STOP** and re-review | Ryan | exact match |
 | R3 | **Publish transitional rules to LIVE.** Old app keeps working; the new schema is enforced for games with `meta` | Ryan (console) | R2 match; R0/R1 PASS |
@@ -102,7 +102,7 @@ Gaps to close in R1 (not automatable here): real Firebase latency/offline reconn
 ## Dependencies and open points
 - **The legacy database secrets** (M1) bypass any rules. H1 limits ordinary users, not holders of a secret.
 - **R0 has not been run yet.** The emulator and npm dependencies need network access. Revision 22: run only with `inspect/owner_r22.py` (`r0-prepare`, `r0-rules`, `r0-clients`): real exit codes, positive summaries required, stop at the first failed test with diagnostics kept, private working directory (plan §41). It must be run and posted before R1.
-- **Third-party code in Cloud Shell (N2):** R0 runs npm packages, Playwright and Chromium where Ryan's Google credentials are available. Owner decision on the mitigation (plan §41.7) before R0.
+- **Third-party code (N2): decided, option C.** R0 runs in credential-free CI (plan §42): sandbox user, isolation demonstrated before any dependency, reviewed lockfiles including R0's transitive dependencies, `--ignore-scripts`. Running it still needs separate approvals (C1–C6). Option B (Cloud Shell) is a fallback only with separate approval.
 - **No test lockfile on `security-hardening-v1` (N3):** R0's transitive dependencies resolve at run time; the direct versions are checked.
 - **Java:** the Firebase emulators need a Java runtime (firebase-tools 15: JDK 21 or newer is expected [unverified]); R0 records `java -version`.
 - **Caps are provisional** until the Phase 4 measurements are re-confirmed on staging (`rules/README.md`).

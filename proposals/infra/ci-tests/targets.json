@@ -1,0 +1,7 @@
+{
+  "_comment": "Revision 23 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer.",
+  "r0_sha": "e034d14d018d59546967451f1174e14528f357d8",
+  "i4_base_sha": "1310b48e38b06633e71a4e92acbedf600c51e6a2",
+  "i4_test_sha": null,
+  "playwright": "1.59.0"
+}

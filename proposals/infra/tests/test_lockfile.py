@@ -57,6 +57,14 @@ class Lockfile(unittest.TestCase):
         p, _ = LR.review(json.dumps(L), PKG); self.assertTrue(p, "a bundled entry with its own resolved URL is checked normally")
         L = good(); L["packages"]["node_modules/c"] = {"version": "1.0.0", "inBundle": "yes"}
         p, _ = LR.review(json.dumps(L), PKG); self.assertTrue(p)
+    def test_r0_pinned_set(self):
+        pk = {"devDependencies": dict(LR.R0_PINNED)}
+        L = good(); L["packages"][""]["devDependencies"] = dict(LR.R0_PINNED)
+        L["packages"]["node_modules/axe-core"] = {"version": "4.11.0", "resolved": tgz("axe-core", "4.11.0"), "integrity": sri("axe")}
+        self.assertEqual(LR.review(json.dumps(L), pk, LR.R0_PINNED)[0], [])
+        self.assertTrue(LR.review(json.dumps(L), pk)[0], "default set is the rules-test set")
+        self.assertTrue(LR.review(json.dumps(L), pk, {"axe-core": "^4.11.0"})[0], "ranges refused")
+        self.assertTrue(LR.review(json.dumps(L), dict(pk, dependencies={"x": "1.0.0"}), LR.R0_PINNED)[0])
     def test_cli(self):
         d = tempfile.mkdtemp(); json.dump(good(), open(os.path.join(d, "package-lock.json"), "w")); json.dump(PKG, open(os.path.join(d, "package.json"), "w"))
         o = io.StringIO()

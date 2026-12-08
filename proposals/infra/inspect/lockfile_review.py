@@ -32,17 +32,25 @@ def sha512_sri_ok(v):
 
 REG = re.compile(r"^https://registry\.npmjs\.org/[@A-Za-z0-9._/%-]+/-/[A-Za-z0-9._%-]+\.tgz$")
 
-def review(lock_text, pkg):
+R0_PINNED = {"@firebase/rules-unit-testing": "5.0.2", "firebase": "12.19.0", "firebase-tools": "15.37.0", "axe-core": "4.11.0"}
+EXACT = re.compile(r"\A\d+\.\d+\.\d+\Z")
+
+def review(lock_text, pkg, pinned=None):
+    """pinned: the exact direct devDependencies expected (default: the trusted rules-test set). Revision 23 also uses
+    R0_PINNED for the security branch's tests/package.json. Every pinned version must be exact (no ranges)."""
+    pinned = PINNED if pinned is None else pinned
     problems, info = [], []
+    if not all(isinstance(v, str) and EXACT.match(v) for v in pinned.values()): return ["pinned versions must be exact"], info
+    if (pkg or {}).get("dependencies") or (pkg or {}).get("optionalDependencies"): problems.append("package.json has non-dev dependencies")
     try: L = json.loads(lock_text)
     except ValueError: return ["lockfile is not JSON"], info
     if L.get("lockfileVersion") != 3: problems.append("lockfileVersion is %r, want 3" % L.get("lockfileVersion"))
     pk = L.get("packages")
     if not isinstance(pk, dict) or "" not in pk: return problems + ["no packages map with a root entry"], info
     want = (pkg or {}).get("devDependencies") or {}
-    if want != PINNED: problems.append("package.json devDependencies differ from the pinned set")
+    if want != pinned: problems.append("package.json devDependencies differ from the pinned set")
     if pk[""].get("devDependencies") != want: problems.append("root entry devDependencies differ from package.json")
-    for name, ver in PINNED.items():
+    for name, ver in pinned.items():
         e = pk.get("node_modules/" + name)
         if not isinstance(e, dict) or e.get("version") != ver: problems.append("%s resolves to %r, want %s" % (name, (e or {}).get("version"), ver))
     scripts, n, bundled = [], 0, 0

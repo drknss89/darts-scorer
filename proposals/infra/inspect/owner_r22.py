@@ -26,6 +26,10 @@ AFTER the credentialed steps and after `gh auth logout` (finding N2, plan sectio
 import hashlib, json, os, re, signal, stat, subprocess, sys, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "ci"))
+# Revision 23: the fail-closed core (stream, verdicts, suites) is shared with the credential-free CI runner.
+from emulator_runner import (Stop, EXIT_PASS, EXIT_FAIL, EXIT_ERR, SUITES, FAIL_RE, SHOW_RE, stream, _stop, tail, read,  # noqa: F401
+                             judge_node, judge_totals)
 REPO_URL = "https://github.com/drknss89/darts-scorer.git"
 R0_SHA = "e034d14d018d59546967451f1174e14528f357d8"          # security-hardening-v1, reviewed (H1 R0 target)
 I4_SHA = "1310b48e38b06633e71a4e92acbedf600c51e6a2"          # infra/i4-review, revision 22 (before the lockfile)
@@ -33,15 +37,8 @@ LOCK = ".github/rules-tests/package-lock.json"
 PINNED = {"@firebase/rules-unit-testing": "5.0.2", "firebase": "12.19.0", "firebase-tools": "15.37.0"}
 JAVA_MIN = 21                                                 # firebase-tools 15 emulators [expected; verified by this check]
 WORK_RE = re.compile(r"darts-r22\.[A-Za-z0-9]{6,}")
-SUITES = [("compat", 1), ("phase2", 1), ("phase3", 1), ("phase4", 3), ("phase4b", 2), ("phase5", 2), ("phase6", 1), ("audits", None)]
-FAIL_RE = re.compile(r"^\s*not ok \d+|^(?:[A-Za-z0-9_.-]+ )?FAIL\b|^Traceback \(most recent call last\)")
-SHOW_RE = re.compile(r"^# (tests|suites|pass|fail|cancelled|skipped|todo) \d+|^TOTAL \d+/\d+ PASS|^\S+ screens: |low-contrast element kinds:")
 PAGES = [(".github/CODEOWNERS", 404), (".github/", 404), ("index.html", 200)]
 SITE = "https://drknss89.github.io/darts-scorer/"
-EXIT_PASS, EXIT_FAIL, EXIT_ERR = 0, 1, 2
-
-class Stop(Exception):
-    def __init__(self, code, msg): super().__init__(msg); self.code = code
 
 def say(*a): print(*a, flush=True)
 
@@ -79,76 +76,12 @@ def must(cmd, what, cwd=None, log=None):
     rc = rc if isinstance(rc, int) else rc.returncode
     if rc != 0: raise Stop(EXIT_ERR, "%s failed (exit %d)%s" % (what, rc, ("; log: " + log) if log else ""))
 
-def stream(cmd, cwd, log, env=None, fail_re=FAIL_RE, grace=15, timeout=3600):
-    """Run a test command, copy every line to `log`, echo summary lines, and stop the WHOLE process group at the first
-    failure line (item 2). Returns (exit status, first failure line or None)."""
-    first = None
-    try:
-        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                             errors="replace", start_new_session=True)
-    except FileNotFoundError: raise Stop(EXIT_ERR, "%s is not installed" % cmd[0])
-    t0 = time.time()
-    with open(log, "w") as f:
-        for line in p.stdout:
-            f.write(line); f.flush()
-            if SHOW_RE.search(line): say("   " + line.rstrip())
-            if first is None and fail_re.search(line):
-                first = line.rstrip(); say("   STOPPED at the first failed test: " + first[:200]); _stop(p, grace); break
-            if time.time() - t0 > timeout:
-                first = "TIMEOUT after %ds" % timeout; say("   " + first); _stop(p, grace); break
-        try: rest = p.stdout.read()
-        except (OSError, ValueError): rest = ""
-        if rest: f.write(rest)
-    rc = p.wait()
-    return rc, first
 
-def _stop(p, grace):
-    for sig in (signal.SIGTERM, signal.SIGKILL):
-        try: os.killpg(p.pid, sig)
-        except ProcessLookupError: return
-        try: p.wait(timeout=grace); return
-        except subprocess.TimeoutExpired: continue
 
-def tail(log, n=40):
-    try:
-        with open(log, errors="replace") as f: lines = f.readlines()
-    except OSError: return
-    say("   --- last %d lines of %s (review before posting anything) ---" % (min(n, len(lines)), log))
-    for l in lines[-n:]: say("   | " + l.rstrip()[:300])
 
 # ---------------------------------------------------------------- verdicts (item 1: failures never look successful)
-def judge_node(rc, text, first):
-    """node --test (TAP) summary must be present and clean."""
-    why = []
-    if first: why.append("stopped at a failed test")
-    if rc != 0: why.append("exit %d" % rc)
-    if re.search(r"^\s*not ok \d+", text, re.M): why.append("a test is `not ok`")
-    p = [int(x) for x in re.findall(r"^# pass (\d+)$", text, re.M)]
-    f = [int(x) for x in re.findall(r"^# fail (\d+)$", text, re.M)]
-    if len(p) != 1 or p[0] <= 0: why.append("no positive `# pass` summary")
-    if len(f) != 1 or f[0] != 0: why.append("`# fail` summary missing or non-zero")
-    for k in ("cancelled", "todo"):
-        n = [int(x) for x in re.findall(r"^# %s (\d+)$" % k, text, re.M)]
-        if n and n[0] != 0: why.append("%s %d" % (k, n[0]))
-    return why
 
-def judge_totals(rc, text, first, expected):
-    """Client suites print `TOTAL a/b PASS` per script and exit 1 on any FAIL; require both."""
-    why = []
-    if first: why.append("stopped at a failed test")
-    if rc != 0: why.append("exit %d" % rc)
-    t = re.findall(r"^TOTAL (\d+)/(\d+) PASS$", text, re.M)
-    if expected is None:
-        if re.search(r"^(?:[A-Za-z0-9_.-]+ )?FAIL\b|^Traceback", text, re.M): why.append("failure text")
-        return why
-    if len(t) != expected: why.append("%d TOTAL line(s), expected %d" % (len(t), expected))
-    for a, b in t:
-        if a != b or int(b) <= 0: why.append("TOTAL %s/%s" % (a, b))
-    if re.search(r"^(?:[A-Za-z0-9_.-]+ )?FAIL\b", text, re.M): why.append("a FAIL line")
-    return why
 
-def read(log):
-    with open(log, errors="replace") as f: return f.read()
 
 # ---------------------------------------------------------------- steps
 def java_major(text):
