@@ -1,13 +1,13 @@
-# C1 review diff (revision 25). FOR REVIEW ONLY: not a PR, not applied to any branch. Base: main 9ce2bc5d71baef48bd255a8602c17cb8d9090172.
+# C1 review diff (revision 26). FOR REVIEW ONLY: not a PR, not applied to any branch. Base: main 9ce2bc5d71baef48bd255a8602c17cb8d9090172.
 # Apply only in a separately approved C1 PR. Every file is byte-identical to its proposals/infra source (tests/test_ci_tests.py C1Diff).
 diff --git a/.github/ci-tests/targets.json b/.github/ci-tests/targets.json
 new file mode 100644
-index 0000000..3e3a054
+index 0000000..39c9735
 --- /dev/null
 +++ b/.github/ci-tests/targets.json
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,30 @@
 +{
-+  "_comment": "Revisions 24-25 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: null = the tests workflow refuses to run (no trust on first use). Each entry needs sha256 + size and provenance: upstream-package (checksum published inside the pinned firebase-tools package) or none + a recorded owner risk acceptance (issue-10#<comment id>); two matching downloads are NOT treated as authenticity. binary_hosts: [to confirm against the prepare run].",
++  "_comment": "Revisions 24-25 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: null = the tests workflow refuses to run (no trust on first use). Each entry needs sha256 + size and provenance: upstream-package (checksum published inside the pinned firebase-tools package) or none + a recorded owner risk acceptance (issue-10#<comment id>); two matching downloads are NOT treated as authenticity. binary_hosts: every hop of every download (first URL and each redirect) must match one entry BEFORE it is contacted; [hosts and prefixes to confirm against the prepare run].",
 +  "r0_sha": "e034d14d018d59546967451f1174e14528f357d8",
 +  "i4_base_sha": "1310b48e38b06633e71a4e92acbedf600c51e6a2",
 +  "i4_test_sha": null,
@@ -15,11 +15,19 @@ index 0000000..3e3a054
 +  "binary_hosts": [
 +    {
 +      "host": "cdn.playwright.dev",
-+      "path_prefix": "/"
++      "path_prefix": "/builds/"
++    },
++    {
++      "host": "cdn.playwright.dev",
++      "path_prefix": "/dbazure/download/playwright/builds/"
 +    },
 +    {
 +      "host": "playwright.download.prss.microsoft.com",
-+      "path_prefix": "/"
++      "path_prefix": "/dbazure/download/playwright/builds/"
++    },
++    {
++      "host": "storage.googleapis.com",
++      "path_prefix": "/chrome-for-testing-public/"
 +    },
 +    {
 +      "host": "storage.googleapis.com",
@@ -238,18 +246,61 @@ index 0000000..58873b7
 +
 +if __name__ == "__main__":
 +    sys.exit(main())
+diff --git a/.github/ci/ci_lib.sh b/.github/ci/ci_lib.sh
+new file mode 100644
+index 0000000..46162b3
+--- /dev/null
++++ b/.github/ci/ci_lib.sh
+@@ -0,0 +1,37 @@
++# Proposed location: .github/ci/ci_lib.sh, installed to /opt/darts-ci (revision 26). Sourced by ci_run.sh only.
++# Process-state primitives with an explicit THREE-way result (ChatGPT review of ea91a5f, item 1):
++#   pgrep: exit 0 = processes found, 1 = none found, anything else (2 syntax, 3 fatal, 126/127 missing, signals)
++#   = the state could NOT be determined. pkill: 0 = signalled, 1 = none matched, anything else = not verifiable.
++# A clean marker is written ONLY after "none found" was positively observed; any detection failure means
++# NOT VERIFIED and no marker, so cleanup_verify.py and the workflow refuse to publish or upload.
++# The caller sets PGREP and PKILL to absolute paths (ci_run.sh: /usr/bin/pgrep, /usr/bin/pkill); tests use fakes.
++SANDBOX_USER=darts-test
++
++# procs_state -> return 0 none, 1 found, 2 not verifiable
++procs_state() {
++  local s
++  "$PGREP" -u "$SANDBOX_USER" >/dev/null 2>&1; s=$?
++  case "$s" in 1) return 0;; 0) return 1;; *) return 2;; esac
++}
++
++# kill_and_verify [polls] -> return 0 verified none, 1 processes survive, 2 not verifiable
++kill_and_verify() {
++  local polls="${1:-10}" k s i
++  "$PKILL" -KILL -u "$SANDBOX_USER" >/dev/null 2>&1; k=$?
++  case "$k" in 0|1) ;; *) return 2;; esac
++  for ((i = 0; i < polls; i++)); do
++    procs_state; s=$?
++    case "$s" in 0) return 0;; 2) return 2;; esac
++    sleep "${POLL_SLEEP:-1}"
++  done
++  procs_state; s=$?
++  case "$s" in 0) return 0;; 1) return 1;; *) return 2;; esac
++}
++
++# cleanup_marker <marker> -> same codes as kill_and_verify; writes <marker> ONLY on 0
++cleanup_marker() {
++  local r
++  kill_and_verify "${2:-10}"; r=$?
++  if [ "$r" = 0 ]; then : > "$1"; fi
++  return "$r"
++}
 diff --git a/.github/ci/ci_run.sh b/.github/ci/ci_run.sh
 new file mode 100644
-index 0000000..5ec928e
+index 0000000..b01c920
 --- /dev/null
 +++ b/.github/ci/ci_run.sh
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,90 @@
 +#!/usr/bin/env bash
-+# Proposed location: .github/ci/ci_run.sh, installed to /opt/darts-ci by ci_sandbox.sh (revisions 24-25).
++# Proposed location: .github/ci/ci_run.sh, installed to /opt/darts-ci by ci_sandbox.sh (revisions 24-26).
 +# The ONLY way any command runs as the sandbox user. Run as root:
 +#   sudo bash /opt/darts-ci/ci_run.sh online|offline <name> <limit-seconds> [--show isolation] -- <command...>
 +# 1. re-verifies /opt/darts-ci (trusted_path.py) before every use, and refuses to start while ANY sandbox process is
-+#    alive (every phase starts from nothing);
++#    alive or the process state cannot be determined (revision 26: pgrep 0/1/other distinguished, ci_lib.sh);
 +# 2. drops to darts-test with setpriv (no PAM, no new privileges, all capabilities dropped, supplementary groups
 +#    cleared) and an EMPTY environment except HOME/PATH/LANG/JAVA_HOME;
 +# 3. stdin /dev/null; stdout+stderr go to /var/lib/darts-ci/<name>.out (root-only, umask 077, 0700 directory), so no
@@ -273,7 +324,12 @@ index 0000000..5ec928e
 +[ "$(id -u)" = 0 ] || { echo "$NAME: must run as root"; exit 2; }
 +umask 077
 +python3 -I /opt/darts-ci/trusted_path.py /opt/darts-ci >/dev/null || { echo "$NAME: trusted tools NOT verified"; exit 2; }
-+if pgrep -u darts-test >/dev/null; then echo "$NAME: sandbox processes alive before start"; exit 2; fi
++PGREP=/usr/bin/pgrep; PKILL=/usr/bin/pkill
++# shellcheck source=ci_lib.sh
++. /opt/darts-ci/ci_lib.sh    # verified by trusted_path.py above
++procs_state; st=$?
++if [ "$st" = 1 ]; then echo "$NAME: sandbox processes alive before start"; exit 2; fi
++if [ "$st" != 0 ]; then echo "$NAME: sandbox process state NOT VERIFIED (pgrep failed); not starting"; exit 2; fi
 +S=/var/lib/darts-ci; OUT="$S/$NAME.out"; PRE="$S/$NAME.pre"; MARK="$S/$NAME.clean"
 +for f in "$OUT" "$PRE" "$MARK" "$S/$NAME.started"; do [ -e "$f" ] && { echo "$NAME: state file exists"; exit 2; }; done
 +: > "$S/$NAME.started"
@@ -283,17 +339,14 @@ index 0000000..5ec928e
 +DROP=(setpriv --reuid=darts-test --regid=darts-test --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all
 +      env -i HOME=/home/darts-test "PATH=$J/bin:/usr/local/bin:/usr/bin:/bin" LANG=C.UTF-8 "JAVA_HOME=$J")
 +
-+cleanup() {   # kill every sandbox process; succeed only if none remains
-+  pkill -KILL -u darts-test >/dev/null 2>&1 || true
-+  for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -u darts-test >/dev/null || break; sleep 1; done
-+  if pgrep -u darts-test >/dev/null; then return 1; fi
-+  : > "$MARK"; return 0
-+}
++# revision 26: cleanup = cleanup_marker (ci_lib.sh): marker only after "none found" was positively observed
 +finish() {    # the only way out after start: cleanup, then the public lines
 +  local rc="$1"
 +  trap '' INT TERM HUP
 +  if [ -n "$CH" ]; then kill -TERM "$CH" 2>/dev/null || true; fi
-+  cleanup || { echo "$NAME: CLEANUP NOT VERIFIED (sandbox processes survive)"; exit 2; }
++  cleanup_marker "$MARK"; local c=$?
++  if [ "$c" = 1 ]; then echo "$NAME: CLEANUP NOT VERIFIED (sandbox processes survive)"; exit 2; fi
++  if [ "$c" != 0 ]; then echo "$NAME: CLEANUP NOT VERIFIED (process detection failed)"; exit 2; fi
 +  [ -e "$OUT" ] && chmod 0600 "$OUT"; [ -e "$PRE" ] && chmod 0600 "$PRE"
 +  TOK="$(python3 -I -c 'import secrets; print(secrets.token_hex(16))')"
 +  echo "::stop-commands::$TOK"
@@ -441,14 +494,15 @@ index 0000000..2a00227
 +    for k, v in targets(sys.argv[1], sys.argv[2]).items(): print("%s=%s" % (k, v))
 diff --git a/.github/ci/cleanup_verify.py b/.github/ci/cleanup_verify.py
 new file mode 100644
-index 0000000..16a4d01
+index 0000000..bcb167f
 --- /dev/null
 +++ b/.github/ci/cleanup_verify.py
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,55 @@
 +#!/usr/bin/env python3
 +"""Proposed location: .github/ci/cleanup_verify.py, installed to /opt/darts-ci (revision 25). Run as root by the
 +workflow's "Verify cleanup" step (if: always()) BEFORE any step that holds a runtime token. Kills any remaining
-+sandbox process, then requires: (1) no process of the sandbox user exists; (2) every step that ci_run.sh started
++sandbox process, then requires: (1) no process of the sandbox user exists, POSITIVELY observed (revision 26: pgrep
++exit 1; exit 0 = found; any other exit or no answer = NOT VERIFIED, as is a pkill error); (2) every step that ci_run.sh started
 +(<name>.started) also has its <name>.clean marker, which ci_run.sh writes only after it verified that all sandbox
 +processes were gone. A missing marker means a wrapper was killed before its own cleanup (e.g. SIGKILL on timeout or
 +cancellation): the result is FAIL and the workflow uploads nothing. Prints fixed text and counts only.
@@ -457,21 +511,35 @@ index 0000000..16a4d01
 +import os, re, subprocess, sys, time
 +
 +STATE, USER = "/var/lib/darts-ci", "darts-test"
++PGREP, PKILL = "/usr/bin/pgrep", "/usr/bin/pkill"
 +
-+def alive(user=USER):
-+    r = subprocess.run(["pgrep", "-u", user], capture_output=True, text=True)
-+    return [p for p in r.stdout.split() if p.strip()] if r.returncode == 0 else []
++class NotVerified(Exception): pass
 +
-+def verify(state=STATE, kill=True, alive=alive, sleep=time.sleep):
-+    if kill:
-+        subprocess.run(["pkill", "-KILL", "-u", USER], capture_output=True)
-+        for _ in range(10):
-+            if not alive(): break
-+            sleep(1)
++def run(cmd):
++    try: return subprocess.run(cmd, capture_output=True, text=True, timeout=30).returncode
++    except (OSError, subprocess.TimeoutExpired): return None
++
++def procs_state(run=run):
++    """Revision 26: pgrep exit 0 = found, 1 = none, anything else (or no answer) = NOT VERIFIED."""
++    rc = run([PGREP, "-u", USER])
++    if rc == 1: return "none"
++    if rc == 0: return "found"
++    raise NotVerified("pgrep exit %s" % rc)
++
++def verify(state=STATE, kill=True, run=run, sleep=time.sleep, polls=10):
 +    problems = []
-+    if alive(): problems.append("sandbox processes still running")
++    try:
++        if kill:
++            k = run([PKILL, "-KILL", "-u", USER])
++            if k not in (0, 1): raise NotVerified("pkill exit %s" % k)
++            for _ in range(polls):
++                if procs_state(run) == "none": break
++                sleep(1)
++        if procs_state(run) != "none": problems.append("sandbox processes still running")
++    except NotVerified as e:
++        problems.append("process state NOT VERIFIED (%s)" % e)
 +    try: names = os.listdir(state)
-+    except OSError: return ["state directory unreadable"]
++    except OSError: return problems + ["state directory unreadable"]
 +    started = {n[:-8] for n in names if n.endswith(".started") and re.fullmatch(r"[a-z0-9-]{1,40}\.started", n)}
 +    cleaned = {n[:-6] for n in names if n.endswith(".clean")}
 +    if not started: problems.append("no step was started (nothing to verify)")
@@ -1065,10 +1133,10 @@ index 0000000..3f934e5
 +    sys.exit(main())
 diff --git a/.github/ci/fetch_binaries.py b/.github/ci/fetch_binaries.py
 new file mode 100644
-index 0000000..9ba62e6
+index 0000000..5361917
 --- /dev/null
 +++ b/.github/ci/fetch_binaries.py
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,227 @@
 +#!/usr/bin/env python3
 +"""Proposed location: .github/ci/fetch_binaries.py, installed to /opt/darts-ci (revision 24, item 3). Trusted code;
 +runs as the sandbox user in ONLINE mode, before any third-party code executes.
@@ -1093,7 +1161,7 @@ index 0000000..9ba62e6
 +Archives are extracted only as regular files and directories (no symlinks, hardlinks, devices, absolute paths, `..`,
 +duplicate names), within size and count bounds. Exit 0 ok; 1 mismatch or unsafe content; 2 cannot verify.
 +"""
-+import hashlib, json, os, re, stat, sys, tempfile, urllib.parse, urllib.request, zipfile
++import hashlib, http.client, json, os, re, ssl, stat, sys, tempfile, urllib.parse, zipfile
 +
 +MAX_DOWNLOAD = 600 * 1024 * 1024
 +MAX_UNZIPPED, MAX_FILES = 2 * 1024 * 1024 * 1024, 20000
@@ -1106,12 +1174,21 @@ index 0000000..9ba62e6
 +class Bad(Exception):
 +    def __init__(self, code, msg): super().__init__(msg); self.code = code
 +
++URL_CHARS = re.compile(r"\A[A-Za-z0-9:/._~%-]+\Z")
 +def check_url(url, hosts):
-+    u = urllib.parse.urlsplit(url)
-+    if u.scheme != "https" or u.username or u.password or u.port not in (None, 443) or u.query or u.fragment:
++    """Plain https URL on an allowlisted host and path prefix. Malformed URLs fail closed (revision 26)."""
++    if not isinstance(url, str) or len(url) > 2048 or not URL_CHARS.match(url): raise Bad(1, "malformed URL")
++    try:
++        u = urllib.parse.urlsplit(url); port = u.port
++    except ValueError: raise Bad(1, "malformed URL")
++    if u.scheme != "https" or not u.hostname or u.username or u.password or port not in (None, 443) or u.query or u.fragment:
 +        raise Bad(1, "URL not a plain https URL")
-+    allowed = [h for h in hosts if u.hostname == h["host"] and u.path.startswith(h["path_prefix"])]
-+    if not allowed or ".." in u.path.split("/"): raise Bad(1, "URL host/path not allowlisted")
++    if u.netloc.lower() not in (u.hostname, u.hostname + ":443"): raise Bad(1, "unexpected authority")
++    path = u.path; low = path.lower()
++    if "%2f" in low or "%5c" in low or "%2e" in low or "//" in path or ".." in urllib.parse.unquote(path).split("/"):
++        raise Bad(1, "unsafe path")
++    allowed = [h for h in hosts if u.hostname == h["host"] and path.startswith(h["path_prefix"])]
++    if not allowed: raise Bad(1, "URL host/path not allowlisted")
 +    return url
 +
 +RISK = re.compile(r"\Aissue-10#\d{6,12}\Z")
@@ -1160,21 +1237,52 @@ index 0000000..9ba62e6
 +        raise Bad(2, "malformed host allowlist")
 +    return h
 +
-+def download(url, opener=None):
-+    """-> (path, sha256, size). Bounded; HTTPS only; no redirects to other hosts (urllib follows; we re-check)."""
-+    opener = opener or urllib.request.urlopen
-+    fd, path = tempfile.mkstemp(prefix="dl-", dir=os.path.expanduser("~"))
-+    h, n = hashlib.sha256(), 0
-+    with os.fdopen(fd, "wb") as f, opener(url, timeout=120) as r:
-+        final = getattr(r, "geturl", lambda: url)()
-+        if urllib.parse.urlsplit(final).scheme != "https": raise Bad(1, "redirected away from https")
-+        while True:
-+            b = r.read(1 << 20)
-+            if not b: break
-+            n += len(b)
-+            if n > MAX_DOWNLOAD: raise Bad(1, "download too large")
-+            h.update(b); f.write(b)
-+    return path, h.hexdigest(), n
++MAX_REDIRECTS = 5
++REDIRECTS = (301, 302, 303, 307, 308)
++
++class _Resp:
++    def __init__(self, conn, resp): self.conn, self.resp, self.status = conn, resp, resp.status
++    def getheader(self, k): return self.resp.getheader(k)
++    def read(self, n): return self.resp.read(n)
++    def close(self): self.conn.close()
++
++def https_request(url, timeout=120):
++    """ONE request, never follows redirects (http.client does not), certificate and host name verified."""
++    u = urllib.parse.urlsplit(url)
++    conn = http.client.HTTPSConnection(u.hostname, 443, timeout=timeout, context=ssl.create_default_context())
++    conn.request("GET", u.path or "/", headers={"User-Agent": "darts-ci-fetch", "Accept-Encoding": "identity"})
++    return _Resp(conn, conn.getresponse())
++
++def download(url, hosts, requester=None):
++    """-> (path, sha256, size). Revision 26: redirects are followed by THIS loop, one hop at a time, and every target
++    (the first URL and each intermediate and final Location) is validated against HTTPS and the reviewed host/path
++    allowlist BEFORE any connection to it. Unapproved, malformed or downgraded targets, a 3xx without Location, more
++    than MAX_REDIRECTS hops, or any status other than 200 at the end are refused."""
++    requester = requester or https_request
++    check_url(url, hosts)
++    for _hop in range(MAX_REDIRECTS + 1):
++        r = requester(url)
++        try:
++            if r.status in REDIRECTS:
++                loc = r.getheader("Location")
++                if not loc or len(loc) > 2048: raise Bad(1, "redirect without a usable Location")
++                try: nxt = urllib.parse.urljoin(url, loc.strip())
++                except ValueError: raise Bad(1, "malformed redirect target")
++                check_url(nxt, hosts)                     # validated BEFORE connecting to it
++                url = nxt; continue
++            if r.status != 200: raise Bad(1, "HTTP status %s" % r.status)
++            fd, path = tempfile.mkstemp(prefix="dl-", dir=os.path.expanduser("~"))
++            h, n = hashlib.sha256(), 0
++            with os.fdopen(fd, "wb") as f:
++                while True:
++                    b = r.read(1 << 20)
++                    if not b: break
++                    n += len(b)
++                    if n > MAX_DOWNLOAD: raise Bad(1, "download too large")
++                    h.update(b); f.write(b)
++            return path, h.hexdigest(), n
++        finally: r.close()
++    raise Bad(1, "too many redirects")
 +
 +def safe_unzip(zpath, dest):
 +    if os.path.lexists(dest): raise Bad(2, "destination exists")
@@ -1207,7 +1315,7 @@ index 0000000..9ba62e6
 +                    out.write(b)
 +    with open(os.path.join(dest, MARKER), "x"): pass
 +
-+def install(entries, hosts, home=None, opener=None, upstream_dir=None):
++def install(entries, hosts, home=None, requester=None, upstream_dir=None):
 +    home = home or os.path.expanduser("~")
 +    for e in entries:                                             # ALL expectations checked before any download
 +        check_entry(e, hosts)
@@ -1215,7 +1323,7 @@ index 0000000..9ba62e6
 +            if not upstream_dir: raise Bad(2, "upstream provenance needs --upstream")
 +            if upstream_value(upstream_dir, e["provenance"]) != e["sha256"]: raise Bad(1, "%s: reviewed sha256 differs from the upstream package's" % e["name"])
 +    for e in entries:
-+        path, digest, size = download(e["url"], opener)
++        path, digest, size = download(e["url"], hosts, requester)
 +        if digest != e["sha256"] or size != e["size"]: raise Bad(1, "%s: sha256/size MISMATCH, not installed" % e["name"])
 +        dest = os.path.join(home, e["dest"])
 +        if e["kind"] == "zip": safe_unzip(path, dest)
@@ -1224,13 +1332,13 @@ index 0000000..9ba62e6
 +            os.makedirs(os.path.dirname(dest), mode=0o755, exist_ok=True); os.replace(path, dest); os.chmod(dest, 0o644)
 +        print("installed %s sha256 %s (verified against the reviewed value)" % (e["name"], digest))
 +
-+def candidates(found, hosts, opener=None, upstream_dir=None):
++def candidates(found, hosts, requester=None, upstream_dir=None):
 +    out = []
 +    for e in found:
 +        up = e.get("upstream_sha256")
 +        e = {k: v for k, v in e.items() if k != "upstream_sha256"}
 +        e = dict(e, sha256=None, size=None); check_entry(e, hosts, need_hash=False)
-+        _, digest, size = download(e["url"], opener)
++        _, digest, size = download(e["url"], hosts, requester)
 +        if e["provenance"]["type"] == "upstream-package" and digest != up:
 +            raise Bad(1, "%s: download does not match the checksum published in the upstream package" % e["name"])
 +        out.append(dict(e, sha256=digest, size=size))

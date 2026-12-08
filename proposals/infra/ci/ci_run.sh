@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Proposed location: .github/ci/ci_run.sh, installed to /opt/darts-ci by ci_sandbox.sh (revisions 24-25).
+# Proposed location: .github/ci/ci_run.sh, installed to /opt/darts-ci by ci_sandbox.sh (revisions 24-26).
 # The ONLY way any command runs as the sandbox user. Run as root:
 #   sudo bash /opt/darts-ci/ci_run.sh online|offline <name> <limit-seconds> [--show isolation] -- <command...>
 # 1. re-verifies /opt/darts-ci (trusted_path.py) before every use, and refuses to start while ANY sandbox process is
-#    alive (every phase starts from nothing);
+#    alive or the process state cannot be determined (revision 26: pgrep 0/1/other distinguished, ci_lib.sh);
 # 2. drops to darts-test with setpriv (no PAM, no new privileges, all capabilities dropped, supplementary groups
 #    cleared) and an EMPTY environment except HOME/PATH/LANG/JAVA_HOME;
 # 3. stdin /dev/null; stdout+stderr go to /var/lib/darts-ci/<name>.out (root-only, umask 077, 0700 directory), so no
@@ -27,7 +27,12 @@ SHOW=""; if [ "${1:-}" = "--show" ]; then SHOW="${2:-}"; shift 2; fi
 [ "$(id -u)" = 0 ] || { echo "$NAME: must run as root"; exit 2; }
 umask 077
 python3 -I /opt/darts-ci/trusted_path.py /opt/darts-ci >/dev/null || { echo "$NAME: trusted tools NOT verified"; exit 2; }
-if pgrep -u darts-test >/dev/null; then echo "$NAME: sandbox processes alive before start"; exit 2; fi
+PGREP=/usr/bin/pgrep; PKILL=/usr/bin/pkill
+# shellcheck source=ci_lib.sh
+. /opt/darts-ci/ci_lib.sh    # verified by trusted_path.py above
+procs_state; st=$?
+if [ "$st" = 1 ]; then echo "$NAME: sandbox processes alive before start"; exit 2; fi
+if [ "$st" != 0 ]; then echo "$NAME: sandbox process state NOT VERIFIED (pgrep failed); not starting"; exit 2; fi
 S=/var/lib/darts-ci; OUT="$S/$NAME.out"; PRE="$S/$NAME.pre"; MARK="$S/$NAME.clean"
 for f in "$OUT" "$PRE" "$MARK" "$S/$NAME.started"; do [ -e "$f" ] && { echo "$NAME: state file exists"; exit 2; }; done
 : > "$S/$NAME.started"
@@ -37,17 +42,14 @@ J="${JS[0]}"
 DROP=(setpriv --reuid=darts-test --regid=darts-test --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all
       env -i HOME=/home/darts-test "PATH=$J/bin:/usr/local/bin:/usr/bin:/bin" LANG=C.UTF-8 "JAVA_HOME=$J")
 
-cleanup() {   # kill every sandbox process; succeed only if none remains
-  pkill -KILL -u darts-test >/dev/null 2>&1 || true
-  for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -u darts-test >/dev/null || break; sleep 1; done
-  if pgrep -u darts-test >/dev/null; then return 1; fi
-  : > "$MARK"; return 0
-}
+# revision 26: cleanup = cleanup_marker (ci_lib.sh): marker only after "none found" was positively observed
 finish() {    # the only way out after start: cleanup, then the public lines
   local rc="$1"
   trap '' INT TERM HUP
   if [ -n "$CH" ]; then kill -TERM "$CH" 2>/dev/null || true; fi
-  cleanup || { echo "$NAME: CLEANUP NOT VERIFIED (sandbox processes survive)"; exit 2; }
+  cleanup_marker "$MARK"; local c=$?
+  if [ "$c" = 1 ]; then echo "$NAME: CLEANUP NOT VERIFIED (sandbox processes survive)"; exit 2; fi
+  if [ "$c" != 0 ]; then echo "$NAME: CLEANUP NOT VERIFIED (process detection failed)"; exit 2; fi
   [ -e "$OUT" ] && chmod 0600 "$OUT"; [ -e "$PRE" ] && chmod 0600 "$PRE"
   TOK="$(python3 -I -c 'import secrets; print(secrets.token_hex(16))')"
   echo "::stop-commands::$TOK"

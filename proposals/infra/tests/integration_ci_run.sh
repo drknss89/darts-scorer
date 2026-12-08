@@ -8,6 +8,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; CI="$HERE/../ci"
 fails=0; ok() { echo "PASS $1"; }; bad() { echo "FAIL $1"; fails=$((fails+1)); }
 cp /etc/hosts /tmp/hosts.itest; JL=""
+trap '[ -e /tmp/pgrep.real ] && cp -p /tmp/pgrep.real /usr/bin/pgrep' EXIT
 if ! ls -d /usr/lib/jvm/temurin-21-jdk-* >/dev/null 2>&1; then JL=/usr/lib/jvm/temurin-21-jdk-itest; ln -s "$(ls -d /usr/lib/jvm/java-21-openjdk-* | head -n1)" "$JL"; fi
 useradd -m runnerx; R=/home/runnerx; runuser -u runnerx -- mkdir -p $R/work/_temp/_github_workflow $R/work/ws
 runuser -u runnerx -- sh -c "echo {} > $R/work/_temp/_github_workflow/event.json"
@@ -52,6 +53,20 @@ runuser -u darts-test -- sleep 60 & sleep 1
 $RUN offline h-alive 60 -- true >/tmp/h.txt; rc=$?
 [ $rc = 2 ] && grep -q "alive before start" /tmp/h.txt && ok "H refuses to start while a sandbox process is alive" || bad "H ($rc)"
 pkill -KILL -u darts-test
+# I/J (revision 26): pgrep cannot determine the state -> NOT VERIFIED, no marker. /usr/bin/pgrep is swapped for a
+# failing script in this throwaway container only, and restored right after.
+cp -p /usr/bin/pgrep /tmp/pgrep.real
+printf '#!/bin/bash\nexit 3\n' > /usr/bin/pgrep
+$RUN offline i-pgrep-start 60 -- true >/tmp/i.txt; rc=$?
+[ $rc = 2 ] && grep -q "NOT VERIFIED (pgrep failed); not starting" /tmp/i.txt && [ ! -e $S/i-pgrep-start.started ] && ok "I pgrep error before start: refused (exit 2), nothing started" || bad "I ($rc)"
+echo 0 > /tmp/pgrep.n
+printf '#!/bin/bash\nn=$(cat /tmp/pgrep.n); echo $((n+1)) > /tmp/pgrep.n\n[ "$n" -lt 1 ] && exec /tmp/pgrep.real "$@"\nexit 2\n' > /usr/bin/pgrep
+$RUN offline j-pgrep-cleanup 60 -- true >/tmp/j.txt; rc=$?
+python3 -I /opt/darts-ci/cleanup_verify.py >/tmp/j2.txt; rc2=$?
+cp -p /tmp/pgrep.real /usr/bin/pgrep
+[ $rc = 2 ] && grep -q "CLEANUP NOT VERIFIED (process detection failed)" /tmp/j.txt && [ ! -e $S/j-pgrep-cleanup.clean ] && [ $rc2 = 1 ] && grep -q "NOT VERIFIED" /tmp/j2.txt \
+  && ok "J pgrep error during cleanup: exit 2, no marker; cleanup_verify NOT VERIFIED (exit 1)" || bad "J ($rc/$rc2)"
+cmp -s /usr/bin/pgrep /tmp/pgrep.real || bad "pgrep not restored"
 
 # restore
 kill $RP 2>/dev/null; pkill -u runnerx; sleep 1

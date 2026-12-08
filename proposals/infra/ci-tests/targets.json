@@ -1,5 +1,5 @@
 {
-  "_comment": "Revisions 24-25 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: null = the tests workflow refuses to run (no trust on first use). Each entry needs sha256 + size and provenance: upstream-package (checksum published inside the pinned firebase-tools package) or none + a recorded owner risk acceptance (issue-10#<comment id>); two matching downloads are NOT treated as authenticity. binary_hosts: [to confirm against the prepare run].",
+  "_comment": "Revisions 24-25 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: null = the tests workflow refuses to run (no trust on first use). Each entry needs sha256 + size and provenance: upstream-package (checksum published inside the pinned firebase-tools package) or none + a recorded owner risk acceptance (issue-10#<comment id>); two matching downloads are NOT treated as authenticity. binary_hosts: every hop of every download (first URL and each redirect) must match one entry BEFORE it is contacted; [hosts and prefixes to confirm against the prepare run].",
   "r0_sha": "e034d14d018d59546967451f1174e14528f357d8",
   "i4_base_sha": "1310b48e38b06633e71a4e92acbedf600c51e6a2",
   "i4_test_sha": null,
@@ -7,11 +7,19 @@
   "binary_hosts": [
     {
       "host": "cdn.playwright.dev",
-      "path_prefix": "/"
+      "path_prefix": "/builds/"
+    },
+    {
+      "host": "cdn.playwright.dev",
+      "path_prefix": "/dbazure/download/playwright/builds/"
     },
     {
       "host": "playwright.download.prss.microsoft.com",
-      "path_prefix": "/"
+      "path_prefix": "/dbazure/download/playwright/builds/"
+    },
+    {
+      "host": "storage.googleapis.com",
+      "path_prefix": "/chrome-for-testing-public/"
     },
     {
       "host": "storage.googleapis.com",

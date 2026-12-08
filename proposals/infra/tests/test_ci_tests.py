@@ -90,17 +90,19 @@ class Workflows(unittest.TestCase):
         self.assertEqual(subprocess.run(["bash", "-n", os.path.join(CI, "ci_run.sh")]).returncode, 0)
         for need in ("trusted_path.py /opt/darts-ci", "setpriv --reuid=darts-test --regid=darts-test --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all",
                      "env -i HOME=/home/darts-test", "unshare --net --mount --fork --kill-child", "mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run",
-                     "netns_lo_up.py", '</dev/null >"$OUT" 2>&1', "::stop-commands::", "pkill -KILL -u darts-test", 'OUT="$S/$NAME.out"',
+                     "netns_lo_up.py", '</dev/null >"$OUT" 2>&1', "::stop-commands::", 'OUT="$S/$NAME.out"',
+                     "PGREP=/usr/bin/pgrep; PKILL=/usr/bin/pkill", ". /opt/darts-ci/ci_lib.sh", 'cleanup_marker "$MARK"; local c=$?',
+                     "sandbox process state NOT VERIFIED (pgrep failed); not starting", "CLEANUP NOT VERIFIED (process detection failed)",
                      # revision 25: pre-check in the SAME namespace, immediately before exec of the workload
                      'ci_isolation_check.py --config /opt/darts-ci/isolation.json --offline >"$PRE" 2>&1 || exit 97\n    exec "${drop[@]}" "$@"',
-                     "timeout --signal=TERM --kill-after=20", "finish 3' INT TERM HUP", 'wait "$CH" || rc=$?', ': > "$MARK"', ': > "$S/$NAME.started"',
+                     "timeout --signal=TERM --kill-after=20", "finish 3' INT TERM HUP", 'wait "$CH" || rc=$?', ': > "$S/$NAME.started"',
                      "sandbox processes alive before start", "umask 077"):
             self.assertIn(need, s, need)
         self.assertNotRegex(s, r'cat "\$(OUT|PRE)"|tail .*\$OUT')
         self.assertEqual(len(re.findall(r'grep -E "\$VOCAB" "\$(OUT|PRE)"', s)), 2)
-        self.assertEqual(s.count(': > "$MARK"'), 1, "the clean marker is written only in cleanup(), after verification")
-        cl = s[s.index("cleanup() {"):s.index("finish() {")]
-        self.assertLess(cl.index("if pgrep -u darts-test"), cl.index(': > "$MARK"'))
+        self.assertNotIn(': > "$MARK"', s, "the clean marker is written only by ci_lib.sh cleanup_marker")
+        code = re.sub(r'"[^"\n]*"', '""', "\n".join(l for l in s.splitlines() if not l.lstrip().startswith("#")))
+        self.assertNotRegex(code, r"(^|[^A-Z/])(pgrep|pkill) ", "no direct process calls: only the three-way ci_lib.sh primitives")
 
 class Targets(unittest.TestCase):
     def tree(self, t, locks=True):
@@ -225,7 +227,7 @@ class TrustedPath(unittest.TestCase):
 C1_MAP = {".github/workflows/emulator-deps-prepare.yml": "workflows/ci-tests/emulator-deps-prepare.yml",
           ".github/workflows/emulator-tests.yml": "workflows/ci-tests/emulator-tests.yml", ".github/ci-tests/targets.json": "ci-tests/targets.json",
           ".github/ci/lockfile_review.py": "inspect/lockfile_review.py"}
-for _f in ("ci_run.sh", "ci_sandbox.sh", "ci_isolation_check.py", "ci_targets.py", "cleanup_verify.py", "emulator_runner.py", "evidence_collect.py",
+for _f in ("ci_run.sh", "ci_lib.sh", "ci_sandbox.sh", "ci_isolation_check.py", "ci_targets.py", "cleanup_verify.py", "emulator_runner.py", "evidence_collect.py",
            "evidence_publish.py", "fetch_binaries.py", "netns_lo_up.py", "trusted_path.py"):
     C1_MAP[".github/ci/" + _f] = "ci/" + _f
 class C1Diff(unittest.TestCase):
@@ -265,23 +267,80 @@ class Cleanup(unittest.TestCase):
         d = tempfile.mkdtemp()
         for n in names: open(os.path.join(d, n), "w").close()
         return d
+    @staticmethod
+    def fake(pgrep_codes, pkill=0):
+        seq = list(pgrep_codes)
+        def run(cmd):
+            if cmd[0].endswith("pkill"): return pkill
+            return seq.pop(0) if len(seq) > 1 else seq[0]
+        return run
     def test_verified(self):
-        self.assertEqual(CV.verify(self.state(["a.started", "a.clean", "b.started", "b.clean", "a.out"]), kill=False, alive=lambda: []), [])
+        self.assertEqual(CV.verify(self.state(["a.started", "a.clean", "b.started", "b.clean", "a.out"]), run=self.fake([1]), sleep=lambda s: None), [])
+        self.assertEqual(CV.verify(self.state(["a.started", "a.clean"]), run=self.fake([0, 0, 1]), sleep=lambda s: None), [], "found, found, then none")
     def test_not_verified(self):
-        cases = {"wrapper killed before its cleanup": (["a.started", "a.clean", "b.started"], []), "process survives": (["a.started", "a.clean"], ["123"]),
-                 "nothing started": ([], []), "only stray marker": (["x.clean"], [])}
-        for why, (names, procs) in cases.items():
-            self.assertTrue(CV.verify(self.state(names), kill=False, alive=lambda p=procs: p), why)
-        self.assertTrue(CV.verify(os.path.join(tempfile.mkdtemp(), "missing"), kill=False, alive=lambda: []))
+        cases = {"wrapper killed before its cleanup": (["a.started", "a.clean", "b.started"], [1], 0),
+                 "process survives": (["a.started", "a.clean"], [0], 0), "nothing started": ([], [1], 0), "only stray marker": (["x.clean"], [1], 0),
+                 "pgrep syntax error (2)": (["a.started", "a.clean"], [2], 0), "pgrep fatal (3)": (["a.started", "a.clean"], [3], 0),
+                 "pgrep missing (127)": (["a.started", "a.clean"], [127], 0), "pgrep no answer": (["a.started", "a.clean"], [None], 0),
+                 "error during polling": (["a.started", "a.clean"], [0, 3], 0), "pkill error": (["a.started", "a.clean"], [1], 2),
+                 "pkill no answer": (["a.started", "a.clean"], [1], None)}
+        for why, (names, codes, pk) in cases.items():
+            p = CV.verify(self.state(names), run=self.fake(codes, pk), sleep=lambda s: None)
+            self.assertTrue(p, why)
+            if "pgrep" in why or "pkill" in why or "polling" in why: self.assertTrue(any("NOT VERIFIED" in x for x in p), why)
+        self.assertTrue(CV.verify(os.path.join(tempfile.mkdtemp(), "missing"), run=self.fake([1]), sleep=lambda s: None))
+
+class CiLib(unittest.TestCase):
+    """Revision 26: the shell primitives distinguish pgrep 0 (found) / 1 (none) / other (NOT VERIFIED)."""
+    def fake_bin(self, d, name, codes):
+        state = os.path.join(d, name + ".n"); open(state, "w").write("0")
+        p = os.path.join(d, name)
+        open(p, "w").write("#!/bin/bash\nn=$(cat %s); echo $((n+1)) > %s\ncodes=(%s)\ni=$(( n < ${#codes[@]} ? n : ${#codes[@]}-1 ))\nexit ${codes[$i]}\n"
+                           % (state, state, " ".join(str(c) for c in codes)))
+        os.chmod(p, 0o755); return p
+    def sh(self, fn, pgrep, pkill=(0,), marker=None):
+        d = tempfile.mkdtemp(); pg = self.fake_bin(d, "pgrep", pgrep); pk = self.fake_bin(d, "pkill", pkill)
+        m = marker or os.path.join(d, "x.clean")
+        script = 'PGREP=%s; PKILL=%s; POLL_SLEEP=0; . %s; %s; echo "rc=$?"' % (pg, pk, os.path.join(CI, "ci_lib.sh"), fn.replace("MARK", m))
+        out = subprocess.run(["bash", "-c", script], capture_output=True, text=True).stdout
+        return int(re.search(r"rc=(\d+)", out).group(1)), os.path.exists(m)
+    def test_procs_state(self):
+        for codes, want in (((1,), 0), ((0,), 1), ((2,), 2), ((3,), 2), ((127,), 2), ((126,), 2), ((141,), 2)):
+            self.assertEqual(self.sh("procs_state", codes)[0], want, codes)
+    def test_cleanup_marker(self):
+        cases = [((1,), (0,), 0, True, "none after kill"), ((0, 0, 1), (0,), 0, True, "found, found, then none"),
+                 ((0,), (0,), 1, False, "processes survive"), ((2,), (0,), 2, False, "pgrep error at first poll"),
+                 ((0, 0, 3), (0,), 2, False, "pgrep error during polling"), ((0,) * 10 + (3,), (0,), 2, False, "pgrep error at the final check"),
+                 ((1,), (2,), 2, False, "pkill error"), ((1,), (127,), 2, False, "pkill missing"), ((1,), (1,), 0, True, "pkill matched nothing")]
+        for pg, pk, want, marker, why in cases:
+            rc, made = self.sh("cleanup_marker MARK 10", pg, pk)
+            self.assertEqual((rc, made), (want, marker), why)
+    def test_initial_check_in_ci_run(self):
+        s = open(os.path.join(CI, "ci_run.sh")).read()
+        i = s.index("procs_state; st=$?"); self.assertLess(s.index(". /opt/darts-ci/ci_lib.sh"), i)
+        block = s[i:s.index("S=/var/lib/darts-ci")]
+        self.assertIn('if [ "$st" = 1 ]', block); self.assertIn('if [ "$st" != 0 ]', block)
+        self.assertLess(i, s.index(': > "$S/$NAME.started"'), "state checked before anything is started")
 
 class Opener:
-    def __init__(self, blobs, final=None): self.blobs, self.final, self.calls = blobs, final, []
-    def __call__(self, url, timeout=0):
-        self.calls.append(url); data = self.blobs[url]; final = self.final or url
-        class R(io.BytesIO):
-            def geturl(s): return final
-        return R(data)
-HOSTS = [{"host": "cdn.playwright.dev", "path_prefix": "/"}, {"host": "storage.googleapis.com", "path_prefix": "/firebase-preview-drop/emulator/"}]
+    """Fake one-request transport (revision 26): url -> (status, headers, body). Records every contacted URL."""
+    def __init__(self, blobs, final=None, routes=None):
+        self.blobs, self.calls, self.routes = blobs, [], dict(routes or {})
+        self.final = final
+    def __call__(self, url):
+        self.calls.append(url)
+        if url in self.routes: status, headers, body = self.routes[url]
+        elif self.final and url in self.blobs and url not in [c for c in self.calls[:-1]]:
+            status, headers, body = 302, {"Location": self.final}, b""
+        else: status, headers, body = 200, {}, self.blobs[url]
+        class R:
+            def __init__(s): s.status, s.b = status, io.BytesIO(body)
+            def getheader(s, k): return headers.get(k)
+            def read(s, n): return s.b.read(n)
+            def close(s): pass
+        return R()
+HOSTS = [{"host": "cdn.playwright.dev", "path_prefix": "/builds/"}, {"host": "storage.googleapis.com", "path_prefix": "/firebase-preview-drop/emulator/"},
+         {"host": "storage.googleapis.com", "path_prefix": "/chrome-for-testing-public/"}]
 def zipbytes(entries):
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w") as z:
@@ -306,13 +365,14 @@ class Binaries(unittest.TestCase):
         return d
     def test_urls(self):
         FB.check_url(self.URL, HOSTS)
-        for bad in ("http://cdn.playwright.dev/x.zip", "https://evil.example/x.zip", "https://u:p@cdn.playwright.dev/x", "https://cdn.playwright.dev:8443/x",
-                    "https://cdn.playwright.dev/x?y=1", "https://storage.googleapis.com/other-bucket/x.jar", "https://storage.googleapis.com/firebase-preview-drop/emulator/../x"):
+        for bad in ("http://cdn.playwright.dev/builds/x.zip", "https://evil.example/x.zip", "https://u:p@cdn.playwright.dev/builds/x", "https://cdn.playwright.dev:8443/builds/x",
+                    "https://cdn.playwright.dev/builds/x?y=1", "https://storage.googleapis.com/other-bucket/x.jar", "https://storage.googleapis.com/firebase-preview-drop/emulator/../x",
+                    "https://cdn.playwright.dev/other/x.zip"):
             with self.assertRaises(FB.Bad, msg=bad): FB.check_url(bad, HOSTS)
     def test_install_verified(self):
         z = zipbytes([("chrome-linux/", b"", stat.S_IFDIR | 0o755), ("chrome-linux/chrome", b"\x7fELF", stat.S_IFREG | 0o755)]); j = b"JAR"
         home = tempfile.mkdtemp(); op = Opener({self.URL: z, self.JAR: j})
-        quiet(FB.install, self.entries(z, j), HOSTS, home=home, opener=op, upstream_dir=self.upstream(hashlib.sha256(j).hexdigest()))
+        quiet(FB.install, self.entries(z, j), HOSTS, home=home, requester=op, upstream_dir=self.upstream(hashlib.sha256(j).hexdigest()))
         exe = os.path.join(home, ".cache/ms-playwright/chromium-1187/chrome-linux/chrome")
         self.assertTrue(os.access(exe, os.X_OK)); self.assertTrue(os.path.exists(os.path.join(home, ".cache/ms-playwright/chromium-1187", FB.MARKER)))
         self.assertEqual(open(os.path.join(home, ".cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar"), "rb").read(), j)
@@ -322,36 +382,72 @@ class Binaries(unittest.TestCase):
                     {"provenance": {"type": "none", "risk_acceptance": None}}, {"provenance": {"type": "none", "risk_acceptance": "ok"}},
                     {"provenance": {"type": "signed"}}, {"provenance": {"type": "upstream-package", "package": "evil@1.0.0", "field": "database.x"}}):
             e = self.entries(z, j); e[1].update(mut); op = Opener({self.URL: z, self.JAR: j})
-            with self.assertRaises(FB.Bad, msg=str(mut)) as c: FB.install(e, HOSTS, home=tempfile.mkdtemp(), opener=op, upstream_dir=self.upstream(hashlib.sha256(j).hexdigest()))
+            with self.assertRaises(FB.Bad, msg=str(mut)) as c: FB.install(e, HOSTS, home=tempfile.mkdtemp(), requester=op, upstream_dir=self.upstream(hashlib.sha256(j).hexdigest()))
             self.assertEqual(c.exception.code, 2); self.assertEqual(op.calls, [], "nothing downloaded without every expectation")
         self.assertEqual(quiet(FB.main, ["install", self.targets(None), "--upstream", tempfile.mkdtemp()])[0], 2)
     def test_upstream_provenance(self):
         z, j = zipbytes([("a", b"x", stat.S_IFREG | 0o644)]), b"J"
         for up, code in ((self.upstream("c" * 64), 1), (self.upstream(hashlib.sha256(j).hexdigest(), "15.38.0"), 1), (tempfile.mkdtemp(), 2), (None, 2)):
             op = Opener({self.URL: z, self.JAR: j})
-            with self.assertRaises((FB.Bad, OSError)) as c: FB.install(self.entries(z, j), HOSTS, home=tempfile.mkdtemp(), opener=op, upstream_dir=up)
+            with self.assertRaises((FB.Bad, OSError)) as c: FB.install(self.entries(z, j), HOSTS, home=tempfile.mkdtemp(), requester=op, upstream_dir=up)
             if isinstance(c.exception, FB.Bad): self.assertEqual(c.exception.code, code)
             self.assertEqual(op.calls, [], "provenance is checked before any download")
     def test_candidates_check_upstream(self):
         j = b"JAR"; op = Opener({self.JAR: j})
         e = {"name": "database-emulator", "kind": "file", "url": self.JAR, "dest": ".cache/firebase/emulators/x.jar", "upstream_sha256": hashlib.sha256(j).hexdigest(),
              "provenance": {"type": "upstream-package", "package": "firebase-tools@15.37.0", "field": "database.expectedChecksumSHA256"}}
-        res, _ = quiet(FB.candidates, [e], HOSTS, opener=op); self.assertEqual(res[0]["sha256"], hashlib.sha256(j).hexdigest()); self.assertNotIn("upstream_sha256", res[0])
-        with self.assertRaises(FB.Bad): quiet(FB.candidates, [dict(e, upstream_sha256="d" * 64)], HOSTS, opener=Opener({self.JAR: j}))
+        res, _ = quiet(FB.candidates, [e], HOSTS, requester=op); self.assertEqual(res[0]["sha256"], hashlib.sha256(j).hexdigest()); self.assertNotIn("upstream_sha256", res[0])
+        with self.assertRaises(FB.Bad): quiet(FB.candidates, [dict(e, upstream_sha256="d" * 64)], HOSTS, requester=Opener({self.JAR: j}))
         c = {"name": "chromium", "kind": "zip", "url": self.URL, "dest": ".cache/ms-playwright/chromium-1", "provenance": {"type": "none", "risk_acceptance": None}}
-        res, _ = quiet(FB.candidates, [c], HOSTS, opener=Opener({self.URL: b"z"})); self.assertIsNone(res[0]["provenance"]["risk_acceptance"])
+        res, _ = quiet(FB.candidates, [c], HOSTS, requester=Opener({self.URL: b"z"})); self.assertIsNone(res[0]["provenance"]["risk_acceptance"])
     def targets(self, binaries):
         p = os.path.join(tempfile.mkdtemp(), "t.json"); json.dump({"binary_hosts": HOSTS, "binaries": binaries}, open(p, "w")); return p
     def test_mismatch_installs_nothing(self):
         z, j = zipbytes([("a", b"x", stat.S_IFREG | 0o644)]), b"J"
         home = tempfile.mkdtemp(); op = Opener({self.URL: z + b"tampered", self.JAR: j})
-        with self.assertRaises(FB.Bad) as c: quiet(FB.install, self.entries(z, j), HOSTS, home=home, opener=op, upstream_dir=self.upstream(hashlib.sha256(j).hexdigest()))
+        with self.assertRaises(FB.Bad) as c: quiet(FB.install, self.entries(z, j), HOSTS, home=home, requester=op, upstream_dir=self.upstream(hashlib.sha256(j).hexdigest()))
         self.assertEqual(c.exception.code, 1); self.assertFalse(os.path.exists(os.path.join(home, ".cache")))
     def test_redirect_away(self):
         z, j = zipbytes([("a", b"x", stat.S_IFREG | 0o644)]), b"J"
-        with self.assertRaises(FB.Bad) as c: FB.install(self.entries(z, j), HOSTS, home=tempfile.mkdtemp(), opener=Opener({self.URL: z, self.JAR: j}, final="http://x/"),
+        op = Opener({self.URL: z, self.JAR: j}, final="http://cdn.playwright.dev/builds/x.zip")
+        with self.assertRaises(FB.Bad) as c: FB.install(self.entries(z, j), HOSTS, home=tempfile.mkdtemp(), requester=op,
                                                      upstream_dir=self.upstream(hashlib.sha256(j).hexdigest()))
-        self.assertEqual(c.exception.code, 1)
+        self.assertEqual(c.exception.code, 1); self.assertEqual(op.calls, [self.URL], "the downgraded target is never contacted")
+    def test_redirects_validated_before_connecting(self):
+        CFT = "https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.15/linux64/chrome-linux64.zip"
+        MID = "https://cdn.playwright.dev/builds/cft/147.0.7727.15/linux64/chrome-linux64.zip"
+        ok = Opener({CFT: b"zipbytes"}, routes={self.URL: (302, {"Location": MID}, b""), MID: (307, {"Location": CFT}, b"")})
+        path, digest, n = FB.download(self.URL, HOSTS, ok)
+        self.assertEqual(ok.calls, [self.URL, MID, CFT], "multi-hop chain within the allowlist"); self.assertEqual(digest, hashlib.sha256(b"zipbytes").hexdigest())
+        rel = Opener({MID: b"x"}, routes={self.URL: (301, {"Location": "/builds/cft/147.0.7727.15/linux64/chrome-linux64.zip"}, b"")})
+        self.assertEqual(FB.download(self.URL, HOSTS, rel)[2], 1); self.assertEqual(rel.calls, [self.URL, MID], "relative Location resolved, then validated")
+        bad = {"other host": "https://evil.example/builds/x.zip", "downgrade": "http://cdn.playwright.dev/builds/x.zip",
+               "other path on an allowed host": "https://storage.googleapis.com/other-bucket/x.zip", "userinfo": "https://u:p@cdn.playwright.dev/builds/x",
+               "port": "https://cdn.playwright.dev:8443/builds/x", "query": "https://cdn.playwright.dev/builds/x?y=1", "fragment": "https://cdn.playwright.dev/builds/x#f",
+               "dotdot": "https://cdn.playwright.dev/builds/../x", "encoded dotdot": "https://cdn.playwright.dev/builds/%2e%2e/x",
+               "encoded slash": "https://cdn.playwright.dev/builds%2fx", "malformed IPv6": "https://[::1/builds/x", "scheme-relative to other host": "//evil.example/builds/x",
+               "javascript": "javascript:alert(1)", "data": "data:text/plain,x", "spaces": "https://cdn.playwright.dev/builds/a b", "control char": "https://cdn.playwright.dev/builds/a\x00",
+               "unicode host": "https://cdn.playwrıght.dev/builds/x", "empty": ""}
+        for why, loc in bad.items():
+            op = Opener({}, routes={self.URL: (302, {"Location": loc}, b"")})
+            with self.assertRaises(FB.Bad, msg=why) as c: FB.download(self.URL, HOSTS, op)
+            self.assertEqual(c.exception.code, 1, why); self.assertEqual(op.calls, [self.URL], "%s: rejected target never contacted" % why)
+        # rejected at an INTERMEDIATE hop of a multi-hop chain
+        op = Opener({}, routes={self.URL: (302, {"Location": MID}, b""), MID: (302, {"Location": "https://evil.example/x.zip"}, b"")})
+        with self.assertRaises(FB.Bad): FB.download(self.URL, HOSTS, op)
+        self.assertEqual(op.calls, [self.URL, MID])
+        # no Location, too many hops, non-200 final, first URL itself not allowed
+        with self.assertRaises(FB.Bad): FB.download(self.URL, HOSTS, Opener({}, routes={self.URL: (302, {}, b"")}))
+        loop = Opener({}, routes={self.URL: (302, {"Location": MID}, b""), MID: (302, {"Location": self.URL}, b"")})
+        with self.assertRaises(FB.Bad) as c: FB.download(self.URL, HOSTS, loop)
+        self.assertEqual(len(loop.calls), FB.MAX_REDIRECTS + 1)
+        with self.assertRaises(FB.Bad): FB.download(self.URL, HOSTS, Opener({}, routes={self.URL: (404, {}, b"")}))
+        first = Opener({})
+        with self.assertRaises(FB.Bad): FB.download("https://evil.example/x.zip", HOSTS, first)
+        self.assertEqual(first.calls, [])
+    def test_default_transport_never_follows(self):
+        src = open(os.path.join(CI, "fetch_binaries.py")).read()
+        self.assertNotIn("urllib.request", src); self.assertIn("http.client.HTTPSConnection", src); self.assertIn("ssl.create_default_context()", src)
     def test_unsafe_archives(self):
         cases = {"symlink": [("chrome", b"/etc/passwd", stat.S_IFLNK | 0o777)], "absolute": [("/etc/x", b"x", stat.S_IFREG | 0o644)],
                  "dotdot": [("a/../../x", b"x", stat.S_IFREG | 0o644)], "duplicate": [("a", b"x", stat.S_IFREG | 0o644), ("a", b"y", stat.S_IFREG | 0o644)],

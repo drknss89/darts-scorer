@@ -22,7 +22,7 @@ his own environment). There is no trust on first use: a missing or malformed exp
 Archives are extracted only as regular files and directories (no symlinks, hardlinks, devices, absolute paths, `..`,
 duplicate names), within size and count bounds. Exit 0 ok; 1 mismatch or unsafe content; 2 cannot verify.
 """
-import hashlib, json, os, re, stat, sys, tempfile, urllib.parse, urllib.request, zipfile
+import hashlib, http.client, json, os, re, ssl, stat, sys, tempfile, urllib.parse, zipfile
 
 MAX_DOWNLOAD = 600 * 1024 * 1024
 MAX_UNZIPPED, MAX_FILES = 2 * 1024 * 1024 * 1024, 20000
@@ -35,12 +35,21 @@ MARKER = "INSTALLATION_COMPLETE"
 class Bad(Exception):
     def __init__(self, code, msg): super().__init__(msg); self.code = code
 
+URL_CHARS = re.compile(r"\A[A-Za-z0-9:/._~%-]+\Z")
 def check_url(url, hosts):
-    u = urllib.parse.urlsplit(url)
-    if u.scheme != "https" or u.username or u.password or u.port not in (None, 443) or u.query or u.fragment:
+    """Plain https URL on an allowlisted host and path prefix. Malformed URLs fail closed (revision 26)."""
+    if not isinstance(url, str) or len(url) > 2048 or not URL_CHARS.match(url): raise Bad(1, "malformed URL")
+    try:
+        u = urllib.parse.urlsplit(url); port = u.port
+    except ValueError: raise Bad(1, "malformed URL")
+    if u.scheme != "https" or not u.hostname or u.username or u.password or port not in (None, 443) or u.query or u.fragment:
         raise Bad(1, "URL not a plain https URL")
-    allowed = [h for h in hosts if u.hostname == h["host"] and u.path.startswith(h["path_prefix"])]
-    if not allowed or ".." in u.path.split("/"): raise Bad(1, "URL host/path not allowlisted")
+    if u.netloc.lower() not in (u.hostname, u.hostname + ":443"): raise Bad(1, "unexpected authority")
+    path = u.path; low = path.lower()
+    if "%2f" in low or "%5c" in low or "%2e" in low or "//" in path or ".." in urllib.parse.unquote(path).split("/"):
+        raise Bad(1, "unsafe path")
+    allowed = [h for h in hosts if u.hostname == h["host"] and path.startswith(h["path_prefix"])]
+    if not allowed: raise Bad(1, "URL host/path not allowlisted")
     return url
 
 RISK = re.compile(r"\Aissue-10#\d{6,12}\Z")
@@ -89,21 +98,52 @@ def load_hosts(t):
         raise Bad(2, "malformed host allowlist")
     return h
 
-def download(url, opener=None):
-    """-> (path, sha256, size). Bounded; HTTPS only; no redirects to other hosts (urllib follows; we re-check)."""
-    opener = opener or urllib.request.urlopen
-    fd, path = tempfile.mkstemp(prefix="dl-", dir=os.path.expanduser("~"))
-    h, n = hashlib.sha256(), 0
-    with os.fdopen(fd, "wb") as f, opener(url, timeout=120) as r:
-        final = getattr(r, "geturl", lambda: url)()
-        if urllib.parse.urlsplit(final).scheme != "https": raise Bad(1, "redirected away from https")
-        while True:
-            b = r.read(1 << 20)
-            if not b: break
-            n += len(b)
-            if n > MAX_DOWNLOAD: raise Bad(1, "download too large")
-            h.update(b); f.write(b)
-    return path, h.hexdigest(), n
+MAX_REDIRECTS = 5
+REDIRECTS = (301, 302, 303, 307, 308)
+
+class _Resp:
+    def __init__(self, conn, resp): self.conn, self.resp, self.status = conn, resp, resp.status
+    def getheader(self, k): return self.resp.getheader(k)
+    def read(self, n): return self.resp.read(n)
+    def close(self): self.conn.close()
+
+def https_request(url, timeout=120):
+    """ONE request, never follows redirects (http.client does not), certificate and host name verified."""
+    u = urllib.parse.urlsplit(url)
+    conn = http.client.HTTPSConnection(u.hostname, 443, timeout=timeout, context=ssl.create_default_context())
+    conn.request("GET", u.path or "/", headers={"User-Agent": "darts-ci-fetch", "Accept-Encoding": "identity"})
+    return _Resp(conn, conn.getresponse())
+
+def download(url, hosts, requester=None):
+    """-> (path, sha256, size). Revision 26: redirects are followed by THIS loop, one hop at a time, and every target
+    (the first URL and each intermediate and final Location) is validated against HTTPS and the reviewed host/path
+    allowlist BEFORE any connection to it. Unapproved, malformed or downgraded targets, a 3xx without Location, more
+    than MAX_REDIRECTS hops, or any status other than 200 at the end are refused."""
+    requester = requester or https_request
+    check_url(url, hosts)
+    for _hop in range(MAX_REDIRECTS + 1):
+        r = requester(url)
+        try:
+            if r.status in REDIRECTS:
+                loc = r.getheader("Location")
+                if not loc or len(loc) > 2048: raise Bad(1, "redirect without a usable Location")
+                try: nxt = urllib.parse.urljoin(url, loc.strip())
+                except ValueError: raise Bad(1, "malformed redirect target")
+                check_url(nxt, hosts)                     # validated BEFORE connecting to it
+                url = nxt; continue
+            if r.status != 200: raise Bad(1, "HTTP status %s" % r.status)
+            fd, path = tempfile.mkstemp(prefix="dl-", dir=os.path.expanduser("~"))
+            h, n = hashlib.sha256(), 0
+            with os.fdopen(fd, "wb") as f:
+                while True:
+                    b = r.read(1 << 20)
+                    if not b: break
+                    n += len(b)
+                    if n > MAX_DOWNLOAD: raise Bad(1, "download too large")
+                    h.update(b); f.write(b)
+            return path, h.hexdigest(), n
+        finally: r.close()
+    raise Bad(1, "too many redirects")
 
 def safe_unzip(zpath, dest):
     if os.path.lexists(dest): raise Bad(2, "destination exists")
@@ -136,7 +176,7 @@ def safe_unzip(zpath, dest):
                     out.write(b)
     with open(os.path.join(dest, MARKER), "x"): pass
 
-def install(entries, hosts, home=None, opener=None, upstream_dir=None):
+def install(entries, hosts, home=None, requester=None, upstream_dir=None):
     home = home or os.path.expanduser("~")
     for e in entries:                                             # ALL expectations checked before any download
         check_entry(e, hosts)
@@ -144,7 +184,7 @@ def install(entries, hosts, home=None, opener=None, upstream_dir=None):
             if not upstream_dir: raise Bad(2, "upstream provenance needs --upstream")
             if upstream_value(upstream_dir, e["provenance"]) != e["sha256"]: raise Bad(1, "%s: reviewed sha256 differs from the upstream package's" % e["name"])
     for e in entries:
-        path, digest, size = download(e["url"], opener)
+        path, digest, size = download(e["url"], hosts, requester)
         if digest != e["sha256"] or size != e["size"]: raise Bad(1, "%s: sha256/size MISMATCH, not installed" % e["name"])
         dest = os.path.join(home, e["dest"])
         if e["kind"] == "zip": safe_unzip(path, dest)
@@ -153,13 +193,13 @@ def install(entries, hosts, home=None, opener=None, upstream_dir=None):
             os.makedirs(os.path.dirname(dest), mode=0o755, exist_ok=True); os.replace(path, dest); os.chmod(dest, 0o644)
         print("installed %s sha256 %s (verified against the reviewed value)" % (e["name"], digest))
 
-def candidates(found, hosts, opener=None, upstream_dir=None):
+def candidates(found, hosts, requester=None, upstream_dir=None):
     out = []
     for e in found:
         up = e.get("upstream_sha256")
         e = {k: v for k, v in e.items() if k != "upstream_sha256"}
         e = dict(e, sha256=None, size=None); check_entry(e, hosts, need_hash=False)
-        _, digest, size = download(e["url"], opener)
+        _, digest, size = download(e["url"], hosts, requester)
         if e["provenance"]["type"] == "upstream-package" and digest != up:
             raise Bad(1, "%s: download does not match the checksum published in the upstream package" % e["name"])
         out.append(dict(e, sha256=digest, size=size))
