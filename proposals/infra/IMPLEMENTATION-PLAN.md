@@ -1656,7 +1656,7 @@ for p in darts-scorer-staging darts-scorer-security darts-scorer-c9db4; do n=0; 
 
 **Two workflows can start on their own after the merge (both read-only, no database access):**
 - `env-verify.yml`: weekly schedule (Monday 09:17 UTC) and dispatch. It uses `stg-verify`/`sec-verify` and the verifier identities. **Expected:** PASS, and **401/403** on database rules and data (the I4 proof).
-- `deploy-monitor.yml`: schedule and dispatch; reads public state only.
+- `deploy-monitor.yml`: every 6 hours (minute 17) and dispatch; no `id-token`, no cloud credential; reads public state only.
 
 **Not published by Pages:** the Pages build is Jekyll on `main` with no `.nojekyll`, and Jekyll excludes dot-directories by default **[Inference]**. One Pages rebuild of **unchanged** site content follows the merge. It also confirms L4 (`github-pages` admin bypass disabled) works.
 
