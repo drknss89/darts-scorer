@@ -4,16 +4,18 @@
 # fails the run, so GitHub notifies Ryan. LIVE is out of scope.
 name: Deployment monitor (read-only)
 
+# Revision 22, fail-closed schedule activation (ChatGPT review item 5): this file has NO schedule trigger, so it can
+# only run when dispatched. Scheduled runs need BOTH (1) a separate, reviewed activation PR that adds the schedule
+# trigger (proposals/infra/workflows/activation/schedules.diff) AND (2) the repository variable DARTS_SCHEDULED_CHECKS
+# set to exactly `enabled` by the owner. Either missing = no scheduled job runs. Deactivation: delete the variable.
 on:
-  schedule:
-    - cron: "17 */6 * * *"
   workflow_dispatch: {}
 
 permissions: {}
 
 jobs:
   monitor:
-    if: ${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' }}
+    if: ${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.DARTS_SCHEDULED_CHECKS == 'enabled')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
