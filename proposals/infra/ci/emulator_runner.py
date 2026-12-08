@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Proposed location: .github/ci/emulator_runner.py on main (revision 23, owner decision N2 = option C).
-Credential-free emulator tests. In CI it runs ONLY as the unprivileged sandbox user created by ci_sandbox.sh, with an
-empty environment (`sudo -u darts-test env -i ...`), after ci_isolation_check.py has passed. It is also the shared
-core of the owner fallback (option B) runner inspect/owner_r22.py.
+Credential-free emulator tests. In CI it runs ONLY through ci_run.sh (revision 24): as the unprivileged sandbox user
+with an empty environment, after ci_isolation_check.py has passed, and offline whenever package code runs. Its
+fail-closed core is shared with inspect/owner_r22.py (owner fallback on a credential-free machine, option B).
 
 Fail-closed rules (revision 22 items 1-2, kept):
   * no shell, no pipes: the verdict is the command's own exit status plus a positive summary
@@ -11,12 +11,17 @@ Fail-closed rules (revision 22 items 1-2, kept):
   * a missing tool, timeout or unexpected state = NOT VERIFIED (exit 2), never PASS.
 Dependency policy (revision 23): every npm install is `npm ci --ignore-scripts` from a REVIEWED lockfile (lifecycle
 scripts never run); Python packages come only as wheels with `--require-hashes --only-binary=:all: --no-deps` from a
-reviewed requirements file; the only executables fetched at run time are the Chromium build of the pinned Playwright
-version and the Database emulator jar of the pinned firebase-tools version (sha256 recorded in the evidence).
+reviewed requirements file; Chromium and the Database emulator jar are installed by fetch_binaries.py only after
+matching independently reviewed sha256 values (revision 24). Third-party code runs only OFFLINE (ci_run.sh).
 
-  emulator_runner.py prepare --r0 DIR --i4 DIR --out DIR --playwright VERSION
-  emulator_runner.py deps    --r0 DIR --i4 DIR --locks DIR --venv DIR
-  emulator_runner.py tests   --r0 DIR --i4 DIR --venv DIR --logs DIR
+  emulator_runner.py locks    --r0 DIR --i4 DIR --out DIR --playwright V            (online, no package code)
+  emulator_runner.py deps     --r0 DIR --i4 DIR --venv DIR --logs DIR --playwright V (--locks DIR | --prepare --out DIR)
+                                                                                     (online, no package code)
+  emulator_runner.py discover --i4 DIR --venv DIR --logs DIR --out DIR              (OFFLINE)
+  emulator_runner.py tests    --r0 DIR --i4 DIR --venv DIR --logs DIR               (OFFLINE)
+Revision 24: Chromium and the Database emulator are NOT fetched here; fetch_binaries.py installs them only after
+verifying independently reviewed sha256 values. All output of this tool goes to a root-only file (ci_run.sh), never
+to the public log; the public summary is summary.json (fixed vocabulary, integers, a strictly filtered test name).
 Exit: 0 PASS, 1 FAIL, 2 NOT VERIFIED.
 """
 import argparse, hashlib, json, os, re, shutil, signal, subprocess, sys, time
@@ -174,72 +179,119 @@ def check_requirements(text, playwright):
     return probs
 
 # ---------------------------------------------------------------- modes
-def mode_prepare(a):
-    """Dependency PREPARATION only: resolves metadata and downloads wheels. Runs no package code (no install scripts,
-    wheels only). Output is reviewed by people before anything is committed."""
-    sys.path.insert(0, os.path.join(HERE, "..", "inspect")); sys.path.insert(0, HERE)   # proposal layout / .github/ci on main
+SAFE_NAME = re.compile(r"[^A-Za-z0-9 _.:/()#,+=-]")
+def safe_name(line):
+    """A failing test's name for the PUBLIC summary: strict character allowlist, bounded, never a workflow command."""
+    t = SAFE_NAME.sub("_", (line or "").strip())[:120]
+    return t.lstrip(":") if t else ""
+
+def counts(text):
+    c = {}
+    p = re.findall(r"^# pass (\d+)$", text, re.M); f = re.findall(r"^# fail (\d+)$", text, re.M)
+    if p: c["pass"] = min(int(p[-1]), 10**6)
+    if f: c["fail"] = min(int(f[-1]), 10**6)
+    t = re.findall(r"^TOTAL (\d+)/(\d+) PASS$", text, re.M)
+    if t: c["totals"] = len(t); c["totals_ok"] = sum(1 for x, y in t if x == y)
+    return c
+
+def lr():
+    sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "inspect"))   # .github/ci on main / proposal layout
     import lockfile_review as LR
+    return LR
+
+def mode_locks(a):
+    """Prepare, ONLINE, no package code: lockfiles (npm --package-lock-only --ignore-scripts) and wheels (pip download,
+    wheels only). Outputs are reviewed by people before anything is committed."""
+    LR = lr()
     if not VERSION_RE.match(a.playwright or ""): raise Stop(EXIT_ERR, "--playwright must be an exact version")
-    os.makedirs(a.out, exist_ok=False)
-    logs = os.path.join(a.out, "logs"); os.mkdir(logs)
-    jobs = [("r0", os.path.join(a.r0, "tests"), R0_PINNED), ("rules-tests", os.path.join(a.i4, ".github", "rules-tests"), RT_PINNED)]
+    os.makedirs(a.out, exist_ok=False); logs = os.path.join(a.out, "logs"); os.mkdir(logs)
     bad = 0
-    for name, d, pinned in jobs:
+    for name, d, pinned in (("r0", os.path.join(a.r0, "tests"), R0_PINNED), ("rules-tests", os.path.join(a.i4, ".github", "rules-tests"), RT_PINNED)):
         if os.path.exists(os.path.join(d, "package-lock.json")): raise Stop(EXIT_ERR, "%s already has a lockfile" % name)
         quiet(["npm", "install", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"], "%s lockfile" % name, cwd=d,
               log=os.path.join(logs, "%s-lock.log" % name))
         dst = os.path.join(a.out, "%s-package-lock.json" % name); shutil.copyfile(os.path.join(d, "package-lock.json"), dst)
         with open(dst) as f: lock = f.read()
         with open(os.path.join(d, "package.json")) as f: pkg = json.load(f)
-        probs, info = LR.review(lock, pkg, pinned)
-        say("%s lockfile sha256 %s" % (name, sha256(dst)))
-        for x in info: say("   " + x)
-        for x in probs[:20]: say("   PROBLEM " + x)
-        bad += len(probs)
-    wd = os.path.join(a.out, "wheels"); os.mkdir(wd)
+        probs, _ = LR.review(lock, pkg, pinned); bad += len(probs)
+    wd = os.path.join(a.out, ".wheels"); os.mkdir(wd)
     quiet([sys.executable, "-m", "pip", "download", "--only-binary=:all:", "--no-cache-dir", "--dest", wd, "playwright==" + a.playwright],
           "pip download (wheels only)", log=os.path.join(logs, "pip-download.log"))
     req = requirements_from_wheels(wd)
     with open(os.path.join(a.out, "requirements.txt"), "w") as f:
         f.write("# Reviewed Python requirements for the emulator client tests (revision 23). Wheels only, hashes pinned.\n" + "\n".join(req) + "\n")
-    say("requirements.txt sha256 %s (%d packages)" % (sha256(os.path.join(a.out, "requirements.txt")), len(req)))
-    for l in req: say("   " + l.split(" --hash")[0])
-    shutil.move(wd, os.path.join(a.out, ".wheels-not-for-upload"))
     if bad: raise Stop(EXIT_FAIL, "lockfile review: %d problem(s)" % bad)
-    say("prepared: review r0-package-lock.json, rules-tests-package-lock.json and requirements.txt before any commit")
+
+def install_node(d, lock, logs):
+    if lock:
+        if os.path.exists(os.path.join(d, "package-lock.json")): raise Stop(EXIT_ERR, "unexpected lockfile in the tree")
+        shutil.copyfile(lock, os.path.join(d, "package-lock.json"))
+    if not os.path.isfile(os.path.join(d, "package-lock.json")): raise Stop(EXIT_ERR, "no lockfile for %s" % d)
+    if os.path.exists(os.path.join(d, "node_modules")): raise Stop(EXIT_ERR, "node_modules already present")
+    quiet(NPM_CI, "npm ci", cwd=d, log=os.path.join(logs, "npm-ci-%s.log" % os.path.basename(d)))
 
 def mode_deps(a):
+    """ONLINE acquisition, no package code: npm ci --ignore-scripts from the lockfiles, wheels with pinned hashes.
+    --prepare uses the just-generated (not yet reviewed) files and local wheels, only to make the offline discovery
+    possible; the tests job uses the reviewed files from main."""
     check_toolchain()
     r0t, rt = os.path.join(a.r0, "tests"), os.path.join(a.i4, ".github", "rules-tests")
-    logs = a.logs or os.path.join(os.path.dirname(a.venv), "logs"); os.makedirs(logs, exist_ok=True)
-    sys.path.insert(0, HERE)
-    for d, lock in ((r0t, os.path.join(a.locks, "r0", "package-lock.json")), (rt, None)):
-        if lock:
-            if os.path.exists(os.path.join(d, "package-lock.json")): raise Stop(EXIT_ERR, "unexpected lockfile in the R0 tree")
-            shutil.copyfile(lock, os.path.join(d, "package-lock.json"))
-        if not os.path.isfile(os.path.join(d, "package-lock.json")): raise Stop(EXIT_ERR, "no reviewed lockfile for %s" % d)
-        if os.path.exists(os.path.join(d, "node_modules")): raise Stop(EXIT_ERR, "node_modules already present in %s" % d)
-        quiet(NPM_CI, "npm ci %s" % os.path.basename(d), cwd=d, log=os.path.join(logs, "npm-ci-%s.log" % os.path.basename(d)))
+    logs = a.logs; os.makedirs(logs, exist_ok=True)
+    if a.prepare:
+        install_node(r0t, None, logs); install_node(rt, None, logs)
+        req, extra = os.path.join(a.out, "requirements.txt"), ["--no-index", "--find-links", os.path.join(a.out, ".wheels")]
+    else:
+        install_node(r0t, os.path.join(a.locks, "r0-package-lock.json"), logs); install_node(rt, None, logs)
+        req, extra = os.path.join(a.locks, "requirements.txt"), []
     for d, pinned in ((r0t, R0_PINNED), (rt, RT_PINNED)):
-        v = installed_versions(os.path.join(d, "node_modules"), pinned)
-        say("installed %s: %s" % (os.path.basename(d), ", ".join("%s %s" % kv for kv in v.items())))
-        if v != pinned: raise Stop(EXIT_ERR, "installed versions differ from the pinned ones")
-    req = os.path.join(a.locks, "requirements.txt")
+        if installed_versions(os.path.join(d, "node_modules"), pinned) != pinned: raise Stop(EXIT_ERR, "installed versions differ from the pinned ones")
     with open(req) as f: probs = check_requirements(f.read(), a.playwright)
-    if probs: raise Stop(EXIT_FAIL, "requirements.txt: " + "; ".join(probs))
+    if probs: raise Stop(EXIT_FAIL, "requirements.txt: %d problem(s)" % len(probs))
     quiet([sys.executable, "-m", "venv", a.venv], "python venv", log=os.path.join(logs, "venv.log"))
-    py = os.path.join(a.venv, "bin", "python")
-    quiet([py, "-m", "pip", "install", "--no-cache-dir", "--require-hashes", "--only-binary=:all:", "--no-deps", "-r", req],
-          "pip install (hashes required)", log=os.path.join(logs, "pip-install.log"))
-    quiet([py, "-m", "playwright", "install", "chromium"], "Chromium for the pinned Playwright", log=os.path.join(logs, "playwright-install.log"))
-    for d in (r0t, rt):   # pre-download the Database emulator so the tests themselves need no download
-        quiet(["npx", "--no-install", "firebase", "setup:emulators:database"], "Database emulator download", cwd=d,
-              log=os.path.join(logs, "emulator-setup-%s.log" % os.path.basename(d)))
-    cache = os.path.join(os.path.expanduser("~"), ".cache", "firebase", "emulators")
-    jars = sorted(n for n in (os.listdir(cache) if os.path.isdir(cache) else []) if n.endswith(".jar"))
-    if not jars: raise Stop(EXIT_ERR, "emulator jar not found in the cache")
-    for n in jars: say("emulator %s sha256 %s" % (n, sha256(os.path.join(cache, n))))
-    say("PASS dependencies installed from reviewed locks (lifecycle scripts not run)")
+    quiet([os.path.join(a.venv, "bin", "python"), "-m", "pip", "install", "--no-cache-dir", "--require-hashes", "--only-binary=:all:", "--no-deps"]
+          + extra + ["-r", req], "pip install (hashes required)", log=os.path.join(logs, "pip-install.log"))
+
+BROWSER = re.compile(r"^browser: ([a-z0-9-]{1,40}) version [0-9.]{1,30}$")
+LOCATION = re.compile(r"^\s+Install location:\s+(\S{1,300})$")
+URL = re.compile(r"^\s+Download url:\s+(https://\S{1,300})$")
+def parse_dry_run(text, home):
+    """Untrusted Playwright output -> candidate entries (validated again by fetch_binaries.py)."""
+    out, cur = [], None
+    for line in text.splitlines():
+        m = BROWSER.match(line)
+        if m: cur = {"name": m.group(1)}; continue
+        if cur is None: continue
+        m = LOCATION.match(line)
+        if m:
+            p = os.path.normpath(m.group(1))
+            if not p.startswith(os.path.join(home, ".cache", "ms-playwright") + os.sep): raise Stop(EXIT_FAIL, "unexpected install location")
+            cur["dest"] = os.path.relpath(p, home); continue
+        m = URL.match(line)
+        if m and "dest" in cur and cur["name"].startswith("chromium"):
+            out.append({"name": cur["name"], "kind": "zip", "url": m.group(1), "dest": cur["dest"]}); cur = None
+    if not out: raise Stop(EXIT_FAIL, "no Chromium download found in the dry run")
+    return out
+
+def emulator_entry(rt):
+    """Read the pinned firebase-tools' own emulator download description (data, not code). [path to confirm in the
+    first prepare run; a missing or different file stops the run]."""
+    p = os.path.join(rt, "node_modules", "firebase-tools", "lib", "emulator", "downloadableEmulatorInfo.json")
+    try:
+        with open(p) as f: d = json.load(f)["database"]
+        url, rel = d["remoteUrl"], d["downloadPathRelativeToCacheDir"]
+    except (OSError, ValueError, KeyError, TypeError): raise Stop(EXIT_FAIL, "Database emulator download description not found")
+    if not isinstance(url, str) or not isinstance(rel, str): raise Stop(EXIT_FAIL, "malformed emulator description")
+    return {"name": "database-emulator", "kind": "file", "url": url, "dest": ".cache/firebase/emulators/" + os.path.basename(rel)}
+
+def mode_discover(a):
+    """OFFLINE (package code runs here, without network): ask the pinned Playwright where Chromium comes from."""
+    log = os.path.join(a.logs, "playwright-dry-run.log")
+    with open(log, "w") as f:
+        rc = subprocess.run([os.path.join(a.venv, "bin", "python"), "-m", "playwright", "install", "--dry-run", "chromium"],
+                            stdout=f, stderr=subprocess.STDOUT, timeout=300).returncode
+    if rc != 0: raise Stop(EXIT_ERR, "playwright dry run failed (exit %d)" % rc)
+    found = parse_dry_run(read(log), os.path.expanduser("~")) + [emulator_entry(os.path.join(a.i4, ".github", "rules-tests"))]
+    with open(os.path.join(a.out, "discovered.json"), "x") as f: json.dump(found, f, indent=1)
 
 def mode_tests(a):
     check_toolchain()
@@ -247,42 +299,41 @@ def mode_tests(a):
     os.makedirs(a.logs, exist_ok=True)
     env = dict(os.environ, PATH=os.path.join(a.venv, "bin") + os.pathsep + os.environ.get("PATH", ""), BASE="origin/main")
     results = []
-    def record(step, rc, why, log):
-        results.append({"step": step, "exit": rc, "verdict": "PASS" if not why else "FAIL", "why": why, "log": os.path.basename(log)})
+    def record(step, rc, why, log, first):
+        results.append({"step": step, "exit": max(-255, min(255, rc)), "verdict": "PASS" if not why else "FAIL", "why": why,
+                        "counts": counts(read(log)), "first_fail": safe_name(first) if first else ""})
         with open(os.path.join(a.logs, "summary.json"), "w") as f: json.dump(results, f, indent=1)
-    def fail(step, why, log):
-        tail(log); say("   diagnostics kept: %s and %s" % (os.path.basename(log), "tests/out/"))
-        raise Stop(EXIT_FAIL, "%s: %s (later steps NOT run)" % (step, "; ".join(why)))
-    log = os.path.join(a.logs, "r0-rules.log"); say("== R0 rules")
-    rc, first = stream(["npm", "run", "rules"], r0t, log, env=env); why = judge_node(rc, read(log), first); record("r0-rules", rc, why, log)
-    if why: fail("R0 rules", why, log)
+    def run_step(step, cmd, cwd, judge, extra_env=None):
+        log = os.path.join(a.logs, step + ".log"); say("== " + step)
+        rc, first = stream(cmd, cwd, log, env=dict(env, **(extra_env or {})))
+        why = judge(rc, read(log), first); record(step, rc, why, log, first)
+        if why: raise Stop(EXIT_FAIL, "%s failed (later steps NOT run)" % step)
+    run_step("r0-rules", ["npm", "run", "rules"], r0t, judge_node)
     for name, expected in SUITES:
-        log = os.path.join(a.logs, "r0-%s.log" % name); say("== R0 %s" % name)
-        rc, first = stream(["npm", "run", name], r0t, log, env=env); why = judge_totals(rc, read(log), first, expected)
-        record("r0-" + name, rc, why, log)
-        if why: fail("R0 " + name, why, log)
+        run_step("r0-" + name, ["npm", "run", name], r0t, lambda rc, t, f, e=expected: judge_totals(rc, t, f, e))
     for cls in ("final", "transitional"):
         rules = os.path.join(a.r0, "rules", "database.rules.%s.json" % cls)
         if not os.path.isfile(rules): raise Stop(EXIT_ERR, "missing rules file " + cls)
-        log = os.path.join(a.logs, "p3-%s.log" % cls); say("== P3 %s" % cls)
-        rc, first = stream(["npx", "--no-install", "firebase", "emulators:exec", "--only", "database", "--project", "demo-darts-trusted",
-                            "node --test run.test.mjs"], rt, log, env=dict(env, RULES_FILE=rules, RULES_CLASS=cls))
-        why = judge_node(rc, read(log), first); record("p3-" + cls, rc, why, log)
-        if why: fail("P3 " + cls, why, log)
+        run_step("p3-" + cls, ["npx", "--no-install", "firebase", "emulators:exec", "--only", "database", "--project", "demo-darts-trusted",
+                               "node --test run.test.mjs"], rt, judge_node, {"RULES_FILE": rules, "RULES_CLASS": cls})
     say("PASS R0 (rules, client suites, audits) and P3 (final, transitional)")
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="credential-free emulator tests (revision 23)")
-    ap.add_argument("mode", choices=["prepare", "deps", "tests"])
+    ap.add_argument("mode", choices=["locks", "deps", "discover", "tests"])
     for k in ("--r0", "--i4", "--out", "--locks", "--venv", "--logs", "--playwright"): ap.add_argument(k)
+    ap.add_argument("--prepare", action="store_true")
     a = ap.parse_args(argv)
-    need = {"prepare": ("r0", "i4", "out", "playwright"), "deps": ("r0", "i4", "locks", "venv", "playwright"), "tests": ("r0", "i4", "venv", "logs")}[a.mode]
+    need = {"locks": ("r0", "i4", "out", "playwright"), "deps": ("r0", "i4", "venv", "logs", "playwright") + (("out",) if a.prepare else ("locks",)),
+            "discover": ("i4", "venv", "logs", "out"), "tests": ("r0", "i4", "venv", "logs")}[a.mode]
     miss = [k for k in need if not getattr(a, k)]
     if miss: say("RESULT: NOT VERIFIED - missing " + ", ".join("--" + k for k in miss)); return EXIT_ERR
     try:
-        {"prepare": mode_prepare, "deps": mode_deps, "tests": mode_tests}[a.mode](a); say("RESULT: PASS"); return EXIT_PASS
+        {"locks": mode_locks, "deps": mode_deps, "discover": mode_discover, "tests": mode_tests}[a.mode](a); say("RESULT: PASS"); return EXIT_PASS
     except Stop as e:
         say("RESULT: %s - %s" % ("FAIL" if e.code == EXIT_FAIL else "NOT VERIFIED", e)); return e.code
+    except Exception as e:   # never a raw traceback: this output is private anyway (ci_run.sh), but keep it bounded
+        say("RESULT: NOT VERIFIED - internal error %s" % e.__class__.__name__); return EXIT_ERR
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Proposed location: .github/ci/evidence_publish.py (revision 24, item 5). Runs as the RUNNER user (unprivileged)
+on the bundle produced by evidence_collect.py (copied out of the root-only file by `sudo cat`).
+
+  evidence_publish.py tests|prepare <bundle.json> <out-dir> [pinned-sets]
+
+Publishes ONLY validated evidence. Every file must pass a strict, type-specific schema; anything unexpected,
+malformed or sensitive is REJECTED (never redacted and published): lockfiles must pass lockfile_review.py and an
+entry-key allowlist and contain no credential-like value, e-mail address or web API key; requirements.txt must be
+exactly the reviewed line format; summaries use a fixed vocabulary and integers only. Nothing is echoed from the
+files themselves: the public log shows file names, sizes, sha256 values and counts.
+Exit 0 published; 1 rejected content (evidence of a problem); 2 cannot verify.
+"""
+import base64, binascii, hashlib, json, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "inspect"))
+import lockfile_review as LR
+
+MAX_BUNDLE = 40 * 1024 * 1024
+HARD = [re.compile(r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}"), re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+        re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"), re.compile(r"ya29\.[A-Za-z0-9_-]{20,}"),
+        re.compile(r"npm_[A-Za-z0-9]{30,}"), re.compile(r"AKIA[0-9A-Z]{16}")]
+SOFT = [re.compile(r"AIza[0-9A-Za-z_-]{35}"), re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")]
+CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+STEPS = re.compile(r"\A(r0-rules|r0-(compat|phase2|phase3|phase4|phase4b|phase5|phase6|audits)|p3-(final|transitional))\Z")
+WHY = re.compile(r"\A(stopped at a failed test|exit -?\d{1,3}|a test is `not ok`|no positive `# pass` summary|`# fail` summary missing or non-zero|"
+                 r"(cancelled|todo) \d{1,6}|\d{1,3} TOTAL line\(s\), expected \d{1,2}|TOTAL \d{1,6}/\d{1,6}|a FAIL line|failure text)\Z")
+SAFE_NAME = re.compile(r"\A[A-Za-z0-9 _.:/()#,+=-]{0,120}\Z")
+ENTRY_KEYS = {"version", "resolved", "integrity", "dev", "optional", "devOptional", "peer", "license", "engines", "bin", "cpu", "os", "libc",
+              "funding", "hasInstallScript", "inBundle", "dependencies", "optionalDependencies", "peerDependencies", "peerDependenciesMeta",
+              "bundleDependencies", "hasShrinkwrap", "name", "deprecated"}
+
+class Reject(Exception): pass
+
+def sensitive(text, soft=True):
+    if CTRL.search(text): return "control characters"
+    if any(r.search(text) for r in HARD): return "credential-like value"
+    if soft and any(r.search(text) for r in SOFT): return "e-mail address or API key"
+    return None
+
+def v_summary(text, kind):
+    try: d = json.loads(text)
+    except ValueError: raise Reject("not JSON")
+    if not isinstance(d, list) or len(d) > 20: raise Reject("bad shape")
+    for e in d:
+        if not isinstance(e, dict) or set(e) != {"step", "exit", "verdict", "why", "counts", "first_fail"}: raise Reject("bad keys")
+        if not (isinstance(e["step"], str) and STEPS.match(e["step"])): raise Reject("bad step")
+        if not (type(e["exit"]) is int and -255 <= e["exit"] <= 255) or e["verdict"] not in ("PASS", "FAIL"): raise Reject("bad exit/verdict")
+        if not (isinstance(e["why"], list) and len(e["why"]) <= 10 and all(isinstance(w, str) and WHY.match(w) for w in e["why"])): raise Reject("bad why")
+        if (e["verdict"] == "PASS") != (not e["why"]) : raise Reject("verdict inconsistent")
+        c = e["counts"]
+        if not (isinstance(c, dict) and set(c) <= {"pass", "fail", "totals_ok", "totals"} and all(type(v) is int and 0 <= v <= 10**6 for v in c.values())):
+            raise Reject("bad counts")
+        if not (isinstance(e["first_fail"], str) and SAFE_NAME.match(e["first_fail"]) and not e["first_fail"].startswith("::")): raise Reject("bad first_fail")
+    return d
+
+def strings(o):
+    if isinstance(o, str): yield o
+    elif isinstance(o, dict):
+        for k, v in o.items(): yield k; yield from strings(v)
+    elif isinstance(o, list):
+        for v in o: yield from strings(v)
+
+def v_lock(text, pinned):
+    s = sensitive(text)
+    if s: raise Reject(s)
+    try: L = json.loads(text)
+    except ValueError: raise Reject("not JSON")
+    for x in strings(L):                      # JSON escapes (\u001b...) are checked after decoding too
+        s = sensitive(x)
+        if s: raise Reject(s)
+    if set(L) - {"name", "version", "lockfileVersion", "requires", "packages"}: raise Reject("unexpected top-level keys")
+    for p, e in (L.get("packages") or {}).items():
+        if p and (not isinstance(e, dict) or set(e) - ENTRY_KEYS): raise Reject("unexpected package entry keys")
+    pkg = {"devDependencies": dict(pinned)}
+    probs, _ = LR.review(text, pkg, pinned)
+    if probs: raise Reject("lockfile review: %d problem(s)" % len(probs))
+
+REQ = re.compile(r"\A[a-z0-9][a-z0-9._-]{0,60}==\d+(\.\d+){0,4}([a-z0-9.+-]{0,20}) --hash=sha256:[0-9a-f]{64}\Z")
+def v_requirements(text):
+    lines = text.split("\n")
+    if lines[-1] != "": raise Reject("no final newline")
+    body = [l for l in lines[:-1]]
+    if not body or not body[0].startswith("# Reviewed Python requirements"): raise Reject("bad header")
+    if sensitive(body[0]) or len(body[0]) > 200: raise Reject("bad header")
+    if not body[1:] or not all(REQ.match(l) for l in body[1:]): raise Reject("bad requirement line")
+
+BIN_KEYS = {"name", "kind", "url", "dest", "sha256", "size"}
+def v_binaries(text):
+    s = sensitive(text)
+    if s: raise Reject(s)
+    try: d = json.loads(text)
+    except ValueError: raise Reject("not JSON")
+    if any(sensitive(x) for x in strings(d)): raise Reject("sensitive or control content")
+    if not isinstance(d, list) or not 1 <= len(d) <= 6: raise Reject("bad shape")
+    for e in d:
+        if not isinstance(e, dict) or set(e) != BIN_KEYS: raise Reject("bad keys")
+        if not (isinstance(e["sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", e["sha256"]) and type(e["size"]) is int): raise Reject("bad hash/size")
+        for k in ("name", "kind", "url", "dest"):
+            if not (isinstance(e[k], str) and re.fullmatch(r"[A-Za-z0-9:/._-]{1,200}", e[k])): raise Reject("bad %s" % k)
+
+def validators(pinned):
+    return {"logs/summary.json": lambda t: v_summary(t, "tests"),
+            "out/r0-package-lock.json": lambda t: v_lock(t, pinned["r0"]), "out/rules-tests-package-lock.json": lambda t: v_lock(t, pinned["rules-tests"]),
+            "out/requirements.txt": v_requirements, "out/binaries-candidates.json": v_binaries}
+EXPECTED = {"tests": {"logs/summary.json"},
+            "prepare": {"out/r0-package-lock.json", "out/rules-tests-package-lock.json", "out/requirements.txt", "out/binaries-candidates.json"}}
+
+def publish(kind, raw, out, pinned):
+    if len(raw) > MAX_BUNDLE: raise Reject("bundle too large")
+    try: b = json.loads(raw.decode("utf-8", "strict"))
+    except (UnicodeDecodeError, ValueError): raise Reject("bundle not JSON")
+    if not isinstance(b, dict) or set(b) != {"kind", "files", "rejected"} or b["kind"] != kind: raise Reject("bundle shape")
+    if not isinstance(b["files"], dict) or not isinstance(b["rejected"], dict): raise Reject("bundle shape")
+    if set(b["files"]) | set(b["rejected"]) != EXPECTED[kind] or set(b["files"]) & set(b["rejected"]): raise Reject("unexpected file set")
+    V = validators(pinned); results, bad = [], 0
+    os.makedirs(out)
+    for name in sorted(EXPECTED[kind]):
+        if name in b["rejected"]:
+            results.append((name, "REJECTED by the collector")); bad += 1; continue
+        try: data = base64.b64decode(b["files"][name], validate=True)
+        except (binascii.Error, ValueError, TypeError): results.append((name, "REJECTED: bad encoding")); bad += 1; continue
+        try:
+            text = data.decode("utf-8", "strict"); V[name](text)
+        except (UnicodeDecodeError, Reject) as e:
+            results.append((name, "REJECTED: %s" % (e if isinstance(e, Reject) else "not UTF-8"))); bad += 1; continue
+        dst = os.path.join(out, os.path.basename(name))
+        with open(dst, "xb") as f: f.write(data)
+        results.append((name, "published %d bytes sha256 %s" % (len(data), hashlib.sha256(data).hexdigest())))
+    return results, bad
+
+def main(argv=None):
+    a = sys.argv[1:] if argv is None else argv
+    if len(a) != 3 or a[0] not in EXPECTED: print("usage error"); return 2
+    pinned = {"r0": LR.R0_PINNED, "rules-tests": LR.PINNED}
+    try:
+        with open(a[1], "rb") as f: raw = f.read(MAX_BUNDLE + 1)
+        results, bad = publish(a[0], raw, a[2], pinned)
+    except Reject as e: print("evidence NOT published: %s" % e); return 1
+    except OSError as e: print("evidence NOT published: %s" % e.__class__.__name__); return 2
+    for n, r in results: print("%-36s %s" % (n, r))
+    print("RESULT: %s" % ("PASS" if not bad else "FAIL (%d file(s) rejected)" % bad))
+    return 0 if not bad else 1
+
+if __name__ == "__main__":
+    sys.exit(main())

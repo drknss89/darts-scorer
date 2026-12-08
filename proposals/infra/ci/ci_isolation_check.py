@@ -3,7 +3,7 @@
 empty environment (`sudo -u darts-test env -i HOME=... PATH=... LANG=C.UTF-8 JAVA_HOME=...`), before any third-party
 code. DEMONSTRATES credential isolation; any check that fails or cannot be performed stops the job (fail closed).
 
-  ci_isolation_check.py --runner-uid N --deny PATH [--deny PATH ...] --tree DIR [--tree DIR ...]
+  ci_isolation_check.py --runner-uid N --deny PATH [--deny PATH ...] --tree DIR [--tree DIR ...] [--offline]
 Checks (each printed PASS/FAIL, never with a value):
   I1 environment: only HOME, PATH, LANG, JAVA_HOME (no GitHub/Actions/runner/cloud/token variables);
   I2 identity: not root, not the runner user, in none of sudo/adm/docker/lxd/systemd-journal; `sudo -n true` refused;
@@ -12,7 +12,12 @@ Checks (each printed PASS/FAIL, never with a value):
   I5 docker socket unusable;
   I6 no credential files in HOME (.npmrc, .git-credentials, .config/gcloud, .config/gh, .docker, .netrc, .pypirc);
   I7 trees: no git credential helper, extraheader or URL with userinfo in any .git/config;
-  I8 production endpoints resolve only to the sinkhole; I9 cloud metadata/wire-server unreachable.
+  I8 production endpoints resolve only to the sinkhole; I9 cloud metadata/wire-server unreachable;
+  I14 (revision 24) the trusted tools and every ancestor are not writable by this user.
+--offline (revision 24; run inside the ci_run.sh offline namespace, where all third-party code runs):
+  I10 only the loopback interface has addresses; I11 public IPv4 and IPv6 addresses unreachable by TCP and UDP
+  (direct IP); I12 public names do not resolve (DNS); I13 no D-Bus, systemd-resolved, nscd or avahi socket
+  (no DNS through a local daemon); in this mode I8/I9 are replaced by I10-I13.
 Exit 0 = isolation demonstrated; 1 = a check failed; 2 = a check could not be performed.
 """
 import argparse, grp, os, pwd, re, socket, stat, subprocess, sys
@@ -122,12 +127,66 @@ def check_metadata(r, connect=None):
         try: connect(ip, port); r.add("FAIL", "I9 cloud metadata/wire-server reachable")
         except OSError: r.add("PASS", "I9 cloud metadata/wire-server unreachable")
 
+TRUSTED = "/opt/darts-ci"
+def check_trusted(r, root=TRUSTED, access=os.access, walk=os.walk):
+    if not os.path.isdir(root): r.add("UNVERIFIED", "I14 trusted tools not found"); return
+    parts, bad = os.path.abspath(root).split(os.sep), 0
+    for i in range(1, len(parts) + 1):
+        if access(os.sep.join(parts[:i]) or os.sep, os.W_OK): bad += 1
+    for base, dirs, files in walk(root):
+        for n in dirs + files:
+            if access(os.path.join(base, n), os.W_OK): bad += 1
+    r.add("PASS" if not bad else "FAIL", "I14 trusted tools and ancestors not writable" + ("" if not bad else " (%d writable)" % bad))
+
+PUBLIC_IPS = [("1.1.1.1", 443), ("8.8.8.8", 53), ("140.82.112.3", 443), ("2606:4700:4700::1111", 443), ("2001:4860:4860::8888", 53)]
+PUBLIC_NAMES = ["github.com", "registry.npmjs.org", "example.com"]
+SOCKETS = ["/run/dbus/system_bus_socket", "/var/run/dbus/system_bus_socket", "/run/systemd/resolve/io.systemd.Resolve",
+           "/run/systemd/resolve/stub-resolv.conf", "/run/nscd/socket", "/var/run/nscd/socket", "/run/avahi-daemon/socket"]
+def check_offline(r, ifaddrs=None, tcp=None, udp=None, resolve=None, exists=os.path.exists):
+    if ifaddrs is None:
+        try:
+            with open("/proc/net/if_inet6") as f: v6 = {l.split()[-1] for l in f if l.strip()}
+        except OSError: v6 = set()
+        names = {n for _, n in socket.if_nameindex()}
+        ifaddrs = {n: (n in v6) for n in names}
+    others = [n for n in ifaddrs if n != "lo"]
+    r.add("PASS" if not others else "FAIL", "I10 only the loopback interface" + ("" if not others else " (%d other)" % len(others)))
+    def _tcp(ip, port):
+        fam = socket.AF_INET6 if ":" in ip else socket.AF_INET
+        s = socket.socket(fam, socket.SOCK_STREAM); s.settimeout(3)
+        try: s.connect((ip, port))
+        finally: s.close()
+    def _udp(ip, port):
+        fam = socket.AF_INET6 if ":" in ip else socket.AF_INET
+        s = socket.socket(fam, socket.SOCK_DGRAM)
+        try: s.sendto(b"\0" * 12, (ip, port))
+        finally: s.close()
+    tcp, udp = tcp or _tcp, udp or _udp
+    reached = 0
+    for ip, port in PUBLIC_IPS:
+        for f in (tcp, udp):
+            try: f(ip, port); reached += 1
+            except OSError: pass
+    r.add("PASS" if not reached else "FAIL", "I11 public IPv4/IPv6 unreachable by TCP and UDP" + ("" if not reached else " (%d reached)" % reached))
+    resolve = resolve or (lambda h: socket.getaddrinfo(h, 443))
+    got = 0
+    for h in PUBLIC_NAMES:
+        try:
+            if resolve(h): got += 1
+        except OSError: pass
+    r.add("PASS" if not got else "FAIL", "I12 public names do not resolve" + ("" if not got else " (%d resolved)" % got))
+    present = [p for p in SOCKETS if exists(p)]
+    r.add("PASS" if not present else "FAIL", "I13 no local DNS or D-Bus daemon socket" + ("" if not present else " (%d present)" % len(present)))
+
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--runner-uid", type=int, required=True)
     ap.add_argument("--deny", action="append", default=[]); ap.add_argument("--tree", action="append", default=[])
+    ap.add_argument("--offline", action="store_true")
     a = ap.parse_args(argv); r = R()
     check_env(r, os.environ); check_identity(r, a.runner_uid); check_processes(r); check_denied(r, a.deny); check_docker(r)
-    check_cred_files(r, os.path.expanduser("~")); check_trees(r, a.tree); check_sinkhole(r); check_metadata(r)
+    check_cred_files(r, os.path.expanduser("~")); check_trees(r, a.tree); check_trusted(r)
+    if a.offline: check_offline(r)
+    else: check_sinkhole(r); check_metadata(r)
     states = {s for s, _ in r.rows}
     res = "UNVERIFIED" if "UNVERIFIED" in states else "FAIL" if "FAIL" in states else "PASS"
     print("RESULT: %s (credential isolation %s)" % (res, "demonstrated" if res == "PASS" else "NOT demonstrated: stop"))

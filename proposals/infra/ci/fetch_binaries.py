@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Proposed location: .github/ci/fetch_binaries.py, installed to /opt/darts-ci (revision 24, item 3). Trusted code;
+runs as the sandbox user in ONLINE mode, before any third-party code executes.
+
+  fetch_binaries.py candidates <discovered.json> /opt/darts-ci/targets.json <out.json>  (prepare: download, hash; no install)
+  fetch_binaries.py install    /opt/darts-ci/targets.json                              (tests: download, VERIFY, install)
+targets.json (root-owned copy of the reviewed file on main) holds `binary_hosts` and the reviewed `binaries`.
+
+The Chromium build of the pinned Playwright and the Database emulator jar of the pinned firebase-tools are executed
+later, offline. They are installed ONLY if the downloaded bytes match a sha256 and size that were reviewed
+independently BEFORE the run (targets.json `binaries`, set by a reviewed PR after the owner computed the same hash in
+his own environment). There is no trust on first use: a missing or malformed expectation stops before any download.
+Archives are extracted only as regular files and directories (no symlinks, hardlinks, devices, absolute paths, `..`,
+duplicate names), within size and count bounds. Exit 0 ok; 1 mismatch or unsafe content; 2 cannot verify.
+"""
+import hashlib, json, os, re, stat, sys, tempfile, urllib.parse, urllib.request, zipfile
+
+MAX_DOWNLOAD = 600 * 1024 * 1024
+MAX_UNZIPPED, MAX_FILES = 2 * 1024 * 1024 * 1024, 20000
+DEST = {"zip": re.compile(r"\A\.cache/ms-playwright/[a-z0-9_-]{1,40}-\d{1,6}\Z"),
+        "file": re.compile(r"\A\.cache/firebase/emulators/[A-Za-z0-9._-]{1,80}\.jar\Z")}
+NAME = re.compile(r"\A[a-z0-9-]{1,40}\Z")
+HEX64 = re.compile(r"\A[0-9a-f]{64}\Z")
+MARKER = "INSTALLATION_COMPLETE"
+
+class Bad(Exception):
+    def __init__(self, code, msg): super().__init__(msg); self.code = code
+
+def check_url(url, hosts):
+    u = urllib.parse.urlsplit(url)
+    if u.scheme != "https" or u.username or u.password or u.port not in (None, 443) or u.query or u.fragment:
+        raise Bad(1, "URL not a plain https URL")
+    allowed = [h for h in hosts if u.hostname == h["host"] and u.path.startswith(h["path_prefix"])]
+    if not allowed or ".." in u.path.split("/"): raise Bad(1, "URL host/path not allowlisted")
+    return url
+
+def check_entry(e, hosts, need_hash=True):
+    keys = {"name", "kind", "url", "dest", "sha256", "size"}
+    if not isinstance(e, dict) or set(e) != keys: raise Bad(2, "malformed binary entry")
+    if not NAME.match(str(e["name"])) or e["kind"] not in DEST or not DEST[e["kind"]].match(str(e["dest"])): raise Bad(1, "bad name/kind/dest")
+    check_url(e["url"], hosts)
+    if need_hash and not (isinstance(e["sha256"], str) and HEX64.match(e["sha256"]) and isinstance(e["size"], int) and 0 < e["size"] <= MAX_DOWNLOAD):
+        raise Bad(2, "no reviewed sha256/size for %s: refusing (no trust on first use)" % e["name"])
+
+def load_targets(p):
+    with open(p) as f: t = json.load(f)
+    if not isinstance(t, dict): raise Bad(2, "malformed targets")
+    return t
+
+def load_hosts(t):
+    h = t.get("binary_hosts")
+    if not isinstance(h, list) or not h or not all(isinstance(x, dict) and set(x) == {"host", "path_prefix"} and
+                                                 re.fullmatch(r"[a-z0-9.-]+", x["host"]) and x["path_prefix"].startswith("/") for x in h):
+        raise Bad(2, "malformed host allowlist")
+    return h
+
+def download(url, opener=None):
+    """-> (path, sha256, size). Bounded; HTTPS only; no redirects to other hosts (urllib follows; we re-check)."""
+    opener = opener or urllib.request.urlopen
+    fd, path = tempfile.mkstemp(prefix="dl-", dir=os.path.expanduser("~"))
+    h, n = hashlib.sha256(), 0
+    with os.fdopen(fd, "wb") as f, opener(url, timeout=120) as r:
+        final = getattr(r, "geturl", lambda: url)()
+        if urllib.parse.urlsplit(final).scheme != "https": raise Bad(1, "redirected away from https")
+        while True:
+            b = r.read(1 << 20)
+            if not b: break
+            n += len(b)
+            if n > MAX_DOWNLOAD: raise Bad(1, "download too large")
+            h.update(b); f.write(b)
+    return path, h.hexdigest(), n
+
+def safe_unzip(zpath, dest):
+    if os.path.lexists(dest): raise Bad(2, "destination exists")
+    with zipfile.ZipFile(zpath) as z:
+        infos = z.infolist()
+        if len(infos) > MAX_FILES: raise Bad(1, "too many entries")
+        seen, total = set(), 0
+        for i in infos:
+            name = i.filename
+            mode = (i.external_attr >> 16) & 0o177777
+            kind = stat.S_IFMT(mode)
+            parts = name.rstrip("/").split("/")
+            if (not name or name.startswith("/") or "\\" in name or any(p in ("", ".", "..") for p in parts)
+                    or kind not in (0, stat.S_IFREG, stat.S_IFDIR) or name in seen):
+                raise Bad(1, "unsafe archive entry")
+            seen.add(name); total += i.file_size
+            if total > MAX_UNZIPPED: raise Bad(1, "archive expands too much")
+        os.makedirs(dest, mode=0o755)
+        for i in infos:
+            target = os.path.join(dest, i.filename)
+            if not os.path.realpath(target).startswith(os.path.realpath(dest) + os.sep): raise Bad(1, "path escapes")
+            if i.is_dir(): os.makedirs(target, mode=0o755, exist_ok=True); continue
+            os.makedirs(os.path.dirname(target), mode=0o755, exist_ok=True)
+            mode = (i.external_attr >> 16) & 0o777
+            fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o755 if mode & 0o111 else 0o644)
+            with os.fdopen(fd, "wb") as out, z.open(i) as src:
+                while True:
+                    b = src.read(1 << 20)
+                    if not b: break
+                    out.write(b)
+    with open(os.path.join(dest, MARKER), "x"): pass
+
+def install(entries, hosts, home=None, opener=None):
+    home = home or os.path.expanduser("~")
+    for e in entries: check_entry(e, hosts)                       # ALL expectations checked before any download
+    for e in entries:
+        path, digest, size = download(e["url"], opener)
+        if digest != e["sha256"] or size != e["size"]: raise Bad(1, "%s: sha256/size MISMATCH, not installed" % e["name"])
+        dest = os.path.join(home, e["dest"])
+        if e["kind"] == "zip": safe_unzip(path, dest)
+        else:
+            if os.path.lexists(dest): raise Bad(2, "destination exists")
+            os.makedirs(os.path.dirname(dest), mode=0o755, exist_ok=True); os.replace(path, dest); os.chmod(dest, 0o644)
+        print("installed %s sha256 %s (verified against the reviewed value)" % (e["name"], digest))
+
+def candidates(found, hosts, opener=None):
+    out = []
+    for e in found:
+        e = dict(e, sha256=None, size=None); check_entry(e, hosts, need_hash=False)
+        _, digest, size = download(e["url"], opener)
+        out.append(dict(e, sha256=digest, size=size))
+        print("candidate %s sha256 %s size %d (NOT trusted until independently reviewed)" % (e["name"], digest, size))
+    return out
+
+def main(argv=None):
+    a = sys.argv[1:] if argv is None else argv
+    try:
+        if len(a) == 4 and a[0] == "candidates":
+            with open(a[1]) as f: found = json.load(f)
+            if not isinstance(found, list) or not 1 <= len(found) <= 6: raise Bad(1, "malformed discovery")
+            res = candidates(found, load_hosts(load_targets(a[2])))
+            with open(a[3], "x") as f: json.dump(res, f, indent=1)
+        elif len(a) == 2 and a[0] == "install":
+            t = load_targets(a[1]); ents = t.get("binaries")
+            if not isinstance(ents, list) or not ents: raise Bad(2, "no reviewed binaries: refusing (no trust on first use)")
+            install(ents, load_hosts(t))
+        else: print("usage error"); return 2
+    except Bad as e: print("RESULT: %s - %s" % ("FAIL" if e.code == 1 else "NOT VERIFIED", e)); return e.code
+    except (OSError, ValueError, zipfile.BadZipFile) as e: print("RESULT: NOT VERIFIED - %s" % e.__class__.__name__); return 2
+    print("RESULT: PASS"); return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

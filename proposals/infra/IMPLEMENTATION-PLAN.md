@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 23 proposes credential-free CI for dependency preparation and emulator tests (owner decision N2 = option C, §42). Revision 22 applies ChatGPT's six required corrections to revision 21: fail-closed owner commands, stop at the first failed test, private never-deleted working directories, full SHA-512 integrity validation, dispatch-only workflows with a two-key schedule activation, and the verifier environment specification (§41). Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 20 reconciles I3 (§37), proposes I4 (§38), adds the roadmap (§39, with the H1 production rules rollout proposal in `proposals/security/`) and a fail-closed key-count check. Revision 19 (docs only) adds the consolidated final security review (§36). Revision 18 (docs only) closes I2 (§34) and proposes I3 (§35). Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 24 applies ChatGPT's five required corrections to revision 23 (§43). Revision 23 proposes credential-free CI for dependency preparation and emulator tests (owner decision N2 = option C, §42). Revision 22 applies ChatGPT's six required corrections to revision 21: fail-closed owner commands, stop at the first failed test, private never-deleted working directories, full SHA-512 integrity validation, dispatch-only workflows with a two-key schedule activation, and the verifier environment specification (§41). Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 20 reconciles I3 (§37), proposes I4 (§38), adds the roadmap (§39, with the H1 production rules rollout proposal in `proposals/security/`) and a fail-closed key-count check. Revision 19 (docs only) adds the consolidated final security review (§36). Revision 18 (docs only) closes I2 (§34) and proposes I3 (§35). Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -1783,7 +1783,7 @@ python3 proposals/infra/inspect/sa_key_counts.py; echo "exit=$?"
 
 
 ## 42. Revision 23: credential-free emulator CI (owner decision N2 = option C; proposal only)
-**Authorized:** proposal preparation only (ChatGPT comment 7522629083, Ryan's decision relayed). **Not authorized:** adding the workflows to `main`, setting the activation variable, any dispatch, merges, deployments, production changes, IAM/settings/environment creation, secret rotation, live credentialed tests. **Option B** (owner runs `owner_r22.py` steps 6–9 in Cloud Shell) stays a fallback needing separate approval. Revision 22's source-level review is still outstanding.
+**Authorized:** proposal preparation only (ChatGPT comment 7522629083, Ryan's decision relayed). **Not authorized:** adding the workflows to `main`, setting the activation variable, any dispatch, merges, deployments, production changes, IAM/settings/environment creation, secret rotation, live credentialed tests. **Option B** stays a fallback needing separate approval. Revision 24 correction: option B means running the tests on a **credential-free machine or container** (with `owner_r22.py` there), **not** in Cloud Shell, which holds Ryan's credentials. Cloud Shell was option (a), which was not chosen. Revision 22's source-level review is still outstanding.
 
 ### 42.1 What runs where
 | Kind | Where | Credentials | Examples |
@@ -1894,3 +1894,131 @@ python3 proposals/infra/inspect/sa_key_counts.py; echo "exit=$?"
 - the requirements builder and checker (sdists refused).
 
 Also `lockfile_review.py` gained exact-pinned-set support (+1 test). `owner_r22.py` now imports the shared fail-closed core from `ci/emulator_runner.py`; its tests are unchanged and pass.
+
+
+## 43. Revision 24: five required corrections to revision 23 (approved by Ryan; proposal only)
+Source: ChatGPT comment 7523224017 (partial independent source review of `50ce586`). Option C is kept. **Not authorized:** C1 PR creation or merge, activation, dispatch, production changes, IAM/settings/environment changes, deployments, secret rotation, any live execution. The full independent source reviews of revisions 22 and 23 remain outstanding. §42 stays the design basis; this section supersedes it where they differ.
+
+### 43.1 Network isolation: acquisition separated from offline execution (item 1)
+- **Every** sandbox command runs through one trusted wrapper, `ci/ci_run.sh` (installed root-owned in `/opt/darts-ci`), in one of two modes:
+  - **online:** only trusted code and package managers that run **no package code**:
+    - `npm install --package-lock-only` / `npm ci --ignore-scripts`;
+    - `pip download` / `pip install` of hashed wheels with `--only-binary=:all: --no-deps`;
+    - `fetch_binaries.py`.
+  - **offline:** a **new network namespace** with only loopback, and a new mount namespace with an **empty `/run`**. Every step where package code runs uses it: the Playwright dry run, R0, P3, evidence collection.
+- **What offline blocks:**
+  - IPv4 and IPv6, TCP and UDP: there is no interface or route except `lo`;
+  - direct-IP traffic;
+  - DNS: no resolver in the namespace. The `/etc/resolv.conf` stub `127.0.0.53` is not served there, and the D-Bus, systemd-resolved, nscd and avahi sockets are hidden, so names cannot be resolved through a local daemon either.
+- **Proved inside that namespace** by `ci_isolation_check.py --offline`, before any package code runs:
+  - I10: only loopback;
+  - I11: public IPv4/IPv6 unreachable by TCP and UDP (DNS port included);
+  - I12: public names do not resolve;
+  - I13: no DNS or D-Bus daemon socket.
+- **Changed versus revision 23:** `playwright install` and `firebase setup:emulators` (package code with network) were **removed**. Binaries now come from `fetch_binaries.py` (43.3).
+- **Every `ci_run.sh` invocation ends** by killing all sandbox processes and checking that none remain. Nothing survives from an offline phase into an online one, or into a step that holds a token.
+- **Adversarial tests** (`test_ci_tests.py`) cover these offline failures: a second interface, direct IPv4 TCP, direct IPv6 TCP, UDP to port 53, a name that resolves, a D-Bus socket, and the resolved varlink socket. Each one fails.
+
+### 43.2 No raw third-party output in public logs (item 2)
+- `ci_run.sh` runs the command with stdin `/dev/null`. Its stdout and stderr go to a **root-only file** `/var/lib/darts-ci/<name>.out`, created under `umask 077` in a 0700 directory, so the sandbox user cannot reopen it through `/proc`.
+- The public log shows only:
+  - `<name> exit=<n>`;
+  - for the two isolation steps only, lines matching the checker's fixed vocabulary. No third-party code has run before those steps.
+
+  All of this is printed inside a `::stop-commands::<random>` block, so nothing can act as a workflow command.
+- **No failure tails, tracebacks or test output are printed anywhere.** `emulator_runner.py` catches every exception and prints its class only, and that output is private too.
+- **What is published:** only validated evidence (43.5). The failing test's name appears only after a strict character allowlist (letters, digits, ` _.:/()#,+=-`), at most 120 characters, never starting with `::`.
+- **Limitation:** raw diagnostics are **not kept**, because the repository is public. A failure is reported as the failing step plus the filtered test name and counts. Deeper diagnosis means re-running the same pinned commit under option B.
+
+### 43.3 Reviewed SHA-256 for Chromium and the emulator before execution (item 3)
+- `targets.json` gains `binary_hosts` (allowlisted HTTPS host and path prefix) and `binaries` (name, kind, URL, destination, **sha256**, **size**).
+- **Tests refuse to start** if `binaries` is not a non-empty list of full sha256 values (`ci_targets.py`). `fetch_binaries.py install` also re-checks **every** expectation before downloading anything. **There is no trust on first use.**
+- **Download rules:**
+  - HTTPS only; no credentials, port, query or fragment in the URL; no `..`;
+  - a redirect away from HTTPS fails;
+  - size is bounded;
+  - sha256 **and** size must match before anything is written to its destination.
+- **Archive extraction:** regular files and directories only. Symlinks, devices, absolute paths, `..`, backslashes and duplicate names are refused, with entry-count and expansion bounds. Files are created with `O_EXCL|O_NOFOLLOW`. A marker file is written last.
+- **How the expected values are obtained:**
+  1. The **prepare** job asks the pinned Playwright, **offline** (`--dry-run`), for its download URLs and install paths.
+  2. The job reads firebase-tools' own emulator description as data.
+  3. Trusted code downloads the candidates and hashes them (`binaries-candidates.json`), executing and installing nothing.
+  4. Ryan computes the same sha256 **independently in his own environment** (download only).
+  5. Only when both match does a reviewed PR set `binaries`.
+- **To confirm in the first prepare run** (the run fails closed if wrong):
+  - the location of firebase-tools' emulator description;
+  - the Playwright install layout and marker;
+  - the exact CDN host names.
+
+### 43.4 Trusted tools outside the sandbox user's control (item 4)
+- `ci_sandbox.sh` installs the tools, `targets.json` and the reviewed lockfiles to **`/opt/darts-ci`**: root-owned, 0755 directories, 0644 files. Every ancestor (`/`, `/opt`) must be root-owned and not writable by group or others.
+- `trusted_path.py` verifies the ancestors and every entry (root owner, no group/other write, no symlinks, regular files with one link) at install time and **again before every `ci_run.sh` use**. Since nothing on that path is writable by the sandbox user, a rename or symlink substitution after the check is impossible.
+- Tools run as `python3 -I` (no environment, no user site directory, no script-directory imports). The sandbox user's own check I14 confirms the tools and ancestors are not writable from its side.
+- **Revision 23's copy of the tools under the sandbox user's home was removed.** That copy was a real weakness: the user owned the parent directory, so it could rename the tools away.
+
+### 43.5 Evidence handling (item 5)
+- **Collection, as the sandbox user, offline, after every other sandbox process is dead** (`evidence_collect.py`):
+  - only an **allowlist** of names is read: tests: `logs/summary.json`; prepare: the two lockfiles, `requirements.txt`, `binaries-candidates.json`;
+  - each path is opened component by component with `O_NOFOLLOW`; the file must be regular, have one link and the expected owner, and be within its size bound; reads are bounded; strict UTF-8 without NUL is required;
+  - anything else is reported as rejected **without being read**;
+  - no privileged read of an attacker-controlled path: root only copies the root-owned output file.
+- **Publication, as the runner user** (`evidence_publish.py`):
+  - the bundle must have exactly the expected shape and file set, and be within its size bound;
+  - **summary:** fixed keys, a fixed step vocabulary, integers, fixed reason vocabulary, consistent verdicts, and the filtered test name;
+  - **lockfiles:** pass `lockfile_review.py` (exact pinned sets, registry tarballs, full sha512) and a package-entry key allowlist (no `scripts`). Any string, checked after JSON decoding, containing a credential-like value, an e-mail address, a web API key or control characters is **rejected**, never redacted and published;
+  - **`requirements.txt`:** the exact line format;
+  - **binary candidates:** a fixed schema.
+- Rejected content makes the step fail (exit 1). The public log shows only names, sizes, sha256 values and counts. Revision 23's `evidence_sanitize.py` (redact-and-publish, and `tar` extraction) was **removed**.
+
+### 43.6 Tests and local demonstration
+**Unit and adversarial tests.** `tests/run_all.sh` → **338 tests pass in 20 suites**. `test_ci_tests.py` now has 37 tests:
+- wrapper, offline and order checks on the workflows;
+- isolation checks: online, offline negatives, I14;
+- `trusted_path.py`: 9 attack cases;
+- `fetch_binaries.py`: URL allowlist, verified install, no trust on first use, mismatch installs nothing, redirect, 7 unsafe archives, destination patterns;
+- the dry-run parser and the filtered test names;
+- `evidence_collect.py`: symlink, hardlink, FIFO, oversize, invalid UTF-8, NUL, symlinked ancestor, missing, allowlist;
+- `evidence_publish.py`: 8 summary tamperings, bundle shape, 9 prepare rejections, nothing echoed.
+
+**Local demonstration (Claude's container, root; not a GitHub runner):**
+- **Isolation checks:**
+  - `ci_sandbox.sh` with a simulated runner user;
+  - `ci_run.sh online` isolation: **16/16 PASS**;
+  - `ci_run.sh offline` isolation: **17/17 PASS**, including I10–I13.
+- **Adversary run offline:** the script printed `::set-env`/`::error` lines and a forged vocabulary line. It also tried, and was **blocked** from, each of these:
+  - IPv4/IPv6 connections;
+  - DNS lookups;
+  - writing, creating in and renaming `/opt/darts-ci`;
+  - reading `/var/lib/darts-ci` and `/proc/1/environ`;
+  - writing through its parent's stdout.
+
+  The public output was **only** `adversary exit=0` inside the stop-commands block. Its background process was killed (0 remaining).
+- **Evidence:** a symlinked `summary.json` was **rejected** (publish exit 1); a valid one was published.
+- The container was restored afterwards: users, `/opt`, `/var/lib`, `/etc/hosts`, iptables, the Java link.
+
+### 43.7 Residual risks (revision 24)
+- **Self-reported results:** the code under test produces its own pass/fail lines, so a malicious dependency could forge passing output. That is inherent to running the tests. The reviewed lockfiles and offline execution limit what such code can reach.
+- **Forged vocabulary:** `--show isolation` echoes the checker's vocabulary lines. It is used only where no third-party code has run; the demonstration shows a forged line would otherwise appear, which is why it is never used elsewhere.
+- **Online acquisition:** this phase has network access. It runs package managers and trusted code only, but the npm and pip clients from the runner image are trusted as tools.
+- **Hosted runner:** the kernel, sudo and runner image are GitHub's. The check verifies the properties it can observe.
+- **Shared filesystem:** only `/run` is replaced offline. Other world-readable system files remain readable, but they hold no credentials (I4 and I6 check the runner's paths).
+- **First prepare run:** the binary layouts and the firebase-tools description path must be confirmed in it, or it fails closed.
+- **No private diagnostics:** see 43.2.
+
+### 43.8 Owner sequence (each step separately approved; gates unchanged)
+1. Owner read-only evidence, revision 22 steps 0–5 (unchanged).
+2. **C1:** PR adding the CI files to `main`.
+3. **C2:** Ryan sets `DARTS_EMULATOR_CI`. **C3:** Ryan dispatches prepare.
+4. **C4:**
+   - review of the lockfiles, `requirements.txt` and **binary candidates**;
+   - Ryan independently computes the binary sha256 values;
+   - Ryan uploads the rules-test lockfile to `infra/i4-review`.
+5. **C5:** PR with the R0 lockfile, `requirements.txt`, `i4_test_sha` and the reviewed `binaries`.
+6. **C6:** Ryan dispatches tests, giving R0 + P3 evidence. **C7:** Ryan deletes the variable.
+
+**Gates kept:**
+- R0 before R1;
+- P3 before I4, so C1 merges before I4;
+- P5/A7 before `env-verify`;
+- I3 open until L5 evidence;
+- I6 blocked.
