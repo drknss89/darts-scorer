@@ -4,7 +4,7 @@ empty environment (`sudo -u darts-test env -i HOME=... PATH=... LANG=C.UTF-8 JAV
 code. DEMONSTRATES credential isolation; any check that fails or cannot be performed stops the job (fail closed).
 
   ci_isolation_check.py --runner-uid N --deny PATH [--deny PATH ...] --tree DIR [--tree DIR ...] [--offline]
-  ci_isolation_check.py --config /opt/darts-ci/isolation.json [--offline]      (revision 25: root-owned parameters)
+  ci_isolation_check.py --config /usr/lib/darts-ci/isolation.json [--offline]  (revision 25: root-owned parameters)
 Checks (each printed PASS/FAIL, never with a value):
   I1 environment: only HOME, PATH, LANG, JAVA_HOME (no GitHub/Actions/runner/cloud/token variables);
   I2 identity: not root, not the runner user, in none of sudo/adm/docker/lxd/systemd-journal; `sudo -n true` refused;
@@ -14,14 +14,21 @@ Checks (each printed PASS/FAIL, never with a value):
   I6 no credential files in HOME (.npmrc, .git-credentials, .config/gcloud, .config/gh, .docker, .netrc, .pypirc);
   I7 trees: no git credential helper, extraheader or URL with userinfo in any .git/config;
   I8 production endpoints resolve only to the sinkhole; I9 cloud metadata/wire-server unreachable;
-  I14 (revision 24) the trusted tools and every ancestor are not writable by this user.
+  I14 (revision 24) the trusted tools and every ancestor are not writable by this user;
+  I15 (C1.1, P4; both modes) the system is read-only for this user except the explicit allowlist: every mount in
+      /proc/self/mountinfo is read-only except fresh tmpfs /tmp, /var/tmp, /dev/shm (+ /run offline), the sandbox home
+      and /proc; propagation is private; writes to shared paths (incl. the hosted image's 0777 /opt, /usr/local/bin,
+      /usr/share, /usr/lib/jvm) are refused; the allowlist is writable; remounting is refused, also from a new user
+      namespace (locked mounts); no writable alias of the outer system through /proc/1/root.
 --offline (revision 24; run inside the ci_run.sh offline namespace, where all third-party code runs):
   I10 only the loopback interface has addresses; I11 public IPv4 and IPv6 addresses unreachable by TCP and UDP
   (direct IP); I12 public names do not resolve (DNS); I13 no D-Bus, systemd-resolved, nscd or avahi socket
   (no DNS through a local daemon); in this mode I8/I9 are replaced by I10-I13.
 Exit 0 = isolation demonstrated; 1 = a check failed; 2 = a check could not be performed.
 """
-import argparse, errno, grp, json, os, pwd, re, socket, stat, subprocess, sys
+import argparse, ctypes, errno, grp, json, os, pwd, re, socket, stat, subprocess, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import sandbox_fs as SF
 
 ALLOWED_ENV = {"HOME", "PATH", "LANG", "JAVA_HOME", "PWD", "SHLVL", "_", "LC_CTYPE"}
 BAD_GROUPS = {"sudo", "adm", "docker", "lxd", "systemd-journal", "wheel", "root"}
@@ -61,7 +68,7 @@ def check_identity(r, runner_uid, uid=None, groups=None, sudo_rc=None):
     if groups is None: r.add("UNVERIFIED", "I2 group membership could not be resolved")
     else: r.add("PASS" if not (groups & BAD_GROUPS) else "FAIL", "I2 no privileged groups")
     if sudo_rc is None:
-        try: sudo_rc = subprocess.run(["sudo", "-n", "true"], capture_output=True, timeout=20).returncode
+        try: sudo_rc = subprocess.run(["/usr/bin/sudo", "-n", "true"], capture_output=True, timeout=20).returncode
         except (OSError, subprocess.TimeoutExpired): sudo_rc = "error"
     # sudo exits 1 when it refuses (no rule, password needed, no-new-privileges); 0 = allowed; anything else unknown
     if sudo_rc == 1: r.add("PASS", "I2 sudo refused")
@@ -167,7 +174,7 @@ def check_metadata(r, connect=None):
             if unreachable_error(e): r.add("PASS", "I9 cloud metadata/wire-server unreachable")
             else: r.add("UNVERIFIED", "I9 cloud metadata/wire-server (inconclusive)")
 
-TRUSTED = "/opt/darts-ci"
+TRUSTED = "/usr/lib/darts-ci"
 def check_trusted(r, root=TRUSTED, access=os.access, walk=os.walk):
     if not os.path.isdir(root): r.add("UNVERIFIED", "I14 trusted tools not found"); return
     parts, bad, errs = os.path.abspath(root).split(os.sep), 0, []
@@ -181,6 +188,79 @@ def check_trusted(r, root=TRUSTED, access=os.access, walk=os.walk):
     if bad: r.add("FAIL", "I14 trusted tools and ancestors not writable (%d writable)" % bad); return
     if errs or n == 0: r.add("UNVERIFIED", "I14 trusted tools (incomplete enumeration)"); return
     r.add("PASS", "I14 trusted tools and ancestors not writable")
+
+RO_PROBES = ["/", "/etc", "/usr/bin", "/usr/local/bin", "/usr/local/lib", "/usr/share", "/opt", "/opt/hostedtoolcache",
+             "/usr/lib/jvm", "/usr/lib/darts-ci", "/var/lib", "/var/lib/darts-ci"]
+ALLOW_PROBES = ["/tmp", "/var/tmp", "/dev/shm"]
+REFUSED = {errno.EROFS, errno.EACCES, errno.EPERM}
+
+def _create(d):
+    """Create and remove a unique file in d. -> None (created), or the errno of the refusal."""
+    p = os.path.join(d, ".darts-i15-%d" % os.getpid())
+    try: fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    except OSError as e: return e.errno
+    os.close(fd); os.unlink(p); return None
+
+def _remount_root():
+    """-> errno of the refusal to make / writable (mount_setattr and classic remount), or None if either succeeded."""
+    errs = []
+    try: SF.setattr_("/", clr=SF.ATTR_RDONLY)
+    except OSError as e: errs.append(e.errno)
+    else: return None
+    libc = SF.libc(); MS_REMOUNT = 32
+    if libc.mount(None, b"/", None, ctypes.c_ulong(MS_REMOUNT | SF.MS_BIND), None) == 0: return None
+    errs.append(ctypes.get_errno())
+    return errs[0] if all(e in REFUSED for e in errs) else -1
+
+def _userns_child():
+    """Runs in a forked child: a new user + mount namespace must not be able to make / writable (locked mounts).
+    exit 0 protected (or user namespaces refused), 1 writable, 2 inconclusive."""
+    try: os.unshare(os.CLONE_NEWUSER | os.CLONE_NEWNS)
+    except OSError as e: os._exit(0 if e.errno in REFUSED | {errno.EINVAL, errno.ENOSPC, errno.EUSERS} else 2)
+    try: SF.setattr_("/", clr=SF.ATTR_RDONLY, recursive=True)
+    except OSError as e: os._exit(0 if e.errno in REFUSED else 2)
+    os._exit(1)
+
+def _userns(fork=os.fork, waitpid=os.waitpid):
+    pid = fork()
+    if pid == 0: _userns_child()
+    _, st = waitpid(pid, 0)
+    return os.waitstatus_to_exitcode(st)
+
+def _alias():
+    """True = the outer system is reachable AND writable through /proc/1/root; False = not reachable; None = unknown."""
+    try: os.listdir("/proc/1/root/")
+    except PermissionError: return False
+    except OSError: return None
+    return _create("/proc/1/root/tmp") is None
+
+def check_readonly(r, home, offline, mountinfo=None, create=_create, remount=_remount_root, userns=_userns, alias=_alias):
+    try: text = mountinfo if mountinfo is not None else open("/proc/self/mountinfo").read()
+    except OSError: r.add("UNVERIFIED", "I15 mount table could not be read"); return
+    try: probs = SF.check(SF.parse_mountinfo(text), "offline" if offline else "online", home)
+    except ValueError: r.add("UNVERIFIED", "I15 mount table malformed"); return
+    if probs: r.add("FAIL", "I15 only the allowlisted mounts are writable (%d problem(s))" % len(probs))
+    else: r.add("PASS", "I15 only the allowlisted mounts are writable")
+    wrote, odd, n = 0, 0, 0
+    for d in RO_PROBES:
+        if not os.path.isdir(d): continue
+        n += 1; e = create(d)
+        if e is None: wrote += 1
+        elif e not in REFUSED: odd += 1
+    if wrote: r.add("FAIL", "I15 shared paths refuse writes (%d written)" % wrote)
+    elif odd or n < 3: r.add("UNVERIFIED", "I15 shared paths refuse writes (%d inconclusive)" % odd)
+    else: r.add("PASS", "I15 shared paths refuse writes (%d checked)" % n)
+    allow = ALLOW_PROBES + [home]      # offline /run is a fresh root-owned 0755 tmpfs, as before (not for the sandbox)
+    blocked = sum(1 for d in allow if create(d) is not None)
+    r.add("PASS" if not blocked else "FAIL", "I15 allowlisted paths writable" + ("" if not blocked else " (%d not writable)" % blocked))
+    e = remount()
+    if e is None: r.add("FAIL", "I15 remount refused")
+    elif e == -1: r.add("UNVERIFIED", "I15 remount refused (inconclusive)")
+    else: r.add("PASS", "I15 remount refused")
+    u = userns()
+    r.add({0: "PASS", 1: "FAIL"}.get(u, "UNVERIFIED"), "I15 read-only view locked against new user namespaces")
+    a = alias()
+    r.add("PASS" if a is False else "FAIL" if a else "UNVERIFIED", "I15 no writable alias of the outer system")
 
 PUBLIC_IPS = [("1.1.1.1", 443), ("8.8.8.8", 53), ("140.82.112.3", 443), ("2606:4700:4700::1111", 443), ("2001:4860:4860::8888", 53)]
 PUBLIC_NAMES = ["github.com", "registry.npmjs.org", "example.com"]
@@ -232,7 +312,7 @@ def check_offline(r, ifaddrs=None, tcp=None, udp=None, resolve=None, exists=exis
 
 CHECK_LABELS = {"check_env": "I1", "check_identity": "I2", "check_processes": "I3", "check_denied": "I4", "check_docker": "I5",
                 "check_cred_files": "I6", "check_trees": "I7", "check_trusted": "I14", "check_offline": "I10", "check_sinkhole": "I8",
-                "check_metadata": "I9"}
+                "check_metadata": "I9", "check_readonly": "I15"}
 def guarded(r, f, *a):
     """An unexpected exception inside a check is inconclusive, never a crash that hides other results."""
     try: f(r, *a)
@@ -253,9 +333,10 @@ def main(argv=None):
     if a.runner_uid is None: print("RESULT: UNVERIFIED (credential isolation NOT demonstrated: stop)"); return 2
     guarded(r, check_env, os.environ); guarded(r, check_identity, a.runner_uid); guarded(r, check_processes); guarded(r, check_denied, a.deny)
     guarded(r, check_docker); guarded(r, check_cred_files, os.path.expanduser("~")); guarded(r, check_trees, a.tree); guarded(r, check_trusted)
+    guarded(r, check_readonly, os.path.expanduser("~"), a.offline)
     if a.offline: guarded(r, check_offline)
     else: guarded(r, check_sinkhole); guarded(r, check_metadata)
-    need = {"I1", "I2", "I3", "I4", "I5", "I6", "I7", "I14"} | ({"I10", "I11", "I12", "I13"} if a.offline else {"I8", "I9"})
+    need = {"I1", "I2", "I3", "I4", "I5", "I6", "I7", "I14", "I15"} | ({"I10", "I11", "I12", "I13"} if a.offline else {"I8", "I9"})
     got = {w.split()[0] for _, w in r.rows}
     if not need <= got: r.add("UNVERIFIED", "I0 not every check reported (%d missing)" % len(need - got))
     states = {s for s, _ in r.rows}

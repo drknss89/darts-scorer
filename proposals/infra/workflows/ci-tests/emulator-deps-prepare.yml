@@ -2,9 +2,11 @@
 # .github/workflows/emulator-deps-prepare.yml on main. Credential-free: contents: read only; no id-token, no environment, no secrets,
 # no cloud authentication, no deployment. Manual dispatch only, from main, by drknss89, and only while the owner's
 # repository variable DARTS_EMULATOR_CI is exactly `enabled` (two keys: reviewed file on main + owner setting).
-# Every sandbox command goes through /opt/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
+# Every sandbox command goes through /usr/lib/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
 # to a root-only file (never this public log), a hard time limit, fail-closed cleanup, and OFFLINE (own network +
 # mount namespace, isolation proved inside that namespace immediately before the workload) whenever package code runs.
+# C1.1: tools in /usr/lib/darts-ci (the hosted image makes /opt 0777); every privileged or post-sandbox command is called
+# by absolute path (the image makes /usr/local/bin 0777); every sandbox step sees a read-only system (P4, I15).
 # Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled. Revision 28:
 # it is PASS only if every workload step exited 0 after verified cleanup and the summary is complete; otherwise it is
 # uploaded as DIAGNOSTIC (name and status.json) and never accepted as passing; timed-out/interrupted runs publish nothing.
@@ -38,7 +40,7 @@ jobs:
           persist-credentials: false
       - name: Reviewed targets
         id: t
-        run: python3 -I trusted/.github/ci/ci_targets.py prepare trusted >> "$GITHUB_OUTPUT"
+        run: /usr/bin/python3 -I -S trusted/.github/ci/ci_targets.py prepare trusted >> "$GITHUB_OUTPUT"
       - name: Code under test (security-hardening-v1 at the reviewed commit)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,44 +59,44 @@ jobs:
         id: sandbox
         timeout-minutes: 5
         run: >-
-          sudo bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
+          /usr/bin/sudo /usr/bin/bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
           --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH"
           --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4"
       - name: Demonstrate credential isolation (online phase; fail closed)
         timeout-minutes: 5
-        run: sudo bash /opt/darts-ci/ci_run.sh online iso-online 120 --show isolation -- python3 -I /opt/darts-ci/ci_isolation_check.py --config /opt/darts-ci/isolation.json
+        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online iso-online 120 --show isolation -- /usr/bin/python3 -I -S /usr/lib/darts-ci/ci_isolation_check.py --config /usr/lib/darts-ci/isolation.json
       - name: Lockfiles and hashed wheels (online, no package code)
         timeout-minutes: 18
-        run: sudo bash /opt/darts-ci/ci_run.sh online locks 900 -- python3 -I /opt/darts-ci/emulator_runner.py locks --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --out /home/darts-test/w/out --playwright "${{ steps.t.outputs.playwright }}"
+        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online locks 900 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py locks --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --out /home/darts-test/w/out --playwright "${{ steps.t.outputs.playwright }}"
       - name: Install from the generated files for discovery only (online, lifecycle scripts never run)
         timeout-minutes: 23
-        run: sudo bash /opt/darts-ci/ci_run.sh online deps 1200 -- python3 -I /opt/darts-ci/emulator_runner.py deps --prepare --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --out /home/darts-test/w/out --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
+        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online deps 1200 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py deps --prepare --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --out /home/darts-test/w/out --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
       - name: Discover the binary downloads (OFFLINE, isolation proved in the same namespace first)
         timeout-minutes: 8
-        run: sudo bash /opt/darts-ci/ci_run.sh offline discover 300 -- python3 -I /opt/darts-ci/emulator_runner.py discover --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --out /home/darts-test/w/out
+        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh offline discover 300 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py discover --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --out /home/darts-test/w/out
       - name: Hash the candidate binaries and check upstream checksums (online, trusted code; nothing executed)
         timeout-minutes: 18
-        run: sudo bash /opt/darts-ci/ci_run.sh online candidates 900 -- python3 -I /opt/darts-ci/fetch_binaries.py candidates /home/darts-test/w/out/discovered.json /opt/darts-ci/targets.json /home/darts-test/w/out/binaries-candidates.json
+        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online candidates 900 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/fetch_binaries.py candidates /home/darts-test/w/out/discovered.json /usr/lib/darts-ci/targets.json /home/darts-test/w/out/binaries-candidates.json
       - name: Compare Chromium from Google's origin with the Playwright CDN (online, trusted code; nothing executed)
         timeout-minutes: 18
-        run: sudo bash /opt/darts-ci/ci_run.sh online compare 900 -- python3 -I /opt/darts-ci/fetch_binaries.py compare /home/darts-test/w/out/binaries-candidates.json /opt/darts-ci/targets.json /home/darts-test/w/out/chromium-origin-comparison.json
+        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online compare 900 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/fetch_binaries.py compare /home/darts-test/w/out/binaries-candidates.json /usr/lib/darts-ci/targets.json /home/darts-test/w/out/chromium-origin-comparison.json
       - name: Collect evidence (sandbox user, offline, allowlisted files only)
         id: collect
         if: ${{ always() && steps.sandbox.outcome == 'success' }}
         timeout-minutes: 5
-        run: sudo bash /opt/darts-ci/ci_run.sh offline collect 120 -- python3 -I /opt/darts-ci/evidence_collect.py prepare /home/darts-test/w
+        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh offline collect 120 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/evidence_collect.py prepare /home/darts-test/w
       - name: Verify cleanup of every started sandbox step (before any step that holds a runtime token)
         id: clean
         if: ${{ always() && steps.sandbox.outcome == 'success' }}
         timeout-minutes: 2
-        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py --status-json "$RUNNER_TEMP/run-status.json" --steps locks,deps,discover,candidates,compare
+        run: /usr/bin/sudo /usr/bin/python3 -I -S /usr/lib/darts-ci/cleanup_verify.py --status-json "$RUNNER_TEMP/run-status.json" --steps locks,deps,discover,candidates,compare
       - name: Validate and publish evidence (runner user; nothing is echoed from the files)
         id: ev
         if: ${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}
         timeout-minutes: 2
         run: |
-          sudo cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
-          python3 -I /opt/darts-ci/evidence_publish.py prepare "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence" --run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"
+          /usr/bin/sudo /usr/bin/cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
+          /usr/bin/python3 -I -S /usr/lib/darts-ci/evidence_publish.py prepare "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence" --run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"
       - name: Keep the validated evidence (14 days; the name and status.json state PASS or DIAGNOSTIC)
         if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' && (steps.ev.outputs.class == 'pass' || steps.ev.outputs.class == 'diagnostic') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

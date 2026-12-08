@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Proposed location: .github/ci/evidence_collect.py, installed to /opt/darts-ci (revision 24, item 5). Runs AS THE
+"""Proposed location: .github/ci/evidence_collect.py, installed to /usr/lib/darts-ci (revision 24, item 5). Runs AS THE
 SANDBOX USER (ci_run.sh, offline), after every other sandbox process has been killed, so it can read only what that
 user can read and never needs a privileged read of attacker-controlled paths.
 

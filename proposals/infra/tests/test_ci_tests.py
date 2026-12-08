@@ -1,17 +1,17 @@
 """Revisions 23-24 (owner decision N2 = option C): credential-free emulator CI. Static workflow checks and adversarial
 tests of every trusted component. No network, no GitHub."""
-import base64, contextlib, hashlib, io, json, os, re, shutil, socket, stat, subprocess, sys, tempfile, unittest, zipfile
+import base64, contextlib, errno, hashlib, io, json, os, re, shutil, socket, stat, subprocess, sys, tempfile, unittest, zipfile
 from unittest import mock
 import yaml
 HERE = os.path.dirname(os.path.abspath(__file__)); CI = os.path.join(HERE, "..", "ci"); WF = os.path.join(HERE, "..", "workflows", "ci-tests")
 sys.path.insert(0, CI); sys.path.insert(0, os.path.join(HERE, "..", "inspect"))
 import ci_isolation_check as IC, ci_targets as CT, emulator_runner as ER, lockfile_review as LR
-import trusted_path as TP, fetch_binaries as FB, evidence_collect as EC, evidence_publish as EP, cleanup_verify as CV
+import trusted_path as TP, exec_trust as XT, sandbox_fs as SF, fetch_binaries as FB, evidence_collect as EC, evidence_publish as EP, cleanup_verify as CV
 
 FILES = ("emulator-deps-prepare.yml", "emulator-tests.yml")
 GATE = ("${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' "
         "&& github.triggering_actor == 'drknss89' && vars.DARTS_EMULATOR_CI == 'enabled' }}")
-WRAP = re.compile(r"^sudo bash /opt/darts-ci/ci_run\.sh (online|offline) ([a-z0-9-]+) (\d+) (--show isolation )?-- ")
+WRAP = re.compile(r"^/usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run\.sh (online|offline) ([a-z0-9-]+) (\d+) (--show isolation )?-- /usr/bin/python3 -I -S /usr/lib/darts-ci/")
 PINS = {"actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"}
 def load(n): return yaml.safe_load(open(os.path.join(WF, n)))
 def text(n): return "\n".join(l for l in open(os.path.join(WF, n)).read().splitlines() if not l.lstrip().startswith("#"))
@@ -74,7 +74,7 @@ class Workflows(unittest.TestCase):
             for r in runs:
                 for line in r.splitlines():
                     if "/var/lib/darts-ci/" in line:
-                        self.assertRegex(line.strip(), r'^sudo cat /var/lib/darts-ci/collect\.out > "\$RUNNER_TEMP/bundle\.json"$')
+                        self.assertRegex(line.strip(), r'^/usr/bin/sudo /usr/bin/cat /var/lib/darts-ci/collect\.out > "\$RUNNER_TEMP/bundle\.json"$')
                 self.assertNotRegex(r, r"\b(tail|head|less|more)\b"); self.assertNotIn("cat /home", r)
             ids = [s.get("id") for s in st]
             c, cl, ev = ids.index("collect"), ids.index("clean"), ids.index("ev")
@@ -94,18 +94,22 @@ class Workflows(unittest.TestCase):
     def test_ci_run_static(self):
         s = open(os.path.join(CI, "ci_run.sh")).read()
         self.assertEqual(subprocess.run(["bash", "-n", os.path.join(CI, "ci_run.sh")]).returncode, 0)
-        for need in ("trusted_path.py /opt/darts-ci", "setpriv --reuid=darts-test --regid=darts-test --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all",
-                     "env -i HOME=/home/darts-test", "unshare --net --mount --fork --kill-child", "mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run",
-                     "netns_lo_up.py", '</dev/null >"$OUT" 2>&1', "::stop-commands::", 'OUT="$S/$NAME.out"',
-                     "PGREP=/usr/bin/pgrep; PKILL=/usr/bin/pkill", ". /opt/darts-ci/ci_lib.sh", 'cleanup_marker "$MARK"; local c=$?',
+        for need in ('"${PY[@]}" "$T/trusted_path.py" "$T" >/dev/null || {', "export PATH=/usr/sbin:/usr/bin LC_ALL=C", "T=/usr/lib/darts-ci; PY=(/usr/bin/python3 -I -S)",
+                     '"$T/trusted_path.py" --ancestors-only /var/lib/darts-ci', '"$T/exec_trust.py" --verify /var/lib/darts-ci/exec-closure.json',
+                     "DROP=(/usr/bin/setpriv --reuid=darts-test --regid=darts-test --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all",
+                     "/usr/bin/env -i HOME=/home/darts-test", '/usr/bin/unshare "${NETNS[@]}" --mount --fork --kill-child', "NETNS=(); [ \"$MODE\" = offline ] && NETNS=(--net)",
+                     "mount --make-rprivate /", '"$T/sandbox_fs.py" "$MODE" /home/darts-test "$ONS" >&4 2>&4 || exit 97',
+                     "netns_lo_up.py", '</dev/null >"$OUT" 2>&1 4>"$PRE" &', "exec 4>&-", "::stop-commands::", 'OUT="$S/$NAME.out"',
+                     "PGREP=/usr/bin/pgrep; PKILL=/usr/bin/pkill", '. "$T/ci_lib.sh"', 'cleanup_marker "$MARK"; local c=$?',
                      "sandbox process state NOT VERIFIED (pgrep failed); not starting", "CLEANUP NOT VERIFIED (process detection failed)",
                      # revision 25: pre-check in the SAME namespace, immediately before exec of the workload
-                     'ci_isolation_check.py --config /opt/darts-ci/isolation.json --offline >"$PRE" 2>&1 || exit 97\n    exec "${drop[@]}" "$@"',
+                     '"$T/ci_isolation_check.py" --config "$T/isolation.json" "${OFF[@]}" >&4 2>&4 || exit 97\n  exec 4>&-\n  exec "${drop[@]}" "$@"',
                      "timeout --signal=TERM --kill-after=20", "finish 3' INT TERM HUP", 'wait "$CH" || rc=$?', ': > "$S/$NAME.started"',
                      "sandbox processes alive before start", "umask 077"):
             self.assertIn(need, s, need)
         self.assertNotRegex(s, r'cat "\$(OUT|PRE)"|tail .*\$OUT')
         self.assertEqual(len(re.findall(r'grep -E "\$VOCAB" "\$(OUT|PRE)"', s)), 2)
+        self.assertNotIn("/opt", s); self.assertNotIn("mount -t tmpfs", s, "C1.1: tmpfs mounts are made by sandbox_fs.py")
         self.assertNotIn(': > "$MARK"', s, "the clean marker is written only by ci_lib.sh cleanup_marker")
         code = re.sub(r'"[^"\n]*"', '""', "\n".join(l for l in s.splitlines() if not l.lstrip().startswith("#")))
         self.assertNotRegex(code, r"(^|[^A-Z/])(pgrep|pkill) ", "no direct process calls: only the three-way ci_lib.sh primitives")
@@ -259,11 +263,20 @@ class Isolation(unittest.TestCase):
     def test_sandbox_script(self):
         s = open(os.path.join(CI, "ci_sandbox.sh")).read()
         self.assertEqual(subprocess.run(["bash", "-n", os.path.join(CI, "ci_sandbox.sh")]).returncode, 0)
-        self.assertNotIn("rm -", s); self.assertIn("install -d -o root -g root -m 0755 /opt/darts-ci", s)
-        self.assertIn("install -d -o root -g root -m 0700 /var/lib/darts-ci", s); self.assertIn("trusted_path.py /opt/darts-ci", s)
-        self.assertNotIn('"$DEST/trusted"', s); self.assertIn('chmod 0750 "$RH"', s)
-        self.assertIn('open("/opt/darts-ci/isolation.json", "x")', s); self.assertIn("chmod 0644 /opt/darts-ci/isolation.json", s)
-        self.assertLess(s.index("isolation.json"), s.index("trusted_path.py /opt/darts-ci"), "parameters are covered by the trusted-path check")
+        self.assertNotIn("rm -", s); self.assertIn('install -d -o root -g root -m 0755 "$T"', s); self.assertIn("T=/usr/lib/darts-ci; PY=(/usr/bin/python3 -I -S)", s)
+        self.assertIn("install -d -o root -g root -m 0700 /var/lib/darts-ci", s); self.assertIn('"${PY[@]}" "$T/trusted_path.py" "$T"', s)
+        self.assertNotIn('"$DEST/trusted"', s); self.assertIn('chmod 0750 "$RH"', s); self.assertNotIn("/opt", s.split("set -euo pipefail", 1)[1])
+        self.assertIn('open("/usr/lib/darts-ci/isolation.json", "x")', s); self.assertIn('chmod 0644 "$T/isolation.json"', s)
+        self.assertLess(s.index('open("/usr/lib/darts-ci/isolation.json"'), s.index('"${PY[@]}" "$T/trusted_path.py" "$T"'), "parameters are covered by the trusted-path check")
+        # C1.1 P2/P3/P5: fixed PATH first; the read-only preflight precedes EVERY system change; closure recorded root-only
+        body = s.split("set -euo pipefail\n", 1)[1]
+        self.assertTrue(body.startswith("export PATH=/usr/sbin:/usr/bin LC_ALL=C\n"), "fixed PATH is the first command")
+        pre = s.index('"$TCI/.github/ci/trusted_path.py" --ancestors-only /usr/lib /var/lib /usr/bin /usr/sbin')
+        self.assertLess(s.index('"$TCI/.github/ci/exec_trust.py" --check'), s.index("useradd"))
+        for change in ("useradd", 'chmod 0750 "$RH"', ">> /etc/hosts", "iptables -I", 'install -d -o root -g root -m 0755 "$T"', "install -d -o root -g root -m 0700 /var/lib/darts-ci"):
+            self.assertLess(pre, s.index(change), change)
+        self.assertLess(s.index("install -d -o root -g root -m 0700 /var/lib/darts-ci"), s.index('"$T/exec_trust.py" --record /var/lib/darts-ci/exec-closure.json'))
+        self.assertIn('echo "sandbox setup stopped at stage $STAGE/8 (exit $rc)"', s); self.assertEqual(sorted(set(re.findall(r"^STAGE=([1-8])\b", s, re.M))), [str(i) for i in range(1, 9)])
 
 class TrustedPath(unittest.TestCase):
     def fake(self, entries):
@@ -277,27 +290,47 @@ class TrustedPath(unittest.TestCase):
         return lstat, walk
     def good(self):
         D, F = stat.S_IFDIR | 0o755, stat.S_IFREG | 0o644
-        return {"/": (D, 0, 2), "/opt": (D, 0, 2), "/opt/darts-ci": (D, 0, 2), "/opt/darts-ci/a.py": (F, 0, 1), "/opt/darts-ci/targets.json": (F, 0, 1)}
+        return {"/": (D, 0, 2), "/usr": (D, 0, 2), "/usr/lib": (D, 0, 2), "/usr/lib/darts-ci": (D, 0, 2), "/usr/lib/darts-ci/a.py": (F, 0, 1), "/usr/lib/darts-ci/targets.json": (F, 0, 1)}
     def test_good(self):
-        l, w = self.fake(self.good()); self.assertEqual(TP.problems("/opt/darts-ci", l, w), [])
+        l, w = self.fake(self.good()); self.assertEqual(TP.problems("/usr/lib/darts-ci", l, w), [])
+    def test_hosted_opt_reproduced(self):
+        """C1.1: the hosted image's /opt (0777, observed in run 48165005558) fails exactly as on the runner; sticky or
+        group-writable ancestors fail too (no exception was added); --ancestors-only applies the same rules."""
+        D, F = stat.S_IFDIR | 0o755, stat.S_IFREG | 0o644
+        e = {"/": (D, 0, 2), "/opt": (stat.S_IFDIR | 0o777, 0, 2), "/opt/darts-ci": (D, 0, 2), "/opt/darts-ci/a.py": (F, 0, 1)}
+        l, w = self.fake(e); f, u = TP.check("/opt/darts-ci", l, w)
+        self.assertEqual(f, ["ancestor /opt writable by group/others"]); self.assertEqual(u, [])
+        for mode in (0o1777, 0o775, 0o757):
+            e["/opt"] = (stat.S_IFDIR | mode, 0, 2); l, w = self.fake(e)
+            self.assertEqual(TP.ancestors("/opt/darts-ci", l)[0], ["ancestor /opt writable by group/others"], oct(mode))
+        l, w = self.fake(self.good()); self.assertEqual(TP.ancestors("/usr/lib", l), ([], []))
+        e = self.good(); e["/usr"] = (stat.S_IFLNK | 0o777, 0, 1); l, w = self.fake(e)
+        self.assertIn("ancestor /usr is a symlink", TP.ancestors("/usr/lib", l)[0])
+        walked = []
+        def nowalk(*a, **k): walked.append(1); return iter(())
+        TP.ancestors("/usr/lib/darts-ci", self.fake(self.good())[0]); self.assertEqual(walked, [], "--ancestors-only never walks")
+        r = subprocess.run([sys.executable, "-I", "-S", os.path.join(CI, "trusted_path.py"), "--ancestors-only", "/"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0 if os.stat("/").st_uid == 0 and not os.stat("/").st_mode & 0o022 else 1)
+        r = subprocess.run([sys.executable, "-I", "-S", os.path.join(CI, "trusted_path.py"), "--ancestors-only"], capture_output=True, text=True); self.assertEqual(r.returncode, 2)
     def test_bad(self):
-        cases = {"file not root": ("/opt/darts-ci/a.py", (stat.S_IFREG | 0o644, 1001, 1)),
-                 "group writable file": ("/opt/darts-ci/a.py", (stat.S_IFREG | 0o664, 0, 1)),
-                 "symlinked file": ("/opt/darts-ci/a.py", (stat.S_IFLNK | 0o777, 0, 1)),
-                 "hard-linked file": ("/opt/darts-ci/a.py", (stat.S_IFREG | 0o644, 0, 2)),
-                 "fifo": ("/opt/darts-ci/a.py", (stat.S_IFIFO | 0o644, 0, 1)),
-                 "ancestor writable (like /tmp)": ("/opt", (stat.S_IFDIR | 0o1777, 0, 2)),
-                 "ancestor owned by user": ("/opt", (stat.S_IFDIR | 0o755, 1001, 2)),
-                 "ancestor symlink": ("/opt", (stat.S_IFLNK | 0o777, 0, 1)),
-                 "tool dir world-writable": ("/opt/darts-ci", (stat.S_IFDIR | 0o757, 0, 2))}
+        cases = {"file not root": ("/usr/lib/darts-ci/a.py", (stat.S_IFREG | 0o644, 1001, 1)),
+                 "group writable file": ("/usr/lib/darts-ci/a.py", (stat.S_IFREG | 0o664, 0, 1)),
+                 "symlinked file": ("/usr/lib/darts-ci/a.py", (stat.S_IFLNK | 0o777, 0, 1)),
+                 "hard-linked file": ("/usr/lib/darts-ci/a.py", (stat.S_IFREG | 0o644, 0, 2)),
+                 "fifo": ("/usr/lib/darts-ci/a.py", (stat.S_IFIFO | 0o644, 0, 1)),
+                 "ancestor writable (like /tmp)": ("/usr/lib", (stat.S_IFDIR | 0o1777, 0, 2)),
+                 "ancestor 0777 (like hosted /opt)": ("/usr/lib", (stat.S_IFDIR | 0o777, 0, 2)),
+                 "ancestor owned by user": ("/usr/lib", (stat.S_IFDIR | 0o755, 1001, 2)),
+                 "ancestor symlink": ("/usr", (stat.S_IFLNK | 0o777, 0, 1)),
+                 "tool dir world-writable": ("/usr/lib/darts-ci", (stat.S_IFDIR | 0o757, 0, 2))}
         for why, (p, v) in cases.items():
-            e = self.good(); e[p] = v; l, w = self.fake(e); self.assertTrue(TP.problems("/opt/darts-ci", l, w), why)
+            e = self.good(); e[p] = v; l, w = self.fake(e); self.assertTrue(TP.problems("/usr/lib/darts-ci", l, w), why)
 
 C1_MAP = {".github/workflows/emulator-deps-prepare.yml": "workflows/ci-tests/emulator-deps-prepare.yml",
           ".github/workflows/emulator-tests.yml": "workflows/ci-tests/emulator-tests.yml", ".github/ci-tests/targets.json": "ci-tests/targets.json",
           ".github/ci/lockfile_review.py": "inspect/lockfile_review.py"}
 for _f in ("ci_run.sh", "ci_lib.sh", "ci_sandbox.sh", "ci_isolation_check.py", "ci_targets.py", "cleanup_verify.py", "emulator_runner.py", "evidence_collect.py",
-           "evidence_publish.py", "fetch_binaries.py", "netns_lo_up.py", "trusted_path.py"):
+           "evidence_publish.py", "fetch_binaries.py", "netns_lo_up.py", "trusted_path.py", "exec_trust.py", "sandbox_fs.py"):
     C1_MAP[".github/ci/" + _f] = "ci/" + _f
 class C1Diff(unittest.TestCase):
     """Revision 25: the C1 review diff adds exactly these files, byte-identical to their proposal sources."""
@@ -326,6 +359,37 @@ class Manifest(unittest.TestCase):
             f = os.path.join(HERE, "..", path)
             got = subprocess.run(["git", "hash-object", f], capture_output=True, text=True).stdout.strip()
             self.assertEqual(got, blob, path); self.assertEqual(sum(1 for _ in open(f, "rb")), int(n), path)
+
+class C11Diff(unittest.TestCase):
+    """C1.1: the incremental diff applies to main as merged (17943c7) and yields exactly the proposal sources; the gate,
+    permissions, triggers, pins, targets and evidence classification are unchanged."""
+    BASE = "17943c79166289b8d3bad39ec0be99b4abd87632"
+    def tree(self):
+        root = subprocess.run(["git", "-C", HERE, "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
+        if subprocess.run(["git", "-C", root, "cat-file", "-e", self.BASE], capture_output=True).returncode != 0: self.skipTest("base commit not in this clone")
+        d = tempfile.mkdtemp(); subprocess.run(["git", "init", "-q", d], check=True)
+        a = subprocess.run(["git", "-C", root, "archive", self.BASE, ".github"], capture_output=True, check=True).stdout
+        subprocess.run(["tar", "-x", "-C", d], input=a, check=True)
+        return root, d
+    def test_applies_and_matches(self):
+        root, d = self.tree()
+        before = {f: open(os.path.join(d, f), "rb").read() for f in C1_MAP if os.path.exists(os.path.join(d, f))}
+        r = subprocess.run(["git", "apply", os.path.join(HERE, "..", "c1", "C1.1-review.diff")], cwd=d, capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr)
+        for dst, src in C1_MAP.items(): self.assertEqual(open(os.path.join(d, dst), "rb").read(), open(os.path.join(HERE, "..", src), "rb").read(), dst)
+        changed = sorted(f for f in C1_MAP if before.get(f) != open(os.path.join(d, f), "rb").read())
+        self.assertEqual(sorted(set(C1_MAP) - set(before)), [".github/ci/exec_trust.py", ".github/ci/sandbox_fs.py"])
+        for keep in (".github/ci-tests/targets.json", ".github/ci/evidence_publish.py", ".github/ci/emulator_runner.py", ".github/ci/ci_targets.py", ".github/ci/lockfile_review.py", ".github/ci/netns_lo_up.py"):
+            self.assertNotIn(keep, changed, keep + " unchanged by C1.1")
+        for n in FILES:
+            old = yaml.safe_load(before[".github/workflows/" + n]); new = yaml.safe_load(open(os.path.join(d, ".github/workflows", n)))
+            self.assertEqual(old[True], new[True]); self.assertEqual(old["permissions"], new["permissions"]); self.assertEqual(old["concurrency"], new["concurrency"])
+            (oj,), (nj,) = old["jobs"].values(), new["jobs"].values()
+            for k in ("if", "permissions", "runs-on", "timeout-minutes"): self.assertEqual(oj[k], nj[k], n + " " + k)
+            self.assertEqual([x.get("uses") for x in oj["steps"]], [x.get("uses") for x in nj["steps"]]); self.assertEqual([x.get("if") for x in oj["steps"]], [x.get("if") for x in nj["steps"]])
+            self.assertEqual([x.get("with") for x in oj["steps"]], [x.get("with") for x in nj["steps"]], "checkout/upload inputs, retention, artifact name unchanged")
+    def test_sha_in_review(self):
+        h = hashlib.sha256(open(os.path.join(HERE, "..", "c1", "C1.1-review.diff"), "rb").read()).hexdigest()
+        self.assertIn(h, open(os.path.join(HERE, "..", "c1", "C1-REVIEW.md")).read())
 
 class C1Review(unittest.TestCase):
     def test_review_table_current(self):
@@ -396,7 +460,7 @@ class CiLib(unittest.TestCase):
             self.assertEqual((rc, made), (want, marker), why)
     def test_initial_check_in_ci_run(self):
         s = open(os.path.join(CI, "ci_run.sh")).read()
-        i = s.index("procs_state; st=$?"); self.assertLess(s.index(". /opt/darts-ci/ci_lib.sh"), i)
+        i = s.index("procs_state; st=$?"); self.assertLess(s.index('. "$T/ci_lib.sh"'), i)
         block = s[i:s.index("S=/var/lib/darts-ci")]
         self.assertIn('if [ "$st" = 1 ]', block); self.assertIn('if [ "$st" != 0 ]', block)
         self.assertLess(i, s.index(': > "$S/$NAME.started"'), "state checked before anything is started")
@@ -494,10 +558,182 @@ class CrossDevice(unittest.TestCase):
             path, *_ = FB.download(self.URL, HOSTS, Opener({self.URL: b"z"}))
         self.assertIsNone(path); self.assertEqual(os.listdir(fake_home), [])
 
+class ExecTrust(unittest.TestCase):
+    """C1.1 P3: root execution closure: symlink chains, ownership/mode of every directory and target, loader and libraries."""
+    D, F, L = stat.S_IFDIR | 0o755, stat.S_IFREG | 0o755, stat.S_IFLNK | 0o777
+    def fs(self, extra=None):
+        e = {"/": (self.D, 0), "/usr": (self.D, 0), "/usr/bin": (self.D, 0), "/etc": (self.D, 0), "/etc/alternatives": (self.D, 0),
+             "/usr/bin/python3": (self.L, 0, "/etc/alternatives/python3"), "/etc/alternatives/python3": (self.L, 0, "../../usr/bin/python3.12"),
+             "/usr/bin/python3.12": (self.F, 0), "/lib": (self.L, 0, "usr/lib"), "/usr/lib": (self.D, 0), "/usr/lib/libc.so.6": (self.F, 0),
+             "/usr/local": (self.D, 0), "/usr/local/bin": (stat.S_IFDIR | 0o777, 0), "/usr/local/bin/python3": (self.F, 1001)}
+        e.update(extra or {})
+        def lstat(p):
+            if p not in e: raise FileNotFoundError(p)
+            v = e[p]; return mock.Mock(st_mode=v[0], st_uid=v[1], st_nlink=1)
+        def readlink(p): return e[p][2]
+        return lstat, readlink
+    def test_symlink_chain_followed_inside_trusted_dirs(self):
+        l, r = self.fs()
+        final, seen = XT.check_file("/usr/bin/python3", l, r)
+        self.assertEqual(final, "/usr/bin/python3.12"); self.assertIn("/etc/alternatives/python3", seen)
+        self.assertEqual(XT.check_file("/lib/libc.so.6", l, r)[0], "/usr/lib/libc.so.6", "/lib -> usr/lib (root-owned link) is followed")
+    def test_failures(self):
+        cases = {"link owned by a user": {"/etc/alternatives/python3": (self.L, 1001, "../../usr/bin/python3.12")},
+                 "chain through a writable dir": {"/etc/alternatives": (stat.S_IFDIR | 0o777, 0)},
+                 "group-writable target": {"/usr/bin/python3.12": (stat.S_IFREG | 0o775, 0)},
+                 "target owned by a user": {"/usr/bin/python3.12": (self.F, 1001)},
+                 "target not a regular file": {"/usr/bin/python3.12": (stat.S_IFIFO | 0o755, 0)},
+                 "directory owned by a user": {"/usr/bin": (self.D, 1001)},
+                 "link into the hosted 0777 /usr/local/bin": {"/etc/alternatives/python3": (self.L, 0, "/usr/local/bin/python3")},
+                 "link loop": {"/etc/alternatives/python3": (self.L, 0, "/usr/bin/python3")}}
+        for why, extra in cases.items():
+            l, r = self.fs(extra)
+            with self.assertRaises(XT.Bad, msg=why): XT.check_file("/usr/bin/python3", l, r)
+        l, r = self.fs()
+        with self.assertRaises(XT.Bad): XT.check_file("/usr/bin/missing", l, r)
+        with self.assertRaises(XT.Bad): XT.check_file("relative/path", l, r)
+        def deny(p): raise PermissionError(13, "x")
+        with self.assertRaises(XT.Unknown): XT.check_file("/usr/bin/python3", deny, r)
+    def test_libs_parsing_and_missing_library(self):
+        out = "\tlinux-vdso.so.1 (0x00007)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007)\n"
+        run = lambda *a, **k: mock.Mock(returncode=0, stdout=out)
+        self.assertEqual(XT.elf_libs("/usr/bin/x", "/lib64/ld", run), ["/lib/x86_64-linux-gnu/libc.so.6", "/lib64/ld-linux-x86-64.so.2"])
+        with self.assertRaises(XT.Bad): XT.elf_libs("/usr/bin/x", "/lib64/ld", lambda *a, **k: mock.Mock(returncode=0, stdout="\tlibz.so.1 => not found\n"))
+        with self.assertRaises(XT.Unknown): XT.elf_libs("/usr/bin/x", "/lib64/ld", lambda *a, **k: mock.Mock(returncode=127, stdout=""))
+        if os.path.exists("/usr/bin/bash"): self.assertTrue((XT.elf_interp("/usr/bin/bash") or "").startswith("/"), "PT_INTERP parsed from a real ELF")
+        self.assertIsNone(XT.elf_interp(os.path.join(CI, "exec_trust.py")))
+    def test_verify_is_stat_only(self):
+        c = XT.compute() if os.stat("/usr/bin").st_uid == 0 else None
+        if c is None: self.skipTest("no root-owned /usr/bin")
+        with mock.patch.object(XT.subprocess, "run", side_effect=AssertionError("verify executed something")):
+            XT.verify(c)
+        self.assertTrue(any(f.endswith(("libc.so.6",)) for f in c["files"]), "libraries are part of the closure")
+        self.assertTrue(c["trees"], "Python -I -S stdlib directories are part of the closure")
+        with self.assertRaises(XT.Unknown): XT.verify({"version": 1, "files": [], "trees": []})
+        bad = dict(c); bad["files"] = c["files"] + ["/tmp"]
+        with self.assertRaises(XT.Bad): XT.verify(bad)
+    def test_cli_and_root_list(self):
+        rc, out = quiet(XT.main, ["--bogus"]); self.assertEqual(rc, 2)
+        rc, out = quiet(XT.main, ["--verify", "/nonexistent.json"]); self.assertEqual(rc, 2); self.assertIn("UNVERIFIED", out)
+        for prog in ("/usr/bin/sudo", "/usr/bin/bash", "/usr/bin/python3", "/usr/bin/setpriv", "/usr/bin/env", "/usr/bin/timeout", "/usr/bin/unshare",
+                     "/usr/bin/mount", "/usr/bin/pgrep", "/usr/bin/pkill", "/usr/bin/cat", "/usr/bin/stat"):
+            self.assertIn(prog, XT.ROOT_EXECS)
+        self.assertFalse([p for p in XT.ROOT_EXECS if not p.startswith("/usr/bin/")], "only /usr/bin programs, never /usr/local")
+
+MI_GOOD = """22 1 8:1 / / ro,relatime - ext4 /dev/root rw
+23 22 0:5 / /proc rw,nosuid - proc proc rw
+24 23 0:6 / /proc/sys/fs/binfmt_misc ro,relatime - binfmt_misc binfmt_misc rw
+25 22 0:7 / /dev ro,nosuid - devtmpfs udev rw
+26 25 0:8 / /dev/shm rw,nosuid,nodev - tmpfs tmpfs rw
+27 22 0:9 / /tmp rw,nosuid,nodev - tmpfs tmpfs rw
+28 22 0:10 / /var/tmp rw,nosuid,nodev - tmpfs tmpfs rw
+29 22 8:1 /home/darts-test /home/darts-test rw,nosuid,nodev - ext4 /dev/root rw
+30 22 0:11 / /opt\\040x ro - tmpfs tmpfs rw
+"""
+class SandboxFs(unittest.TestCase):
+    """C1.1 P4: the mount table must be read-only except exactly the allowlist; propagation private."""
+    def rows(self, t): return SF.parse_mountinfo(t)
+    def test_good(self):
+        self.assertEqual(SF.check(self.rows(MI_GOOD), "online", "/home/darts-test"), [])
+        self.assertIn("/opt x", [r[0] for r in self.rows(MI_GOOD)], "octal escapes in mount points decoded")
+        off = MI_GOOD + "31 22 0:12 / /run rw,nosuid,nodev - tmpfs tmpfs rw\n"
+        self.assertEqual(SF.check(self.rows(off), "offline", "/home/darts-test"), [])
+        self.assertTrue(SF.check(self.rows(off), "online", "/home/darts-test"), "/run writable only offline")
+    def test_bad(self):
+        cases = {"nested writable mount": MI_GOOD + "40 22 0:20 / /usr/local/bin rw - tmpfs tmpfs rw\n",
+                 "writable mount under the home bind's parent": MI_GOOD + "41 22 8:1 /home /home rw - ext4 /dev/root rw\n",
+                 "root writable": MI_GOOD.replace("/ / ro,relatime", "/ / rw,relatime"),
+                 "shared propagation": MI_GOOD.replace("/ / ro,relatime -", "/ / ro,relatime shared:1 -"),
+                 "slave propagation": MI_GOOD.replace("/tmp rw,nosuid,nodev -", "/tmp rw,nosuid,nodev master:3 -"),
+                 "tmp not tmpfs (persistent)": MI_GOOD.replace("0:9 / /tmp rw,nosuid,nodev - tmpfs tmpfs", "8:1 /tmp /tmp rw,nosuid,nodev - ext4 /dev/root"),
+                 "allowlisted home missing": "\n".join(l for l in MI_GOOD.splitlines() if "/home/darts-test" not in l),
+                 "home bound from elsewhere": MI_GOOD.replace("8:1 /home/darts-test /home/darts-test", "8:1 /usr/local /home/darts-test"),
+                 "proc replaced": MI_GOOD.replace("- proc proc", "- tmpfs tmpfs")}
+        for why, t in cases.items():
+            self.assertTrue(SF.check(self.rows(t), "online", "/home/darts-test"), why)
+        self.assertEqual(SF.check(self.rows(MI_GOOD + "42 22 0:21 / /usr/local/bin rw - tmpfs tmpfs rw\n42 22 0:22 / /usr/local/bin ro - tmpfs tmpfs rw\n"), "online", "/home/darts-test"),
+                         [], "only the visible (last) mount at a mount point counts")
+        with self.assertRaises(ValueError): SF.parse_mountinfo("garbage line without separator")
+    def test_refusals(self):
+        self.assertFalse(SF.own_mount_ns(str(os.stat("/proc/self/ns/mnt").st_ino)), "same namespace as the caller: refused")
+        self.assertFalse(SF.own_mount_ns("notanumber"))
+        self.assertEqual(SF.main(["online", "/etc", "1"]), 1); self.assertEqual(SF.main([]), 1)
+        if os.geteuid() == 0:
+            rc, out = quiet(SF.main, ["online", "/home/x", str(os.stat("/proc/self/ns/mnt").st_ino)])
+            self.assertEqual(rc, 1); self.assertIn("REFUSED (not in a private mount namespace)", out)
+        src = open(os.path.join(CI, "sandbox_fs.py")).read()
+        self.assertIn('setattr_("/", set_=ATTR_RDONLY, recursive=True)', src, "recursive, atomic read-only (mount_setattr AT_RECURSIVE)")
+        self.assertLess(src.index("mount propagation not private"), src.index('setattr_("/", set_=ATTR_RDONLY'), "refuses BEFORE changing anything")
+
+class ReadOnlyCheck(unittest.TestCase):
+    """C1.1 I15 (both modes) with fakes: each property is detected; inconclusive is never PASS."""
+    def run_(self, **kw):
+        r = IC.R(); a = dict(mountinfo=MI_GOOD, create=lambda d: errno.EROFS if d not in ("/tmp", "/var/tmp", "/dev/shm", "/home/darts-test") else None,
+                             remount=lambda: errno.EPERM, userns=lambda: 0, alias=lambda: False); a.update(kw)
+        with mock.patch.object(IC.os.path, "isdir", return_value=True): IC.check_readonly(r, "/home/darts-test", False, **a)
+        return r.rows
+    def test_all_pass(self):
+        rows = self.run_(); self.assertEqual({s for s, _ in rows}, {"PASS"}); self.assertEqual(len(rows), 6)
+    def test_each_failure(self):
+        def has(rows, st, frag): return any(s == st and frag in w for s, w in rows)
+        self.assertTrue(has(self.run_(mountinfo=MI_GOOD + "40 22 0:20 / /usr/local/bin rw - tmpfs tmpfs rw\n"), "FAIL", "only the allowlisted mounts"))
+        self.assertTrue(has(self.run_(create=lambda d: None), "FAIL", "shared paths refuse writes"))
+        self.assertTrue(has(self.run_(create=lambda d: errno.EIO if d == "/opt" else (None if d in ("/tmp", "/var/tmp", "/dev/shm", "/home/darts-test") else errno.EROFS)), "UNVERIFIED", "shared paths"))
+        self.assertTrue(has(self.run_(create=lambda d: errno.EROFS), "FAIL", "allowlisted paths writable"))
+        self.assertTrue(has(self.run_(remount=lambda: None), "FAIL", "remount refused"))
+        self.assertTrue(has(self.run_(remount=lambda: -1), "UNVERIFIED", "remount refused"))
+        self.assertTrue(has(self.run_(userns=lambda: 1), "FAIL", "locked against new user namespaces"))
+        self.assertTrue(has(self.run_(userns=lambda: 2), "UNVERIFIED", "locked against new user namespaces"))
+        self.assertTrue(has(self.run_(alias=lambda: True), "FAIL", "writable alias")); self.assertTrue(has(self.run_(alias=lambda: None), "UNVERIFIED", "writable alias"))
+        self.assertTrue(has(self.run_(mountinfo="garbage"), "UNVERIFIED", "mount table malformed"))
+    def test_required_in_both_modes(self):
+        d = tempfile.mkdtemp(); p = os.path.join(d, "iso.json"); json.dump({"runner_uid": 1001, "deny": ["/x"], "trees": ["/y"]}, open(p, "w"))
+        names = ["check_env", "check_identity", "check_processes", "check_denied", "check_docker", "check_cred_files", "check_trees", "check_trusted", "check_offline", "check_sinkhole", "check_metadata"]
+        for offline in (False, True):
+            patches = [mock.patch.object(IC, n, lambda r, *a, _n=n: r.add("PASS", IC.CHECK_LABELS[_n] + " ok")) for n in names] + [mock.patch.object(IC, "check_readonly", lambda r, *a: None)]
+            for x in patches: x.start()
+            try:
+                rc, out = quiet(IC.main, ["--config", p] + (["--offline"] if offline else []))
+                self.assertEqual(rc, 2, "I15 never reported -> UNVERIFIED"); self.assertIn("I0 not every check reported", out)
+            finally:
+                for x in patches: x.stop()
+        self.assertEqual(IC.TRUSTED, "/usr/lib/darts-ci")
+
+class C11Static(unittest.TestCase):
+    """C1.1 P1/P3: one tool location everywhere; every privileged or post-sandbox command by absolute path; -I -S."""
+    def c1_files(self): return [os.path.join(HERE, "..", src) for src in C1_MAP.values()]
+    def test_no_opt_and_one_location(self):
+        for f in self.c1_files():
+            t = open(f).read(); self.assertNotIn("/opt/darts-ci", t, f)
+        self.assertIn("T=/usr/lib/darts-ci;", open(os.path.join(CI, "ci_run.sh")).read()); self.assertIn("T=/usr/lib/darts-ci;", open(os.path.join(CI, "ci_sandbox.sh")).read())
+    def test_absolute_commands_in_workflows(self):
+        for n in FILES:
+            for s in steps(n):
+                for line in [l.strip() for l in s.get("run", "").splitlines() if l.strip()]:
+                    self.assertNotRegex(line, r"(^|[\s;|&(])sudo ", "%s: bare sudo" % n)
+                    self.assertNotRegex(line, r"(^|[\s;|&(])(python3|bash|cat) ", "%s: bare interpreter: %s" % (n, line))
+                    for m in re.finditer(r"/usr/bin/python3( -\S+)*", line): self.assertTrue(m.group(0).startswith("/usr/bin/python3 -I -S"), line)
+    def test_absolute_commands_in_scripts(self):
+        for f in ("ci_run.sh", "ci_sandbox.sh"):
+            s = open(os.path.join(CI, f)).read()
+            self.assertTrue(s.split("set -", 1)[1].split("\n", 1)[1].startswith("export PATH=/usr/sbin:/usr/bin LC_ALL=C\n"), f)
+            code = "\n".join(l for l in s.splitlines() if not l.lstrip().startswith("#"))
+            for m in re.finditer(r"python3", code):
+                pre = code[max(0, m.start() - 9):m.start()]
+                self.assertTrue(pre.endswith("/usr/bin/") or code[m.start() - 1] in "\"'(" or pre.endswith("PY=(/usr/bin/"), "%s: bare python3 near %r" % (f, code[m.start() - 20:m.end() + 10]))
+            self.assertNotRegex(code, r"python3 -I (?!-S)", f)
+    def test_tools_run_with_I_S(self):
+        py = "/usr/bin/python3" if os.path.exists("/usr/bin/python3") else sys.executable
+        for t in ("ci_isolation_check.py", "emulator_runner.py", "evidence_collect.py", "evidence_publish.py", "fetch_binaries.py", "cleanup_verify.py",
+                  "trusted_path.py", "exec_trust.py", "sandbox_fs.py", "ci_targets.py"):
+            code = "import runpy, sys; sys.argv=[%r, '--definitely-not-an-option']\ntry: runpy.run_path(%r, run_name='not_main')\nexcept SystemExit: pass" % (t, os.path.join(CI, t))
+            r = subprocess.run([py, "-I", "-S", "-c", code], capture_output=True, text=True, timeout=60)
+            self.assertNotIn("ModuleNotFoundError", r.stderr, t); self.assertNotIn("ImportError", r.stderr, t); self.assertEqual(r.returncode, 0, t + r.stderr[-300:])
+
 class TrustedPathInconclusive(unittest.TestCase):
     def test_classes(self):
         D, F = stat.S_IFDIR | 0o755, stat.S_IFREG | 0o644
-        good = {"/": (D, 0, 2), "/opt": (D, 0, 2), "/opt/darts-ci": (D, 0, 2), "/opt/darts-ci/a.py": (F, 0, 1)}
+        good = {"/": (D, 0, 2), "/usr": (D, 0, 2), "/usr/lib": (D, 0, 2), "/usr/lib/darts-ci": (D, 0, 2), "/usr/lib/darts-ci/a.py": (F, 0, 1)}
         def mk(entries, err=None, walk_err=False):
             def lstat(p):
                 if err and p == err: raise PermissionError(13, "denied")
@@ -508,18 +744,20 @@ class TrustedPathInconclusive(unittest.TestCase):
                 kids = sorted(p for p in entries if os.path.dirname(p) == root and p != root)
                 yield root, [os.path.basename(k) for k in kids if stat.S_ISDIR(entries[k][0])], [os.path.basename(k) for k in kids if not stat.S_ISDIR(entries[k][0])]
             return lstat, walk
-        self.assertEqual(TP.check("/opt/darts-ci", *mk(good)), ([], []))
-        f, u = TP.check("/opt/darts-ci", *mk(good, err="/opt")); self.assertEqual(f, []); self.assertTrue(u, "ancestor not examinable: inconclusive")
-        f, u = TP.check("/opt/darts-ci", *mk(good, err="/opt/darts-ci/a.py")); self.assertTrue(u)
-        f, u = TP.check("/opt/darts-ci", *mk(good, walk_err=True)); self.assertTrue(u, "incomplete enumeration")
-        empty = {k: v for k, v in good.items() if k != "/opt/darts-ci/a.py"}
-        f, u = TP.check("/opt/darts-ci", *mk(empty)); self.assertTrue(u, "empty tool directory")
-        bad = dict(good); bad["/opt/darts-ci/a.py"] = (stat.S_IFREG | 0o666, 0, 1)
-        f, u = TP.check("/opt/darts-ci", *mk(bad, walk_err=True)); self.assertTrue(f and u)
+        T = "/usr/lib/darts-ci"
+        self.assertEqual(TP.check(T, *mk(good)), ([], []))
+        f, u = TP.check(T, *mk(good, err="/usr/lib")); self.assertEqual(f, []); self.assertTrue(u, "ancestor not examinable: inconclusive")
+        f, u = TP.check(T, *mk(good, err=T + "/a.py")); self.assertTrue(u)
+        f, u = TP.check(T, *mk(good, walk_err=True)); self.assertTrue(u, "incomplete enumeration")
+        empty = {k: v for k, v in good.items() if k != T + "/a.py"}
+        f, u = TP.check(T, *mk(empty)); self.assertTrue(u, "empty tool directory")
+        bad = dict(good); bad[T + "/a.py"] = (stat.S_IFREG | 0o666, 0, 1)
+        f, u = TP.check(T, *mk(bad, walk_err=True)); self.assertTrue(f and u)
+        f, u = TP.ancestors(T, mk(good, err="/usr")[0]); self.assertEqual(f, []); self.assertTrue(u, "--ancestors-only: not examinable = inconclusive")
     def test_exit_codes(self):
         src = open(os.path.join(CI, "trusted_path.py")).read()
         self.assertIn("sys.exit(1 if fail else 2 if unk else 0)", src)
-        self.assertIn("trusted_path.py /opt/darts-ci >/dev/null || {", open(os.path.join(CI, "ci_run.sh")).read(), "any non-zero blocks")
+        self.assertIn('"${PY[@]}" "$T/trusted_path.py" "$T" >/dev/null || {', open(os.path.join(CI, "ci_run.sh")).read(), "any non-zero blocks")
 
 class Opener:
     """Fake one-request transport (revision 26): url -> (status, headers, body). Records every contacted URL."""

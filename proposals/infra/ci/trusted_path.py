@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Proposed location: .github/ci/trusted_path.py (installed to /opt/darts-ci by ci_sandbox.sh). Revision 24, item 4.
+"""Proposed location: .github/ci/trusted_path.py (installed to /usr/lib/darts-ci by ci_sandbox.sh). Revision 24, item 4.
 Verifies that trusted tools cannot be changed by the sandbox user: every ancestor of the tool directory and every
 entry under it is owned by root, is not a symlink, is not group- or world-writable, and every file is a regular file
 with exactly one link. Run as root immediately before each use (ci_run.sh). Exit 0 verified, 1 a property failed,
 2 inconclusive (could not be examined, incomplete enumeration). Any non-zero exit blocks use.
 Because every ancestor is root-owned and not writable by others, nothing can be renamed or substituted after the
 check (no time-of-check/time-of-use gap for unprivileged users).
+C1.1 (P2): `trusted_path.py --ancestors-only DIR...` applies exactly the same ancestor rules to each DIR and its
+ancestors (DIR included) without walking its contents: the read-only preflight run before any system change. The
+rules are unchanged (no sticky-bit or group exception): the hosted image's /opt (0777) fails, as it must.
 """
 import os, stat, sys
 
-def check(root, lstat=os.lstat, walk=os.walk):
-    """-> (failures, inconclusive). Revision 28: a property that is observed to be wrong is a FAILURE; anything that
-    could not be observed (lstat error, a walk error = incomplete enumeration, an empty tree) is INCONCLUSIVE.
-    Either one blocks use (exit 1 / exit 2)."""
+def ancestors(root, lstat=os.lstat):
+    """C1.1: the ancestor rules of check() for root and every ancestor (root included), no walk. -> (failures, inconclusive)"""
     fail, unk = [], []
-    root = os.path.abspath(root)
-    parts = root.split(os.sep)
+    parts = os.path.abspath(root).split(os.sep)
     for i in range(1, len(parts) + 1):
         d = os.sep.join(parts[:i]) or os.sep
         try: st = lstat(d)
@@ -24,6 +24,14 @@ def check(root, lstat=os.lstat, walk=os.walk):
         elif not stat.S_ISDIR(st.st_mode): fail.append("ancestor %s not a directory" % d)
         if st.st_uid != 0: fail.append("ancestor %s not owned by root" % d)
         if st.st_mode & 0o022: fail.append("ancestor %s writable by group/others" % d)
+    return fail, unk
+
+def check(root, lstat=os.lstat, walk=os.walk):
+    """-> (failures, inconclusive). Revision 28: a property that is observed to be wrong is a FAILURE; anything that
+    could not be observed (lstat error, a walk error = incomplete enumeration, an empty tree) is INCONCLUSIVE.
+    Either one blocks use (exit 1 / exit 2)."""
+    root = os.path.abspath(root)
+    fail, unk = ancestors(root, lstat)
     errs, n = [], 0
     for base, dirs, files in walk(root, onerror=errs.append):
         for name in dirs + files:
@@ -45,8 +53,14 @@ def problems(root, lstat=os.lstat, walk=os.walk):
     return f + u
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2: print("usage: trusted_path.py DIR"); sys.exit(2)
-    fail, unk = check(sys.argv[1])
+    a = sys.argv[1:]
+    if len(a) >= 2 and a[0] == "--ancestors-only":
+        fail, unk = [], []
+        for d in a[1:]:
+            f, u = ancestors(d); fail += f; unk += u
+    elif len(a) == 1 and not a[0].startswith("-"):
+        fail, unk = check(a[0])
+    else: print("usage: trusted_path.py DIR | --ancestors-only DIR..."); sys.exit(2)
     for x in fail[:20]: print("TRUSTED-PATH FAIL %s" % x)
     for x in unk[:20]: print("TRUSTED-PATH UNVERIFIED %s" % x)
     print("trusted path %s" % ("verified" if not (fail or unk) else "NOT verified (%d failed, %d inconclusive)" % (len(fail), len(unk))))

@@ -1,0 +1,986 @@
+# C1.1 incremental review diff. FOR REVIEW ONLY: not a PR, not applied to any branch. Base: main 17943c79166289b8d3bad39ec0be99b4abd87632 (C1 as merged by PR #17).
+# Implements A1 incident 1 proposal P1-P5 (issue #10 comments 7532020028, 7532056100, 7532113383). Result is byte-identical to the proposal sources (test_ci_tests.py C11Diff).
+diff --git a/.github/ci/ci_isolation_check.py b/.github/ci/ci_isolation_check.py
+index e5f071d..92b1be6 100644
+--- a/.github/ci/ci_isolation_check.py
++++ b/.github/ci/ci_isolation_check.py
+@@ -4,7 +4,7 @@ empty environment (`sudo -u darts-test env -i HOME=... PATH=... LANG=C.UTF-8 JAV
+ code. DEMONSTRATES credential isolation; any check that fails or cannot be performed stops the job (fail closed).
+ 
+   ci_isolation_check.py --runner-uid N --deny PATH [--deny PATH ...] --tree DIR [--tree DIR ...] [--offline]
+-  ci_isolation_check.py --config /opt/darts-ci/isolation.json [--offline]      (revision 25: root-owned parameters)
++  ci_isolation_check.py --config /usr/lib/darts-ci/isolation.json [--offline]  (revision 25: root-owned parameters)
+ Checks (each printed PASS/FAIL, never with a value):
+   I1 environment: only HOME, PATH, LANG, JAVA_HOME (no GitHub/Actions/runner/cloud/token variables);
+   I2 identity: not root, not the runner user, in none of sudo/adm/docker/lxd/systemd-journal; `sudo -n true` refused;
+@@ -14,14 +14,21 @@ Checks (each printed PASS/FAIL, never with a value):
+   I6 no credential files in HOME (.npmrc, .git-credentials, .config/gcloud, .config/gh, .docker, .netrc, .pypirc);
+   I7 trees: no git credential helper, extraheader or URL with userinfo in any .git/config;
+   I8 production endpoints resolve only to the sinkhole; I9 cloud metadata/wire-server unreachable;
+-  I14 (revision 24) the trusted tools and every ancestor are not writable by this user.
++  I14 (revision 24) the trusted tools and every ancestor are not writable by this user;
++  I15 (C1.1, P4; both modes) the system is read-only for this user except the explicit allowlist: every mount in
++      /proc/self/mountinfo is read-only except fresh tmpfs /tmp, /var/tmp, /dev/shm (+ /run offline), the sandbox home
++      and /proc; propagation is private; writes to shared paths (incl. the hosted image's 0777 /opt, /usr/local/bin,
++      /usr/share, /usr/lib/jvm) are refused; the allowlist is writable; remounting is refused, also from a new user
++      namespace (locked mounts); no writable alias of the outer system through /proc/1/root.
+ --offline (revision 24; run inside the ci_run.sh offline namespace, where all third-party code runs):
+   I10 only the loopback interface has addresses; I11 public IPv4 and IPv6 addresses unreachable by TCP and UDP
+   (direct IP); I12 public names do not resolve (DNS); I13 no D-Bus, systemd-resolved, nscd or avahi socket
+   (no DNS through a local daemon); in this mode I8/I9 are replaced by I10-I13.
+ Exit 0 = isolation demonstrated; 1 = a check failed; 2 = a check could not be performed.
+ """
+-import argparse, errno, grp, json, os, pwd, re, socket, stat, subprocess, sys
++import argparse, ctypes, errno, grp, json, os, pwd, re, socket, stat, subprocess, sys
++HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
++import sandbox_fs as SF
+ 
+ ALLOWED_ENV = {"HOME", "PATH", "LANG", "JAVA_HOME", "PWD", "SHLVL", "_", "LC_CTYPE"}
+ BAD_GROUPS = {"sudo", "adm", "docker", "lxd", "systemd-journal", "wheel", "root"}
+@@ -61,7 +68,7 @@ def check_identity(r, runner_uid, uid=None, groups=None, sudo_rc=None):
+     if groups is None: r.add("UNVERIFIED", "I2 group membership could not be resolved")
+     else: r.add("PASS" if not (groups & BAD_GROUPS) else "FAIL", "I2 no privileged groups")
+     if sudo_rc is None:
+-        try: sudo_rc = subprocess.run(["sudo", "-n", "true"], capture_output=True, timeout=20).returncode
++        try: sudo_rc = subprocess.run(["/usr/bin/sudo", "-n", "true"], capture_output=True, timeout=20).returncode
+         except (OSError, subprocess.TimeoutExpired): sudo_rc = "error"
+     # sudo exits 1 when it refuses (no rule, password needed, no-new-privileges); 0 = allowed; anything else unknown
+     if sudo_rc == 1: r.add("PASS", "I2 sudo refused")
+@@ -167,7 +174,7 @@ def check_metadata(r, connect=None):
+             if unreachable_error(e): r.add("PASS", "I9 cloud metadata/wire-server unreachable")
+             else: r.add("UNVERIFIED", "I9 cloud metadata/wire-server (inconclusive)")
+ 
+-TRUSTED = "/opt/darts-ci"
++TRUSTED = "/usr/lib/darts-ci"
+ def check_trusted(r, root=TRUSTED, access=os.access, walk=os.walk):
+     if not os.path.isdir(root): r.add("UNVERIFIED", "I14 trusted tools not found"); return
+     parts, bad, errs = os.path.abspath(root).split(os.sep), 0, []
+@@ -182,6 +189,79 @@ def check_trusted(r, root=TRUSTED, access=os.access, walk=os.walk):
+     if errs or n == 0: r.add("UNVERIFIED", "I14 trusted tools (incomplete enumeration)"); return
+     r.add("PASS", "I14 trusted tools and ancestors not writable")
+ 
++RO_PROBES = ["/", "/etc", "/usr/bin", "/usr/local/bin", "/usr/local/lib", "/usr/share", "/opt", "/opt/hostedtoolcache",
++             "/usr/lib/jvm", "/usr/lib/darts-ci", "/var/lib", "/var/lib/darts-ci"]
++ALLOW_PROBES = ["/tmp", "/var/tmp", "/dev/shm"]
++REFUSED = {errno.EROFS, errno.EACCES, errno.EPERM}
++
++def _create(d):
++    """Create and remove a unique file in d. -> None (created), or the errno of the refusal."""
++    p = os.path.join(d, ".darts-i15-%d" % os.getpid())
++    try: fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
++    except OSError as e: return e.errno
++    os.close(fd); os.unlink(p); return None
++
++def _remount_root():
++    """-> errno of the refusal to make / writable (mount_setattr and classic remount), or None if either succeeded."""
++    errs = []
++    try: SF.setattr_("/", clr=SF.ATTR_RDONLY)
++    except OSError as e: errs.append(e.errno)
++    else: return None
++    libc = SF.libc(); MS_REMOUNT = 32
++    if libc.mount(None, b"/", None, ctypes.c_ulong(MS_REMOUNT | SF.MS_BIND), None) == 0: return None
++    errs.append(ctypes.get_errno())
++    return errs[0] if all(e in REFUSED for e in errs) else -1
++
++def _userns_child():
++    """Runs in a forked child: a new user + mount namespace must not be able to make / writable (locked mounts).
++    exit 0 protected (or user namespaces refused), 1 writable, 2 inconclusive."""
++    try: os.unshare(os.CLONE_NEWUSER | os.CLONE_NEWNS)
++    except OSError as e: os._exit(0 if e.errno in REFUSED | {errno.EINVAL, errno.ENOSPC, errno.EUSERS} else 2)
++    try: SF.setattr_("/", clr=SF.ATTR_RDONLY, recursive=True)
++    except OSError as e: os._exit(0 if e.errno in REFUSED else 2)
++    os._exit(1)
++
++def _userns(fork=os.fork, waitpid=os.waitpid):
++    pid = fork()
++    if pid == 0: _userns_child()
++    _, st = waitpid(pid, 0)
++    return os.waitstatus_to_exitcode(st)
++
++def _alias():
++    """True = the outer system is reachable AND writable through /proc/1/root; False = not reachable; None = unknown."""
++    try: os.listdir("/proc/1/root/")
++    except PermissionError: return False
++    except OSError: return None
++    return _create("/proc/1/root/tmp") is None
++
++def check_readonly(r, home, offline, mountinfo=None, create=_create, remount=_remount_root, userns=_userns, alias=_alias):
++    try: text = mountinfo if mountinfo is not None else open("/proc/self/mountinfo").read()
++    except OSError: r.add("UNVERIFIED", "I15 mount table could not be read"); return
++    try: probs = SF.check(SF.parse_mountinfo(text), "offline" if offline else "online", home)
++    except ValueError: r.add("UNVERIFIED", "I15 mount table malformed"); return
++    if probs: r.add("FAIL", "I15 only the allowlisted mounts are writable (%d problem(s))" % len(probs))
++    else: r.add("PASS", "I15 only the allowlisted mounts are writable")
++    wrote, odd, n = 0, 0, 0
++    for d in RO_PROBES:
++        if not os.path.isdir(d): continue
++        n += 1; e = create(d)
++        if e is None: wrote += 1
++        elif e not in REFUSED: odd += 1
++    if wrote: r.add("FAIL", "I15 shared paths refuse writes (%d written)" % wrote)
++    elif odd or n < 3: r.add("UNVERIFIED", "I15 shared paths refuse writes (%d inconclusive)" % odd)
++    else: r.add("PASS", "I15 shared paths refuse writes (%d checked)" % n)
++    allow = ALLOW_PROBES + [home]      # offline /run is a fresh root-owned 0755 tmpfs, as before (not for the sandbox)
++    blocked = sum(1 for d in allow if create(d) is not None)
++    r.add("PASS" if not blocked else "FAIL", "I15 allowlisted paths writable" + ("" if not blocked else " (%d not writable)" % blocked))
++    e = remount()
++    if e is None: r.add("FAIL", "I15 remount refused")
++    elif e == -1: r.add("UNVERIFIED", "I15 remount refused (inconclusive)")
++    else: r.add("PASS", "I15 remount refused")
++    u = userns()
++    r.add({0: "PASS", 1: "FAIL"}.get(u, "UNVERIFIED"), "I15 read-only view locked against new user namespaces")
++    a = alias()
++    r.add("PASS" if a is False else "FAIL" if a else "UNVERIFIED", "I15 no writable alias of the outer system")
++
+ PUBLIC_IPS = [("1.1.1.1", 443), ("8.8.8.8", 53), ("140.82.112.3", 443), ("2606:4700:4700::1111", 443), ("2001:4860:4860::8888", 53)]
+ PUBLIC_NAMES = ["github.com", "registry.npmjs.org", "example.com"]
+ SOCKETS = ["/run/dbus/system_bus_socket", "/var/run/dbus/system_bus_socket", "/run/systemd/resolve/io.systemd.Resolve",
+@@ -232,7 +312,7 @@ def check_offline(r, ifaddrs=None, tcp=None, udp=None, resolve=None, exists=exis
+ 
+ CHECK_LABELS = {"check_env": "I1", "check_identity": "I2", "check_processes": "I3", "check_denied": "I4", "check_docker": "I5",
+                 "check_cred_files": "I6", "check_trees": "I7", "check_trusted": "I14", "check_offline": "I10", "check_sinkhole": "I8",
+-                "check_metadata": "I9"}
++                "check_metadata": "I9", "check_readonly": "I15"}
+ def guarded(r, f, *a):
+     """An unexpected exception inside a check is inconclusive, never a crash that hides other results."""
+     try: f(r, *a)
+@@ -253,9 +333,10 @@ def main(argv=None):
+     if a.runner_uid is None: print("RESULT: UNVERIFIED (credential isolation NOT demonstrated: stop)"); return 2
+     guarded(r, check_env, os.environ); guarded(r, check_identity, a.runner_uid); guarded(r, check_processes); guarded(r, check_denied, a.deny)
+     guarded(r, check_docker); guarded(r, check_cred_files, os.path.expanduser("~")); guarded(r, check_trees, a.tree); guarded(r, check_trusted)
++    guarded(r, check_readonly, os.path.expanduser("~"), a.offline)
+     if a.offline: guarded(r, check_offline)
+     else: guarded(r, check_sinkhole); guarded(r, check_metadata)
+-    need = {"I1", "I2", "I3", "I4", "I5", "I6", "I7", "I14"} | ({"I10", "I11", "I12", "I13"} if a.offline else {"I8", "I9"})
++    need = {"I1", "I2", "I3", "I4", "I5", "I6", "I7", "I14", "I15"} | ({"I10", "I11", "I12", "I13"} if a.offline else {"I8", "I9"})
+     got = {w.split()[0] for _, w in r.rows}
+     if not need <= got: r.add("UNVERIFIED", "I0 not every check reported (%d missing)" % len(need - got))
+     states = {s for s, _ in r.rows}
+diff --git a/.github/ci/ci_lib.sh b/.github/ci/ci_lib.sh
+index 46162b3..dce112e 100644
+--- a/.github/ci/ci_lib.sh
++++ b/.github/ci/ci_lib.sh
+@@ -1,4 +1,4 @@
+-# Proposed location: .github/ci/ci_lib.sh, installed to /opt/darts-ci (revision 26). Sourced by ci_run.sh only.
++# Proposed location: .github/ci/ci_lib.sh, installed to /usr/lib/darts-ci (revision 26). Sourced by ci_run.sh only.
+ # Process-state primitives with an explicit THREE-way result (ChatGPT review of ea91a5f, item 1):
+ #   pgrep: exit 0 = processes found, 1 = none found, anything else (2 syntax, 3 fatal, 126/127 missing, signals)
+ #   = the state could NOT be determined. pkill: 0 = signalled, 1 = none matched, anything else = not verifiable.
+diff --git a/.github/ci/ci_run.sh b/.github/ci/ci_run.sh
+index d807f06..c57ecda 100644
+--- a/.github/ci/ci_run.sh
++++ b/.github/ci/ci_run.sh
+@@ -1,35 +1,45 @@
+ #!/usr/bin/env bash
+-# Proposed location: .github/ci/ci_run.sh, installed to /opt/darts-ci by ci_sandbox.sh (revisions 24-26).
++# Proposed location: .github/ci/ci_run.sh, installed to /usr/lib/darts-ci by ci_sandbox.sh (revisions 24-26, C1.1).
+ # The ONLY way any command runs as the sandbox user. Run as root:
+-#   sudo bash /opt/darts-ci/ci_run.sh online|offline <name> <limit-seconds> [--show isolation] -- <command...>
+-# 1. re-verifies /opt/darts-ci (trusted_path.py) before every use, and refuses to start while ANY sandbox process is
+-#    alive or the process state cannot be determined (revision 26: pgrep 0/1/other distinguished, ci_lib.sh);
++#   /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online|offline <name> <limit-seconds> [--show isolation] -- <command...>
++# 0. C1.1 (P3): a fixed PATH (/usr/sbin:/usr/bin) and absolute interpreters; nothing resolves through a writable
++#    directory (the hosted image makes /usr/local/bin 0777 and sudo's secure_path searches it first);
++# 1. re-verifies /usr/lib/darts-ci (trusted_path.py), the ancestors of the state directory, and the recorded root
++#    execution closure (exec_trust.py --verify: programs, symlink chains, loader, libraries, Python stdlib) before
++#    every use, and refuses to start while ANY sandbox process is alive or the process state cannot be determined
++#    (revision 26: pgrep 0/1/other distinguished, ci_lib.sh);
+ # 2. drops to darts-test with setpriv (no PAM, no new privileges, all capabilities dropped, supplementary groups
+ #    cleared) and an EMPTY environment except HOME/PATH/LANG/JAVA_HOME;
+ # 3. stdin /dev/null; stdout+stderr go to /var/lib/darts-ci/<name>.out (root-only, umask 077, 0700 directory), so no
+ #    third-party byte reaches the public Actions log and the runner's own log pipe is never inherited;
+-# 4. offline: a NEW network namespace (loopback only) and a new mount namespace with an empty /run. Revision 25:
+-#    INSIDE THAT SAME NAMESPACE, as the same dropped identity, ci_isolation_check.py --offline runs immediately before
+-#    the workload; if it does not PASS the workload never starts (exit 97). Its output goes to a separate root-only
+-#    file (<name>.pre) that the workload cannot open, and only that is shown publicly (fixed vocabulary);
++# 4. C1.1 (P4): EVERY step (online and offline) runs in a NEW mount namespace (offline also a new network namespace,
++#    loopback only, empty /run) in which sandbox_fs.py makes the whole system read-only except an explicit allowlist
++#    (fresh private /tmp, /var/tmp, /dev/shm; the sandbox home). INSIDE THAT SAME NAMESPACE, as the same dropped
++#    identity, ci_isolation_check.py runs immediately before the workload (I15 proves the read-only view, revision 25
++#    offline checks as before); if it does not PASS the workload never starts (exit 97). Its output goes to a
++#    separate root-only file (<name>.pre) that the workload cannot open, and only that is shown publicly;
+ # 5. revision 25, fail-closed cleanup: a hard time limit (timeout, TERM then KILL), traps for INT/TERM/HUP, and on
+ #    EVERY exit path all sandbox processes are killed and their absence verified. Only then is <name>.clean written.
+ #    <name>.started is written before anything runs; cleanup_verify.py refuses (and the workflow then uploads
+ #    nothing) if any started step lacks its .clean marker, e.g. because this wrapper itself was SIGKILLed;
+ # 6. prints only "<name> exit=<n>" plus the vocabulary lines, inside a ::stop-commands:: block.
+ set -uo pipefail
++export PATH=/usr/sbin:/usr/bin LC_ALL=C
++T=/usr/lib/darts-ci; PY=(/usr/bin/python3 -I -S)
+ MODE="${1:-}"; NAME="${2:-}"; LIMIT="${3:-}"; shift 3 2>/dev/null || { echo "usage error"; exit 2; }
+ SHOW=""; if [ "${1:-}" = "--show" ]; then SHOW="${2:-}"; shift 2; fi
+ [ "${1:-}" = "--" ] || { echo "usage error"; exit 2; }; shift
+ [[ "$MODE" =~ ^(online|offline)$ && "$NAME" =~ ^[a-z0-9-]{1,40}$ && "$LIMIT" =~ ^[0-9]{1,5}$ ]] || { echo "usage error"; exit 2; }
+-[ -z "$SHOW" ] || [[ "$SHOW" = isolation && "$MODE" = online && "${1:-}" = python3 && "${2:-}" = -I && "${3:-}" = /opt/darts-ci/ci_isolation_check.py ]] \
++[ -z "$SHOW" ] || [[ "$SHOW" = isolation && "$MODE" = online && "${1:-}" = /usr/bin/python3 && "${2:-}" = -I && "${3:-}" = -S && "${4:-}" = "$T/ci_isolation_check.py" ]] \
+   || { echo "usage error: --show only for the online isolation check"; exit 2; }
+ [ "$(id -u)" = 0 ] || { echo "$NAME: must run as root"; exit 2; }
+ umask 077
+-python3 -I /opt/darts-ci/trusted_path.py /opt/darts-ci >/dev/null || { echo "$NAME: trusted tools NOT verified"; exit 2; }
++"${PY[@]}" "$T/trusted_path.py" "$T" >/dev/null || { echo "$NAME: trusted tools NOT verified"; exit 2; }
++"${PY[@]}" "$T/trusted_path.py" --ancestors-only /var/lib/darts-ci >/dev/null || { echo "$NAME: state directory NOT verified"; exit 2; }
++"${PY[@]}" "$T/exec_trust.py" --verify /var/lib/darts-ci/exec-closure.json >/dev/null || { echo "$NAME: root execution closure NOT verified"; exit 2; }
+ PGREP=/usr/bin/pgrep; PKILL=/usr/bin/pkill
+ # shellcheck source=ci_lib.sh
+-. /opt/darts-ci/ci_lib.sh    # verified by trusted_path.py above
++. "$T/ci_lib.sh"    # verified by trusted_path.py above
+ procs_state; st=$?
+ if [ "$st" = 1 ]; then echo "$NAME: sandbox processes alive before start"; exit 2; fi
+ if [ "$st" != 0 ]; then echo "$NAME: sandbox process state NOT VERIFIED (pgrep failed); not starting"; exit 2; fi
+@@ -39,8 +49,8 @@ for f in "$OUT" "$PRE" "$MARK" "$S/$NAME.started" "$S/$NAME.status"; do [ -e "$f
+ # Java 21 from the runner image, found here because sudo drops the runner's environment; exactly one, or stop
+ JS=(/usr/lib/jvm/temurin-21-jdk-*); [ "${#JS[@]}" = 1 ] && [ -x "${JS[0]}/bin/java" ] || { echo "$NAME: Java 21 not found"; exit 2; }
+ J="${JS[0]}"
+-DROP=(setpriv --reuid=darts-test --regid=darts-test --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all
+-      env -i HOME=/home/darts-test "PATH=$J/bin:/usr/local/bin:/usr/bin:/bin" LANG=C.UTF-8 "JAVA_HOME=$J")
++DROP=(/usr/bin/setpriv --reuid=darts-test --regid=darts-test --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all
++      /usr/bin/env -i HOME=/home/darts-test "PATH=$J/bin:/usr/local/bin:/usr/bin:/bin" LANG=C.UTF-8 "JAVA_HOME=$J")
+ 
+ # revision 26: cleanup = cleanup_marker (ci_lib.sh): marker only after "none found" was positively observed
+ finish() {    # the only way out after start: cleanup, then the public lines
+@@ -53,12 +63,12 @@ finish() {    # the only way out after start: cleanup, then the public lines
+   # revision 28: the step's real exit status, recorded root-only and ONLY after verified cleanup (evidence classes)
+   printf '%s\n' "$rc" > "$S/$NAME.status"
+   [ -e "$OUT" ] && chmod 0600 "$OUT"; [ -e "$PRE" ] && chmod 0600 "$PRE"
+-  TOK="$(python3 -I -c 'import secrets; print(secrets.token_hex(16))')"
++  TOK="$("${PY[@]}" -c 'import secrets; print(secrets.token_hex(16))')"
+   echo "::stop-commands::$TOK"
+-  VOCAB="^(PASS|FAIL|UNVERIFIED) +I[0-9]{1,2} [A-Za-z0-9 /(),#._'-]{1,120}\$|^RESULT: (PASS|FAIL|UNVERIFIED) \(credential isolation [a-zA-Z :]{1,60}\)\$"
+-  if [ "$MODE" = offline ] && [ -e "$PRE" ]; then grep -E "$VOCAB" "$PRE" | head -n 60 || true; fi
+-  if [ "$SHOW" = isolation ] && [ -e "$OUT" ]; then grep -E "$VOCAB" "$OUT" | head -n 60 || true; fi
+-  if [ "$rc" = 97 ]; then echo "$NAME: offline isolation NOT demonstrated in this namespace; workload NOT started"; fi
++  VOCAB="^(PASS|FAIL|UNVERIFIED) +I[0-9]{1,2} [A-Za-z0-9 /(),#._'-]{1,120}\$|^RESULT: (PASS|FAIL|UNVERIFIED) \(credential isolation [a-zA-Z :]{1,60}\)\$|^sandbox fs: [A-Za-z0-9 /(),.'-]{1,100}\$"
++  if [ -e "$PRE" ]; then grep -E "$VOCAB" "$PRE" | head -n 70 || true; fi
++  if [ "$SHOW" = isolation ] && [ -e "$OUT" ]; then grep -E "$VOCAB" "$OUT" | head -n 70 || true; fi
++  if [ "$rc" = 97 ]; then echo "$NAME: $MODE isolation NOT demonstrated in this namespace; workload NOT started"; fi
+   if [ "$rc" = 124 ]; then echo "$NAME: time limit ${LIMIT}s reached; stopped"; fi
+   if [ "$rc" = 3 ]; then echo "$NAME: interrupted (signal); cleaned up"; fi
+   echo "$NAME exit=$rc"
+@@ -71,22 +81,24 @@ CH=""
+ trap 'trap "" INT TERM HUP; [ -n "$CH" ] && kill -TERM "$CH" 2>/dev/null; finish 3' INT TERM HUP
+ 
+ rc=0
+-if [ "$MODE" = online ]; then
+-  ( cd /home/darts-test && exec timeout --signal=TERM --kill-after=20 "$LIMIT" "${DROP[@]}" "$@" ) </dev/null >"$OUT" 2>&1 &
+-  CH=$!
+-else
+-  timeout --signal=TERM --kill-after=20 "$LIMIT" unshare --net --mount --fork --kill-child -- bash -c '
+-    set -e
+-    PRE="$1"; shift
+-    mount --make-rprivate /
+-    mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
+-    python3 -I /opt/darts-ci/netns_lo_up.py
+-    cd /home/darts-test
+-    n=0; for a in "$@"; do n=$((n+1)); [ "$a" = "--workload--" ] && break; done
+-    drop=("${@:1:$((n-1))}"); shift "$n"
+-    "${drop[@]}" python3 -I /opt/darts-ci/ci_isolation_check.py --config /opt/darts-ci/isolation.json --offline >"$PRE" 2>&1 || exit 97
+-    exec "${drop[@]}" "$@"' bash "$PRE" "${DROP[@]}" --workload-- "$@" </dev/null >"$OUT" 2>&1 &
+-  CH=$!
+-fi
++# C1.1 (P4): both modes run in their own mount namespace (offline: also their own network namespace). The outer mount
++# namespace inode is passed in so sandbox_fs.py can refuse to touch anything but the new namespace. <name>.pre is
++# opened HERE (fd 4) because the state directory is read-only inside; fd 4 is closed before the workload starts.
++ONS="$(stat -L -c %i /proc/self/ns/mnt)" || { echo "$NAME: mount namespace unknown"; finish 2; }
++NETNS=(); [ "$MODE" = offline ] && NETNS=(--net)
++timeout --signal=TERM --kill-after=20 "$LIMIT" /usr/bin/unshare "${NETNS[@]}" --mount --fork --kill-child -- /usr/bin/bash -c '
++  set -e
++  MODE="$1"; ONS="$2"; T="$3"; shift 3
++  mount --make-rprivate /
++  if [ "$MODE" = offline ]; then /usr/bin/python3 -I -S "$T/netns_lo_up.py"; fi
++  /usr/bin/python3 -I -S "$T/sandbox_fs.py" "$MODE" /home/darts-test "$ONS" >&4 2>&4 || exit 97
++  cd /home/darts-test
++  n=0; for a in "$@"; do n=$((n+1)); [ "$a" = "--workload--" ] && break; done
++  drop=("${@:1:$((n-1))}"); shift "$n"
++  OFF=(); if [ "$MODE" = offline ]; then OFF=(--offline); fi
++  "${drop[@]}" /usr/bin/python3 -I -S "$T/ci_isolation_check.py" --config "$T/isolation.json" "${OFF[@]}" >&4 2>&4 || exit 97
++  exec 4>&-
++  exec "${drop[@]}" "$@"' bash "$MODE" "$ONS" "$T" "${DROP[@]}" --workload-- "$@" </dev/null >"$OUT" 2>&1 4>"$PRE" &
++CH=$!
+ wait "$CH" || rc=$?
+ finish "$rc"
+diff --git a/.github/ci/ci_sandbox.sh b/.github/ci/ci_sandbox.sh
+index 3642f45..e7371fe 100644
+--- a/.github/ci/ci_sandbox.sh
++++ b/.github/ci/ci_sandbox.sh
+@@ -4,15 +4,25 @@
+ # prove it (ci_isolation_check.py does, as the sandbox user, and the job stops if it cannot).
+ #   sudo bash ci_sandbox.sh <runner-user> <trusted-checkout> <dest> --deny PATH... --src DIR...
+ #   (each --src directory is copied into <dest>; --deny paths must be unreadable to the sandbox user. Revision 25: the
+-#    isolation parameters are written to /opt/darts-ci/isolation.json, root-owned, for the in-namespace pre-check.)
++#    isolation parameters are written to /usr/lib/darts-ci/isolation.json, root-owned, for the in-namespace pre-check.)
+ # 1. a NEW unprivileged user darts-test: not in sudo/adm/docker/lxd/systemd-journal, no sudo rule;
+ # 2. the runner's home (workspace, _temp with the event payload, tool caches) made unreadable to other users;
+ # 3. production endpoints of the app sinkholed in /etc/hosts for the whole job (the tests need none of them);
+ # 4. the cloud metadata and wire-server addresses rejected for darts-test (iptables owner match);
+-# 5. revision 24: the trusted tools installed to /opt/darts-ci (root-owned, 0755/0644, every ancestor root-owned and not
+-#    writable by others; verified by trusted_path.py before every use); /var/lib/darts-ci (root, 0700) for private
+-#    command output; the trees under test copied to <dest> owned by darts-test (data only).
++# 5. revision 24: the trusted tools installed to /usr/lib/darts-ci (C1.1: moved from /opt, which the hosted image makes
++#    0777; root-owned, 0755/0644, every ancestor root-owned and not writable by others; verified by trusted_path.py
++#    before every use); /var/lib/darts-ci (root, 0700) for private command output; the trees under test copied to
++#    <dest> owned by darts-test (data only).
++# C1.1: (P3) fixed PATH and absolute interpreters; (P2) a READ-ONLY preflight before ANY system change: the ancestors of
++# the tool, state and program directories (trusted_path.py --ancestors-only, unchanged rules) and the root execution
++# closure (exec_trust.py --check); the closure is then recorded root-only for ci_run.sh to re-verify before every use;
++# (P5) if setup stops, one fixed line says at which stage (nothing is reversed: the job VM is discarded).
+ set -euo pipefail
++export PATH=/usr/sbin:/usr/bin LC_ALL=C
++umask 022
++T=/usr/lib/darts-ci; PY=(/usr/bin/python3 -I -S)
++STAGE=0
++trap 'rc=$?; [ "$rc" = 0 ] || echo "sandbox setup stopped at stage $STAGE/8 (exit $rc)"' EXIT
+ RUNNER="$1"; TCI="$2"; DEST="$3"; shift 3
+ DENY=(); SRC=(); mode=""
+ for a in "$@"; do
+@@ -24,33 +34,47 @@ done
+ [ "${#DENY[@]}" -ge 1 ] && [ "${#SRC[@]}" -ge 1 ] || { echo "STOP: --deny and --src are required"; exit 2; }
+ U=darts-test
+ [ "$(id -u)" = 0 ] || { echo "STOP: must run as root"; exit 2; }
++STAGE=1   # read-only preflight: nothing below this block changes the system unless all of it passed
+ if id "$U" >/dev/null 2>&1; then echo "STOP: user $U already exists"; exit 2; fi
++[ -e "$T" ] && { echo "STOP: $T exists"; exit 2; }
++[ -e /var/lib/darts-ci ] && { echo "STOP: /var/lib/darts-ci exists"; exit 2; }
++"${PY[@]}" "$TCI/.github/ci/trusted_path.py" --ancestors-only /usr/lib /var/lib /usr/bin /usr/sbin \
++  || { echo "STOP: preflight: tool, state or program directories not trusted"; exit 2; }
++"${PY[@]}" "$TCI/.github/ci/exec_trust.py" --check || { echo "STOP: preflight: root execution closure not trusted"; exit 2; }
++STAGE=2
+ useradd --create-home --shell /bin/bash --user-group "$U"
+ for g in sudo adm docker lxd systemd-journal; do gpasswd -d "$U" "$g" >/dev/null 2>&1 || true; done
++STAGE=3
+ RH="$(getent passwd "$RUNNER" | cut -d: -f6)"; [ -n "$RH" ] && [ -d "$RH" ] || { echo "STOP: runner home unknown"; exit 2; }
+ chmod 0750 "$RH"
++STAGE=4
+ HOSTS="script.google.com script.googleusercontent.com api.emailjs.com
+ darts-scorer-c9db4.firebaseio.com darts-scorer-c9db4-default-rtdb.firebaseio.com darts-scorer-c9db4.firebaseapp.com darts-scorer-c9db4.web.app
+ darts-scorer-staging.firebaseio.com darts-scorer-staging-default-rtdb.firebaseio.com darts-scorer-security.firebaseio.com darts-scorer-security-default-rtdb.firebaseio.com
+ identitytoolkit.googleapis.com securetoken.googleapis.com firebasedatabase.googleapis.com firebase.googleapis.com firebasehosting.googleapis.com
+ iamcredentials.googleapis.com sts.googleapis.com oauth2.googleapis.com drknss89.github.io"
+ { echo "# darts-ci sinkhole (revision 23)"; for h in $HOSTS; do echo "0.0.0.0 $h"; echo ":: $h"; done; } >> /etc/hosts
++STAGE=5
+ for ip in 169.254.169.254 168.63.129.16; do iptables -I OUTPUT -m owner --uid-owner "$U" -d "$ip" -j REJECT; done
+ ip6tables -I OUTPUT -m owner --uid-owner "$U" -d fd00:ec2::254 -j REJECT 2>/dev/null || true
+-[ -e /opt/darts-ci ] && { echo "STOP: /opt/darts-ci exists"; exit 2; }
+-install -d -o root -g root -m 0755 /opt/darts-ci
+-put() { [ -f "$1" ] && [ ! -L "$1" ] || { echo "STOP: trusted file missing or not regular"; exit 2; }; install -o root -g root -m 0644 "$1" "/opt/darts-ci/$2"; }
++STAGE=6
++install -d -o root -g root -m 0755 "$T"
++put() { [ -f "$1" ] && [ ! -L "$1" ] || { echo "STOP: trusted file missing or not regular"; exit 2; }; install -o root -g root -m 0644 "$1" "$T/$2"; }
+ for f in "$TCI"/.github/ci/*; do put "$f" "$(basename "$f")"; done
+ put "$TCI/.github/ci-tests/targets.json" targets.json
+ [ -e "$TCI/.github/ci-tests/r0/package-lock.json" ] && put "$TCI/.github/ci-tests/r0/package-lock.json" r0-package-lock.json
+ [ -e "$TCI/.github/ci-tests/requirements.txt" ] && put "$TCI/.github/ci-tests/requirements.txt" requirements.txt
+-install -d -o root -g root -m 0700 /var/lib/darts-ci
+ TREES=(); for src in "${SRC[@]}"; do TREES+=("$DEST/$(basename "$src")"); done
+-python3 -I -c 'import json, sys; u, n = int(sys.argv[1]), int(sys.argv[2]); a = sys.argv[3:]
+-json.dump({"runner_uid": u, "deny": a[:n], "trees": a[n:]}, open("/opt/darts-ci/isolation.json", "x"), indent=1)' \
++"${PY[@]}" -c 'import json, sys; u, n = int(sys.argv[1]), int(sys.argv[2]); a = sys.argv[3:]
++json.dump({"runner_uid": u, "deny": a[:n], "trees": a[n:]}, open("/usr/lib/darts-ci/isolation.json", "x"), indent=1)' \
+   "$(id -u "$RUNNER")" "${#DENY[@]}" "${DENY[@]}" "${TREES[@]}"
+-chown root:root /opt/darts-ci/isolation.json; chmod 0644 /opt/darts-ci/isolation.json
+-python3 -I /opt/darts-ci/trusted_path.py /opt/darts-ci
++chown root:root "$T/isolation.json"; chmod 0644 "$T/isolation.json"
++"${PY[@]}" "$T/trusted_path.py" "$T"
++STAGE=7
++install -d -o root -g root -m 0700 /var/lib/darts-ci
++"${PY[@]}" "$T/trusted_path.py" --ancestors-only /var/lib/darts-ci
++"${PY[@]}" "$T/exec_trust.py" --record /var/lib/darts-ci/exec-closure.json >/dev/null
++STAGE=8
+ install -d -o "$U" -g "$U" -m 0700 "$DEST"
+ for src in "${SRC[@]}"; do
+   name="$(basename "$src")"
+diff --git a/.github/ci/cleanup_verify.py b/.github/ci/cleanup_verify.py
+index dad8935..5d207c2 100644
+--- a/.github/ci/cleanup_verify.py
++++ b/.github/ci/cleanup_verify.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Proposed location: .github/ci/cleanup_verify.py, installed to /opt/darts-ci (revision 25). Run as root by the
++"""Proposed location: .github/ci/cleanup_verify.py, installed to /usr/lib/darts-ci (revision 25). Run as root by the
+ workflow's "Verify cleanup" step (if: always()) BEFORE any step that holds a runtime token. Kills any remaining
+ sandbox process, then requires: (1) no process of the sandbox user exists, POSITIVELY observed (revision 26: pgrep
+ exit 1; exit 0 = found; any other exit or no answer = NOT VERIFIED, as is a pkill error); (2) every step that ci_run.sh started
+diff --git a/.github/ci/evidence_collect.py b/.github/ci/evidence_collect.py
+index 91043b5..e8cfc41 100644
+--- a/.github/ci/evidence_collect.py
++++ b/.github/ci/evidence_collect.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Proposed location: .github/ci/evidence_collect.py, installed to /opt/darts-ci (revision 24, item 5). Runs AS THE
++"""Proposed location: .github/ci/evidence_collect.py, installed to /usr/lib/darts-ci (revision 24, item 5). Runs AS THE
+ SANDBOX USER (ci_run.sh, offline), after every other sandbox process has been killed, so it can read only what that
+ user can read and never needs a privileged read of attacker-controlled paths.
+ 
+diff --git a/.github/ci/exec_trust.py b/.github/ci/exec_trust.py
+new file mode 100644
+index 0000000..6fbb1b4
+--- /dev/null
++++ b/.github/ci/exec_trust.py
+@@ -0,0 +1,197 @@
++#!/usr/bin/env python3
++"""Proposed location: .github/ci/exec_trust.py, installed to /usr/lib/darts-ci (C1.1, P3).
++Verifies that every program run AS ROOT once the sandbox user exists (and the interpreter and libraries it loads)
++cannot have been replaced by an unprivileged user. The hosted ubuntu-24.04 image makes /usr/local/bin 0777 (and
++sudo's secure_path puts it before /usr/bin), so commands are called by absolute path AND their whole resolution is
++checked here:
++  * every path is resolved component by component from "/": every directory traversed must be root-owned and not
++    group/other-writable; every symlink met (e.g. /usr/bin/python3 -> python3.12, /lib -> usr/lib) must be
++    root-owned and is followed inside the same rules (at most 40 links); the final object must be a root-owned
++    regular file that is not group/other-writable;
++  * ELF programs: their program interpreter (PT_INTERP) and every shared library the loader resolves
++    (`<interp> --list`, which maps but does not run the program) are checked the same way;
++  * /usr/bin/python3 -I -S: every directory on its sys.path is walked; every entry must be root-owned and not
++    group/other-writable; symlink entries are resolved with the rules above; lib-dynload modules get their
++    libraries checked too.
++  exec_trust.py --check                -> compute and verify (preflight, before any system change; nothing written)
++  exec_trust.py --record OUT.json      -> compute, verify, write the closure (root-only state directory)
++  exec_trust.py --verify CLOSURE.json  -> stat-only re-verification of a recorded closure (before every use;
++                                          nothing is executed)
++Exit 0 verified, 1 a property failed, 2 inconclusive. Prints paths and properties only.
++Not enumerated (disclosed): modules a program loads at run time by dlopen from configuration (PAM, NSS, sudo
++plugins, gconv). Those live in root-owned system directories and are protected from the sandbox user by P4 (read-only
++system view for every sandbox step); their directories are checked shallowly (SHALLOW_DIRS).
++"""
++import json, os, re, stat, struct, subprocess, sys
++
++ROOT_EXECS = ["/usr/bin/sudo", "/usr/bin/bash", "/usr/bin/stat", "/usr/bin/python3", "/usr/bin/setpriv", "/usr/bin/env",
++              "/usr/bin/timeout", "/usr/bin/unshare", "/usr/bin/mount", "/usr/bin/pgrep", "/usr/bin/pkill",
++              "/usr/bin/sleep", "/usr/bin/chmod", "/usr/bin/grep", "/usr/bin/head", "/usr/bin/id", "/usr/bin/cat"]
++PYTHON = "/usr/bin/python3"
++SHALLOW_DIRS = ["/usr/lib/x86_64-linux-gnu", "/usr/lib/x86_64-linux-gnu/security", "/usr/libexec/sudo",
++                "/usr/lib/x86_64-linux-gnu/gconv", "/etc", "/etc/sudoers.d", "/etc/pam.d", "/etc/ld.so.conf.d"]
++MAXLINKS = 40
++
++class Bad(Exception): pass          # a property was observed to be wrong
++class Unknown(Exception): pass      # could not be examined
++
++def _st(p, lstat):
++    try: return lstat(p)
++    except FileNotFoundError: raise Bad("%s does not exist" % p)
++    except OSError: raise Unknown("%s could not be examined" % p)
++
++def _trusted_dir(p, st):
++    if st.st_uid != 0: raise Bad("directory %s not owned by root" % p)
++    if st.st_mode & 0o022: raise Bad("directory %s writable by group/others" % p)
++
++def resolve(path, lstat=os.lstat, readlink=os.readlink):
++    """-> (final path, [every path examined]). Raises Bad / Unknown. Root-owned symlinks in trusted directories are
++    followed; anything an unprivileged user could change on the way is a failure."""
++    if not path.startswith("/"): raise Bad("%s is not absolute" % path)
++    todo = [c for c in path.split("/") if c]
++    cur, seen, links = "/", ["/"], 0
++    _trusted_dir("/", _st("/", lstat))
++    while todo:
++        c = todo.pop(0)
++        if c == ".": continue
++        if c == "..": cur = os.path.dirname(cur) or "/"; continue
++        nxt = os.path.join(cur, c); st = _st(nxt, lstat); seen.append(nxt)
++        if stat.S_ISLNK(st.st_mode):
++            if st.st_uid != 0: raise Bad("symlink %s not owned by root" % nxt)
++            links += 1
++            if links > MAXLINKS: raise Bad("%s: too many symlinks" % path)
++            try: t = readlink(nxt)
++            except OSError: raise Unknown("%s could not be read" % nxt)
++            if t.startswith("/"): cur = "/"
++            todo = [x for x in t.split("/") if x] + todo
++            continue
++        if todo:
++            if not stat.S_ISDIR(st.st_mode): raise Bad("%s is not a directory" % nxt)
++            _trusted_dir(nxt, st)
++        cur = nxt
++    return cur, seen
++
++def check_file(path, lstat=os.lstat, readlink=os.readlink):
++    final, seen = resolve(path, lstat, readlink)
++    st = _st(final, lstat)
++    if not stat.S_ISREG(st.st_mode): raise Bad("%s is not a regular file" % final)
++    if st.st_uid != 0: raise Bad("%s not owned by root" % final)
++    if st.st_mode & 0o022: raise Bad("%s writable by group/others" % final)
++    return final, seen
++
++def check_dir_shallow(path, lstat=os.lstat, readlink=os.readlink):
++    final, seen = resolve(path, lstat, readlink)
++    st = _st(final, lstat)
++    if not stat.S_ISDIR(st.st_mode): raise Bad("%s is not a directory" % final)
++    _trusted_dir(final, st)
++    return final
++
++def check_tree(path, lstat=os.lstat, readlink=os.readlink, walk=os.walk):
++    """Every entry root-owned and not group/other-writable; symlink entries resolved by the rules above."""
++    root = check_dir_shallow(path, lstat, readlink)
++    errs, n = [], 0
++    for base, dirs, files in walk(root, onerror=errs.append):
++        for name in dirs + files:
++            n += 1; p = os.path.join(base, name); st = _st(p, lstat)
++            if stat.S_ISLNK(st.st_mode):
++                if st.st_uid != 0: raise Bad("symlink %s not owned by root" % p)
++                try: final, _ = resolve(p, lstat, readlink)
++                except Bad as e:
++                    if "does not exist" in str(e): continue     # a dangling root-owned link cannot be loaded from
++                    raise
++                tst = _st(final, lstat)
++                if tst.st_uid != 0 or tst.st_mode & 0o022: raise Bad("%s -> %s is not a trusted target" % (p, final))
++                continue
++            if st.st_uid != 0: raise Bad("%s not owned by root" % p)
++            if st.st_mode & 0o022: raise Bad("%s writable by group/others" % p)
++            if not (stat.S_ISDIR(st.st_mode) or stat.S_ISREG(st.st_mode)): raise Bad("%s is not a file or directory" % p)
++    if errs: raise Unknown("%s: incomplete enumeration" % path)
++    if n == 0: raise Unknown("%s is empty" % path)
++    return root
++
++def elf_interp(path):
++    """PT_INTERP of a 64-bit little-endian ELF file, or None (not ELF / static)."""
++    with open(path, "rb") as f:
++        h = f.read(64)
++        if h[:4] != b"\x7fELF": return None
++        if h[4] != 2 or h[5] != 1: raise Bad("%s: unsupported ELF class" % path)
++        phoff, = struct.unpack_from("<Q", h, 32); phentsize, phnum = struct.unpack_from("<HH", h, 54)
++        for i in range(phnum):
++            f.seek(phoff + i * phentsize); ph = f.read(56)
++            ptype, = struct.unpack_from("<I", ph, 0)
++            if ptype == 3:
++                off, = struct.unpack_from("<Q", ph, 8); size, = struct.unpack_from("<Q", ph, 32)
++                f.seek(off); return f.read(size).rstrip(b"\0").decode()
++    return None
++
++LIB = re.compile(r"=>\s+(/\S+)\s+\(0x|^\s*(/\S+)\s+\(0x")
++
++def elf_libs(path, interp, run=subprocess.run):
++    """The loader's resolution of every library (maps, never runs the program). Empty environment."""
++    try: r = run([interp, "--list", path], capture_output=True, text=True, timeout=60, env={})
++    except (OSError, subprocess.TimeoutExpired): raise Unknown("%s: loader listing failed" % path)
++    if r.returncode != 0: raise Unknown("%s: loader listing exit %d" % (path, r.returncode))
++    out = []
++    for line in r.stdout.splitlines():
++        if "not found" in line: raise Bad("%s: a library is not found" % path)
++        m = LIB.search(line)
++        if m: out.append(m.group(1) or m.group(2))
++    return out
++
++def python_dirs(run=subprocess.run):
++    try: r = run([PYTHON, "-I", "-S", "-c", "import sys, json; print(json.dumps(sys.path))"], capture_output=True, text=True, timeout=60, env={})
++    except (OSError, subprocess.TimeoutExpired): raise Unknown("python sys.path could not be read")
++    if r.returncode != 0: raise Unknown("python sys.path exit %d" % r.returncode)
++    return [p for p in json.loads(r.stdout) if p and os.path.isdir(p)]
++
++def compute(run=subprocess.run):
++    """-> closure dict. Verifies everything on the way (raises Bad / Unknown)."""
++    files, dirs = set(), set()
++    def add_elf(p):
++        final, seen = check_file(p); files.update(x for x in seen if x != "/"); files.add(final)
++        interp = elf_interp(final)
++        if interp:
++            fi, s2 = check_file(interp); files.update(x for x in s2 if x != "/"); files.add(fi)
++            for lib in elf_libs(final, fi, run):
++                fl, s3 = check_file(lib); files.update(x for x in s3 if x != "/"); files.add(fl)
++    for p in ROOT_EXECS: add_elf(p)
++    for d in python_dirs(run):
++        root = check_tree(d); dirs.add(root)
++        for base, _, names in os.walk(root):
++            for n in names:
++                if n.endswith(".so") and "lib-dynload" in base: add_elf(os.path.join(base, n))
++    shallow = [d for d in SHALLOW_DIRS if os.path.lexists(d)]
++    for d in shallow: check_dir_shallow(d)
++    return {"version": 1, "files": sorted(files), "trees": sorted(dirs), "shallow": shallow}
++
++def verify(closure, lstat=os.lstat, readlink=os.readlink, walk=os.walk):
++    """Stat-only re-verification; nothing is executed. Raises Bad / Unknown."""
++    if not (isinstance(closure, dict) and closure.get("version") == 1 and closure.get("files") and closure.get("trees")):
++        raise Unknown("closure malformed or empty")
++    for p in closure["files"]:          # programs, libraries and every directory/symlink on their resolution paths
++        final, _ = resolve(p, lstat, readlink); st = _st(final, lstat)
++        if stat.S_ISDIR(st.st_mode): _trusted_dir(final, st)
++        elif stat.S_ISREG(st.st_mode): check_file(final, lstat, readlink)
++        else: raise Bad("%s is neither a directory nor a regular file" % final)
++    for d in closure["trees"]: check_tree(d, lstat, readlink, walk)
++    for d in closure.get("shallow", []): check_dir_shallow(d, lstat, readlink)
++
++def main(argv):
++    try:
++        if argv == ["--check"]: c = compute(); print("exec trust verified (%d files, %d trees)" % (len(c["files"]), len(c["trees"]))); return 0
++        if len(argv) == 2 and argv[0] == "--record":
++            c = compute()
++            fd = os.open(argv[1], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
++            with os.fdopen(fd, "w") as f: json.dump(c, f, indent=1)
++            print("exec trust recorded (%d files, %d trees)" % (len(c["files"]), len(c["trees"]))); return 0
++        if len(argv) == 2 and argv[0] == "--verify":
++            try:
++                with open(argv[1], "rb") as f: c = json.loads(f.read().decode())
++            except (OSError, ValueError): raise Unknown("closure could not be read")
++            verify(c); print("exec trust verified"); return 0
++        print("usage: exec_trust.py --check | --record OUT.json | --verify CLOSURE.json"); return 2
++    except Bad as e: print("EXEC-TRUST FAIL %s" % e); print("exec trust NOT verified"); return 1
++    except Unknown as e: print("EXEC-TRUST UNVERIFIED %s" % e); print("exec trust NOT verified"); return 2
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/.github/ci/fetch_binaries.py b/.github/ci/fetch_binaries.py
+index 99671dc..ba5699a 100644
+--- a/.github/ci/fetch_binaries.py
++++ b/.github/ci/fetch_binaries.py
+@@ -1,10 +1,10 @@
+ #!/usr/bin/env python3
+-"""Proposed location: .github/ci/fetch_binaries.py, installed to /opt/darts-ci (revision 24, item 3). Trusted code;
++"""Proposed location: .github/ci/fetch_binaries.py, installed to /usr/lib/darts-ci (revision 24, item 3). Trusted code;
+ runs as the sandbox user in ONLINE mode, before any third-party code executes.
+ 
+-  fetch_binaries.py candidates <discovered.json> /opt/darts-ci/targets.json <out.json>  (prepare: download, hash; no install)
+-  fetch_binaries.py install    /opt/darts-ci/targets.json --upstream <rules-tests dir>  (tests: VERIFY, download, install)
+-  fetch_binaries.py compare    <candidates.json> /opt/darts-ci/targets.json <out.json>   (prepare, revision 27: Chromium
++  fetch_binaries.py candidates <discovered.json> /usr/lib/darts-ci/targets.json <out.json>  (prepare: download, hash; no install)
++  fetch_binaries.py install    /usr/lib/darts-ci/targets.json --upstream <rules-tests dir>  (tests: VERIFY, download, install)
++  fetch_binaries.py compare    <candidates.json> /usr/lib/darts-ci/targets.json <out.json>   (prepare, revision 27: Chromium
+                                from Google's origin vs the Playwright CDN; hashes and sizes only, nothing executed)
+ targets.json (root-owned copy of the reviewed file on main) holds `binary_hosts` and the reviewed `binaries`.
+ 
+diff --git a/.github/ci/sandbox_fs.py b/.github/ci/sandbox_fs.py
+new file mode 100644
+index 0000000..a868470
+--- /dev/null
++++ b/.github/ci/sandbox_fs.py
+@@ -0,0 +1,125 @@
++#!/usr/bin/env python3
++"""Proposed location: .github/ci/sandbox_fs.py, installed to /usr/lib/darts-ci (C1.1, P4).
++Run by ci_run.sh AS ROOT inside the NEW mount namespace of a sandbox step (online and offline), before the identity
++is dropped:  sandbox_fs.py online|offline <sandbox-home> <outer-mount-namespace-inode>
++1. refuses unless this process is in a mount namespace different from the one ci_run.sh started in (its inode is
++   passed in; so the real system's mount table is never touched) and
++   every mount is private (ci_run.sh ran `mount --make-rprivate /`), so nothing propagates in or out;
++2. makes EVERY mount read-only, recursively and atomically (mount_setattr(2) with AT_RECURSIVE, so nested mounts are
++   covered and no mount is missed);
++3. adds the explicit writable allowlist, and nothing else:
++     /tmp, /var/tmp, /dev/shm  fresh private tmpfs (1777, nosuid, nodev): nothing written there outlives the step
++     <sandbox-home>             a bind of itself made writable (nosuid, nodev): the sandbox's own data
++     /proc                      the existing proc mount keeps its previous writability (kernel interface, no storage;
++                                its sub-mounts stay read-only)
++     /run (offline only)        fresh tmpfs, as before (no daemon sockets)
++4. verifies the result from /proc/self/mountinfo: every mount is read-only except exactly the allowlist.
++The sandbox user then runs with no capabilities and no_new_privs (setpriv), so it can neither remount nor unmount;
++mounts made read-only here are locked against change from any user namespace it might create (kernel rule for less
++privileged mount namespaces). ci_isolation_check.py I15 proves all of this as the sandbox user before the workload.
++Exit 0 ready; 1 refused / not as expected. Fixed messages only.
++"""
++import ctypes, os, sys
++
++SYS_MOUNT_SETATTR = 442                     # x86_64 and aarch64 (asm-generic) alike
++AT_FDCWD, AT_RECURSIVE = -100, 0x8000
++ATTR_RDONLY, ATTR_NOSUID, ATTR_NODEV = 0x1, 0x2, 0x4
++MS_BIND, MS_NOSUID, MS_NODEV = 4096, 2, 4
++TMPFS = ["/tmp", "/var/tmp", "/dev/shm"]
++
++class MountAttr(ctypes.Structure):
++    _fields_ = [("attr_set", ctypes.c_uint64), ("attr_clr", ctypes.c_uint64), ("propagation", ctypes.c_uint64), ("userns_fd", ctypes.c_uint64)]
++
++_libc = None
++def libc():
++    global _libc
++    if _libc is None: _libc = ctypes.CDLL(None, use_errno=True)
++    return _libc
++
++def setattr_(path, set_=0, clr=0, recursive=False):
++    a = MountAttr(set_, clr, 0, 0)
++    r = libc().syscall(SYS_MOUNT_SETATTR, AT_FDCWD, path.encode(), AT_RECURSIVE if recursive else 0, ctypes.byref(a), ctypes.sizeof(a))
++    if r != 0:
++        e = ctypes.get_errno(); raise OSError(e, os.strerror(e), path)
++
++def mount(src, target, fstype, flags, data):
++    r = libc().mount(src.encode() if src else None, target.encode(), fstype.encode() if fstype else None, ctypes.c_ulong(flags), data.encode() if data else None)
++    if r != 0:
++        e = ctypes.get_errno(); raise OSError(e, os.strerror(e), target)
++
++def unescape(s):
++    out, i = "", 0
++    while i < len(s):
++        if s[i] == "\\" and i + 3 < len(s) and s[i + 1:i + 4].isdigit(): out += chr(int(s[i + 1:i + 4], 8)); i += 4
++        else: out += s[i]; i += 1
++    return out
++
++def parse_mountinfo(text):
++    """-> [(mount point, writable, optional fields, fstype, root)] in mountinfo order."""
++    rows = []
++    for line in text.splitlines():
++        if not line.strip(): continue
++        left, sep, right = line.partition(" - ")
++        if not sep: raise ValueError("malformed mountinfo")
++        f = left.split(" ")
++        if len(f) < 6: raise ValueError("malformed mountinfo")
++        opts = f[5].split(",")
++        rows.append((unescape(f[4]), "rw" in opts, f[6:], right.split(" ")[0], unescape(f[3])))
++    return rows
++
++def expected_writable(mode, home):
++    w = set(TMPFS) | {home, "/proc"}
++    if mode == "offline": w.add("/run")
++    return w
++
++def check(rows, mode, home):
++    """-> list of problems (empty = as expected). The LAST mount at a mount point is the visible one."""
++    allow, probs, top = expected_writable(mode, home), [], {}
++    for mp, rw, opt, fstype, root in rows: top[mp] = (rw, fstype, root)
++    for mp, rw, opt, fstype, root in rows:
++        if any(o.startswith(("shared:", "master:")) for o in opt): probs.append("mount propagation not private")
++    for mp, (rw, fstype, root) in sorted(top.items()):
++        if rw and mp not in allow: probs.append("writable mount outside the allowlist")
++    for mp in sorted(allow):
++        if mp not in top: probs.append("allowlisted mount missing"); continue
++        rw, fstype, root = top[mp]
++        if not rw: probs.append("allowlisted mount not writable")
++        if mp in TMPFS or mp == "/run":
++            if fstype != "tmpfs": probs.append("allowlisted temporary mount is not a fresh tmpfs")
++        elif mp == "/proc":
++            if fstype != "proc": probs.append("/proc is not proc")
++        elif mp == home and not root.rstrip("/").endswith("/" + os.path.basename(home.rstrip("/"))): probs.append("sandbox home bind has an unexpected source")
++    if "/" not in top or top["/"][0]: probs.append("root mount not read-only")
++    return sorted(set(probs))
++
++def own_mount_ns(outer):
++    try: return outer.isdigit() and os.stat("/proc/self/ns/mnt").st_ino != int(outer)
++    except OSError: return False
++
++def main(argv):
++    if len(argv) != 3 or argv[0] not in ("online", "offline") or not argv[1].startswith("/home/"):
++        print("usage: sandbox_fs.py online|offline /home/<sandbox-user> <outer-mount-ns-inode>"); return 1
++    mode, home, outer = argv
++    if os.geteuid() != 0: print("sandbox fs: must run as root"); return 1
++    if not own_mount_ns(outer): print("sandbox fs: REFUSED (not in a private mount namespace)"); return 1
++    try:
++        rows = parse_mountinfo(open("/proc/self/mountinfo").read())
++        if any(o.startswith(("shared:", "master:")) for r in rows for o in r[2]): print("sandbox fs: REFUSED (mount propagation not private)"); return 1
++        proc_rw = any(mp == "/proc" and rw for mp, rw, *_ in rows)
++        setattr_("/", set_=ATTR_RDONLY, recursive=True)
++        for d in TMPFS:
++            if os.path.isdir(d): mount("tmpfs", d, "tmpfs", MS_NOSUID | MS_NODEV, "mode=1777")
++        if mode == "offline": mount("tmpfs", "/run", "tmpfs", MS_NOSUID | MS_NODEV, "mode=0755")
++        mount(home, home, None, MS_BIND, None)
++        setattr_(home, set_=ATTR_NOSUID | ATTR_NODEV, clr=ATTR_RDONLY)
++        if proc_rw: setattr_("/proc", clr=ATTR_RDONLY)
++        probs = check(parse_mountinfo(open("/proc/self/mountinfo").read()), mode, home)
++    except (OSError, ValueError) as e:
++        print("sandbox fs: NOT ready (%s)" % (e.strerror if isinstance(e, OSError) and e.strerror else "mount table")); return 1
++    if probs:
++        for p in probs: print("sandbox fs: %s" % p)
++        print("sandbox fs: NOT ready"); return 1
++    print("sandbox fs: read-only system view ready (%s)" % mode); return 0
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/.github/ci/trusted_path.py b/.github/ci/trusted_path.py
+index 98b117b..9ba47b4 100644
+--- a/.github/ci/trusted_path.py
++++ b/.github/ci/trusted_path.py
+@@ -1,21 +1,21 @@
+ #!/usr/bin/env python3
+-"""Proposed location: .github/ci/trusted_path.py (installed to /opt/darts-ci by ci_sandbox.sh). Revision 24, item 4.
++"""Proposed location: .github/ci/trusted_path.py (installed to /usr/lib/darts-ci by ci_sandbox.sh). Revision 24, item 4.
+ Verifies that trusted tools cannot be changed by the sandbox user: every ancestor of the tool directory and every
+ entry under it is owned by root, is not a symlink, is not group- or world-writable, and every file is a regular file
+ with exactly one link. Run as root immediately before each use (ci_run.sh). Exit 0 verified, 1 a property failed,
+ 2 inconclusive (could not be examined, incomplete enumeration). Any non-zero exit blocks use.
+ Because every ancestor is root-owned and not writable by others, nothing can be renamed or substituted after the
+ check (no time-of-check/time-of-use gap for unprivileged users).
++C1.1 (P2): `trusted_path.py --ancestors-only DIR...` applies exactly the same ancestor rules to each DIR and its
++ancestors (DIR included) without walking its contents: the read-only preflight run before any system change. The
++rules are unchanged (no sticky-bit or group exception): the hosted image's /opt (0777) fails, as it must.
+ """
+ import os, stat, sys
+ 
+-def check(root, lstat=os.lstat, walk=os.walk):
+-    """-> (failures, inconclusive). Revision 28: a property that is observed to be wrong is a FAILURE; anything that
+-    could not be observed (lstat error, a walk error = incomplete enumeration, an empty tree) is INCONCLUSIVE.
+-    Either one blocks use (exit 1 / exit 2)."""
++def ancestors(root, lstat=os.lstat):
++    """C1.1: the ancestor rules of check() for root and every ancestor (root included), no walk. -> (failures, inconclusive)"""
+     fail, unk = [], []
+-    root = os.path.abspath(root)
+-    parts = root.split(os.sep)
++    parts = os.path.abspath(root).split(os.sep)
+     for i in range(1, len(parts) + 1):
+         d = os.sep.join(parts[:i]) or os.sep
+         try: st = lstat(d)
+@@ -24,6 +24,14 @@ def check(root, lstat=os.lstat, walk=os.walk):
+         elif not stat.S_ISDIR(st.st_mode): fail.append("ancestor %s not a directory" % d)
+         if st.st_uid != 0: fail.append("ancestor %s not owned by root" % d)
+         if st.st_mode & 0o022: fail.append("ancestor %s writable by group/others" % d)
++    return fail, unk
++
++def check(root, lstat=os.lstat, walk=os.walk):
++    """-> (failures, inconclusive). Revision 28: a property that is observed to be wrong is a FAILURE; anything that
++    could not be observed (lstat error, a walk error = incomplete enumeration, an empty tree) is INCONCLUSIVE.
++    Either one blocks use (exit 1 / exit 2)."""
++    root = os.path.abspath(root)
++    fail, unk = ancestors(root, lstat)
+     errs, n = [], 0
+     for base, dirs, files in walk(root, onerror=errs.append):
+         for name in dirs + files:
+@@ -45,8 +53,14 @@ def problems(root, lstat=os.lstat, walk=os.walk):
+     return f + u
+ 
+ if __name__ == "__main__":
+-    if len(sys.argv) != 2: print("usage: trusted_path.py DIR"); sys.exit(2)
+-    fail, unk = check(sys.argv[1])
++    a = sys.argv[1:]
++    if len(a) >= 2 and a[0] == "--ancestors-only":
++        fail, unk = [], []
++        for d in a[1:]:
++            f, u = ancestors(d); fail += f; unk += u
++    elif len(a) == 1 and not a[0].startswith("-"):
++        fail, unk = check(a[0])
++    else: print("usage: trusted_path.py DIR | --ancestors-only DIR..."); sys.exit(2)
+     for x in fail[:20]: print("TRUSTED-PATH FAIL %s" % x)
+     for x in unk[:20]: print("TRUSTED-PATH UNVERIFIED %s" % x)
+     print("trusted path %s" % ("verified" if not (fail or unk) else "NOT verified (%d failed, %d inconclusive)" % (len(fail), len(unk))))
+diff --git a/.github/workflows/emulator-deps-prepare.yml b/.github/workflows/emulator-deps-prepare.yml
+index 77092e3..79bcbc3 100644
+--- a/.github/workflows/emulator-deps-prepare.yml
++++ b/.github/workflows/emulator-deps-prepare.yml
+@@ -2,9 +2,11 @@
+ # .github/workflows/emulator-deps-prepare.yml on main. Credential-free: contents: read only; no id-token, no environment, no secrets,
+ # no cloud authentication, no deployment. Manual dispatch only, from main, by drknss89, and only while the owner's
+ # repository variable DARTS_EMULATOR_CI is exactly `enabled` (two keys: reviewed file on main + owner setting).
+-# Every sandbox command goes through /opt/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
++# Every sandbox command goes through /usr/lib/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
+ # to a root-only file (never this public log), a hard time limit, fail-closed cleanup, and OFFLINE (own network +
+ # mount namespace, isolation proved inside that namespace immediately before the workload) whenever package code runs.
++# C1.1: tools in /usr/lib/darts-ci (the hosted image makes /opt 0777); every privileged or post-sandbox command is called
++# by absolute path (the image makes /usr/local/bin 0777); every sandbox step sees a read-only system (P4, I15).
+ # Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled. Revision 28:
+ # it is PASS only if every workload step exited 0 after verified cleanup and the summary is complete; otherwise it is
+ # uploaded as DIAGNOSTIC (name and status.json) and never accepted as passing; timed-out/interrupted runs publish nothing.
+@@ -38,7 +40,7 @@ jobs:
+           persist-credentials: false
+       - name: Reviewed targets
+         id: t
+-        run: python3 -I trusted/.github/ci/ci_targets.py prepare trusted >> "$GITHUB_OUTPUT"
++        run: /usr/bin/python3 -I -S trusted/.github/ci/ci_targets.py prepare trusted >> "$GITHUB_OUTPUT"
+       - name: Code under test (security-hardening-v1 at the reviewed commit)
+         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+@@ -57,44 +59,44 @@ jobs:
+         id: sandbox
+         timeout-minutes: 5
+         run: >-
+-          sudo bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
++          /usr/bin/sudo /usr/bin/bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
+           --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH"
+           --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4"
+       - name: Demonstrate credential isolation (online phase; fail closed)
+         timeout-minutes: 5
+-        run: sudo bash /opt/darts-ci/ci_run.sh online iso-online 120 --show isolation -- python3 -I /opt/darts-ci/ci_isolation_check.py --config /opt/darts-ci/isolation.json
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online iso-online 120 --show isolation -- /usr/bin/python3 -I -S /usr/lib/darts-ci/ci_isolation_check.py --config /usr/lib/darts-ci/isolation.json
+       - name: Lockfiles and hashed wheels (online, no package code)
+         timeout-minutes: 18
+-        run: sudo bash /opt/darts-ci/ci_run.sh online locks 900 -- python3 -I /opt/darts-ci/emulator_runner.py locks --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --out /home/darts-test/w/out --playwright "${{ steps.t.outputs.playwright }}"
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online locks 900 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py locks --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --out /home/darts-test/w/out --playwright "${{ steps.t.outputs.playwright }}"
+       - name: Install from the generated files for discovery only (online, lifecycle scripts never run)
+         timeout-minutes: 23
+-        run: sudo bash /opt/darts-ci/ci_run.sh online deps 1200 -- python3 -I /opt/darts-ci/emulator_runner.py deps --prepare --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --out /home/darts-test/w/out --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online deps 1200 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py deps --prepare --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --out /home/darts-test/w/out --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
+       - name: Discover the binary downloads (OFFLINE, isolation proved in the same namespace first)
+         timeout-minutes: 8
+-        run: sudo bash /opt/darts-ci/ci_run.sh offline discover 300 -- python3 -I /opt/darts-ci/emulator_runner.py discover --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --out /home/darts-test/w/out
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh offline discover 300 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py discover --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --out /home/darts-test/w/out
+       - name: Hash the candidate binaries and check upstream checksums (online, trusted code; nothing executed)
+         timeout-minutes: 18
+-        run: sudo bash /opt/darts-ci/ci_run.sh online candidates 900 -- python3 -I /opt/darts-ci/fetch_binaries.py candidates /home/darts-test/w/out/discovered.json /opt/darts-ci/targets.json /home/darts-test/w/out/binaries-candidates.json
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online candidates 900 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/fetch_binaries.py candidates /home/darts-test/w/out/discovered.json /usr/lib/darts-ci/targets.json /home/darts-test/w/out/binaries-candidates.json
+       - name: Compare Chromium from Google's origin with the Playwright CDN (online, trusted code; nothing executed)
+         timeout-minutes: 18
+-        run: sudo bash /opt/darts-ci/ci_run.sh online compare 900 -- python3 -I /opt/darts-ci/fetch_binaries.py compare /home/darts-test/w/out/binaries-candidates.json /opt/darts-ci/targets.json /home/darts-test/w/out/chromium-origin-comparison.json
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online compare 900 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/fetch_binaries.py compare /home/darts-test/w/out/binaries-candidates.json /usr/lib/darts-ci/targets.json /home/darts-test/w/out/chromium-origin-comparison.json
+       - name: Collect evidence (sandbox user, offline, allowlisted files only)
+         id: collect
+         if: ${{ always() && steps.sandbox.outcome == 'success' }}
+         timeout-minutes: 5
+-        run: sudo bash /opt/darts-ci/ci_run.sh offline collect 120 -- python3 -I /opt/darts-ci/evidence_collect.py prepare /home/darts-test/w
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh offline collect 120 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/evidence_collect.py prepare /home/darts-test/w
+       - name: Verify cleanup of every started sandbox step (before any step that holds a runtime token)
+         id: clean
+         if: ${{ always() && steps.sandbox.outcome == 'success' }}
+         timeout-minutes: 2
+-        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py --status-json "$RUNNER_TEMP/run-status.json" --steps locks,deps,discover,candidates,compare
++        run: /usr/bin/sudo /usr/bin/python3 -I -S /usr/lib/darts-ci/cleanup_verify.py --status-json "$RUNNER_TEMP/run-status.json" --steps locks,deps,discover,candidates,compare
+       - name: Validate and publish evidence (runner user; nothing is echoed from the files)
+         id: ev
+         if: ${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}
+         timeout-minutes: 2
+         run: |
+-          sudo cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
+-          python3 -I /opt/darts-ci/evidence_publish.py prepare "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence" --run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"
++          /usr/bin/sudo /usr/bin/cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
++          /usr/bin/python3 -I -S /usr/lib/darts-ci/evidence_publish.py prepare "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence" --run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"
+       - name: Keep the validated evidence (14 days; the name and status.json state PASS or DIAGNOSTIC)
+         if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' && (steps.ev.outputs.class == 'pass' || steps.ev.outputs.class == 'diagnostic') }}
+         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+diff --git a/.github/workflows/emulator-tests.yml b/.github/workflows/emulator-tests.yml
+index a3e4a79..7d52ae5 100644
+--- a/.github/workflows/emulator-tests.yml
++++ b/.github/workflows/emulator-tests.yml
+@@ -2,9 +2,11 @@
+ # .github/workflows/emulator-tests.yml on main. Credential-free: contents: read only; no id-token, no environment, no secrets,
+ # no cloud authentication, no deployment. Manual dispatch only, from main, by drknss89, and only while the owner's
+ # repository variable DARTS_EMULATOR_CI is exactly `enabled` (two keys: reviewed file on main + owner setting).
+-# Every sandbox command goes through /opt/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
++# Every sandbox command goes through /usr/lib/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
+ # to a root-only file (never this public log), a hard time limit, fail-closed cleanup, and OFFLINE (own network +
+ # mount namespace, isolation proved inside that namespace immediately before the workload) whenever package code runs.
++# C1.1: tools in /usr/lib/darts-ci (the hosted image makes /opt 0777); every privileged or post-sandbox command is called
++# by absolute path (the image makes /usr/local/bin 0777); every sandbox step sees a read-only system (P4, I15).
+ # Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled. Revision 28:
+ # it is PASS only if every workload step exited 0 after verified cleanup and the summary is complete; otherwise it is
+ # uploaded as DIAGNOSTIC (name and status.json) and never accepted as passing; timed-out/interrupted runs publish nothing.
+@@ -38,7 +40,7 @@ jobs:
+           persist-credentials: false
+       - name: Reviewed targets
+         id: t
+-        run: python3 -I trusted/.github/ci/ci_targets.py tests trusted >> "$GITHUB_OUTPUT"
++        run: /usr/bin/python3 -I -S trusted/.github/ci/ci_targets.py tests trusted >> "$GITHUB_OUTPUT"
+       - name: Code under test (security-hardening-v1 at the reviewed commit)
+         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+@@ -57,38 +59,38 @@ jobs:
+         id: sandbox
+         timeout-minutes: 5
+         run: >-
+-          sudo bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
++          /usr/bin/sudo /usr/bin/bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
+           --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH"
+           --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4"
+       - name: Demonstrate credential isolation (online phase; fail closed)
+         timeout-minutes: 5
+-        run: sudo bash /opt/darts-ci/ci_run.sh online iso-online 120 --show isolation -- python3 -I /opt/darts-ci/ci_isolation_check.py --config /opt/darts-ci/isolation.json
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online iso-online 120 --show isolation -- /usr/bin/python3 -I -S /usr/lib/darts-ci/ci_isolation_check.py --config /usr/lib/darts-ci/isolation.json
+       - name: Dependencies from reviewed lockfiles (online, lifecycle scripts never run, no package code)
+         timeout-minutes: 23
+-        run: sudo bash /opt/darts-ci/ci_run.sh online deps 1200 -- python3 -I /opt/darts-ci/emulator_runner.py deps --locks /opt/darts-ci --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online deps 1200 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py deps --locks /usr/lib/darts-ci --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
+       - name: Chromium and Database emulator, reviewed sha256 + provenance verified before download (online, trusted code)
+         timeout-minutes: 18
+-        run: sudo bash /opt/darts-ci/ci_run.sh online binaries 900 -- python3 -I /opt/darts-ci/fetch_binaries.py install /opt/darts-ci/targets.json --upstream /home/darts-test/w/i4/.github/rules-tests
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online binaries 900 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/fetch_binaries.py install /usr/lib/darts-ci/targets.json --upstream /home/darts-test/w/i4/.github/rules-tests
+       - name: R0 and P3 (OFFLINE, isolation proved in the same namespace first; stops at the first failed test)
+         timeout-minutes: 93
+-        run: sudo bash /opt/darts-ci/ci_run.sh offline tests 5400 -- python3 -I /opt/darts-ci/emulator_runner.py tests --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh offline tests 5400 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py tests --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs
+       - name: Collect evidence (sandbox user, offline, allowlisted files only)
+         id: collect
+         if: ${{ always() && steps.sandbox.outcome == 'success' }}
+         timeout-minutes: 5
+-        run: sudo bash /opt/darts-ci/ci_run.sh offline collect 120 -- python3 -I /opt/darts-ci/evidence_collect.py tests /home/darts-test/w
++        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh offline collect 120 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/evidence_collect.py tests /home/darts-test/w
+       - name: Verify cleanup of every started sandbox step (before any step that holds a runtime token)
+         id: clean
+         if: ${{ always() && steps.sandbox.outcome == 'success' }}
+         timeout-minutes: 2
+-        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py --status-json "$RUNNER_TEMP/run-status.json" --steps deps,binaries,tests
++        run: /usr/bin/sudo /usr/bin/python3 -I -S /usr/lib/darts-ci/cleanup_verify.py --status-json "$RUNNER_TEMP/run-status.json" --steps deps,binaries,tests
+       - name: Validate and publish evidence (runner user; nothing is echoed from the files)
+         id: ev
+         if: ${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}
+         timeout-minutes: 2
+         run: |
+-          sudo cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
+-          python3 -I /opt/darts-ci/evidence_publish.py tests "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence" --run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"
++          /usr/bin/sudo /usr/bin/cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
++          /usr/bin/python3 -I -S /usr/lib/darts-ci/evidence_publish.py tests "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence" --run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"
+       - name: Keep the validated evidence (14 days; the name and status.json state PASS or DIAGNOSTIC)
+         if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' && (steps.ev.outputs.class == 'pass' || steps.ev.outputs.class == 'diagnostic') }}
+         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

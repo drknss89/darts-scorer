@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Proposed location: .github/ci/cleanup_verify.py, installed to /opt/darts-ci (revision 25). Run as root by the
+"""Proposed location: .github/ci/cleanup_verify.py, installed to /usr/lib/darts-ci (revision 25). Run as root by the
 workflow's "Verify cleanup" step (if: always()) BEFORE any step that holds a runtime token. Kills any remaining
 sandbox process, then requires: (1) no process of the sandbox user exists, POSITIVELY observed (revision 26: pgrep
 exit 1; exit 0 = found; any other exit or no answer = NOT VERIFIED, as is a pkill error); (2) every step that ci_run.sh started
