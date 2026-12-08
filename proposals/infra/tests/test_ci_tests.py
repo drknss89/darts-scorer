@@ -714,13 +714,104 @@ def runstatus(kind, **over):
     st = {n: {"rc": 0, "clean": True} for n in EP.WORKLOAD_STEPS[kind]}
     for k, v in over.items(): st[k] = v
     p = os.path.join(tempfile.mkdtemp(), "rs.json"); json.dump({"steps": st}, open(p, "w")); return p
+def counts_for(step, ok=True):
+    if step in EP.NODE_STEPS: return {"pass": 5, "fail": 0} if ok else {"pass": 4, "fail": 1}
+    if step in EP.TOTALS_STEPS:
+        n = EP.TOTALS_STEPS[step]; return {"totals": n, "totals_ok": n if ok else n - 1}
+    return {}
+def entry(step, verdict="PASS"):
+    if verdict == "PASS": return {"step": step, "exit": 0, "verdict": "PASS", "why": [], "counts": counts_for(step), "first_fail": ""}
+    if verdict == "INFO": return {"step": step, "exit": 0, "verdict": "INFO", "why": ["no positive audit summary (informational)"], "counts": {}, "first_fail": ""}
+    return {"step": step, "exit": 1, "verdict": "FAIL", "why": ["exit 1"], "counts": counts_for(step, ok=False), "first_fail": ""}
 def full_summary(**verdicts):
+    """A summary the trusted runner could produce: the run order, stopping after the first FAIL."""
     out = []
-    for g in EP.GATING + ["r0-audits"]:
+    for g in EP.ORDER:
         v = verdicts.get(g, "INFO" if g == "r0-audits" else "PASS")
-        why = [] if v == "PASS" else (["no positive audit summary (informational)"] if v == "INFO" else ["exit 1"])
-        out.append({"step": g, "exit": 0 if v != "FAIL" else 1, "verdict": v, "why": why, "counts": {}, "first_fail": ""})
+        out.append(entry(g, v))
+        if v == "FAIL": break
     return out
+
+class SummaryConsistency(unittest.TestCase):
+    """Revision 29: evidence_publish rejects summaries the trusted runner could not have produced."""
+    def bad(self, summ, why):
+        with self.assertRaises(EP.Reject, msg=why): EP.v_summary(json.dumps(summ), "tests")
+    def test_valid(self):
+        for summ in (full_summary(), full_summary(**{"r0-audits": "PASS"}), full_summary(**{"r0-rules": "FAIL"}), full_summary()[:4], [],
+                     full_summary(**{"r0-phase4": "FAIL"}), full_summary(**{"r0-audits": "FAIL"}), full_summary(**{"p3-transitional": "FAIL"})):
+            self.assertEqual(len(EP.v_summary(json.dumps(summ), "tests")), len(summ))
+        stop = dict(entry("r0-phase3", "FAIL"), exit=0, why=["stopped at a failed test"], first_fail="FAIL F2 join", counts={"totals": 0})
+        stop["counts"] = {}
+        EP.v_summary(json.dumps(full_summary()[:3] + [stop]), "tests")          # stopped at the first failure: legitimate
+        afail = dict(entry("r0-audits", "FAIL"), exit=0, why=["failure text"], counts={})
+        EP.v_summary(json.dumps(full_summary()[:8] + [afail]), "tests")
+    def test_duplicates_order_and_after_fail(self):
+        f = full_summary()
+        self.bad(f + [entry("p3-transitional")], "duplicate / too long")
+        self.bad(f[:3] + [f[2]], "duplicate step")
+        self.bad([f[1], f[0]] + f[2:], "out of order")
+        self.bad(f[1:], "does not start with r0-rules")
+        self.bad([entry("r0-rules", "FAIL")] + f[1:3], "entries after a FAIL")
+        self.bad(f[:2] + f[3:5], "a step skipped")
+    def test_pass_info_with_nonzero_exit(self):
+        f = full_summary()
+        self.bad([dict(f[0], exit=1)], "PASS with exit 1")
+        self.bad(f[:8] + [dict(f[8], exit=2)], "INFO with exit 2")
+        self.bad([dict(f[0], first_fail="not ok 3 - x")], "PASS with a failing test name")
+    def test_counts_against_runner_requirements(self):
+        f = full_summary()
+        self.bad([dict(f[0], counts={"pass": 0, "fail": 0})], "node PASS with zero passed")
+        self.bad([dict(f[0], counts={"pass": 5, "fail": 1})], "node PASS with failures")
+        self.bad([dict(f[0], counts={"pass": 5})], "node PASS without a fail count")
+        self.bad([dict(f[0], counts={"pass": 5, "fail": 0, "totals": 1, "totals_ok": 1})], "node PASS with client totals")
+        i = EP.ORDER.index("r0-phase4")
+        self.bad(f[:i] + [dict(f[i], counts={"totals": 1, "totals_ok": 1})], "phase4 needs 3 TOTAL lines")
+        self.bad(f[:i] + [dict(f[i], counts={"totals": 3, "totals_ok": 2})], "partial TOTAL")
+        self.bad(f[:2] + [dict(f[2], counts={"totals_ok": 1})], "totals_ok without totals")
+        self.bad(f[:2] + [dict(f[2], counts={"totals": 1, "totals_ok": 2})], "more ok than totals")
+        self.bad(f[:8] + [dict(f[8], counts={"fail": 3})], "INFO audits with failures")
+    def test_fail_consistency(self):
+        good_counts_fail = dict(entry("r0-rules", "PASS"), verdict="FAIL", why=["no positive `# pass` summary"], exit=0)
+        self.bad([good_counts_fail], "FAIL with exit 0, no failing test and fully positive counts")
+        self.bad([dict(entry("r0-rules", "FAIL"), why=["exit 2"])], "reason contradicts exit")
+        self.bad([dict(entry("r0-rules", "FAIL"), exit=0, why=["exit 1"])], "exit reason but exit 0")
+        self.bad([dict(entry("r0-rules", "FAIL"), why=["exit 1", "stopped at a failed test"])], "stopped without a failing test name")
+        self.bad([dict(entry("r0-rules", "FAIL"), exit=3)], "exit not stated")
+        self.bad([dict(entry("r0-rules", "FAIL"), why=["exit 1", "exit 1"])], "duplicate reasons")
+    def test_classification_uses_order(self):
+        rs = {"steps": {n: {"rc": 0, "clean": True} for n in EP.WORKLOAD_STEPS["tests"]}}
+        self.assertEqual(EP.classify("tests", rs, full_summary(), True)[0], "PASS")
+        self.assertEqual(EP.classify("tests", rs, full_summary()[:-1], True)[0], "DIAGNOSTIC")
+        self.assertEqual(EP.classify("tests", rs, full_summary(**{"r0-audits": "FAIL"}), True)[0], "DIAGNOSTIC")
+    def test_round_trip_with_the_runner_itself(self):
+        """Entries built exactly as emulator_runner.mode_tests records them are accepted; no hand-made shapes."""
+        def rec(step, rc, text, first, audit=False, judge=None):
+            if audit: verdict, why = ER.judge_audit(rc, text, first)
+            else:
+                why = judge(rc, text, first); verdict = "PASS" if not why else "FAIL"
+            return {"step": step, "exit": max(-255, min(255, rc)), "verdict": verdict, "why": why, "counts": ER.counts(text),
+                    "first_fail": ER.safe_name(first) if first else ""}
+        node_ok = "TAP version 13\nok 1 - a\n# tests 5\n# pass 5\n# fail 0\n"
+        summ = [rec("r0-rules", 0, node_ok, None, judge=ER.judge_node)]
+        for name, n in ER.SUITES:
+            if n is None: summ.append(rec("r0-audits", 0, "main screens: 40\nlow-contrast element kinds: 3\n", None, audit=True)); continue
+            summ.append(rec("r0-" + name, 0, "".join("TOTAL 7/7 PASS\n" for _ in range(n)), None, judge=lambda rc, t, f, e=n: ER.judge_totals(rc, t, f, e)))
+        summ += [rec("p3-final", 0, node_ok, None, judge=ER.judge_node), rec("p3-transitional", 0, node_ok, None, judge=ER.judge_node)]
+        EP.v_summary(json.dumps(summ), "tests")
+        rs = {"steps": {x: {"rc": 0, "clean": True} for x in EP.WORKLOAD_STEPS["tests"]}}
+        self.assertEqual(EP.classify("tests", rs, summ, True)[0], "PASS")
+        # failures as the runner records them
+        stopped = rec("r0-rules", -15, "ok 1 - a\nnot ok 2 - S3 owner check\n", "not ok 2 - S3 owner check", judge=ER.judge_node)
+        EP.v_summary(json.dumps([stopped]), "tests")
+        crashed = rec("r0-rules", 1, "Error: emulator failed to start\n", None, judge=ER.judge_node)
+        EP.v_summary(json.dumps([crashed]), "tests")
+        partial = rec("r0-compat", 1, "FAIL F2 x\nTOTAL 3/4 PASS\n", None, judge=lambda rc, t, f: ER.judge_totals(rc, t, f, 1))
+        EP.v_summary(json.dumps(summ[:1] + [partial]), "tests")
+        audit_fail = rec("r0-audits", 0, "Traceback (most recent call last)\n", None, audit=True)
+        EP.v_summary(json.dumps(summ[:8] + [audit_fail]), "tests")
+    def test_order_from_trusted_runner(self):
+        self.assertEqual(EP.ORDER, ["r0-rules"] + ["r0-" + n for n, _ in ER.SUITES] + ["p3-final", "p3-transitional"])
+        self.assertEqual(EP.TOTALS_STEPS, {"r0-" + n: e for n, e in ER.SUITES if e is not None})
 
 class EvidenceClass(unittest.TestCase):
     """Revision 28: PASS needs a successful run, verified cleanup and a complete summary; failed runs are DIAGNOSTIC;
@@ -744,7 +835,8 @@ class EvidenceClass(unittest.TestCase):
                  "deps failed": ({"logs/summary.json": json.dumps(full_summary())}, runstatus("tests", deps={"rc": 2, "clean": True})),
                  "cleanup unverified": ({"logs/summary.json": json.dumps(full_summary())}, runstatus("tests", tests={"rc": 0, "clean": False})),
                  "summary incomplete": ({"logs/summary.json": json.dumps(full_summary()[:5])}, runstatus("tests")),
-                 "exit 0 but a gating FAIL": ({"logs/summary.json": json.dumps(full_summary(**{"p3-final": "FAIL"}))}, runstatus("tests")),
+                 "workload exit 0 but a gating FAIL recorded": ({"logs/summary.json": json.dumps(full_summary(**{"p3-final": "FAIL"}))}, runstatus("tests")),
+                 "legitimate partial summary (runner stopped at first FAIL)": ({"logs/summary.json": json.dumps(full_summary(**{"r0-phase2": "FAIL"}))}, runstatus("tests", tests={"rc": 1, "clean": True})),
                  "audits FAIL": ({"logs/summary.json": json.dumps(full_summary(**{"r0-audits": "FAIL"}))}, runstatus("tests"))}
         for why, (files, rs) in cases.items():
             rc, text, cls, st, _ = self.run_main("tests", files, rs)
