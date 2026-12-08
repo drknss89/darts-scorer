@@ -1,0 +1,99 @@
+# PROPOSED (revisions 23-25, owner decision N2 = option C), NOT ACTIVE. Placement when separately approved:
+# .github/workflows/emulator-tests.yml on main. Credential-free: contents: read only; no id-token, no environment, no secrets,
+# no cloud authentication, no deployment. Manual dispatch only, from main, by drknss89, and only while the owner's
+# repository variable DARTS_EMULATOR_CI is exactly `enabled` (two keys: reviewed file on main + owner setting).
+# Every sandbox command goes through /opt/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
+# to a root-only file (never this public log), a hard time limit, fail-closed cleanup, and OFFLINE (own network +
+# mount namespace, isolation proved inside that namespace immediately before the workload) whenever package code runs.
+# Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled. Revision 28:
+# it is PASS only if every workload step exited 0 after verified cleanup and the summary is complete; otherwise it is
+# uploaded as DIAGNOSTIC (name and status.json) and never accepted as passing; timed-out/interrupted runs publish nothing.
+name: Emulator tests - R0 and P3 (credential-free)
+
+on:
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: darts-emulator-ci
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    if: ${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'drknss89' && vars.DARTS_EMULATOR_CI == 'enabled' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    steps:
+      - name: Trusted tools (this commit of main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          sparse-checkout: |
+            .github/ci
+            .github/ci-tests
+          persist-credentials: false
+      - name: Reviewed targets
+        id: t
+        run: python3 -I trusted/.github/ci/ci_targets.py tests trusted >> "$GITHUB_OUTPUT"
+      - name: Code under test (security-hardening-v1 at the reviewed commit)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.t.outputs.r0 }}
+          path: r0
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Trusted rules-test suite (infra/i4-review at the reviewed commit)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.t.outputs.i4 }}
+          path: i4
+          sparse-checkout: .github/rules-tests
+          persist-credentials: false
+      - name: Sandbox (root, trusted, before any third-party code)
+        id: sandbox
+        timeout-minutes: 5
+        run: >-
+          sudo bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
+          --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH"
+          --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4"
+      - name: Demonstrate credential isolation (online phase; fail closed)
+        timeout-minutes: 5
+        run: sudo bash /opt/darts-ci/ci_run.sh online iso-online 120 --show isolation -- python3 -I /opt/darts-ci/ci_isolation_check.py --config /opt/darts-ci/isolation.json
+      - name: Dependencies from reviewed lockfiles (online, lifecycle scripts never run, no package code)
+        timeout-minutes: 23
+        run: sudo bash /opt/darts-ci/ci_run.sh online deps 1200 -- python3 -I /opt/darts-ci/emulator_runner.py deps --locks /opt/darts-ci --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
+      - name: Chromium and Database emulator, reviewed sha256 + provenance verified before download (online, trusted code)
+        timeout-minutes: 18
+        run: sudo bash /opt/darts-ci/ci_run.sh online binaries 900 -- python3 -I /opt/darts-ci/fetch_binaries.py install /opt/darts-ci/targets.json --upstream /home/darts-test/w/i4/.github/rules-tests
+      - name: R0 and P3 (OFFLINE, isolation proved in the same namespace first; stops at the first failed test)
+        timeout-minutes: 93
+        run: sudo bash /opt/darts-ci/ci_run.sh offline tests 5400 -- python3 -I /opt/darts-ci/emulator_runner.py tests --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs
+      - name: Collect evidence (sandbox user, offline, allowlisted files only)
+        id: collect
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 5
+        run: sudo bash /opt/darts-ci/ci_run.sh offline collect 120 -- python3 -I /opt/darts-ci/evidence_collect.py tests /home/darts-test/w
+      - name: Verify cleanup of every started sandbox step (before any step that holds a runtime token)
+        id: clean
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 2
+        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py --status-json "$RUNNER_TEMP/run-status.json" --steps deps,binaries,tests
+      - name: Validate and publish evidence (runner user; nothing is echoed from the files)
+        id: ev
+        if: ${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          sudo cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
+          python3 -I /opt/darts-ci/evidence_publish.py tests "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence" --run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"
+      - name: Keep the validated evidence (14 days; the name and status.json state PASS or DIAGNOSTIC)
+        if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' && (steps.ev.outputs.class == 'pass' || steps.ev.outputs.class == 'diagnostic') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: emulator-tests-${{ steps.ev.outputs.class }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 14
+          if-no-files-found: error
