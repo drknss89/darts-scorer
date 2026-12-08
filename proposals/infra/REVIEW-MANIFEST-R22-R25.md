@@ -16,14 +16,15 @@
 | 28 | `ef5b9bd75361c71b2bb0350a1f2a9b6870d15ddf` (+ `b35ae01` checklist) | **R28:** inconclusive isolation and trusted-path evidence = UNVERIFIED; positive audit summaries; PASS/DIAGNOSTIC/excluded evidence classes |
 | 29 | `68d7f1d953c13e5b94ff346f5d7abdb88275f491` | **R29:** evidence summary consistency (duplicates, order, exit/count/failure consistency against the trusted runner) |
 | 30 | `ff9d26f86fc24d05f864a6587c9d83d271a74616` | **R30:** cross-filesystem-safe binary installation (staging on the destination's filesystem, verify staged bytes, atomic no-overwrite publication, cleanup) |
-| C1.1 | the commit containing this version (reported in issue #10) | **C1.1:** A1 incident 1 correction P1-P5: tools in /usr/lib/darts-ci, read-only preflight before any change, absolute commands + root execution closure, read-only system for every sandbox step (I15), partial-setup report |
+| C1.1 | `5422fcc6ade6f62569fdbb661ba99672bc855d5f` | **C1.1:** A1 incident 1 correction P1-P5: tools in /usr/lib/darts-ci, read-only preflight before any change, absolute commands + root execution closure, read-only system for every sandbox step (I15), partial-setup report |
+| C1.1 R2 | the commit containing this version (reported in issue #10) | **C1.1 R2:** H1 regression tests only (online invariant, hostile-home run, untrusted discovery input); security backlog H2–H5; runtime unchanged |
 
 **Other branches:**
 - `infra/i4-review` @ `1310b48e38b06633e71a4e92acbedf600c51e6a2` (I4 content; lockfile pending);
 - `security-hardening-v1` @ `e034d14d018d59546967451f1174e14528f357d8` (R0 target);
 - `main` @ `9ce2bc5d71baef48bd255a8602c17cb8d9090172`.
 
-**Diff ranges:** `c8604435..523396ac` (R22), `523396ac..50ce5866` (R23), `50ce5866..46c2cb97` (R24), `46c2cb97..ea91a5fe` (R25), `ea91a5fe..41d60b52` (R26), `41d60b52..aea3c32b` (R27), `21063a4f..ef5b9bd7` (R28), `b35ae010..68d7f1d9` (R29), `68d7f1d9..ff9d26f8` (R30), `ff9d26f8..<C1.1>` (C1.1; documents `a64b4e7`, `5a77033`, `2e9439c` in between).
+**Diff ranges:** `c8604435..523396ac` (R22), `523396ac..50ce5866` (R23), `50ce5866..46c2cb97` (R24), `46c2cb97..ea91a5fe` (R25), `ea91a5fe..41d60b52` (R26), `41d60b52..aea3c32b` (R27), `21063a4f..ef5b9bd7` (R28), `b35ae010..68d7f1d9` (R29), `68d7f1d9..ff9d26f8` (R30), `ff9d26f8..5422fcc6` (C1.1; documents `a64b4e7`, `5a77033`, `2e9439c` in between), `5422fcc6..<C1.1 R2>` (C1.1 R2).
 
 ## 2. Files to review (git blob SHA-1 = `git hash-object`; checked by `tests/test_ci_tests.py` Manifest)
 | Path (under `proposals/infra/`) | Blob | Lines | Role | Revisions |
@@ -53,7 +54,7 @@
 | `workflows/activation/schedules.diff` | `4652c0877ca5608fc80baa6a80be24fa6f3581c9` | 30 | two-key schedule activation (separate PR, not authorized) | 22 |
 | `c1/C1-REVIEW.md` | `93b2fbbdc4ed0df88987fd6d94830959def3131c` | 130 | C1 review materials: file table with sha256, gate, draft PR text, checklist, merge checks, E1/E2 conditions | 27 |
 | `c1/C1-review.diff` | `d87892316d6037db9b53c4c76845313fbddb9524` | 2559 | C1 placement diff against main 9ce2bc5 (review only) | 25 |
-| `tests/test_ci_tests.py` | `15ffaf446c3f656e295dbeecd06d22addfebae40` | 1277 | CI static + adversarial tests (103) | 23-25 |
+| `tests/test_ci_tests.py` | `b12dd4b0af42585f6c2162dd0ac451f485478b8e` | 1516 | CI static + adversarial tests (113) | 23-25 |
 | `tests/integration_ci_run.sh` | `76938628c4d99078f6cb31c95c5549a3d00d8aef` | 194 | opt-in local integration (root, throwaway container): 11 scenarios | 25 |
 | `tests/test_owner_r22.py` | `b0ef992f8c6a12d4bf4ec1180b16db78e380ffe0` | 117 | option B runner tests (15) | 22-23 |
 | `tests/test_lockfile.py` | `eb8f21bb2f85bda872b680a984269111ea1f048d` | 76 | lockfile tests (8) | 21-23 |
@@ -120,6 +121,7 @@
 | **R26-1** pgrep 0/1/other distinguished at the initial check, cleanup polling and the final check; no marker or publication on detection failure | `ci_lib.sh` (`procs_state`, `kill_and_verify`, `cleanup_marker`), `ci_run.sh`, `cleanup_verify.py` | `test_ci_tests.py` CiLib, Cleanup, `ci_run` static; integration I, J |
 | **R26-2** HTTPS + host/path allowlist on every redirect hop before connecting | `fetch_binaries.py` `download()` / `check_url()`, `http.client` single requests | `test_ci_tests.py` Binaries (multi-hop, 18 rejected targets never contacted, intermediate rejection, loop, no Location, 404, first URL) |
 | **R26-3** Chromium provenance investigation | plan §45.3 (report only) | n/a: decision for Ryan |
+| **C1.1 R2 / H1** online no-untrusted-code invariant | (tests only) | `test_ci_tests.py` OnlineInvariant (3), PostPackageTools (2), UntrustedDiscovery (5) |
 | **C1.1** hosted /opt 0777 (run 48165005558) and root PATH escalation | `trusted_path.py --ancestors-only`, `exec_trust.py`, `sandbox_fs.py`, `ci_isolation_check.py` I15, `ci_run.sh` (both modes namespaced, fd-4 pre-check), `ci_sandbox.sh` (preflight, stages), workflows (absolute commands) | `test_ci_tests.py` ExecTrust, SandboxFs, ReadOnlyCheck, C11Static, C11Diff, TrustedPath; `integration_ci_run.sh` L-Q (+A-K) |
 | **R30** cross-filesystem install (independent owner run: EXDEV) | `fetch_binaries.py` `install_one`, `download(stage_dir=…)`, `_publish_file`/`_publish_dir`, `sha256_file` | `test_ci_tests.py` CrossDevice (7), Binaries |
 | **R29** summary consistency against the trusted runner (duplicates, order, PASS/INFO exit, counts, FAIL consistency; partial DIAGNOSTIC kept) | `evidence_publish.py` `v_entry`, `v_summary`, `classify` (ORDER/TOTALS from `emulator_runner.SUITES`) | `test_ci_tests.py` SummaryConsistency (incl. runner round trip), EvidenceClass |
