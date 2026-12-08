@@ -3160,6 +3160,21 @@ function linkOptions(current, allowNew){
   return `<option value="">No stats</option>${people().map(p=>`<option value="${p.key}" ${p.key===current?"selected":""}>${p.me ? `Me (${esc(p.name)})` : esc(p.name)}</option>`).join("")}${allowNew ? `<option value="new">+ New guest player…</option>` : ""}`;
 }
 // Only seed the account on an untouched setup, never on an intentional No stats lineup.
+function restoreRematchLineup(pv){
+  const flat = pv.players.flatMap((p,k)=>p.bot ? [] : (p.members||[p]).map(m=>({ name:m.name, pid:m.pid||null, k })));
+  // Keep the original setup order when its name/profile pairs still match the match roster.
+  const remaining = flat.slice();
+  const ordered = settings.players.map((name,i)=>{
+    const pid = (settings.links||[])[i]||null;
+    const j = remaining.findIndex(m=>m.name===name && m.pid===pid);
+    return j<0 ? null : remaining.splice(j,1)[0];
+  });
+  const roster = ordered.every(Boolean) && !remaining.length ? ordered : flat;
+  Object.assign(settings, { players:roster.map(m=>m.name), links:roster.map(m=>m.pid), pids:roster.map(m=>m.pid),
+    teams:pv.teams && pv.players.length>1 ? String(pv.players.length) : "0",
+    teamOf:pv.teams && pv.players.length>1 ? roster.map(m=>m.k) : [],
+    bot:pv.players.find(p=>p.bot)?.bot||0 });
+}
 function seedInitialPlayer(){
   if(!meKey() || match || Array.isArray(settings.links) || settings.players.length!==2 || settings.players[0]!=="Home" || settings.players[1]!=="Away") return;
   setLink(0, meKey());
@@ -5928,10 +5943,8 @@ app.addEventListener("click", e=>{
     case "rematch": dialog = "rematch"; render(); break;
     case "rematchGo": {
       const pv = match;
-      Object.assign(settings, { game:pv.base||pv.game, inMode:pv.opts.inMode, outMode:pv.opts.outMode, points:pv.opts.points, lives:pv.opts.lives||3, hammerMode:pv.opts.hammerMode||"open", shRounds:pv.opts.shRounds||settings.shRounds, cuRounds:pv.opts.cuRounds||settings.cuRounds, sets:pv.opts.sets, legs:pv.opts.legs, players:pv.players.map(p=>p.name), firstThrow:d.ft });
-      if(pv.teams){ const flat = pv.players.flatMap((p,k)=>(p.members||[{ name:p.name }]).map(m=>({ name:m.name, k })));
-        Object.assign(settings, { players: flat.map(x=>x.name), teams: String(pv.players.length), teamOf: flat.map(x=>x.k) }); }
-      if(pv.players.some(p=>p.bot)) Object.assign(settings, { players: pv.players.filter(p=>!p.bot).map(p=>p.name), bot: pv.players.find(p=>p.bot).bot });
+      Object.assign(settings, { game:pv.base||pv.game, inMode:pv.opts.inMode, outMode:pv.opts.outMode, points:pv.opts.points, lives:pv.opts.lives||3, hammerMode:pv.opts.hammerMode||"open", shRounds:pv.opts.shRounds||settings.shRounds, cuRounds:pv.opts.cuRounds||settings.cuRounds, sets:pv.opts.sets, legs:pv.opts.legs, firstThrow:d.ft });
+      restoreRematchLineup(pv);
       dialog = null;
       startMatch(keepOf(pv.players)); break;
     }
