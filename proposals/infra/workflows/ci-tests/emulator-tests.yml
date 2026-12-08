@@ -1,10 +1,11 @@
-# PROPOSED (revision 24, owner decision N2 = option C), NOT ACTIVE. Placement when separately approved:
+# PROPOSED (revisions 23-25, owner decision N2 = option C), NOT ACTIVE. Placement when separately approved:
 # .github/workflows/emulator-tests.yml on main. Credential-free: contents: read only; no id-token, no environment, no secrets,
 # no cloud authentication, no deployment. Manual dispatch only, from main, by drknss89, and only while the owner's
 # repository variable DARTS_EMULATOR_CI is exactly `enabled` (two keys: reviewed file on main + owner setting).
 # Every sandbox command goes through /opt/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
-# to a root-only file (never this public log), and OFFLINE (own network + mount namespace) whenever package code
-# runs. Credential isolation is demonstrated before anything is installed and again inside the offline namespace.
+# to a root-only file (never this public log), a hard time limit, fail-closed cleanup, and OFFLINE (own network +
+# mount namespace, isolation proved inside that namespace immediately before the workload) whenever package code runs.
+# Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled.
 name: Emulator tests - R0 and P3 (credential-free)
 
 on:
@@ -20,7 +21,7 @@ jobs:
   tests:
     if: ${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'drknss89' && vars.DARTS_EMULATOR_CI == 'enabled' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 150
     permissions:
       contents: read
     steps:
@@ -52,37 +53,42 @@ jobs:
           persist-credentials: false
       - name: Sandbox (root, trusted, before any third-party code)
         id: sandbox
-        run: sudo bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w "$GITHUB_WORKSPACE/r0" "$GITHUB_WORKSPACE/i4"
+        timeout-minutes: 5
+        run: >-
+          sudo bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
+          --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH"
+          --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4"
       - name: Demonstrate credential isolation (online phase; fail closed)
-        run: sudo bash /opt/darts-ci/ci_run.sh online iso-online --show isolation -- python3 -I /opt/darts-ci/ci_isolation_check.py --runner-uid "$(id -u)" --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH" --tree /home/darts-test/w/r0 --tree /home/darts-test/w/i4
+        timeout-minutes: 5
+        run: sudo bash /opt/darts-ci/ci_run.sh online iso-online 120 --show isolation -- python3 -I /opt/darts-ci/ci_isolation_check.py --config /opt/darts-ci/isolation.json
       - name: Dependencies from reviewed lockfiles (online, lifecycle scripts never run, no package code)
-        run: sudo bash /opt/darts-ci/ci_run.sh online deps -- python3 -I /opt/darts-ci/emulator_runner.py deps --locks /opt/darts-ci --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
-      - name: Chromium and Database emulator, verified against independently reviewed sha256 (online, trusted code)
-        run: sudo bash /opt/darts-ci/ci_run.sh online binaries -- python3 -I /opt/darts-ci/fetch_binaries.py install /opt/darts-ci/targets.json
-      - name: Demonstrate offline isolation (fail closed)
-        run: sudo bash /opt/darts-ci/ci_run.sh offline iso-offline --show isolation -- python3 -I /opt/darts-ci/ci_isolation_check.py --runner-uid "$(id -u)" --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH" --tree /home/darts-test/w/r0 --tree /home/darts-test/w/i4 --offline
-      - name: R0 (rules, client suites, audits) and P3 (final, transitional), OFFLINE; stops at the first failed test
-        run: sudo bash /opt/darts-ci/ci_run.sh offline tests -- python3 -I /opt/darts-ci/emulator_runner.py tests --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs
+        timeout-minutes: 23
+        run: sudo bash /opt/darts-ci/ci_run.sh online deps 1200 -- python3 -I /opt/darts-ci/emulator_runner.py deps --locks /opt/darts-ci --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
+      - name: Chromium and Database emulator, reviewed sha256 + provenance verified before download (online, trusted code)
+        timeout-minutes: 18
+        run: sudo bash /opt/darts-ci/ci_run.sh online binaries 900 -- python3 -I /opt/darts-ci/fetch_binaries.py install /opt/darts-ci/targets.json --upstream /home/darts-test/w/i4/.github/rules-tests
+      - name: R0 and P3 (OFFLINE, isolation proved in the same namespace first; stops at the first failed test)
+        timeout-minutes: 93
+        run: sudo bash /opt/darts-ci/ci_run.sh offline tests 5400 -- python3 -I /opt/darts-ci/emulator_runner.py tests --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs
       - name: Collect evidence (sandbox user, offline, allowlisted files only)
         id: collect
         if: ${{ always() && steps.sandbox.outcome == 'success' }}
-        run: sudo bash /opt/darts-ci/ci_run.sh offline collect -- python3 -I /opt/darts-ci/evidence_collect.py tests /home/darts-test/w
-      - name: No sandbox process may remain (before any step that holds a runtime token)
-        id: kill
+        timeout-minutes: 5
+        run: sudo bash /opt/darts-ci/ci_run.sh offline collect 120 -- python3 -I /opt/darts-ci/evidence_collect.py tests /home/darts-test/w
+      - name: Verify cleanup of every started sandbox step (before any step that holds a runtime token)
+        id: clean
         if: ${{ always() && steps.sandbox.outcome == 'success' }}
-        run: |
-          sudo pkill -KILL -u darts-test || true
-          sleep 3
-          if pgrep -u darts-test >/dev/null; then echo "STOP: sandbox processes still running"; exit 1; fi
-          echo "no darts-test processes remain"
+        timeout-minutes: 2
+        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py
       - name: Validate and publish evidence (runner user; nothing is echoed from the files)
         id: ev
-        if: ${{ always() && steps.collect.outcome == 'success' && steps.kill.outcome == 'success' }}
+        if: ${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}
+        timeout-minutes: 2
         run: |
           sudo cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
           python3 -I /opt/darts-ci/evidence_publish.py tests "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence"
       - name: Keep the validated evidence (14 days)
-        if: ${{ always() && steps.ev.outcome == 'success' }}
+        if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: emulator-tests-${{ github.run_id }}-${{ github.run_attempt }}

@@ -4,6 +4,7 @@ empty environment (`sudo -u darts-test env -i HOME=... PATH=... LANG=C.UTF-8 JAV
 code. DEMONSTRATES credential isolation; any check that fails or cannot be performed stops the job (fail closed).
 
   ci_isolation_check.py --runner-uid N --deny PATH [--deny PATH ...] --tree DIR [--tree DIR ...] [--offline]
+  ci_isolation_check.py --config /opt/darts-ci/isolation.json [--offline]      (revision 25: root-owned parameters)
 Checks (each printed PASS/FAIL, never with a value):
   I1 environment: only HOME, PATH, LANG, JAVA_HOME (no GitHub/Actions/runner/cloud/token variables);
   I2 identity: not root, not the runner user, in none of sudo/adm/docker/lxd/systemd-journal; `sudo -n true` refused;
@@ -20,7 +21,7 @@ Checks (each printed PASS/FAIL, never with a value):
   (no DNS through a local daemon); in this mode I8/I9 are replaced by I10-I13.
 Exit 0 = isolation demonstrated; 1 = a check failed; 2 = a check could not be performed.
 """
-import argparse, grp, os, pwd, re, socket, stat, subprocess, sys
+import argparse, grp, json, os, pwd, re, socket, stat, subprocess, sys
 
 ALLOWED_ENV = {"HOME", "PATH", "LANG", "JAVA_HOME", "PWD", "SHLVL", "_", "LC_CTYPE"}
 BAD_GROUPS = {"sudo", "adm", "docker", "lxd", "systemd-journal", "wheel", "root"}
@@ -179,10 +180,17 @@ def check_offline(r, ifaddrs=None, tcp=None, udp=None, resolve=None, exists=os.p
     r.add("PASS" if not present else "FAIL", "I13 no local DNS or D-Bus daemon socket" + ("" if not present else " (%d present)" % len(present)))
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(); ap.add_argument("--runner-uid", type=int, required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("--runner-uid", type=int); ap.add_argument("--config")
     ap.add_argument("--deny", action="append", default=[]); ap.add_argument("--tree", action="append", default=[])
     ap.add_argument("--offline", action="store_true")
     a = ap.parse_args(argv); r = R()
+    if a.config:
+        try:
+            with open(a.config) as f: c = json.load(f)
+            a.runner_uid, a.deny, a.tree = int(c["runner_uid"]), list(c["deny"]), list(c["trees"])
+        except (OSError, ValueError, KeyError, TypeError):
+            print("RESULT: UNVERIFIED (credential isolation NOT demonstrated: stop)"); return 2
+    if a.runner_uid is None: print("RESULT: UNVERIFIED (credential isolation NOT demonstrated: stop)"); return 2
     check_env(r, os.environ); check_identity(r, a.runner_uid); check_processes(r); check_denied(r, a.deny); check_docker(r)
     check_cred_files(r, os.path.expanduser("~")); check_trees(r, a.tree); check_trusted(r)
     if a.offline: check_offline(r)

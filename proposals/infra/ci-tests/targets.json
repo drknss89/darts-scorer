@@ -1,5 +1,5 @@
 {
-  "_comment": "Revision 24 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: set only after the prepare run AND an independent sha256 computed by the owner in his own environment match; null = the tests workflow refuses to run (no trust on first use). binary_hosts: [to confirm against the prepare run's discovered URLs].",
+  "_comment": "Revisions 24-25 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: null = the tests workflow refuses to run (no trust on first use). Each entry needs sha256 + size and provenance: upstream-package (checksum published inside the pinned firebase-tools package) or none + a recorded owner risk acceptance (issue-10#<comment id>); two matching downloads are NOT treated as authenticity. binary_hosts: [to confirm against the prepare run].",
   "r0_sha": "e034d14d018d59546967451f1174e14528f357d8",
   "i4_base_sha": "1310b48e38b06633e71a4e92acbedf600c51e6a2",
   "i4_test_sha": null,

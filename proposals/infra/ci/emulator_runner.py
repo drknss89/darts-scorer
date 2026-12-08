@@ -268,7 +268,9 @@ def parse_dry_run(text, home):
             cur["dest"] = os.path.relpath(p, home); continue
         m = URL.match(line)
         if m and "dest" in cur and cur["name"].startswith("chromium"):
-            out.append({"name": cur["name"], "kind": "zip", "url": m.group(1), "dest": cur["dest"]}); cur = None
+            # revision 25: no authenticated upstream checksum is known for these builds -> needs owner risk acceptance
+            out.append({"name": cur["name"], "kind": "zip", "url": m.group(1), "dest": cur["dest"],
+                        "provenance": {"type": "none", "risk_acceptance": None}}); cur = None
     if not out: raise Stop(EXIT_FAIL, "no Chromium download found in the dry run")
     return out
 
@@ -281,7 +283,15 @@ def emulator_entry(rt):
         url, rel = d["remoteUrl"], d["downloadPathRelativeToCacheDir"]
     except (OSError, ValueError, KeyError, TypeError): raise Stop(EXIT_FAIL, "Database emulator download description not found")
     if not isinstance(url, str) or not isinstance(rel, str): raise Stop(EXIT_FAIL, "malformed emulator description")
-    return {"name": "database-emulator", "kind": "file", "url": url, "dest": ".cache/firebase/emulators/" + os.path.basename(rel)}
+    with open(os.path.join(rt, "node_modules", "firebase-tools", "package.json")) as f: ver = json.load(f).get("version")
+    e = {"name": "database-emulator", "kind": "file", "url": url, "dest": ".cache/firebase/emulators/" + os.path.basename(rel)}
+    # revision 25: prefer a sha256 published inside the pinned firebase-tools package (authenticated through the
+    # reviewed lockfile's sha512 of that tarball). [key name to confirm in the first prepare run; md5 is not accepted]
+    for key in ("expectedChecksumSHA256", "expectedChecksumSha256", "sha256"):
+        v = d.get(key)
+        if isinstance(v, str) and re.fullmatch(r"[0-9a-fA-F]{64}", v):
+            return dict(e, upstream_sha256=v.lower(), provenance={"type": "upstream-package", "package": "firebase-tools@%s" % ver, "field": "database." + key})
+    return dict(e, provenance={"type": "none", "risk_acceptance": None})
 
 def mode_discover(a):
     """OFFLINE (package code runs here, without network): ask the pinned Playwright where Chromium comes from."""

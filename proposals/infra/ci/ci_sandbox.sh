@@ -2,7 +2,9 @@
 # Proposed location: .github/ci/ci_sandbox.sh on main (revision 23, option C). Run ONCE per job with sudo, by trusted
 # code, BEFORE any third-party code. Creates the isolation the credential-free emulator jobs rely on; it does not
 # prove it (ci_isolation_check.py does, as the sandbox user, and the job stops if it cannot).
-#   sudo bash ci_sandbox.sh <runner-user> <trusted-checkout> <dest> <src>...   (each src directory is copied into <dest>)
+#   sudo bash ci_sandbox.sh <runner-user> <trusted-checkout> <dest> --deny PATH... --src DIR...
+#   (each --src directory is copied into <dest>; --deny paths must be unreadable to the sandbox user. Revision 25: the
+#    isolation parameters are written to /opt/darts-ci/isolation.json, root-owned, for the in-namespace pre-check.)
 # 1. a NEW unprivileged user darts-test: not in sudo/adm/docker/lxd/systemd-journal, no sudo rule;
 # 2. the runner's home (workspace, _temp with the event payload, tool caches) made unreadable to other users;
 # 3. production endpoints of the app sinkholed in /etc/hosts for the whole job (the tests need none of them);
@@ -12,6 +14,14 @@
 #    command output; the trees under test copied to <dest> owned by darts-test (data only).
 set -euo pipefail
 RUNNER="$1"; TCI="$2"; DEST="$3"; shift 3
+DENY=(); SRC=(); mode=""
+for a in "$@"; do
+  case "$a" in
+    --deny) mode=deny;; --src) mode=src;;
+    *) if [ "$mode" = deny ]; then DENY+=("$a"); elif [ "$mode" = src ]; then SRC+=("$a"); else echo "STOP: usage"; exit 2; fi;;
+  esac
+done
+[ "${#DENY[@]}" -ge 1 ] && [ "${#SRC[@]}" -ge 1 ] || { echo "STOP: --deny and --src are required"; exit 2; }
 U=darts-test
 [ "$(id -u)" = 0 ] || { echo "STOP: must run as root"; exit 2; }
 if id "$U" >/dev/null 2>&1; then echo "STOP: user $U already exists"; exit 2; fi
@@ -35,9 +45,14 @@ put "$TCI/.github/ci-tests/targets.json" targets.json
 [ -e "$TCI/.github/ci-tests/r0/package-lock.json" ] && put "$TCI/.github/ci-tests/r0/package-lock.json" r0-package-lock.json
 [ -e "$TCI/.github/ci-tests/requirements.txt" ] && put "$TCI/.github/ci-tests/requirements.txt" requirements.txt
 install -d -o root -g root -m 0700 /var/lib/darts-ci
+TREES=(); for src in "${SRC[@]}"; do TREES+=("$DEST/$(basename "$src")"); done
+python3 -I -c 'import json, sys; u, n = int(sys.argv[1]), int(sys.argv[2]); a = sys.argv[3:]
+json.dump({"runner_uid": u, "deny": a[:n], "trees": a[n:]}, open("/opt/darts-ci/isolation.json", "x"), indent=1)' \
+  "$(id -u "$RUNNER")" "${#DENY[@]}" "${DENY[@]}" "${TREES[@]}"
+chown root:root /opt/darts-ci/isolation.json; chmod 0644 /opt/darts-ci/isolation.json
 python3 -I /opt/darts-ci/trusted_path.py /opt/darts-ci
 install -d -o "$U" -g "$U" -m 0700 "$DEST"
-for src in "$@"; do
+for src in "${SRC[@]}"; do
   name="$(basename "$src")"
   [ -e "$DEST/$name" ] && { echo "STOP: $DEST/$name exists"; exit 2; }
   cp -a "$src" "$DEST/$name"; chown -R "$U:$U" "$DEST/$name"

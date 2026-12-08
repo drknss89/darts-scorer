@@ -84,7 +84,7 @@ def v_requirements(text):
     if sensitive(body[0]) or len(body[0]) > 200: raise Reject("bad header")
     if not body[1:] or not all(REQ.match(l) for l in body[1:]): raise Reject("bad requirement line")
 
-BIN_KEYS = {"name", "kind", "url", "dest", "sha256", "size"}
+BIN_KEYS = {"name", "kind", "url", "dest", "sha256", "size", "provenance"}
 def v_binaries(text):
     s = sensitive(text)
     if s: raise Reject(s)
@@ -97,6 +97,11 @@ def v_binaries(text):
         if not (isinstance(e["sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", e["sha256"]) and type(e["size"]) is int): raise Reject("bad hash/size")
         for k in ("name", "kind", "url", "dest"):
             if not (isinstance(e[k], str) and re.fullmatch(r"[A-Za-z0-9:/._-]{1,200}", e[k])): raise Reject("bad %s" % k)
+        p = e["provenance"]
+        ok = isinstance(p, dict) and ((p.get("type") == "none" and set(p) == {"type", "risk_acceptance"} and p["risk_acceptance"] is None) or
+                                      (p.get("type") == "upstream-package" and set(p) == {"type", "package", "field"} and
+                                       re.fullmatch(r"firebase-tools@\d+\.\d+\.\d+", str(p["package"])) and re.fullmatch(r"database\.[A-Za-z0-9]{1,40}", str(p["field"]))))
+        if not ok: raise Reject("bad provenance")
 
 def validators(pinned):
     return {"logs/summary.json": lambda t: v_summary(t, "tests"),

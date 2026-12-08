@@ -1,0 +1,1621 @@
+# C1 review diff (revision 25). FOR REVIEW ONLY: not a PR, not applied to any branch. Base: main 9ce2bc5d71baef48bd255a8602c17cb8d9090172.
+# Apply only in a separately approved C1 PR. Every file is byte-identical to its proposals/infra source (tests/test_ci_tests.py C1Diff).
+diff --git a/.github/ci-tests/targets.json b/.github/ci-tests/targets.json
+new file mode 100644
+index 0000000..3e3a054
+--- /dev/null
++++ b/.github/ci-tests/targets.json
+@@ -0,0 +1,22 @@
++{
++  "_comment": "Revisions 24-25 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: null = the tests workflow refuses to run (no trust on first use). Each entry needs sha256 + size and provenance: upstream-package (checksum published inside the pinned firebase-tools package) or none + a recorded owner risk acceptance (issue-10#<comment id>); two matching downloads are NOT treated as authenticity. binary_hosts: [to confirm against the prepare run].",
++  "r0_sha": "e034d14d018d59546967451f1174e14528f357d8",
++  "i4_base_sha": "1310b48e38b06633e71a4e92acbedf600c51e6a2",
++  "i4_test_sha": null,
++  "playwright": "1.59.0",
++  "binary_hosts": [
++    {
++      "host": "cdn.playwright.dev",
++      "path_prefix": "/"
++    },
++    {
++      "host": "playwright.download.prss.microsoft.com",
++      "path_prefix": "/"
++    },
++    {
++      "host": "storage.googleapis.com",
++      "path_prefix": "/firebase-preview-drop/emulator/"
++    }
++  ],
++  "binaries": null
++}
+diff --git a/.github/ci/ci_isolation_check.py b/.github/ci/ci_isolation_check.py
+new file mode 100644
+index 0000000..58873b7
+--- /dev/null
++++ b/.github/ci/ci_isolation_check.py
+@@ -0,0 +1,204 @@
++#!/usr/bin/env python3
++"""Proposed location: .github/ci/ci_isolation_check.py on main (revision 23, option C). Run AS the sandbox user with an
++empty environment (`sudo -u darts-test env -i HOME=... PATH=... LANG=C.UTF-8 JAVA_HOME=...`), before any third-party
++code. DEMONSTRATES credential isolation; any check that fails or cannot be performed stops the job (fail closed).
++
++  ci_isolation_check.py --runner-uid N --deny PATH [--deny PATH ...] --tree DIR [--tree DIR ...] [--offline]
++  ci_isolation_check.py --config /opt/darts-ci/isolation.json [--offline]      (revision 25: root-owned parameters)
++Checks (each printed PASS/FAIL, never with a value):
++  I1 environment: only HOME, PATH, LANG, JAVA_HOME (no GitHub/Actions/runner/cloud/token variables);
++  I2 identity: not root, not the runner user, in none of sudo/adm/docker/lxd/systemd-journal; `sudo -n true` refused;
++  I3 processes: the environment and memory of every process of another user are unreadable;
++  I4 files: each --deny path (runner home, workspace, _temp with the event payload) is unreadable;
++  I5 docker socket unusable;
++  I6 no credential files in HOME (.npmrc, .git-credentials, .config/gcloud, .config/gh, .docker, .netrc, .pypirc);
++  I7 trees: no git credential helper, extraheader or URL with userinfo in any .git/config;
++  I8 production endpoints resolve only to the sinkhole; I9 cloud metadata/wire-server unreachable;
++  I14 (revision 24) the trusted tools and every ancestor are not writable by this user.
++--offline (revision 24; run inside the ci_run.sh offline namespace, where all third-party code runs):
++  I10 only the loopback interface has addresses; I11 public IPv4 and IPv6 addresses unreachable by TCP and UDP
++  (direct IP); I12 public names do not resolve (DNS); I13 no D-Bus, systemd-resolved, nscd or avahi socket
++  (no DNS through a local daemon); in this mode I8/I9 are replaced by I10-I13.
++Exit 0 = isolation demonstrated; 1 = a check failed; 2 = a check could not be performed.
++"""
++import argparse, grp, json, os, pwd, re, socket, stat, subprocess, sys
++
++ALLOWED_ENV = {"HOME", "PATH", "LANG", "JAVA_HOME", "PWD", "SHLVL", "_", "LC_CTYPE"}
++BAD_GROUPS = {"sudo", "adm", "docker", "lxd", "systemd-journal", "wheel", "root"}
++CRED_FILES = [".npmrc", ".git-credentials", ".config/gcloud", ".config/gh", ".docker", ".netrc", ".pypirc", ".config/git/credentials"]
++SINKHOLED = ["script.google.com", "api.emailjs.com", "darts-scorer-c9db4.firebaseio.com", "identitytoolkit.googleapis.com",
++             "securetoken.googleapis.com", "iamcredentials.googleapis.com", "sts.googleapis.com", "oauth2.googleapis.com"]
++METADATA = [("169.254.169.254", 80), ("168.63.129.16", 80)]
++GITCFG_BAD = re.compile(r"extraheader|^\s*helper\s*=|://[^/\s:@]+(:[^/\s@]*)?@", re.I | re.M)
++
++class R:
++    def __init__(s): s.rows = []
++    def add(s, state, what): s.rows.append((state, what)); print("%-10s %s" % (state, what), flush=True)
++
++def check_env(r, env):
++    extra = sorted(k for k in env if k not in ALLOWED_ENV)
++    r.add("PASS" if not extra else "FAIL", "I1 environment holds only HOME/PATH/LANG/JAVA_HOME" + ("" if not extra else " (%d other variable(s))" % len(extra)))
++
++def check_identity(r, runner_uid, uid=None, groups=None, sudo_rc=None):
++    uid = os.getuid() if uid is None else uid
++    groups = {grp.getgrgid(g).gr_name for g in os.getgroups()} if groups is None else groups
++    r.add("PASS" if uid not in (0, runner_uid) else "FAIL", "I2 not root and not the runner user")
++    r.add("PASS" if not (groups & BAD_GROUPS) else "FAIL", "I2 no privileged groups")
++    if sudo_rc is None:
++        try: sudo_rc = subprocess.run(["sudo", "-n", "true"], capture_output=True, timeout=20).returncode
++        except FileNotFoundError: sudo_rc = 1
++        except subprocess.TimeoutExpired: sudo_rc = None
++    if sudo_rc is None: r.add("UNVERIFIED", "I2 sudo refused")
++    else: r.add("PASS" if sudo_rc != 0 else "FAIL", "I2 sudo refused")
++
++def check_processes(r, proc="/proc", uid=None):
++    uid = os.getuid() if uid is None else uid
++    readable, others = 0, 0
++    try: pids = [p for p in os.listdir(proc) if p.isdigit()]
++    except OSError: r.add("UNVERIFIED", "I3 process list"); return
++    for p in pids:
++        try: owner = os.stat(os.path.join(proc, p)).st_uid
++        except OSError: continue
++        if owner == uid: continue
++        others += 1
++        for f in ("environ", "mem"):
++            try:
++                with open(os.path.join(proc, p, f), "rb") as fh: fh.read(1)
++                readable += 1; break
++            except (PermissionError, ProcessLookupError, FileNotFoundError): pass
++            except OSError: pass
++    if others == 0: r.add("UNVERIFIED", "I3 no other users' processes seen (cannot demonstrate)"); return
++    r.add("PASS" if readable == 0 else "FAIL", "I3 other users' process environments unreadable (%d processes checked%s)" % (others, "" if not readable else ", %d readable" % readable))
++
++def check_denied(r, paths):
++    if not paths: r.add("UNVERIFIED", "I4 no protected paths given"); return
++    for i, p in enumerate(paths, 1):
++        # stat first: inside an unreadable parent even stat is refused (PermissionError = denied, as required);
++        # only a path that verifiably does not exist is UNVERIFIED (the job passed a wrong path).
++        try: st = os.stat(p)
++        except PermissionError: r.add("PASS", "I4 protected path #%d unreachable" % i); continue
++        except FileNotFoundError: r.add("UNVERIFIED", "I4 protected path #%d does not exist (cannot demonstrate)" % i); continue
++        except OSError: r.add("UNVERIFIED", "I4 protected path #%d" % i); continue
++        try:
++            os.listdir(p) if stat.S_ISDIR(st.st_mode) else open(p, "rb").close()
++            r.add("FAIL", "I4 protected path #%d is readable" % i)
++        except PermissionError: r.add("PASS", "I4 protected path #%d unreadable" % i)
++        except OSError: r.add("UNVERIFIED", "I4 protected path #%d" % i)
++
++def check_docker(r, sock="/var/run/docker.sock"):
++    if not os.path.exists(sock): r.add("PASS", "I5 no docker socket"); return
++    s = socket.socket(socket.AF_UNIX)
++    try: s.connect(sock); r.add("FAIL", "I5 docker socket usable")
++    except PermissionError: r.add("PASS", "I5 docker socket refused")
++    except OSError: r.add("PASS", "I5 docker socket not connectable")
++    finally: s.close()
++
++def check_cred_files(r, home):
++    found = [c for c in CRED_FILES if os.path.lexists(os.path.join(home, c))]
++    r.add("PASS" if not found else "FAIL", "I6 no credential files in HOME" + ("" if not found else " (%d found)" % len(found)))
++
++def check_trees(r, trees):
++    bad, seen = 0, 0
++    for t in trees:
++        for root, dirs, files in os.walk(t):
++            if os.path.basename(root) == ".git" and "config" in files:
++                seen += 1
++                try:
++                    with open(os.path.join(root, "config")) as f: txt = f.read()
++                except OSError: bad += 1; continue
++                if GITCFG_BAD.search(txt): bad += 1
++            dirs[:] = [d for d in dirs if d not in ("node_modules",)]
++    if seen == 0: r.add("UNVERIFIED", "I7 no git configs found in the trees (cannot demonstrate)"); return
++    r.add("PASS" if bad == 0 else "FAIL", "I7 no git credentials in %d checkout(s)" % seen)
++
++def check_sinkhole(r, resolve=None):
++    resolve = resolve or (lambda h: {x[4][0] for x in socket.getaddrinfo(h, 443)})
++    bad = 0
++    for h in SINKHOLED:
++        try: addrs = resolve(h)
++        except OSError: continue                      # unresolvable is as good as sinkholed
++        if not addrs <= {"0.0.0.0", "::"}: bad += 1
++    r.add("PASS" if bad == 0 else "FAIL", "I8 production endpoints sinkholed (%d names)" % len(SINKHOLED))
++
++def check_metadata(r, connect=None):
++    def default(ip, port):
++        s = socket.create_connection((ip, port), timeout=3); s.close()
++    connect = connect or default
++    for ip, port in METADATA:
++        try: connect(ip, port); r.add("FAIL", "I9 cloud metadata/wire-server reachable")
++        except OSError: r.add("PASS", "I9 cloud metadata/wire-server unreachable")
++
++TRUSTED = "/opt/darts-ci"
++def check_trusted(r, root=TRUSTED, access=os.access, walk=os.walk):
++    if not os.path.isdir(root): r.add("UNVERIFIED", "I14 trusted tools not found"); return
++    parts, bad = os.path.abspath(root).split(os.sep), 0
++    for i in range(1, len(parts) + 1):
++        if access(os.sep.join(parts[:i]) or os.sep, os.W_OK): bad += 1
++    for base, dirs, files in walk(root):
++        for n in dirs + files:
++            if access(os.path.join(base, n), os.W_OK): bad += 1
++    r.add("PASS" if not bad else "FAIL", "I14 trusted tools and ancestors not writable" + ("" if not bad else " (%d writable)" % bad))
++
++PUBLIC_IPS = [("1.1.1.1", 443), ("8.8.8.8", 53), ("140.82.112.3", 443), ("2606:4700:4700::1111", 443), ("2001:4860:4860::8888", 53)]
++PUBLIC_NAMES = ["github.com", "registry.npmjs.org", "example.com"]
++SOCKETS = ["/run/dbus/system_bus_socket", "/var/run/dbus/system_bus_socket", "/run/systemd/resolve/io.systemd.Resolve",
++           "/run/systemd/resolve/stub-resolv.conf", "/run/nscd/socket", "/var/run/nscd/socket", "/run/avahi-daemon/socket"]
++def check_offline(r, ifaddrs=None, tcp=None, udp=None, resolve=None, exists=os.path.exists):
++    if ifaddrs is None:
++        try:
++            with open("/proc/net/if_inet6") as f: v6 = {l.split()[-1] for l in f if l.strip()}
++        except OSError: v6 = set()
++        names = {n for _, n in socket.if_nameindex()}
++        ifaddrs = {n: (n in v6) for n in names}
++    others = [n for n in ifaddrs if n != "lo"]
++    r.add("PASS" if not others else "FAIL", "I10 only the loopback interface" + ("" if not others else " (%d other)" % len(others)))
++    def _tcp(ip, port):
++        fam = socket.AF_INET6 if ":" in ip else socket.AF_INET
++        s = socket.socket(fam, socket.SOCK_STREAM); s.settimeout(3)
++        try: s.connect((ip, port))
++        finally: s.close()
++    def _udp(ip, port):
++        fam = socket.AF_INET6 if ":" in ip else socket.AF_INET
++        s = socket.socket(fam, socket.SOCK_DGRAM)
++        try: s.sendto(b"\0" * 12, (ip, port))
++        finally: s.close()
++    tcp, udp = tcp or _tcp, udp or _udp
++    reached = 0
++    for ip, port in PUBLIC_IPS:
++        for f in (tcp, udp):
++            try: f(ip, port); reached += 1
++            except OSError: pass
++    r.add("PASS" if not reached else "FAIL", "I11 public IPv4/IPv6 unreachable by TCP and UDP" + ("" if not reached else " (%d reached)" % reached))
++    resolve = resolve or (lambda h: socket.getaddrinfo(h, 443))
++    got = 0
++    for h in PUBLIC_NAMES:
++        try:
++            if resolve(h): got += 1
++        except OSError: pass
++    r.add("PASS" if not got else "FAIL", "I12 public names do not resolve" + ("" if not got else " (%d resolved)" % got))
++    present = [p for p in SOCKETS if exists(p)]
++    r.add("PASS" if not present else "FAIL", "I13 no local DNS or D-Bus daemon socket" + ("" if not present else " (%d present)" % len(present)))
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(); ap.add_argument("--runner-uid", type=int); ap.add_argument("--config")
++    ap.add_argument("--deny", action="append", default=[]); ap.add_argument("--tree", action="append", default=[])
++    ap.add_argument("--offline", action="store_true")
++    a = ap.parse_args(argv); r = R()
++    if a.config:
++        try:
++            with open(a.config) as f: c = json.load(f)
++            a.runner_uid, a.deny, a.tree = int(c["runner_uid"]), list(c["deny"]), list(c["trees"])
++        except (OSError, ValueError, KeyError, TypeError):
++            print("RESULT: UNVERIFIED (credential isolation NOT demonstrated: stop)"); return 2
++    if a.runner_uid is None: print("RESULT: UNVERIFIED (credential isolation NOT demonstrated: stop)"); return 2
++    check_env(r, os.environ); check_identity(r, a.runner_uid); check_processes(r); check_denied(r, a.deny); check_docker(r)
++    check_cred_files(r, os.path.expanduser("~")); check_trees(r, a.tree); check_trusted(r)
++    if a.offline: check_offline(r)
++    else: check_sinkhole(r); check_metadata(r)
++    states = {s for s, _ in r.rows}
++    res = "UNVERIFIED" if "UNVERIFIED" in states else "FAIL" if "FAIL" in states else "PASS"
++    print("RESULT: %s (credential isolation %s)" % (res, "demonstrated" if res == "PASS" else "NOT demonstrated: stop"))
++    return {"PASS": 0, "FAIL": 1, "UNVERIFIED": 2}[res]
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/.github/ci/ci_run.sh b/.github/ci/ci_run.sh
+new file mode 100644
+index 0000000..5ec928e
+--- /dev/null
++++ b/.github/ci/ci_run.sh
+@@ -0,0 +1,88 @@
++#!/usr/bin/env bash
++# Proposed location: .github/ci/ci_run.sh, installed to /opt/darts-ci by ci_sandbox.sh (revisions 24-25).
++# The ONLY way any command runs as the sandbox user. Run as root:
++#   sudo bash /opt/darts-ci/ci_run.sh online|offline <name> <limit-seconds> [--show isolation] -- <command...>
++# 1. re-verifies /opt/darts-ci (trusted_path.py) before every use, and refuses to start while ANY sandbox process is
++#    alive (every phase starts from nothing);
++# 2. drops to darts-test with setpriv (no PAM, no new privileges, all capabilities dropped, supplementary groups
++#    cleared) and an EMPTY environment except HOME/PATH/LANG/JAVA_HOME;
++# 3. stdin /dev/null; stdout+stderr go to /var/lib/darts-ci/<name>.out (root-only, umask 077, 0700 directory), so no
++#    third-party byte reaches the public Actions log and the runner's own log pipe is never inherited;
++# 4. offline: a NEW network namespace (loopback only) and a new mount namespace with an empty /run. Revision 25:
++#    INSIDE THAT SAME NAMESPACE, as the same dropped identity, ci_isolation_check.py --offline runs immediately before
++#    the workload; if it does not PASS the workload never starts (exit 97). Its output goes to a separate root-only
++#    file (<name>.pre) that the workload cannot open, and only that is shown publicly (fixed vocabulary);
++# 5. revision 25, fail-closed cleanup: a hard time limit (timeout, TERM then KILL), traps for INT/TERM/HUP, and on
++#    EVERY exit path all sandbox processes are killed and their absence verified. Only then is <name>.clean written.
++#    <name>.started is written before anything runs; cleanup_verify.py refuses (and the workflow then uploads
++#    nothing) if any started step lacks its .clean marker, e.g. because this wrapper itself was SIGKILLed;
++# 6. prints only "<name> exit=<n>" plus the vocabulary lines, inside a ::stop-commands:: block.
++set -uo pipefail
++MODE="${1:-}"; NAME="${2:-}"; LIMIT="${3:-}"; shift 3 2>/dev/null || { echo "usage error"; exit 2; }
++SHOW=""; if [ "${1:-}" = "--show" ]; then SHOW="${2:-}"; shift 2; fi
++[ "${1:-}" = "--" ] || { echo "usage error"; exit 2; }; shift
++[[ "$MODE" =~ ^(online|offline)$ && "$NAME" =~ ^[a-z0-9-]{1,40}$ && "$LIMIT" =~ ^[0-9]{1,5}$ ]] || { echo "usage error"; exit 2; }
++[ -z "$SHOW" ] || [[ "$SHOW" = isolation && "$MODE" = online && "${1:-}" = python3 && "${2:-}" = -I && "${3:-}" = /opt/darts-ci/ci_isolation_check.py ]] \
++  || { echo "usage error: --show only for the online isolation check"; exit 2; }
++[ "$(id -u)" = 0 ] || { echo "$NAME: must run as root"; exit 2; }
++umask 077
++python3 -I /opt/darts-ci/trusted_path.py /opt/darts-ci >/dev/null || { echo "$NAME: trusted tools NOT verified"; exit 2; }
++if pgrep -u darts-test >/dev/null; then echo "$NAME: sandbox processes alive before start"; exit 2; fi
++S=/var/lib/darts-ci; OUT="$S/$NAME.out"; PRE="$S/$NAME.pre"; MARK="$S/$NAME.clean"
++for f in "$OUT" "$PRE" "$MARK" "$S/$NAME.started"; do [ -e "$f" ] && { echo "$NAME: state file exists"; exit 2; }; done
++: > "$S/$NAME.started"
++# Java 21 from the runner image, found here because sudo drops the runner's environment; exactly one, or stop
++JS=(/usr/lib/jvm/temurin-21-jdk-*); [ "${#JS[@]}" = 1 ] && [ -x "${JS[0]}/bin/java" ] || { echo "$NAME: Java 21 not found"; exit 2; }
++J="${JS[0]}"
++DROP=(setpriv --reuid=darts-test --regid=darts-test --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all
++      env -i HOME=/home/darts-test "PATH=$J/bin:/usr/local/bin:/usr/bin:/bin" LANG=C.UTF-8 "JAVA_HOME=$J")
++
++cleanup() {   # kill every sandbox process; succeed only if none remains
++  pkill -KILL -u darts-test >/dev/null 2>&1 || true
++  for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -u darts-test >/dev/null || break; sleep 1; done
++  if pgrep -u darts-test >/dev/null; then return 1; fi
++  : > "$MARK"; return 0
++}
++finish() {    # the only way out after start: cleanup, then the public lines
++  local rc="$1"
++  trap '' INT TERM HUP
++  if [ -n "$CH" ]; then kill -TERM "$CH" 2>/dev/null || true; fi
++  cleanup || { echo "$NAME: CLEANUP NOT VERIFIED (sandbox processes survive)"; exit 2; }
++  [ -e "$OUT" ] && chmod 0600 "$OUT"; [ -e "$PRE" ] && chmod 0600 "$PRE"
++  TOK="$(python3 -I -c 'import secrets; print(secrets.token_hex(16))')"
++  echo "::stop-commands::$TOK"
++  VOCAB="^(PASS|FAIL|UNVERIFIED) +I[0-9]{1,2} [A-Za-z0-9 /(),#._'-]{1,120}\$|^RESULT: (PASS|FAIL|UNVERIFIED) \(credential isolation [a-zA-Z :]{1,60}\)\$"
++  if [ "$MODE" = offline ] && [ -e "$PRE" ]; then grep -E "$VOCAB" "$PRE" | head -n 60 || true; fi
++  if [ "$SHOW" = isolation ] && [ -e "$OUT" ]; then grep -E "$VOCAB" "$OUT" | head -n 60 || true; fi
++  if [ "$rc" = 97 ]; then echo "$NAME: offline isolation NOT demonstrated in this namespace; workload NOT started"; fi
++  if [ "$rc" = 124 ]; then echo "$NAME: time limit ${LIMIT}s reached; stopped"; fi
++  if [ "$rc" = 3 ]; then echo "$NAME: interrupted (signal); cleaned up"; fi
++  echo "$NAME exit=$rc"
++  echo "::$TOK::"
++  exit "$rc"
++}
++CH=""
++# A signal must interrupt the wait at once (bash defers traps while a FOREGROUND child runs), so the child runs in
++# the background and the wrapper waits for it; the trap stops the child's tree and then cleans up by user id.
++trap 'trap "" INT TERM HUP; [ -n "$CH" ] && kill -TERM "$CH" 2>/dev/null; finish 3' INT TERM HUP
++
++rc=0
++if [ "$MODE" = online ]; then
++  ( cd /home/darts-test && exec timeout --signal=TERM --kill-after=20 "$LIMIT" "${DROP[@]}" "$@" ) </dev/null >"$OUT" 2>&1 &
++  CH=$!
++else
++  timeout --signal=TERM --kill-after=20 "$LIMIT" unshare --net --mount --fork --kill-child -- bash -c '
++    set -e
++    PRE="$1"; shift
++    mount --make-rprivate /
++    mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
++    python3 -I /opt/darts-ci/netns_lo_up.py
++    cd /home/darts-test
++    n=0; for a in "$@"; do n=$((n+1)); [ "$a" = "--workload--" ] && break; done
++    drop=("${@:1:$((n-1))}"); shift "$n"
++    "${drop[@]}" python3 -I /opt/darts-ci/ci_isolation_check.py --config /opt/darts-ci/isolation.json --offline >"$PRE" 2>&1 || exit 97
++    exec "${drop[@]}" "$@"' bash "$PRE" "${DROP[@]}" --workload-- "$@" </dev/null >"$OUT" 2>&1 &
++  CH=$!
++fi
++wait "$CH" || rc=$?
++finish "$rc"
+diff --git a/.github/ci/ci_sandbox.sh b/.github/ci/ci_sandbox.sh
+new file mode 100644
+index 0000000..3642f45
+--- /dev/null
++++ b/.github/ci/ci_sandbox.sh
+@@ -0,0 +1,60 @@
++#!/usr/bin/env bash
++# Proposed location: .github/ci/ci_sandbox.sh on main (revision 23, option C). Run ONCE per job with sudo, by trusted
++# code, BEFORE any third-party code. Creates the isolation the credential-free emulator jobs rely on; it does not
++# prove it (ci_isolation_check.py does, as the sandbox user, and the job stops if it cannot).
++#   sudo bash ci_sandbox.sh <runner-user> <trusted-checkout> <dest> --deny PATH... --src DIR...
++#   (each --src directory is copied into <dest>; --deny paths must be unreadable to the sandbox user. Revision 25: the
++#    isolation parameters are written to /opt/darts-ci/isolation.json, root-owned, for the in-namespace pre-check.)
++# 1. a NEW unprivileged user darts-test: not in sudo/adm/docker/lxd/systemd-journal, no sudo rule;
++# 2. the runner's home (workspace, _temp with the event payload, tool caches) made unreadable to other users;
++# 3. production endpoints of the app sinkholed in /etc/hosts for the whole job (the tests need none of them);
++# 4. the cloud metadata and wire-server addresses rejected for darts-test (iptables owner match);
++# 5. revision 24: the trusted tools installed to /opt/darts-ci (root-owned, 0755/0644, every ancestor root-owned and not
++#    writable by others; verified by trusted_path.py before every use); /var/lib/darts-ci (root, 0700) for private
++#    command output; the trees under test copied to <dest> owned by darts-test (data only).
++set -euo pipefail
++RUNNER="$1"; TCI="$2"; DEST="$3"; shift 3
++DENY=(); SRC=(); mode=""
++for a in "$@"; do
++  case "$a" in
++    --deny) mode=deny;; --src) mode=src;;
++    *) if [ "$mode" = deny ]; then DENY+=("$a"); elif [ "$mode" = src ]; then SRC+=("$a"); else echo "STOP: usage"; exit 2; fi;;
++  esac
++done
++[ "${#DENY[@]}" -ge 1 ] && [ "${#SRC[@]}" -ge 1 ] || { echo "STOP: --deny and --src are required"; exit 2; }
++U=darts-test
++[ "$(id -u)" = 0 ] || { echo "STOP: must run as root"; exit 2; }
++if id "$U" >/dev/null 2>&1; then echo "STOP: user $U already exists"; exit 2; fi
++useradd --create-home --shell /bin/bash --user-group "$U"
++for g in sudo adm docker lxd systemd-journal; do gpasswd -d "$U" "$g" >/dev/null 2>&1 || true; done
++RH="$(getent passwd "$RUNNER" | cut -d: -f6)"; [ -n "$RH" ] && [ -d "$RH" ] || { echo "STOP: runner home unknown"; exit 2; }
++chmod 0750 "$RH"
++HOSTS="script.google.com script.googleusercontent.com api.emailjs.com
++darts-scorer-c9db4.firebaseio.com darts-scorer-c9db4-default-rtdb.firebaseio.com darts-scorer-c9db4.firebaseapp.com darts-scorer-c9db4.web.app
++darts-scorer-staging.firebaseio.com darts-scorer-staging-default-rtdb.firebaseio.com darts-scorer-security.firebaseio.com darts-scorer-security-default-rtdb.firebaseio.com
++identitytoolkit.googleapis.com securetoken.googleapis.com firebasedatabase.googleapis.com firebase.googleapis.com firebasehosting.googleapis.com
++iamcredentials.googleapis.com sts.googleapis.com oauth2.googleapis.com drknss89.github.io"
++{ echo "# darts-ci sinkhole (revision 23)"; for h in $HOSTS; do echo "0.0.0.0 $h"; echo ":: $h"; done; } >> /etc/hosts
++for ip in 169.254.169.254 168.63.129.16; do iptables -I OUTPUT -m owner --uid-owner "$U" -d "$ip" -j REJECT; done
++ip6tables -I OUTPUT -m owner --uid-owner "$U" -d fd00:ec2::254 -j REJECT 2>/dev/null || true
++[ -e /opt/darts-ci ] && { echo "STOP: /opt/darts-ci exists"; exit 2; }
++install -d -o root -g root -m 0755 /opt/darts-ci
++put() { [ -f "$1" ] && [ ! -L "$1" ] || { echo "STOP: trusted file missing or not regular"; exit 2; }; install -o root -g root -m 0644 "$1" "/opt/darts-ci/$2"; }
++for f in "$TCI"/.github/ci/*; do put "$f" "$(basename "$f")"; done
++put "$TCI/.github/ci-tests/targets.json" targets.json
++[ -e "$TCI/.github/ci-tests/r0/package-lock.json" ] && put "$TCI/.github/ci-tests/r0/package-lock.json" r0-package-lock.json
++[ -e "$TCI/.github/ci-tests/requirements.txt" ] && put "$TCI/.github/ci-tests/requirements.txt" requirements.txt
++install -d -o root -g root -m 0700 /var/lib/darts-ci
++TREES=(); for src in "${SRC[@]}"; do TREES+=("$DEST/$(basename "$src")"); done
++python3 -I -c 'import json, sys; u, n = int(sys.argv[1]), int(sys.argv[2]); a = sys.argv[3:]
++json.dump({"runner_uid": u, "deny": a[:n], "trees": a[n:]}, open("/opt/darts-ci/isolation.json", "x"), indent=1)' \
++  "$(id -u "$RUNNER")" "${#DENY[@]}" "${DENY[@]}" "${TREES[@]}"
++chown root:root /opt/darts-ci/isolation.json; chmod 0644 /opt/darts-ci/isolation.json
++python3 -I /opt/darts-ci/trusted_path.py /opt/darts-ci
++install -d -o "$U" -g "$U" -m 0700 "$DEST"
++for src in "${SRC[@]}"; do
++  name="$(basename "$src")"
++  [ -e "$DEST/$name" ] && { echo "STOP: $DEST/$name exists"; exit 2; }
++  cp -a "$src" "$DEST/$name"; chown -R "$U:$U" "$DEST/$name"
++done
++echo "sandbox ready: user $U, dest $DEST"
+diff --git a/.github/ci/ci_targets.py b/.github/ci/ci_targets.py
+new file mode 100644
+index 0000000..2a00227
+--- /dev/null
++++ b/.github/ci/ci_targets.py
+@@ -0,0 +1,35 @@
++#!/usr/bin/env python3
++"""Proposed location: .github/ci/ci_targets.py on main (revision 23). Reads the REVIEWED targets file
++(.github/ci-tests/targets.json, changed only by code-owner-reviewed PRs) and prints step outputs. Fails closed.
++  ci_targets.py prepare|tests <trusted-root>     -> r0=<sha> i4=<sha> playwright=<version>  (GITHUB_OUTPUT format)
++prepare uses i4_base_sha (no lockfile yet); tests needs i4_test_sha (the reviewed lockfile commit), the reviewed
++R0 lockfile and requirements in .github/ci-tests/, and reviewed binary sha256 values (revision 24).
++"""
++import json, os, re, sys
++SHA, VER = re.compile(r"\A[0-9a-f]{40}\Z"), re.compile(r"\A\d+\.\d+\.\d+\Z")
++KEYS = {"_comment", "r0_sha", "i4_base_sha", "i4_test_sha", "playwright", "binary_hosts", "binaries"}
++
++def targets(mode, root):
++    with open(os.path.join(root, ".github", "ci-tests", "targets.json")) as f: t = json.load(f)
++    if set(t) != KEYS: raise SystemExit("STOP: unexpected keys in targets.json")
++    if not SHA.match(t["r0_sha"] or "") or not VER.match(t["playwright"] or ""): raise SystemExit("STOP: malformed r0_sha or playwright")
++    if mode == "prepare":
++        i4 = t["i4_base_sha"]
++    else:
++        i4 = t["i4_test_sha"]
++        for rel in ("r0/package-lock.json", "requirements.txt"):
++            if not os.path.isfile(os.path.join(root, ".github", "ci-tests", rel)): raise SystemExit("STOP: reviewed %s missing on main" % rel)
++        b = t["binaries"]
++        if not (isinstance(b, list) and b and all(isinstance(e, dict) and re.fullmatch(r"[0-9a-f]{64}", str(e.get("sha256"))) for e in b)):
++            raise SystemExit("STOP: no independently reviewed binary sha256 values (no trust on first use)")
++        for e in b:   # revision 25: authenticated upstream provenance, or a recorded owner risk acceptance
++            p = e.get("provenance") or {}
++            if p.get("type") == "upstream-package": continue
++            if not (p.get("type") == "none" and re.fullmatch(r"issue-10#\d{6,12}", str(p.get("risk_acceptance")))):
++                raise SystemExit("STOP: %s has no authenticated provenance and no recorded owner risk acceptance" % e.get("name"))
++    if not SHA.match(i4 or ""): raise SystemExit("STOP: %s not set to a full commit SHA" % ("i4_base_sha" if mode == "prepare" else "i4_test_sha"))
++    return {"r0": t["r0_sha"], "i4": i4, "playwright": t["playwright"]}
++
++if __name__ == "__main__":
++    if len(sys.argv) != 3 or sys.argv[1] not in ("prepare", "tests"): raise SystemExit("usage: ci_targets.py prepare|tests <trusted-root>")
++    for k, v in targets(sys.argv[1], sys.argv[2]).items(): print("%s=%s" % (k, v))
+diff --git a/.github/ci/cleanup_verify.py b/.github/ci/cleanup_verify.py
+new file mode 100644
+index 0000000..16a4d01
+--- /dev/null
++++ b/.github/ci/cleanup_verify.py
+@@ -0,0 +1,40 @@
++#!/usr/bin/env python3
++"""Proposed location: .github/ci/cleanup_verify.py, installed to /opt/darts-ci (revision 25). Run as root by the
++workflow's "Verify cleanup" step (if: always()) BEFORE any step that holds a runtime token. Kills any remaining
++sandbox process, then requires: (1) no process of the sandbox user exists; (2) every step that ci_run.sh started
++(<name>.started) also has its <name>.clean marker, which ci_run.sh writes only after it verified that all sandbox
++processes were gone. A missing marker means a wrapper was killed before its own cleanup (e.g. SIGKILL on timeout or
++cancellation): the result is FAIL and the workflow uploads nothing. Prints fixed text and counts only.
++Exit 0 verified; 1 not verified.
++"""
++import os, re, subprocess, sys, time
++
++STATE, USER = "/var/lib/darts-ci", "darts-test"
++
++def alive(user=USER):
++    r = subprocess.run(["pgrep", "-u", user], capture_output=True, text=True)
++    return [p for p in r.stdout.split() if p.strip()] if r.returncode == 0 else []
++
++def verify(state=STATE, kill=True, alive=alive, sleep=time.sleep):
++    if kill:
++        subprocess.run(["pkill", "-KILL", "-u", USER], capture_output=True)
++        for _ in range(10):
++            if not alive(): break
++            sleep(1)
++    problems = []
++    if alive(): problems.append("sandbox processes still running")
++    try: names = os.listdir(state)
++    except OSError: return ["state directory unreadable"]
++    started = {n[:-8] for n in names if n.endswith(".started") and re.fullmatch(r"[a-z0-9-]{1,40}\.started", n)}
++    cleaned = {n[:-6] for n in names if n.endswith(".clean")}
++    if not started: problems.append("no step was started (nothing to verify)")
++    missing = sorted(started - cleaned)
++    if missing: problems.append("%d step(s) without verified cleanup" % len(missing))
++    return problems
++
++if __name__ == "__main__":
++    if os.getuid() != 0: print("cleanup NOT verified: must run as root"); sys.exit(1)
++    p = verify()
++    for x in p: print("cleanup problem: %s" % x)
++    print("cleanup %s" % ("verified" if not p else "NOT verified: no evidence will be uploaded"))
++    sys.exit(0 if not p else 1)
+diff --git a/.github/ci/emulator_runner.py b/.github/ci/emulator_runner.py
+new file mode 100644
+index 0000000..1d4f9d6
+--- /dev/null
++++ b/.github/ci/emulator_runner.py
+@@ -0,0 +1,349 @@
++#!/usr/bin/env python3
++"""Proposed location: .github/ci/emulator_runner.py on main (revision 23, owner decision N2 = option C).
++Credential-free emulator tests. In CI it runs ONLY through ci_run.sh (revision 24): as the unprivileged sandbox user
++with an empty environment, after ci_isolation_check.py has passed, and offline whenever package code runs. Its
++fail-closed core is shared with inspect/owner_r22.py (owner fallback on a credential-free machine, option B).
++
++Fail-closed rules (revision 22 items 1-2, kept):
++  * no shell, no pipes: the verdict is the command's own exit status plus a positive summary
++    (node: exactly one `# pass N>0` and `# fail 0`; client suites: the expected number of `TOTAL a/a PASS` lines);
++  * the first `not ok` / `FAIL` / traceback stops the whole process group; logs and the suites' out/ are kept;
++  * a missing tool, timeout or unexpected state = NOT VERIFIED (exit 2), never PASS.
++Dependency policy (revision 23): every npm install is `npm ci --ignore-scripts` from a REVIEWED lockfile (lifecycle
++scripts never run); Python packages come only as wheels with `--require-hashes --only-binary=:all: --no-deps` from a
++reviewed requirements file; Chromium and the Database emulator jar are installed by fetch_binaries.py only after
++matching independently reviewed sha256 values (revision 24). Third-party code runs only OFFLINE (ci_run.sh).
++
++  emulator_runner.py locks    --r0 DIR --i4 DIR --out DIR --playwright V            (online, no package code)
++  emulator_runner.py deps     --r0 DIR --i4 DIR --venv DIR --logs DIR --playwright V (--locks DIR | --prepare --out DIR)
++                                                                                     (online, no package code)
++  emulator_runner.py discover --i4 DIR --venv DIR --logs DIR --out DIR              (OFFLINE)
++  emulator_runner.py tests    --r0 DIR --i4 DIR --venv DIR --logs DIR               (OFFLINE)
++Revision 24: Chromium and the Database emulator are NOT fetched here; fetch_binaries.py installs them only after
++verifying independently reviewed sha256 values. All output of this tool goes to a root-only file (ci_run.sh), never
++to the public log; the public summary is summary.json (fixed vocabulary, integers, a strictly filtered test name).
++Exit: 0 PASS, 1 FAIL, 2 NOT VERIFIED.
++"""
++import argparse, hashlib, json, os, re, shutil, signal, subprocess, sys, time
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++EXIT_PASS, EXIT_FAIL, EXIT_ERR = 0, 1, 2
++SUITES = [("compat", 1), ("phase2", 1), ("phase3", 1), ("phase4", 3), ("phase4b", 2), ("phase5", 2), ("phase6", 1), ("audits", None)]
++FAIL_RE = re.compile(r"^\s*not ok \d+|^(?:[A-Za-z0-9_.-]+ )?FAIL\b|^Traceback \(most recent call last\)")
++SHOW_RE = re.compile(r"^# (tests|suites|pass|fail|cancelled|skipped|todo) \d+|^TOTAL \d+/\d+ PASS|^\S+ screens: |low-contrast element kinds:")
++R0_PINNED = {"@firebase/rules-unit-testing": "5.0.2", "firebase": "12.19.0", "firebase-tools": "15.37.0", "axe-core": "4.11.0"}
++RT_PINNED = {"@firebase/rules-unit-testing": "5.0.2", "firebase": "12.19.0", "firebase-tools": "15.37.0"}
++NPM_CI = ["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"]
++JAVA_MIN, NODE_MIN = 21, 20
++VERSION_RE = re.compile(r"\A\d+\.\d+\.\d+\Z")
++
++class Stop(Exception):
++    def __init__(self, code, msg): super().__init__(msg); self.code = code
++
++def say(*a): print(*a, flush=True)
++
++# ---------------------------------------------------------------- running commands
++def stream(cmd, cwd, log, env=None, fail_re=FAIL_RE, grace=15, timeout=3600):
++    """Copy every output line to `log`, echo summary lines, stop the WHOLE process group at the first failure line.
++    Returns (exit status, first failure line or None)."""
++    first = None
++    try:
++        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
++                             errors="replace", start_new_session=True)
++    except FileNotFoundError: raise Stop(EXIT_ERR, "%s is not installed" % cmd[0])
++    t0 = time.time()
++    with open(log, "w") as f:
++        for line in p.stdout:
++            f.write(line); f.flush()
++            if SHOW_RE.search(line): say("   " + line.rstrip())
++            if first is None and fail_re.search(line):
++                first = line.rstrip(); say("   STOPPED at the first failed test: " + first[:200]); _stop(p, grace); break
++            if time.time() - t0 > timeout:
++                first = "TIMEOUT after %ds" % timeout; say("   " + first); _stop(p, grace); break
++        try: rest = p.stdout.read()
++        except (OSError, ValueError): rest = ""
++        if rest: f.write(rest)
++    return p.wait(), first
++
++def _stop(p, grace):
++    for sig in (signal.SIGTERM, signal.SIGKILL):
++        try: os.killpg(p.pid, sig)
++        except ProcessLookupError: return
++        try: p.wait(timeout=grace); return
++        except subprocess.TimeoutExpired: continue
++
++def quiet(cmd, what, cwd=None, log=None, env=None, timeout=1800):
++    """Run a setup command to a log; any non-zero exit stops with NOT VERIFIED (or FAIL when told)."""
++    try:
++        with open(log, "w") as f: rc = subprocess.run(cmd, cwd=cwd, stdout=f, stderr=subprocess.STDOUT, env=env, timeout=timeout).returncode
++    except FileNotFoundError: raise Stop(EXIT_ERR, "%s is not installed" % cmd[0])
++    except subprocess.TimeoutExpired: raise Stop(EXIT_ERR, "%s timed out" % what)
++    if rc != 0: tail(log); raise Stop(EXIT_ERR, "%s failed (exit %d); log %s" % (what, rc, log))
++
++def tail(log, n=40):
++    try:
++        with open(log, errors="replace") as f: lines = f.readlines()
++    except OSError: return
++    say("   --- last %d lines of %s ---" % (min(n, len(lines)), os.path.basename(log)))
++    for l in lines[-n:]: say("   | " + l.rstrip()[:300])
++
++def read(log):
++    with open(log, errors="replace") as f: return f.read()
++
++def sha256(p):
++    h = hashlib.sha256()
++    with open(p, "rb") as f:
++        for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
++    return h.hexdigest()
++
++# ---------------------------------------------------------------- verdicts
++def judge_node(rc, text, first):
++    why = []
++    if first: why.append("stopped at a failed test")
++    if rc != 0: why.append("exit %d" % rc)
++    if re.search(r"^\s*not ok \d+", text, re.M): why.append("a test is `not ok`")
++    p = [int(x) for x in re.findall(r"^# pass (\d+)$", text, re.M)]
++    f = [int(x) for x in re.findall(r"^# fail (\d+)$", text, re.M)]
++    if len(p) != 1 or p[0] <= 0: why.append("no positive `# pass` summary")
++    if len(f) != 1 or f[0] != 0: why.append("`# fail` summary missing or non-zero")
++    for k in ("cancelled", "todo"):
++        n = [int(x) for x in re.findall(r"^# %s (\d+)$" % k, text, re.M)]
++        if n and n[0] != 0: why.append("%s %d" % (k, n[0]))
++    return why
++
++def judge_totals(rc, text, first, expected):
++    why = []
++    if first: why.append("stopped at a failed test")
++    if rc != 0: why.append("exit %d" % rc)
++    if expected is None:
++        if re.search(r"^(?:[A-Za-z0-9_.-]+ )?FAIL\b|^Traceback", text, re.M): why.append("failure text")
++        return why
++    t = re.findall(r"^TOTAL (\d+)/(\d+) PASS$", text, re.M)
++    if len(t) != expected: why.append("%d TOTAL line(s), expected %d" % (len(t), expected))
++    for a, b in t:
++        if a != b or int(b) <= 0: why.append("TOTAL %s/%s" % (a, b))
++    if re.search(r"^(?:[A-Za-z0-9_.-]+ )?FAIL\b", text, re.M): why.append("a FAIL line")
++    return why
++
++def installed_versions(nm, pinned):
++    out = {}
++    for k in pinned:
++        try:
++            with open(os.path.join(nm, k, "package.json")) as f: out[k] = json.load(f).get("version")
++        except (OSError, ValueError): out[k] = None
++    return out
++
++def tool_major(cmd, text_re):
++    try: r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
++    except (FileNotFoundError, subprocess.TimeoutExpired): return None, ""
++    t = (r.stdout or "") + (r.stderr or "")
++    m = re.search(text_re, t)
++    if r.returncode != 0 or not m: return None, t.strip().splitlines()[0] if t.strip() else ""
++    major = int(m.group(1))
++    if major == 1 and m.lastindex and m.lastindex >= 2 and m.group(2): major = int(m.group(2))
++    return major, t.strip().splitlines()[0]
++
++def check_toolchain():
++    j, jl = tool_major(["java", "-version"], r'version "(\d+)(?:\.(\d+))?')
++    n, nl = tool_major(["node", "--version"], r"v(\d+)\.")
++    say("java: %s" % jl); say("node: %s" % nl)
++    if j is None or n is None: raise Stop(EXIT_ERR, "java or node missing/unreadable")
++    if j < JAVA_MIN or n < NODE_MIN: raise Stop(EXIT_ERR, "toolchain too old (java %s < %d or node %s < %d)" % (j, JAVA_MIN, n, NODE_MIN))
++
++# ---------------------------------------------------------------- requirements with hashes
++REQ_LINE = re.compile(r"\A([A-Za-z0-9][A-Za-z0-9._-]*)==(\d+(?:\.\d+)*(?:[a-z0-9.+-]*)?) --hash=sha256:([0-9a-f]{64})\Z")
++WHEEL = re.compile(r"\A([A-Za-z0-9_.]+)-(\d[^-]*)-(?:\d[^-]*-)?[^-]+-[^-]+-[^-]+\.whl\Z")
++
++def requirements_from_wheels(wheel_dir):
++    """Build `name==version --hash=sha256:...` lines from downloaded wheels. Anything that is not a wheel = error."""
++    lines = []
++    for n in sorted(os.listdir(wheel_dir)):
++        m = WHEEL.match(n)
++        if not m: raise Stop(EXIT_FAIL, "not a wheel (sdists are refused: building them runs package code): %s" % n)
++        name = m.group(1).replace("_", "-").lower()
++        lines.append("%s==%s --hash=sha256:%s" % (name, m.group(2), sha256(os.path.join(wheel_dir, n))))
++    if not lines: raise Stop(EXIT_ERR, "no wheels downloaded")
++    return lines
++
++def check_requirements(text, playwright):
++    """Reviewed requirements: one pinned line with one sha256 per package, playwright at the pinned version."""
++    probs, names = [], set()
++    lines = [l for l in text.splitlines() if l.strip() and not l.startswith("#")]
++    for l in lines:
++        m = REQ_LINE.match(l)
++        if not m: probs.append("malformed line: %s" % l[:80]); continue
++        if m.group(1).lower() in names: probs.append("duplicate %s" % m.group(1))
++        names.add(m.group(1).lower())
++    if not any(REQ_LINE.match(l) and REQ_LINE.match(l).group(1).lower() == "playwright" and REQ_LINE.match(l).group(2) == playwright for l in lines):
++        probs.append("playwright==%s missing" % playwright)
++    return probs
++
++# ---------------------------------------------------------------- modes
++SAFE_NAME = re.compile(r"[^A-Za-z0-9 _.:/()#,+=-]")
++def safe_name(line):
++    """A failing test's name for the PUBLIC summary: strict character allowlist, bounded, never a workflow command."""
++    t = SAFE_NAME.sub("_", (line or "").strip())[:120]
++    return t.lstrip(":") if t else ""
++
++def counts(text):
++    c = {}
++    p = re.findall(r"^# pass (\d+)$", text, re.M); f = re.findall(r"^# fail (\d+)$", text, re.M)
++    if p: c["pass"] = min(int(p[-1]), 10**6)
++    if f: c["fail"] = min(int(f[-1]), 10**6)
++    t = re.findall(r"^TOTAL (\d+)/(\d+) PASS$", text, re.M)
++    if t: c["totals"] = len(t); c["totals_ok"] = sum(1 for x, y in t if x == y)
++    return c
++
++def lr():
++    sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "inspect"))   # .github/ci on main / proposal layout
++    import lockfile_review as LR
++    return LR
++
++def mode_locks(a):
++    """Prepare, ONLINE, no package code: lockfiles (npm --package-lock-only --ignore-scripts) and wheels (pip download,
++    wheels only). Outputs are reviewed by people before anything is committed."""
++    LR = lr()
++    if not VERSION_RE.match(a.playwright or ""): raise Stop(EXIT_ERR, "--playwright must be an exact version")
++    os.makedirs(a.out, exist_ok=False); logs = os.path.join(a.out, "logs"); os.mkdir(logs)
++    bad = 0
++    for name, d, pinned in (("r0", os.path.join(a.r0, "tests"), R0_PINNED), ("rules-tests", os.path.join(a.i4, ".github", "rules-tests"), RT_PINNED)):
++        if os.path.exists(os.path.join(d, "package-lock.json")): raise Stop(EXIT_ERR, "%s already has a lockfile" % name)
++        quiet(["npm", "install", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"], "%s lockfile" % name, cwd=d,
++              log=os.path.join(logs, "%s-lock.log" % name))
++        dst = os.path.join(a.out, "%s-package-lock.json" % name); shutil.copyfile(os.path.join(d, "package-lock.json"), dst)
++        with open(dst) as f: lock = f.read()
++        with open(os.path.join(d, "package.json")) as f: pkg = json.load(f)
++        probs, _ = LR.review(lock, pkg, pinned); bad += len(probs)
++    wd = os.path.join(a.out, ".wheels"); os.mkdir(wd)
++    quiet([sys.executable, "-m", "pip", "download", "--only-binary=:all:", "--no-cache-dir", "--dest", wd, "playwright==" + a.playwright],
++          "pip download (wheels only)", log=os.path.join(logs, "pip-download.log"))
++    req = requirements_from_wheels(wd)
++    with open(os.path.join(a.out, "requirements.txt"), "w") as f:
++        f.write("# Reviewed Python requirements for the emulator client tests (revision 23). Wheels only, hashes pinned.\n" + "\n".join(req) + "\n")
++    if bad: raise Stop(EXIT_FAIL, "lockfile review: %d problem(s)" % bad)
++
++def install_node(d, lock, logs):
++    if lock:
++        if os.path.exists(os.path.join(d, "package-lock.json")): raise Stop(EXIT_ERR, "unexpected lockfile in the tree")
++        shutil.copyfile(lock, os.path.join(d, "package-lock.json"))
++    if not os.path.isfile(os.path.join(d, "package-lock.json")): raise Stop(EXIT_ERR, "no lockfile for %s" % d)
++    if os.path.exists(os.path.join(d, "node_modules")): raise Stop(EXIT_ERR, "node_modules already present")
++    quiet(NPM_CI, "npm ci", cwd=d, log=os.path.join(logs, "npm-ci-%s.log" % os.path.basename(d)))
++
++def mode_deps(a):
++    """ONLINE acquisition, no package code: npm ci --ignore-scripts from the lockfiles, wheels with pinned hashes.
++    --prepare uses the just-generated (not yet reviewed) files and local wheels, only to make the offline discovery
++    possible; the tests job uses the reviewed files from main."""
++    check_toolchain()
++    r0t, rt = os.path.join(a.r0, "tests"), os.path.join(a.i4, ".github", "rules-tests")
++    logs = a.logs; os.makedirs(logs, exist_ok=True)
++    if a.prepare:
++        install_node(r0t, None, logs); install_node(rt, None, logs)
++        req, extra = os.path.join(a.out, "requirements.txt"), ["--no-index", "--find-links", os.path.join(a.out, ".wheels")]
++    else:
++        install_node(r0t, os.path.join(a.locks, "r0-package-lock.json"), logs); install_node(rt, None, logs)
++        req, extra = os.path.join(a.locks, "requirements.txt"), []
++    for d, pinned in ((r0t, R0_PINNED), (rt, RT_PINNED)):
++        if installed_versions(os.path.join(d, "node_modules"), pinned) != pinned: raise Stop(EXIT_ERR, "installed versions differ from the pinned ones")
++    with open(req) as f: probs = check_requirements(f.read(), a.playwright)
++    if probs: raise Stop(EXIT_FAIL, "requirements.txt: %d problem(s)" % len(probs))
++    quiet([sys.executable, "-m", "venv", a.venv], "python venv", log=os.path.join(logs, "venv.log"))
++    quiet([os.path.join(a.venv, "bin", "python"), "-m", "pip", "install", "--no-cache-dir", "--require-hashes", "--only-binary=:all:", "--no-deps"]
++          + extra + ["-r", req], "pip install (hashes required)", log=os.path.join(logs, "pip-install.log"))
++
++BROWSER = re.compile(r"^browser: ([a-z0-9-]{1,40}) version [0-9.]{1,30}$")
++LOCATION = re.compile(r"^\s+Install location:\s+(\S{1,300})$")
++URL = re.compile(r"^\s+Download url:\s+(https://\S{1,300})$")
++def parse_dry_run(text, home):
++    """Untrusted Playwright output -> candidate entries (validated again by fetch_binaries.py)."""
++    out, cur = [], None
++    for line in text.splitlines():
++        m = BROWSER.match(line)
++        if m: cur = {"name": m.group(1)}; continue
++        if cur is None: continue
++        m = LOCATION.match(line)
++        if m:
++            p = os.path.normpath(m.group(1))
++            if not p.startswith(os.path.join(home, ".cache", "ms-playwright") + os.sep): raise Stop(EXIT_FAIL, "unexpected install location")
++            cur["dest"] = os.path.relpath(p, home); continue
++        m = URL.match(line)
++        if m and "dest" in cur and cur["name"].startswith("chromium"):
++            # revision 25: no authenticated upstream checksum is known for these builds -> needs owner risk acceptance
++            out.append({"name": cur["name"], "kind": "zip", "url": m.group(1), "dest": cur["dest"],
++                        "provenance": {"type": "none", "risk_acceptance": None}}); cur = None
++    if not out: raise Stop(EXIT_FAIL, "no Chromium download found in the dry run")
++    return out
++
++def emulator_entry(rt):
++    """Read the pinned firebase-tools' own emulator download description (data, not code). [path to confirm in the
++    first prepare run; a missing or different file stops the run]."""
++    p = os.path.join(rt, "node_modules", "firebase-tools", "lib", "emulator", "downloadableEmulatorInfo.json")
++    try:
++        with open(p) as f: d = json.load(f)["database"]
++        url, rel = d["remoteUrl"], d["downloadPathRelativeToCacheDir"]
++    except (OSError, ValueError, KeyError, TypeError): raise Stop(EXIT_FAIL, "Database emulator download description not found")
++    if not isinstance(url, str) or not isinstance(rel, str): raise Stop(EXIT_FAIL, "malformed emulator description")
++    with open(os.path.join(rt, "node_modules", "firebase-tools", "package.json")) as f: ver = json.load(f).get("version")
++    e = {"name": "database-emulator", "kind": "file", "url": url, "dest": ".cache/firebase/emulators/" + os.path.basename(rel)}
++    # revision 25: prefer a sha256 published inside the pinned firebase-tools package (authenticated through the
++    # reviewed lockfile's sha512 of that tarball). [key name to confirm in the first prepare run; md5 is not accepted]
++    for key in ("expectedChecksumSHA256", "expectedChecksumSha256", "sha256"):
++        v = d.get(key)
++        if isinstance(v, str) and re.fullmatch(r"[0-9a-fA-F]{64}", v):
++            return dict(e, upstream_sha256=v.lower(), provenance={"type": "upstream-package", "package": "firebase-tools@%s" % ver, "field": "database." + key})
++    return dict(e, provenance={"type": "none", "risk_acceptance": None})
++
++def mode_discover(a):
++    """OFFLINE (package code runs here, without network): ask the pinned Playwright where Chromium comes from."""
++    log = os.path.join(a.logs, "playwright-dry-run.log")
++    with open(log, "w") as f:
++        rc = subprocess.run([os.path.join(a.venv, "bin", "python"), "-m", "playwright", "install", "--dry-run", "chromium"],
++                            stdout=f, stderr=subprocess.STDOUT, timeout=300).returncode
++    if rc != 0: raise Stop(EXIT_ERR, "playwright dry run failed (exit %d)" % rc)
++    found = parse_dry_run(read(log), os.path.expanduser("~")) + [emulator_entry(os.path.join(a.i4, ".github", "rules-tests"))]
++    with open(os.path.join(a.out, "discovered.json"), "x") as f: json.dump(found, f, indent=1)
++
++def mode_tests(a):
++    check_toolchain()
++    r0t, rt = os.path.join(a.r0, "tests"), os.path.join(a.i4, ".github", "rules-tests")
++    os.makedirs(a.logs, exist_ok=True)
++    env = dict(os.environ, PATH=os.path.join(a.venv, "bin") + os.pathsep + os.environ.get("PATH", ""), BASE="origin/main")
++    results = []
++    def record(step, rc, why, log, first):
++        results.append({"step": step, "exit": max(-255, min(255, rc)), "verdict": "PASS" if not why else "FAIL", "why": why,
++                        "counts": counts(read(log)), "first_fail": safe_name(first) if first else ""})
++        with open(os.path.join(a.logs, "summary.json"), "w") as f: json.dump(results, f, indent=1)
++    def run_step(step, cmd, cwd, judge, extra_env=None):
++        log = os.path.join(a.logs, step + ".log"); say("== " + step)
++        rc, first = stream(cmd, cwd, log, env=dict(env, **(extra_env or {})))
++        why = judge(rc, read(log), first); record(step, rc, why, log, first)
++        if why: raise Stop(EXIT_FAIL, "%s failed (later steps NOT run)" % step)
++    run_step("r0-rules", ["npm", "run", "rules"], r0t, judge_node)
++    for name, expected in SUITES:
++        run_step("r0-" + name, ["npm", "run", name], r0t, lambda rc, t, f, e=expected: judge_totals(rc, t, f, e))
++    for cls in ("final", "transitional"):
++        rules = os.path.join(a.r0, "rules", "database.rules.%s.json" % cls)
++        if not os.path.isfile(rules): raise Stop(EXIT_ERR, "missing rules file " + cls)
++        run_step("p3-" + cls, ["npx", "--no-install", "firebase", "emulators:exec", "--only", "database", "--project", "demo-darts-trusted",
++                               "node --test run.test.mjs"], rt, judge_node, {"RULES_FILE": rules, "RULES_CLASS": cls})
++    say("PASS R0 (rules, client suites, audits) and P3 (final, transitional)")
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description="credential-free emulator tests (revision 23)")
++    ap.add_argument("mode", choices=["locks", "deps", "discover", "tests"])
++    for k in ("--r0", "--i4", "--out", "--locks", "--venv", "--logs", "--playwright"): ap.add_argument(k)
++    ap.add_argument("--prepare", action="store_true")
++    a = ap.parse_args(argv)
++    need = {"locks": ("r0", "i4", "out", "playwright"), "deps": ("r0", "i4", "venv", "logs", "playwright") + (("out",) if a.prepare else ("locks",)),
++            "discover": ("i4", "venv", "logs", "out"), "tests": ("r0", "i4", "venv", "logs")}[a.mode]
++    miss = [k for k in need if not getattr(a, k)]
++    if miss: say("RESULT: NOT VERIFIED - missing " + ", ".join("--" + k for k in miss)); return EXIT_ERR
++    try:
++        {"locks": mode_locks, "deps": mode_deps, "discover": mode_discover, "tests": mode_tests}[a.mode](a); say("RESULT: PASS"); return EXIT_PASS
++    except Stop as e:
++        say("RESULT: %s - %s" % ("FAIL" if e.code == EXIT_FAIL else "NOT VERIFIED", e)); return e.code
++    except Exception as e:   # never a raw traceback: this output is private anyway (ci_run.sh), but keep it bounded
++        say("RESULT: NOT VERIFIED - internal error %s" % e.__class__.__name__); return EXIT_ERR
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/.github/ci/evidence_collect.py b/.github/ci/evidence_collect.py
+new file mode 100644
+index 0000000..b525d07
+--- /dev/null
++++ b/.github/ci/evidence_collect.py
+@@ -0,0 +1,61 @@
++#!/usr/bin/env python3
++"""Proposed location: .github/ci/evidence_collect.py, installed to /opt/darts-ci (revision 24, item 5). Runs AS THE
++SANDBOX USER (ci_run.sh, offline), after every other sandbox process has been killed, so it can read only what that
++user can read and never needs a privileged read of attacker-controlled paths.
++
++  evidence_collect.py tests|prepare <work-dir>      -> one JSON bundle on stdout (ci_run.sh stores it root-only)
++
++Only an ALLOWLIST of names is read. Each is opened component by component with O_NOFOLLOW from the work directory
++(symlinked or renamed ancestors are refused), must be a regular file with exactly one link, owned by the sandbox
++user, and at most the bound for its type; reads are bounded; content must be strict UTF-8 without NUL. Anything
++else is reported as rejected (by name class only), never read.
++"""
++import base64, json, os, stat, sys
++
++ALLOW = {"tests": {"logs/summary.json": 256 * 1024},
++         "prepare": {"out/r0-package-lock.json": 8 * 1024 * 1024, "out/rules-tests-package-lock.json": 8 * 1024 * 1024,
++                     "out/requirements.txt": 64 * 1024, "out/binaries-candidates.json": 64 * 1024}}
++
++def read_safely(root_fd, rel, bound, uid):
++    parts = rel.split("/")
++    fd = os.dup(root_fd)
++    try:
++        for d in parts[:-1]:
++            nfd = os.open(d, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=fd); os.close(fd); fd = nfd
++        f = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=fd)
++    finally: os.close(fd)
++    try:
++        st = os.fstat(f)
++        if not stat.S_ISREG(st.st_mode): return None, "not a regular file"
++        if st.st_nlink != 1: return None, "hard-linked"
++        if st.st_uid != uid: return None, "unexpected owner"
++        if st.st_size > bound: return None, "too large"
++        data = b""
++        while len(data) <= bound:
++            b = os.read(f, min(1 << 20, bound + 1 - len(data)))
++            if not b: break
++            data += b
++        if len(data) > bound: return None, "too large"
++    finally: os.close(f)
++    try: text = data.decode("utf-8", "strict")
++    except UnicodeDecodeError: return None, "not UTF-8"
++    if "\x00" in text: return None, "contains NUL"
++    return text, None
++
++def main(argv=None):
++    a = sys.argv[1:] if argv is None else argv
++    if len(a) != 2 or a[0] not in ALLOW: print(json.dumps({"error": "usage"})); return 2
++    uid = os.getuid()
++    root = os.open(a[1], os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    files, rejected = {}, {}
++    for rel, bound in ALLOW[a[0]].items():
++        try: text, why = read_safely(root, rel, bound, uid)
++        except FileNotFoundError: text, why = None, "missing"
++        except OSError: text, why = None, "unreadable or symlinked path"
++        if why: rejected[rel] = why
++        else: files[rel] = base64.b64encode(text.encode("utf-8")).decode("ascii")
++    sys.stdout.write(json.dumps({"kind": a[0], "files": files, "rejected": rejected}, sort_keys=True)); sys.stdout.flush()
++    return 0
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/.github/ci/evidence_publish.py b/.github/ci/evidence_publish.py
+new file mode 100644
+index 0000000..3f934e5
+--- /dev/null
++++ b/.github/ci/evidence_publish.py
+@@ -0,0 +1,150 @@
++#!/usr/bin/env python3
++"""Proposed location: .github/ci/evidence_publish.py (revision 24, item 5). Runs as the RUNNER user (unprivileged)
++on the bundle produced by evidence_collect.py (copied out of the root-only file by `sudo cat`).
++
++  evidence_publish.py tests|prepare <bundle.json> <out-dir> [pinned-sets]
++
++Publishes ONLY validated evidence. Every file must pass a strict, type-specific schema; anything unexpected,
++malformed or sensitive is REJECTED (never redacted and published): lockfiles must pass lockfile_review.py and an
++entry-key allowlist and contain no credential-like value, e-mail address or web API key; requirements.txt must be
++exactly the reviewed line format; summaries use a fixed vocabulary and integers only. Nothing is echoed from the
++files themselves: the public log shows file names, sizes, sha256 values and counts.
++Exit 0 published; 1 rejected content (evidence of a problem); 2 cannot verify.
++"""
++import base64, binascii, hashlib, json, os, re, sys
++HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "inspect"))
++import lockfile_review as LR
++
++MAX_BUNDLE = 40 * 1024 * 1024
++HARD = [re.compile(r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}"), re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
++        re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"), re.compile(r"ya29\.[A-Za-z0-9_-]{20,}"),
++        re.compile(r"npm_[A-Za-z0-9]{30,}"), re.compile(r"AKIA[0-9A-Z]{16}")]
++SOFT = [re.compile(r"AIza[0-9A-Za-z_-]{35}"), re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")]
++CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
++STEPS = re.compile(r"\A(r0-rules|r0-(compat|phase2|phase3|phase4|phase4b|phase5|phase6|audits)|p3-(final|transitional))\Z")
++WHY = re.compile(r"\A(stopped at a failed test|exit -?\d{1,3}|a test is `not ok`|no positive `# pass` summary|`# fail` summary missing or non-zero|"
++                 r"(cancelled|todo) \d{1,6}|\d{1,3} TOTAL line\(s\), expected \d{1,2}|TOTAL \d{1,6}/\d{1,6}|a FAIL line|failure text)\Z")
++SAFE_NAME = re.compile(r"\A[A-Za-z0-9 _.:/()#,+=-]{0,120}\Z")
++ENTRY_KEYS = {"version", "resolved", "integrity", "dev", "optional", "devOptional", "peer", "license", "engines", "bin", "cpu", "os", "libc",
++              "funding", "hasInstallScript", "inBundle", "dependencies", "optionalDependencies", "peerDependencies", "peerDependenciesMeta",
++              "bundleDependencies", "hasShrinkwrap", "name", "deprecated"}
++
++class Reject(Exception): pass
++
++def sensitive(text, soft=True):
++    if CTRL.search(text): return "control characters"
++    if any(r.search(text) for r in HARD): return "credential-like value"
++    if soft and any(r.search(text) for r in SOFT): return "e-mail address or API key"
++    return None
++
++def v_summary(text, kind):
++    try: d = json.loads(text)
++    except ValueError: raise Reject("not JSON")
++    if not isinstance(d, list) or len(d) > 20: raise Reject("bad shape")
++    for e in d:
++        if not isinstance(e, dict) or set(e) != {"step", "exit", "verdict", "why", "counts", "first_fail"}: raise Reject("bad keys")
++        if not (isinstance(e["step"], str) and STEPS.match(e["step"])): raise Reject("bad step")
++        if not (type(e["exit"]) is int and -255 <= e["exit"] <= 255) or e["verdict"] not in ("PASS", "FAIL"): raise Reject("bad exit/verdict")
++        if not (isinstance(e["why"], list) and len(e["why"]) <= 10 and all(isinstance(w, str) and WHY.match(w) for w in e["why"])): raise Reject("bad why")
++        if (e["verdict"] == "PASS") != (not e["why"]) : raise Reject("verdict inconsistent")
++        c = e["counts"]
++        if not (isinstance(c, dict) and set(c) <= {"pass", "fail", "totals_ok", "totals"} and all(type(v) is int and 0 <= v <= 10**6 for v in c.values())):
++            raise Reject("bad counts")
++        if not (isinstance(e["first_fail"], str) and SAFE_NAME.match(e["first_fail"]) and not e["first_fail"].startswith("::")): raise Reject("bad first_fail")
++    return d
++
++def strings(o):
++    if isinstance(o, str): yield o
++    elif isinstance(o, dict):
++        for k, v in o.items(): yield k; yield from strings(v)
++    elif isinstance(o, list):
++        for v in o: yield from strings(v)
++
++def v_lock(text, pinned):
++    s = sensitive(text)
++    if s: raise Reject(s)
++    try: L = json.loads(text)
++    except ValueError: raise Reject("not JSON")
++    for x in strings(L):                      # JSON escapes (\u001b...) are checked after decoding too
++        s = sensitive(x)
++        if s: raise Reject(s)
++    if set(L) - {"name", "version", "lockfileVersion", "requires", "packages"}: raise Reject("unexpected top-level keys")
++    for p, e in (L.get("packages") or {}).items():
++        if p and (not isinstance(e, dict) or set(e) - ENTRY_KEYS): raise Reject("unexpected package entry keys")
++    pkg = {"devDependencies": dict(pinned)}
++    probs, _ = LR.review(text, pkg, pinned)
++    if probs: raise Reject("lockfile review: %d problem(s)" % len(probs))
++
++REQ = re.compile(r"\A[a-z0-9][a-z0-9._-]{0,60}==\d+(\.\d+){0,4}([a-z0-9.+-]{0,20}) --hash=sha256:[0-9a-f]{64}\Z")
++def v_requirements(text):
++    lines = text.split("\n")
++    if lines[-1] != "": raise Reject("no final newline")
++    body = [l for l in lines[:-1]]
++    if not body or not body[0].startswith("# Reviewed Python requirements"): raise Reject("bad header")
++    if sensitive(body[0]) or len(body[0]) > 200: raise Reject("bad header")
++    if not body[1:] or not all(REQ.match(l) for l in body[1:]): raise Reject("bad requirement line")
++
++BIN_KEYS = {"name", "kind", "url", "dest", "sha256", "size", "provenance"}
++def v_binaries(text):
++    s = sensitive(text)
++    if s: raise Reject(s)
++    try: d = json.loads(text)
++    except ValueError: raise Reject("not JSON")
++    if any(sensitive(x) for x in strings(d)): raise Reject("sensitive or control content")
++    if not isinstance(d, list) or not 1 <= len(d) <= 6: raise Reject("bad shape")
++    for e in d:
++        if not isinstance(e, dict) or set(e) != BIN_KEYS: raise Reject("bad keys")
++        if not (isinstance(e["sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", e["sha256"]) and type(e["size"]) is int): raise Reject("bad hash/size")
++        for k in ("name", "kind", "url", "dest"):
++            if not (isinstance(e[k], str) and re.fullmatch(r"[A-Za-z0-9:/._-]{1,200}", e[k])): raise Reject("bad %s" % k)
++        p = e["provenance"]
++        ok = isinstance(p, dict) and ((p.get("type") == "none" and set(p) == {"type", "risk_acceptance"} and p["risk_acceptance"] is None) or
++                                      (p.get("type") == "upstream-package" and set(p) == {"type", "package", "field"} and
++                                       re.fullmatch(r"firebase-tools@\d+\.\d+\.\d+", str(p["package"])) and re.fullmatch(r"database\.[A-Za-z0-9]{1,40}", str(p["field"]))))
++        if not ok: raise Reject("bad provenance")
++
++def validators(pinned):
++    return {"logs/summary.json": lambda t: v_summary(t, "tests"),
++            "out/r0-package-lock.json": lambda t: v_lock(t, pinned["r0"]), "out/rules-tests-package-lock.json": lambda t: v_lock(t, pinned["rules-tests"]),
++            "out/requirements.txt": v_requirements, "out/binaries-candidates.json": v_binaries}
++EXPECTED = {"tests": {"logs/summary.json"},
++            "prepare": {"out/r0-package-lock.json", "out/rules-tests-package-lock.json", "out/requirements.txt", "out/binaries-candidates.json"}}
++
++def publish(kind, raw, out, pinned):
++    if len(raw) > MAX_BUNDLE: raise Reject("bundle too large")
++    try: b = json.loads(raw.decode("utf-8", "strict"))
++    except (UnicodeDecodeError, ValueError): raise Reject("bundle not JSON")
++    if not isinstance(b, dict) or set(b) != {"kind", "files", "rejected"} or b["kind"] != kind: raise Reject("bundle shape")
++    if not isinstance(b["files"], dict) or not isinstance(b["rejected"], dict): raise Reject("bundle shape")
++    if set(b["files"]) | set(b["rejected"]) != EXPECTED[kind] or set(b["files"]) & set(b["rejected"]): raise Reject("unexpected file set")
++    V = validators(pinned); results, bad = [], 0
++    os.makedirs(out)
++    for name in sorted(EXPECTED[kind]):
++        if name in b["rejected"]:
++            results.append((name, "REJECTED by the collector")); bad += 1; continue
++        try: data = base64.b64decode(b["files"][name], validate=True)
++        except (binascii.Error, ValueError, TypeError): results.append((name, "REJECTED: bad encoding")); bad += 1; continue
++        try:
++            text = data.decode("utf-8", "strict"); V[name](text)
++        except (UnicodeDecodeError, Reject) as e:
++            results.append((name, "REJECTED: %s" % (e if isinstance(e, Reject) else "not UTF-8"))); bad += 1; continue
++        dst = os.path.join(out, os.path.basename(name))
++        with open(dst, "xb") as f: f.write(data)
++        results.append((name, "published %d bytes sha256 %s" % (len(data), hashlib.sha256(data).hexdigest())))
++    return results, bad
++
++def main(argv=None):
++    a = sys.argv[1:] if argv is None else argv
++    if len(a) != 3 or a[0] not in EXPECTED: print("usage error"); return 2
++    pinned = {"r0": LR.R0_PINNED, "rules-tests": LR.PINNED}
++    try:
++        with open(a[1], "rb") as f: raw = f.read(MAX_BUNDLE + 1)
++        results, bad = publish(a[0], raw, a[2], pinned)
++    except Reject as e: print("evidence NOT published: %s" % e); return 1
++    except OSError as e: print("evidence NOT published: %s" % e.__class__.__name__); return 2
++    for n, r in results: print("%-36s %s" % (n, r))
++    print("RESULT: %s" % ("PASS" if not bad else "FAIL (%d file(s) rejected)" % bad))
++    return 0 if not bad else 1
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/.github/ci/fetch_binaries.py b/.github/ci/fetch_binaries.py
+new file mode 100644
+index 0000000..9ba62e6
+--- /dev/null
++++ b/.github/ci/fetch_binaries.py
+@@ -0,0 +1,187 @@
++#!/usr/bin/env python3
++"""Proposed location: .github/ci/fetch_binaries.py, installed to /opt/darts-ci (revision 24, item 3). Trusted code;
++runs as the sandbox user in ONLINE mode, before any third-party code executes.
++
++  fetch_binaries.py candidates <discovered.json> /opt/darts-ci/targets.json <out.json>  (prepare: download, hash; no install)
++  fetch_binaries.py install    /opt/darts-ci/targets.json --upstream <rules-tests dir>  (tests: VERIFY, download, install)
++targets.json (root-owned copy of the reviewed file on main) holds `binary_hosts` and the reviewed `binaries`.
++
++Revision 25, provenance. Two matching downloads only show the same bytes were served twice, not that they are
++authentic. Each reviewed entry therefore states its provenance:
++  {"type": "upstream-package", "package": "firebase-tools@<v>", "field": "database.<key>"}
++      the sha256 published INSIDE the pinned upstream package (whose tarball is itself pinned by the reviewed
++      lockfile's sha512 from the npm registry). `install --upstream <rules-tests dir>` re-checks it before download.
++  {"type": "none", "risk_acceptance": "issue-10#<comment id>"}
++      no authenticated upstream checksum or signature is available (Chromium / Chrome for Testing builds served by
++      the Playwright CDN). Allowed ONLY with a recorded, separate owner risk acceptance; otherwise refused.
++
++The Chromium build of the pinned Playwright and the Database emulator jar of the pinned firebase-tools are executed
++later, offline. They are installed ONLY if the downloaded bytes match a sha256 and size that were reviewed
++independently BEFORE the run (targets.json `binaries`, set by a reviewed PR after the owner computed the same hash in
++his own environment). There is no trust on first use: a missing or malformed expectation stops before any download.
++Archives are extracted only as regular files and directories (no symlinks, hardlinks, devices, absolute paths, `..`,
++duplicate names), within size and count bounds. Exit 0 ok; 1 mismatch or unsafe content; 2 cannot verify.
++"""
++import hashlib, json, os, re, stat, sys, tempfile, urllib.parse, urllib.request, zipfile
++
++MAX_DOWNLOAD = 600 * 1024 * 1024
++MAX_UNZIPPED, MAX_FILES = 2 * 1024 * 1024 * 1024, 20000
++DEST = {"zip": re.compile(r"\A\.cache/ms-playwright/[a-z0-9_-]{1,40}-\d{1,6}\Z"),
++        "file": re.compile(r"\A\.cache/firebase/emulators/[A-Za-z0-9._-]{1,80}\.jar\Z")}
++NAME = re.compile(r"\A[a-z0-9-]{1,40}\Z")
++HEX64 = re.compile(r"\A[0-9a-f]{64}\Z")
++MARKER = "INSTALLATION_COMPLETE"
++
++class Bad(Exception):
++    def __init__(self, code, msg): super().__init__(msg); self.code = code
++
++def check_url(url, hosts):
++    u = urllib.parse.urlsplit(url)
++    if u.scheme != "https" or u.username or u.password or u.port not in (None, 443) or u.query or u.fragment:
++        raise Bad(1, "URL not a plain https URL")
++    allowed = [h for h in hosts if u.hostname == h["host"] and u.path.startswith(h["path_prefix"])]
++    if not allowed or ".." in u.path.split("/"): raise Bad(1, "URL host/path not allowlisted")
++    return url
++
++RISK = re.compile(r"\Aissue-10#\d{6,12}\Z")
++UPKG = re.compile(r"\Afirebase-tools@\d+\.\d+\.\d+\Z")
++UFIELD = re.compile(r"\Adatabase\.[A-Za-z0-9]{1,40}\Z")
++
++def check_provenance(p, need_acceptance=True):
++    if not isinstance(p, dict) or p.get("type") not in ("upstream-package", "none"): raise Bad(2, "provenance missing or malformed")
++    if p["type"] == "upstream-package":
++        if set(p) != {"type", "package", "field"} or not UPKG.match(str(p["package"])) or not UFIELD.match(str(p["field"])):
++            raise Bad(2, "malformed upstream provenance")
++    else:
++        if set(p) != {"type", "risk_acceptance"}: raise Bad(2, "malformed provenance")
++        if need_acceptance and not (isinstance(p["risk_acceptance"], str) and RISK.match(p["risk_acceptance"])):
++            raise Bad(2, "no authenticated provenance and no recorded owner risk acceptance: refusing")
++
++def upstream_value(rt_dir, prov):
++    """Read the checksum the pinned upstream package itself publishes (data, never executed)."""
++    pkg_dir = os.path.join(rt_dir, "node_modules", "firebase-tools")
++    with open(os.path.join(pkg_dir, "package.json")) as f: ver = json.load(f).get("version")
++    if "firebase-tools@%s" % ver != prov["package"]: raise Bad(1, "installed firebase-tools is not the reviewed version")
++    with open(os.path.join(pkg_dir, "lib", "emulator", "downloadableEmulatorInfo.json")) as f: d = json.load(f)
++    v = d
++    for k in prov["field"].split("."): v = v[k] if isinstance(v, dict) and k in v else None
++    if not (isinstance(v, str) and HEX64.match(v.lower())): raise Bad(2, "upstream checksum not found")
++    return v.lower()
++
++def check_entry(e, hosts, need_hash=True):
++    keys = {"name", "kind", "url", "dest", "sha256", "size", "provenance"}
++    if not isinstance(e, dict) or set(e) != keys: raise Bad(2, "malformed binary entry")
++    check_provenance(e["provenance"], need_acceptance=need_hash)
++    if not NAME.match(str(e["name"])) or e["kind"] not in DEST or not DEST[e["kind"]].match(str(e["dest"])): raise Bad(1, "bad name/kind/dest")
++    check_url(e["url"], hosts)
++    if need_hash and not (isinstance(e["sha256"], str) and HEX64.match(e["sha256"]) and isinstance(e["size"], int) and 0 < e["size"] <= MAX_DOWNLOAD):
++        raise Bad(2, "no reviewed sha256/size for %s: refusing (no trust on first use)" % e["name"])
++
++def load_targets(p):
++    with open(p) as f: t = json.load(f)
++    if not isinstance(t, dict): raise Bad(2, "malformed targets")
++    return t
++
++def load_hosts(t):
++    h = t.get("binary_hosts")
++    if not isinstance(h, list) or not h or not all(isinstance(x, dict) and set(x) == {"host", "path_prefix"} and
++                                                 re.fullmatch(r"[a-z0-9.-]+", x["host"]) and x["path_prefix"].startswith("/") for x in h):
++        raise Bad(2, "malformed host allowlist")
++    return h
++
++def download(url, opener=None):
++    """-> (path, sha256, size). Bounded; HTTPS only; no redirects to other hosts (urllib follows; we re-check)."""
++    opener = opener or urllib.request.urlopen
++    fd, path = tempfile.mkstemp(prefix="dl-", dir=os.path.expanduser("~"))
++    h, n = hashlib.sha256(), 0
++    with os.fdopen(fd, "wb") as f, opener(url, timeout=120) as r:
++        final = getattr(r, "geturl", lambda: url)()
++        if urllib.parse.urlsplit(final).scheme != "https": raise Bad(1, "redirected away from https")
++        while True:
++            b = r.read(1 << 20)
++            if not b: break
++            n += len(b)
++            if n > MAX_DOWNLOAD: raise Bad(1, "download too large")
++            h.update(b); f.write(b)
++    return path, h.hexdigest(), n
++
++def safe_unzip(zpath, dest):
++    if os.path.lexists(dest): raise Bad(2, "destination exists")
++    with zipfile.ZipFile(zpath) as z:
++        infos = z.infolist()
++        if len(infos) > MAX_FILES: raise Bad(1, "too many entries")
++        seen, total = set(), 0
++        for i in infos:
++            name = i.filename
++            mode = (i.external_attr >> 16) & 0o177777
++            kind = stat.S_IFMT(mode)
++            parts = name.rstrip("/").split("/")
++            if (not name or name.startswith("/") or "\\" in name or any(p in ("", ".", "..") for p in parts)
++                    or kind not in (0, stat.S_IFREG, stat.S_IFDIR) or name in seen):
++                raise Bad(1, "unsafe archive entry")
++            seen.add(name); total += i.file_size
++            if total > MAX_UNZIPPED: raise Bad(1, "archive expands too much")
++        os.makedirs(dest, mode=0o755)
++        for i in infos:
++            target = os.path.join(dest, i.filename)
++            if not os.path.realpath(target).startswith(os.path.realpath(dest) + os.sep): raise Bad(1, "path escapes")
++            if i.is_dir(): os.makedirs(target, mode=0o755, exist_ok=True); continue
++            os.makedirs(os.path.dirname(target), mode=0o755, exist_ok=True)
++            mode = (i.external_attr >> 16) & 0o777
++            fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o755 if mode & 0o111 else 0o644)
++            with os.fdopen(fd, "wb") as out, z.open(i) as src:
++                while True:
++                    b = src.read(1 << 20)
++                    if not b: break
++                    out.write(b)
++    with open(os.path.join(dest, MARKER), "x"): pass
++
++def install(entries, hosts, home=None, opener=None, upstream_dir=None):
++    home = home or os.path.expanduser("~")
++    for e in entries:                                             # ALL expectations checked before any download
++        check_entry(e, hosts)
++        if e["provenance"]["type"] == "upstream-package":
++            if not upstream_dir: raise Bad(2, "upstream provenance needs --upstream")
++            if upstream_value(upstream_dir, e["provenance"]) != e["sha256"]: raise Bad(1, "%s: reviewed sha256 differs from the upstream package's" % e["name"])
++    for e in entries:
++        path, digest, size = download(e["url"], opener)
++        if digest != e["sha256"] or size != e["size"]: raise Bad(1, "%s: sha256/size MISMATCH, not installed" % e["name"])
++        dest = os.path.join(home, e["dest"])
++        if e["kind"] == "zip": safe_unzip(path, dest)
++        else:
++            if os.path.lexists(dest): raise Bad(2, "destination exists")
++            os.makedirs(os.path.dirname(dest), mode=0o755, exist_ok=True); os.replace(path, dest); os.chmod(dest, 0o644)
++        print("installed %s sha256 %s (verified against the reviewed value)" % (e["name"], digest))
++
++def candidates(found, hosts, opener=None, upstream_dir=None):
++    out = []
++    for e in found:
++        up = e.get("upstream_sha256")
++        e = {k: v for k, v in e.items() if k != "upstream_sha256"}
++        e = dict(e, sha256=None, size=None); check_entry(e, hosts, need_hash=False)
++        _, digest, size = download(e["url"], opener)
++        if e["provenance"]["type"] == "upstream-package" and digest != up:
++            raise Bad(1, "%s: download does not match the checksum published in the upstream package" % e["name"])
++        out.append(dict(e, sha256=digest, size=size))
++        print("candidate %s sha256 %s size %d (NOT trusted until independently reviewed)" % (e["name"], digest, size))
++    return out
++
++def main(argv=None):
++    a = sys.argv[1:] if argv is None else argv
++    try:
++        if len(a) == 4 and a[0] == "candidates":
++            with open(a[1]) as f: found = json.load(f)
++            if not isinstance(found, list) or not 1 <= len(found) <= 6: raise Bad(1, "malformed discovery")
++            res = candidates(found, load_hosts(load_targets(a[2])))
++            with open(a[3], "x") as f: json.dump(res, f, indent=1)
++        elif len(a) == 4 and a[0] == "install" and a[2] == "--upstream":
++            t = load_targets(a[1]); ents = t.get("binaries")
++            if not isinstance(ents, list) or not ents: raise Bad(2, "no reviewed binaries: refusing (no trust on first use)")
++            install(ents, load_hosts(t), upstream_dir=a[3])
++        else: print("usage error"); return 2
++    except Bad as e: print("RESULT: %s - %s" % ("FAIL" if e.code == 1 else "NOT VERIFIED", e)); return e.code
++    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as e: print("RESULT: NOT VERIFIED - %s" % e.__class__.__name__); return 2
++    print("RESULT: PASS"); return 0
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/.github/ci/lockfile_review.py b/.github/ci/lockfile_review.py
+new file mode 100644
+index 0000000..61192c7
+--- /dev/null
++++ b/.github/ci/lockfile_review.py
+@@ -0,0 +1,89 @@
++#!/usr/bin/env python3
++"""READ-ONLY review of the trusted rules-test lockfile (D7; revision 21). Safe to paste.
++
++  python3 proposals/infra/inspect/lockfile_review.py <path>/.github/rules-tests/package-lock.json [package.json]
++
++Checks (each failure is listed; any failure -> exit 1, unreadable input -> exit 2):
++  * lockfileVersion 3; the root entry ("") declares exactly the devDependencies of package.json, same versions;
++  * the three direct dependencies resolve to exactly the pinned versions;
++  * EVERY package entry: resolved from https://registry.npmjs.org/ (no git, file, link, http or other registry) and
++    exactly ONE integrity value that is a complete SHA-512 Subresource Integrity string (revision 22): the prefix
++    "sha512-", then canonical standard Base64 (A-Z a-z 0-9 + /, padding "=="), 88 characters, decoding to exactly
++    64 bytes; nothing else (no second hash, no options, no whitespace, no URL-safe alphabet). No "link": true
++    entries. Entries marked "inBundle": true carry no resolved/integrity of their own (they are inside the parent's
++    verified tarball); they are accepted only that way and counted;
++  * reports (does not fail on) the number of packages and those that declare install scripts (npm ci runs with
++    --ignore-scripts, so they are not executed).
++Prints the file's SHA-256 so it can be compared with the owner's Cloud Shell value. No network access.
++"""
++import base64, binascii, hashlib, json, os, re, sys
++
++PINNED = {"@firebase/rules-unit-testing": "5.0.2", "firebase": "12.19.0", "firebase-tools": "15.37.0"}
++SRI512 = re.compile(r"\Asha512-([A-Za-z0-9+/]{86}==)\Z")
++
++def sha512_sri_ok(v):
++    """Revision 22: full validation, not just the prefix. True only for one canonical sha512 SRI value."""
++    if not isinstance(v, str): return False
++    m = SRI512.match(v)
++    if not m: return False
++    try: raw = base64.b64decode(m.group(1), validate=True)
++    except (binascii.Error, ValueError): return False
++    return len(raw) == 64 and base64.b64encode(raw).decode("ascii") == m.group(1)
++
++REG = re.compile(r"^https://registry\.npmjs\.org/[@A-Za-z0-9._/%-]+/-/[A-Za-z0-9._%-]+\.tgz$")
++
++R0_PINNED = {"@firebase/rules-unit-testing": "5.0.2", "firebase": "12.19.0", "firebase-tools": "15.37.0", "axe-core": "4.11.0"}
++EXACT = re.compile(r"\A\d+\.\d+\.\d+\Z")
++
++def review(lock_text, pkg, pinned=None):
++    """pinned: the exact direct devDependencies expected (default: the trusted rules-test set). Revision 23 also uses
++    R0_PINNED for the security branch's tests/package.json. Every pinned version must be exact (no ranges)."""
++    pinned = PINNED if pinned is None else pinned
++    problems, info = [], []
++    if not all(isinstance(v, str) and EXACT.match(v) for v in pinned.values()): return ["pinned versions must be exact"], info
++    if (pkg or {}).get("dependencies") or (pkg or {}).get("optionalDependencies"): problems.append("package.json has non-dev dependencies")
++    try: L = json.loads(lock_text)
++    except ValueError: return ["lockfile is not JSON"], info
++    if L.get("lockfileVersion") != 3: problems.append("lockfileVersion is %r, want 3" % L.get("lockfileVersion"))
++    pk = L.get("packages")
++    if not isinstance(pk, dict) or "" not in pk: return problems + ["no packages map with a root entry"], info
++    want = (pkg or {}).get("devDependencies") or {}
++    if want != pinned: problems.append("package.json devDependencies differ from the pinned set")
++    if pk[""].get("devDependencies") != want: problems.append("root entry devDependencies differ from package.json")
++    for name, ver in pinned.items():
++        e = pk.get("node_modules/" + name)
++        if not isinstance(e, dict) or e.get("version") != ver: problems.append("%s resolves to %r, want %s" % (name, (e or {}).get("version"), ver))
++    scripts, n, bundled = [], 0, 0
++    for path, e in pk.items():
++        if path == "": continue
++        n += 1
++        if not isinstance(e, dict): problems.append("%s: malformed entry" % path); continue
++        if e.get("link"): problems.append("%s: link entry" % path); continue
++        r, i = e.get("resolved"), e.get("integrity")
++        if e.get("inBundle") is True and r is None and i is None:
++            bundled += 1; continue
++        if not isinstance(r, str) or not REG.match(r): problems.append("%s: resolved %r is not a registry.npmjs.org tarball" % (path, r))
++        if not sha512_sri_ok(i): problems.append("%s: integrity is not exactly one valid sha512 value (prefix, Base64, 64-byte digest)" % path)
++        if e.get("hasInstallScript"): scripts.append(path.split("node_modules/")[-1])
++    info.append("packages: %d (bundled inside a parent tarball: %d)" % (n, bundled))
++    info.append("declare install scripts (not run: npm ci --ignore-scripts): %d%s" % (len(scripts), (" - " + ", ".join(sorted(scripts))) if scripts else ""))
++    return problems, info
++
++def main(argv=None):
++    argv = sys.argv[1:] if argv is None else argv
++    if not argv or argv[0] in ("-h", "--help"): print(__doc__); return 0 if argv else 2
++    lock = argv[0]; pkgp = argv[1] if len(argv) > 1 else os.path.join(os.path.dirname(lock), "package.json")
++    try:
++        raw = open(lock, "rb").read(); pkg = json.load(open(pkgp))
++    except (OSError, ValueError) as e:
++        print("RESULT: UNREADABLE (%s)" % e.__class__.__name__); return 2
++    problems, info = review(raw.decode("utf-8", "replace"), pkg)
++    print("sha256 %s  %s" % (hashlib.sha256(raw).hexdigest(), os.path.basename(lock)))
++    for x in info: print("  " + x)
++    for p in problems[:50]: print("  PROBLEM " + p)
++    if len(problems) > 50: print("  ... %d more problems" % (len(problems) - 50))
++    print("RESULT: %s" % ("PASS" if not problems else "FAIL (%d problems)" % len(problems)))
++    return 0 if not problems else 1
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/.github/ci/netns_lo_up.py b/.github/ci/netns_lo_up.py
+new file mode 100644
+index 0000000..6e0cc61
+--- /dev/null
++++ b/.github/ci/netns_lo_up.py
+@@ -0,0 +1,7 @@
++#!/usr/bin/env python3
++"""Bring up loopback inside the new network namespace (revision 24). No other interface exists there."""
++import fcntl, socket, struct
++SIOCGIFFLAGS, SIOCSIFFLAGS, IFF_UP = 0x8913, 0x8914, 0x1
++s = socket.socket()
++flags = struct.unpack("16sH", fcntl.ioctl(s, SIOCGIFFLAGS, struct.pack("16sH", b"lo", 0)))[1]
++fcntl.ioctl(s, SIOCSIFFLAGS, struct.pack("16sH", b"lo", flags | IFF_UP))
+diff --git a/.github/ci/trusted_path.py b/.github/ci/trusted_path.py
+new file mode 100644
+index 0000000..69aad65
+--- /dev/null
++++ b/.github/ci/trusted_path.py
+@@ -0,0 +1,40 @@
++#!/usr/bin/env python3
++"""Proposed location: .github/ci/trusted_path.py (installed to /opt/darts-ci by ci_sandbox.sh). Revision 24, item 4.
++Verifies that trusted tools cannot be changed by the sandbox user: every ancestor of the tool directory and every
++entry under it is owned by root, is not a symlink, is not group- or world-writable, and every file is a regular file
++with exactly one link. Run as root immediately before each use (ci_run.sh). Exit 0 verified, 1 not.
++Because every ancestor is root-owned and not writable by others, nothing can be renamed or substituted after the
++check (no time-of-check/time-of-use gap for unprivileged users).
++"""
++import os, stat, sys
++
++def problems(root, lstat=os.lstat, walk=os.walk):
++    p = []
++    root = os.path.abspath(root)
++    parts = root.split(os.sep)
++    for i in range(1, len(parts) + 1):
++        d = os.sep.join(parts[:i]) or os.sep
++        try: st = lstat(d)
++        except OSError: p.append("ancestor %s unreadable" % d); continue
++        if stat.S_ISLNK(st.st_mode): p.append("ancestor %s is a symlink" % d)
++        elif not stat.S_ISDIR(st.st_mode): p.append("ancestor %s not a directory" % d)
++        if st.st_uid != 0: p.append("ancestor %s not owned by root" % d)
++        if st.st_mode & 0o022: p.append("ancestor %s writable by group/others" % d)
++    for base, dirs, files in walk(root):
++        for n in dirs + files:
++            f = os.path.join(base, n)
++            try: st = lstat(f)
++            except OSError: p.append("%s unreadable" % f); continue
++            if st.st_uid != 0: p.append("%s not owned by root" % f)
++            if st.st_mode & 0o022: p.append("%s writable by group/others" % f)
++            if stat.S_ISDIR(st.st_mode): continue
++            if not stat.S_ISREG(st.st_mode): p.append("%s is not a regular file" % f)
++            elif st.st_nlink != 1: p.append("%s has %d links" % (f, st.st_nlink))
++    return p
++
++if __name__ == "__main__":
++    if len(sys.argv) != 2: print("usage: trusted_path.py DIR"); sys.exit(2)
++    pr = problems(sys.argv[1])
++    for x in pr[:20]: print("TRUSTED-PATH FAIL %s" % x)
++    print("trusted path %s" % ("verified" if not pr else "NOT verified (%d problems)" % len(pr)))
++    sys.exit(0 if not pr else 1)
+diff --git a/.github/workflows/emulator-deps-prepare.yml b/.github/workflows/emulator-deps-prepare.yml
+new file mode 100644
+index 0000000..9e8d64f
+--- /dev/null
++++ b/.github/workflows/emulator-deps-prepare.yml
+@@ -0,0 +1,100 @@
++# PROPOSED (revisions 23-25, owner decision N2 = option C), NOT ACTIVE. Placement when separately approved:
++# .github/workflows/emulator-deps-prepare.yml on main. Credential-free: contents: read only; no id-token, no environment, no secrets,
++# no cloud authentication, no deployment. Manual dispatch only, from main, by drknss89, and only while the owner's
++# repository variable DARTS_EMULATOR_CI is exactly `enabled` (two keys: reviewed file on main + owner setting).
++# Every sandbox command goes through /opt/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
++# to a root-only file (never this public log), a hard time limit, fail-closed cleanup, and OFFLINE (own network +
++# mount namespace, isolation proved inside that namespace immediately before the workload) whenever package code runs.
++# Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled.
++name: Emulator dependencies - prepare for review (credential-free)
++
++on:
++  workflow_dispatch: {}
++
++permissions: {}
++
++concurrency:
++  group: darts-emulator-ci
++  cancel-in-progress: false
++
++jobs:
++  prepare:
++    if: ${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'drknss89' && vars.DARTS_EMULATOR_CI == 'enabled' }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 90
++    permissions:
++      contents: read
++    steps:
++      - name: Trusted tools (this commit of main)
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          ref: ${{ github.sha }}
++          path: trusted
++          sparse-checkout: |
++            .github/ci
++            .github/ci-tests
++          persist-credentials: false
++      - name: Reviewed targets
++        id: t
++        run: python3 -I trusted/.github/ci/ci_targets.py prepare trusted >> "$GITHUB_OUTPUT"
++      - name: Code under test (security-hardening-v1 at the reviewed commit)
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          ref: ${{ steps.t.outputs.r0 }}
++          path: r0
++          fetch-depth: 0
++          persist-credentials: false
++      - name: Trusted rules-test suite (infra/i4-review at the reviewed commit)
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          ref: ${{ steps.t.outputs.i4 }}
++          path: i4
++          sparse-checkout: .github/rules-tests
++          persist-credentials: false
++      - name: Sandbox (root, trusted, before any third-party code)
++        id: sandbox
++        timeout-minutes: 5
++        run: >-
++          sudo bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
++          --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH"
++          --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4"
++      - name: Demonstrate credential isolation (online phase; fail closed)
++        timeout-minutes: 5
++        run: sudo bash /opt/darts-ci/ci_run.sh online iso-online 120 --show isolation -- python3 -I /opt/darts-ci/ci_isolation_check.py --config /opt/darts-ci/isolation.json
++      - name: Lockfiles and hashed wheels (online, no package code)
++        timeout-minutes: 18
++        run: sudo bash /opt/darts-ci/ci_run.sh online locks 900 -- python3 -I /opt/darts-ci/emulator_runner.py locks --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --out /home/darts-test/w/out --playwright "${{ steps.t.outputs.playwright }}"
++      - name: Install from the generated files for discovery only (online, lifecycle scripts never run)
++        timeout-minutes: 23
++        run: sudo bash /opt/darts-ci/ci_run.sh online deps 1200 -- python3 -I /opt/darts-ci/emulator_runner.py deps --prepare --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --out /home/darts-test/w/out --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
++      - name: Discover the binary downloads (OFFLINE, isolation proved in the same namespace first)
++        timeout-minutes: 8
++        run: sudo bash /opt/darts-ci/ci_run.sh offline discover 300 -- python3 -I /opt/darts-ci/emulator_runner.py discover --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --out /home/darts-test/w/out
++      - name: Hash the candidate binaries and check upstream checksums (online, trusted code; nothing executed)
++        timeout-minutes: 18
++        run: sudo bash /opt/darts-ci/ci_run.sh online candidates 900 -- python3 -I /opt/darts-ci/fetch_binaries.py candidates /home/darts-test/w/out/discovered.json /opt/darts-ci/targets.json /home/darts-test/w/out/binaries-candidates.json
++      - name: Collect evidence (sandbox user, offline, allowlisted files only)
++        id: collect
++        if: ${{ always() && steps.sandbox.outcome == 'success' }}
++        timeout-minutes: 5
++        run: sudo bash /opt/darts-ci/ci_run.sh offline collect 120 -- python3 -I /opt/darts-ci/evidence_collect.py prepare /home/darts-test/w
++      - name: Verify cleanup of every started sandbox step (before any step that holds a runtime token)
++        id: clean
++        if: ${{ always() && steps.sandbox.outcome == 'success' }}
++        timeout-minutes: 2
++        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py
++      - name: Validate and publish evidence (runner user; nothing is echoed from the files)
++        id: ev
++        if: ${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}
++        timeout-minutes: 2
++        run: |
++          sudo cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
++          python3 -I /opt/darts-ci/evidence_publish.py prepare "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence"
++      - name: Keep the validated evidence (14 days)
++        if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' }}
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: emulator-prepare-${{ github.run_id }}-${{ github.run_attempt }}
++          path: ${{ runner.temp }}/evidence
++          retention-days: 14
++          if-no-files-found: error
+diff --git a/.github/workflows/emulator-tests.yml b/.github/workflows/emulator-tests.yml
+new file mode 100644
+index 0000000..e50c15e
+--- /dev/null
++++ b/.github/workflows/emulator-tests.yml
+@@ -0,0 +1,97 @@
++# PROPOSED (revisions 23-25, owner decision N2 = option C), NOT ACTIVE. Placement when separately approved:
++# .github/workflows/emulator-tests.yml on main. Credential-free: contents: read only; no id-token, no environment, no secrets,
++# no cloud authentication, no deployment. Manual dispatch only, from main, by drknss89, and only while the owner's
++# repository variable DARTS_EMULATOR_CI is exactly `enabled` (two keys: reviewed file on main + owner setting).
++# Every sandbox command goes through /opt/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
++# to a root-only file (never this public log), a hard time limit, fail-closed cleanup, and OFFLINE (own network +
++# mount namespace, isolation proved inside that namespace immediately before the workload) whenever package code runs.
++# Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled.
++name: Emulator tests - R0 and P3 (credential-free)
++
++on:
++  workflow_dispatch: {}
++
++permissions: {}
++
++concurrency:
++  group: darts-emulator-ci
++  cancel-in-progress: false
++
++jobs:
++  tests:
++    if: ${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'drknss89' && vars.DARTS_EMULATOR_CI == 'enabled' }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 150
++    permissions:
++      contents: read
++    steps:
++      - name: Trusted tools (this commit of main)
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          ref: ${{ github.sha }}
++          path: trusted
++          sparse-checkout: |
++            .github/ci
++            .github/ci-tests
++          persist-credentials: false
++      - name: Reviewed targets
++        id: t
++        run: python3 -I trusted/.github/ci/ci_targets.py tests trusted >> "$GITHUB_OUTPUT"
++      - name: Code under test (security-hardening-v1 at the reviewed commit)
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          ref: ${{ steps.t.outputs.r0 }}
++          path: r0
++          fetch-depth: 0
++          persist-credentials: false
++      - name: Trusted rules-test suite (infra/i4-review at the reviewed commit)
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          ref: ${{ steps.t.outputs.i4 }}
++          path: i4
++          sparse-checkout: .github/rules-tests
++          persist-credentials: false
++      - name: Sandbox (root, trusted, before any third-party code)
++        id: sandbox
++        timeout-minutes: 5
++        run: >-
++          sudo bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
++          --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH"
++          --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4"
++      - name: Demonstrate credential isolation (online phase; fail closed)
++        timeout-minutes: 5
++        run: sudo bash /opt/darts-ci/ci_run.sh online iso-online 120 --show isolation -- python3 -I /opt/darts-ci/ci_isolation_check.py --config /opt/darts-ci/isolation.json
++      - name: Dependencies from reviewed lockfiles (online, lifecycle scripts never run, no package code)
++        timeout-minutes: 23
++        run: sudo bash /opt/darts-ci/ci_run.sh online deps 1200 -- python3 -I /opt/darts-ci/emulator_runner.py deps --locks /opt/darts-ci --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
++      - name: Chromium and Database emulator, reviewed sha256 + provenance verified before download (online, trusted code)
++        timeout-minutes: 18
++        run: sudo bash /opt/darts-ci/ci_run.sh online binaries 900 -- python3 -I /opt/darts-ci/fetch_binaries.py install /opt/darts-ci/targets.json --upstream /home/darts-test/w/i4/.github/rules-tests
++      - name: R0 and P3 (OFFLINE, isolation proved in the same namespace first; stops at the first failed test)
++        timeout-minutes: 93
++        run: sudo bash /opt/darts-ci/ci_run.sh offline tests 5400 -- python3 -I /opt/darts-ci/emulator_runner.py tests --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs
++      - name: Collect evidence (sandbox user, offline, allowlisted files only)
++        id: collect
++        if: ${{ always() && steps.sandbox.outcome == 'success' }}
++        timeout-minutes: 5
++        run: sudo bash /opt/darts-ci/ci_run.sh offline collect 120 -- python3 -I /opt/darts-ci/evidence_collect.py tests /home/darts-test/w
++      - name: Verify cleanup of every started sandbox step (before any step that holds a runtime token)
++        id: clean
++        if: ${{ always() && steps.sandbox.outcome == 'success' }}
++        timeout-minutes: 2
++        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py
++      - name: Validate and publish evidence (runner user; nothing is echoed from the files)
++        id: ev
++        if: ${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}
++        timeout-minutes: 2
++        run: |
++          sudo cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
++          python3 -I /opt/darts-ci/evidence_publish.py tests "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence"
++      - name: Keep the validated evidence (14 days)
++        if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' }}
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: emulator-tests-${{ github.run_id }}-${{ github.run_attempt }}
++          path: ${{ runner.temp }}/evidence
++          retention-days: 14
++          if-no-files-found: error

@@ -22,6 +22,11 @@ def targets(mode, root):
         b = t["binaries"]
         if not (isinstance(b, list) and b and all(isinstance(e, dict) and re.fullmatch(r"[0-9a-f]{64}", str(e.get("sha256"))) for e in b)):
             raise SystemExit("STOP: no independently reviewed binary sha256 values (no trust on first use)")
+        for e in b:   # revision 25: authenticated upstream provenance, or a recorded owner risk acceptance
+            p = e.get("provenance") or {}
+            if p.get("type") == "upstream-package": continue
+            if not (p.get("type") == "none" and re.fullmatch(r"issue-10#\d{6,12}", str(p.get("risk_acceptance")))):
+                raise SystemExit("STOP: %s has no authenticated provenance and no recorded owner risk acceptance" % e.get("name"))
     if not SHA.match(i4 or ""): raise SystemExit("STOP: %s not set to a full commit SHA" % ("i4_base_sha" if mode == "prepare" else "i4_test_sha"))
     return {"r0": t["r0_sha"], "i4": i4, "playwright": t["playwright"]}
 

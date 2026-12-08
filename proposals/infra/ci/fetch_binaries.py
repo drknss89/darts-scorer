@@ -3,8 +3,17 @@
 runs as the sandbox user in ONLINE mode, before any third-party code executes.
 
   fetch_binaries.py candidates <discovered.json> /opt/darts-ci/targets.json <out.json>  (prepare: download, hash; no install)
-  fetch_binaries.py install    /opt/darts-ci/targets.json                              (tests: download, VERIFY, install)
+  fetch_binaries.py install    /opt/darts-ci/targets.json --upstream <rules-tests dir>  (tests: VERIFY, download, install)
 targets.json (root-owned copy of the reviewed file on main) holds `binary_hosts` and the reviewed `binaries`.
+
+Revision 25, provenance. Two matching downloads only show the same bytes were served twice, not that they are
+authentic. Each reviewed entry therefore states its provenance:
+  {"type": "upstream-package", "package": "firebase-tools@<v>", "field": "database.<key>"}
+      the sha256 published INSIDE the pinned upstream package (whose tarball is itself pinned by the reviewed
+      lockfile's sha512 from the npm registry). `install --upstream <rules-tests dir>` re-checks it before download.
+  {"type": "none", "risk_acceptance": "issue-10#<comment id>"}
+      no authenticated upstream checksum or signature is available (Chromium / Chrome for Testing builds served by
+      the Playwright CDN). Allowed ONLY with a recorded, separate owner risk acceptance; otherwise refused.
 
 The Chromium build of the pinned Playwright and the Database emulator jar of the pinned firebase-tools are executed
 later, offline. They are installed ONLY if the downloaded bytes match a sha256 and size that were reviewed
@@ -34,9 +43,35 @@ def check_url(url, hosts):
     if not allowed or ".." in u.path.split("/"): raise Bad(1, "URL host/path not allowlisted")
     return url
 
+RISK = re.compile(r"\Aissue-10#\d{6,12}\Z")
+UPKG = re.compile(r"\Afirebase-tools@\d+\.\d+\.\d+\Z")
+UFIELD = re.compile(r"\Adatabase\.[A-Za-z0-9]{1,40}\Z")
+
+def check_provenance(p, need_acceptance=True):
+    if not isinstance(p, dict) or p.get("type") not in ("upstream-package", "none"): raise Bad(2, "provenance missing or malformed")
+    if p["type"] == "upstream-package":
+        if set(p) != {"type", "package", "field"} or not UPKG.match(str(p["package"])) or not UFIELD.match(str(p["field"])):
+            raise Bad(2, "malformed upstream provenance")
+    else:
+        if set(p) != {"type", "risk_acceptance"}: raise Bad(2, "malformed provenance")
+        if need_acceptance and not (isinstance(p["risk_acceptance"], str) and RISK.match(p["risk_acceptance"])):
+            raise Bad(2, "no authenticated provenance and no recorded owner risk acceptance: refusing")
+
+def upstream_value(rt_dir, prov):
+    """Read the checksum the pinned upstream package itself publishes (data, never executed)."""
+    pkg_dir = os.path.join(rt_dir, "node_modules", "firebase-tools")
+    with open(os.path.join(pkg_dir, "package.json")) as f: ver = json.load(f).get("version")
+    if "firebase-tools@%s" % ver != prov["package"]: raise Bad(1, "installed firebase-tools is not the reviewed version")
+    with open(os.path.join(pkg_dir, "lib", "emulator", "downloadableEmulatorInfo.json")) as f: d = json.load(f)
+    v = d
+    for k in prov["field"].split("."): v = v[k] if isinstance(v, dict) and k in v else None
+    if not (isinstance(v, str) and HEX64.match(v.lower())): raise Bad(2, "upstream checksum not found")
+    return v.lower()
+
 def check_entry(e, hosts, need_hash=True):
-    keys = {"name", "kind", "url", "dest", "sha256", "size"}
+    keys = {"name", "kind", "url", "dest", "sha256", "size", "provenance"}
     if not isinstance(e, dict) or set(e) != keys: raise Bad(2, "malformed binary entry")
+    check_provenance(e["provenance"], need_acceptance=need_hash)
     if not NAME.match(str(e["name"])) or e["kind"] not in DEST or not DEST[e["kind"]].match(str(e["dest"])): raise Bad(1, "bad name/kind/dest")
     check_url(e["url"], hosts)
     if need_hash and not (isinstance(e["sha256"], str) and HEX64.match(e["sha256"]) and isinstance(e["size"], int) and 0 < e["size"] <= MAX_DOWNLOAD):
@@ -101,9 +136,13 @@ def safe_unzip(zpath, dest):
                     out.write(b)
     with open(os.path.join(dest, MARKER), "x"): pass
 
-def install(entries, hosts, home=None, opener=None):
+def install(entries, hosts, home=None, opener=None, upstream_dir=None):
     home = home or os.path.expanduser("~")
-    for e in entries: check_entry(e, hosts)                       # ALL expectations checked before any download
+    for e in entries:                                             # ALL expectations checked before any download
+        check_entry(e, hosts)
+        if e["provenance"]["type"] == "upstream-package":
+            if not upstream_dir: raise Bad(2, "upstream provenance needs --upstream")
+            if upstream_value(upstream_dir, e["provenance"]) != e["sha256"]: raise Bad(1, "%s: reviewed sha256 differs from the upstream package's" % e["name"])
     for e in entries:
         path, digest, size = download(e["url"], opener)
         if digest != e["sha256"] or size != e["size"]: raise Bad(1, "%s: sha256/size MISMATCH, not installed" % e["name"])
@@ -114,11 +153,15 @@ def install(entries, hosts, home=None, opener=None):
             os.makedirs(os.path.dirname(dest), mode=0o755, exist_ok=True); os.replace(path, dest); os.chmod(dest, 0o644)
         print("installed %s sha256 %s (verified against the reviewed value)" % (e["name"], digest))
 
-def candidates(found, hosts, opener=None):
+def candidates(found, hosts, opener=None, upstream_dir=None):
     out = []
     for e in found:
+        up = e.get("upstream_sha256")
+        e = {k: v for k, v in e.items() if k != "upstream_sha256"}
         e = dict(e, sha256=None, size=None); check_entry(e, hosts, need_hash=False)
         _, digest, size = download(e["url"], opener)
+        if e["provenance"]["type"] == "upstream-package" and digest != up:
+            raise Bad(1, "%s: download does not match the checksum published in the upstream package" % e["name"])
         out.append(dict(e, sha256=digest, size=size))
         print("candidate %s sha256 %s size %d (NOT trusted until independently reviewed)" % (e["name"], digest, size))
     return out
@@ -131,13 +174,13 @@ def main(argv=None):
             if not isinstance(found, list) or not 1 <= len(found) <= 6: raise Bad(1, "malformed discovery")
             res = candidates(found, load_hosts(load_targets(a[2])))
             with open(a[3], "x") as f: json.dump(res, f, indent=1)
-        elif len(a) == 2 and a[0] == "install":
+        elif len(a) == 4 and a[0] == "install" and a[2] == "--upstream":
             t = load_targets(a[1]); ents = t.get("binaries")
             if not isinstance(ents, list) or not ents: raise Bad(2, "no reviewed binaries: refusing (no trust on first use)")
-            install(ents, load_hosts(t))
+            install(ents, load_hosts(t), upstream_dir=a[3])
         else: print("usage error"); return 2
     except Bad as e: print("RESULT: %s - %s" % ("FAIL" if e.code == 1 else "NOT VERIFIED", e)); return e.code
-    except (OSError, ValueError, zipfile.BadZipFile) as e: print("RESULT: NOT VERIFIED - %s" % e.__class__.__name__); return 2
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as e: print("RESULT: NOT VERIFIED - %s" % e.__class__.__name__); return 2
     print("RESULT: PASS"); return 0
 
 if __name__ == "__main__":
