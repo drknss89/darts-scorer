@@ -1,6 +1,6 @@
 # Non-production infrastructure automation: authoritative implementation plan (issue #10)
 
-Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 18 (docs only) closes I2 (§34) and proposes I3 (§35). Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
+Proposal only. Nothing in this directory is active, and nothing here has been executed against GitHub settings, Google Cloud, Firebase, Hosting or any environment branch. Revision 5 (after the Phase I1 inspection) added §17–§20 and the least-privilege Hosting role. Revision 19 (docs only) adds the consolidated final security review (§36). Revision 18 (docs only) closes I2 (§34) and proposes I3 (§35). Revision 17 (docs only) records O5 and the final pre-implementation readiness and I2 sequence (§33). Revision 16 makes O5 failures diagnosable (classified, masked error reasons) and adds a read-only, staging-only `--diagnose` mode (§32). Revision 15 defers (never assumes) custom-role permissions that report apiDisabled only because the plan itself enables their API, and re-checks them at apply before the role is created (§31). Revision 14 separates grant changes from recorded-policy observations, reads the observed `request.member` invitation field, orders events by exact timestamps, explains finding-id transitions and the O3 exit (§30). Revision 13 reconciles project ownership invitations and acceptances strictly and reviews U1's Owner+Admin (§29). Revision 12 adds an ownership-history diagnostic beyond SetIamPolicy, fixes the history reconciliation (case, delta locations, full-policy evidence, ties, repeated roles) and counts distinct principals (§28). Revision 11 binds the Firebase Admin SDK role set to audit-log provenance, evaluates roles such as Admin (`roles/admin`) from Google's role metadata, treats Admin/Writer as privileged in the gate, reconciles IAM history with the current policy, and assesses the Token Creator reach and options (§27). Revision 10 adds a read-only verification of the four blocking findings with per-finding acceptance criteria (`inspect/verify_findings.py`, §26). Revision 9 (after the owner ran revision 8) parses the deny-policy listing by its documented response envelope, adds a values-free structure report and `--help` to `diagnose_deny.py`, explains the IAM API enablement difference, shares duplicate handling between `plan` and O4, makes the review fail closed on every unverified inventory check, and consolidates the owner steps for the four findings (§25). Revision 8 binds the privileged-user finding to the exact set of identities, roles and conditions, makes the review fail closed on incomplete inventories, analyses impersonation by capability at account and project level, hardens O4 metadata validation (shared with `plan`), gives `diagnose_deny.py` a verdict and exit status, stops the owner checks after a failed O1, and masks diagnostic output (§24). Revision 7 (after the owner ran revision 6 against real infrastructure) fixes the O4 parser, the deny-policy listing and its error classes, and adds the private findings review (§22), deny diagnostics (§23) and updated cleanup notes (§20). Revision 6 separated the staging data check from the owner checks, treats its results as indicators, hardens the permission self-check, adds a cross-environment relevance gate and a real rollback proof, targets the CLI cleanup, and adds §21 (legacy database secrets). This file **replaces** `MILESTONE-8.md`, `REVISION-3.md` and `REPORT.md`. They were removed in the revision-4 commit and remain in git history.
 
 ## 1. Owner decisions (recorded; Ryan approved all seven after ChatGPT's review of `8308e87`)
 These decisions approve the design. They do **not** authorize any infrastructure change; each phase in section 10 needs its own explicit approval.
@@ -1473,3 +1473,134 @@ unset GH_TOKEN                           # (a); for (b) do the §20 cleanup inst
 6. **Carried forward:** the legacy database secrets (blocker before I6) and the §34 effective-access limitations.
 
 **Not authorized by this proposal:** I3 itself (needs Ryan's written authorization after review), I4–I10, the rules phase, any infrastructure, production, workflow, rules or deployment change.
+
+## 36. Consolidated final security review (revision 19, documentation only; 2026-12-08)
+**Evidence key:**
+- **[I]** independently verified by Claude now (read-only API, repository content, tests);
+- **[O]** owner-provided (Ryan, Cloud Shell or console);
+- **[O/C]** owner evidence reviewed by ChatGPT (screenshots or API output);
+- **[Code]** guaranteed by reviewed code and its tests.
+
+Claude cannot read environment settings, the collaborator list, repository secrets, Pages settings or any Google Cloud or Firebase data (HTTP 403 for its session). Those items rest on [O]/[O/C].
+
+**Reviewed refs:**
+- `main` 9ce2bc5; `security-hardening-v1` e034d14; `staging/security-hardening-v1` d28dc1a; `staging/scoreboard-alignment` bc8be69; `staging/professional-v2` f18edd4;
+- `proposal/infra-automation` 9f4946a (tools); I2 run `20261207T211406Z-a6cb65`.
+
+### Control results
+**1. Environment isolation (production / staging / security)**
+| Control | Result | Evidence |
+|---|---|---|
+| I2 changed nothing in LIVE | **PASS** | [O] manifest diff: no production lines; LIVE members naming GitHub/principal/staging/security 0. [Code] every write naming `darts-scorer-c9db4`/`1060133831533` is refused (tested) |
+| No WIF condition, pool or service account refers to production | **PASS** | [I] `CONDITIONS`/`SAS` in `darts_infra.py`. [O] `verify` PASS |
+| No cross-environment roles or impersonation principals in direct IAM | **PASS** | [O] owner verification; revision-14 data criteria T7/U-a…g MET |
+| No inherited policy (organization/folder) and no deny policies | **PASS** (informational) | [O] |
+| Staging holds no evidence of production data (O5, staging only) | **PASS with limitations** | [O] I-A 0, I-B 0. Not proof (§17); the production comparison was not run |
+
+**2. GitHub branch protection and deployment restrictions**
+| Control | Result | Evidence |
+|---|---|---|
+| `main`: ruleset 28885379 active; PR required, 1 approval, code-owner review, last-push approval, stale reviews dismissed; no deletion, no force-push; **no bypass actors** | **PASS** | [I] `GET /rulesets/28885379` |
+| CODEOWNERS `* @drknss89` on `main` | **PASS** | [I] |
+| Non-default branches (`security-hardening-v1`, `staging/*`) protected against force-push/deletion | **FAIL** (planned I10) | [I] the ruleset targets the default branch only → **M4** |
+| `sec-rules`/`stg-rules`: required reviewers; exact branch; admin bypass off; no secrets/variables | **PASS** | [O/C] |
+| …reviewer list is **only** drknss89 (no second user or team) | **NOT VERIFIED** | not stated explicitly → **L5** |
+| Admin bypass disabled on all five environments | **PASS** | [O/C]. **`github-pages` change is outside the I3 scope:** ratification pending (**L4**) |
+| Hosting environment exact name `stg-hosting-live` (lower case) | **NOT VERIFIED** | was `stg-hosting-Live` → **L5**; must be fixed before I8 |
+| Gate **enforcement** (a run actually waits; WIF refuses an untrusted workflow) | **NOT VERIFIED** (by design) | proven in I5 and I7 |
+| Automation accounts cannot change settings or approve | **PASS** | [I] `drknss89-claude` write; `drknss89-chatgpt` read |
+
+**3. GitHub Actions workflow security**
+| Control | Result | Evidence |
+|---|---|---|
+| No workflow on `main` (no attack surface; Pages builds from the branch) | **PASS** | [I] only `.github/CODEOWNERS` |
+| `sec-hosting-deploy.yml` (`security-hardening-v1`): `permissions: {}`, job-level `id-token: write` only; actions pinned to SHAs; repository-id/ref/event guards; keyless WIF; Hosting only | **PASS** | [I] code review |
+| Provider behind it trusts any push to `security-hardening-v1` | **accepted limitation** | [I] → **M3** |
+| `deploy-staging.yml` (on `staging/scoreboard-alignment`, `staging/professional-v2`): unpinned `@v4`/`@v0` actions, long-lived key secret `FIREBASE_SERVICE_ACCOUNT_DARTS_SCORER_STAGING`, unprotected `staging` environment (manual, `staging/professional-v2` only) | **FAIL** (low) | [I] → **L1**; removal planned (D4, I9) |
+| Proposed trusted workflows (I4+) | not active | [I] proposal only |
+| No pending or unexpected runs | **PASS** | [I] 72 runs, 0 not completed; none since before I3 |
+
+**4. Firebase authentication, authorization and rules**
+| Control | Result | Evidence |
+|---|---|---|
+| Production Realtime Database rules least-privilege | **FAIL** | [I] the observed production rules (`rules/previous/production.observed.json`) let **any signed-in user read and write any `/games/$code`** → **H1**. Not re-read live by Claude |
+| Hardened rules prepared (owner-scoped games, code-format validation, separate `cams`) | **prepared, not deployed** | [I] `rules/database.rules.final.json` (`security-hardening-v1`, 053a108). Emulator tests exist; **not re-run in this review** |
+| Auth providers and settings (e-mail/password, Google; sign-up policy) | **NOT VERIFIED** | console only |
+| Legacy Realtime Database secrets | **FAIL** (residual) | [O] STG 1 / SEC 1 / LIVE 1; Firebase requires ≥1 → **M1** |
+
+**5. IAM and deployment credentials**
+| Control | Result | Evidence |
+|---|---|---|
+| I2 identities exactly as planned; no user-managed keys; no database access; Hosting has the custom role only | **PASS** | [O] `verify` PASS; [O] `inspect` 0/0 |
+| Four deferred permissions revalidated; no predefined role substituted | **PASS** | [O] `verify` (exact role); [Code] apply logic + tests |
+| Findings `4e536c0332cf`, `c9c55a8da437`, `9ab5540199f4`, `31dec0e455ef` | **accepted residual risk** (conditions) | [O/C] comment 7517575962 |
+| Owners recognised, personally controlled, 2-step verification | **PASS** | [O] |
+| Admin SDK project-level Token Creator | **accepted, latent** | → **M2**; SH-1 (option B) under evaluation |
+| User-managed keys on **all other** service accounts in SEC/LIVE | **NOT VERIFIED** (counts not reported) | the tools read them; owner to report counts (command below) |
+| U1 holds both Owner and Admin | **low** | → **L2** |
+
+**6. Secrets, credentials and alternative authentication**
+| Control | Result | Evidence |
+|---|---|---|
+| No private keys, service-account JSON, GitHub/Google/Slack/Stripe tokens or legacy database secrets in any branch tip or history (26 branches) | **PASS** | [I] pattern scan (proposal folder excluded); 0 hits |
+| Firebase web API keys (3 projects) and EmailJS public key in client code | **PASS** (public by design) | [I]; hardening → **L3** |
+| Apps Script mailer shared key (`MAILER.key`) is published in `main` `index.html` | **FAIL** | [I] → **M5** |
+| Temporary credentials removed: fine-grained token revoked, `GH_TOKEN` unset, GitHub CLI OAuth revoked and logged out, Firebase CLI no accounts, no ADC | **PASS** | [O] |
+| Repository secret `FIREBASE_SERVICE_ACCOUNT_DARTS_SCORER_STAGING` removed or dead | **NOT VERIFIED** | → **L1** |
+| Legacy secret dependencies (Apps Script, other services) | **NOT VERIFIED** (open; blocks I6) | → **M1** |
+
+**8. Tests and readiness**
+| Control | Result | Evidence |
+|---|---|---|
+| Infrastructure tool suite | **PASS: 260/260** | [I] `tests/run_all.sh` at 9f4946a, re-run 2026-12-08 |
+| Rules emulator tests (`security-hardening-v1`) | **NOT VERIFIED** in this review | needs the emulator; run before any rules deployment |
+
+### Findings by severity
+**Critical:** none identified.
+
+**High**
+- **H1. Production database rules are permissive.** Any signed-in user (and anyone can sign up) can read, overwrite or delete any online game under `/games/$code`. Per-user data under `/users/$uid` is correctly owner-only.
+  - **Fix prepared** on `security-hardening-v1` (final rules, owner-scoped games), not deployed.
+  - **Production rollout** is outside the infrastructure plan's I2–I10 scope (D-decisions keep production unchanged) and needs its own approved rollout.
+
+**Medium**
+- **M1. Legacy Realtime Database secrets** (1 per project) bypass rules and IAM. They cannot be reduced below 1, and the dependency review is open. **Blocks I6.**
+- **M2. Admin SDK project-level Token Creator** reaches every service account in its project, including the GitHub Hosting identities. Accepted under Option A; SH-1 option B under evaluation (STG first).
+- **M3. The existing SEC Hosting WIF provider** trusts any push to `security-hardening-v1`. Anyone with write access can deploy SEC Hosting (no database access). Unchanged by instruction; tightening is a separate decision.
+- **M4. Non-default branches unprotected** (no ruleset): force-push and deletion are possible for write collaborators. The non-production ruleset is planned in I10.
+- **M5. Mailer key public.** Anyone can call the Apps Script mailer with the published key. Abuse (unsolicited mail from the owner's Gmail, quota exhaustion) depends on the script's own checks, which Claude cannot see. **Recommend:** check the script for a recipient allowlist and rate limits (owner, read-only); a separate hardening proposal.
+
+**Low**
+- **L1. Obsolete `deploy-staging.yml`** on two staging branches: unpinned actions, long-lived key secret reference, unprotected `staging` environment. STG has 0 user-managed keys, so the stored key is presumably dead [Inference]. Removal planned in I9; recommend deleting the repository secret too (separate approval).
+- **L2.** U1 holds both Owner and Admin (keep one).
+- **L3.** Restrict the Firebase web API keys (HTTP referrers) and the EmailJS allowed origins (console checks; not verified).
+- **L4.** The `github-pages` admin-bypass change was made outside the I3 scope. It tightens protection, but needs ratification.
+- **L5. Unconfirmed details:** the sole-reviewer detail on both gates, and the `stg-hosting-live` casing.
+- **L6. Tool operations:** no automatic retry after service-account creation; `rollback-plan` previews a retried binding twice.
+
+### Regression risks
+- **Accepted fingerprints:** any IAM change (including SH-1 or removing U1's Admin) changes them and re-blocks the gate until reviewed. Intended.
+- **Firebase may re-add** the Admin SDK grants when it re-provisions. The tools report a new Google-agent ADD (T3b).
+- **The `github-pages` admin-bypass setting** must be confirmed by the next Pages build (I4).
+- **Hosting environment casing:** a mismatch fails closed at I8.
+- **Rules rollout:** production rules changes are not part of I2–I10.
+
+### Readiness
+- **No critical findings.** The infrastructure track (I2 complete, I3 configured) is **ready to request I4 approval** once these are recorded:
+  1. the sole-reviewer and `stg-hosting-live` casing confirmations (L5);
+  2. ratification or reversal of the `github-pages` change (L4);
+  3. optionally, the remaining NOT VERIFIED counts.
+- **I6 stays blocked** by M1's dependency review.
+- **H1 and M5** are application-security items for separate proposals.
+
+### Owner commands (read-only; paste OK)
+```
+cd ~/darts-prop && git fetch origin <SHA> && git checkout --detach <SHA>
+test "$(git rev-parse HEAD)" = <SHA> && test -z "$(git status --porcelain --untracked-files=all)" && echo CLEAN || echo STOP
+# user-managed keys on every service account, per project (counts only)
+for p in darts-scorer-staging darts-scorer-security darts-scorer-c9db4; do n=0; for sa in $(gcloud iam service-accounts list --project "$p" --format="value(email)"); do k=$(gcloud iam service-accounts keys list --iam-account "$sa" --managed-by=user --format="value(name)" | wc -l); n=$((n+k)); done; echo "$p: user-managed keys on all service accounts: $n"; done
+```
+**Private (do not paste):**
+- the GitHub repository secret list (names only): does `FIREBASE_SERVICE_ACCOUNT_DARTS_SCORER_STAGING` still exist?
+- Apps Script: does the mailer validate recipients/rate, and does it hold a database secret? Report "yes/no".
+- `stg-hosting-live` exact name, and the reviewer list of both gates.
