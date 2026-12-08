@@ -24,7 +24,7 @@ his own environment). There is no trust on first use: a missing or malformed exp
 Archives are extracted only as regular files and directories (no symlinks, hardlinks, devices, absolute paths, `..`,
 duplicate names), within size and count bounds. Exit 0 ok; 1 mismatch or unsafe content; 2 cannot verify.
 """
-import hashlib, http.client, json, os, re, ssl, stat, sys, tempfile, urllib.parse, zipfile
+import errno, hashlib, http.client, json, os, re, shutil, ssl, stat, sys, tempfile, urllib.parse, zipfile
 
 MAX_DOWNLOAD = 600 * 1024 * 1024
 MAX_UNZIPPED, MAX_FILES = 2 * 1024 * 1024 * 1024, 20000
@@ -116,8 +116,8 @@ def https_request(url, timeout=120):
     conn.request("GET", u.path or "/", headers={"User-Agent": "darts-ci-fetch", "Accept-Encoding": "identity"})
     return _Resp(conn, conn.getresponse())
 
-def download(url, hosts, requester=None):
-    """-> (path, sha256, size, final URL). Revision 26: redirects are followed by THIS loop, one hop at a time, and every target
+def download(url, hosts, requester=None, stage_dir=None):
+    """-> (path or None, sha256, size, final URL). Revision 26: redirects are followed by THIS loop, one hop at a time, and every target
     (the first URL and each intermediate and final Location) is validated against HTTPS and the reviewed host/path
     allowlist BEFORE any connection to it. Unapproved, malformed or downgraded targets, a 3xx without Location, more
     than MAX_REDIRECTS hops, or any status other than 200 at the end are refused."""
@@ -134,15 +134,24 @@ def download(url, hosts, requester=None):
                 check_url(nxt, hosts)                     # validated BEFORE connecting to it
                 url = nxt; continue
             if r.status != 200: raise Bad(1, "HTTP status %s" % r.status)
-            fd, path = tempfile.mkstemp(prefix="dl-", dir=os.path.expanduser("~"))
-            h, n = hashlib.sha256(), 0
-            with os.fdopen(fd, "wb") as f:
+            # revision 30: bytes go ONLY into the caller's exclusive staging directory (on the destination's
+            # filesystem), or nowhere (hash only, for candidates/compare). A partial file is removed on any failure.
+            h, n, path, f = hashlib.sha256(), 0, None, None
+            try:
+                if stage_dir is not None:
+                    fd, path = tempfile.mkstemp(prefix="dl-", dir=stage_dir); f = os.fdopen(fd, "wb")
                 while True:
                     b = r.read(1 << 20)
                     if not b: break
                     n += len(b)
                     if n > MAX_DOWNLOAD: raise Bad(1, "download too large")
-                    h.update(b); f.write(b)
+                    h.update(b)
+                    if f: f.write(b)
+                if f: f.flush(); os.fsync(f.fileno()); f.close(); f = None
+            except BaseException:
+                if f: f.close()
+                if path and os.path.lexists(path): os.unlink(path)
+                raise
             return path, h.hexdigest(), n, url
         finally: r.close()
     raise Bad(1, "too many redirects")
@@ -178,6 +187,58 @@ def safe_unzip(zpath, dest):
                     out.write(b)
     with open(os.path.join(dest, MARKER), "x"): pass
 
+def sha256_file(path):
+    h, n = hashlib.sha256(), 0
+    with open(path, "rb") as f:
+        while True:
+            b = f.read(1 << 20)
+            if not b: break
+            h.update(b); n += len(b)
+    return h.hexdigest(), n
+
+def _publish_file(staged, dest):
+    """Atomic, no-overwrite publication on the same filesystem: link(2) fails with EEXIST instead of replacing."""
+    try: os.link(staged, dest)
+    except FileExistsError: raise Bad(2, "destination appeared during installation; not overwritten")
+    except OSError as e: raise Bad(2, "publication failed (%s)" % errno.errorcode.get(e.errno, e.errno))
+    os.unlink(staged)
+
+def _publish_dir(staged, dest):
+    """rename(2) of the fully extracted, verified tree within one filesystem. The destination must not exist; the
+    parent is writable only by the sandbox user, and no other sandbox process runs during acquisition (ci_run.sh)."""
+    if os.path.lexists(dest): raise Bad(2, "destination appeared during installation; not overwritten")
+    try: os.rename(staged, dest)
+    except OSError as e: raise Bad(2, "publication failed (%s)" % errno.errorcode.get(e.errno, e.errno))
+
+def _remove_stage(stage):
+    shutil.rmtree(stage)                      # our own exclusive staging directory only
+    if os.path.lexists(stage): raise Bad(2, "staging directory could not be removed")
+
+def install_one(e, hosts, home, requester=None):
+    """Revision 30 (cross-device safe): stage in an EXCLUSIVE directory created next to the destination (same
+    filesystem, mode 0700), verify the downloaded bytes AND the staged file (sha256 + size) against the reviewed
+    values, then publish atomically without overwriting. Every failure removes the staging directory and anything
+    partial; the destination is either complete or absent."""
+    dest = os.path.join(home, e["dest"])
+    if os.path.lexists(dest): raise Bad(2, "destination exists")
+    parent = os.path.dirname(dest); os.makedirs(parent, mode=0o755, exist_ok=True)
+    stage = tempfile.mkdtemp(prefix=".darts-stage-", dir=parent)
+    try:
+        if os.stat(stage).st_dev != os.stat(parent).st_dev: raise Bad(2, "staging is not on the destination's filesystem")
+        path, digest, size, _final = download(e["url"], hosts, requester, stage_dir=stage)
+        if digest != e["sha256"] or size != e["size"]: raise Bad(1, "%s: sha256/size MISMATCH, not installed" % e["name"])
+        if sha256_file(path) != (e["sha256"], e["size"]): raise Bad(1, "%s: staged bytes differ from the verified download" % e["name"])
+        if e["kind"] == "zip":
+            tree = os.path.join(stage, "tree"); safe_unzip(path, tree); _publish_dir(tree, dest)
+        else:
+            os.chmod(path, 0o644); _publish_file(path, dest)
+    except BaseException:
+        try: _remove_stage(stage)
+        except (OSError, Bad): pass               # the original failure is reported; cleanup is best effort here
+        raise
+    _remove_stage(stage)
+    print("installed %s sha256 %s (verified against the reviewed value)" % (e["name"], digest))
+
 def install(entries, hosts, home=None, requester=None, upstream_dir=None):
     home = home or os.path.expanduser("~")
     for e in entries:                                             # ALL expectations checked before any download
@@ -185,15 +246,7 @@ def install(entries, hosts, home=None, requester=None, upstream_dir=None):
         if e["provenance"]["type"] == "upstream-package":
             if not upstream_dir: raise Bad(2, "upstream provenance needs --upstream")
             if upstream_value(upstream_dir, e["provenance"]) != e["sha256"]: raise Bad(1, "%s: reviewed sha256 differs from the upstream package's" % e["name"])
-    for e in entries:
-        path, digest, size, _final = download(e["url"], hosts, requester)
-        if digest != e["sha256"] or size != e["size"]: raise Bad(1, "%s: sha256/size MISMATCH, not installed" % e["name"])
-        dest = os.path.join(home, e["dest"])
-        if e["kind"] == "zip": safe_unzip(path, dest)
-        else:
-            if os.path.lexists(dest): raise Bad(2, "destination exists")
-            os.makedirs(os.path.dirname(dest), mode=0o755, exist_ok=True); os.replace(path, dest); os.chmod(dest, 0o644)
-        print("installed %s sha256 %s (verified against the reviewed value)" % (e["name"], digest))
+    for e in entries: install_one(e, hosts, home, requester)
 
 def candidates(found, hosts, requester=None, upstream_dir=None):
     out = []
@@ -201,7 +254,7 @@ def candidates(found, hosts, requester=None, upstream_dir=None):
         up = e.get("upstream_sha256")
         e = {k: v for k, v in e.items() if k != "upstream_sha256"}
         e = dict(e, sha256=None, size=None); check_entry(e, hosts, need_hash=False)
-        _, digest, size, _final = download(e["url"], hosts, requester)
+        _, digest, size, _final = download(e["url"], hosts, requester)          # hash only: no file is written
         if e["provenance"]["type"] == "upstream-package" and digest != up:
             raise Bad(1, "%s: download does not match the checksum published in the upstream package" % e["name"])
         out.append(dict(e, sha256=digest, size=size))

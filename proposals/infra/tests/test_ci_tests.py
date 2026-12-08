@@ -1,6 +1,6 @@
 """Revisions 23-24 (owner decision N2 = option C): credential-free emulator CI. Static workflow checks and adversarial
 tests of every trusted component. No network, no GitHub."""
-import base64, contextlib, hashlib, io, json, os, re, socket, stat, subprocess, sys, tempfile, unittest, zipfile
+import base64, contextlib, hashlib, io, json, os, re, shutil, socket, stat, subprocess, sys, tempfile, unittest, zipfile
 from unittest import mock
 import yaml
 HERE = os.path.dirname(os.path.abspath(__file__)); CI = os.path.join(HERE, "..", "ci"); WF = os.path.join(HERE, "..", "workflows", "ci-tests")
@@ -401,6 +401,99 @@ class CiLib(unittest.TestCase):
         self.assertIn('if [ "$st" = 1 ]', block); self.assertIn('if [ "$st" != 0 ]', block)
         self.assertLess(i, s.index(': > "$S/$NAME.started"'), "state checked before anything is started")
 
+class CrossDevice(unittest.TestCase):
+    """Revision 30: installation stages on the DESTINATION's filesystem, verifies the staged bytes, publishes
+    atomically without overwriting, and leaves nothing partial on failure (independent run: EXDEV with HOME on ext4
+    and the destination on tmpfs)."""
+    URL = "https://cdn.playwright.dev/builds/chromium/1187/chromium-linux.zip"
+    JAR = "https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar"
+    def entry_file(self, data, dest=".cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar"):
+        return {"name": "database-emulator", "kind": "file", "url": self.JAR, "dest": dest, "sha256": hashlib.sha256(data).hexdigest(), "size": len(data),
+                "provenance": {"type": "none", "risk_acceptance": "issue-10#7523748811"}}
+    def entry_zip(self, data):
+        return {"name": "chromium", "kind": "zip", "url": self.URL, "dest": ".cache/ms-playwright/chromium-1187", "sha256": hashlib.sha256(data).hexdigest(),
+                "size": len(data), "provenance": {"type": "none", "risk_acceptance": "issue-10#7523748811"}}
+    def leftovers(self, d):
+        return sorted(os.path.relpath(os.path.join(b, n), d) for b, ds, fs in os.walk(d) for n in ds + fs if ".darts-stage-" in n or n.startswith("dl-"))
+    def test_no_cross_device_rename(self):
+        """Old code staged in $HOME and os.replace()d into the destination: EXDEV across filesystems. Now no rename or
+        replace ever crosses filesystems: os.replace is not used, and staging is created inside the destination's parent."""
+        src = open(os.path.join(CI, "fetch_binaries.py")).read()
+        self.assertNotIn("os.replace(", src); self.assertNotIn('expanduser("~"))', src.split("def download")[1].split("def safe_unzip")[0])
+        j = b"JAR"; home = tempfile.mkdtemp(); made = []
+        real = tempfile.mkdtemp
+        def spy(*a, **k):
+            d = real(*a, **k); made.append((k.get("dir"), d)); return d
+        fake_home = tempfile.mkdtemp()
+        with mock.patch.object(FB.tempfile, "mkdtemp", side_effect=spy), mock.patch.object(FB.os.path, "expanduser", return_value=fake_home):
+            quiet(FB.install_one, self.entry_file(j), HOSTS, home, Opener({self.JAR: j}))
+        parent = os.path.join(home, ".cache/firebase/emulators")
+        self.assertEqual([p for p, _ in made], [parent], "staging created next to the destination")
+        self.assertEqual(os.listdir(fake_home), [], "nothing is written to $HOME any more")
+        self.assertEqual(open(os.path.join(parent, "firebase-database-emulator-v4.11.2.jar"), "rb").read(), j)
+        self.assertEqual(self.leftovers(home), [])
+    def test_real_cross_device_if_available(self):
+        """If this machine has a second filesystem (e.g. /dev/shm tmpfs vs /tmp), install there with $HOME elsewhere."""
+        a = tempfile.mkdtemp()
+        cands = [c for c in ("/dev/shm", "/tmp", "/var/tmp", os.path.expanduser("~"), HERE) if os.path.isdir(c) and os.access(c, os.W_OK)]
+        other = [c for c in cands if os.stat(c).st_dev != os.stat(a).st_dev]
+        if not other: self.skipTest("no second writable filesystem on this machine (the mocked test above still runs)")
+        b = other[0]
+        home = tempfile.mkdtemp(dir=b); j = b"JAR" * 1000
+        try:
+            with mock.patch.object(FB.os.path, "expanduser", return_value=a):
+                quiet(FB.install_one, self.entry_file(j), HOSTS, home, Opener({self.JAR: j}))
+            self.assertEqual(open(os.path.join(home, ".cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar"), "rb").read(), j)
+            self.assertEqual(self.leftovers(home), []); self.assertEqual(os.listdir(a), [])
+        finally:
+            shutil.rmtree(home)
+    def test_zip_published_whole(self):
+        z = zipbytes([("chrome-linux64/", b"", stat.S_IFDIR | 0o755), ("chrome-linux64/chrome", b"\x7fELF", stat.S_IFREG | 0o755)])
+        home = tempfile.mkdtemp(); quiet(FB.install_one, self.entry_zip(z), HOSTS, home, Opener({self.URL: z}))
+        d = os.path.join(home, ".cache/ms-playwright/chromium-1187")
+        self.assertTrue(os.access(os.path.join(d, "chrome-linux64/chrome"), os.X_OK)); self.assertTrue(os.path.exists(os.path.join(d, FB.MARKER)))
+        self.assertEqual(self.leftovers(home), [])
+    def failing(self, e, op, home=None, patches=()):
+        home = home or tempfile.mkdtemp()
+        ctx = contextlib.ExitStack()
+        for t, attr, v in patches: ctx.enter_context(mock.patch.object(t, attr, v))
+        with ctx, self.assertRaises(FB.Bad) as c: quiet(FB.install_one, e, HOSTS, home, op)
+        self.assertFalse(os.path.lexists(os.path.join(home, e["dest"])), "destination absent after failure")
+        self.assertEqual(self.leftovers(home), [], "staging and partial files removed")
+        return c.exception.code
+    def test_failure_paths(self):
+        j = b"JAR"
+        self.assertEqual(self.failing(self.entry_file(j), Opener({self.JAR: j + b"x"})), 1, "download mismatch")
+        self.assertEqual(self.failing(self.entry_file(j), Opener({self.JAR: j}), patches=[(FB, "sha256_file", lambda p: ("0" * 64, 3))]), 1, "staged bytes changed")
+        self.assertEqual(self.failing(self.entry_file(j), Opener({self.JAR: j}), patches=[(FB.os, "link", mock.Mock(side_effect=FileExistsError(17, "exists")))]), 2,
+                         "destination appeared: not overwritten")
+        self.assertEqual(self.failing(self.entry_file(j), Opener({self.JAR: j}), patches=[(FB.os, "link", mock.Mock(side_effect=OSError(18, "EXDEV")))]), 2,
+                         "a cross-device publication error fails closed")
+        bad = zipbytes([("a/../../x", b"x", stat.S_IFREG | 0o644)])
+        self.assertEqual(self.failing(self.entry_zip(bad), Opener({self.URL: bad})), 1, "unsafe archive")
+        z = zipbytes([("a", b"x", stat.S_IFREG | 0o644)])
+        self.assertEqual(self.failing(self.entry_zip(z), Opener({self.URL: z}), patches=[(FB.os, "rename", mock.Mock(side_effect=OSError(18, "EXDEV")))]), 2)
+        class Broken:
+            status = 200
+            def getheader(s, k): return None
+            def read(s, n): raise OSError(104, "connection reset")
+            def close(s): pass
+        with self.assertRaises(OSError): quiet(FB.install_one, self.entry_file(j), HOSTS, tempfile.mkdtemp(), lambda url: Broken())
+        home = tempfile.mkdtemp()
+        with self.assertRaises(OSError): quiet(FB.install_one, self.entry_file(j), HOSTS, home, lambda url: Broken())
+        self.assertEqual(self.leftovers(home), [], "partial download removed after a mid-stream error")
+    def test_no_overwrite_before_download(self):
+        j = b"JAR"; home = tempfile.mkdtemp(); d = os.path.join(home, ".cache/firebase/emulators"); os.makedirs(d)
+        open(os.path.join(d, "firebase-database-emulator-v4.11.2.jar"), "wb").write(b"old"); op = Opener({self.JAR: j})
+        with self.assertRaises(FB.Bad) as c: FB.install_one(self.entry_file(j), HOSTS, home, op)
+        self.assertEqual(c.exception.code, 2); self.assertEqual(op.calls, []); self.assertEqual(open(os.path.join(d, "firebase-database-emulator-v4.11.2.jar"), "rb").read(), b"old")
+    def test_hash_only_downloads_write_nothing(self):
+        fake_home = tempfile.mkdtemp(); c = {"name": "chromium", "kind": "zip", "url": self.URL, "dest": ".cache/ms-playwright/chromium-1", "provenance": {"type": "none", "risk_acceptance": None}}
+        with mock.patch.object(FB.os.path, "expanduser", return_value=fake_home):
+            quiet(FB.candidates, [c], HOSTS, requester=Opener({self.URL: b"z"}))
+            path, *_ = FB.download(self.URL, HOSTS, Opener({self.URL: b"z"}))
+        self.assertIsNone(path); self.assertEqual(os.listdir(fake_home), [])
+
 class TrustedPathInconclusive(unittest.TestCase):
     def test_classes(self):
         D, F = stat.S_IFDIR | 0o755, stat.S_IFREG | 0o644
@@ -512,7 +605,9 @@ class Binaries(unittest.TestCase):
         z, j = zipbytes([("a", b"x", stat.S_IFREG | 0o644)]), b"J"
         home = tempfile.mkdtemp(); op = Opener({self.URL: z + b"tampered", self.JAR: j})
         with self.assertRaises(FB.Bad) as c: quiet(FB.install, self.entries(z, j), HOSTS, home=home, requester=op, upstream_dir=self.upstream(hashlib.sha256(j).hexdigest()))
-        self.assertEqual(c.exception.code, 1); self.assertFalse(os.path.exists(os.path.join(home, ".cache")))
+        self.assertEqual(c.exception.code, 1)
+        self.assertFalse(os.path.lexists(os.path.join(home, ".cache/ms-playwright/chromium-1187")))
+        self.assertEqual(os.listdir(os.path.join(home, ".cache/ms-playwright")), [], "no staging or partial files left")
     def test_redirect_away(self):
         z, j = zipbytes([("a", b"x", stat.S_IFREG | 0o644)]), b"J"
         op = Opener({self.URL: z, self.JAR: j}, final="http://cdn.playwright.dev/builds/x.zip")

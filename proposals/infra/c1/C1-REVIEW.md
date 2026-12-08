@@ -14,9 +14,9 @@
 
 ## 1. What C1 would change
 - **Base:** `main` @ `9ce2bc5d71baef48bd255a8602c17cb8d9090172`. Re-checked 2026-12-08: still the head, and the diff applies cleanly (`git apply --check`).
-- **Diff:** `proposals/infra/c1/C1-review.diff`, sha256 `99c1919672ed0d8f3f3791d253b446ad44accb5c9fb1ba6d8ff32b59cd8e1edf`.
+- **Diff:** `proposals/infra/c1/C1-review.diff`, sha256 `08fe9db70472958ab21d0233ea29b77967e37f6581f8639532ecdfe9c7354826`.
 - **Size:** 16 new files, 0 modified, 0 deleted.
-- **Source:** the files come from `proposal/infra-automation` at the commit reported with this version (revision 29; the proposal files in this table).
+- **Source:** the files come from `proposal/infra-automation` at the commit reported with this version (revision 30; the proposal files in this table).
 
 | Path on `main` | Proposal source (`proposals/infra/`) | sha256 |
 |---|---|---|
@@ -30,7 +30,7 @@
 | `.github/ci/emulator_runner.py` | `ci/emulator_runner.py` | `89210efe22e210b11e4d6abbc137a1b70b0fc8dee9a7d3fbb6eeedb0d59bcd60` |
 | `.github/ci/evidence_collect.py` | `ci/evidence_collect.py` | `77818a234914296930a7ff26d1e792acfbba226fa98c1a18ad02e0c8c8396c94` |
 | `.github/ci/evidence_publish.py` | `ci/evidence_publish.py` | `77550050a4cb303adc770658c3e3384d8154111d26f2f472a6bfaf147484e5e3` |
-| `.github/ci/fetch_binaries.py` | `ci/fetch_binaries.py` | `b3a98bf5c4d84ee666c1f63b18101a95c02fb680af66c03b088e95f4d52a704d` |
+| `.github/ci/fetch_binaries.py` | `ci/fetch_binaries.py` | `be7eb9004f58f0774874233acd5ef9fa8ebee2ca830d5f136e4271bb26a3e6ee` |
 | `.github/ci/lockfile_review.py` | `inspect/lockfile_review.py` | `b3563443d39c48850c3f3c7990d82ae4fc3272ef7335416b8a6b9459529ffa97` |
 | `.github/ci/netns_lo_up.py` | `ci/netns_lo_up.py` | `0cac8ac7970875eac5c77dd94b332806d3eb7cc74cd6087db915bdf8253a3867` |
 | `.github/ci/trusted_path.py` | `ci/trusted_path.py` | `c87f8ee5bb3f0ac942f2dde2d93a9ec9e42cb5c30caabe509f458db29992035c` |
@@ -78,7 +78,7 @@
 - [ ] **Ownership:** `CODEOWNERS` (`* @drknss89`) covers all new paths, and ruleset 28885379 (PR, code-owner review, last-push approval, no bypass) is active.
 
 ## 5. Checks around a future C1 merge (read-only)
-*Checklist clarification, 2026-12-08 (ChatGPT comment 7528986063). Revision 29 changes only `.github/ci/evidence_publish.py` in the patch: summary consistency (ChatGPT comment 7529186889). The patch sha256 is in §1. Owner variable evidence was accepted on 2026-12-08 ("This repository has no variables"); **re-check before any merge** with the check below.*
+*Checklist clarification, 2026-12-08 (ChatGPT comment 7528986063). Revision 29 changed only `.github/ci/evidence_publish.py` (summary consistency); revision 30 changes only `.github/ci/fetch_binaries.py` (cross-filesystem-safe installation, ChatGPT comment 7530375746). The patch sha256 is in §1. Owner variable evidence was accepted on 2026-12-08 ("This repository has no variables"); **re-check before any merge** with the check below.*
 
 **Before the merge:**
 1. `main` is still at the base, or the diff is re-checked against the new head (`git apply --check`).

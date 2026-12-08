@@ -1,4 +1,4 @@
-# Consolidated source review manifest: revisions 22-29 (issue #10, Milestone 8)
+# Consolidated source review manifest: revisions 22-30 (issue #10, Milestone 8)
 
 (File name kept from revision 25 so links stay stable. Revision 26 changes are marked **R26**.)
 
@@ -14,14 +14,15 @@
 | 26 | `41d60b523499f369253617dad757ef916214fb51` | **R26:** pgrep/pkill three-way detection (`ci_lib.sh`), hop-by-hop redirect validation, Chromium provenance investigation |
 | 27 | `aea3c32b0e7544e95b851ca56e2ee53ad675398a` (+ `21063a4` documentation) | **R27:** Chromium option B comparison procedure (prepare only; hashes and sizes; fail closed; common-origin limits) |
 | 28 | `ef5b9bd75361c71b2bb0350a1f2a9b6870d15ddf` (+ `b35ae01` checklist) | **R28:** inconclusive isolation and trusted-path evidence = UNVERIFIED; positive audit summaries; PASS/DIAGNOSTIC/excluded evidence classes |
-| 29 | the commit containing this version (reported in issue #10) | **R29:** evidence summary consistency (duplicates, order, exit/count/failure consistency against the trusted runner) |
+| 29 | `68d7f1d953c13e5b94ff346f5d7abdb88275f491` | **R29:** evidence summary consistency (duplicates, order, exit/count/failure consistency against the trusted runner) |
+| 30 | the commit containing this version (reported in issue #10) | **R30:** cross-filesystem-safe binary installation (staging on the destination's filesystem, verify staged bytes, atomic no-overwrite publication, cleanup) |
 
 **Other branches:**
 - `infra/i4-review` @ `1310b48e38b06633e71a4e92acbedf600c51e6a2` (I4 content; lockfile pending);
 - `security-hardening-v1` @ `e034d14d018d59546967451f1174e14528f357d8` (R0 target);
 - `main` @ `9ce2bc5d71baef48bd255a8602c17cb8d9090172`.
 
-**Diff ranges:** `c8604435..523396ac` (R22), `523396ac..50ce5866` (R23), `50ce5866..46c2cb97` (R24), `46c2cb97..ea91a5fe` (R25), `ea91a5fe..41d60b52` (R26), `41d60b52..aea3c32b` (R27), `21063a4f..ef5b9bd7` (R28), `b35ae010..<R29>` (R29).
+**Diff ranges:** `c8604435..523396ac` (R22), `523396ac..50ce5866` (R23), `50ce5866..46c2cb97` (R24), `46c2cb97..ea91a5fe` (R25), `ea91a5fe..41d60b52` (R26), `41d60b52..aea3c32b` (R27), `21063a4f..ef5b9bd7` (R28), `b35ae010..68d7f1d9` (R29), `68d7f1d9..<R30>` (R30).
 
 ## 2. Files to review (git blob SHA-1 = `git hash-object`; checked by `tests/test_ci_tests.py` Manifest)
 | Path (under `proposals/infra/`) | Blob | Lines | Role | Revisions |
@@ -35,7 +36,7 @@
 | `ci/trusted_path.py` | `98b117b70605b2dc10c166cde7f43c25555199cb` | 53 | root-owned, non-writable, no-symlink verification of the tool tree and ancestors | 24 |
 | `ci/netns_lo_up.py` | `6e0cc61f29c3946dfe2266272fa37aeaa2ccd107` | 7 | loopback up inside the new network namespace | 24 |
 | `ci/cleanup_verify.py` | `dad89358ecb1e88359f7507d11a3132ce7b8aeba` | 78 | no sandbox process (positively observed; pgrep/pkill errors = NOT VERIFIED, R26) + every started step has a verified cleanup marker | 25-26 |
-| `ci/fetch_binaries.py` | `f61e395d142d73b2ceef95c33e23cde7eec3d43d` | 277 | reviewed sha256/size + provenance before download; every redirect hop validated before connecting (R26); Chromium origin-vs-CDN comparison (R27); safe unzip | 24-27 |
+| `ci/fetch_binaries.py` | `99671dc3997f809d7cd90e3bcd85796316f7fd37` | 330 | reviewed sha256/size + provenance before download; every redirect hop validated before connecting (R26); Chromium origin-vs-CDN comparison (R27); safe unzip | 24-27 |
 | `ci/emulator_runner.py` | `ff7706bcd31ca095528e94e194ef053af3826aba` | 364 | locks / deps / discover / tests; shared fail-closed verdict core | 23-25 |
 | `ci/evidence_collect.py` | `91043b5cd36132834532e19cc5df1015b84c60f0` | 62 | allowlisted, O_NOFOLLOW, bounded collection as the sandbox user | 24 |
 | `ci/evidence_publish.py` | `3c7737a889d0a7875862e1604082caf48096989e` | 284 | strict schema validation; reject sensitive/unexpected; nothing echoed | 24-25 |
@@ -47,9 +48,9 @@
 | `workflows/main/env-verify.yml` | `fc99e28873c6a097d3450488201a78ba786761b8` | 65 | dispatch-only verifier workflow (I4 content) | 22 |
 | `workflows/main/deploy-monitor.yml` | `1c98761d1acb5741916231403d5cc036d86e8501` | 34 | dispatch-only monitor (I4 content) | 22 |
 | `workflows/activation/schedules.diff` | `4652c0877ca5608fc80baa6a80be24fa6f3581c9` | 30 | two-key schedule activation (separate PR, not authorized) | 22 |
-| `c1/C1-REVIEW.md` | `46ff3e62bf8feadbebf7856f591fb5c08c2c3f11` | 121 | C1 review materials: file table with sha256, gate, draft PR text, checklist, merge checks, E1/E2 conditions | 27 |
-| `c1/C1-review.diff` | `f996090a58a66f8de3e3d7b2ab4b638d891d1bda` | 2037 | C1 placement diff against main 9ce2bc5 (review only) | 25 |
-| `tests/test_ci_tests.py` | `36e73f97ab10e9d0982f2d684b362ce951e82d2d` | 944 | CI static + adversarial tests (79) | 23-25 |
+| `c1/C1-REVIEW.md` | `99de32fbb27db112c19e698b90698d44d376e562` | 121 | C1 review materials: file table with sha256, gate, draft PR text, checklist, merge checks, E1/E2 conditions | 27 |
+| `c1/C1-review.diff` | `339c84300cf6e082d77eed0aba7cb3c1ee60dfcb` | 2090 | C1 placement diff against main 9ce2bc5 (review only) | 25 |
+| `tests/test_ci_tests.py` | `2d3f6e724ac2f2c708584b907cedaec8691b3b6c` | 1039 | CI static + adversarial tests (85) | 23-25 |
 | `tests/integration_ci_run.sh` | `92d7313a6ee7fab6d14b461005ecc8a2a7efaf2f` | 82 | opt-in local integration (root, throwaway container): 11 scenarios | 25 |
 | `tests/test_owner_r22.py` | `b0ef992f8c6a12d4bf4ec1180b16db78e380ffe0` | 117 | option B runner tests (15) | 22-23 |
 | `tests/test_lockfile.py` | `eb8f21bb2f85bda872b680a984269111ea1f048d` | 76 | lockfile tests (8) | 21-23 |
@@ -116,6 +117,7 @@
 | **R26-1** pgrep 0/1/other distinguished at the initial check, cleanup polling and the final check; no marker or publication on detection failure | `ci_lib.sh` (`procs_state`, `kill_and_verify`, `cleanup_marker`), `ci_run.sh`, `cleanup_verify.py` | `test_ci_tests.py` CiLib, Cleanup, `ci_run` static; integration I, J |
 | **R26-2** HTTPS + host/path allowlist on every redirect hop before connecting | `fetch_binaries.py` `download()` / `check_url()`, `http.client` single requests | `test_ci_tests.py` Binaries (multi-hop, 18 rejected targets never contacted, intermediate rejection, loop, no Location, 404, first URL) |
 | **R26-3** Chromium provenance investigation | plan §45.3 (report only) | n/a: decision for Ryan |
+| **R30** cross-filesystem install (independent owner run: EXDEV) | `fetch_binaries.py` `install_one`, `download(stage_dir=…)`, `_publish_file`/`_publish_dir`, `sha256_file` | `test_ci_tests.py` CrossDevice (7), Binaries |
 | **R29** summary consistency against the trusted runner (duplicates, order, PASS/INFO exit, counts, FAIL consistency; partial DIAGNOSTIC kept) | `evidence_publish.py` `v_entry`, `v_summary`, `classify` (ORDER/TOTALS from `emulator_runner.SUITES`) | `test_ci_tests.py` SummaryConsistency (incl. runner round trip), EvidenceClass |
 | **R28-1** inconclusive isolation/trusted-path evidence = UNVERIFIED, blocks the workload | `ci_isolation_check.py` (expected errno sets, strict lstat, walk errors, `guarded`, I0), `trusted_path.py` (exit 1 vs 2) | `test_ci_tests.py` Isolation (inconclusive, completeness), TrustedPathInconclusive; integration A (real namespace) |
 | **R28-2** audits PASS only with a positive summary, else informational | `emulator_runner.judge_audit`, `owner_r22.py`, `evidence_publish.v_summary` | `test_ci_tests.py` EvidenceClass `judge_audit`, INFO rules |
