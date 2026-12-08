@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "ci"))
 # Revision 23: the fail-closed core (stream, verdicts, suites) is shared with the credential-free CI runner.
 from emulator_runner import (Stop, EXIT_PASS, EXIT_FAIL, EXIT_ERR, SUITES, FAIL_RE, SHOW_RE, stream, _stop, tail, read,  # noqa: F401
-                             judge_node, judge_totals)
+                             judge_node, judge_totals, judge_audit)
 REPO_URL = "https://github.com/drknss89/darts-scorer.git"
 R0_SHA = "e034d14d018d59546967451f1174e14528f357d8"          # security-hardening-v1, reviewed (H1 R0 target)
 I4_SHA = "1310b48e38b06633e71a4e92acbedf600c51e6a2"          # infra/i4-review, revision 22 (before the lockfile)
@@ -156,13 +156,18 @@ def step_r0_clients(a):
         log = os.path.join(w, "logs", "r0-%s.log" % name)
         say("== %s" % name)
         rc, first = stream(["npm", "run", name], t, log)
-        why = judge_totals(rc, read(log), first, expected)
+        if expected is None:                       # revision 28: audits are informational without a positive summary
+            verdict, why = judge_audit(rc, read(log), first)
+            if verdict != "FAIL":
+                say("   exit=%d" % rc); say("   audits: %s%s" % (verdict, "" if verdict == "PASS" else " (not counted as passing evidence)")); continue
+        else:
+            why = judge_totals(rc, read(log), first, expected)
         say("   exit=%d" % rc)
         if why:
             tail(log)
             say("   diagnostics kept: %s and %s" % (log, os.path.join(t, "out")))
             raise Stop(EXIT_FAIL, "R0 %s: %s (later suites NOT run)" % (name, "; ".join(why)))
-    say("PASS R0 client suites and audits (audits are reports: review their summary lines)")
+    say("PASS R0 client suites (audits reported separately: informational unless a positive audit summary exists)")
 
 def sha256(p):
     with open(p, "rb") as f: return hashlib.sha256(f.read()).hexdigest()

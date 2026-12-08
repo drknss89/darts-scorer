@@ -125,6 +125,18 @@ def judge_totals(rc, text, first, expected):
     if re.search(r"^(?:[A-Za-z0-9_.-]+ )?FAIL\b", text, re.M): why.append("a FAIL line")
     return why
 
+# Revision 28: audits count as PASSING evidence only with a POSITIVE summary per audit; otherwise their result is
+# INFORMATIONAL (never PASS). The audit scripts at the pinned security commit print reports, not such a summary, so
+# today they are informational. A failure (exit != 0, failure text, stop) is still a FAIL.
+AUDIT_OK = re.compile(r"^AUDIT (a11y|contrast) PASS checked=([1-9]\d{0,6}) violations=0$", re.M)
+AUDIT_INFO = "no positive audit summary (informational)"
+def judge_audit(rc, text, first):
+    """-> (verdict, why): FAIL on any failure, PASS only with a positive summary for BOTH audits, else INFO."""
+    why = judge_totals(rc, text, first, None)
+    if why: return "FAIL", why
+    if {m.group(1) for m in AUDIT_OK.finditer(text)} == {"a11y", "contrast"}: return "PASS", []
+    return "INFO", [AUDIT_INFO]
+
 def installed_versions(nm, pinned):
     out = {}
     for k in pinned:
@@ -309,24 +321,27 @@ def mode_tests(a):
     os.makedirs(a.logs, exist_ok=True)
     env = dict(os.environ, PATH=os.path.join(a.venv, "bin") + os.pathsep + os.environ.get("PATH", ""), BASE="origin/main")
     results = []
-    def record(step, rc, why, log, first):
-        results.append({"step": step, "exit": max(-255, min(255, rc)), "verdict": "PASS" if not why else "FAIL", "why": why,
+    def record(step, rc, verdict, why, log, first):
+        results.append({"step": step, "exit": max(-255, min(255, rc)), "verdict": verdict, "why": why,
                         "counts": counts(read(log)), "first_fail": safe_name(first) if first else ""})
         with open(os.path.join(a.logs, "summary.json"), "w") as f: json.dump(results, f, indent=1)
-    def run_step(step, cmd, cwd, judge, extra_env=None):
+    def run_step(step, cmd, cwd, judge, extra_env=None, audit=False):
         log = os.path.join(a.logs, step + ".log"); say("== " + step)
         rc, first = stream(cmd, cwd, log, env=dict(env, **(extra_env or {})))
-        why = judge(rc, read(log), first); record(step, rc, why, log, first)
-        if why: raise Stop(EXIT_FAIL, "%s failed (later steps NOT run)" % step)
+        if audit: verdict, why = judge_audit(rc, read(log), first)
+        else:
+            why = judge(rc, read(log), first); verdict = "PASS" if not why else "FAIL"
+        record(step, rc, verdict, why, log, first)
+        if verdict == "FAIL": raise Stop(EXIT_FAIL, "%s failed (later steps NOT run)" % step)
     run_step("r0-rules", ["npm", "run", "rules"], r0t, judge_node)
     for name, expected in SUITES:
-        run_step("r0-" + name, ["npm", "run", name], r0t, lambda rc, t, f, e=expected: judge_totals(rc, t, f, e))
+        run_step("r0-" + name, ["npm", "run", name], r0t, lambda rc, t, f, e=expected: judge_totals(rc, t, f, e), audit=(expected is None))
     for cls in ("final", "transitional"):
         rules = os.path.join(a.r0, "rules", "database.rules.%s.json" % cls)
         if not os.path.isfile(rules): raise Stop(EXIT_ERR, "missing rules file " + cls)
         run_step("p3-" + cls, ["npx", "--no-install", "firebase", "emulators:exec", "--only", "database", "--project", "demo-darts-trusted",
                                "node --test run.test.mjs"], rt, judge_node, {"RULES_FILE": rules, "RULES_CLASS": cls})
-    say("PASS R0 (rules, client suites, audits) and P3 (final, transitional)")
+    say("PASS R0 (rules, client suites) and P3 (final, transitional); audits: %s" % results[[r["step"] for r in results].index("r0-audits")]["verdict"])
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="credential-free emulator tests (revision 23)")

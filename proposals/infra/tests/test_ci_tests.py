@@ -1,6 +1,6 @@
 """Revisions 23-24 (owner decision N2 = option C): credential-free emulator CI. Static workflow checks and adversarial
 tests of every trusted component. No network, no GitHub."""
-import base64, contextlib, hashlib, io, json, os, re, stat, subprocess, sys, tempfile, unittest, zipfile
+import base64, contextlib, hashlib, io, json, os, re, socket, stat, subprocess, sys, tempfile, unittest, zipfile
 from unittest import mock
 import yaml
 HERE = os.path.dirname(os.path.abspath(__file__)); CI = os.path.join(HERE, "..", "ci"); WF = os.path.join(HERE, "..", "workflows", "ci-tests")
@@ -82,7 +82,13 @@ class Workflows(unittest.TestCase):
             self.assertEqual(len(up), 1); self.assertTrue(c < cl < ev < up[0])
             self.assertEqual(st[cl]["if"], "${{ always() && steps.sandbox.outcome == 'success' }}"); self.assertIn("cleanup_verify.py", st[cl]["run"])
             self.assertEqual(st[ev]["if"], "${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}")
-            self.assertEqual(st[up[0]]["if"], "${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' }}")
+            self.assertEqual(st[up[0]]["if"], "${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' && (steps.ev.outputs.class == 'pass' || steps.ev.outputs.class == 'diagnostic') }}")
+            self.assertIn("${{ steps.ev.outputs.class }}", st[up[0]]["with"]["name"], "artifact name states PASS or DIAGNOSTIC")
+            kind = "tests" if n == "emulator-tests.yml" else "prepare"
+            self.assertIn("--status-json \"$RUNNER_TEMP/run-status.json\" --steps " + ",".join(EP.WORKLOAD_STEPS[kind]), st[cl]["run"])
+            self.assertIn('--run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"', st[ev]["run"])
+            names = [m.group(2) for m in (WRAP.match(x.get("run", "")) for x in st) if m]
+            self.assertEqual([x for x in names if x not in ("iso-online", "collect")], EP.WORKLOAD_STEPS[kind], "every workload step is in the run status")
             self.assertEqual(st[up[0]]["with"]["retention-days"], 14)
             for s in st[cl:]: self.assertNotIn("ci_run.sh", s.get("run", ""), "no sandbox command after cleanup verification")
     def test_ci_run_static(self):
@@ -161,12 +167,12 @@ class Isolation(unittest.TestCase):
         self.assertEqual(self.rows(IC.check_trusted, d, access=lambda p, m: p == "/"), ["FAIL"], "an ancestor writable is a failure")
         self.assertEqual(self.rows(IC.check_trusted, d + "/none"), ["UNVERIFIED"])
     def test_offline_checks_positive(self):
-        def refuse(ip, port): raise OSError("unreachable")
-        def nodns(h): raise OSError("no dns")
+        def refuse(ip, port): raise OSError(101, "Network is unreachable")
+        def nodns(h): raise socket.gaierror(-3, "Temporary failure in name resolution")
         self.assertEqual(self.rows(IC.check_offline, ifaddrs={"lo": True}, tcp=refuse, udp=refuse, resolve=nodns, exists=lambda p: False), ["PASS"] * 4)
     def test_offline_checks_negative(self):
-        def refuse(ip, port): raise OSError("unreachable")
-        def nodns(h): raise OSError("no dns")
+        def refuse(ip, port): raise OSError(101, "Network is unreachable")
+        def nodns(h): raise socket.gaierror(-3, "Temporary failure in name resolution")
         ok = dict(ifaddrs={"lo": True}, tcp=refuse, udp=refuse, resolve=nodns, exists=lambda p: False)
         cases = {"second interface": dict(ifaddrs={"lo": True, "eth0": True}),
                  "direct IPv4 TCP": dict(tcp=lambda ip, port: None if "." in ip else refuse(ip, port)),
@@ -187,6 +193,69 @@ class Isolation(unittest.TestCase):
         for bad in ("{", json.dumps({"deny": []}), json.dumps({"runner_uid": "x", "deny": [], "trees": []})):
             open(p, "w").write(bad); self.assertEqual(quiet(IC.main, ["--config", p])[0], 2, bad)
         self.assertEqual(quiet(IC.main, [])[0], 2)
+    def test_inconclusive_is_unverified(self):
+        import errno as E
+        rows = self.rows
+        self.assertIn("UNVERIFIED", rows(IC.check_identity, 1001, 1002, {"x"}, 2), "sudo exit 2"); self.assertIn("UNVERIFIED", rows(IC.check_identity, 1001, 1002, {"x"}, "error"))
+        with mock.patch.object(IC.grp, "getgrgid", side_effect=KeyError(5)), mock.patch.object(IC.os, "getgroups", return_value=[5]):
+            self.assertIn("UNVERIFIED", rows(IC.check_identity, 1001, 1002, None, 1), "unresolvable group")
+        d = tempfile.mkdtemp(); os.makedirs(os.path.join(d, "1"))
+        st = lambda p: mock.Mock(st_uid=0)
+        def eio(p, m="r"): raise OSError(E.EIO, "io")
+        self.assertEqual(rows(IC.check_processes, d, 1002, st, eio), ["UNVERIFIED"], "unexpected errno reading another process")
+        def deny(p, m="r"): raise PermissionError(E.EACCES, "denied")
+        self.assertEqual(rows(IC.check_processes, d, 1002, st, deny), ["PASS"])
+        def st_err(p): raise OSError(E.EIO, "io")
+        os.makedirs(os.path.join(d, "2"))
+        self.assertEqual(rows(IC.check_processes, d, 1002, lambda p: st(p) if p.endswith("1") else st_err(p), deny), ["UNVERIFIED"], "incomplete enumeration")
+        with mock.patch.object(IC, "exists_strict", return_value=None): self.assertEqual(rows(IC.check_docker), ["UNVERIFIED"])
+        def lst_eacces(p): raise PermissionError(E.EACCES, "denied")
+        self.assertEqual(rows(IC.check_cred_files, tempfile.mkdtemp(), lst_eacces), ["UNVERIFIED"], "state of credential files unknown")
+        def walk_err(t, onerror=None):
+            onerror(OSError(E.EACCES, "denied")); yield (t, [], [])
+        self.assertEqual(rows(IC.check_trees, ["/x"], walk_err), ["UNVERIFIED"], "incomplete tree enumeration")
+        t = tempfile.mkdtemp(); os.makedirs(os.path.join(t, "a", ".git")); open(os.path.join(t, "a", ".git", "config"), "w").write("[core]\n")
+        with mock.patch("builtins.open", side_effect=OSError(E.EIO, "io")): self.assertEqual(rows(IC.check_trees, [t]), ["UNVERIFIED"])
+        def gaierr(h): raise OSError(E.EIO, "x")
+        self.assertEqual(rows(IC.check_sinkhole, resolve=gaierr), ["UNVERIFIED"]); self.assertEqual(rows(IC.check_sinkhole, resolve=lambda h: set()), ["FAIL"])
+        def timeout(ip, port): raise socket.timeout("t")
+        def enetunreach(ip, port): raise OSError(E.ENETUNREACH, "u")
+        def eio2(ip, port): raise OSError(E.EIO, "io")
+        self.assertEqual(rows(IC.check_metadata, connect=timeout), ["UNVERIFIED", "UNVERIFIED"], "a timeout is inconclusive")
+        self.assertEqual(rows(IC.check_metadata, connect=enetunreach), ["PASS", "PASS"]); self.assertEqual(rows(IC.check_metadata, connect=eio2), ["UNVERIFIED", "UNVERIFIED"])
+        def nodns(h): raise socket.gaierror(-3, "temporary failure")
+        ok = dict(ifaddrs={"lo": True}, tcp=enetunreach, udp=enetunreach, resolve=nodns, exists=lambda p: False)
+        self.assertEqual(rows(IC.check_offline, **ok), ["PASS"] * 4)
+        for why, mut in {"tcp timeout": dict(tcp=timeout), "udp EIO": dict(udp=eio2), "dns OSError not gaierror": dict(resolve=gaierr),
+                         "dns empty answer": dict(resolve=lambda h: []), "socket state unknown": dict(exists=lambda p: None)}.items():
+            self.assertIn("UNVERIFIED", rows(IC.check_offline, **dict(ok, **mut)), why); self.assertNotIn("FAIL", rows(IC.check_offline, **dict(ok, **mut)), why)
+        with mock.patch.object(IC.socket, "if_nameindex", side_effect=OSError(E.EIO, "io")):
+            self.assertIn("UNVERIFIED", rows(IC.check_offline, tcp=enetunreach, udp=enetunreach, resolve=nodns, exists=lambda p: False))
+        self.assertEqual(rows(IC.check_offline, **dict(ok, ifaddrs={})), ["FAIL", "PASS", "PASS", "PASS"], "no loopback at all is wrong")
+        def noipv6(ip, port):
+            if ":" in ip: raise OSError(E.EAFNOSUPPORT, "Address family not supported")
+            raise OSError(E.ENETUNREACH, "u")
+        self.assertEqual(rows(IC.check_offline, **dict(ok, tcp=noipv6, udp=noipv6)), ["PASS"] * 4, "no IPv6 stack = cannot reach (expected)")
+        td = tempfile.mkdtemp(); open(os.path.join(td, "x"), "w").close()
+        def twalk(t, onerror=None):
+            onerror(OSError(E.EACCES, "x")); yield (t, [], ["x"])
+        self.assertEqual(rows(IC.check_trusted, td, access=lambda p, m: False, walk=twalk), ["UNVERIFIED"])
+        self.assertEqual(rows(IC.check_trusted, tempfile.mkdtemp(), access=lambda p, m: False), ["UNVERIFIED"], "empty tool directory")
+    def test_guarded_and_completeness(self):
+        r = IC.R()
+        def boom(r): raise RuntimeError("x")
+        boom.__name__ = "check_docker"
+        with contextlib.redirect_stdout(io.StringIO()): IC.guarded(r, boom)
+        self.assertEqual(r.rows, [("UNVERIFIED", "I5 check raised RuntimeError")])
+        p = os.path.join(tempfile.mkdtemp(), "iso.json"); json.dump({"runner_uid": 1001, "deny": ["/x"], "trees": ["/y"]}, open(p, "w"))
+        names = ["check_env", "check_identity", "check_processes", "check_denied", "check_docker", "check_cred_files", "check_trees", "check_trusted", "check_offline"]
+        patches = [mock.patch.object(IC, n, lambda r, *a, _n=n: r.add("PASS", IC.CHECK_LABELS[_n] + " ok")) for n in names]
+        for x in patches: x.start()
+        try:
+            rc, out = quiet(IC.main, ["--config", p, "--offline"])
+            self.assertEqual(rc, 2, "I11-I13 never reported, so the result is UNVERIFIED"); self.assertIn("I0 not every check reported", out)
+        finally:
+            for x in patches: x.stop()
     def test_sandbox_script(self):
         s = open(os.path.join(CI, "ci_sandbox.sh")).read()
         self.assertEqual(subprocess.run(["bash", "-n", os.path.join(CI, "ci_sandbox.sh")]).returncode, 0)
@@ -202,7 +271,7 @@ class TrustedPath(unittest.TestCase):
         def lstat(p):
             if p not in entries: raise FileNotFoundError(p)
             m, u, n = entries[p]; return mock.Mock(st_mode=m, st_uid=u, st_nlink=n)
-        def walk(root):
+        def walk(root, onerror=None):
             kids = sorted(p for p in entries if os.path.dirname(p) == root and p != root)
             yield root, [os.path.basename(k) for k in kids if stat.S_ISDIR(entries[k][0])], [os.path.basename(k) for k in kids if not stat.S_ISDIR(entries[k][0])]
         return lstat, walk
@@ -331,6 +400,33 @@ class CiLib(unittest.TestCase):
         block = s[i:s.index("S=/var/lib/darts-ci")]
         self.assertIn('if [ "$st" = 1 ]', block); self.assertIn('if [ "$st" != 0 ]', block)
         self.assertLess(i, s.index(': > "$S/$NAME.started"'), "state checked before anything is started")
+
+class TrustedPathInconclusive(unittest.TestCase):
+    def test_classes(self):
+        D, F = stat.S_IFDIR | 0o755, stat.S_IFREG | 0o644
+        good = {"/": (D, 0, 2), "/opt": (D, 0, 2), "/opt/darts-ci": (D, 0, 2), "/opt/darts-ci/a.py": (F, 0, 1)}
+        def mk(entries, err=None, walk_err=False):
+            def lstat(p):
+                if err and p == err: raise PermissionError(13, "denied")
+                if p not in entries: raise FileNotFoundError(p)
+                m, u, n = entries[p]; return mock.Mock(st_mode=m, st_uid=u, st_nlink=n)
+            def walk(root, onerror=None):
+                if walk_err: onerror(OSError(13, "x"))
+                kids = sorted(p for p in entries if os.path.dirname(p) == root and p != root)
+                yield root, [os.path.basename(k) for k in kids if stat.S_ISDIR(entries[k][0])], [os.path.basename(k) for k in kids if not stat.S_ISDIR(entries[k][0])]
+            return lstat, walk
+        self.assertEqual(TP.check("/opt/darts-ci", *mk(good)), ([], []))
+        f, u = TP.check("/opt/darts-ci", *mk(good, err="/opt")); self.assertEqual(f, []); self.assertTrue(u, "ancestor not examinable: inconclusive")
+        f, u = TP.check("/opt/darts-ci", *mk(good, err="/opt/darts-ci/a.py")); self.assertTrue(u)
+        f, u = TP.check("/opt/darts-ci", *mk(good, walk_err=True)); self.assertTrue(u, "incomplete enumeration")
+        empty = {k: v for k, v in good.items() if k != "/opt/darts-ci/a.py"}
+        f, u = TP.check("/opt/darts-ci", *mk(empty)); self.assertTrue(u, "empty tool directory")
+        bad = dict(good); bad["/opt/darts-ci/a.py"] = (stat.S_IFREG | 0o666, 0, 1)
+        f, u = TP.check("/opt/darts-ci", *mk(bad, walk_err=True)); self.assertTrue(f and u)
+    def test_exit_codes(self):
+        src = open(os.path.join(CI, "trusted_path.py")).read()
+        self.assertIn("sys.exit(1 if fail else 2 if unk else 0)", src)
+        self.assertIn("trusted_path.py /opt/darts-ci >/dev/null || {", open(os.path.join(CI, "ci_run.sh")).read(), "any non-zero blocks")
 
 class Opener:
     """Fake one-request transport (revision 26): url -> (status, headers, body). Records every contacted URL."""
@@ -614,6 +710,81 @@ CMP_OK = {"asset": "chrome-linux64.zip", "cft_version": "147.0.7727.15", "platfo
           "origin_final_url": "https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.15/linux64/chrome-linux64.zip",
           "origin_sha256": "a" * 64, "origin_size": 9, "candidate_sha256": "a" * 64, "candidate_size": 9, "match": True, "independent_paths": True}
 
+def runstatus(kind, **over):
+    st = {n: {"rc": 0, "clean": True} for n in EP.WORKLOAD_STEPS[kind]}
+    for k, v in over.items(): st[k] = v
+    p = os.path.join(tempfile.mkdtemp(), "rs.json"); json.dump({"steps": st}, open(p, "w")); return p
+def full_summary(**verdicts):
+    out = []
+    for g in EP.GATING + ["r0-audits"]:
+        v = verdicts.get(g, "INFO" if g == "r0-audits" else "PASS")
+        why = [] if v == "PASS" else (["no positive audit summary (informational)"] if v == "INFO" else ["exit 1"])
+        out.append({"step": g, "exit": 0 if v != "FAIL" else 1, "verdict": v, "why": why, "counts": {}, "first_fail": ""})
+    return out
+
+class EvidenceClass(unittest.TestCase):
+    """Revision 28: PASS needs a successful run, verified cleanup and a complete summary; failed runs are DIAGNOSTIC;
+    timed-out or interrupted runs are excluded (nothing published)."""
+    def run_main(self, kind, files, status_path, rejected=None):
+        b = os.path.join(tempfile.mkdtemp(), "b.json"); open(b, "wb").write(bundle(kind, files, rejected))
+        out, co = os.path.join(tempfile.mkdtemp(), "ev"), os.path.join(tempfile.mkdtemp(), "gho")
+        rc, text = quiet(EP.main, [kind, b, out, "--run-status", status_path, "--class-out", co])
+        cls = open(co).read() if os.path.exists(co) else ""
+        st = json.load(open(os.path.join(out, "status.json"))) if os.path.exists(os.path.join(out, "status.json")) else None
+        return rc, text, cls, st, out
+    def test_pass(self):
+        rc, text, cls, st, _ = self.run_main("tests", {"logs/summary.json": json.dumps(full_summary())}, runstatus("tests"))
+        self.assertEqual((rc, cls), (0, "class=pass\n")); self.assertEqual(st["evidence_class"], "PASS")
+        self.assertTrue(st["audits"].startswith("informational"), "INFO audits are never passing evidence")
+        rc, text, cls, st, _ = self.run_main("tests", {"logs/summary.json": json.dumps(full_summary(**{"r0-audits": "PASS"}))}, runstatus("tests"))
+        self.assertEqual(st["audits"], "pass (positive audit summary)")
+    def test_diagnostic(self):
+        cases = {"workload failed": ({"logs/summary.json": json.dumps(full_summary(**{"r0-phase3": "FAIL"}))}, runstatus("tests", tests={"rc": 1, "clean": True})),
+                 "step did not complete": ({"logs/summary.json": json.dumps(full_summary())}, runstatus("tests", binaries={"rc": None, "clean": False})),
+                 "deps failed": ({"logs/summary.json": json.dumps(full_summary())}, runstatus("tests", deps={"rc": 2, "clean": True})),
+                 "cleanup unverified": ({"logs/summary.json": json.dumps(full_summary())}, runstatus("tests", tests={"rc": 0, "clean": False})),
+                 "summary incomplete": ({"logs/summary.json": json.dumps(full_summary()[:5])}, runstatus("tests")),
+                 "exit 0 but a gating FAIL": ({"logs/summary.json": json.dumps(full_summary(**{"p3-final": "FAIL"}))}, runstatus("tests")),
+                 "audits FAIL": ({"logs/summary.json": json.dumps(full_summary(**{"r0-audits": "FAIL"}))}, runstatus("tests"))}
+        for why, (files, rs) in cases.items():
+            rc, text, cls, st, _ = self.run_main("tests", files, rs)
+            self.assertEqual((rc, cls), (0, "class=diagnostic\n"), why)
+            self.assertEqual(st["evidence_class"], "DIAGNOSTIC - NOT ACCEPTABLE AS PASSING EVIDENCE", why); self.assertTrue(st["reasons"], why)
+        rc, text, cls, st, _ = self.run_main("tests", {}, runstatus("tests", tests={"rc": 1, "clean": True}), rejected={"logs/summary.json": "missing"})
+        self.assertEqual(cls, "class=diagnostic\n", "a failed run without a summary is still DIAGNOSTIC, never PASS")
+    def test_excluded(self):
+        for rc_ in (124, 3, 137):
+            rc, text, cls, st, out = self.run_main("tests", {"logs/summary.json": json.dumps(full_summary())}, runstatus("tests", tests={"rc": rc_, "clean": True}))
+            self.assertEqual(rc, 1); self.assertEqual(cls, ""); self.assertIn("EXCLUDED", text); self.assertFalse(os.path.exists(out), "nothing written")
+    def test_bad_run_status(self):
+        for bad in ({}, {"steps": {"deps": {"rc": 0, "clean": True}}}, {"steps": {n: {"rc": "0", "clean": True} for n in EP.WORKLOAD_STEPS["tests"]}}):
+            p = os.path.join(tempfile.mkdtemp(), "rs.json"); json.dump(bad, open(p, "w"))
+            self.assertEqual(self.run_main("tests", {"logs/summary.json": json.dumps(full_summary())}, p)[0], 1)
+    def test_hostile_rejection_still_blocks(self):
+        rc, text, cls, st, _ = self.run_main("tests", {}, runstatus("tests"), rejected={"logs/summary.json": "hard-linked"})
+        self.assertEqual((rc, cls), (1, ""))
+    def test_summary_info_rules(self):
+        for bad in (full_summary(**{"r0-phase2": "INFO"}), [dict(full_summary()[-1], why=["exit 1"])]):
+            with self.assertRaises(EP.Reject): EP.v_summary(json.dumps(bad), "tests")
+    def test_judge_audit(self):
+        ok = "AUDIT a11y PASS checked=12 violations=0\nAUDIT contrast PASS checked=40 violations=0\n"
+        self.assertEqual(ER.judge_audit(0, ok, None), ("PASS", []))
+        self.assertEqual(ER.judge_audit(0, "main screens: 40\nlow-contrast element kinds: 3\n", None)[0], "INFO")
+        self.assertEqual(ER.judge_audit(0, ok.splitlines()[0] + "\n", None)[0], "INFO", "both audits need a positive summary")
+        self.assertEqual(ER.judge_audit(0, "AUDIT a11y PASS checked=0 violations=0\nAUDIT contrast PASS checked=1 violations=0\n", None)[0], "INFO", "zero checked is not positive")
+        self.assertEqual(ER.judge_audit(1, ok, None)[0], "FAIL"); self.assertEqual(ER.judge_audit(0, ok + "Traceback (most recent call last)\n", None)[0], "FAIL")
+        self.assertEqual(ER.judge_audit(0, ok, "FAIL x")[0], "FAIL")
+    def test_run_status_reader(self):
+        d = tempfile.mkdtemp()
+        open(os.path.join(d, "deps.status"), "w").write("0\n"); open(os.path.join(d, "deps.clean"), "w").close()
+        open(os.path.join(d, "tests.status"), "w").write("garbage")
+        rs = CV.run_status(["deps", "binaries", "tests"], d)["steps"]
+        self.assertEqual(rs, {"deps": {"rc": 0, "clean": True}, "binaries": {"rc": None, "clean": False}, "tests": {"rc": None, "clean": False}})
+    def test_ci_run_records_status_after_cleanup(self):
+        s = open(os.path.join(CI, "ci_run.sh")).read()
+        self.assertLess(s.index('cleanup_marker "$MARK"; local c=$?'), s.index('> "$S/$NAME.status"'))
+        self.assertIn('"$S/$NAME.status"; do', s)
+
 class Publish(unittest.TestCase):
     PIN = {"r0": LR.PINNED, "rules-tests": LR.PINNED}
     def pub(self, kind, raw):
@@ -671,10 +842,10 @@ class Publish(unittest.TestCase):
         secret_line = "not ok 1 - leak ghp_" + "q" * 36
         raw = bundle("tests", {"logs/summary.json": json.dumps(summary(verdict="FAIL", why=["exit 1"], exit=1, first_fail="x"))})
         p = os.path.join(tempfile.mkdtemp(), "b.json"); open(p, "wb").write(raw)
-        rc, out = quiet(EP.main, ["tests", p, os.path.join(tempfile.mkdtemp(), "ev")])
+        rc, out = quiet(EP.main, ["tests", p, os.path.join(tempfile.mkdtemp(), "ev"), "--run-status", runstatus("tests"), "--class-out", os.path.join(tempfile.mkdtemp(), "o")])
         self.assertEqual(rc, 0); self.assertNotIn("not ok", out); self.assertRegex(out, r"published \d+ bytes sha256 [0-9a-f]{64}")
         raw = bundle("prepare", {"out/r0-package-lock.json": lockfile(extra_entry={"deprecated": secret_line})}); open(p, "wb").write(raw)
-        rc, out = quiet(EP.main, ["prepare", p, os.path.join(tempfile.mkdtemp(), "ev")])
+        rc, out = quiet(EP.main, ["prepare", p, os.path.join(tempfile.mkdtemp(), "ev"), "--run-status", runstatus("prepare"), "--class-out", os.path.join(tempfile.mkdtemp(), "o")])
         self.assertEqual(rc, 1); self.assertNotIn("ghp_", out); self.assertNotIn("leak", out)
 
 if __name__ == "__main__":

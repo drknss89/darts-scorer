@@ -14,28 +14,28 @@
 
 ## 1. What C1 would change
 - **Base:** `main` @ `9ce2bc5d71baef48bd255a8602c17cb8d9090172`. Re-checked 2026-12-08: still the head, and the diff applies cleanly (`git apply --check`).
-- **Diff:** `proposals/infra/c1/C1-review.diff`, sha256 `14342f76297729843c02c77b3cfce0fd6cd08a84ded3f6c6857a3c4e5c62b1eb`.
+- **Diff:** `proposals/infra/c1/C1-review.diff`, sha256 `41d856f210504f88d114e1e2fb40cce95ef2d6541b1664bce4f5e52693a401f2`.
 - **Size:** 16 new files, 0 modified, 0 deleted.
-- **Source:** the files come from `proposal/infra-automation` @ `aea3c32b0e7544e95b851ca56e2ee53ad675398a` and later (the proposal files in this table).
+- **Source:** the files come from `proposal/infra-automation` at the commit reported with this version (revision 28; the proposal files in this table).
 
 | Path on `main` | Proposal source (`proposals/infra/`) | sha256 |
 |---|---|---|
 | `.github/ci-tests/targets.json` | `ci-tests/targets.json` | `b61cfd654ec396ae2c4e69572769a311cba7c0fb1130dd0496a1a34ddab9378f` |
-| `.github/ci/ci_isolation_check.py` | `ci/ci_isolation_check.py` | `5049a2e61e897431e89cddc22ff25bb334f6e2ed1c3052b193579782783f18ca` |
+| `.github/ci/ci_isolation_check.py` | `ci/ci_isolation_check.py` | `1c6cb0a57b63c18b5934c720563bfb399173e3a95030915b3f689fe0338d50c1` |
 | `.github/ci/ci_lib.sh` | `ci/ci_lib.sh` | `becda4b8c1dcf747f7d1418b27f3d0caef300f6e7f1d0e85cdf498bac632892d` |
-| `.github/ci/ci_run.sh` | `ci/ci_run.sh` | `15021b50522c2ae2e50557327d283afafbb3d0f2a79a5ea64348a3a40c3677ed` |
+| `.github/ci/ci_run.sh` | `ci/ci_run.sh` | `98f691592530efb5d52db22038a47ae5ad6b2b66a8e80f2eefd3586d9ffc7ed7` |
 | `.github/ci/ci_sandbox.sh` | `ci/ci_sandbox.sh` | `7519809151ed216a2541f9ff45bcfd6f87ef65605e690838aa05e72bc9dc5d30` |
 | `.github/ci/ci_targets.py` | `ci/ci_targets.py` | `f898a6a2562dcf3d068c4b24dfa687318e44907fff1522a579250b21e6665ea8` |
-| `.github/ci/cleanup_verify.py` | `ci/cleanup_verify.py` | `d41deadb0873d14f85f7848dcd9fe01c208e41142b619259b4193bae68d3c19a` |
-| `.github/ci/emulator_runner.py` | `ci/emulator_runner.py` | `bc6d1eaab1e135da87192590cc6b2f6338a2f6184077f35f2d9d9682db87cdf0` |
+| `.github/ci/cleanup_verify.py` | `ci/cleanup_verify.py` | `08af110158f0b3cb4f56b5476b7e788a001d197c84a931aa1a87a2f6a7b2af51` |
+| `.github/ci/emulator_runner.py` | `ci/emulator_runner.py` | `89210efe22e210b11e4d6abbc137a1b70b0fc8dee9a7d3fbb6eeedb0d59bcd60` |
 | `.github/ci/evidence_collect.py` | `ci/evidence_collect.py` | `77818a234914296930a7ff26d1e792acfbba226fa98c1a18ad02e0c8c8396c94` |
-| `.github/ci/evidence_publish.py` | `ci/evidence_publish.py` | `475c7a5ccb0f3b4661601b4ab0ac1d03fb5a1acf3766462e6aa22c849cea5fb0` |
+| `.github/ci/evidence_publish.py` | `ci/evidence_publish.py` | `6b4e0f598303923f9ae696c8846fdcde724eb4a2c8993565da3387ba14e67175` |
 | `.github/ci/fetch_binaries.py` | `ci/fetch_binaries.py` | `b3a98bf5c4d84ee666c1f63b18101a95c02fb680af66c03b088e95f4d52a704d` |
 | `.github/ci/lockfile_review.py` | `inspect/lockfile_review.py` | `b3563443d39c48850c3f3c7990d82ae4fc3272ef7335416b8a6b9459529ffa97` |
 | `.github/ci/netns_lo_up.py` | `ci/netns_lo_up.py` | `0cac8ac7970875eac5c77dd94b332806d3eb7cc74cd6087db915bdf8253a3867` |
-| `.github/ci/trusted_path.py` | `ci/trusted_path.py` | `9c0f0d665296227d3db3c82132744ddcc477585e0de8ec6783fcdb9e9e3a3ccb` |
-| `.github/workflows/emulator-deps-prepare.yml` | `workflows/ci-tests/emulator-deps-prepare.yml` | `f700706a2a910f33b55a41d4fb727dc027d3a66809855ba76cac26f2134288fa` |
-| `.github/workflows/emulator-tests.yml` | `workflows/ci-tests/emulator-tests.yml` | `1905af146f0af5531809001e5c1a3fc1fe7bbe85708a8ce761b15c10e4750cbf` |
+| `.github/ci/trusted_path.py` | `ci/trusted_path.py` | `c87f8ee5bb3f0ac942f2dde2d93a9ec9e42cb5c30caabe509f458db29992035c` |
+| `.github/workflows/emulator-deps-prepare.yml` | `workflows/ci-tests/emulator-deps-prepare.yml` | `e4eea8230ad86b1c1579f4cdb16c520d543662d77beabd6b0202abf71f636685` |
+| `.github/workflows/emulator-tests.yml` | `workflows/ci-tests/emulator-tests.yml` | `a834e1a291ad0159faf7ef028ee140eca7886123b695d5665c9b116a6628b2fb` |
 
 `tests/test_ci_tests.py` (`C1Diff`, `C1Review`) proves that the diff adds exactly these files, byte-identical to their sources, and that this table is current.
 
@@ -73,7 +73,7 @@
   - only two actions, pinned by full SHA: `actions/checkout@3d3c42e…` (v7.0.1), `actions/upload-artifact@cf430e0…` (v7.0.2);
   - every checkout has `persist-credentials: false`.
 - [ ] **Sandbox commands:** every one goes through `/opt/darts-ci/ci_run.sh`. Package code runs only offline, with the in-namespace isolation check first.
-- [ ] **Order and upload conditions:** cleanup verification (`clean`) comes before publish and upload, and both require `!cancelled()` and a successful `clean`.
+- [ ] **Order and upload conditions:** cleanup verification (`clean`) comes before publish and upload, and both require `!cancelled()` and a successful `clean`. Revision 28: the artifact name and `status.json` state the evidence class (`pass` / `diagnostic`). Timed-out or interrupted runs publish nothing.
 - [ ] **`targets.json`:** `binaries: null`, `i4_test_sha: null`.
 - [ ] **Ownership:** `CODEOWNERS` (`* @drknss89`) covers all new paths, and ruleset 28885379 (PR, code-owner review, last-push approval, no bypass) is active.
 
@@ -98,9 +98,10 @@
 
 ## 6. Conditions that apply after C1 (not to C1 itself)
 - **Before C2/C3 (activation, first prepare run):** the independent consolidated source review, and a separate approval.
-- **Evidence-acceptance concerns retained** (ChatGPT, comment 7528344781):
-  - **E1 runner timeout:** if a hosted job reaches its `timeout-minutes` or is cancelled, publish and upload are skipped (`!cancelled()`). Whether `always()` cleanup steps run after a job timeout is **unverified** on hosted runners. **No evidence is accepted from a run that timed out or was cancelled.** Only runs where every step completed and `clean` succeeded count.
-  - **E2 positive audit summary:** the `audits` suite is judged only by exit 0 and the absence of failure text (`judge_totals(..., expected=None)`). It has no positive summary. **Until a positive audit summary exists, audit results are reported as informational and do not count as passing evidence.** The rules suites, client suites and P3 do require positive summaries.
+- **Evidence-acceptance rules: implemented in revision 28** (were the retained concerns E1/E2):
+  - **E1, timeouts and cancellation:** a cancelled job publishes nothing (`!cancelled()`). Any workload step that ended in a time limit or an interruption (exit 124/3/137, recorded by `ci_run.sh` after verified cleanup) makes `evidence_publish.py` **exclude** the run: nothing is written or uploaded. Whether `always()` steps run after a **job-level** timeout is still unverified on hosted runners; either way no passing evidence can result.
+  - **E2, audits:** `r0-audits` is PASS only with a positive summary for both audits (`AUDIT a11y|contrast PASS checked=N violations=0`). Otherwise it is **INFO: informational, never passing evidence**. The audit scripts at the pinned commit print no such line, so today they are informational. `status.json` states this.
+  - **E3, overall success:** the evidence class is **PASS** only if every workload step exited 0 after verified cleanup, every expected file is valid and (tests) the summary has all gating steps PASS. Otherwise the upload is named and marked **DIAGNOSTIC - NOT ACCEPTABLE AS PASSING EVIDENCE**.
 - **Before C5:**
   - Ryan's Chromium decision: option B comparison evidence, then a risk acceptance, or a separately approved substitution;
   - the binaries' sha256 values (option B procedure, plan §46).

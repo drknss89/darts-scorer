@@ -47,9 +47,32 @@ def verify(state=STATE, kill=True, run=run, sleep=time.sleep, polls=10):
     if missing: problems.append("%d step(s) without verified cleanup" % len(missing))
     return problems
 
+def run_status(steps, state=STATE):
+    """Revision 28: {step: {"rc": int or None, "clean": bool}} for the workload steps, from the root-only files ci_run.sh
+    writes after verified cleanup. rc None = the step never completed (not run, killed, or cleanup unverified)."""
+    out = {}
+    for n in steps:
+        rc = None
+        try:
+            with open(os.path.join(state, n + ".status")) as f: t = f.read().strip()
+            if re.fullmatch(r"\d{1,3}", t): rc = int(t)
+        except OSError: pass
+        out[n] = {"rc": rc, "clean": os.path.exists(os.path.join(state, n + ".clean"))}
+    return {"steps": out}
+
 if __name__ == "__main__":
     if os.getuid() != 0: print("cleanup NOT verified: must run as root"); sys.exit(1)
+    a = sys.argv[1:]
+    status_out, steps = None, []
+    if a:
+        if len(a) != 4 or a[0] != "--status-json" or a[2] != "--steps" or not re.fullmatch(r"[a-z0-9-]{1,40}(,[a-z0-9-]{1,40}){0,9}", a[3]):
+            print("usage: cleanup_verify.py [--status-json FILE --steps a,b,c]"); sys.exit(1)
+        status_out, steps = a[1], a[3].split(",")
     p = verify()
+    if status_out:
+        import json
+        with open(status_out, "x") as f: json.dump(run_status(steps), f)
+        os.chmod(status_out, 0o644)
     for x in p: print("cleanup problem: %s" % x)
     print("cleanup %s" % ("verified" if not p else "NOT verified: no evidence will be uploaded"))
     sys.exit(0 if not p else 1)

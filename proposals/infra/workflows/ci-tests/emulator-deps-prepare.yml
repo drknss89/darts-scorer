@@ -5,7 +5,9 @@
 # Every sandbox command goes through /opt/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
 # to a root-only file (never this public log), a hard time limit, fail-closed cleanup, and OFFLINE (own network +
 # mount namespace, isolation proved inside that namespace immediately before the workload) whenever package code runs.
-# Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled.
+# Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled. Revision 28:
+# it is PASS only if every workload step exited 0 after verified cleanup and the summary is complete; otherwise it is
+# uploaded as DIAGNOSTIC (name and status.json) and never accepted as passing; timed-out/interrupted runs publish nothing.
 name: Emulator dependencies - prepare for review (credential-free)
 
 on:
@@ -85,19 +87,19 @@ jobs:
         id: clean
         if: ${{ always() && steps.sandbox.outcome == 'success' }}
         timeout-minutes: 2
-        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py
+        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py --status-json "$RUNNER_TEMP/run-status.json" --steps locks,deps,discover,candidates,compare
       - name: Validate and publish evidence (runner user; nothing is echoed from the files)
         id: ev
         if: ${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}
         timeout-minutes: 2
         run: |
           sudo cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
-          python3 -I /opt/darts-ci/evidence_publish.py prepare "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence"
-      - name: Keep the validated evidence (14 days)
-        if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' }}
+          python3 -I /opt/darts-ci/evidence_publish.py prepare "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence" --run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"
+      - name: Keep the validated evidence (14 days; the name and status.json state PASS or DIAGNOSTIC)
+        if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' && (steps.ev.outputs.class == 'pass' || steps.ev.outputs.class == 'diagnostic') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: emulator-prepare-${{ github.run_id }}-${{ github.run_attempt }}
+          name: emulator-prepare-${{ steps.ev.outputs.class }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/evidence
           retention-days: 14
           if-no-files-found: error

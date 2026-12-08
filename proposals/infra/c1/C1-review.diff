@@ -1,4 +1,4 @@
-# C1 review diff (revision 27). FOR REVIEW ONLY: not a PR, not applied to any branch. Base: main 9ce2bc5d71baef48bd255a8602c17cb8d9090172.
+# C1 review diff (revision 28). FOR REVIEW ONLY: not a PR, not applied to any branch. Base: main 9ce2bc5d71baef48bd255a8602c17cb8d9090172.
 # Apply only in a separately approved C1 PR. Every file is byte-identical to its proposals/infra source (tests/test_ci_tests.py C1Diff).
 diff --git a/.github/ci-tests/targets.json b/.github/ci-tests/targets.json
 new file mode 100644
@@ -38,10 +38,10 @@ index 0000000..39c9735
 +}
 diff --git a/.github/ci/ci_isolation_check.py b/.github/ci/ci_isolation_check.py
 new file mode 100644
-index 0000000..58873b7
+index 0000000..e5f071d
 --- /dev/null
 +++ b/.github/ci/ci_isolation_check.py
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,267 @@
 +#!/usr/bin/env python3
 +"""Proposed location: .github/ci/ci_isolation_check.py on main (revision 23, option C). Run AS the sandbox user with an
 +empty environment (`sudo -u darts-test env -i HOME=... PATH=... LANG=C.UTF-8 JAVA_HOME=...`), before any third-party
@@ -65,7 +65,7 @@ index 0000000..58873b7
 +  (no DNS through a local daemon); in this mode I8/I9 are replaced by I10-I13.
 +Exit 0 = isolation demonstrated; 1 = a check failed; 2 = a check could not be performed.
 +"""
-+import argparse, grp, json, os, pwd, re, socket, stat, subprocess, sys
++import argparse, errno, grp, json, os, pwd, re, socket, stat, subprocess, sys
 +
 +ALLOWED_ENV = {"HOME", "PATH", "LANG", "JAVA_HOME", "PWD", "SHLVL", "_", "LC_CTYPE"}
 +BAD_GROUPS = {"sudo", "adm", "docker", "lxd", "systemd-journal", "wheel", "root"}
@@ -83,42 +83,65 @@ index 0000000..58873b7
 +    extra = sorted(k for k in env if k not in ALLOWED_ENV)
 +    r.add("PASS" if not extra else "FAIL", "I1 environment holds only HOME/PATH/LANG/JAVA_HOME" + ("" if not extra else " (%d other variable(s))" % len(extra)))
 +
++# Revision 28: only the EXPECTED denial or unreachability counts as evidence. Any other OS error, an incomplete
++# enumeration, a timeout or an unexpected exception is inconclusive: UNVERIFIED, which blocks the workload.
++DENIED_ERRNOS = {errno.EACCES, errno.EPERM}
++# EAFNOSUPPORT: the address family (e.g. IPv6) does not exist in this kernel/namespace, so it cannot reach anything.
++UNREACH_ERRNOS = {errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ECONNREFUSED, errno.EADDRNOTAVAIL, errno.EACCES, errno.EPERM, errno.EAFNOSUPPORT}
++
++def exists_strict(p, lstat=os.lstat):
++    """True / False, or None when existence cannot be determined (e.g. an unreadable parent)."""
++    try: lstat(p); return True
++    except FileNotFoundError: return False
++    except NotADirectoryError: return False
++    except OSError: return None
++
 +def check_identity(r, runner_uid, uid=None, groups=None, sudo_rc=None):
 +    uid = os.getuid() if uid is None else uid
-+    groups = {grp.getgrgid(g).gr_name for g in os.getgroups()} if groups is None else groups
++    if groups is None:
++        try: groups = {grp.getgrgid(g).gr_name for g in os.getgroups()}
++        except (KeyError, OSError): groups = None
 +    r.add("PASS" if uid not in (0, runner_uid) else "FAIL", "I2 not root and not the runner user")
-+    r.add("PASS" if not (groups & BAD_GROUPS) else "FAIL", "I2 no privileged groups")
++    if groups is None: r.add("UNVERIFIED", "I2 group membership could not be resolved")
++    else: r.add("PASS" if not (groups & BAD_GROUPS) else "FAIL", "I2 no privileged groups")
 +    if sudo_rc is None:
 +        try: sudo_rc = subprocess.run(["sudo", "-n", "true"], capture_output=True, timeout=20).returncode
-+        except FileNotFoundError: sudo_rc = 1
-+        except subprocess.TimeoutExpired: sudo_rc = None
-+    if sudo_rc is None: r.add("UNVERIFIED", "I2 sudo refused")
-+    else: r.add("PASS" if sudo_rc != 0 else "FAIL", "I2 sudo refused")
++        except (OSError, subprocess.TimeoutExpired): sudo_rc = "error"
++    # sudo exits 1 when it refuses (no rule, password needed, no-new-privileges); 0 = allowed; anything else unknown
++    if sudo_rc == 1: r.add("PASS", "I2 sudo refused")
++    elif sudo_rc == 0: r.add("FAIL", "I2 sudo refused")
++    else: r.add("UNVERIFIED", "I2 sudo refusal not demonstrated (unexpected result)")
 +
-+def check_processes(r, proc="/proc", uid=None):
++def check_processes(r, proc="/proc", uid=None, stat=os.stat, opener=open):
 +    uid = os.getuid() if uid is None else uid
-+    readable, others = 0, 0
++    readable, others, odd = 0, 0, 0
 +    try: pids = [p for p in os.listdir(proc) if p.isdigit()]
 +    except OSError: r.add("UNVERIFIED", "I3 process list"); return
 +    for p in pids:
-+        try: owner = os.stat(os.path.join(proc, p)).st_uid
-+        except OSError: continue
++        try: owner = stat(os.path.join(proc, p)).st_uid
++        except (FileNotFoundError, ProcessLookupError): continue        # exited meanwhile
++        except OSError: odd += 1; continue
 +        if owner == uid: continue
 +        others += 1
 +        for f in ("environ", "mem"):
 +            try:
-+                with open(os.path.join(proc, p, f), "rb") as fh: fh.read(1)
++                with opener(os.path.join(proc, p, f), "rb") as fh: fh.read(1)
 +                readable += 1; break
-+            except (PermissionError, ProcessLookupError, FileNotFoundError): pass
-+            except OSError: pass
++            except PermissionError: pass                                  # expected denial
++            except (FileNotFoundError, ProcessLookupError): pass          # exited meanwhile
++            except OSError as e:
++                if e.errno in DENIED_ERRNOS or e.errno == errno.ESRCH: pass
++                else: odd += 1
++    if readable: r.add("FAIL", "I3 other users' process environments unreadable (%d readable)" % readable); return
 +    if others == 0: r.add("UNVERIFIED", "I3 no other users' processes seen (cannot demonstrate)"); return
-+    r.add("PASS" if readable == 0 else "FAIL", "I3 other users' process environments unreadable (%d processes checked%s)" % (others, "" if not readable else ", %d readable" % readable))
++    if odd: r.add("UNVERIFIED", "I3 other users' process environments unreadable (%d inconclusive)" % odd); return
++    r.add("PASS", "I3 other users' process environments unreadable (%d processes checked)" % others)
 +
 +def check_denied(r, paths):
 +    if not paths: r.add("UNVERIFIED", "I4 no protected paths given"); return
 +    for i, p in enumerate(paths, 1):
-+        # stat first: inside an unreadable parent even stat is refused (PermissionError = denied, as required);
-+        # only a path that verifiably does not exist is UNVERIFIED (the job passed a wrong path).
++        # stat first: inside an unreadable parent even stat is refused (EACCES = denied, as required);
++        # a path that verifiably does not exist, or any other error, is UNVERIFIED.
 +        try: st = os.stat(p)
 +        except PermissionError: r.add("PASS", "I4 protected path #%d unreachable" % i); continue
 +        except FileNotFoundError: r.add("UNVERIFIED", "I4 protected path #%d does not exist (cannot demonstrate)" % i); continue
@@ -130,39 +153,53 @@ index 0000000..58873b7
 +        except OSError: r.add("UNVERIFIED", "I4 protected path #%d" % i)
 +
 +def check_docker(r, sock="/var/run/docker.sock"):
-+    if not os.path.exists(sock): r.add("PASS", "I5 no docker socket"); return
++    e = exists_strict(sock)
++    if e is None: r.add("UNVERIFIED", "I5 docker socket state unknown"); return
++    if e is False: r.add("PASS", "I5 no docker socket"); return
 +    s = socket.socket(socket.AF_UNIX)
 +    try: s.connect(sock); r.add("FAIL", "I5 docker socket usable")
 +    except PermissionError: r.add("PASS", "I5 docker socket refused")
-+    except OSError: r.add("PASS", "I5 docker socket not connectable")
++    except ConnectionRefusedError: r.add("PASS", "I5 docker socket not listening")
++    except OSError: r.add("UNVERIFIED", "I5 docker socket (unexpected error)")
 +    finally: s.close()
 +
-+def check_cred_files(r, home):
-+    found = [c for c in CRED_FILES if os.path.lexists(os.path.join(home, c))]
-+    r.add("PASS" if not found else "FAIL", "I6 no credential files in HOME" + ("" if not found else " (%d found)" % len(found)))
++def check_cred_files(r, home, lstat=os.lstat):
++    states = [exists_strict(os.path.join(home, c), lstat) for c in CRED_FILES]
++    if any(x is True for x in states): r.add("FAIL", "I6 no credential files in HOME (%d found)" % sum(1 for x in states if x)); return
++    if any(x is None for x in states): r.add("UNVERIFIED", "I6 credential files (state unknown)"); return
++    r.add("PASS", "I6 no credential files in HOME")
 +
-+def check_trees(r, trees):
-+    bad, seen = 0, 0
++def check_trees(r, trees, walk=os.walk):
++    bad, seen, errs = 0, 0, []
 +    for t in trees:
-+        for root, dirs, files in os.walk(t):
++        for root, dirs, files in walk(t, onerror=errs.append):
 +            if os.path.basename(root) == ".git" and "config" in files:
 +                seen += 1
 +                try:
 +                    with open(os.path.join(root, "config")) as f: txt = f.read()
-+                except OSError: bad += 1; continue
++                except OSError: errs.append(root); continue
 +                if GITCFG_BAD.search(txt): bad += 1
 +            dirs[:] = [d for d in dirs if d not in ("node_modules",)]
++    if bad: r.add("FAIL", "I7 no git credentials in %d checkout(s)" % seen); return
++    if errs: r.add("UNVERIFIED", "I7 git configs (incomplete enumeration: %d error(s))" % len(errs)); return
 +    if seen == 0: r.add("UNVERIFIED", "I7 no git configs found in the trees (cannot demonstrate)"); return
-+    r.add("PASS" if bad == 0 else "FAIL", "I7 no git credentials in %d checkout(s)" % seen)
++    r.add("PASS", "I7 no git credentials in %d checkout(s)" % seen)
 +
 +def check_sinkhole(r, resolve=None):
++    """Online phase: every sinkholed name MUST resolve, and only to 0.0.0.0/::. A lookup error is inconclusive."""
 +    resolve = resolve or (lambda h: {x[4][0] for x in socket.getaddrinfo(h, 443)})
-+    bad = 0
++    bad, odd = 0, 0
 +    for h in SINKHOLED:
 +        try: addrs = resolve(h)
-+        except OSError: continue                      # unresolvable is as good as sinkholed
-+        if not addrs <= {"0.0.0.0", "::"}: bad += 1
-+    r.add("PASS" if bad == 0 else "FAIL", "I8 production endpoints sinkholed (%d names)" % len(SINKHOLED))
++        except OSError: odd += 1; continue
++        if not addrs or not addrs <= {"0.0.0.0", "::"}: bad += 1
++    if bad: r.add("FAIL", "I8 production endpoints sinkholed (%d names)" % len(SINKHOLED)); return
++    if odd: r.add("UNVERIFIED", "I8 production endpoints sinkholed (%d lookup(s) inconclusive)" % odd); return
++    r.add("PASS", "I8 production endpoints sinkholed (%d names)" % len(SINKHOLED))
++
++def unreachable_error(e):
++    """Expected outcome of a blocked connection: refused / no route / not permitted. Timeouts and others: unknown."""
++    return isinstance(e, ConnectionRefusedError) or (isinstance(e, OSError) and not isinstance(e, socket.timeout) and e.errno in UNREACH_ERRNOS)
 +
 +def check_metadata(r, connect=None):
 +    def default(ip, port):
@@ -170,32 +207,37 @@ index 0000000..58873b7
 +    connect = connect or default
 +    for ip, port in METADATA:
 +        try: connect(ip, port); r.add("FAIL", "I9 cloud metadata/wire-server reachable")
-+        except OSError: r.add("PASS", "I9 cloud metadata/wire-server unreachable")
++        except OSError as e:
++            if unreachable_error(e): r.add("PASS", "I9 cloud metadata/wire-server unreachable")
++            else: r.add("UNVERIFIED", "I9 cloud metadata/wire-server (inconclusive)")
 +
 +TRUSTED = "/opt/darts-ci"
 +def check_trusted(r, root=TRUSTED, access=os.access, walk=os.walk):
 +    if not os.path.isdir(root): r.add("UNVERIFIED", "I14 trusted tools not found"); return
-+    parts, bad = os.path.abspath(root).split(os.sep), 0
++    parts, bad, errs = os.path.abspath(root).split(os.sep), 0, []
 +    for i in range(1, len(parts) + 1):
 +        if access(os.sep.join(parts[:i]) or os.sep, os.W_OK): bad += 1
-+    for base, dirs, files in walk(root):
-+        for n in dirs + files:
-+            if access(os.path.join(base, n), os.W_OK): bad += 1
-+    r.add("PASS" if not bad else "FAIL", "I14 trusted tools and ancestors not writable" + ("" if not bad else " (%d writable)" % bad))
++    n = 0
++    for base, dirs, files in walk(root, onerror=errs.append):
++        for name in dirs + files:
++            n += 1
++            if access(os.path.join(base, name), os.W_OK): bad += 1
++    if bad: r.add("FAIL", "I14 trusted tools and ancestors not writable (%d writable)" % bad); return
++    if errs or n == 0: r.add("UNVERIFIED", "I14 trusted tools (incomplete enumeration)"); return
++    r.add("PASS", "I14 trusted tools and ancestors not writable")
 +
 +PUBLIC_IPS = [("1.1.1.1", 443), ("8.8.8.8", 53), ("140.82.112.3", 443), ("2606:4700:4700::1111", 443), ("2001:4860:4860::8888", 53)]
 +PUBLIC_NAMES = ["github.com", "registry.npmjs.org", "example.com"]
 +SOCKETS = ["/run/dbus/system_bus_socket", "/var/run/dbus/system_bus_socket", "/run/systemd/resolve/io.systemd.Resolve",
 +           "/run/systemd/resolve/stub-resolv.conf", "/run/nscd/socket", "/var/run/nscd/socket", "/run/avahi-daemon/socket"]
-+def check_offline(r, ifaddrs=None, tcp=None, udp=None, resolve=None, exists=os.path.exists):
++def check_offline(r, ifaddrs=None, tcp=None, udp=None, resolve=None, exists=exists_strict):
 +    if ifaddrs is None:
-+        try:
-+            with open("/proc/net/if_inet6") as f: v6 = {l.split()[-1] for l in f if l.strip()}
-+        except OSError: v6 = set()
-+        names = {n for _, n in socket.if_nameindex()}
-+        ifaddrs = {n: (n in v6) for n in names}
-+    others = [n for n in ifaddrs if n != "lo"]
-+    r.add("PASS" if not others else "FAIL", "I10 only the loopback interface" + ("" if not others else " (%d other)" % len(others)))
++        try: ifaddrs = {n: True for _, n in socket.if_nameindex()}
++        except OSError: ifaddrs = None
++    if ifaddrs is None: r.add("UNVERIFIED", "I10 interfaces could not be listed")
++    else:
++        others = [n for n in ifaddrs if n != "lo"]
++        r.add("PASS" if not others and "lo" in ifaddrs else "FAIL", "I10 only the loopback interface" + ("" if not others else " (%d other)" % len(others)))
 +    def _tcp(ip, port):
 +        fam = socket.AF_INET6 if ":" in ip else socket.AF_INET
 +        s = socket.socket(fam, socket.SOCK_STREAM); s.settimeout(3)
@@ -207,21 +249,39 @@ index 0000000..58873b7
 +        try: s.sendto(b"\0" * 12, (ip, port))
 +        finally: s.close()
 +    tcp, udp = tcp or _tcp, udp or _udp
-+    reached = 0
++    reached, odd = 0, 0
 +    for ip, port in PUBLIC_IPS:
 +        for f in (tcp, udp):
 +            try: f(ip, port); reached += 1
-+            except OSError: pass
-+    r.add("PASS" if not reached else "FAIL", "I11 public IPv4/IPv6 unreachable by TCP and UDP" + ("" if not reached else " (%d reached)" % reached))
++            except OSError as e:
++                if not unreachable_error(e): odd += 1
++    if reached: r.add("FAIL", "I11 public IPv4/IPv6 unreachable by TCP and UDP (%d reached)" % reached)
++    elif odd: r.add("UNVERIFIED", "I11 public IPv4/IPv6 unreachable by TCP and UDP (%d inconclusive)" % odd)
++    else: r.add("PASS", "I11 public IPv4/IPv6 unreachable by TCP and UDP")
 +    resolve = resolve or (lambda h: socket.getaddrinfo(h, 443))
-+    got = 0
++    got, odd = 0, 0
 +    for h in PUBLIC_NAMES:
 +        try:
 +            if resolve(h): got += 1
-+        except OSError: pass
-+    r.add("PASS" if not got else "FAIL", "I12 public names do not resolve" + ("" if not got else " (%d resolved)" % got))
-+    present = [p for p in SOCKETS if exists(p)]
-+    r.add("PASS" if not present else "FAIL", "I13 no local DNS or D-Bus daemon socket" + ("" if not present else " (%d present)" % len(present)))
++            else: odd += 1
++        except socket.gaierror: pass                                       # expected: no resolver reachable
++        except OSError: odd += 1
++    if got: r.add("FAIL", "I12 public names do not resolve (%d resolved)" % got)
++    elif odd: r.add("UNVERIFIED", "I12 public names do not resolve (%d inconclusive)" % odd)
++    else: r.add("PASS", "I12 public names do not resolve")
++    states = [exists(p) for p in SOCKETS]
++    if any(x is True for x in states): r.add("FAIL", "I13 no local DNS or D-Bus daemon socket (%d present)" % sum(1 for x in states if x is True))
++    elif any(x is None for x in states): r.add("UNVERIFIED", "I13 local daemon sockets (state unknown)")
++    else: r.add("PASS", "I13 no local DNS or D-Bus daemon socket")
++
++CHECK_LABELS = {"check_env": "I1", "check_identity": "I2", "check_processes": "I3", "check_denied": "I4", "check_docker": "I5",
++                "check_cred_files": "I6", "check_trees": "I7", "check_trusted": "I14", "check_offline": "I10", "check_sinkhole": "I8",
++                "check_metadata": "I9"}
++def guarded(r, f, *a):
++    """An unexpected exception inside a check is inconclusive, never a crash that hides other results."""
++    try: f(r, *a)
++    except Exception as e:   # noqa: BLE001 (deliberately broad: fail closed)
++        r.add("UNVERIFIED", "%s check raised %s" % (CHECK_LABELS.get(f.__name__, "I?"), e.__class__.__name__))
 +
 +def main(argv=None):
 +    ap = argparse.ArgumentParser(); ap.add_argument("--runner-uid", type=int); ap.add_argument("--config")
@@ -235,10 +295,13 @@ index 0000000..58873b7
 +        except (OSError, ValueError, KeyError, TypeError):
 +            print("RESULT: UNVERIFIED (credential isolation NOT demonstrated: stop)"); return 2
 +    if a.runner_uid is None: print("RESULT: UNVERIFIED (credential isolation NOT demonstrated: stop)"); return 2
-+    check_env(r, os.environ); check_identity(r, a.runner_uid); check_processes(r); check_denied(r, a.deny); check_docker(r)
-+    check_cred_files(r, os.path.expanduser("~")); check_trees(r, a.tree); check_trusted(r)
-+    if a.offline: check_offline(r)
-+    else: check_sinkhole(r); check_metadata(r)
++    guarded(r, check_env, os.environ); guarded(r, check_identity, a.runner_uid); guarded(r, check_processes); guarded(r, check_denied, a.deny)
++    guarded(r, check_docker); guarded(r, check_cred_files, os.path.expanduser("~")); guarded(r, check_trees, a.tree); guarded(r, check_trusted)
++    if a.offline: guarded(r, check_offline)
++    else: guarded(r, check_sinkhole); guarded(r, check_metadata)
++    need = {"I1", "I2", "I3", "I4", "I5", "I6", "I7", "I14"} | ({"I10", "I11", "I12", "I13"} if a.offline else {"I8", "I9"})
++    got = {w.split()[0] for _, w in r.rows}
++    if not need <= got: r.add("UNVERIFIED", "I0 not every check reported (%d missing)" % len(need - got))
 +    states = {s for s, _ in r.rows}
 +    res = "UNVERIFIED" if "UNVERIFIED" in states else "FAIL" if "FAIL" in states else "PASS"
 +    print("RESULT: %s (credential isolation %s)" % (res, "demonstrated" if res == "PASS" else "NOT demonstrated: stop"))
@@ -291,10 +354,10 @@ index 0000000..46162b3
 +}
 diff --git a/.github/ci/ci_run.sh b/.github/ci/ci_run.sh
 new file mode 100644
-index 0000000..b01c920
+index 0000000..d807f06
 --- /dev/null
 +++ b/.github/ci/ci_run.sh
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,92 @@
 +#!/usr/bin/env bash
 +# Proposed location: .github/ci/ci_run.sh, installed to /opt/darts-ci by ci_sandbox.sh (revisions 24-26).
 +# The ONLY way any command runs as the sandbox user. Run as root:
@@ -331,7 +394,7 @@ index 0000000..b01c920
 +if [ "$st" = 1 ]; then echo "$NAME: sandbox processes alive before start"; exit 2; fi
 +if [ "$st" != 0 ]; then echo "$NAME: sandbox process state NOT VERIFIED (pgrep failed); not starting"; exit 2; fi
 +S=/var/lib/darts-ci; OUT="$S/$NAME.out"; PRE="$S/$NAME.pre"; MARK="$S/$NAME.clean"
-+for f in "$OUT" "$PRE" "$MARK" "$S/$NAME.started"; do [ -e "$f" ] && { echo "$NAME: state file exists"; exit 2; }; done
++for f in "$OUT" "$PRE" "$MARK" "$S/$NAME.started" "$S/$NAME.status"; do [ -e "$f" ] && { echo "$NAME: state file exists"; exit 2; }; done
 +: > "$S/$NAME.started"
 +# Java 21 from the runner image, found here because sudo drops the runner's environment; exactly one, or stop
 +JS=(/usr/lib/jvm/temurin-21-jdk-*); [ "${#JS[@]}" = 1 ] && [ -x "${JS[0]}/bin/java" ] || { echo "$NAME: Java 21 not found"; exit 2; }
@@ -347,6 +410,8 @@ index 0000000..b01c920
 +  cleanup_marker "$MARK"; local c=$?
 +  if [ "$c" = 1 ]; then echo "$NAME: CLEANUP NOT VERIFIED (sandbox processes survive)"; exit 2; fi
 +  if [ "$c" != 0 ]; then echo "$NAME: CLEANUP NOT VERIFIED (process detection failed)"; exit 2; fi
++  # revision 28: the step's real exit status, recorded root-only and ONLY after verified cleanup (evidence classes)
++  printf '%s\n' "$rc" > "$S/$NAME.status"
 +  [ -e "$OUT" ] && chmod 0600 "$OUT"; [ -e "$PRE" ] && chmod 0600 "$PRE"
 +  TOK="$(python3 -I -c 'import secrets; print(secrets.token_hex(16))')"
 +  echo "::stop-commands::$TOK"
@@ -494,10 +559,10 @@ index 0000000..2a00227
 +    for k, v in targets(sys.argv[1], sys.argv[2]).items(): print("%s=%s" % (k, v))
 diff --git a/.github/ci/cleanup_verify.py b/.github/ci/cleanup_verify.py
 new file mode 100644
-index 0000000..bcb167f
+index 0000000..dad8935
 --- /dev/null
 +++ b/.github/ci/cleanup_verify.py
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,78 @@
 +#!/usr/bin/env python3
 +"""Proposed location: .github/ci/cleanup_verify.py, installed to /opt/darts-ci (revision 25). Run as root by the
 +workflow's "Verify cleanup" step (if: always()) BEFORE any step that holds a runtime token. Kills any remaining
@@ -547,18 +612,41 @@ index 0000000..bcb167f
 +    if missing: problems.append("%d step(s) without verified cleanup" % len(missing))
 +    return problems
 +
++def run_status(steps, state=STATE):
++    """Revision 28: {step: {"rc": int or None, "clean": bool}} for the workload steps, from the root-only files ci_run.sh
++    writes after verified cleanup. rc None = the step never completed (not run, killed, or cleanup unverified)."""
++    out = {}
++    for n in steps:
++        rc = None
++        try:
++            with open(os.path.join(state, n + ".status")) as f: t = f.read().strip()
++            if re.fullmatch(r"\d{1,3}", t): rc = int(t)
++        except OSError: pass
++        out[n] = {"rc": rc, "clean": os.path.exists(os.path.join(state, n + ".clean"))}
++    return {"steps": out}
++
 +if __name__ == "__main__":
 +    if os.getuid() != 0: print("cleanup NOT verified: must run as root"); sys.exit(1)
++    a = sys.argv[1:]
++    status_out, steps = None, []
++    if a:
++        if len(a) != 4 or a[0] != "--status-json" or a[2] != "--steps" or not re.fullmatch(r"[a-z0-9-]{1,40}(,[a-z0-9-]{1,40}){0,9}", a[3]):
++            print("usage: cleanup_verify.py [--status-json FILE --steps a,b,c]"); sys.exit(1)
++        status_out, steps = a[1], a[3].split(",")
 +    p = verify()
++    if status_out:
++        import json
++        with open(status_out, "x") as f: json.dump(run_status(steps), f)
++        os.chmod(status_out, 0o644)
 +    for x in p: print("cleanup problem: %s" % x)
 +    print("cleanup %s" % ("verified" if not p else "NOT verified: no evidence will be uploaded"))
 +    sys.exit(0 if not p else 1)
 diff --git a/.github/ci/emulator_runner.py b/.github/ci/emulator_runner.py
 new file mode 100644
-index 0000000..1d4f9d6
+index 0000000..ff7706b
 --- /dev/null
 +++ b/.github/ci/emulator_runner.py
-@@ -0,0 +1,349 @@
+@@ -0,0 +1,364 @@
 +#!/usr/bin/env python3
 +"""Proposed location: .github/ci/emulator_runner.py on main (revision 23, owner decision N2 = option C).
 +Credential-free emulator tests. In CI it runs ONLY through ci_run.sh (revision 24): as the unprivileged sandbox user
@@ -685,6 +773,18 @@ index 0000000..1d4f9d6
 +        if a != b or int(b) <= 0: why.append("TOTAL %s/%s" % (a, b))
 +    if re.search(r"^(?:[A-Za-z0-9_.-]+ )?FAIL\b", text, re.M): why.append("a FAIL line")
 +    return why
++
++# Revision 28: audits count as PASSING evidence only with a POSITIVE summary per audit; otherwise their result is
++# INFORMATIONAL (never PASS). The audit scripts at the pinned security commit print reports, not such a summary, so
++# today they are informational. A failure (exit != 0, failure text, stop) is still a FAIL.
++AUDIT_OK = re.compile(r"^AUDIT (a11y|contrast) PASS checked=([1-9]\d{0,6}) violations=0$", re.M)
++AUDIT_INFO = "no positive audit summary (informational)"
++def judge_audit(rc, text, first):
++    """-> (verdict, why): FAIL on any failure, PASS only with a positive summary for BOTH audits, else INFO."""
++    why = judge_totals(rc, text, first, None)
++    if why: return "FAIL", why
++    if {m.group(1) for m in AUDIT_OK.finditer(text)} == {"a11y", "contrast"}: return "PASS", []
++    return "INFO", [AUDIT_INFO]
 +
 +def installed_versions(nm, pinned):
 +    out = {}
@@ -870,24 +970,27 @@ index 0000000..1d4f9d6
 +    os.makedirs(a.logs, exist_ok=True)
 +    env = dict(os.environ, PATH=os.path.join(a.venv, "bin") + os.pathsep + os.environ.get("PATH", ""), BASE="origin/main")
 +    results = []
-+    def record(step, rc, why, log, first):
-+        results.append({"step": step, "exit": max(-255, min(255, rc)), "verdict": "PASS" if not why else "FAIL", "why": why,
++    def record(step, rc, verdict, why, log, first):
++        results.append({"step": step, "exit": max(-255, min(255, rc)), "verdict": verdict, "why": why,
 +                        "counts": counts(read(log)), "first_fail": safe_name(first) if first else ""})
 +        with open(os.path.join(a.logs, "summary.json"), "w") as f: json.dump(results, f, indent=1)
-+    def run_step(step, cmd, cwd, judge, extra_env=None):
++    def run_step(step, cmd, cwd, judge, extra_env=None, audit=False):
 +        log = os.path.join(a.logs, step + ".log"); say("== " + step)
 +        rc, first = stream(cmd, cwd, log, env=dict(env, **(extra_env or {})))
-+        why = judge(rc, read(log), first); record(step, rc, why, log, first)
-+        if why: raise Stop(EXIT_FAIL, "%s failed (later steps NOT run)" % step)
++        if audit: verdict, why = judge_audit(rc, read(log), first)
++        else:
++            why = judge(rc, read(log), first); verdict = "PASS" if not why else "FAIL"
++        record(step, rc, verdict, why, log, first)
++        if verdict == "FAIL": raise Stop(EXIT_FAIL, "%s failed (later steps NOT run)" % step)
 +    run_step("r0-rules", ["npm", "run", "rules"], r0t, judge_node)
 +    for name, expected in SUITES:
-+        run_step("r0-" + name, ["npm", "run", name], r0t, lambda rc, t, f, e=expected: judge_totals(rc, t, f, e))
++        run_step("r0-" + name, ["npm", "run", name], r0t, lambda rc, t, f, e=expected: judge_totals(rc, t, f, e), audit=(expected is None))
 +    for cls in ("final", "transitional"):
 +        rules = os.path.join(a.r0, "rules", "database.rules.%s.json" % cls)
 +        if not os.path.isfile(rules): raise Stop(EXIT_ERR, "missing rules file " + cls)
 +        run_step("p3-" + cls, ["npx", "--no-install", "firebase", "emulators:exec", "--only", "database", "--project", "demo-darts-trusted",
 +                               "node --test run.test.mjs"], rt, judge_node, {"RULES_FILE": rules, "RULES_CLASS": cls})
-+    say("PASS R0 (rules, client suites, audits) and P3 (final, transitional)")
++    say("PASS R0 (rules, client suites) and P3 (final, transitional); audits: %s" % results[[r["step"] for r in results].index("r0-audits")]["verdict"])
 +
 +def main(argv=None):
 +    ap = argparse.ArgumentParser(description="credential-free emulator tests (revision 23)")
@@ -978,15 +1081,15 @@ index 0000000..91043b5
 +    sys.exit(main())
 diff --git a/.github/ci/evidence_publish.py b/.github/ci/evidence_publish.py
 new file mode 100644
-index 0000000..df23caa
+index 0000000..c0e9c94
 --- /dev/null
 +++ b/.github/ci/evidence_publish.py
-@@ -0,0 +1,176 @@
+@@ -0,0 +1,242 @@
 +#!/usr/bin/env python3
 +"""Proposed location: .github/ci/evidence_publish.py (revision 24, item 5). Runs as the RUNNER user (unprivileged)
 +on the bundle produced by evidence_collect.py (copied out of the root-only file by `sudo cat`).
 +
-+  evidence_publish.py tests|prepare <bundle.json> <out-dir> [pinned-sets]
++  evidence_publish.py tests|prepare <bundle.json> <out-dir> --run-status <file> --class-out <file>
 +
 +Publishes ONLY validated evidence. Every file must pass a strict, type-specific schema; anything unexpected,
 +malformed or sensitive is REJECTED (never redacted and published): lockfiles must pass lockfile_review.py and an
@@ -1006,7 +1109,7 @@ index 0000000..df23caa
 +SOFT = [re.compile(r"AIza[0-9A-Za-z_-]{35}"), re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")]
 +CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 +STEPS = re.compile(r"\A(r0-rules|r0-(compat|phase2|phase3|phase4|phase4b|phase5|phase6|audits)|p3-(final|transitional))\Z")
-+WHY = re.compile(r"\A(stopped at a failed test|exit -?\d{1,3}|a test is `not ok`|no positive `# pass` summary|`# fail` summary missing or non-zero|"
++WHY = re.compile(r"\A(no positive audit summary \(informational\)|stopped at a failed test|exit -?\d{1,3}|a test is `not ok`|no positive `# pass` summary|`# fail` summary missing or non-zero|"
 +                 r"(cancelled|todo) \d{1,6}|\d{1,3} TOTAL line\(s\), expected \d{1,2}|TOTAL \d{1,6}/\d{1,6}|a FAIL line|failure text)\Z")
 +SAFE_NAME = re.compile(r"\A[A-Za-z0-9 _.:/()#,+=-]{0,120}\Z")
 +ENTRY_KEYS = {"version", "resolved", "integrity", "dev", "optional", "devOptional", "peer", "license", "engines", "bin", "cpu", "os", "libc",
@@ -1028,9 +1131,11 @@ index 0000000..df23caa
 +    for e in d:
 +        if not isinstance(e, dict) or set(e) != {"step", "exit", "verdict", "why", "counts", "first_fail"}: raise Reject("bad keys")
 +        if not (isinstance(e["step"], str) and STEPS.match(e["step"])): raise Reject("bad step")
-+        if not (type(e["exit"]) is int and -255 <= e["exit"] <= 255) or e["verdict"] not in ("PASS", "FAIL"): raise Reject("bad exit/verdict")
++        if not (type(e["exit"]) is int and -255 <= e["exit"] <= 255) or e["verdict"] not in ("PASS", "FAIL", "INFO"): raise Reject("bad exit/verdict")
++        if e["verdict"] == "INFO" and (e["step"] != "r0-audits" or e["why"] != ["no positive audit summary (informational)"]): raise Reject("INFO only for audits")
 +        if not (isinstance(e["why"], list) and len(e["why"]) <= 10 and all(isinstance(w, str) and WHY.match(w) for w in e["why"])): raise Reject("bad why")
-+        if (e["verdict"] == "PASS") != (not e["why"]) : raise Reject("verdict inconsistent")
++        if (e["verdict"] == "PASS") != (not e["why"]): raise Reject("verdict inconsistent")
++        if e["verdict"] == "FAIL" and "no positive audit summary (informational)" in e["why"]: raise Reject("verdict inconsistent")
 +        c = e["counts"]
 +        if not (isinstance(c, dict) and set(c) <= {"pass", "fail", "totals_ok", "totals"} and all(type(v) is int and 0 <= v <= 10**6 for v in c.values())):
 +            raise Reject("bad counts")
@@ -1120,17 +1225,53 @@ index 0000000..df23caa
 +            "prepare": {"out/r0-package-lock.json", "out/rules-tests-package-lock.json", "out/requirements.txt", "out/binaries-candidates.json",
 +                        "out/chromium-origin-comparison.json"}}
 +
++# ---------------------------------------------------------------- revision 28: evidence classes
++WORKLOAD_STEPS = {"tests": ["deps", "binaries", "tests"], "prepare": ["locks", "deps", "discover", "candidates", "compare"]}
++GATING = ["r0-rules", "r0-compat", "r0-phase2", "r0-phase3", "r0-phase4", "r0-phase4b", "r0-phase5", "r0-phase6", "p3-final", "p3-transitional"]
++INTERRUPTED = {3, 124, 137}
++class Excluded(Exception): pass
++
++def classify(kind, status, summary, files_ok):
++    """-> ("PASS" | "DIAGNOSTIC", reasons). Raises Excluded for timed-out or interrupted runs (nothing is published).
++    PASS needs: every workload step completed with exit 0 after verified cleanup, every expected evidence file valid
++    and, for tests, a complete summary whose gating steps all PASS (audits PASS or INFO; INFO is never passing)."""
++    if not (isinstance(status, dict) and isinstance(status.get("steps"), dict)): raise Reject("run status missing or malformed")
++    st = status["steps"]
++    if set(st) != set(WORKLOAD_STEPS[kind]): raise Reject("run status has the wrong steps")
++    reasons = []
++    for n in WORKLOAD_STEPS[kind]:
++        e = st[n]
++        if not (isinstance(e, dict) and set(e) == {"rc", "clean"} and (e["rc"] is None or type(e["rc"]) is int) and type(e["clean"]) is bool):
++            raise Reject("run status entry malformed")
++        if e["rc"] in INTERRUPTED: raise Excluded("step %s timed out or was interrupted (exit %d)" % (n, e["rc"]))
++        if e["rc"] is None: reasons.append("step %s did not complete" % n)
++        elif e["rc"] != 0: reasons.append("step %s exit %d" % (n, e["rc"]))
++        if e["rc"] is not None and not e["clean"]: reasons.append("step %s cleanup not verified" % n)
++    if not files_ok: reasons.append("evidence files missing")
++    if kind == "tests" and summary is not None:
++        by = {e["step"]: e for e in summary}
++        for g in GATING:
++            if g not in by: reasons.append("summary lacks %s" % g)
++            elif by[g]["verdict"] != "PASS": reasons.append("%s %s" % (g, by[g]["verdict"]))
++        if "r0-audits" not in by: reasons.append("summary lacks r0-audits")
++        elif by["r0-audits"]["verdict"] == "FAIL": reasons.append("r0-audits FAIL")
++    elif kind == "tests": reasons.append("no summary")
++    return ("PASS" if not reasons else "DIAGNOSTIC"), reasons
++
 +def publish(kind, raw, out, pinned):
 +    if len(raw) > MAX_BUNDLE: raise Reject("bundle too large")
 +    try: b = json.loads(raw.decode("utf-8", "strict"))
 +    except (UnicodeDecodeError, ValueError): raise Reject("bundle not JSON")
 +    if not isinstance(b, dict) or set(b) != {"kind", "files", "rejected"} or b["kind"] != kind: raise Reject("bundle shape")
 +    if not isinstance(b["files"], dict) or not isinstance(b["rejected"], dict): raise Reject("bundle shape")
++    if not all(isinstance(v, str) for v in b["rejected"].values()): raise Reject("bundle shape")
 +    if set(b["files"]) | set(b["rejected"]) != EXPECTED[kind] or set(b["files"]) & set(b["rejected"]): raise Reject("unexpected file set")
 +    V = validators(pinned); results, bad = [], 0
 +    os.makedirs(out)
 +    for name in sorted(EXPECTED[kind]):
 +        if name in b["rejected"]:
++            if b["rejected"][name] == "missing":
++                results.append((name, "absent")); continue                 # allowed: the run becomes DIAGNOSTIC
 +            results.append((name, "REJECTED by the collector")); bad += 1; continue
 +        try: data = base64.b64decode(b["files"][name], validate=True)
 +        except (binascii.Error, ValueError, TypeError): results.append((name, "REJECTED: bad encoding")); bad += 1; continue
@@ -1143,18 +1284,46 @@ index 0000000..df23caa
 +        results.append((name, "published %d bytes sha256 %s" % (len(data), hashlib.sha256(data).hexdigest())))
 +    return results, bad
 +
++CLASS_TEXT = {"PASS": "PASS", "DIAGNOSTIC": "DIAGNOSTIC - NOT ACCEPTABLE AS PASSING EVIDENCE"}
++
 +def main(argv=None):
++    """evidence_publish.py tests|prepare <bundle> <out-dir> --run-status <run-status.json> --class-out <GITHUB_OUTPUT>
++    Revision 28: publishes ONLY validated files, plus status.json stating the evidence class; appends class=pass or
++    class=diagnostic for the artifact name. Timed-out/interrupted runs are excluded: nothing is published (exit 1)."""
 +    a = sys.argv[1:] if argv is None else argv
-+    if len(a) != 3 or a[0] not in EXPECTED: print("usage error"); return 2
++    if len(a) != 7 or a[0] not in EXPECTED or a[3] != "--run-status" or a[5] != "--class-out": print("usage error"); return 2
 +    pinned = {"r0": LR.R0_PINNED, "rules-tests": LR.PINNED}
++    try:
++        with open(a[4]) as f: status = json.load(f)
++        classify(a[0], status, [], True)          # exclusion and run-status shape are checked BEFORE anything is written
++    except Excluded as e:
++        print("evidence NOT published: EXCLUDED (%s)" % e); return 1
++    except Reject as e: print("evidence NOT published: %s" % e); return 1
++    except (OSError, ValueError) as e: print("evidence NOT published: %s" % e.__class__.__name__); return 2
 +    try:
 +        with open(a[1], "rb") as f: raw = f.read(MAX_BUNDLE + 1)
 +        results, bad = publish(a[0], raw, a[2], pinned)
++        if bad: raise Reject("%d file(s) rejected" % bad)
++        summary = None
++        if a[0] == "tests" and os.path.exists(os.path.join(a[2], "summary.json")):
++            with open(os.path.join(a[2], "summary.json")) as f: summary = json.load(f)
++        files_ok = all(r != "absent" for _, r in results)
++        cls, reasons = classify(a[0], status, summary, files_ok)
++    except Excluded as e:
++        print("evidence NOT published: EXCLUDED (%s)" % e); return 1
 +    except Reject as e: print("evidence NOT published: %s" % e); return 1
-+    except OSError as e: print("evidence NOT published: %s" % e.__class__.__name__); return 2
++    except (OSError, ValueError) as e: print("evidence NOT published: %s" % e.__class__.__name__); return 2
++    with open(os.path.join(a[2], "status.json"), "x") as f:
++        audits = None
++        if summary:
++            au = [e["verdict"] for e in summary if e["step"] == "r0-audits"]
++            audits = {"PASS": "pass (positive audit summary)", "INFO": "informational (no positive audit summary; not passing evidence)"}.get(au[0]) if au else None
++        json.dump({"kind": a[0], "evidence_class": CLASS_TEXT[cls], "reasons": reasons, "audits": audits, "run_status": status}, f, indent=1)
++    with open(a[6], "a") as f: f.write("class=%s\n" % cls.lower())
 +    for n, r in results: print("%-36s %s" % (n, r))
-+    print("RESULT: %s" % ("PASS" if not bad else "FAIL (%d file(s) rejected)" % bad))
-+    return 0 if not bad else 1
++    for x in reasons: print("reason: %s" % x)
++    print("EVIDENCE CLASS: %s" % CLASS_TEXT[cls])
++    return 0
 +
 +if __name__ == "__main__":
 +    sys.exit(main())
@@ -1551,56 +1720,69 @@ index 0000000..6e0cc61
 +fcntl.ioctl(s, SIOCSIFFLAGS, struct.pack("16sH", b"lo", flags | IFF_UP))
 diff --git a/.github/ci/trusted_path.py b/.github/ci/trusted_path.py
 new file mode 100644
-index 0000000..69aad65
+index 0000000..98b117b
 --- /dev/null
 +++ b/.github/ci/trusted_path.py
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,53 @@
 +#!/usr/bin/env python3
 +"""Proposed location: .github/ci/trusted_path.py (installed to /opt/darts-ci by ci_sandbox.sh). Revision 24, item 4.
 +Verifies that trusted tools cannot be changed by the sandbox user: every ancestor of the tool directory and every
 +entry under it is owned by root, is not a symlink, is not group- or world-writable, and every file is a regular file
-+with exactly one link. Run as root immediately before each use (ci_run.sh). Exit 0 verified, 1 not.
++with exactly one link. Run as root immediately before each use (ci_run.sh). Exit 0 verified, 1 a property failed,
++2 inconclusive (could not be examined, incomplete enumeration). Any non-zero exit blocks use.
 +Because every ancestor is root-owned and not writable by others, nothing can be renamed or substituted after the
 +check (no time-of-check/time-of-use gap for unprivileged users).
 +"""
 +import os, stat, sys
 +
-+def problems(root, lstat=os.lstat, walk=os.walk):
-+    p = []
++def check(root, lstat=os.lstat, walk=os.walk):
++    """-> (failures, inconclusive). Revision 28: a property that is observed to be wrong is a FAILURE; anything that
++    could not be observed (lstat error, a walk error = incomplete enumeration, an empty tree) is INCONCLUSIVE.
++    Either one blocks use (exit 1 / exit 2)."""
++    fail, unk = [], []
 +    root = os.path.abspath(root)
 +    parts = root.split(os.sep)
 +    for i in range(1, len(parts) + 1):
 +        d = os.sep.join(parts[:i]) or os.sep
 +        try: st = lstat(d)
-+        except OSError: p.append("ancestor %s unreadable" % d); continue
-+        if stat.S_ISLNK(st.st_mode): p.append("ancestor %s is a symlink" % d)
-+        elif not stat.S_ISDIR(st.st_mode): p.append("ancestor %s not a directory" % d)
-+        if st.st_uid != 0: p.append("ancestor %s not owned by root" % d)
-+        if st.st_mode & 0o022: p.append("ancestor %s writable by group/others" % d)
-+    for base, dirs, files in walk(root):
-+        for n in dirs + files:
-+            f = os.path.join(base, n)
++        except OSError: unk.append("ancestor %s could not be examined" % d); continue
++        if stat.S_ISLNK(st.st_mode): fail.append("ancestor %s is a symlink" % d)
++        elif not stat.S_ISDIR(st.st_mode): fail.append("ancestor %s not a directory" % d)
++        if st.st_uid != 0: fail.append("ancestor %s not owned by root" % d)
++        if st.st_mode & 0o022: fail.append("ancestor %s writable by group/others" % d)
++    errs, n = [], 0
++    for base, dirs, files in walk(root, onerror=errs.append):
++        for name in dirs + files:
++            n += 1
++            f = os.path.join(base, name)
 +            try: st = lstat(f)
-+            except OSError: p.append("%s unreadable" % f); continue
-+            if st.st_uid != 0: p.append("%s not owned by root" % f)
-+            if st.st_mode & 0o022: p.append("%s writable by group/others" % f)
++            except OSError: unk.append("%s could not be examined" % f); continue
++            if st.st_uid != 0: fail.append("%s not owned by root" % f)
++            if st.st_mode & 0o022: fail.append("%s writable by group/others" % f)
 +            if stat.S_ISDIR(st.st_mode): continue
-+            if not stat.S_ISREG(st.st_mode): p.append("%s is not a regular file" % f)
-+            elif st.st_nlink != 1: p.append("%s has %d links" % (f, st.st_nlink))
-+    return p
++            if not stat.S_ISREG(st.st_mode): fail.append("%s is not a regular file" % f)
++            elif st.st_nlink != 1: fail.append("%s has %d links" % (f, st.st_nlink))
++    if errs: unk.append("incomplete enumeration (%d error(s))" % len(errs))
++    if n == 0 and not errs: unk.append("tool directory empty")
++    return fail, unk
++
++def problems(root, lstat=os.lstat, walk=os.walk):
++    f, u = check(root, lstat, walk)
++    return f + u
 +
 +if __name__ == "__main__":
 +    if len(sys.argv) != 2: print("usage: trusted_path.py DIR"); sys.exit(2)
-+    pr = problems(sys.argv[1])
-+    for x in pr[:20]: print("TRUSTED-PATH FAIL %s" % x)
-+    print("trusted path %s" % ("verified" if not pr else "NOT verified (%d problems)" % len(pr)))
-+    sys.exit(0 if not pr else 1)
++    fail, unk = check(sys.argv[1])
++    for x in fail[:20]: print("TRUSTED-PATH FAIL %s" % x)
++    for x in unk[:20]: print("TRUSTED-PATH UNVERIFIED %s" % x)
++    print("trusted path %s" % ("verified" if not (fail or unk) else "NOT verified (%d failed, %d inconclusive)" % (len(fail), len(unk))))
++    sys.exit(1 if fail else 2 if unk else 0)
 diff --git a/.github/workflows/emulator-deps-prepare.yml b/.github/workflows/emulator-deps-prepare.yml
 new file mode 100644
-index 0000000..9ed07ed
+index 0000000..77092e3
 --- /dev/null
 +++ b/.github/workflows/emulator-deps-prepare.yml
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,105 @@
 +# PROPOSED (revisions 23-25, owner decision N2 = option C), NOT ACTIVE. Placement when separately approved:
 +# .github/workflows/emulator-deps-prepare.yml on main. Credential-free: contents: read only; no id-token, no environment, no secrets,
 +# no cloud authentication, no deployment. Manual dispatch only, from main, by drknss89, and only while the owner's
@@ -1608,7 +1790,9 @@ index 0000000..9ed07ed
 +# Every sandbox command goes through /opt/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
 +# to a root-only file (never this public log), a hard time limit, fail-closed cleanup, and OFFLINE (own network +
 +# mount namespace, isolation proved inside that namespace immediately before the workload) whenever package code runs.
-+# Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled.
++# Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled. Revision 28:
++# it is PASS only if every workload step exited 0 after verified cleanup and the summary is complete; otherwise it is
++# uploaded as DIAGNOSTIC (name and status.json) and never accepted as passing; timed-out/interrupted runs publish nothing.
 +name: Emulator dependencies - prepare for review (credential-free)
 +
 +on:
@@ -1688,28 +1872,28 @@ index 0000000..9ed07ed
 +        id: clean
 +        if: ${{ always() && steps.sandbox.outcome == 'success' }}
 +        timeout-minutes: 2
-+        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py
++        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py --status-json "$RUNNER_TEMP/run-status.json" --steps locks,deps,discover,candidates,compare
 +      - name: Validate and publish evidence (runner user; nothing is echoed from the files)
 +        id: ev
 +        if: ${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}
 +        timeout-minutes: 2
 +        run: |
 +          sudo cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
-+          python3 -I /opt/darts-ci/evidence_publish.py prepare "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence"
-+      - name: Keep the validated evidence (14 days)
-+        if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' }}
++          python3 -I /opt/darts-ci/evidence_publish.py prepare "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence" --run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"
++      - name: Keep the validated evidence (14 days; the name and status.json state PASS or DIAGNOSTIC)
++        if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' && (steps.ev.outputs.class == 'pass' || steps.ev.outputs.class == 'diagnostic') }}
 +        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
 +        with:
-+          name: emulator-prepare-${{ github.run_id }}-${{ github.run_attempt }}
++          name: emulator-prepare-${{ steps.ev.outputs.class }}-${{ github.run_id }}-${{ github.run_attempt }}
 +          path: ${{ runner.temp }}/evidence
 +          retention-days: 14
 +          if-no-files-found: error
 diff --git a/.github/workflows/emulator-tests.yml b/.github/workflows/emulator-tests.yml
 new file mode 100644
-index 0000000..e50c15e
+index 0000000..a3e4a79
 --- /dev/null
 +++ b/.github/workflows/emulator-tests.yml
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,99 @@
 +# PROPOSED (revisions 23-25, owner decision N2 = option C), NOT ACTIVE. Placement when separately approved:
 +# .github/workflows/emulator-tests.yml on main. Credential-free: contents: read only; no id-token, no environment, no secrets,
 +# no cloud authentication, no deployment. Manual dispatch only, from main, by drknss89, and only while the owner's
@@ -1717,7 +1901,9 @@ index 0000000..e50c15e
 +# Every sandbox command goes through /opt/darts-ci/ci_run.sh: unprivileged user darts-test, empty environment, output
 +# to a root-only file (never this public log), a hard time limit, fail-closed cleanup, and OFFLINE (own network +
 +# mount namespace, isolation proved inside that namespace immediately before the workload) whenever package code runs.
-+# Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled.
++# Evidence is uploaded only if cleanup of every started step was verified and the run was not cancelled. Revision 28:
++# it is PASS only if every workload step exited 0 after verified cleanup and the summary is complete; otherwise it is
++# uploaded as DIAGNOSTIC (name and status.json) and never accepted as passing; timed-out/interrupted runs publish nothing.
 +name: Emulator tests - R0 and P3 (credential-free)
 +
 +on:
@@ -1791,19 +1977,19 @@ index 0000000..e50c15e
 +        id: clean
 +        if: ${{ always() && steps.sandbox.outcome == 'success' }}
 +        timeout-minutes: 2
-+        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py
++        run: sudo python3 -I /opt/darts-ci/cleanup_verify.py --status-json "$RUNNER_TEMP/run-status.json" --steps deps,binaries,tests
 +      - name: Validate and publish evidence (runner user; nothing is echoed from the files)
 +        id: ev
 +        if: ${{ always() && !cancelled() && steps.collect.outcome == 'success' && steps.clean.outcome == 'success' }}
 +        timeout-minutes: 2
 +        run: |
 +          sudo cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
-+          python3 -I /opt/darts-ci/evidence_publish.py tests "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence"
-+      - name: Keep the validated evidence (14 days)
-+        if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' }}
++          python3 -I /opt/darts-ci/evidence_publish.py tests "$RUNNER_TEMP/bundle.json" "$RUNNER_TEMP/evidence" --run-status "$RUNNER_TEMP/run-status.json" --class-out "$GITHUB_OUTPUT"
++      - name: Keep the validated evidence (14 days; the name and status.json state PASS or DIAGNOSTIC)
++        if: ${{ always() && !cancelled() && steps.clean.outcome == 'success' && steps.ev.outcome == 'success' && (steps.ev.outputs.class == 'pass' || steps.ev.outputs.class == 'diagnostic') }}
 +        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
 +        with:
-+          name: emulator-tests-${{ github.run_id }}-${{ github.run_attempt }}
++          name: emulator-tests-${{ steps.ev.outputs.class }}-${{ github.run_id }}-${{ github.run_attempt }}
 +          path: ${{ runner.temp }}/evidence
 +          retention-days: 14
 +          if-no-files-found: error

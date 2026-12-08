@@ -53,6 +53,12 @@ runuser -u darts-test -- sleep 60 & sleep 1
 $RUN offline h-alive 60 -- true >/tmp/h.txt; rc=$?
 [ $rc = 2 ] && grep -q "alive before start" /tmp/h.txt && ok "H refuses to start while a sandbox process is alive" || bad "H ($rc)"
 pkill -KILL -u darts-test
+# K (revision 28): the real exit status is recorded only after verified cleanup, and read back by cleanup_verify
+python3 -I /opt/darts-ci/cleanup_verify.py --status-json /tmp/k-status.json --steps a-normal,c-timeout,d-signal,g-killed >/dev/null; kr=$?
+python3 -c 'import json,sys; s=json.load(open("/tmp/k-status.json"))["steps"]
+want={"a-normal":{"rc":0,"clean":True},"c-timeout":{"rc":124,"clean":True},"d-signal":{"rc":3,"clean":True},"g-killed":{"rc":None,"clean":False}}
+sys.exit(0 if s==want else 1)' && ok "K run status: a=0, timeout=124, signal=3, SIGKILLed wrapper=none (cleanup_verify exit $kr)" || bad "K"
+rm -f /tmp/k-status.json
 # I/J (revision 26): pgrep cannot determine the state -> NOT VERIFIED, no marker. /usr/bin/pgrep is swapped for a
 # failing script in this throwaway container only, and restored right after.
 cp -p /usr/bin/pgrep /tmp/pgrep.real

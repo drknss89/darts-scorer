@@ -2,7 +2,7 @@
 """Proposed location: .github/ci/evidence_publish.py (revision 24, item 5). Runs as the RUNNER user (unprivileged)
 on the bundle produced by evidence_collect.py (copied out of the root-only file by `sudo cat`).
 
-  evidence_publish.py tests|prepare <bundle.json> <out-dir> [pinned-sets]
+  evidence_publish.py tests|prepare <bundle.json> <out-dir> --run-status <file> --class-out <file>
 
 Publishes ONLY validated evidence. Every file must pass a strict, type-specific schema; anything unexpected,
 malformed or sensitive is REJECTED (never redacted and published): lockfiles must pass lockfile_review.py and an
@@ -22,7 +22,7 @@ HARD = [re.compile(r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}"), 
 SOFT = [re.compile(r"AIza[0-9A-Za-z_-]{35}"), re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")]
 CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 STEPS = re.compile(r"\A(r0-rules|r0-(compat|phase2|phase3|phase4|phase4b|phase5|phase6|audits)|p3-(final|transitional))\Z")
-WHY = re.compile(r"\A(stopped at a failed test|exit -?\d{1,3}|a test is `not ok`|no positive `# pass` summary|`# fail` summary missing or non-zero|"
+WHY = re.compile(r"\A(no positive audit summary \(informational\)|stopped at a failed test|exit -?\d{1,3}|a test is `not ok`|no positive `# pass` summary|`# fail` summary missing or non-zero|"
                  r"(cancelled|todo) \d{1,6}|\d{1,3} TOTAL line\(s\), expected \d{1,2}|TOTAL \d{1,6}/\d{1,6}|a FAIL line|failure text)\Z")
 SAFE_NAME = re.compile(r"\A[A-Za-z0-9 _.:/()#,+=-]{0,120}\Z")
 ENTRY_KEYS = {"version", "resolved", "integrity", "dev", "optional", "devOptional", "peer", "license", "engines", "bin", "cpu", "os", "libc",
@@ -44,9 +44,11 @@ def v_summary(text, kind):
     for e in d:
         if not isinstance(e, dict) or set(e) != {"step", "exit", "verdict", "why", "counts", "first_fail"}: raise Reject("bad keys")
         if not (isinstance(e["step"], str) and STEPS.match(e["step"])): raise Reject("bad step")
-        if not (type(e["exit"]) is int and -255 <= e["exit"] <= 255) or e["verdict"] not in ("PASS", "FAIL"): raise Reject("bad exit/verdict")
+        if not (type(e["exit"]) is int and -255 <= e["exit"] <= 255) or e["verdict"] not in ("PASS", "FAIL", "INFO"): raise Reject("bad exit/verdict")
+        if e["verdict"] == "INFO" and (e["step"] != "r0-audits" or e["why"] != ["no positive audit summary (informational)"]): raise Reject("INFO only for audits")
         if not (isinstance(e["why"], list) and len(e["why"]) <= 10 and all(isinstance(w, str) and WHY.match(w) for w in e["why"])): raise Reject("bad why")
-        if (e["verdict"] == "PASS") != (not e["why"]) : raise Reject("verdict inconsistent")
+        if (e["verdict"] == "PASS") != (not e["why"]): raise Reject("verdict inconsistent")
+        if e["verdict"] == "FAIL" and "no positive audit summary (informational)" in e["why"]: raise Reject("verdict inconsistent")
         c = e["counts"]
         if not (isinstance(c, dict) and set(c) <= {"pass", "fail", "totals_ok", "totals"} and all(type(v) is int and 0 <= v <= 10**6 for v in c.values())):
             raise Reject("bad counts")
@@ -136,17 +138,53 @@ EXPECTED = {"tests": {"logs/summary.json"},
             "prepare": {"out/r0-package-lock.json", "out/rules-tests-package-lock.json", "out/requirements.txt", "out/binaries-candidates.json",
                         "out/chromium-origin-comparison.json"}}
 
+# ---------------------------------------------------------------- revision 28: evidence classes
+WORKLOAD_STEPS = {"tests": ["deps", "binaries", "tests"], "prepare": ["locks", "deps", "discover", "candidates", "compare"]}
+GATING = ["r0-rules", "r0-compat", "r0-phase2", "r0-phase3", "r0-phase4", "r0-phase4b", "r0-phase5", "r0-phase6", "p3-final", "p3-transitional"]
+INTERRUPTED = {3, 124, 137}
+class Excluded(Exception): pass
+
+def classify(kind, status, summary, files_ok):
+    """-> ("PASS" | "DIAGNOSTIC", reasons). Raises Excluded for timed-out or interrupted runs (nothing is published).
+    PASS needs: every workload step completed with exit 0 after verified cleanup, every expected evidence file valid
+    and, for tests, a complete summary whose gating steps all PASS (audits PASS or INFO; INFO is never passing)."""
+    if not (isinstance(status, dict) and isinstance(status.get("steps"), dict)): raise Reject("run status missing or malformed")
+    st = status["steps"]
+    if set(st) != set(WORKLOAD_STEPS[kind]): raise Reject("run status has the wrong steps")
+    reasons = []
+    for n in WORKLOAD_STEPS[kind]:
+        e = st[n]
+        if not (isinstance(e, dict) and set(e) == {"rc", "clean"} and (e["rc"] is None or type(e["rc"]) is int) and type(e["clean"]) is bool):
+            raise Reject("run status entry malformed")
+        if e["rc"] in INTERRUPTED: raise Excluded("step %s timed out or was interrupted (exit %d)" % (n, e["rc"]))
+        if e["rc"] is None: reasons.append("step %s did not complete" % n)
+        elif e["rc"] != 0: reasons.append("step %s exit %d" % (n, e["rc"]))
+        if e["rc"] is not None and not e["clean"]: reasons.append("step %s cleanup not verified" % n)
+    if not files_ok: reasons.append("evidence files missing")
+    if kind == "tests" and summary is not None:
+        by = {e["step"]: e for e in summary}
+        for g in GATING:
+            if g not in by: reasons.append("summary lacks %s" % g)
+            elif by[g]["verdict"] != "PASS": reasons.append("%s %s" % (g, by[g]["verdict"]))
+        if "r0-audits" not in by: reasons.append("summary lacks r0-audits")
+        elif by["r0-audits"]["verdict"] == "FAIL": reasons.append("r0-audits FAIL")
+    elif kind == "tests": reasons.append("no summary")
+    return ("PASS" if not reasons else "DIAGNOSTIC"), reasons
+
 def publish(kind, raw, out, pinned):
     if len(raw) > MAX_BUNDLE: raise Reject("bundle too large")
     try: b = json.loads(raw.decode("utf-8", "strict"))
     except (UnicodeDecodeError, ValueError): raise Reject("bundle not JSON")
     if not isinstance(b, dict) or set(b) != {"kind", "files", "rejected"} or b["kind"] != kind: raise Reject("bundle shape")
     if not isinstance(b["files"], dict) or not isinstance(b["rejected"], dict): raise Reject("bundle shape")
+    if not all(isinstance(v, str) for v in b["rejected"].values()): raise Reject("bundle shape")
     if set(b["files"]) | set(b["rejected"]) != EXPECTED[kind] or set(b["files"]) & set(b["rejected"]): raise Reject("unexpected file set")
     V = validators(pinned); results, bad = [], 0
     os.makedirs(out)
     for name in sorted(EXPECTED[kind]):
         if name in b["rejected"]:
+            if b["rejected"][name] == "missing":
+                results.append((name, "absent")); continue                 # allowed: the run becomes DIAGNOSTIC
             results.append((name, "REJECTED by the collector")); bad += 1; continue
         try: data = base64.b64decode(b["files"][name], validate=True)
         except (binascii.Error, ValueError, TypeError): results.append((name, "REJECTED: bad encoding")); bad += 1; continue
@@ -159,18 +197,46 @@ def publish(kind, raw, out, pinned):
         results.append((name, "published %d bytes sha256 %s" % (len(data), hashlib.sha256(data).hexdigest())))
     return results, bad
 
+CLASS_TEXT = {"PASS": "PASS", "DIAGNOSTIC": "DIAGNOSTIC - NOT ACCEPTABLE AS PASSING EVIDENCE"}
+
 def main(argv=None):
+    """evidence_publish.py tests|prepare <bundle> <out-dir> --run-status <run-status.json> --class-out <GITHUB_OUTPUT>
+    Revision 28: publishes ONLY validated files, plus status.json stating the evidence class; appends class=pass or
+    class=diagnostic for the artifact name. Timed-out/interrupted runs are excluded: nothing is published (exit 1)."""
     a = sys.argv[1:] if argv is None else argv
-    if len(a) != 3 or a[0] not in EXPECTED: print("usage error"); return 2
+    if len(a) != 7 or a[0] not in EXPECTED or a[3] != "--run-status" or a[5] != "--class-out": print("usage error"); return 2
     pinned = {"r0": LR.R0_PINNED, "rules-tests": LR.PINNED}
+    try:
+        with open(a[4]) as f: status = json.load(f)
+        classify(a[0], status, [], True)          # exclusion and run-status shape are checked BEFORE anything is written
+    except Excluded as e:
+        print("evidence NOT published: EXCLUDED (%s)" % e); return 1
+    except Reject as e: print("evidence NOT published: %s" % e); return 1
+    except (OSError, ValueError) as e: print("evidence NOT published: %s" % e.__class__.__name__); return 2
     try:
         with open(a[1], "rb") as f: raw = f.read(MAX_BUNDLE + 1)
         results, bad = publish(a[0], raw, a[2], pinned)
+        if bad: raise Reject("%d file(s) rejected" % bad)
+        summary = None
+        if a[0] == "tests" and os.path.exists(os.path.join(a[2], "summary.json")):
+            with open(os.path.join(a[2], "summary.json")) as f: summary = json.load(f)
+        files_ok = all(r != "absent" for _, r in results)
+        cls, reasons = classify(a[0], status, summary, files_ok)
+    except Excluded as e:
+        print("evidence NOT published: EXCLUDED (%s)" % e); return 1
     except Reject as e: print("evidence NOT published: %s" % e); return 1
-    except OSError as e: print("evidence NOT published: %s" % e.__class__.__name__); return 2
+    except (OSError, ValueError) as e: print("evidence NOT published: %s" % e.__class__.__name__); return 2
+    with open(os.path.join(a[2], "status.json"), "x") as f:
+        audits = None
+        if summary:
+            au = [e["verdict"] for e in summary if e["step"] == "r0-audits"]
+            audits = {"PASS": "pass (positive audit summary)", "INFO": "informational (no positive audit summary; not passing evidence)"}.get(au[0]) if au else None
+        json.dump({"kind": a[0], "evidence_class": CLASS_TEXT[cls], "reasons": reasons, "audits": audits, "run_status": status}, f, indent=1)
+    with open(a[6], "a") as f: f.write("class=%s\n" % cls.lower())
     for n, r in results: print("%-36s %s" % (n, r))
-    print("RESULT: %s" % ("PASS" if not bad else "FAIL (%d file(s) rejected)" % bad))
-    return 0 if not bad else 1
+    for x in reasons: print("reason: %s" % x)
+    print("EVIDENCE CLASS: %s" % CLASS_TEXT[cls])
+    return 0
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -21,7 +21,7 @@ Checks (each printed PASS/FAIL, never with a value):
   (no DNS through a local daemon); in this mode I8/I9 are replaced by I10-I13.
 Exit 0 = isolation demonstrated; 1 = a check failed; 2 = a check could not be performed.
 """
-import argparse, grp, json, os, pwd, re, socket, stat, subprocess, sys
+import argparse, errno, grp, json, os, pwd, re, socket, stat, subprocess, sys
 
 ALLOWED_ENV = {"HOME", "PATH", "LANG", "JAVA_HOME", "PWD", "SHLVL", "_", "LC_CTYPE"}
 BAD_GROUPS = {"sudo", "adm", "docker", "lxd", "systemd-journal", "wheel", "root"}
@@ -39,42 +39,65 @@ def check_env(r, env):
     extra = sorted(k for k in env if k not in ALLOWED_ENV)
     r.add("PASS" if not extra else "FAIL", "I1 environment holds only HOME/PATH/LANG/JAVA_HOME" + ("" if not extra else " (%d other variable(s))" % len(extra)))
 
+# Revision 28: only the EXPECTED denial or unreachability counts as evidence. Any other OS error, an incomplete
+# enumeration, a timeout or an unexpected exception is inconclusive: UNVERIFIED, which blocks the workload.
+DENIED_ERRNOS = {errno.EACCES, errno.EPERM}
+# EAFNOSUPPORT: the address family (e.g. IPv6) does not exist in this kernel/namespace, so it cannot reach anything.
+UNREACH_ERRNOS = {errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ECONNREFUSED, errno.EADDRNOTAVAIL, errno.EACCES, errno.EPERM, errno.EAFNOSUPPORT}
+
+def exists_strict(p, lstat=os.lstat):
+    """True / False, or None when existence cannot be determined (e.g. an unreadable parent)."""
+    try: lstat(p); return True
+    except FileNotFoundError: return False
+    except NotADirectoryError: return False
+    except OSError: return None
+
 def check_identity(r, runner_uid, uid=None, groups=None, sudo_rc=None):
     uid = os.getuid() if uid is None else uid
-    groups = {grp.getgrgid(g).gr_name for g in os.getgroups()} if groups is None else groups
+    if groups is None:
+        try: groups = {grp.getgrgid(g).gr_name for g in os.getgroups()}
+        except (KeyError, OSError): groups = None
     r.add("PASS" if uid not in (0, runner_uid) else "FAIL", "I2 not root and not the runner user")
-    r.add("PASS" if not (groups & BAD_GROUPS) else "FAIL", "I2 no privileged groups")
+    if groups is None: r.add("UNVERIFIED", "I2 group membership could not be resolved")
+    else: r.add("PASS" if not (groups & BAD_GROUPS) else "FAIL", "I2 no privileged groups")
     if sudo_rc is None:
         try: sudo_rc = subprocess.run(["sudo", "-n", "true"], capture_output=True, timeout=20).returncode
-        except FileNotFoundError: sudo_rc = 1
-        except subprocess.TimeoutExpired: sudo_rc = None
-    if sudo_rc is None: r.add("UNVERIFIED", "I2 sudo refused")
-    else: r.add("PASS" if sudo_rc != 0 else "FAIL", "I2 sudo refused")
+        except (OSError, subprocess.TimeoutExpired): sudo_rc = "error"
+    # sudo exits 1 when it refuses (no rule, password needed, no-new-privileges); 0 = allowed; anything else unknown
+    if sudo_rc == 1: r.add("PASS", "I2 sudo refused")
+    elif sudo_rc == 0: r.add("FAIL", "I2 sudo refused")
+    else: r.add("UNVERIFIED", "I2 sudo refusal not demonstrated (unexpected result)")
 
-def check_processes(r, proc="/proc", uid=None):
+def check_processes(r, proc="/proc", uid=None, stat=os.stat, opener=open):
     uid = os.getuid() if uid is None else uid
-    readable, others = 0, 0
+    readable, others, odd = 0, 0, 0
     try: pids = [p for p in os.listdir(proc) if p.isdigit()]
     except OSError: r.add("UNVERIFIED", "I3 process list"); return
     for p in pids:
-        try: owner = os.stat(os.path.join(proc, p)).st_uid
-        except OSError: continue
+        try: owner = stat(os.path.join(proc, p)).st_uid
+        except (FileNotFoundError, ProcessLookupError): continue        # exited meanwhile
+        except OSError: odd += 1; continue
         if owner == uid: continue
         others += 1
         for f in ("environ", "mem"):
             try:
-                with open(os.path.join(proc, p, f), "rb") as fh: fh.read(1)
+                with opener(os.path.join(proc, p, f), "rb") as fh: fh.read(1)
                 readable += 1; break
-            except (PermissionError, ProcessLookupError, FileNotFoundError): pass
-            except OSError: pass
+            except PermissionError: pass                                  # expected denial
+            except (FileNotFoundError, ProcessLookupError): pass          # exited meanwhile
+            except OSError as e:
+                if e.errno in DENIED_ERRNOS or e.errno == errno.ESRCH: pass
+                else: odd += 1
+    if readable: r.add("FAIL", "I3 other users' process environments unreadable (%d readable)" % readable); return
     if others == 0: r.add("UNVERIFIED", "I3 no other users' processes seen (cannot demonstrate)"); return
-    r.add("PASS" if readable == 0 else "FAIL", "I3 other users' process environments unreadable (%d processes checked%s)" % (others, "" if not readable else ", %d readable" % readable))
+    if odd: r.add("UNVERIFIED", "I3 other users' process environments unreadable (%d inconclusive)" % odd); return
+    r.add("PASS", "I3 other users' process environments unreadable (%d processes checked)" % others)
 
 def check_denied(r, paths):
     if not paths: r.add("UNVERIFIED", "I4 no protected paths given"); return
     for i, p in enumerate(paths, 1):
-        # stat first: inside an unreadable parent even stat is refused (PermissionError = denied, as required);
-        # only a path that verifiably does not exist is UNVERIFIED (the job passed a wrong path).
+        # stat first: inside an unreadable parent even stat is refused (EACCES = denied, as required);
+        # a path that verifiably does not exist, or any other error, is UNVERIFIED.
         try: st = os.stat(p)
         except PermissionError: r.add("PASS", "I4 protected path #%d unreachable" % i); continue
         except FileNotFoundError: r.add("UNVERIFIED", "I4 protected path #%d does not exist (cannot demonstrate)" % i); continue
@@ -86,39 +109,53 @@ def check_denied(r, paths):
         except OSError: r.add("UNVERIFIED", "I4 protected path #%d" % i)
 
 def check_docker(r, sock="/var/run/docker.sock"):
-    if not os.path.exists(sock): r.add("PASS", "I5 no docker socket"); return
+    e = exists_strict(sock)
+    if e is None: r.add("UNVERIFIED", "I5 docker socket state unknown"); return
+    if e is False: r.add("PASS", "I5 no docker socket"); return
     s = socket.socket(socket.AF_UNIX)
     try: s.connect(sock); r.add("FAIL", "I5 docker socket usable")
     except PermissionError: r.add("PASS", "I5 docker socket refused")
-    except OSError: r.add("PASS", "I5 docker socket not connectable")
+    except ConnectionRefusedError: r.add("PASS", "I5 docker socket not listening")
+    except OSError: r.add("UNVERIFIED", "I5 docker socket (unexpected error)")
     finally: s.close()
 
-def check_cred_files(r, home):
-    found = [c for c in CRED_FILES if os.path.lexists(os.path.join(home, c))]
-    r.add("PASS" if not found else "FAIL", "I6 no credential files in HOME" + ("" if not found else " (%d found)" % len(found)))
+def check_cred_files(r, home, lstat=os.lstat):
+    states = [exists_strict(os.path.join(home, c), lstat) for c in CRED_FILES]
+    if any(x is True for x in states): r.add("FAIL", "I6 no credential files in HOME (%d found)" % sum(1 for x in states if x)); return
+    if any(x is None for x in states): r.add("UNVERIFIED", "I6 credential files (state unknown)"); return
+    r.add("PASS", "I6 no credential files in HOME")
 
-def check_trees(r, trees):
-    bad, seen = 0, 0
+def check_trees(r, trees, walk=os.walk):
+    bad, seen, errs = 0, 0, []
     for t in trees:
-        for root, dirs, files in os.walk(t):
+        for root, dirs, files in walk(t, onerror=errs.append):
             if os.path.basename(root) == ".git" and "config" in files:
                 seen += 1
                 try:
                     with open(os.path.join(root, "config")) as f: txt = f.read()
-                except OSError: bad += 1; continue
+                except OSError: errs.append(root); continue
                 if GITCFG_BAD.search(txt): bad += 1
             dirs[:] = [d for d in dirs if d not in ("node_modules",)]
+    if bad: r.add("FAIL", "I7 no git credentials in %d checkout(s)" % seen); return
+    if errs: r.add("UNVERIFIED", "I7 git configs (incomplete enumeration: %d error(s))" % len(errs)); return
     if seen == 0: r.add("UNVERIFIED", "I7 no git configs found in the trees (cannot demonstrate)"); return
-    r.add("PASS" if bad == 0 else "FAIL", "I7 no git credentials in %d checkout(s)" % seen)
+    r.add("PASS", "I7 no git credentials in %d checkout(s)" % seen)
 
 def check_sinkhole(r, resolve=None):
+    """Online phase: every sinkholed name MUST resolve, and only to 0.0.0.0/::. A lookup error is inconclusive."""
     resolve = resolve or (lambda h: {x[4][0] for x in socket.getaddrinfo(h, 443)})
-    bad = 0
+    bad, odd = 0, 0
     for h in SINKHOLED:
         try: addrs = resolve(h)
-        except OSError: continue                      # unresolvable is as good as sinkholed
-        if not addrs <= {"0.0.0.0", "::"}: bad += 1
-    r.add("PASS" if bad == 0 else "FAIL", "I8 production endpoints sinkholed (%d names)" % len(SINKHOLED))
+        except OSError: odd += 1; continue
+        if not addrs or not addrs <= {"0.0.0.0", "::"}: bad += 1
+    if bad: r.add("FAIL", "I8 production endpoints sinkholed (%d names)" % len(SINKHOLED)); return
+    if odd: r.add("UNVERIFIED", "I8 production endpoints sinkholed (%d lookup(s) inconclusive)" % odd); return
+    r.add("PASS", "I8 production endpoints sinkholed (%d names)" % len(SINKHOLED))
+
+def unreachable_error(e):
+    """Expected outcome of a blocked connection: refused / no route / not permitted. Timeouts and others: unknown."""
+    return isinstance(e, ConnectionRefusedError) or (isinstance(e, OSError) and not isinstance(e, socket.timeout) and e.errno in UNREACH_ERRNOS)
 
 def check_metadata(r, connect=None):
     def default(ip, port):
@@ -126,32 +163,37 @@ def check_metadata(r, connect=None):
     connect = connect or default
     for ip, port in METADATA:
         try: connect(ip, port); r.add("FAIL", "I9 cloud metadata/wire-server reachable")
-        except OSError: r.add("PASS", "I9 cloud metadata/wire-server unreachable")
+        except OSError as e:
+            if unreachable_error(e): r.add("PASS", "I9 cloud metadata/wire-server unreachable")
+            else: r.add("UNVERIFIED", "I9 cloud metadata/wire-server (inconclusive)")
 
 TRUSTED = "/opt/darts-ci"
 def check_trusted(r, root=TRUSTED, access=os.access, walk=os.walk):
     if not os.path.isdir(root): r.add("UNVERIFIED", "I14 trusted tools not found"); return
-    parts, bad = os.path.abspath(root).split(os.sep), 0
+    parts, bad, errs = os.path.abspath(root).split(os.sep), 0, []
     for i in range(1, len(parts) + 1):
         if access(os.sep.join(parts[:i]) or os.sep, os.W_OK): bad += 1
-    for base, dirs, files in walk(root):
-        for n in dirs + files:
-            if access(os.path.join(base, n), os.W_OK): bad += 1
-    r.add("PASS" if not bad else "FAIL", "I14 trusted tools and ancestors not writable" + ("" if not bad else " (%d writable)" % bad))
+    n = 0
+    for base, dirs, files in walk(root, onerror=errs.append):
+        for name in dirs + files:
+            n += 1
+            if access(os.path.join(base, name), os.W_OK): bad += 1
+    if bad: r.add("FAIL", "I14 trusted tools and ancestors not writable (%d writable)" % bad); return
+    if errs or n == 0: r.add("UNVERIFIED", "I14 trusted tools (incomplete enumeration)"); return
+    r.add("PASS", "I14 trusted tools and ancestors not writable")
 
 PUBLIC_IPS = [("1.1.1.1", 443), ("8.8.8.8", 53), ("140.82.112.3", 443), ("2606:4700:4700::1111", 443), ("2001:4860:4860::8888", 53)]
 PUBLIC_NAMES = ["github.com", "registry.npmjs.org", "example.com"]
 SOCKETS = ["/run/dbus/system_bus_socket", "/var/run/dbus/system_bus_socket", "/run/systemd/resolve/io.systemd.Resolve",
            "/run/systemd/resolve/stub-resolv.conf", "/run/nscd/socket", "/var/run/nscd/socket", "/run/avahi-daemon/socket"]
-def check_offline(r, ifaddrs=None, tcp=None, udp=None, resolve=None, exists=os.path.exists):
+def check_offline(r, ifaddrs=None, tcp=None, udp=None, resolve=None, exists=exists_strict):
     if ifaddrs is None:
-        try:
-            with open("/proc/net/if_inet6") as f: v6 = {l.split()[-1] for l in f if l.strip()}
-        except OSError: v6 = set()
-        names = {n for _, n in socket.if_nameindex()}
-        ifaddrs = {n: (n in v6) for n in names}
-    others = [n for n in ifaddrs if n != "lo"]
-    r.add("PASS" if not others else "FAIL", "I10 only the loopback interface" + ("" if not others else " (%d other)" % len(others)))
+        try: ifaddrs = {n: True for _, n in socket.if_nameindex()}
+        except OSError: ifaddrs = None
+    if ifaddrs is None: r.add("UNVERIFIED", "I10 interfaces could not be listed")
+    else:
+        others = [n for n in ifaddrs if n != "lo"]
+        r.add("PASS" if not others and "lo" in ifaddrs else "FAIL", "I10 only the loopback interface" + ("" if not others else " (%d other)" % len(others)))
     def _tcp(ip, port):
         fam = socket.AF_INET6 if ":" in ip else socket.AF_INET
         s = socket.socket(fam, socket.SOCK_STREAM); s.settimeout(3)
@@ -163,21 +205,39 @@ def check_offline(r, ifaddrs=None, tcp=None, udp=None, resolve=None, exists=os.p
         try: s.sendto(b"\0" * 12, (ip, port))
         finally: s.close()
     tcp, udp = tcp or _tcp, udp or _udp
-    reached = 0
+    reached, odd = 0, 0
     for ip, port in PUBLIC_IPS:
         for f in (tcp, udp):
             try: f(ip, port); reached += 1
-            except OSError: pass
-    r.add("PASS" if not reached else "FAIL", "I11 public IPv4/IPv6 unreachable by TCP and UDP" + ("" if not reached else " (%d reached)" % reached))
+            except OSError as e:
+                if not unreachable_error(e): odd += 1
+    if reached: r.add("FAIL", "I11 public IPv4/IPv6 unreachable by TCP and UDP (%d reached)" % reached)
+    elif odd: r.add("UNVERIFIED", "I11 public IPv4/IPv6 unreachable by TCP and UDP (%d inconclusive)" % odd)
+    else: r.add("PASS", "I11 public IPv4/IPv6 unreachable by TCP and UDP")
     resolve = resolve or (lambda h: socket.getaddrinfo(h, 443))
-    got = 0
+    got, odd = 0, 0
     for h in PUBLIC_NAMES:
         try:
             if resolve(h): got += 1
-        except OSError: pass
-    r.add("PASS" if not got else "FAIL", "I12 public names do not resolve" + ("" if not got else " (%d resolved)" % got))
-    present = [p for p in SOCKETS if exists(p)]
-    r.add("PASS" if not present else "FAIL", "I13 no local DNS or D-Bus daemon socket" + ("" if not present else " (%d present)" % len(present)))
+            else: odd += 1
+        except socket.gaierror: pass                                       # expected: no resolver reachable
+        except OSError: odd += 1
+    if got: r.add("FAIL", "I12 public names do not resolve (%d resolved)" % got)
+    elif odd: r.add("UNVERIFIED", "I12 public names do not resolve (%d inconclusive)" % odd)
+    else: r.add("PASS", "I12 public names do not resolve")
+    states = [exists(p) for p in SOCKETS]
+    if any(x is True for x in states): r.add("FAIL", "I13 no local DNS or D-Bus daemon socket (%d present)" % sum(1 for x in states if x is True))
+    elif any(x is None for x in states): r.add("UNVERIFIED", "I13 local daemon sockets (state unknown)")
+    else: r.add("PASS", "I13 no local DNS or D-Bus daemon socket")
+
+CHECK_LABELS = {"check_env": "I1", "check_identity": "I2", "check_processes": "I3", "check_denied": "I4", "check_docker": "I5",
+                "check_cred_files": "I6", "check_trees": "I7", "check_trusted": "I14", "check_offline": "I10", "check_sinkhole": "I8",
+                "check_metadata": "I9"}
+def guarded(r, f, *a):
+    """An unexpected exception inside a check is inconclusive, never a crash that hides other results."""
+    try: f(r, *a)
+    except Exception as e:   # noqa: BLE001 (deliberately broad: fail closed)
+        r.add("UNVERIFIED", "%s check raised %s" % (CHECK_LABELS.get(f.__name__, "I?"), e.__class__.__name__))
 
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--runner-uid", type=int); ap.add_argument("--config")
@@ -191,10 +251,13 @@ def main(argv=None):
         except (OSError, ValueError, KeyError, TypeError):
             print("RESULT: UNVERIFIED (credential isolation NOT demonstrated: stop)"); return 2
     if a.runner_uid is None: print("RESULT: UNVERIFIED (credential isolation NOT demonstrated: stop)"); return 2
-    check_env(r, os.environ); check_identity(r, a.runner_uid); check_processes(r); check_denied(r, a.deny); check_docker(r)
-    check_cred_files(r, os.path.expanduser("~")); check_trees(r, a.tree); check_trusted(r)
-    if a.offline: check_offline(r)
-    else: check_sinkhole(r); check_metadata(r)
+    guarded(r, check_env, os.environ); guarded(r, check_identity, a.runner_uid); guarded(r, check_processes); guarded(r, check_denied, a.deny)
+    guarded(r, check_docker); guarded(r, check_cred_files, os.path.expanduser("~")); guarded(r, check_trees, a.tree); guarded(r, check_trusted)
+    if a.offline: guarded(r, check_offline)
+    else: guarded(r, check_sinkhole); guarded(r, check_metadata)
+    need = {"I1", "I2", "I3", "I4", "I5", "I6", "I7", "I14"} | ({"I10", "I11", "I12", "I13"} if a.offline else {"I8", "I9"})
+    got = {w.split()[0] for _, w in r.rows}
+    if not need <= got: r.add("UNVERIFIED", "I0 not every check reported (%d missing)" % len(need - got))
     states = {s for s, _ in r.rows}
     res = "UNVERIFIED" if "UNVERIFIED" in states else "FAIL" if "FAIL" in states else "PASS"
     print("RESULT: %s (credential isolation %s)" % (res, "demonstrated" if res == "PASS" else "NOT demonstrated: stop"))

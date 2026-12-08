@@ -34,7 +34,7 @@ procs_state; st=$?
 if [ "$st" = 1 ]; then echo "$NAME: sandbox processes alive before start"; exit 2; fi
 if [ "$st" != 0 ]; then echo "$NAME: sandbox process state NOT VERIFIED (pgrep failed); not starting"; exit 2; fi
 S=/var/lib/darts-ci; OUT="$S/$NAME.out"; PRE="$S/$NAME.pre"; MARK="$S/$NAME.clean"
-for f in "$OUT" "$PRE" "$MARK" "$S/$NAME.started"; do [ -e "$f" ] && { echo "$NAME: state file exists"; exit 2; }; done
+for f in "$OUT" "$PRE" "$MARK" "$S/$NAME.started" "$S/$NAME.status"; do [ -e "$f" ] && { echo "$NAME: state file exists"; exit 2; }; done
 : > "$S/$NAME.started"
 # Java 21 from the runner image, found here because sudo drops the runner's environment; exactly one, or stop
 JS=(/usr/lib/jvm/temurin-21-jdk-*); [ "${#JS[@]}" = 1 ] && [ -x "${JS[0]}/bin/java" ] || { echo "$NAME: Java 21 not found"; exit 2; }
@@ -50,6 +50,8 @@ finish() {    # the only way out after start: cleanup, then the public lines
   cleanup_marker "$MARK"; local c=$?
   if [ "$c" = 1 ]; then echo "$NAME: CLEANUP NOT VERIFIED (sandbox processes survive)"; exit 2; fi
   if [ "$c" != 0 ]; then echo "$NAME: CLEANUP NOT VERIFIED (process detection failed)"; exit 2; fi
+  # revision 28: the step's real exit status, recorded root-only and ONLY after verified cleanup (evidence classes)
+  printf '%s\n' "$rc" > "$S/$NAME.status"
   [ -e "$OUT" ] && chmod 0600 "$OUT"; [ -e "$PRE" ] && chmod 0600 "$PRE"
   TOK="$(python3 -I -c 'import secrets; print(secrets.token_hex(16))')"
   echo "::stop-commands::$TOK"
