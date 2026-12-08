@@ -1907,6 +1907,11 @@ function setLink(i, key, name){
 function linkOptions(current, allowNew){
   return `<option value="">No stats</option>${people().map(p=>`<option value="${p.key}" ${p.key===current?"selected":""}>${p.me ? `Me (${esc(p.name)})` : esc(p.name)}</option>`).join("")}${allowNew ? `<option value="new">+ New guest player…</option>` : ""}`;
 }
+// Only seed the account on an untouched setup, never on an intentional No stats lineup.
+function seedInitialPlayer(){
+  if(!meKey() || match || Array.isArray(settings.links) || settings.players.length!==2 || settings.players[0]!=="Home" || settings.players[1]!=="Away") return;
+  setLink(0, meKey());
+}
 function preparePids(){ settings.pids = profilesOn() ? (settings.links||[]).slice(0, settings.players.length) : []; return Promise.resolve(); }
 function sessionSetupCards(){
   if(!profilesOn() || online) return "";
@@ -4632,9 +4637,9 @@ app.addEventListener("click", e=>{
     case "google": googleLogin(); break;
     case "logout": askConfirm("You'll need your email and password to log back in.", "Log out", async()=>{ goOffline(); await firebase.auth().signOut(); }); break;
     case "home": dialog = null; screen = "home"; render(); break;
-    case "modeLocal": mode = "local"; goOffline(); screen = "setup"; if(!(settings.links||[]).some(Boolean) && meKey()) setLink(0, meKey()); render(); break;
+    case "modeLocal": mode = "local"; goOffline(); screen = "setup"; seedInitialPlayer(); render(); break;
     case "modeOnline": screen = "onlineLobby"; render(); break;
-    case "onlineHostSetup": mode = "online"; screen = "setup"; if(!(settings.links||[]).some(Boolean) && meKey()) setLink(0, meKey()); render(); break;
+    case "onlineHostSetup": mode = "online"; screen = "setup"; seedInitialPlayer(); render(); break;
     case "players": screen = "players"; render(); break;
     case "records": openRecords(); break;
     case "newGuest": editing = { key:null, name:"", email:"" }; dialog = "edit"; render(); break;
