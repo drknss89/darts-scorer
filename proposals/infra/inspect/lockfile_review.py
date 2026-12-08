@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""READ-ONLY review of the trusted rules-test lockfile (D7; revision 21). Safe to paste.
+
+  python3 proposals/infra/inspect/lockfile_review.py <path>/.github/rules-tests/package-lock.json [package.json]
+
+Checks (each failure is listed; any failure -> exit 1, unreadable input -> exit 2):
+  * lockfileVersion 3; the root entry ("") declares exactly the devDependencies of package.json, same versions;
+  * the three direct dependencies resolve to exactly the pinned versions;
+  * EVERY package entry: resolved from https://registry.npmjs.org/ (no git, file, link, http or other registry) and
+    an sha512 integrity value; no "link": true entries;
+  * reports (does not fail on) the number of packages and those that declare install scripts (npm ci runs with
+    --ignore-scripts, so they are not executed).
+Prints the file's SHA-256 so it can be compared with the owner's Cloud Shell value. No network access.
+"""
+import hashlib, json, os, re, sys
+
+PINNED = {"@firebase/rules-unit-testing": "5.0.2", "firebase": "12.19.0", "firebase-tools": "15.37.0"}
+REG = re.compile(r"^https://registry\.npmjs\.org/[@A-Za-z0-9._/%-]+/-/[A-Za-z0-9._%-]+\.tgz$")
+
+def review(lock_text, pkg):
+    problems, info = [], []
+    try: L = json.loads(lock_text)
+    except ValueError: return ["lockfile is not JSON"], info
+    if L.get("lockfileVersion") != 3: problems.append("lockfileVersion is %r, want 3" % L.get("lockfileVersion"))
+    pk = L.get("packages")
+    if not isinstance(pk, dict) or "" not in pk: return problems + ["no packages map with a root entry"], info
+    want = (pkg or {}).get("devDependencies") or {}
+    if want != PINNED: problems.append("package.json devDependencies differ from the pinned set")
+    if pk[""].get("devDependencies") != want: problems.append("root entry devDependencies differ from package.json")
+    for name, ver in PINNED.items():
+        e = pk.get("node_modules/" + name)
+        if not isinstance(e, dict) or e.get("version") != ver: problems.append("%s resolves to %r, want %s" % (name, (e or {}).get("version"), ver))
+    scripts, n = [], 0
+    for path, e in pk.items():
+        if path == "": continue
+        n += 1
+        if not isinstance(e, dict): problems.append("%s: malformed entry" % path); continue
+        if e.get("link"): problems.append("%s: link entry" % path); continue
+        r, i = e.get("resolved"), e.get("integrity")
+        if not isinstance(r, str) or not REG.match(r): problems.append("%s: resolved %r is not a registry.npmjs.org tarball" % (path, r))
+        if not isinstance(i, str) or not i.startswith("sha512-"): problems.append("%s: integrity missing or not sha512" % path)
+        if e.get("hasInstallScript"): scripts.append(path.split("node_modules/")[-1])
+    info.append("packages: %d" % n)
+    info.append("declare install scripts (not run: npm ci --ignore-scripts): %d%s" % (len(scripts), (" - " + ", ".join(sorted(scripts))) if scripts else ""))
+    return problems, info
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv or argv[0] in ("-h", "--help"): print(__doc__); return 0 if argv else 2
+    lock = argv[0]; pkgp = argv[1] if len(argv) > 1 else os.path.join(os.path.dirname(lock), "package.json")
+    try:
+        raw = open(lock, "rb").read(); pkg = json.load(open(pkgp))
+    except (OSError, ValueError) as e:
+        print("RESULT: UNREADABLE (%s)" % e.__class__.__name__); return 2
+    problems, info = review(raw.decode("utf-8", "replace"), pkg)
+    print("sha256 %s  %s" % (hashlib.sha256(raw).hexdigest(), os.path.basename(lock)))
+    for x in info: print("  " + x)
+    for p in problems[:50]: print("  PROBLEM " + p)
+    if len(problems) > 50: print("  ... %d more problems" % (len(problems) - 50))
+    print("RESULT: %s" % ("PASS" if not problems else "FAIL (%d problems)" % len(problems)))
+    return 0 if not problems else 1
+
+if __name__ == "__main__":
+    sys.exit(main())
