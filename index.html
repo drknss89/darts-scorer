@@ -1994,14 +1994,14 @@ function seedInitialPlayer(){
   if(!meKey() || match || Array.isArray(settings.links) || settings.players.length!==2 || settings.players[0]!=="Home" || settings.players[1]!=="Away") return;
   setLink(0, meKey());
 }
+function localProfileKey(k){ return k && ownsKey(k) && personByKey(k) ? k : null; }
 function restoreRematchLineup(pv){
-  const flat = pv.players.flatMap((p,k)=>p.bot ? [] : (p.members||[p]).map(m=>({ name:m.name, pid:m.pid||null, k })));
-  // Keep the original setup order when its name/profile pairs still match the match roster.
+  const flat = pv.players.flatMap((p,k)=>p.bot ? [] : (p.members||[p]).map(m=>({ name:m.name, pid:localProfileKey(m.pid), k })));
   const remaining = flat.slice();
   const ordered = settings.players.map((name,i)=>{
-    const pid = (settings.links||[])[i]||null;
-    const same = m=>m.name===name && m.pid===pid;
-    // Prefer the saved team for indistinguishable names, if the team layout still matches.
+    const pid = localProfileKey((settings.links||[])[i]);
+    const normalized = name.trim() || `Player ${i+1}`;
+    const same = m=>m.name===normalized && m.pid===pid;
     const teamCount = +settings.teams || 0;
     const savedTeam = (settings.teamOf||[])[i];
     const team = Number.isInteger(savedTeam) && savedTeam>=0 && savedTeam<teamCount ? savedTeam : i % teamCount;
@@ -2011,10 +2011,16 @@ function restoreRematchLineup(pv){
     return j<0 ? null : remaining.splice(j,1)[0];
   });
   const roster = ordered.every(Boolean) && !remaining.length ? ordered : flat;
-  Object.assign(settings, { players:roster.map(m=>m.name), links:roster.map(m=>m.pid), pids:roster.map(m=>m.pid),
-    teams:pv.teams && pv.players.length>1 ? String(pv.players.length) : "0",
-    teamOf:pv.teams && pv.players.length>1 ? roster.map(m=>m.k) : [],
-    bot:pv.players.find(p=>p.bot)?.bot||0 });
+  Object.assign(settings, { players:roster.map(m=>m.name), links:roster.map(m=>m.pid), pids:roster.map(m=>m.pid) });
+  if(pv.teams && pv.players.length>1){
+    settings.teams = String(pv.players.length);
+    settings.teamOf = roster.map(m=>m.k);
+  } else if(!ordered.every(Boolean) || remaining.length){
+    // A changed roster cannot safely inherit positional team assignments.
+    settings.teamOf = [];
+  }
+  const bot = pv.players.find(p=>p.bot);
+  if(bot) settings.bot = bot.bot;
 }
 function setLink(i, key, name){
   settings.links = settings.links || [];
@@ -2026,7 +2032,13 @@ function setLink(i, key, name){
 function linkOptions(current, allowNew){
   return `<option value="">No stats</option>${people().map(p=>`<option value="${p.key}" ${p.key===current?"selected":""}>${p.me ? `Me (${esc(p.name)})` : esc(p.name)}</option>`).join("")}${allowNew ? `<option value="new">+ New guest player…</option>` : ""}`;
 }
-function preparePids(){ settings.pids = profilesOn() ? (settings.links||[]).slice(0, settings.players.length) : []; return Promise.resolve(); }
+function preparePids(){
+  if(profilesOn()){
+    settings.links = settings.players.map((_,i)=>localProfileKey((settings.links||[])[i]));
+    settings.pids = settings.links.slice();
+  } else settings.pids = [];
+  return Promise.resolve();
+}
 function sessionSetupCards(){
   if(!profilesOn() || online) return "";
   const s = loadLocalSession();
