@@ -44,7 +44,7 @@ SEC_STYLE = """<style id="sec-environment-style">
 body { --sec-banner-height: 24px; }
 #sec-environment-banner {
   height: var(--sec-banner-height); position: sticky;
-  top: env(safe-area-inset-top); z-index: 10000;
+  top: env(safe-area-inset-top); z-index: 2147483647;
   background: #b91c1c; color: #fff; text-align: center;
   font: 800 13px/24px system-ui, sans-serif; letter-spacing: .12em;
 }
