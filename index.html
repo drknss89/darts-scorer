@@ -1897,6 +1897,38 @@ async function saveEditing(){
   if(e.forJoin!==undefined && e.forJoin!==null && joinState){ joinState.links[e.forJoin] = key; }
   editing = null; dialog = joinState ? "join" : null; render();
 }
+function seedInitialPlayer(){
+  if(!meKey() || match || Array.isArray(settings.links) || settings.players.length!==2 || settings.players[0]!=="Home" || settings.players[1]!=="Away") return;
+  setLink(0, meKey());
+}
+function localProfileKey(k){ return k && ownsKey(k) && personByKey(k) ? k : null; }
+function restoreRematchLineup(pv){
+  const flat = pv.players.flatMap((p,k)=>p.bot ? [] : (p.members||[p]).map(m=>({ name:m.name, pid:localProfileKey(m.pid), k })));
+  const remaining = flat.slice();
+  const ordered = settings.players.map((name,i)=>{
+    const pid = localProfileKey((settings.links||[])[i]);
+    const normalized = name.trim() || `Player ${i+1}`;
+    const same = m=>m.name===normalized && m.pid===pid;
+    const teamCount = +settings.teams || 0;
+    const savedTeam = (settings.teamOf||[])[i];
+    const team = Number.isInteger(savedTeam) && savedTeam>=0 && savedTeam<teamCount ? savedTeam : i % teamCount;
+    let j = pv.teams && teamCount===pv.players.length && teamCount>1
+      ? remaining.findIndex(m=>same(m) && m.k===team) : -1;
+    if(j<0) j = remaining.findIndex(same);
+    return j<0 ? null : remaining.splice(j,1)[0];
+  });
+  const roster = ordered.every(Boolean) && !remaining.length ? ordered : flat;
+  Object.assign(settings, { players:roster.map(m=>m.name), links:roster.map(m=>m.pid), pids:roster.map(m=>m.pid) });
+  if(pv.teams && pv.players.length>1){
+    settings.teams = String(pv.players.length);
+    settings.teamOf = roster.map(m=>m.k);
+  } else if(!ordered.every(Boolean) || remaining.length){
+    // A changed roster cannot safely inherit positional team assignments.
+    settings.teamOf = [];
+  }
+  const bot = pv.players.find(p=>p.bot);
+  if(bot) settings.bot = bot.bot;
+}
 function setLink(i, key, name){
   settings.links = settings.links || [];
   settings.links.forEach((k,j)=>{ if(key && k===key && j!==i) settings.links[j] = null; });
@@ -1907,7 +1939,13 @@ function setLink(i, key, name){
 function linkOptions(current, allowNew){
   return `<option value="">No stats</option>${people().map(p=>`<option value="${p.key}" ${p.key===current?"selected":""}>${p.me ? `Me (${esc(p.name)})` : esc(p.name)}</option>`).join("")}${allowNew ? `<option value="new">+ New guest player…</option>` : ""}`;
 }
-function preparePids(){ settings.pids = profilesOn() ? (settings.links||[]).slice(0, settings.players.length) : []; return Promise.resolve(); }
+function preparePids(){
+  if(profilesOn()){
+    settings.links = settings.players.map((_,i)=>localProfileKey((settings.links||[])[i]));
+    settings.pids = settings.links.slice();
+  } else settings.pids = [];
+  return Promise.resolve();
+}
 function sessionSetupCards(){
   if(!profilesOn() || online) return "";
   const s = loadLocalSession();
@@ -4632,9 +4670,9 @@ app.addEventListener("click", e=>{
     case "google": googleLogin(); break;
     case "logout": askConfirm("You'll need your email and password to log back in.", "Log out", async()=>{ goOffline(); await firebase.auth().signOut(); }); break;
     case "home": dialog = null; screen = "home"; render(); break;
-    case "modeLocal": mode = "local"; goOffline(); screen = "setup"; if(!(settings.links||[]).some(Boolean) && meKey()) setLink(0, meKey()); render(); break;
+    case "modeLocal": mode = "local"; goOffline(); screen = "setup"; seedInitialPlayer(); render(); break;
     case "modeOnline": screen = "onlineLobby"; render(); break;
-    case "onlineHostSetup": mode = "online"; screen = "setup"; if(!(settings.links||[]).some(Boolean) && meKey()) setLink(0, meKey()); render(); break;
+    case "onlineHostSetup": mode = "online"; screen = "setup"; seedInitialPlayer(); render(); break;
     case "players": screen = "players"; render(); break;
     case "records": openRecords(); break;
     case "newGuest": editing = { key:null, name:"", email:"" }; dialog = "edit"; render(); break;
@@ -4671,10 +4709,8 @@ app.addEventListener("click", e=>{
     case "rematch": dialog = "rematch"; render(); break;
     case "rematchGo": {
       const pv = match;
-      Object.assign(settings, { game:pv.base||pv.game, inMode:pv.opts.inMode, outMode:pv.opts.outMode, points:pv.opts.points, lives:pv.opts.lives||3, hammerMode:pv.opts.hammerMode||"open", shRounds:pv.opts.shRounds||settings.shRounds, cuRounds:pv.opts.cuRounds||settings.cuRounds, sets:pv.opts.sets, legs:pv.opts.legs, players:pv.players.map(p=>p.name), firstThrow:d.ft });
-      if(pv.teams){ const flat = pv.players.flatMap((p,k)=>(p.members||[{ name:p.name }]).map(m=>({ name:m.name, k })));
-        Object.assign(settings, { players: flat.map(x=>x.name), teams: String(pv.players.length), teamOf: flat.map(x=>x.k) }); }
-      if(pv.players.some(p=>p.bot)) Object.assign(settings, { players: pv.players.filter(p=>!p.bot).map(p=>p.name), bot: pv.players.find(p=>p.bot).bot });
+      Object.assign(settings, { game:pv.base||pv.game, inMode:pv.opts.inMode, outMode:pv.opts.outMode, points:pv.opts.points, lives:pv.opts.lives||3, hammerMode:pv.opts.hammerMode||"open", shRounds:pv.opts.shRounds||settings.shRounds, cuRounds:pv.opts.cuRounds||settings.cuRounds, sets:pv.opts.sets, legs:pv.opts.legs, firstThrow:d.ft });
+      restoreRematchLineup(pv);
       dialog = null;
       startMatch(keepOf(pv.players)); break;
     }
