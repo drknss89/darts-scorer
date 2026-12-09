@@ -2000,7 +2000,14 @@ function restoreRematchLineup(pv){
   const remaining = flat.slice();
   const ordered = settings.players.map((name,i)=>{
     const pid = (settings.links||[])[i]||null;
-    const j = remaining.findIndex(m=>m.name===name && m.pid===pid);
+    const same = m=>m.name===name && m.pid===pid;
+    // Prefer the saved team for indistinguishable names, if the team layout still matches.
+    const teamCount = +settings.teams || 0;
+    const savedTeam = (settings.teamOf||[])[i];
+    const team = Number.isInteger(savedTeam) && savedTeam>=0 && savedTeam<teamCount ? savedTeam : i % teamCount;
+    let j = pv.teams && teamCount===pv.players.length && teamCount>1
+      ? remaining.findIndex(m=>same(m) && m.k===team) : -1;
+    if(j<0) j = remaining.findIndex(same);
     return j<0 ? null : remaining.splice(j,1)[0];
   });
   const roster = ordered.every(Boolean) && !remaining.length ? ordered : flat;
