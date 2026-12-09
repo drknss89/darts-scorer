@@ -37,6 +37,25 @@ s = one(s, r"const FIREBASE_CONFIG = \{.*?\n\};", CFG, re.S)
 s = one(s, r"const EMAILJS = \{[^\n]*", "const EMAILJS = null; /* SEC: email disabled */")
 s = one(s, r"const MAILER = \{[^\n]*", "const MAILER = null; /* SEC: production email disabled */")
 s = one(s, r"<title>Darts Scorer</title>", "<title>Darts Scorer SEC</title>\n" + ROBOTS)
+# Keep the environment label outside the dynamically rendered app.
+# Reserve a row rather than overlaying gameplay controls.
+SEC_BANNER = '<div id="sec-environment-banner">SECURITY</div>'
+SEC_STYLE = """<style id="sec-environment-style">
+body { --sec-banner-height: 24px; }
+#sec-environment-banner {
+  height: var(--sec-banner-height); position: sticky;
+  top: env(safe-area-inset-top); z-index: 10000;
+  background: #b91c1c; color: #fff; text-align: center;
+  font: 800 13px/24px system-ui, sans-serif; letter-spacing: .12em;
+}
+#app { height: calc(100% - var(--sec-banner-height)); }
+.netbar { top: calc(max(6px, env(safe-area-inset-top)) + var(--sec-banner-height)); }
+.ov, .rpov { top: calc(env(safe-area-inset-top) + var(--sec-banner-height)); }
+</style>"""
+if "sec-environment-banner" in s: die("duplicate SEC banner")
+s = one(s, r"</head>", SEC_STYLE + "\n</head>")
+s = one(s, r"<body>", "<body>\n" + SEC_BANNER)
+if s.count(SEC_BANNER) != 1: die("SEC banner missing or duplicated")
 open(p, "w", encoding="utf-8").write(s)
 p = os.path.join(OUT, "camera.html"); s = open(p, encoding="utf-8").read()
 s = one(s, r"const FIREBASE_CONFIG = \{.*?\n\};", CFG, re.S)
