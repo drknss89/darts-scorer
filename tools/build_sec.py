@@ -37,6 +37,9 @@ s = one(s, r"const FIREBASE_CONFIG = \{.*?\n\};", CFG, re.S)
 s = one(s, r"const EMAILJS = \{[^\n]*", "const EMAILJS = null; /* SEC: email disabled */")
 s = one(s, r"const MAILER = \{[^\n]*", "const MAILER = null; /* SEC: production email disabled */")
 s = one(s, r"<title>Darts Scorer</title>", "<title>Darts Scorer SEC</title>\n" + ROBOTS)
+# SEC banner reduces available game height; match tablet zoom to #app, not full viewport.
+s = one(s, r"const W = window\.innerWidth, H = window\.innerHeight;",
+        "const W = window.innerWidth, H = app.clientHeight; /* SEC: banner row */")
 # Keep the environment label outside the dynamically rendered app.
 # Reserve a row rather than overlaying gameplay controls.
 SEC_BANNER = '<div id="sec-environment-banner">SECURITY</div>'
@@ -50,7 +53,7 @@ body { --sec-banner-height: 24px; }
 }
 #app { height: calc(100% - var(--sec-banner-height)); }
 .netbar { top: calc(max(6px, env(safe-area-inset-top)) + var(--sec-banner-height)); }
-.ov, .rpov { top: calc(env(safe-area-inset-top) + var(--sec-banner-height)); }
+.ov { top: calc(env(safe-area-inset-top) + var(--sec-banner-height)); }
 </style>"""
 if "sec-environment-banner" in s: die("duplicate SEC banner")
 s = one(s, r"</head>", SEC_STYLE + "\n</head>")
