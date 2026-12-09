@@ -40,6 +40,9 @@ s = one(s, r"<title>Darts Scorer</title>", "<title>Darts Scorer SEC</title>\n" +
 # SEC banner reduces available game height; match tablet zoom to #app, not full viewport.
 s = one(s, r"const W = window\.innerWidth, H = window\.innerHeight;",
         "const W = window.innerWidth, H = app.clientHeight; /* SEC: banner row */")
+# Keep dialog height limits synchronized with gameplay zoom.
+s = one(s, r'  g\.style\.zoom = z === 1 \? "" : String\(z\);',
+        '  g.style.zoom = z === 1 ? "" : String(z);\n  app.style.setProperty("--sec-dialog-zoom", String(z));')
 # Keep the environment label outside the dynamically rendered app.
 # Reserve a row rather than overlaying gameplay controls.
 SEC_BANNER = '<div id="sec-environment-banner">SECURITY</div>'
@@ -54,6 +57,19 @@ body { --sec-banner-height: 24px; }
 #app { height: calc(100% - var(--sec-banner-height)); }
 .netbar { top: calc(max(6px, env(safe-area-inset-top)) + var(--sec-banner-height)); }
 .ov { top: calc(env(safe-area-inset-top) + var(--sec-banner-height)); }
+
+/* SEC dialog sizing trial */
+#app:not(:has(.game)) .ov {
+  --sec-dialog-zoom: 1;
+}
+
+.ov > .sheet,
+.ov > .sheet.online-room {
+  min-height: 0;
+  max-height: calc((100dvh - 56px) / var(--sec-dialog-zoom, 1));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 </style>"""
 if "sec-environment-banner" in s: die("duplicate SEC banner")
 s = one(s, r"</head>", SEC_STYLE + "\n</head>")
