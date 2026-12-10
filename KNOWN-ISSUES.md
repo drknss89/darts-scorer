@@ -54,3 +54,14 @@ Additional verification:
 - Killer Reaper compatibility.
 - Independent settings previews and sound cancellation.
 - Full regression and visual acceptance.
+
+## R5.06-G.2 verification update
+
+The five original stale achievement animation
+defects now pass all 48 tested configurations.
+
+Status: corrected across the tested local
+multiplayer small-screen matrix.
+
+Broader lifecycle and animation compatibility
+acceptance remains pending.

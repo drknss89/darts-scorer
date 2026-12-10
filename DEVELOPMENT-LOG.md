@@ -237,3 +237,27 @@ No deployment performed.
 Full configuration lifecycle coverage, online testing,
 Halve-It, Killer, preview isolation, sound, regression
 and visual acceptance remain outstanding.
+
+## 2026-12-10 — V1.12 R5.06-G.2
+
+Expanded achievement lifecycle verification completed.
+
+- 672/672 assertions passed.
+- 48/48 gameplay configurations passed.
+- 240/240 lifecycle cancellations passed.
+- Correct active effects verified before cancellation.
+- Active controller, queue and overlay cleanup verified.
+- Scoring and post-animation layout checks passed.
+- Zero reported JavaScript errors.
+- Test exit code 0.
+- 48 clean gameplay screenshots captured.
+- Candidate and recovery integrity verified.
+
+Coverage: 3–8 players, four keypad styles,
+320x568 portrait and 640x360 landscape.
+
+Owner approved R5.06-G.3:
+abandonment, preference changes and asynchronous races.
+
+No application changes or deployment in G.2.
+Screenshot visual acceptance remains pending.

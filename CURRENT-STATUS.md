@@ -79,3 +79,21 @@ Next: expand lifecycle testing across all configurations.
 Live, Staging and Security unchanged.
 No deployment authorized or performed.
 Claude security reconciliation remains deferred.
+
+## Latest checkpoint — R5.06-G.2
+
+All five original achievement lifecycle defects
+now pass across the complete 48-configuration
+small-screen multiplayer test matrix.
+
+672/672 expanded assertions.
+240/240 successful lifecycle cancellations.
+Zero reported JavaScript errors.
+
+Next: R5.06-G.3 extended local lifecycle
+and asynchronous race-condition verification.
+
+Online, Halve-It, Killer, preview, sound,
+full regression and visual acceptance pending.
+
+No deployment performed.

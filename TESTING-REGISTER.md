@@ -62,3 +62,25 @@ It is not a completed R5 regression result.
 
 Evidence: evidence/V1.12-R5-MANIFEST.tsv.
 Raw evidence remains local.
+
+## R5.06-G.2 expanded lifecycle verification
+
+| Category | Passed |
+|---|---:|
+| Engine availability | 48/48 |
+| Correct active effect | 240/240 |
+| Lifecycle cleanup | 240/240 |
+| Active and queued effects | 48/48 |
+| Scoring functionality | 48/48 |
+| Post-animation layout | 48/48 |
+| Total | 672/672 |
+
+All five original lifecycle scenarios passed
+across all 48 configurations.
+
+R5 cumulative assertions: 774/774.
+R4 and R5 historical cumulative assertions: 4422/4422.
+These totals do not constitute full current-candidate regression.
+
+48 screenshots captured; visual review pending.
+Evidence filenames, sizes and hashes registered.
