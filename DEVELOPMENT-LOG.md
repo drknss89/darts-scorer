@@ -1,0 +1,66 @@
+# Development Log
+
+Historical backfill is in progress.
+Entries distinguish verified evidence from historical reports.
+
+## 2026-12-10 — Small-screen gameplay V1.12
+
+Contributor: ChatGPT, with owner-operated local testing.
+Tracking: GitHub issue #25.
+
+- R1: 32/48 initial layout configurations passed.
+- R2: 39/48 passed after compact grid correction.
+- R3: 39/48 passed after spacing adjustments.
+- R4: 48/48 passed after active-card layout correction.
+- Extended gameplay: 2064/2064 assertions passed.
+- Targeted gameplay: 960/960 assertions passed.
+- Final animation checks: 576/576 assertions passed.
+
+Combined successful R4 suites: 3648/3648 assertions.
+
+Intermediate diagnostic runner failures were corrected.
+These included an incorrect measurement-function assumption,
+an animation engine scope error and an incorrect effect ID.
+
+Visual evidence: 384 screenshots generated.
+96 screenshots inspected before visual review was paused.
+
+Visual review identified incomplete-row alignment, limited
+portrait history visibility, Classic statistics labeling,
+animation text clipping and contrast concerns.
+
+Step 9D.2J.5B:
+Five stale-animation lifecycle scenarios reproduced.
+Diagnostic harness: 50/50 passed; zero JavaScript errors.
+Application and animation engine checksums unchanged.
+
+R4 preserved as the recovery baseline.
+No V1.12 deployment authorized or performed in this record.
+
+## 2026-12-10 — Documentation initiative
+
+Owner approved permanent shared development documentation.
+
+- DOC-01A: Repository and local evidence inventory completed.
+- DOC-01B: Existing documentation audit completed.
+- DOC-01C: Current GitHub issues audited.
+- DOC-02A: Isolated documentation workspace created.
+  R4 checksum and recovery copy verified.
+- DOC-02B: Initial documentation prepared locally.
+  Publication and remote verification remain pending.
+
+## 2026-12-10 — Documentation publication preparation
+
+- DOC-02B: All ten documentation files created and verified.
+- DOC-02C: Initial publication attempt stopped before commit
+  because the isolated repository lacked Git author identity.
+- Root cause: Repository-specific Git configuration was not
+  inherited when the isolated workspace was initialized.
+- DOC-02C.1: Existing Git identity copied into local repository
+  configuration. Global Git settings were not changed.
+- All ten documentation checksums and the R4 recovery point
+  verified after correction.
+- DOC-02C.2: Documentation publication and remote verification
+  initiated. Final results will be recorded after verification.
+
+No application source changes or deployments performed.

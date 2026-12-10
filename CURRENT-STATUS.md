@@ -1,0 +1,43 @@
+# Current Project Status
+
+Checkpoint: 2026-12-10.
+
+## Active work
+
+Small-screen gameplay V1.12, GitHub issue #25.
+
+R4 is the preserved local recovery baseline.
+
+- Initial layout: 48/48.
+- Extended gameplay: 2064/2064.
+- Targeted gameplay: 960/960.
+- Final animation: 576/576.
+- Combined: 3648/3648 successful assertions.
+- Lifecycle diagnostic harness: 50/50.
+- Five animation lifecycle defects reproduced.
+- Visual approval remains pending.
+- Full post-R5 regression remains pending.
+- Multiplayer Cricket implementation remains pending.
+
+## Recovery checksums
+
+R4 index.html SHA-256:
+d2e33b7e4b4774167be1756ce4f2341f121e146243474b54894b89984c960533
+
+Animation engine SHA-256:
+ff3e8b1fc2c2533fabf8540ad1f7379b90dd1c202a9a2a32afc51c05ac02a0e3
+
+## Immediate next action
+
+Complete documentation publication and assistant coordination.
+Then resume R5 development from step 9D.2J.5B.
+
+R5 implementation has not started.
+
+## Environment restrictions
+
+No application deployment is authorized by this checkpoint.
+Existing Live, Staging and Security environments remain separate.
+
+Security work is tracked independently in issue #10.
+Its current detailed status requires reconciliation with Claude.
