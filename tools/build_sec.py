@@ -59,14 +59,31 @@ body { --sec-banner-height: 24px; }
 .ov { top: calc(env(safe-area-inset-top) + var(--sec-banner-height)); }
 
 /* SEC dialog sizing trial */
-#app:not(:has(.game)) .ov {
-  --sec-dialog-zoom: 1;
+/* Dialog transforms are independent of gameplay zoom. */
+.ov {
+  --sec-sheet-scale: 1;
+}
+
+@media (min-width:700px) and (min-height:600px) {
+  .ov > .sheet:not(.wide):not(.rules) {
+    --sec-sheet-scale: 1.1;
+  }
+}
+
+@media (min-width:700px) and (min-height:900px) {
+  .ov > .sheet:not(.wide):not(.rules) {
+    --sec-sheet-scale: 1.25;
+  }
 }
 
 .ov > .sheet,
 .ov > .sheet.online-room {
   min-height: 0;
-  max-height: calc((100dvh - 56px) / var(--sec-dialog-zoom, 1));
+  max-height: calc(
+    (100dvh - var(--sec-banner-height)
+    - env(safe-area-inset-top) - 32px)
+    / var(--sec-sheet-scale, 1)
+  );
   overflow-y: auto;
   overscroll-behavior: contain;
 }
