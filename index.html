@@ -5244,7 +5244,15 @@ function syncBoard(force){
   const btFull = bt ? bt.getBoundingClientRect().height / zf : 0;
   /* If the sticky target banner + headers + the current round don't fit, the banner scrolls away with the rounds
      (the keypad line still names the target) so the round itself can be shown. */
-  const free = !!(bt && c && btFull + headH + c.getBoundingClientRect().height / zf > b.clientHeight);
+  const compactRound = !!(
+    bt && bt.hasAttribute("data-compact-round") &&
+    window.innerWidth <= 899 &&
+    window.innerHeight <= 680
+  );
+  const free = !compactRound && !!(
+    bt && c &&
+    btFull + headH + c.getBoundingClientRect().height / zf > b.clientHeight
+  );
   b.classList.toggle("bt-free", free);
   const btH = bt && !free ? bt.getBoundingClientRect().height / zf : 0;
   b.style.setProperty("--bt-h", btH + "px");
@@ -5258,20 +5266,6 @@ function syncBoard(force){
 /* Scroll the board by the least amount that shows `c` (and the row after it, when withNext and there is room) in the
    board's unobstructed area. */
 function boardReveal(c, withNext){
-  /* Prioritize the active target when the history cannot fit. */
-  const roundBoard = document.getElementById("board");
-
-  if (
-    match &&
-    (match.game === "halveit" || match.game === "shanghai") &&
-    window.innerWidth <= 899 &&
-    window.innerHeight <= 680 &&
-    roundBoard &&
-    roundBoard.classList.contains("bt-free")
-  ) {
-    roundBoard.scrollTop = 0;
-    return;
-  }
 
   const compactCheckoutBoard =
     document.querySelector(
