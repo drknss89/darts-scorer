@@ -99,3 +99,16 @@ the small-screen candidate unless explicitly reviewed
 and approved.
 
 All previously approved release gates remain mandatory.
+
+
+### G.4B.2-R2.1 approval
+
+Owner approved focused diagnostics and dynamic rules path resolution.
+Existing rules, candidate source and deployment environments must
+remain unchanged. Raw diagnostic evidence remains local.
+
+### G.4B.2-R2.2 approval
+
+Owner approved documentation recovery and isolated protocol
+diagnostics. Any subsequent legacy-rule functional test requires
+separate approval and an isolated local emulator namespace.

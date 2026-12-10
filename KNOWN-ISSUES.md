@@ -176,3 +176,20 @@ changes with the security workstream.
 
 Do not assume that rejecting older revisions alone
 resolves concurrent writes.
+
+
+### G.4B.2 harness blockers
+
+- H-G4-01: Configuration declaration parsing. Corrected in R1.
+- H-G4-02: Host initialization timeout. Root cause unresolved.
+- H-G4-03: Incorrect relative rules path. R2.1 uses repository root.
+
+These are harness blockers, not confirmed application defects.
+
+### H-G4-04 — Test protocol incompatibility
+
+The legacy small-screen candidate is being exercised against
+the newer hardened database rules. Source-level incompatibility
+is established, but the exact runtime failure remains unverified.
+
+Do not weaken deployed rules or modify the security branch.

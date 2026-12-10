@@ -122,3 +122,11 @@ runtime regression.
 
 Preserve the four unconfirmed audit observations
 for G.4C diagnostics.
+
+
+### G.4B.2 diagnostic handoff
+
+Three blocked attempts are documented. The next execution must
+establish database connectivity and capture the hosting result,
+including errors and notifications. Do not proceed to multiplayer
+regression until the baseline is established.

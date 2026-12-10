@@ -255,3 +255,23 @@ and block access to non-emulator Firebase endpoints.
 
 Functional multiplayer verification does not establish
 security rules acceptance or full display compatibility.
+
+
+### G.4B.2 initial attempts
+
+| Execution | Outcome |
+|---|---|
+| G.4B.2 | Blocked during configuration preparation |
+| G.4B.2-R1 | 15 infrastructure assertions passed; hosting timed out |
+| G.4B.2-R2 | Blocked during rules path inspection |
+
+No new application regression passes or failures are counted.
+Eleven local evidence artifacts registered by checksum.
+
+### G.4B.2-R2.1
+
+Rules resolution, parsing, helper inspection and local evidence
+registration passed. Documentation whitespace validation blocked
+publication before runtime diagnostics began.
+
+No additional application regression assertions are counted.

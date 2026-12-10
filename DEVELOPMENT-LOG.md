@@ -487,3 +487,26 @@ Next: establish real application synchronization using
 isolated Firebase emulators.
 
 No application source changes or deployment.
+
+
+### R5.06-G.4B.2 blocked executions — 2026-12-10
+
+- Original execution stopped during temporary camera configuration
+  inspection because the harness assumed identical declaration formatting.
+- R1 corrected configuration parsing and excluded the camera page.
+- R1 passed 15 infrastructure assertions, including independent
+  authentication and browser identities, before host initialization timed out.
+- R2 stopped during rules inspection because the harness resolved the
+  rules directory relative to tests instead of the repository root.
+- All three blocked executions are preserved.
+- No application source changes or confirmed application defects resulted.
+- R2.1 resolves the rules path dynamically and collects focused diagnostics.
+
+### G.4B.2-R2.1 findings
+
+- Rules path resolution and helper inspection passed.
+- Existing hardened rules require the newer version 2 protocol.
+- Source inspection establishes incompatibility with legacy hosting.
+- Runtime confirmation of the hosting timeout remains pending.
+- Documentation publication was blocked by trailing blank lines.
+- R2.2 corrects formatting and preserves the previous evidence.

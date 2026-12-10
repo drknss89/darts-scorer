@@ -235,3 +235,20 @@ remain 4648/4648. No new application runtime assertions
 are counted in this preparation step.
 
 No application source modifications or deployment.
+
+
+### G.4B.2 diagnostic status — 2026-12-10
+
+Online synchronization remains unverified. Three harness executions
+were blocked. R1 established three authenticated browser contexts,
+but host initialization did not complete.
+
+R2.1 is approved for focused local database and hosting diagnostics.
+Overall R5.06 completion remains 3 of 10 stages.
+Corrected candidate assertion total remains 4,648.
+
+### G.4B.2-R2.2
+
+Source-level protocol incompatibility identified.
+Documentation recovery and runtime diagnostics are separate steps.
+Application regression totals remain unchanged.
