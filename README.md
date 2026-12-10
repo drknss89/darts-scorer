@@ -35,3 +35,5 @@ This repository is public. Publish sanitized information only.
 
 Evidence manifests identify preserved local files.
 Raw evidence publication requires confidentiality review.
+
+- [Historical feature milestones](history/FEATURE-MILESTONES.md)

@@ -101,3 +101,40 @@ DOC-03A.3:
 Evidence manifest independently checked against local files.
 Documentation publication initiated.
 Remote verification results to be recorded after completion.
+
+## 2026-12-10 — Historical milestone reconciliation
+
+DOC-03A.3 completed successfully.
+Published commit:
+055f3dffcde37f48697f8a01ed6700c0c96d5559
+
+All 12 documentation files verified by fresh clone.
+All 43 local evidence files matched their manifest.
+R4 source, animation engine and recovery copy verified.
+
+DOC-03B.1 completed successfully.
+Historical repository branches, commit history,
+release documentation and tag inventory reviewed.
+
+Findings:
+- Player retention merged into all three application branches.
+- Professional Gameplay V2 remains separate from full
+  production integration.
+- Animation Engine V2 remains a test draft.
+- No formal Git release tags found.
+
+DOC-03B.2:
+Historical feature register and release reconciliation
+prepared for review and publication.
+
+No application source changes or deployments.
+
+DOC-03B.2 completed successfully.
+Historical feature register: 249 lines.
+Four documentation changes: 303 inserted lines.
+Documentation checksums and R4 integrity verified.
+
+DOC-03B.3:
+Prepared documentation checksums and staged scope verified.
+Historical records approved for publication.
+Remote verification results will be recorded after completion.
