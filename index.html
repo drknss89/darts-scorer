@@ -1338,6 +1338,130 @@ html[data-keypad]:not([data-keypad="classic"]) .game.tapset .side .big:not(.reve
 
 </style>
 
+
+<style id="small-screen-layout-v1-8">
+
+/* Compact round targets without reducing scoring controls. */
+@media (max-width:899px) and (max-height:680px) {
+
+  .game .bigtarget[data-compact-round] {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:2px 6px;
+    padding:3px 6px;
+    box-sizing:border-box;
+  }
+
+  .game .bigtarget[data-compact-round] .bt-label {
+    grid-column:1;
+    min-width:0;
+    font-size:calc(11px * var(--ts,1));
+    line-height:1.15;
+    overflow-wrap:anywhere;
+  }
+
+  .game .bigtarget[data-compact-round] .bt-val {
+    grid-column:2;
+    grid-row:1/3;
+    font-size:calc(24px * var(--ts,1));
+    line-height:1.1;
+    letter-spacing:0;
+  }
+
+  .game .bigtarget[data-compact-round] .bt-sub {
+    grid-column:1;
+    min-width:0;
+    font-size:calc(10px * var(--ts,1));
+    line-height:1.15;
+    overflow-wrap:anywhere;
+  }
+
+  .game .board:has(.bigtarget[data-compact-round]) .ht td,
+  .game .board:has(.bigtarget[data-compact-round]) .ht th {
+    padding-block:2px;
+    line-height:1.15;
+  }
+
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-9">
+
+/* Compact round-game scoreboard and scoring dock. */
+@media (max-width:899px) and (max-height:680px) {
+
+  html[data-keypad] .game:has(.bigtarget[data-compact-round]) > .hdr {
+    padding:2px 3px;
+    gap:3px;
+  }
+
+  html[data-keypad] .game:has(.bigtarget[data-compact-round]) .nmbar {
+    font-size:calc(16px * var(--ts,1));
+    line-height:1.1;
+    padding:1px 2px;
+  }
+
+  html[data-keypad] .game:has(.bigtarget[data-compact-round]) .scorebox {
+    min-height:0;
+    padding:1px 2px;
+    gap:1px;
+  }
+
+  html[data-keypad] .game:has(.bigtarget[data-compact-round]) .scorebox > .big {
+    font-size:calc(32px * var(--ts,1));
+    line-height:1;
+  }
+
+  html[data-keypad] .game:has(.bigtarget[data-compact-round]) .scorebox > .stk {
+    padding-block:0;
+    min-height:0;
+    line-height:1.1;
+  }
+
+  .game:has(.bigtarget[data-compact-round]) .dock {
+    gap:2px;
+    padding:3px;
+    margin-bottom:2px;
+  }
+
+  .game:has(.bigtarget[data-compact-round]) .throwing {
+    margin:0;
+    padding:0;
+    font-size:calc(11px * var(--ts,1));
+    line-height:1.1;
+  }
+
+  .game:has(.bigtarget[data-compact-round]) .throwing .tname {
+    font-size:calc(12px * var(--ts,1));
+  }
+
+  .game:has(.bigtarget[data-compact-round]) .calcline.reverse-hint,
+  .game:has(.bigtarget[data-compact-round]) .calcline.reverse-expression {
+    height:auto;
+    min-height:calc(16px * var(--ts,1));
+    padding:1px 2px;
+    line-height:1.1;
+  }
+
+  .game:has(.bigtarget[data-compact-round]) .entry,
+  .game:has(.bigtarget[data-compact-round]) .pad {
+    gap:2px;
+  }
+
+  .game:has(.bigtarget[data-compact-round]) .pad.np button,
+  .game:has(.bigtarget[data-compact-round]) .pad.p3 button {
+    height:44px;
+    min-height:44px;
+    min-width:44px;
+    box-sizing:border-box;
+  }
+
+}
+
+</style>
+
 </head>
 <body>
 <!-- STAGING: test banner (pointer-events:none; thin stripe during play so gameplay layout is unchanged) -->
@@ -4880,7 +5004,7 @@ function bigTarget(){
     else { label = `Target ${P.att+1} of 40 · ${P.target}`; val = String(P.left);
       sub = `${md - P.used} darts left · 2 darts 3 pts · 3 darts 2 · 4–6 darts 1`; }
   } else return "";
-  return `<div class="bigtarget" aria-live="polite"><div class="bt-label"><b>${name}</b> · ${esc(label)}</div><div class="bt-val">${esc(val)}</div>${sub ? `<div class="bt-sub">${esc(sub)}</div>` : ""}</div>`;
+  return `<div class="bigtarget" ${g==="halveit" || g==="shanghai" ? "data-compact-round" : ""} aria-live="polite"><div class="bt-label"><b>${name}</b> · ${esc(label)}</div><div class="bt-val">${esc(val)}</div>${sub ? `<div class="bt-sub">${esc(sub)}</div>` : ""}</div>`;
 }
 function renderHalveBoard(){
   const L = match.leg, n = match.players.length;
@@ -5134,6 +5258,21 @@ function syncBoard(force){
 /* Scroll the board by the least amount that shows `c` (and the row after it, when withNext and there is room) in the
    board's unobstructed area. */
 function boardReveal(c, withNext){
+  /* Prioritize the active target when the history cannot fit. */
+  const roundBoard = document.getElementById("board");
+
+  if (
+    match &&
+    (match.game === "halveit" || match.game === "shanghai") &&
+    window.innerWidth <= 899 &&
+    window.innerHeight <= 680 &&
+    roundBoard &&
+    roundBoard.classList.contains("bt-free")
+  ) {
+    roundBoard.scrollTop = 0;
+    return;
+  }
+
   const compactCheckoutBoard =
     document.querySelector(
       '.game[data-layout="c121"] .board.bt-free'
