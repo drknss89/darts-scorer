@@ -87,3 +87,19 @@ Mixed queues and delayed individual preference
 changes require additional verification.
 
 Halve-It cancellation remains a separate G.5 task.
+
+## R5.06-G.3C.4 — Individual cancellation correction
+
+Status: correction verified in original diagnostic cases.
+
+Independent engine: 102/102.
+Application regression: 96/96.
+
+Both original individual active Maximum cancellation
+failures now pass.
+
+Expanded application preference-race and mixed-queue
+verification remains pending before final acceptance.
+
+Halve-It cancellation, Killer compatibility, online
+lifecycle and preview isolation remain separate tasks.

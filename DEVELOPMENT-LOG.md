@@ -309,3 +309,55 @@ without suppressing unrelated valid requests.
 
 Pre-correction recovery checkpoint preserved.
 No application changes or deployment in G.3B.
+
+## 2026-12-10 — R5.06-G.3C.2 through G.3C.4
+
+Owner-approved selective animation cancellation implemented.
+
+Application changes limited to index.html and
+animation-engine.js. Halve-It component unchanged.
+
+Implementation:
+- Active effect identity tracking.
+- Selective active and queued effect cancellation.
+- Preservation of unrelated queue priority.
+- Disabled effect queue-entry prevention.
+- Individual preference revision tracking.
+- Filtering obsolete asynchronous achievement requests.
+- Immediate preference synchronization.
+
+All nine patch anchors matched.
+Engine syntax and four inline scripts passed.
+Git diff validation passed.
+Corrected candidate and recovery checkpoints preserved.
+
+G.3C.3 independent Chromium engine verification:
+102/102 assertions passed across two viewports.
+46 original and 56 additional assertions.
+Zero JavaScript errors and unhandled rejections.
+Exit code 0.
+
+Normal Maximum duration at 2x speed:
+Portrait 1466.3 ms; landscape 1457.5 ms.
+
+Active global cancellation settlement:
+Portrait 1.6 ms; landscape 0.6 ms.
+
+G.3C.4 application regression:
+96/96 assertions passed.
+Both original individual active Maximum cancellation
+failures corrected.
+
+Original diagnostic logic preserved; only screenshot
+output destination changed.
+
+Original failed evidence retained.
+Two new screenshots captured.
+Candidate and all four recovery checkpoints verified.
+
+Pending:
+Mixed application queues, delayed individual preference
+races, expanded configuration verification and full
+regression acceptance.
+
+No application branch publication or deployment.

@@ -114,3 +114,21 @@ Existing five lifecycle corrections remain verified
 across the earlier 48-configuration test matrix.
 
 No deployment performed.
+
+## Latest checkpoint — R5.06-G.3C.4
+
+Selective cancellation correction implemented.
+
+Independent engine verification: 102/102.
+Corrected application diagnostics: 96/96.
+
+Both previously failing individual animation
+cancellation assertions now pass.
+
+Next: G.3C.5 application mixed-queue and individual
+preference-race diagnostics.
+
+Expanded configuration and full regression testing
+remain pending.
+
+No deployment performed.

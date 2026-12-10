@@ -105,3 +105,30 @@ Application and recovery integrity verified.
 
 The failed diagnostic is retained as evidence.
 These results are not full regression acceptance.
+
+## R5.06-G.3C corrected candidate verification
+
+| Suite | Passed | Failed |
+|---|---:|---:|
+| Original independent engine regression | 46 | 0 |
+| Additional selective engine assertions | 56 | 0 |
+| Corrected portrait application diagnostics | 48 | 0 |
+| Corrected landscape application diagnostics | 48 | 0 |
+| Corrected candidate total for these suites | 198 | 0 |
+
+Independent engine and application diagnostics
+reported zero JavaScript errors.
+
+Independent engine reported zero unhandled rejections.
+
+Historical G.3B result of 94/96 remains preserved.
+Both historical failures passed on the corrected candidate.
+
+Cumulative R5 development assertions:
+1066 passed, 2 historical failures.
+
+Cumulative results include multiple candidate revisions
+and do not constitute final regression acceptance.
+
+Two new application screenshots captured.
+Physical-device and visual acceptance remain pending.
