@@ -99,3 +99,26 @@ Inspect existing online implementation and test
 infrastructure before modifying application source.
 
 No production or shared staging data should be used.
+
+## G.4B.1 preparation checkpoint
+
+G.4A audit complete and registered.
+
+Six recovery checkpoints available.
+
+G.4B.1 browser isolation verified.
+
+Next: construct a three-context application harness
+using inspected existing helpers.
+
+Verify emulator endpoint configuration before
+authentication or application interaction.
+
+Use independent device identities and synthetic
+accounts. Prevent production and staging connections.
+
+Do not count preparation smoke tests as application
+runtime regression.
+
+Preserve the four unconfirmed audit observations
+for G.4C diagnostics.

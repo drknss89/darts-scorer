@@ -158,3 +158,21 @@ Pending release acceptance:
 - Independent security acceptance.
 
 G.3 closure does not authorize deployment.
+
+## G.4 online lifecycle audit observations
+
+The following are unconfirmed potential issues:
+
+- G4-01: Older remote revisions may be accepted.
+- G4-02: Concurrent client writes may conflict.
+- G4-03: Reconnection may replay missed achievements.
+- G4-04: Session termination may delay cancellation.
+
+Reproduce through controlled runtime diagnostics before
+implementing corrections.
+
+Coordinate any synchronization protocol or security
+changes with the security workstream.
+
+Do not assume that rejecting older revisions alone
+resolves concurrent writes.

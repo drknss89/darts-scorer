@@ -233,3 +233,25 @@ and 41 duplicate files. Seven configuration pairs
 differ and require visual review.
 
 Preserve all existing evidence and recovery checkpoints.
+
+## G.4A / G.4B.1 preparation
+
+Verified application baseline, six recovery checkpoints,
+documentation integrity and existing test infrastructure.
+
+Verified independent browser storage and viewports:
+
+- Host: 320x568.
+- Guest: 640x360.
+- Spectator: 1280x720.
+
+Browser isolation smoke test used intercepted local
+HTML, not the application or Firebase.
+
+No new application runtime assertions counted.
+
+G.4B.2 must demonstrate actual emulator synchronization
+and block access to non-emulator Firebase endpoints.
+
+Functional multiplayer verification does not establish
+security rules acceptance or full display compatibility.

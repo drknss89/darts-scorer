@@ -460,3 +460,30 @@ Next stage: G.4 online multiplayer lifecycle.
 
 No new runtime test execution in this documentation
 step. No application source modifications or deployment.
+
+## 2026-12-10 — R5.06-G.4A / G.4B.1
+
+Online lifecycle source and infrastructure audit
+completed. Application baseline unchanged.
+
+Created and verified sixth recovery checkpoint.
+
+Existing application protections identified for
+remote match context changes, undo, leg transitions,
+leaving online play and explicit rejoining.
+
+Four potential online issues identified for diagnostics:
+older remote revisions, concurrent state changes,
+reconnection animation replay and session termination
+timing.
+
+These are source-review observations, not confirmed
+runtime defects.
+
+Inspected reusable test helpers and verified independent
+browser storage and viewport configuration.
+
+Next: establish real application synchronization using
+isolated Firebase emulators.
+
+No application source changes or deployment.

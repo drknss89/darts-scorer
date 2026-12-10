@@ -82,3 +82,20 @@ Proceed next to G.4 online multiplayer verification.
 
 This decision does not waive any remaining release
 acceptance requirement or authorize deployment.
+
+## 2026-12-10 — G.4 multiplayer harness
+
+Owner approved G.4B with host, guest and spectator
+browser contexts.
+
+Use isolated synthetic match data and local Firebase
+emulators.
+
+Preserve current application source during harness
+construction and baseline verification.
+
+Keep newer security protocol changes separate from
+the small-screen candidate unless explicitly reviewed
+and approved.
+
+All previously approved release gates remain mandatory.

@@ -214,3 +214,24 @@ All-display and physical-device release gates remain
 mandatory.
 
 No application source changes or deployment.
+
+## R5.06-G.4A / G.4B.1 checkpoint
+
+G.4A online implementation and infrastructure audit
+completed successfully.
+
+Six recovery checkpoints now verified.
+
+G.4B approved by owner, including three independent
+browser contexts representing host, guest and spectator.
+
+Browser storage and viewport isolation verified.
+
+Actual application synchronization through Firebase
+emulators remains pending G.4B.2.
+
+Corrected candidate cumulative runtime assertions
+remain 4648/4648. No new application runtime assertions
+are counted in this preparation step.
+
+No application source modifications or deployment.
