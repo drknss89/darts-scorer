@@ -1,0 +1,28 @@
+=== VERIFY FEATURE BRANCH ===
+=== VERIFY REMOTE BASELINE ===
+From https://github.com/drknss89/darts-scorer
+ * branch            feature/small-screen-gameplay-v1 -> FETCH_HEAD
+=== VERIFY V1.11 SOURCE ===
+index.html: OK
+=== VERIFY RECOVERY COPY ===
+=== VERIFY CHANGE SCOPE ===
+ M index.html
+?? 2
+?? cd
+ index.html | 34 +++++++++++++++++++++++++++++++++-
+ 1 file changed, 33 insertions(+), 1 deletion(-)
+=== COMMIT V1.11 ===
+[feature/small-screen-gameplay-v1 3185ee1] Fix compact Halve-It history row visibility (V1.11)
+ 1 file changed, 33 insertions(+), 1 deletion(-)
+=== PUSH FEATURE BRANCH ===
+To https://github.com/drknss89/darts-scorer.git
+   a237906..3185ee1  HEAD -> feature/small-screen-gameplay-v1
+=== VERIFY REMOTE COMMIT ===
+LOCAL:  3185ee16a3dd5b40b8fa81034e341ed6427eb55a
+REMOTE: 3185ee16a3dd5b40b8fa81034e341ed6427eb55a
+=== FINAL STATUS ===
+?? 2
+?? cd
+3185ee1 Fix compact Halve-It history row visibility (V1.11)
+af3f67482a11bcfb247d1f98549c76212313ad1f19c424237d706b552481e5f2  index.html
+V1.11 SOURCE SYNCHRONIZATION COMPLETE

@@ -1,0 +1,580 @@
+=== V1.9 SOURCE INTEGRITY ===
+7b027d568cb49fde07fc42836c1ca27c9bc79af390dd875ed5160b995f50dff6  index.html
+CANDIDATE BACKUP: MATCH
+=== BOARD REVEAL LOGIC ===
+5260:function boardReveal(c, withNext){
+5261-  /* Prioritize the active target when the history cannot fit. */
+5262-  const roundBoard = document.getElementById("board");
+5263-
+5264-  if (
+5265-    match &&
+5266-    (match.game === "halveit" || match.game === "shanghai") &&
+5267-    window.innerWidth <= 899 &&
+5268-    window.innerHeight <= 680 &&
+5269-    roundBoard &&
+5270-    roundBoard.classList.contains("bt-free")
+5271-  ) {
+5272-    roundBoard.scrollTop = 0;
+5273-    return;
+5274-  }
+5275-
+5276-  const compactCheckoutBoard =
+5277-    document.querySelector(
+5278-      '.game[data-layout="c121"] .board.bt-free'
+5279-    );
+5280-
+5281-  if (
+5282-    compactCheckoutBoard &&
+5283-    window.innerWidth < 700 &&
+5284-    window.innerHeight <= 680 &&
+5285-    window.innerHeight > window.innerWidth
+5286-  ) {
+5287-    compactCheckoutBoard.scrollTop = 0;
+5288-    return;
+5289-  }
+5290-
+5291-  const b = document.getElementById("board"); if(!b || !c || !b.contains(c)) return;
+5292-  const g = app.querySelector(".game"), zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;
+5293-  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+5294-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5295-  const br = b.getBoundingClientRect(), vv = window.visualViewport;
+5296-  let top = br.top + (b.clientTop + btH + headH) * zf, bot = br.top + (b.clientTop + b.clientHeight) * zf;
+5297-  if(vv){ top = Math.max(top, vv.offsetTop); bot = Math.min(bot, vv.offsetTop + vv.height); } else bot = Math.min(bot, window.innerHeight);
+5298-  if(g) bot = Math.min(bot, g.getBoundingClientRect().bottom);
+5299-  const dock = app.querySelector(".game .dock");
+5300-  if(dock){ const r = dock.getBoundingClientRect(); if(r.top < bot && r.bottom > top && r.left < br.right && r.right > br.left) bot = Math.min(bot, r.top); }
+5301-  const m = 1, cr = c.getBoundingClientRect(), lo = cr.top; let hi = cr.bottom;
+5302-  const n = withNext ? c.nextElementSibling : null;
+5303-  if(n && (n.tagName==="TR" || n.classList.contains("pr") || n.classList.contains("kr"))){ const nr = n.getBoundingClientRect(); if(nr.bottom - lo <= bot - top - 2*m) hi = nr.bottom; }
+5304-  let d = 0;
+5305-  if(hi > bot + .5 || lo < top - .5) d = hi - (bot - m);     /* clipped: show current (+ next) at the bottom, earlier rounds above */
+5306-  if(d && lo - d < top + m) d = lo - (top + m);                /* never push the current round under the headers */
+5307-  if(Math.abs(d) >= 1) b.scrollTop += d / zf;
+5308-}
+5309-/* scale the game screen to fill tablets and unfolded phones */
+5310-function fitGame(){
+5311-  const g = app.querySelector(".game"); if(!g) return;
+5312-  const W = window.innerWidth, H = window.innerHeight;
+5313-  const wide = W>=900 && W>H*1.15;
+5314-  g.classList.toggle("wide", wide);
+5315-  let z = wide ? Math.min(W/1150, H/720) : (W>=700 ? Math.min(W/640, H/880) : 1);
+5316-  z = Math.max(1, Math.min(z, 1.9));
+5317-  g.style.zoom = z === 1 ? "" : String(z);
+5318-  g.style.height = z === 1 ? "" : (H/z) + "px";
+5319-}
+5320-window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
+5321-if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ if(screen==="game") syncBoard(true); });
+5322-if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>{ if(screen==="game") syncBoard(true); });
+5323-function revealCareerTab(){
+5324-  const row=app.querySelector(".career-tabs"), selected=row?.querySelector('[aria-pressed="true"]');
+5325-  if(row && selected){const a=row.getBoundingClientRect(), b=selected.getBoundingClientRect(); if(b.right>a.right) row.scrollLeft+=b.right-a.right; else if(b.left<a.left) row.scrollLeft-=a.left-b.left;}
+5326-}
+5327-function renderOnlineLobby(){
+5328-  const saved=savedOnline();
+5329-  app.innerHTML=`<div class="wrap narrow online-lobby">
+5330-    <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button></div>
+5331-    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online Multiplayer (Beta)</h1><div class="hint">Challenge your friends from anywhere.</div></div>
+5332-    ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
+5333-    <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
+5334-    <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
+5335-    </div>${dialog==="join"?onlineOverlay():sessionOverlay()}`;
+5336-}
+5337-let gpLoadTimer;
+5338-function render(){
+5339-  if(cam) setTimeout(camInfo, 0);
+5340-  if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
+5341-  lastScreen = screen;
+5342-  if(screen==="game" && match){
+5343-    renderGame();
+5344-    fitGame();
+5345-    fitScoreTags();
+5346-    syncBoard();
+5347-    callerCheck();
+5348-    deathCheck();
+5349-    halveCheck(); fxCheck();
+5350-    botLock(); botCheck();
+5351-    if(online && !match.over && !isMyTurn()){
+5352-      const dock = app.querySelector(".dock");
+5353-      if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg">Waiting for ${esc(whoName())}…</div>`); }
+5354-    }
+5355-  } else if(screen==="loading") {
+5356-    app.innerHTML = `<div class="gp-loading ${!prefs.anim||prefs.animReduced?"still":""}"><div class="gp-loading-logo"><img src="icon-192.png" alt=""></div><h1>Darts Scorer</h1><div class="gp-kicker">STAGING</div><div class="gp-loading-track" aria-hidden="true"></div><div role="status">Connecting to your clubhouse…</div><div id="gp-load-help" hidden><p class="hint">Taking longer than expected? Check your connection.</p><button type="button" class="secondary" data-act="gpRetry">Retry</button></div></div>`;
+5357-    clearTimeout(gpLoadTimer); gpLoadTimer=setTimeout(()=>{const el=document.getElementById("gp-load-help");if(screen==="loading"&&el)el.hidden=false;},12000);
+5358-  }
+5359-  else if(screen==="auth") renderAuth();
+5360-  else if(screen==="home" && profilesOn()) renderHome();
+=== BOARD SYNCHRONIZATION ===
+5233:function syncBoard(force){
+5234-  const b = document.getElementById("board"); if(!b || !match) return;
+5235-  const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
+5236-  const c = document.getElementById("hcur") || b.querySelector(".atc .pr.on, .kr.active");   /* round row, or the thrower's row */
+5237-  b.style.maxHeight = "";
+5238-  if(boardKeep !== null){ b.scrollTop = boardKeep; boardKeep = null; }
+5239-  const zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;            /* CSS zoom on tablets (fitGame) */
+5240-  /* Landscape grid: the board's grid area can run past the bottom of the game screen (which clips it). Keep the
+5241-     board inside what is on screen, so every round can be scrolled to. */
+5242-  if(g){ const over = b.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom; if(over > 1) b.style.maxHeight = Math.max(60, (b.getBoundingClientRect().height - over) / zf) + "px"; }
+5243-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5244-  const btFull = bt ? bt.getBoundingClientRect().height / zf : 0;
+5245-  /* If the sticky target banner + headers + the current round don't fit, the banner scrolls away with the rounds
+5246-     (the keypad line still names the target) so the round itself can be shown. */
+5247-  const free = !!(bt && c && btFull + headH + c.getBoundingClientRect().height / zf > b.clientHeight);
+5248-  b.classList.toggle("bt-free", free);
+5249-  const btH = bt && !free ? bt.getBoundingClientRect().height / zf : 0;
+5250-  b.style.setProperty("--bt-h", btH + "px");
+5251-  const sig = boardState(), h = b.clientHeight;
+5252-  const changed = force || boardFresh || sig!==boardSig || Math.abs(h - boardH) > 1;
+5253-  boardSig = sig; boardH = h; boardFresh = false;
+5254-  if(!changed) return;
+5255-  if(is01(match.game)){ b.scrollTop = b.scrollHeight; return; }
+5256-  if(c) boardReveal(c, true);
+5257-}
+5258-/* Scroll the board by the least amount that shows `c` (and the row after it, when withNext and there is room) in the
+5259-   board's unobstructed area. */
+5260-function boardReveal(c, withNext){
+5261-  /* Prioritize the active target when the history cannot fit. */
+5262-  const roundBoard = document.getElementById("board");
+5263-
+5264-  if (
+5265-    match &&
+5266-    (match.game === "halveit" || match.game === "shanghai") &&
+5267-    window.innerWidth <= 899 &&
+5268-    window.innerHeight <= 680 &&
+5269-    roundBoard &&
+5270-    roundBoard.classList.contains("bt-free")
+5271-  ) {
+5272-    roundBoard.scrollTop = 0;
+5273-    return;
+5274-  }
+5275-
+5276-  const compactCheckoutBoard =
+5277-    document.querySelector(
+5278-      '.game[data-layout="c121"] .board.bt-free'
+5279-    );
+5280-
+5281-  if (
+5282-    compactCheckoutBoard &&
+5283-    window.innerWidth < 700 &&
+5284-    window.innerHeight <= 680 &&
+5285-    window.innerHeight > window.innerWidth
+5286-  ) {
+5287-    compactCheckoutBoard.scrollTop = 0;
+5288-    return;
+5289-  }
+5290-
+5291-  const b = document.getElementById("board"); if(!b || !c || !b.contains(c)) return;
+5292-  const g = app.querySelector(".game"), zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;
+5293-  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+5294-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5295-  const br = b.getBoundingClientRect(), vv = window.visualViewport;
+5296-  let top = br.top + (b.clientTop + btH + headH) * zf, bot = br.top + (b.clientTop + b.clientHeight) * zf;
+5297-  if(vv){ top = Math.max(top, vv.offsetTop); bot = Math.min(bot, vv.offsetTop + vv.height); } else bot = Math.min(bot, window.innerHeight);
+5298-  if(g) bot = Math.min(bot, g.getBoundingClientRect().bottom);
+5299-  const dock = app.querySelector(".game .dock");
+5300-  if(dock){ const r = dock.getBoundingClientRect(); if(r.top < bot && r.bottom > top && r.left < br.right && r.right > br.left) bot = Math.min(bot, r.top); }
+5301-  const m = 1, cr = c.getBoundingClientRect(), lo = cr.top; let hi = cr.bottom;
+5302-  const n = withNext ? c.nextElementSibling : null;
+5303-  if(n && (n.tagName==="TR" || n.classList.contains("pr") || n.classList.contains("kr"))){ const nr = n.getBoundingClientRect(); if(nr.bottom - lo <= bot - top - 2*m) hi = nr.bottom; }
+5304-  let d = 0;
+5305-  if(hi > bot + .5 || lo < top - .5) d = hi - (bot - m);     /* clipped: show current (+ next) at the bottom, earlier rounds above */
+5306-  if(d && lo - d < top + m) d = lo - (top + m);                /* never push the current round under the headers */
+5307-  if(Math.abs(d) >= 1) b.scrollTop += d / zf;
+5308-}
+5309-/* scale the game screen to fill tablets and unfolded phones */
+5310-function fitGame(){
+5311-  const g = app.querySelector(".game"); if(!g) return;
+5312-  const W = window.innerWidth, H = window.innerHeight;
+5313-  const wide = W>=900 && W>H*1.15;
+5314-  g.classList.toggle("wide", wide);
+5315-  let z = wide ? Math.min(W/1150, H/720) : (W>=700 ? Math.min(W/640, H/880) : 1);
+5316-  z = Math.max(1, Math.min(z, 1.9));
+5317-  g.style.zoom = z === 1 ? "" : String(z);
+5318-  g.style.height = z === 1 ? "" : (H/z) + "px";
+5319-}
+5320-window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
+5321-if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ if(screen==="game") syncBoard(true); });
+5322-if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>{ if(screen==="game") syncBoard(true); });
+5323-function revealCareerTab(){
+5324-  const row=app.querySelector(".career-tabs"), selected=row?.querySelector('[aria-pressed="true"]');
+5325-  if(row && selected){const a=row.getBoundingClientRect(), b=selected.getBoundingClientRect(); if(b.right>a.right) row.scrollLeft+=b.right-a.right; else if(b.left<a.left) row.scrollLeft-=a.left-b.left;}
+5326-}
+5327-function renderOnlineLobby(){
+5328-  const saved=savedOnline();
+5329-  app.innerHTML=`<div class="wrap narrow online-lobby">
+5330-    <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button></div>
+5331-    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online Multiplayer (Beta)</h1><div class="hint">Challenge your friends from anywhere.</div></div>
+5332-    ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
+5333-    <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
+5334-    <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
+5335-    </div>${dialog==="join"?onlineOverlay():sessionOverlay()}`;
+5336-}
+5337-let gpLoadTimer;
+5338-function render(){
+5339-  if(cam) setTimeout(camInfo, 0);
+5340-  if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
+5341-  lastScreen = screen;
+5342-  if(screen==="game" && match){
+5343-    renderGame();
+5344-    fitGame();
+5345-    fitScoreTags();
+5346-    syncBoard();
+5347-    callerCheck();
+5348-    deathCheck();
+5349-    halveCheck(); fxCheck();
+5350-    botLock(); botCheck();
+5351-    if(online && !match.over && !isMyTurn()){
+5352-      const dock = app.querySelector(".dock");
+5353-      if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg">Waiting for ${esc(whoName())}…</div>`); }
+5354-    }
+5355-  } else if(screen==="loading") {
+5356-    app.innerHTML = `<div class="gp-loading ${!prefs.anim||prefs.animReduced?"still":""}"><div class="gp-loading-logo"><img src="icon-192.png" alt=""></div><h1>Darts Scorer</h1><div class="gp-kicker">STAGING</div><div class="gp-loading-track" aria-hidden="true"></div><div role="status">Connecting to your clubhouse…</div><div id="gp-load-help" hidden><p class="hint">Taking longer than expected? Check your connection.</p><button type="button" class="secondary" data-act="gpRetry">Retry</button></div></div>`;
+5357-    clearTimeout(gpLoadTimer); gpLoadTimer=setTimeout(()=>{const el=document.getElementById("gp-load-help");if(screen==="loading"&&el)el.hidden=false;},12000);
+5358-  }
+5359-  else if(screen==="auth") renderAuth();
+5360-  else if(screen==="home" && profilesOn()) renderHome();
+5361-  else if(screen==="onlineLobby" && profilesOn()) renderOnlineLobby();
+5362-  else if(screen==="players" && profilesOn()) renderPlayers();
+5363-  else if(screen==="records" && profilesOn()) renderRecords();
+=== STICKY TARGET AND HISTORY STYLES ===
+299:.bigtarget{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px 10px;text-align:center;
+766:/* Column headers stay in place while the rounds scroll (below the sticky target banner, whose height JS puts in --bt-h). */
+767:.board .ht tr:first-child th,.board .hist tr:first-child th{position:sticky;top:var(--bt-h,0px);z-index:2;background:var(--bg)}
+768:.board.bt-free .bigtarget{position:relative}
+988:  .game[data-layout="c121"] .bigtarget {
+1179:.game[data-layout="c121"] .board:not(.bt-free) .bigtarget {
+1180:  position:sticky;
+1184:.game[data-layout="c121"] .board.bt-free .bigtarget {
+1282:  .game[data-layout="c121"] .board.bt-free {
+1283:    scroll-padding-top:0;
+1347:  .game .bigtarget[data-compact-round] {
+1355:  .game .bigtarget[data-compact-round] .bt-label {
+1363:  .game .bigtarget[data-compact-round] .bt-val {
+1371:  .game .bigtarget[data-compact-round] .bt-sub {
+1379:  .game .board:has(.bigtarget[data-compact-round]) .ht td,
+1380:  .game .board:has(.bigtarget[data-compact-round]) .ht th {
+1395:  html[data-keypad] .game:has(.bigtarget[data-compact-round]) > .hdr {
+1400:  html[data-keypad] .game:has(.bigtarget[data-compact-round]) .nmbar {
+1406:  html[data-keypad] .game:has(.bigtarget[data-compact-round]) .scorebox {
+1412:  html[data-keypad] .game:has(.bigtarget[data-compact-round]) .scorebox > .big {
+1417:  html[data-keypad] .game:has(.bigtarget[data-compact-round]) .scorebox > .stk {
+1423:  .game:has(.bigtarget[data-compact-round]) .dock {
+1429:  .game:has(.bigtarget[data-compact-round]) .throwing {
+1436:  .game:has(.bigtarget[data-compact-round]) .throwing .tname {
+1440:  .game:has(.bigtarget[data-compact-round]) .calcline.reverse-hint,
+1441:  .game:has(.bigtarget[data-compact-round]) .calcline.reverse-expression {
+1448:  .game:has(.bigtarget[data-compact-round]) .entry,
+1449:  .game:has(.bigtarget[data-compact-round]) .pad {
+1453:  .game:has(.bigtarget[data-compact-round]) .pad.np button,
+1454:  .game:has(.bigtarget[data-compact-round]) .pad.p3 button {
+5235:  const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
+5248:  b.classList.toggle("bt-free", free);
+5250:  b.style.setProperty("--bt-h", btH + "px");
+5270:    roundBoard.classList.contains("bt-free")
+5278:      '.game[data-layout="c121"] .board.bt-free'
+5293:  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+=== ADVANCED TEST RUNNER ===
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+root = Path.home() / "darts-security-testing"
+script = root / "tests/phase2/phase2_client.py"
+sys.path.insert(0, str(script.parent))
+
+import phase2_client as p
+from playwright.sync_api import sync_playwright
+
+built = Path.home() / "darts-small-screen-testing"
+html = (built / "index.html").read_text()
+
+assert "--sec-dialog-zoom" not in html
+assert "SEC dialog sizing trial" not in html
+
+games = [("c121", "121 Ladder")]
+
+sizes = [(320,568), (360,640)]
+styles = ["classic", "metallic", "arcade", "tournament"]
+text_sizes = ["normal", "large", "xl"]
+
+out = Path.home() / "darts-small-screen-v1-6-results"
+out.mkdir(parents=True, exist_ok=True)
+
+ns = "demo-darts"
+p.set_rules(ns, "final")
+
+measure = """() => {
+    const game = document.querySelector(".game");
+    const dock = game?.querySelector(".dock");
+    const banner = document.querySelector(
+        "#sec-environment-banner"
+    );
+
+    if (!game || !dock) {
+        return {error: "Missing gameplay, dock or banner"};
+    }
+
+    const gr = game.getBoundingClientRect();
+    const br = banner ? banner.getBoundingClientRect() : {bottom: 0, height: 0};
+    const buttons = [...dock.querySelectorAll("button")]
+        .filter(b => b.getBoundingClientRect().width > 0
+                  && b.getBoundingClientRect().height > 0);
+
+    const clipped = [];
+
+    for (const b of buttons) {
+        const r = b.getBoundingClientRect();
+        let top = Math.max(br.bottom, gr.top, 0);
+        let bottom = Math.min(innerHeight, gr.bottom);
+        let left = Math.max(0, gr.left);
+        let right = Math.min(innerWidth, gr.right);
+
+        for (let a = b.parentElement; a; a = a.parentElement) {
+            const c = getComputedStyle(a);
+            const ar = a.getBoundingClientRect();
+
+            if (/hidden|clip|auto|scroll/.test(c.overflowY)) {
+                top = Math.max(top, ar.top);
+                bottom = Math.min(bottom, ar.bottom);
+            }
+            if (/hidden|clip|auto|scroll/.test(c.overflowX)) {
+                left = Math.max(left, ar.left);
+                right = Math.min(right, ar.right);
+            }
+        }
+
+        const loss = Math.max(
+            0, top-r.top, r.bottom-bottom,
+            left-r.left, r.right-right
+        );
+
+        if (loss > 1) {
+            clipped.push({
+                button: b.textContent.trim(),
+                pixels: Math.round(loss*10)/10
+            });
+        }
+    }
+
+    return {
+        zoom: getComputedStyle(game).zoom,
+        gameBottom: gr.bottom,
+        viewportHeight: innerHeight,
+        bannerHeight: br.height,
+        buttons: buttons.length,
+        gameHeight: gr.height,
+        dockHeight: dock.getBoundingClientRect().height,
+        sections: [...game.children].map(el => ({
+            name: el.className,
+            height: Math.round(el.getBoundingClientRect().height),
+            scrollHeight: el.scrollHeight,
+            clientHeight: el.clientHeight
+        })),
+        minButtonHeight: buttons.length
+            ? Math.round(Math.min(...buttons.map(
+                b => b.getBoundingClientRect().height)))
+            : 0,
+        clipped: clipped
+    };
+}"""
+
+extra_measure = '\n() => {\n    const game = document.querySelector(".game");\n    const dock = game.querySelector(".dock");\n    const problems = [];\n    const targets = [...game.querySelectorAll(".board .cnum, .board .cmod")];\n    const buttons = [...dock.querySelectorAll("button")];\n\n    function visible(b) {\n        const r = b.getBoundingClientRect();\n        const c = getComputedStyle(b);\n        return r.width > 0 && r.height > 0\n            && c.visibility !== "hidden"\n            && c.display !== "none";\n    }\n\n    function inspect(b, minimum, group) {\n        const r = b.getBoundingClientRect();\n        const label = b.textContent.trim();\n        if (r.width < minimum-0.5 || r.height < minimum-0.5) {\n            problems.push({\n                type:"small-target", group, label,\n                width:Math.round(r.width*10)/10,\n                height:Math.round(r.height*10)/10\n            });\n        }\n\n        if (!b.disabled) {\n            const hit = document.elementFromPoint(\n                r.left+r.width/2,\n                r.top+r.height/2\n            );\n            if (!hit || !b.contains(hit)) {\n                problems.push({\n                    type:"obstructed", group, label\n                });\n            }\n        }\n    }\n\n    for (const b of buttons.filter(visible)) {\n        inspect(b,44,"dock");\n    }\n\n    const board = game.querySelector(".board");\n    const originalScroll = board.scrollTop;\n\n    for (const b of targets.filter(visible)) {\n        b.scrollIntoView({block:"nearest",inline:"nearest"});\n        inspect(b,44,"cricket");\n    }\n\n    board.scrollTop = originalScroll;\n\n    return {\n        style:document.documentElement.dataset.keypad,\n        textScale:document.documentElement.style.getPropertyValue("--ts"),\n        cricketTargets:targets.length,\n        problems\n    };\n}\n'
+
+
+passed = 0
+total = 0
+
+with tempfile.TemporaryDirectory() as tmp:
+    site = Path(tmp)
+    p.build_site(str(site), lambda f: (built / f).read_bytes(), ns)
+    server = p.serve(str(site))
+
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(
+                executable_path=os.environ.get("CHROME"),
+                headless=True
+            )
+
+            for w,h in [(320,568),(640,360)]:
+                d = p.Dev(browser, f"functional-{w}")
+                d.pg.set_viewport_size({"width":w,"height":h})
+                d.open(p.ORIG+"/index.html").auth(
+                    f"functional-{w}@example.com",
+                    "Functional Tester"
+                )
+
+                def click(selector):
+                    d.pg.locator(selector).first.click(timeout=5000)
+
+                def enter(value):
+                    for digit in str(value):
+                        click(f'[data-digit="{digit}"]')
+                    click('[data-act="enter"]')
+
+                def state(expr):
+                    return d.E(expr)
+
+                def check(label, condition):
+                    global passed,total
+                    total += 1
+                    passed += int(bool(condition))
+                    print("PASS" if condition else "FAIL",
+                          w,h,style,label,flush=True)
+
+                def start(game):
+                    d.E(
+                        "mode='local';online=null;dialog=null;"
+                        f"settings.game='{game}';"
+                        "settings.players=['Player A','Player B'];"
+                        "settings.links=[null,null];"
+                        "settings.pids=[null,null];"
+                        "settings.bot=0;settings.teams='0';"
+                        "settings.firstThrow='0';"
+                        "settings.legs=1;settings.sets=1;"
+                        "settings.inMode='straight';"
+                        "settings.outMode='double';"
+                        "settings.coAttempts=10;settings.points=true;settings.lives=3;settings.shRounds=20;"
+                        "prefs.hints=true;prefs.finAsk=false;"
+                        "prefs.ddAsk=false;"
+                        "startMatch();"
+                    )
+                    d.pg.wait_for_selector(".game .dock")
+
+                for style in ["classic","metallic","arcade","tournament"]:
+                    d.E(
+                        f"prefs.keypadStyle='{style}';"
+                        "prefs.textSize='xl';applyPrefs();"
+                    )
+
+
+
+                    def visibility(game,round_index):
+                        result = d.pg.evaluate("""
+                            () => {
+                                const b=document.querySelector(".game .board");
+                                const cur=b.querySelector("#hcur");
+                                const next=cur?.nextElementSibling;
+                                const target=b.querySelector(".bigtarget");
+                                const br=b.getBoundingClientRect();
+                                const tr=target?.getBoundingClientRect();
+
+                                function visible(el,row=false){
+                                    if(!el) return null;
+                                    const r=el.getBoundingClientRect();
+                                    let top=Math.max(br.top,0);
+                                    if(row){
+                                        const th=b.querySelector("tr:first-child th");
+                                        if(th){
+                                            const hr=th.getBoundingClientRect();
+                                            if(hr.top<=r.top) top=Math.max(top,hr.bottom);
+                                        }
+                                        if(tr && tr.top<=r.top)
+                                            top=Math.max(top,tr.bottom);
+                                    }
+                                    return r.top>=top-1 &&
+                                           r.bottom<=Math.min(br.bottom,innerHeight)+1;
+                                }
+
+                                return {
+                                    target:visible(target),
+                                    current:visible(cur,true),
+                                    next:visible(next,true),
+                                    boardHeight:b.clientHeight,
+                                    scrollTop:b.scrollTop
+                                };
+                            }
+                        """)
+                        print("TARGET VISIBILITY",game,round_index,
+                              result,flush=True)
+
+                    start("halveit")
+
+                    rounds = [
+                        20,"EVEN",19,"ODD",18,"TRIPLE",
+                        17,"DOUBLE",16,"CHOICE",15,"BULL"
+                    ]
+
+                    for r,t in enumerate(rounds):
+                        check(f"Halve-It round {r+1} target",
+                              state("match.leg.round")==r and
+                              d.pg.locator(".bt-val").inner_text()==str(t))
+
+                        visibility("halveit",r+1)
+                        if t in (20,"EVEN","ODD","TRIPLE","DOUBLE","CHOICE","BULL"):
+                            folder = Path.home() / "darts-small-screen-v1-9-visuals"
+                            folder.mkdir(exist_ok=True)
+                            d.pg.screenshot(path=str(
+                                folder / f"{w}x{h}-{style}-{t}.png"
+                            ))
+
+
+                        for player in range(2):
+                            who = state("match.cur")
+                            before = state(f"match.leg.p[{who}].total")
+
+                            if t=="EVEN":
+                                enter(60)
+                                score=60
+                            elif t=="ODD":
+                                enter(45)
+                                score=45
+                            else:
+                                if t=="TRIPLE":
+                                    n,m=20,3
+                                elif t=="DOUBLE":
+                                    n,m=20,2
+                                elif t=="CHOICE":
+                                    click('[data-ch="20"]')
+                                    n,m=20,3
+                                elif t=="BULL":
+                                    n,m=25,2
+                                else:
+                                    n,m=t,3
+
+                                click(f'[data-hd="{n}"][data-hmm="{m}"]')
+                                click('[data-act="crest"]')
+                                score=n*m
+
+                            check(f"Halve-It {t} player {who+1} scoring",
+                                  state(f"match.leg.p[{who}].total")==before+score)
+
+                    check("Halve-It full game completion",
+                          state("!!match.over && match.over.type==='match'"))
+
+                    start("shanghai")
+
+                    for r in range(20):
+                        check(f"Shanghai round {r+1} target",
+                              state("match.leg.round")==r and
+                              d.pg.locator(".bt-val").inner_text()==str(r+1))
+
+                        visibility("shanghai",r+1)
+
+                        for player in range(2):
+                            who=state("match.cur")
+                            before=state(f"match.leg.p[{who}].total")
+
+                            click(f'[data-rg="{r+1}"][data-m="3"]')
+                            click('[data-act="crest"]')
+
+                            check(f"Shanghai round {r+1} player {who+1}",
+                                  state(f"match.leg.p[{who}].total")==before+3*(r+1))
+
+                    check("Shanghai full game completion",
+                          state("!!match.over && match.over.type==='match'"))
+
+                print("JAVASCRIPT ERRORS:",d.errs,flush=True)
+                if d.errs:
+                    raise RuntimeError("Browser JavaScript errors")
+                d.ctx.close()
+
+            browser.close()
+    finally:
+        server.shutdown()
+
+print(f"FUNCTIONAL TOTAL: {passed}/{total} PASS")
+sys.exit(0 if passed==total==784 else 1)
+=== DIFF INTEGRITY ===
+ index.html | 720 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 718 insertions(+), 2 deletions(-)

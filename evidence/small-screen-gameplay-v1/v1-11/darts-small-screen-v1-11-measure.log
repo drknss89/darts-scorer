@@ -1,0 +1,1057 @@
+DIAGNOSTIC RUNNER CREATED: /home/rknox/darts-small-screen-v1-11-measure.py
+(node:73460) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: python3 /home/rknox/darts-small-screen-v1-11-measure.py
+PASS 320 568 classic Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 256, 'dimensions': {'board': 256, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 186.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 classic Halve-It 20 player 1 scoring
+PASS 320 568 classic Halve-It 20 player 2 scoring
+PASS 320 568 classic Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': False, 'next': False, 'boardHeight': 127, 'dimensions': {'board': 127, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 57.7, 'deficit': 8.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 45}
+PASS 320 568 classic Halve-It EVEN player 1 scoring
+PASS 320 568 classic Halve-It EVEN player 2 scoring
+PASS 320 568 classic Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 256, 'dimensions': {'board': 256, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 186.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 45}
+PASS 320 568 classic Halve-It 19 player 1 scoring
+PASS 320 568 classic Halve-It 19 player 2 scoring
+PASS 320 568 classic Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': False, 'next': False, 'boardHeight': 127, 'dimensions': {'board': 127, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 57.7, 'deficit': 8.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 138}
+PASS 320 568 classic Halve-It ODD player 1 scoring
+PASS 320 568 classic Halve-It ODD player 2 scoring
+PASS 320 568 classic Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 256, 'dimensions': {'board': 256, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 186.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 138}
+PASS 320 568 classic Halve-It 18 player 1 scoring
+PASS 320 568 classic Halve-It 18 player 2 scoring
+PASS 320 568 classic Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': False, 'boardHeight': 150, 'dimensions': {'board': 150, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 80.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 216}
+PASS 320 568 classic Halve-It TRIPLE player 1 scoring
+PASS 320 568 classic Halve-It TRIPLE player 2 scoring
+PASS 320 568 classic Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 256, 'dimensions': {'board': 256, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 186.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 216}
+PASS 320 568 classic Halve-It 17 player 1 scoring
+PASS 320 568 classic Halve-It 17 player 2 scoring
+PASS 320 568 classic Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': False, 'next': False, 'boardHeight': 104, 'dimensions': {'board': 104, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 34.7, 'deficit': 31.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 324}
+PASS 320 568 classic Halve-It DOUBLE player 1 scoring
+PASS 320 568 classic Halve-It DOUBLE player 2 scoring
+PASS 320 568 classic Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 256, 'dimensions': {'board': 256, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 186.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 324}
+PASS 320 568 classic Halve-It 16 player 1 scoring
+PASS 320 568 classic Halve-It 16 player 2 scoring
+PASS 320 568 classic Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': False, 'next': False, 'boardHeight': 104, 'dimensions': {'board': 104, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 34.7, 'deficit': 31.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 418}
+PASS 320 568 classic Halve-It CHOICE player 1 scoring
+PASS 320 568 classic Halve-It CHOICE player 2 scoring
+PASS 320 568 classic Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 256, 'dimensions': {'board': 256, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 186.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 371}
+PASS 320 568 classic Halve-It 15 player 1 scoring
+PASS 320 568 classic Halve-It 15 player 2 scoring
+PASS 320 568 classic Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 256, 'dimensions': {'board': 256, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 186.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 390}
+PASS 320 568 classic Halve-It BULL player 1 scoring
+PASS 320 568 classic Halve-It BULL player 2 scoring
+PASS 320 568 classic Halve-It full game completion
+PASS 320 568 classic Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 classic Shanghai round 1 player 1
+PASS 320 568 classic Shanghai round 1 player 2
+PASS 320 568 classic Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 classic Shanghai round 2 player 1
+PASS 320 568 classic Shanghai round 2 player 2
+PASS 320 568 classic Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 classic Shanghai round 3 player 1
+PASS 320 568 classic Shanghai round 3 player 2
+PASS 320 568 classic Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 23}
+PASS 320 568 classic Shanghai round 4 player 1
+PASS 320 568 classic Shanghai round 4 player 2
+PASS 320 568 classic Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 70}
+PASS 320 568 classic Shanghai round 5 player 1
+PASS 320 568 classic Shanghai round 5 player 2
+PASS 320 568 classic Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 116}
+PASS 320 568 classic Shanghai round 6 player 1
+PASS 320 568 classic Shanghai round 6 player 2
+PASS 320 568 classic Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 163}
+PASS 320 568 classic Shanghai round 7 player 1
+PASS 320 568 classic Shanghai round 7 player 2
+PASS 320 568 classic Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 209}
+PASS 320 568 classic Shanghai round 8 player 1
+PASS 320 568 classic Shanghai round 8 player 2
+PASS 320 568 classic Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 256}
+PASS 320 568 classic Shanghai round 9 player 1
+PASS 320 568 classic Shanghai round 9 player 2
+PASS 320 568 classic Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 303}
+PASS 320 568 classic Shanghai round 10 player 1
+PASS 320 568 classic Shanghai round 10 player 2
+PASS 320 568 classic Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 349}
+PASS 320 568 classic Shanghai round 11 player 1
+PASS 320 568 classic Shanghai round 11 player 2
+PASS 320 568 classic Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 396}
+PASS 320 568 classic Shanghai round 12 player 1
+PASS 320 568 classic Shanghai round 12 player 2
+PASS 320 568 classic Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 442}
+PASS 320 568 classic Shanghai round 13 player 1
+PASS 320 568 classic Shanghai round 13 player 2
+PASS 320 568 classic Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 489}
+PASS 320 568 classic Shanghai round 14 player 1
+PASS 320 568 classic Shanghai round 14 player 2
+PASS 320 568 classic Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 536}
+PASS 320 568 classic Shanghai round 15 player 1
+PASS 320 568 classic Shanghai round 15 player 2
+PASS 320 568 classic Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 582}
+PASS 320 568 classic Shanghai round 16 player 1
+PASS 320 568 classic Shanghai round 16 player 2
+PASS 320 568 classic Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 629}
+PASS 320 568 classic Shanghai round 17 player 1
+PASS 320 568 classic Shanghai round 17 player 2
+PASS 320 568 classic Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 675}
+PASS 320 568 classic Shanghai round 18 player 1
+PASS 320 568 classic Shanghai round 18 player 2
+PASS 320 568 classic Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 722}
+PASS 320 568 classic Shanghai round 19 player 1
+PASS 320 568 classic Shanghai round 19 player 2
+PASS 320 568 classic Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 278, 'dimensions': {'board': 278, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 208.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 740}
+PASS 320 568 classic Shanghai round 20 player 1
+PASS 320 568 classic Shanghai round 20 player 2
+PASS 320 568 classic Shanghai full game completion
+PASS 320 568 metallic Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 metallic Halve-It 20 player 1 scoring
+PASS 320 568 metallic Halve-It 20 player 2 scoring
+PASS 320 568 metallic Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': False, 'next': False, 'boardHeight': 128, 'dimensions': {'board': 128, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 58.7, 'deficit': 7.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 45}
+PASS 320 568 metallic Halve-It EVEN player 1 scoring
+PASS 320 568 metallic Halve-It EVEN player 2 scoring
+PASS 320 568 metallic Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 45}
+PASS 320 568 metallic Halve-It 19 player 1 scoring
+PASS 320 568 metallic Halve-It 19 player 2 scoring
+PASS 320 568 metallic Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': False, 'next': False, 'boardHeight': 128, 'dimensions': {'board': 128, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 58.7, 'deficit': 7.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 138}
+PASS 320 568 metallic Halve-It ODD player 1 scoring
+PASS 320 568 metallic Halve-It ODD player 2 scoring
+PASS 320 568 metallic Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 138}
+PASS 320 568 metallic Halve-It 18 player 1 scoring
+PASS 320 568 metallic Halve-It 18 player 2 scoring
+PASS 320 568 metallic Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': False, 'boardHeight': 151, 'dimensions': {'board': 151, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 81.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 215}
+PASS 320 568 metallic Halve-It TRIPLE player 1 scoring
+PASS 320 568 metallic Halve-It TRIPLE player 2 scoring
+PASS 320 568 metallic Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 215}
+PASS 320 568 metallic Halve-It 17 player 1 scoring
+PASS 320 568 metallic Halve-It 17 player 2 scoring
+PASS 320 568 metallic Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': False, 'next': False, 'boardHeight': 105, 'dimensions': {'board': 105, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 35.7, 'deficit': 30.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 324}
+PASS 320 568 metallic Halve-It DOUBLE player 1 scoring
+PASS 320 568 metallic Halve-It DOUBLE player 2 scoring
+PASS 320 568 metallic Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 324}
+PASS 320 568 metallic Halve-It 16 player 1 scoring
+PASS 320 568 metallic Halve-It 16 player 2 scoring
+PASS 320 568 metallic Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': False, 'next': False, 'boardHeight': 105, 'dimensions': {'board': 105, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 35.7, 'deficit': 30.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 418}
+PASS 320 568 metallic Halve-It CHOICE player 1 scoring
+PASS 320 568 metallic Halve-It CHOICE player 2 scoring
+PASS 320 568 metallic Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 370}
+PASS 320 568 metallic Halve-It 15 player 1 scoring
+PASS 320 568 metallic Halve-It 15 player 2 scoring
+PASS 320 568 metallic Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 389}
+PASS 320 568 metallic Halve-It BULL player 1 scoring
+PASS 320 568 metallic Halve-It BULL player 2 scoring
+PASS 320 568 metallic Halve-It full game completion
+PASS 320 568 metallic Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 metallic Shanghai round 1 player 1
+PASS 320 568 metallic Shanghai round 1 player 2
+PASS 320 568 metallic Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 metallic Shanghai round 2 player 1
+PASS 320 568 metallic Shanghai round 2 player 2
+PASS 320 568 metallic Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 metallic Shanghai round 3 player 1
+PASS 320 568 metallic Shanghai round 3 player 2
+PASS 320 568 metallic Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 27}
+PASS 320 568 metallic Shanghai round 4 player 1
+PASS 320 568 metallic Shanghai round 4 player 2
+PASS 320 568 metallic Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 74}
+PASS 320 568 metallic Shanghai round 5 player 1
+PASS 320 568 metallic Shanghai round 5 player 2
+PASS 320 568 metallic Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 121}
+PASS 320 568 metallic Shanghai round 6 player 1
+PASS 320 568 metallic Shanghai round 6 player 2
+PASS 320 568 metallic Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 167}
+PASS 320 568 metallic Shanghai round 7 player 1
+PASS 320 568 metallic Shanghai round 7 player 2
+PASS 320 568 metallic Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 214}
+PASS 320 568 metallic Shanghai round 8 player 1
+PASS 320 568 metallic Shanghai round 8 player 2
+PASS 320 568 metallic Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 260}
+PASS 320 568 metallic Shanghai round 9 player 1
+PASS 320 568 metallic Shanghai round 9 player 2
+PASS 320 568 metallic Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 307}
+PASS 320 568 metallic Shanghai round 10 player 1
+PASS 320 568 metallic Shanghai round 10 player 2
+PASS 320 568 metallic Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 353}
+PASS 320 568 metallic Shanghai round 11 player 1
+PASS 320 568 metallic Shanghai round 11 player 2
+PASS 320 568 metallic Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 400}
+PASS 320 568 metallic Shanghai round 12 player 1
+PASS 320 568 metallic Shanghai round 12 player 2
+PASS 320 568 metallic Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 447}
+PASS 320 568 metallic Shanghai round 13 player 1
+PASS 320 568 metallic Shanghai round 13 player 2
+PASS 320 568 metallic Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 493}
+PASS 320 568 metallic Shanghai round 14 player 1
+PASS 320 568 metallic Shanghai round 14 player 2
+PASS 320 568 metallic Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 540}
+PASS 320 568 metallic Shanghai round 15 player 1
+PASS 320 568 metallic Shanghai round 15 player 2
+PASS 320 568 metallic Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 586}
+PASS 320 568 metallic Shanghai round 16 player 1
+PASS 320 568 metallic Shanghai round 16 player 2
+PASS 320 568 metallic Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 633}
+PASS 320 568 metallic Shanghai round 17 player 1
+PASS 320 568 metallic Shanghai round 17 player 2
+PASS 320 568 metallic Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 680}
+PASS 320 568 metallic Shanghai round 18 player 1
+PASS 320 568 metallic Shanghai round 18 player 2
+PASS 320 568 metallic Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 726}
+PASS 320 568 metallic Shanghai round 19 player 1
+PASS 320 568 metallic Shanghai round 19 player 2
+PASS 320 568 metallic Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 744}
+PASS 320 568 metallic Shanghai round 20 player 1
+PASS 320 568 metallic Shanghai round 20 player 2
+PASS 320 568 metallic Shanghai full game completion
+PASS 320 568 arcade Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 arcade Halve-It 20 player 1 scoring
+PASS 320 568 arcade Halve-It 20 player 2 scoring
+PASS 320 568 arcade Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': False, 'next': False, 'boardHeight': 128, 'dimensions': {'board': 128, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 58.7, 'deficit': 7.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 45}
+PASS 320 568 arcade Halve-It EVEN player 1 scoring
+PASS 320 568 arcade Halve-It EVEN player 2 scoring
+PASS 320 568 arcade Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 45}
+PASS 320 568 arcade Halve-It 19 player 1 scoring
+PASS 320 568 arcade Halve-It 19 player 2 scoring
+PASS 320 568 arcade Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': False, 'next': False, 'boardHeight': 128, 'dimensions': {'board': 128, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 58.7, 'deficit': 7.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 138}
+PASS 320 568 arcade Halve-It ODD player 1 scoring
+PASS 320 568 arcade Halve-It ODD player 2 scoring
+PASS 320 568 arcade Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 138}
+PASS 320 568 arcade Halve-It 18 player 1 scoring
+PASS 320 568 arcade Halve-It 18 player 2 scoring
+PASS 320 568 arcade Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': False, 'boardHeight': 151, 'dimensions': {'board': 151, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 81.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 215}
+PASS 320 568 arcade Halve-It TRIPLE player 1 scoring
+PASS 320 568 arcade Halve-It TRIPLE player 2 scoring
+PASS 320 568 arcade Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 215}
+PASS 320 568 arcade Halve-It 17 player 1 scoring
+PASS 320 568 arcade Halve-It 17 player 2 scoring
+PASS 320 568 arcade Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': False, 'next': False, 'boardHeight': 105, 'dimensions': {'board': 105, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 35.7, 'deficit': 30.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 324}
+PASS 320 568 arcade Halve-It DOUBLE player 1 scoring
+PASS 320 568 arcade Halve-It DOUBLE player 2 scoring
+PASS 320 568 arcade Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 324}
+PASS 320 568 arcade Halve-It 16 player 1 scoring
+PASS 320 568 arcade Halve-It 16 player 2 scoring
+PASS 320 568 arcade Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': False, 'next': False, 'boardHeight': 105, 'dimensions': {'board': 105, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 35.7, 'deficit': 30.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 418}
+PASS 320 568 arcade Halve-It CHOICE player 1 scoring
+PASS 320 568 arcade Halve-It CHOICE player 2 scoring
+PASS 320 568 arcade Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 370}
+PASS 320 568 arcade Halve-It 15 player 1 scoring
+PASS 320 568 arcade Halve-It 15 player 2 scoring
+PASS 320 568 arcade Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 389}
+PASS 320 568 arcade Halve-It BULL player 1 scoring
+PASS 320 568 arcade Halve-It BULL player 2 scoring
+PASS 320 568 arcade Halve-It full game completion
+PASS 320 568 arcade Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 arcade Shanghai round 1 player 1
+PASS 320 568 arcade Shanghai round 1 player 2
+PASS 320 568 arcade Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 arcade Shanghai round 2 player 1
+PASS 320 568 arcade Shanghai round 2 player 2
+PASS 320 568 arcade Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 arcade Shanghai round 3 player 1
+PASS 320 568 arcade Shanghai round 3 player 2
+PASS 320 568 arcade Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 27}
+PASS 320 568 arcade Shanghai round 4 player 1
+PASS 320 568 arcade Shanghai round 4 player 2
+PASS 320 568 arcade Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 74}
+PASS 320 568 arcade Shanghai round 5 player 1
+PASS 320 568 arcade Shanghai round 5 player 2
+PASS 320 568 arcade Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 121}
+PASS 320 568 arcade Shanghai round 6 player 1
+PASS 320 568 arcade Shanghai round 6 player 2
+PASS 320 568 arcade Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 167}
+PASS 320 568 arcade Shanghai round 7 player 1
+PASS 320 568 arcade Shanghai round 7 player 2
+PASS 320 568 arcade Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 214}
+PASS 320 568 arcade Shanghai round 8 player 1
+PASS 320 568 arcade Shanghai round 8 player 2
+PASS 320 568 arcade Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 260}
+PASS 320 568 arcade Shanghai round 9 player 1
+PASS 320 568 arcade Shanghai round 9 player 2
+PASS 320 568 arcade Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 307}
+PASS 320 568 arcade Shanghai round 10 player 1
+PASS 320 568 arcade Shanghai round 10 player 2
+PASS 320 568 arcade Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 353}
+PASS 320 568 arcade Shanghai round 11 player 1
+PASS 320 568 arcade Shanghai round 11 player 2
+PASS 320 568 arcade Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 400}
+PASS 320 568 arcade Shanghai round 12 player 1
+PASS 320 568 arcade Shanghai round 12 player 2
+PASS 320 568 arcade Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 447}
+PASS 320 568 arcade Shanghai round 13 player 1
+PASS 320 568 arcade Shanghai round 13 player 2
+PASS 320 568 arcade Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 493}
+PASS 320 568 arcade Shanghai round 14 player 1
+PASS 320 568 arcade Shanghai round 14 player 2
+PASS 320 568 arcade Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 540}
+PASS 320 568 arcade Shanghai round 15 player 1
+PASS 320 568 arcade Shanghai round 15 player 2
+PASS 320 568 arcade Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 586}
+PASS 320 568 arcade Shanghai round 16 player 1
+PASS 320 568 arcade Shanghai round 16 player 2
+PASS 320 568 arcade Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 633}
+PASS 320 568 arcade Shanghai round 17 player 1
+PASS 320 568 arcade Shanghai round 17 player 2
+PASS 320 568 arcade Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 680}
+PASS 320 568 arcade Shanghai round 18 player 1
+PASS 320 568 arcade Shanghai round 18 player 2
+PASS 320 568 arcade Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 726}
+PASS 320 568 arcade Shanghai round 19 player 1
+PASS 320 568 arcade Shanghai round 19 player 2
+PASS 320 568 arcade Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 744}
+PASS 320 568 arcade Shanghai round 20 player 1
+PASS 320 568 arcade Shanghai round 20 player 2
+PASS 320 568 arcade Shanghai full game completion
+PASS 320 568 tournament Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 tournament Halve-It 20 player 1 scoring
+PASS 320 568 tournament Halve-It 20 player 2 scoring
+PASS 320 568 tournament Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': False, 'next': False, 'boardHeight': 128, 'dimensions': {'board': 128, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 58.7, 'deficit': 7.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 45}
+PASS 320 568 tournament Halve-It EVEN player 1 scoring
+PASS 320 568 tournament Halve-It EVEN player 2 scoring
+PASS 320 568 tournament Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 45}
+PASS 320 568 tournament Halve-It 19 player 1 scoring
+PASS 320 568 tournament Halve-It 19 player 2 scoring
+PASS 320 568 tournament Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': False, 'next': False, 'boardHeight': 128, 'dimensions': {'board': 128, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 58.7, 'deficit': 7.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 138}
+PASS 320 568 tournament Halve-It ODD player 1 scoring
+PASS 320 568 tournament Halve-It ODD player 2 scoring
+PASS 320 568 tournament Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 138}
+PASS 320 568 tournament Halve-It 18 player 1 scoring
+PASS 320 568 tournament Halve-It 18 player 2 scoring
+PASS 320 568 tournament Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': False, 'boardHeight': 151, 'dimensions': {'board': 151, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 81.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 215}
+PASS 320 568 tournament Halve-It TRIPLE player 1 scoring
+PASS 320 568 tournament Halve-It TRIPLE player 2 scoring
+PASS 320 568 tournament Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 215}
+PASS 320 568 tournament Halve-It 17 player 1 scoring
+PASS 320 568 tournament Halve-It 17 player 2 scoring
+PASS 320 568 tournament Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': False, 'next': False, 'boardHeight': 105, 'dimensions': {'board': 105, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 35.7, 'deficit': 30.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 324}
+PASS 320 568 tournament Halve-It DOUBLE player 1 scoring
+PASS 320 568 tournament Halve-It DOUBLE player 2 scoring
+PASS 320 568 tournament Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 324}
+PASS 320 568 tournament Halve-It 16 player 1 scoring
+PASS 320 568 tournament Halve-It 16 player 2 scoring
+PASS 320 568 tournament Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': False, 'next': False, 'boardHeight': 105, 'dimensions': {'board': 105, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 35.7, 'deficit': 30.1, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 418}
+PASS 320 568 tournament Halve-It CHOICE player 1 scoring
+PASS 320 568 tournament Halve-It CHOICE player 2 scoring
+PASS 320 568 tournament Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 370}
+PASS 320 568 tournament Halve-It 15 player 1 scoring
+PASS 320 568 tournament Halve-It 15 player 2 scoring
+PASS 320 568 tournament Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 257, 'dimensions': {'board': 257, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 187.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 389}
+PASS 320 568 tournament Halve-It BULL player 1 scoring
+PASS 320 568 tournament Halve-It BULL player 2 scoring
+PASS 320 568 tournament Halve-It full game completion
+PASS 320 568 tournament Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 tournament Shanghai round 1 player 1
+PASS 320 568 tournament Shanghai round 1 player 2
+PASS 320 568 tournament Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 tournament Shanghai round 2 player 1
+PASS 320 568 tournament Shanghai round 2 player 2
+PASS 320 568 tournament Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 320 568 tournament Shanghai round 3 player 1
+PASS 320 568 tournament Shanghai round 3 player 2
+PASS 320 568 tournament Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 27}
+PASS 320 568 tournament Shanghai round 4 player 1
+PASS 320 568 tournament Shanghai round 4 player 2
+PASS 320 568 tournament Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 74}
+PASS 320 568 tournament Shanghai round 5 player 1
+PASS 320 568 tournament Shanghai round 5 player 2
+PASS 320 568 tournament Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 121}
+PASS 320 568 tournament Shanghai round 6 player 1
+PASS 320 568 tournament Shanghai round 6 player 2
+PASS 320 568 tournament Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 167}
+PASS 320 568 tournament Shanghai round 7 player 1
+PASS 320 568 tournament Shanghai round 7 player 2
+PASS 320 568 tournament Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 214}
+PASS 320 568 tournament Shanghai round 8 player 1
+PASS 320 568 tournament Shanghai round 8 player 2
+PASS 320 568 tournament Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 260}
+PASS 320 568 tournament Shanghai round 9 player 1
+PASS 320 568 tournament Shanghai round 9 player 2
+PASS 320 568 tournament Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 307}
+PASS 320 568 tournament Shanghai round 10 player 1
+PASS 320 568 tournament Shanghai round 10 player 2
+PASS 320 568 tournament Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 353}
+PASS 320 568 tournament Shanghai round 11 player 1
+PASS 320 568 tournament Shanghai round 11 player 2
+PASS 320 568 tournament Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 400}
+PASS 320 568 tournament Shanghai round 12 player 1
+PASS 320 568 tournament Shanghai round 12 player 2
+PASS 320 568 tournament Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 447}
+PASS 320 568 tournament Shanghai round 13 player 1
+PASS 320 568 tournament Shanghai round 13 player 2
+PASS 320 568 tournament Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 493}
+PASS 320 568 tournament Shanghai round 14 player 1
+PASS 320 568 tournament Shanghai round 14 player 2
+PASS 320 568 tournament Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 540}
+PASS 320 568 tournament Shanghai round 15 player 1
+PASS 320 568 tournament Shanghai round 15 player 2
+PASS 320 568 tournament Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 586}
+PASS 320 568 tournament Shanghai round 16 player 1
+PASS 320 568 tournament Shanghai round 16 player 2
+PASS 320 568 tournament Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 633}
+PASS 320 568 tournament Shanghai round 17 player 1
+PASS 320 568 tournament Shanghai round 17 player 2
+PASS 320 568 tournament Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 680}
+PASS 320 568 tournament Shanghai round 18 player 1
+PASS 320 568 tournament Shanghai round 18 player 2
+PASS 320 568 tournament Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 726}
+PASS 320 568 tournament Shanghai round 19 player 1
+PASS 320 568 tournament Shanghai round 19 player 2
+PASS 320 568 tournament Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 274, 'dimensions': {'board': 274, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 204.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 744}
+PASS 320 568 tournament Shanghai round 20 player 1
+PASS 320 568 tournament Shanghai round 20 player 2
+PASS 320 568 tournament Shanghai full game completion
+JAVASCRIPT ERRORS: []
+PASS 640 360 classic Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 classic Halve-It 20 player 1 scoring
+PASS 640 360 classic Halve-It 20 player 2 scoring
+PASS 640 360 classic Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 8}
+PASS 640 360 classic Halve-It EVEN player 1 scoring
+PASS 640 360 classic Halve-It EVEN player 2 scoring
+PASS 640 360 classic Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 55}
+PASS 640 360 classic Halve-It 19 player 1 scoring
+PASS 640 360 classic Halve-It 19 player 2 scoring
+PASS 640 360 classic Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 101}
+PASS 640 360 classic Halve-It ODD player 1 scoring
+PASS 640 360 classic Halve-It ODD player 2 scoring
+PASS 640 360 classic Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 148}
+PASS 640 360 classic Halve-It 18 player 1 scoring
+PASS 640 360 classic Halve-It 18 player 2 scoring
+PASS 640 360 classic Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 195}
+PASS 640 360 classic Halve-It TRIPLE player 1 scoring
+PASS 640 360 classic Halve-It TRIPLE player 2 scoring
+PASS 640 360 classic Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 241}
+PASS 640 360 classic Halve-It 17 player 1 scoring
+PASS 640 360 classic Halve-It 17 player 2 scoring
+PASS 640 360 classic Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 288}
+PASS 640 360 classic Halve-It DOUBLE player 1 scoring
+PASS 640 360 classic Halve-It DOUBLE player 2 scoring
+PASS 640 360 classic Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 334}
+PASS 640 360 classic Halve-It 16 player 1 scoring
+PASS 640 360 classic Halve-It 16 player 2 scoring
+PASS 640 360 classic Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 381}
+PASS 640 360 classic Halve-It CHOICE player 1 scoring
+PASS 640 360 classic Halve-It CHOICE player 2 scoring
+PASS 640 360 classic Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 427}
+PASS 640 360 classic Halve-It 15 player 1 scoring
+PASS 640 360 classic Halve-It 15 player 2 scoring
+PASS 640 360 classic Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 200, 'dimensions': {'board': 200, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 130.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 446}
+PASS 640 360 classic Halve-It BULL player 1 scoring
+PASS 640 360 classic Halve-It BULL player 2 scoring
+PASS 640 360 classic Halve-It full game completion
+PASS 640 360 classic Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 222, 'dimensions': {'board': 222, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 152.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 classic Shanghai round 1 player 1
+PASS 640 360 classic Shanghai round 1 player 2
+PASS 640 360 classic Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 222, 'dimensions': {'board': 222, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 152.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 classic Shanghai round 2 player 1
+PASS 640 360 classic Shanghai round 2 player 2
+PASS 640 360 classic Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 222, 'dimensions': {'board': 222, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 152.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 33}
+PASS 640 360 classic Shanghai round 3 player 1
+PASS 640 360 classic Shanghai round 3 player 2
+PASS 640 360 classic Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 222, 'dimensions': {'board': 222, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 152.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 79}
+PASS 640 360 classic Shanghai round 4 player 1
+PASS 640 360 classic Shanghai round 4 player 2
+PASS 640 360 classic Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 222, 'dimensions': {'board': 222, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 152.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 126}
+PASS 640 360 classic Shanghai round 5 player 1
+PASS 640 360 classic Shanghai round 5 player 2
+PASS 640 360 classic Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 222, 'dimensions': {'board': 222, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 152.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 173}
+PASS 640 360 classic Shanghai round 6 player 1
+PASS 640 360 classic Shanghai round 6 player 2
+PASS 640 360 classic Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 222, 'dimensions': {'board': 222, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 152.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 219}
+PASS 640 360 classic Shanghai round 7 player 1
+PASS 640 360 classic Shanghai round 7 player 2
+PASS 640 360 classic Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 222, 'dimensions': {'board': 222, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 152.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 266}
+PASS 640 360 classic Shanghai round 8 player 1
+PASS 640 360 classic Shanghai round 8 player 2
+PASS 640 360 classic Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 317}
+PASS 640 360 classic Shanghai round 9 player 1
+PASS 640 360 classic Shanghai round 9 player 2
+PASS 640 360 classic Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 363}
+PASS 640 360 classic Shanghai round 10 player 1
+PASS 640 360 classic Shanghai round 10 player 2
+PASS 640 360 classic Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 410}
+PASS 640 360 classic Shanghai round 11 player 1
+PASS 640 360 classic Shanghai round 11 player 2
+PASS 640 360 classic Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 457}
+PASS 640 360 classic Shanghai round 12 player 1
+PASS 640 360 classic Shanghai round 12 player 2
+PASS 640 360 classic Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 503}
+PASS 640 360 classic Shanghai round 13 player 1
+PASS 640 360 classic Shanghai round 13 player 2
+PASS 640 360 classic Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 550}
+PASS 640 360 classic Shanghai round 14 player 1
+PASS 640 360 classic Shanghai round 14 player 2
+PASS 640 360 classic Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 596}
+PASS 640 360 classic Shanghai round 15 player 1
+PASS 640 360 classic Shanghai round 15 player 2
+PASS 640 360 classic Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 643}
+PASS 640 360 classic Shanghai round 16 player 1
+PASS 640 360 classic Shanghai round 16 player 2
+PASS 640 360 classic Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 690}
+PASS 640 360 classic Shanghai round 17 player 1
+PASS 640 360 classic Shanghai round 17 player 2
+PASS 640 360 classic Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 736}
+PASS 640 360 classic Shanghai round 18 player 1
+PASS 640 360 classic Shanghai round 18 player 2
+PASS 640 360 classic Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 783}
+PASS 640 360 classic Shanghai round 19 player 1
+PASS 640 360 classic Shanghai round 19 player 2
+PASS 640 360 classic Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 217, 'dimensions': {'board': 217, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 147.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 801}
+PASS 640 360 classic Shanghai round 20 player 1
+PASS 640 360 classic Shanghai round 20 player 2
+PASS 640 360 classic Shanghai full game completion
+PASS 640 360 metallic Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 202, 'dimensions': {'board': 202, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 132.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 metallic Halve-It 20 player 1 scoring
+PASS 640 360 metallic Halve-It 20 player 2 scoring
+PASS 640 360 metallic Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 202, 'dimensions': {'board': 202, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 132.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 6}
+PASS 640 360 metallic Halve-It EVEN player 1 scoring
+PASS 640 360 metallic Halve-It EVEN player 2 scoring
+PASS 640 360 metallic Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 81}
+PASS 640 360 metallic Halve-It 19 player 1 scoring
+PASS 640 360 metallic Halve-It 19 player 2 scoring
+PASS 640 360 metallic Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 127}
+PASS 640 360 metallic Halve-It ODD player 1 scoring
+PASS 640 360 metallic Halve-It ODD player 2 scoring
+PASS 640 360 metallic Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 174}
+PASS 640 360 metallic Halve-It 18 player 1 scoring
+PASS 640 360 metallic Halve-It 18 player 2 scoring
+PASS 640 360 metallic Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 220}
+PASS 640 360 metallic Halve-It TRIPLE player 1 scoring
+PASS 640 360 metallic Halve-It TRIPLE player 2 scoring
+PASS 640 360 metallic Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 267}
+PASS 640 360 metallic Halve-It 17 player 1 scoring
+PASS 640 360 metallic Halve-It 17 player 2 scoring
+PASS 640 360 metallic Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 313}
+PASS 640 360 metallic Halve-It DOUBLE player 1 scoring
+PASS 640 360 metallic Halve-It DOUBLE player 2 scoring
+PASS 640 360 metallic Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 360}
+PASS 640 360 metallic Halve-It 16 player 1 scoring
+PASS 640 360 metallic Halve-It 16 player 2 scoring
+PASS 640 360 metallic Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 407}
+PASS 640 360 metallic Halve-It CHOICE player 1 scoring
+PASS 640 360 metallic Halve-It CHOICE player 2 scoring
+PASS 640 360 metallic Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 453}
+PASS 640 360 metallic Halve-It 15 player 1 scoring
+PASS 640 360 metallic Halve-It 15 player 2 scoring
+PASS 640 360 metallic Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 472}
+PASS 640 360 metallic Halve-It BULL player 1 scoring
+PASS 640 360 metallic Halve-It BULL player 2 scoring
+PASS 640 360 metallic Halve-It full game completion
+PASS 640 360 metallic Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 metallic Shanghai round 1 player 1
+PASS 640 360 metallic Shanghai round 1 player 2
+PASS 640 360 metallic Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 metallic Shanghai round 2 player 1
+PASS 640 360 metallic Shanghai round 2 player 2
+PASS 640 360 metallic Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 37}
+PASS 640 360 metallic Shanghai round 3 player 1
+PASS 640 360 metallic Shanghai round 3 player 2
+PASS 640 360 metallic Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 84}
+PASS 640 360 metallic Shanghai round 4 player 1
+PASS 640 360 metallic Shanghai round 4 player 2
+PASS 640 360 metallic Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 130}
+PASS 640 360 metallic Shanghai round 5 player 1
+PASS 640 360 metallic Shanghai round 5 player 2
+PASS 640 360 metallic Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 177}
+PASS 640 360 metallic Shanghai round 6 player 1
+PASS 640 360 metallic Shanghai round 6 player 2
+PASS 640 360 metallic Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 223}
+PASS 640 360 metallic Shanghai round 7 player 1
+PASS 640 360 metallic Shanghai round 7 player 2
+PASS 640 360 metallic Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 270}
+PASS 640 360 metallic Shanghai round 8 player 1
+PASS 640 360 metallic Shanghai round 8 player 2
+PASS 640 360 metallic Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 344}
+PASS 640 360 metallic Shanghai round 9 player 1
+PASS 640 360 metallic Shanghai round 9 player 2
+PASS 640 360 metallic Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 391}
+PASS 640 360 metallic Shanghai round 10 player 1
+PASS 640 360 metallic Shanghai round 10 player 2
+PASS 640 360 metallic Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 438}
+PASS 640 360 metallic Shanghai round 11 player 1
+PASS 640 360 metallic Shanghai round 11 player 2
+PASS 640 360 metallic Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 484}
+PASS 640 360 metallic Shanghai round 12 player 1
+PASS 640 360 metallic Shanghai round 12 player 2
+PASS 640 360 metallic Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 531}
+PASS 640 360 metallic Shanghai round 13 player 1
+PASS 640 360 metallic Shanghai round 13 player 2
+PASS 640 360 metallic Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 577}
+PASS 640 360 metallic Shanghai round 14 player 1
+PASS 640 360 metallic Shanghai round 14 player 2
+PASS 640 360 metallic Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 624}
+PASS 640 360 metallic Shanghai round 15 player 1
+PASS 640 360 metallic Shanghai round 15 player 2
+PASS 640 360 metallic Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 670}
+PASS 640 360 metallic Shanghai round 16 player 1
+PASS 640 360 metallic Shanghai round 16 player 2
+PASS 640 360 metallic Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 717}
+PASS 640 360 metallic Shanghai round 17 player 1
+PASS 640 360 metallic Shanghai round 17 player 2
+PASS 640 360 metallic Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 764}
+PASS 640 360 metallic Shanghai round 18 player 1
+PASS 640 360 metallic Shanghai round 18 player 2
+PASS 640 360 metallic Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 810}
+PASS 640 360 metallic Shanghai round 19 player 1
+PASS 640 360 metallic Shanghai round 19 player 2
+PASS 640 360 metallic Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 828}
+PASS 640 360 metallic Shanghai round 20 player 1
+PASS 640 360 metallic Shanghai round 20 player 2
+PASS 640 360 metallic Shanghai full game completion
+PASS 640 360 arcade Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 202, 'dimensions': {'board': 202, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 132.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 arcade Halve-It 20 player 1 scoring
+PASS 640 360 arcade Halve-It 20 player 2 scoring
+PASS 640 360 arcade Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 202, 'dimensions': {'board': 202, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 132.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 6}
+PASS 640 360 arcade Halve-It EVEN player 1 scoring
+PASS 640 360 arcade Halve-It EVEN player 2 scoring
+PASS 640 360 arcade Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 81}
+PASS 640 360 arcade Halve-It 19 player 1 scoring
+PASS 640 360 arcade Halve-It 19 player 2 scoring
+PASS 640 360 arcade Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 127}
+PASS 640 360 arcade Halve-It ODD player 1 scoring
+PASS 640 360 arcade Halve-It ODD player 2 scoring
+PASS 640 360 arcade Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 174}
+PASS 640 360 arcade Halve-It 18 player 1 scoring
+PASS 640 360 arcade Halve-It 18 player 2 scoring
+PASS 640 360 arcade Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 220}
+PASS 640 360 arcade Halve-It TRIPLE player 1 scoring
+PASS 640 360 arcade Halve-It TRIPLE player 2 scoring
+PASS 640 360 arcade Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 267}
+PASS 640 360 arcade Halve-It 17 player 1 scoring
+PASS 640 360 arcade Halve-It 17 player 2 scoring
+PASS 640 360 arcade Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 313}
+PASS 640 360 arcade Halve-It DOUBLE player 1 scoring
+PASS 640 360 arcade Halve-It DOUBLE player 2 scoring
+PASS 640 360 arcade Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 360}
+PASS 640 360 arcade Halve-It 16 player 1 scoring
+PASS 640 360 arcade Halve-It 16 player 2 scoring
+PASS 640 360 arcade Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 407}
+PASS 640 360 arcade Halve-It CHOICE player 1 scoring
+PASS 640 360 arcade Halve-It CHOICE player 2 scoring
+PASS 640 360 arcade Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 453}
+PASS 640 360 arcade Halve-It 15 player 1 scoring
+PASS 640 360 arcade Halve-It 15 player 2 scoring
+PASS 640 360 arcade Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 472}
+PASS 640 360 arcade Halve-It BULL player 1 scoring
+PASS 640 360 arcade Halve-It BULL player 2 scoring
+PASS 640 360 arcade Halve-It full game completion
+PASS 640 360 arcade Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 arcade Shanghai round 1 player 1
+PASS 640 360 arcade Shanghai round 1 player 2
+PASS 640 360 arcade Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 arcade Shanghai round 2 player 1
+PASS 640 360 arcade Shanghai round 2 player 2
+PASS 640 360 arcade Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 37}
+PASS 640 360 arcade Shanghai round 3 player 1
+PASS 640 360 arcade Shanghai round 3 player 2
+PASS 640 360 arcade Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 84}
+PASS 640 360 arcade Shanghai round 4 player 1
+PASS 640 360 arcade Shanghai round 4 player 2
+PASS 640 360 arcade Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 130}
+PASS 640 360 arcade Shanghai round 5 player 1
+PASS 640 360 arcade Shanghai round 5 player 2
+PASS 640 360 arcade Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 177}
+PASS 640 360 arcade Shanghai round 6 player 1
+PASS 640 360 arcade Shanghai round 6 player 2
+PASS 640 360 arcade Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 223}
+PASS 640 360 arcade Shanghai round 7 player 1
+PASS 640 360 arcade Shanghai round 7 player 2
+PASS 640 360 arcade Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 270}
+PASS 640 360 arcade Shanghai round 8 player 1
+PASS 640 360 arcade Shanghai round 8 player 2
+PASS 640 360 arcade Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 344}
+PASS 640 360 arcade Shanghai round 9 player 1
+PASS 640 360 arcade Shanghai round 9 player 2
+PASS 640 360 arcade Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 391}
+PASS 640 360 arcade Shanghai round 10 player 1
+PASS 640 360 arcade Shanghai round 10 player 2
+PASS 640 360 arcade Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 438}
+PASS 640 360 arcade Shanghai round 11 player 1
+PASS 640 360 arcade Shanghai round 11 player 2
+PASS 640 360 arcade Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 484}
+PASS 640 360 arcade Shanghai round 12 player 1
+PASS 640 360 arcade Shanghai round 12 player 2
+PASS 640 360 arcade Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 531}
+PASS 640 360 arcade Shanghai round 13 player 1
+PASS 640 360 arcade Shanghai round 13 player 2
+PASS 640 360 arcade Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 577}
+PASS 640 360 arcade Shanghai round 14 player 1
+PASS 640 360 arcade Shanghai round 14 player 2
+PASS 640 360 arcade Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 624}
+PASS 640 360 arcade Shanghai round 15 player 1
+PASS 640 360 arcade Shanghai round 15 player 2
+PASS 640 360 arcade Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 670}
+PASS 640 360 arcade Shanghai round 16 player 1
+PASS 640 360 arcade Shanghai round 16 player 2
+PASS 640 360 arcade Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 717}
+PASS 640 360 arcade Shanghai round 17 player 1
+PASS 640 360 arcade Shanghai round 17 player 2
+PASS 640 360 arcade Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 764}
+PASS 640 360 arcade Shanghai round 18 player 1
+PASS 640 360 arcade Shanghai round 18 player 2
+PASS 640 360 arcade Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 810}
+PASS 640 360 arcade Shanghai round 19 player 1
+PASS 640 360 arcade Shanghai round 19 player 2
+PASS 640 360 arcade Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 828}
+PASS 640 360 arcade Shanghai round 20 player 1
+PASS 640 360 arcade Shanghai round 20 player 2
+PASS 640 360 arcade Shanghai full game completion
+PASS 640 360 tournament Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 202, 'dimensions': {'board': 202, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 132.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 tournament Halve-It 20 player 1 scoring
+PASS 640 360 tournament Halve-It 20 player 2 scoring
+PASS 640 360 tournament Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 202, 'dimensions': {'board': 202, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 132.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 6}
+PASS 640 360 tournament Halve-It EVEN player 1 scoring
+PASS 640 360 tournament Halve-It EVEN player 2 scoring
+PASS 640 360 tournament Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 81}
+PASS 640 360 tournament Halve-It 19 player 1 scoring
+PASS 640 360 tournament Halve-It 19 player 2 scoring
+PASS 640 360 tournament Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 127}
+PASS 640 360 tournament Halve-It ODD player 1 scoring
+PASS 640 360 tournament Halve-It ODD player 2 scoring
+PASS 640 360 tournament Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 174}
+PASS 640 360 tournament Halve-It 18 player 1 scoring
+PASS 640 360 tournament Halve-It 18 player 2 scoring
+PASS 640 360 tournament Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 220}
+PASS 640 360 tournament Halve-It TRIPLE player 1 scoring
+PASS 640 360 tournament Halve-It TRIPLE player 2 scoring
+PASS 640 360 tournament Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 267}
+PASS 640 360 tournament Halve-It 17 player 1 scoring
+PASS 640 360 tournament Halve-It 17 player 2 scoring
+PASS 640 360 tournament Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 313}
+PASS 640 360 tournament Halve-It DOUBLE player 1 scoring
+PASS 640 360 tournament Halve-It DOUBLE player 2 scoring
+PASS 640 360 tournament Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 360}
+PASS 640 360 tournament Halve-It 16 player 1 scoring
+PASS 640 360 tournament Halve-It 16 player 2 scoring
+PASS 640 360 tournament Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 407}
+PASS 640 360 tournament Halve-It CHOICE player 1 scoring
+PASS 640 360 tournament Halve-It CHOICE player 2 scoring
+PASS 640 360 tournament Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 453}
+PASS 640 360 tournament Halve-It 15 player 1 scoring
+PASS 640 360 tournament Halve-It 15 player 2 scoring
+PASS 640 360 tournament Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 174, 'dimensions': {'board': 174, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 104.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 472}
+PASS 640 360 tournament Halve-It BULL player 1 scoring
+PASS 640 360 tournament Halve-It BULL player 2 scoring
+PASS 640 360 tournament Halve-It full game completion
+PASS 640 360 tournament Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.3, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 tournament Shanghai round 1 player 1
+PASS 640 360 tournament Shanghai round 1 player 2
+PASS 640 360 tournament Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 0}
+PASS 640 360 tournament Shanghai round 2 player 1
+PASS 640 360 tournament Shanghai round 2 player 2
+PASS 640 360 tournament Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 37}
+PASS 640 360 tournament Shanghai round 3 player 1
+PASS 640 360 tournament Shanghai round 3 player 2
+PASS 640 360 tournament Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 84}
+PASS 640 360 tournament Shanghai round 4 player 1
+PASS 640 360 tournament Shanghai round 4 player 2
+PASS 640 360 tournament Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 130}
+PASS 640 360 tournament Shanghai round 5 player 1
+PASS 640 360 tournament Shanghai round 5 player 2
+PASS 640 360 tournament Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 177}
+PASS 640 360 tournament Shanghai round 6 player 1
+PASS 640 360 tournament Shanghai round 6 player 2
+PASS 640 360 tournament Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 223}
+PASS 640 360 tournament Shanghai round 7 player 1
+PASS 640 360 tournament Shanghai round 7 player 2
+PASS 640 360 tournament Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 218, 'dimensions': {'board': 218, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 148.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 270}
+PASS 640 360 tournament Shanghai round 8 player 1
+PASS 640 360 tournament Shanghai round 8 player 2
+PASS 640 360 tournament Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 344}
+PASS 640 360 tournament Shanghai round 9 player 1
+PASS 640 360 tournament Shanghai round 9 player 2
+PASS 640 360 tournament Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 391}
+PASS 640 360 tournament Shanghai round 10 player 1
+PASS 640 360 tournament Shanghai round 10 player 2
+PASS 640 360 tournament Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 438}
+PASS 640 360 tournament Shanghai round 11 player 1
+PASS 640 360 tournament Shanghai round 11 player 2
+PASS 640 360 tournament Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 484}
+PASS 640 360 tournament Shanghai round 12 player 1
+PASS 640 360 tournament Shanghai round 12 player 2
+PASS 640 360 tournament Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 531}
+PASS 640 360 tournament Shanghai round 13 player 1
+PASS 640 360 tournament Shanghai round 13 player 2
+PASS 640 360 tournament Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 577}
+PASS 640 360 tournament Shanghai round 14 player 1
+PASS 640 360 tournament Shanghai round 14 player 2
+PASS 640 360 tournament Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 624}
+PASS 640 360 tournament Shanghai round 15 player 1
+PASS 640 360 tournament Shanghai round 15 player 2
+PASS 640 360 tournament Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 670}
+PASS 640 360 tournament Shanghai round 16 player 1
+PASS 640 360 tournament Shanghai round 16 player 2
+PASS 640 360 tournament Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 717}
+PASS 640 360 tournament Shanghai round 17 player 1
+PASS 640 360 tournament Shanghai round 17 player 2
+PASS 640 360 tournament Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 764}
+PASS 640 360 tournament Shanghai round 18 player 1
+PASS 640 360 tournament Shanghai round 18 player 2
+PASS 640 360 tournament Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 28, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 810}
+PASS 640 360 tournament Shanghai round 19 player 1
+PASS 640 360 tournament Shanghai round 19 player 2
+PASS 640 360 tournament Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 190, 'dimensions': {'board': 190, 'target': 42.3, 'header': 27, 'current': 63.8, 'next': 0, 'available': 120.7, 'deficit': 0, 'cellFont': '39px', 'labelFont': '26px', 'cellPadding': '2px 4px', 'emptyBefore': '"\xa0"', 'emptyAfter': '"\xa0"', 'sticky': True}, 'scrollTop': 828}
+PASS 640 360 tournament Shanghai round 20 player 1
+PASS 640 360 tournament Shanghai round 20 player 2
+PASS 640 360 tournament Shanghai full game completion
+JAVASCRIPT ERRORS: []
+FUNCTIONAL TOTAL: 784/784 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

@@ -1,0 +1,199 @@
+=== SOURCE INTEGRITY ===
+bf829bdb07da41fb067d234514ea477d915a1cb389e6b562258e9de3bdc4ba6b  index.html
+=== ACTIVE HISTORY ROW STYLES ===
+181:.ht td.rt,.ht th.rt{width:84px;text-align:left;padding-left:10px;font-size:20px;color:var(--muted)}
+182:.ht tr.cur td{background:var(--accent-tint)}
+183:.ht tr.cur td.rt{color:var(--gold);box-shadow:inset 4px 0 0 var(--accent)}
+305:.ht tr.cur td{font-size:calc(30px * var(--ts,1));padding:9px 4px;background:var(--accent-row)}
+306:.ht tr.cur td.rt{font-size:26px;color:#fff}
+681:html[data-keypad]:not([data-keypad="classic"]) .game .ht tr.cur td{background:var(--accent-row)}
+771:.ht tr.cur td:not(.rt):empty::before{content:"\00a0";display:block;font-size:14px;line-height:1}
+772:.ht tr.cur td:not(.rt):empty::after{content:"\00a0"}
+=== HISTORY RENDERING ===
+4167-  if(match.game==="halveit") return P.total;
+4168-  if(isATC(match.game)) return P.pos>=ATC_T.length ? "✓" : ATC_T[P.pos]===25 ? "B" : ATC_T[P.pos];
+4169-  if(isRG(match.game)) return P.out ? "–" : P.total;
+4170-  if(match.opts.points) return P.points;
+4171-  return TARGETS.filter(t=>P.marks[t]===3).length + "/7";
+4172-}
+4173-function sideCard(i, cls){
+4174-  const pl = match.players[i], active = i===match.cur && !match.over;
+4175-  const setsLine = match.opts.sets>1 ? `<span>S${pl.sets}</span>` : "";
+4176-  const modern = prefs.keypadStyle!=="classic";
+4177-  return `<div class="side ${cls} ${active?"active":""}" data-si="${i}">
+4178-    <div class="nmbar ${pl.members?"team":""}">${pl.members ? (()=>{ const k = upIdx(i); return pl.members.map((m,j)=>j===k ? `<b>${esc(m.name)}</b>` : `<small>${esc(m.name)}</small>`).join(" "); })() : esc(pl.name)}</div>
+4179-    ${modern?`<div class="gp-turn">${match.over?(match.over.type==="match"?"FINISHED":match.over.type==="set"?"SET COMPLETE":"LEG COMPLETE"):active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox${(match.game==="halveit" || isRG(match.game)) ? " lt" : !isCO(match.game) ? " lt2" : ""}"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
+4180-    ${reverseScoreMarkup(i,bigValue(i))}</div></div>`;
+4181-}
+4182-function coSide(i){
+4183-  const P = match.leg.p[i];
+4184-  return match.game==="c121" ? `<span class="avg">Best ${P.best||"–"}</span><span>${P.fin} ✓</span>` : `<span class="avg">${Math.min(P.target,100)}</span><span>${P.fin}/40</span>`;
+4185-}
+4186-function renderCOBoard(){
+4187-  const L = match.leg, g = match.game, n = match.players.length, rows = Math.max(1, ...L.p.map(q=>q.hist.length + (q.out ? 0 : 1)));
+4188-  const cell = h => !h ? "<td></td>" : `<td class="${h.ok?"ok":"no"}">${h.t}<small>${h.ok ? `✓ ${h.total} darts${g==="catch40" ? ` · +${h.note}` : h.note==="banker" ? " · 🔒" : ""}` : g==="catch40" ? "✗ · 0" : "✗"}</small></td>`;
+4189-  let body = "";
+4190-  for(let r=0;r<rows;r++){
+4191-    const cur = !match.over && L.p[match.cur].hist.length===r;
+4192:    body += `<tr class="${cur?"cur":""}" ${cur?'id="hcur"':""}><td class="rt">${r+1}</td>${L.p.map((q,i)=>{ const h = q.hist[r];
+4193-      if(h) return cell(h);
+4194-      if(r===q.hist.length && !q.out) return `<td class="${i===match.cur&&!match.over?"now":""}">${q.target}<small>${q.left<q.target ? `${q.left} left · ` : ""}${q.used}/${coMaxDarts(g)} darts</small></td>`;
+4195-      return "<td></td>"; }).join("")}</tr>`;
+4196-  }
+4197-  const endBtn = g==="c121" && !match.over ? `<div style="text-align:center;padding:10px"><button type="button" class="ghost small" data-act="coEnd">End game</button></div>` : "";
+4198-  return `${bigTarget()}<table class="ht co"><tr><th class="rt">#</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>${body}</table>${endBtn}`;
+4199-}
+4200-function renderCODock(){
+4201-  const g = match.game, P = match.leg.p[match.cur], dis = match.over ? "disabled" : "";
+4202-  const co = !match.over && prefs.hints ? checkout(P.left,3,true) : null;
+4203-  const q = (v,off)=>`<button type="button" class="q" data-score="${v}" ${off||dis?"disabled":""}>${v}</button>`;
+4204-  const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
+4205-  return `<div class="dock">
+4206-    <div class="throwing"><span class="tname">${esc(whoName())}</span> · <button type="button" class="reverse-left" ${reverseReady()?`data-remainder="${match.cur}" title="Tap to submit remaining score"`:`disabled style="opacity:.55"`}>${P.left} left</button> · darts ${P.used+1}–${P.used+3} of ${coMaxDarts(g)}</div>
+4207-    ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
+4208-      <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):co?"co":""}">${entry ? calcText(entry) : co ? co.join(" · ") : `<span class="muted">Enter 3-dart score</span>`}</div>
+4209-      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
+4210-    <div class="pad">
+4211-      ${q(qs(0),!!entry)}${k(1)}${k(2)}${k(3)}${q(qs(5),!!entry)}
+4212-      ${q(qs(1),!!entry)}${k(4)}${k(5)}${k(6)}${q(qs(6),!!entry)}
+4213-      ${q(qs(2),!!entry)}${k(7)}${k(8)}${k(9)}${q(qs(7),!!entry)}
+4214-      ${calcRows(q,k,dis,true)}
+4215-    </div></div>`;
+4216-}
+4217-/* Every label the middle column can show during this game, so the column (and both player cards) keep one width
+4218-   from round to round (Hammer's "WILD 20", Halve-It's "CHOICE: BULL", …). */
+4219-function modeLabels(){
+4220-  const g = match.game;
+4221-  if(g==="hammer") return match.hTargets.map((t,r)=>(match.hWild[r] ? "WILD " : "") + (t===25 ? "BULL" : t));
+4222-  if(g==="halveit") return HALVE.map(String).concat(["CHOICE: BULL", "CHOICE: 20"]);
+4223-  if(g==="bobs") return rgRounds().map(t=>t===25 ? "D-BULL" : "D"+t);
+4224-  if(isATC(g)) return ATC_T.map(t=>atcLbl(g, t).toUpperCase());
+4225-  if(g==="jdc") return ["PART 1", "PART 2", "PART 3"];
+4226-  return [];
+4227-}
+--
+4995-      if(Array.isArray(t)){ const i = Math.min(match.turn.length,2), w = t[i]; label = `Part 2 · Doubles · visit ${k-5} of 7`; val = w===25 ? "D-BULL" : "D"+w;
+4996-        sub = `This visit: ${t.map(x=>x===25?"Bull":"D"+x).join(", ")} (one dart each) · 50 a hit, bull 100`; }
+4997-      else { label = `Part ${pt} · Shanghai ${pt===1?"10–15":"15–20"}`; val = bl(t); sub = "Single + double + triple = +100 bonus"; } }
+4998-    else if(g==="bobs"){ const v = t===25 ? 50 : 2*t; label = `Round ${roundNo()} of ${r.length}`; val = t===25 ? "D-BULL" : "D"+t; sub = `Hits add ${v} · full miss loses ${v}`; }
+4999-    else if(g==="countup"){ label = `Round ${roundNo()} of ${r.length}`; val = "ANY"; sub = "Score as much as you can"; }
+5000-  } else if(isCO(g)){
+5001-    const P = match.leg.p[match.cur], md = coMaxDarts(g);
+5002-    if(g==="c121"){ label = `Attempt ${P.att+1} · target ${P.target} of ${C121_TOP}`; val = String(P.left);
+5003-      sub = `${md - P.used} darts left${P.banker ? ` · 🔒 never below ${P.banker}` : ""} · finish in 3 = banker`; }
+5004-    else { label = `Target ${P.att+1} of 40 · ${P.target}`; val = String(P.left);
+5005-      sub = `${md - P.used} darts left · 2 darts 3 pts · 3 darts 2 · 4–6 darts 1`; }
+5006-  } else return "";
+5007-  return `<div class="bigtarget" ${g==="halveit" || g==="shanghai" ? "data-compact-round" : ""} aria-live="polite"><div class="bt-label"><b>${name}</b> · ${esc(label)}</div><div class="bt-val">${esc(val)}</div>${sub ? `<div class="bt-sub">${esc(sub)}</div>` : ""}</div>`;
+5008-}
+5009-function renderHalveBoard(){
+5010-  const L = match.leg, n = match.players.length;
+5011-  const head = `<tr><th class="rt">Target</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>`;
+5012-  const rows = HALVE.map((t,r)=>{
+5013-    const cur = r===L.round && !match.over;
+5014-    const cells = L.p.map((p,i)=>{
+5015-      const h = p.hist[r];
+5016-      if(!h) return `<td class="${cur && i===match.cur ? "now" : ""}"></td>`;
+5017-      const tag = h.halved ? `<small class="half">½</small>` : `<small>+${h.score}${h.choice?` <i>(${h.choice===25?"B":h.choice})</i>`:""}</small>`;
+5018-      return `<td>${tag}${h.total}</td>`;
+5019-    }).join("");
+5020:    return `<tr class="${cur?"cur":""} ${r<L.round?"done":""}" ${cur?'id="hcur"':""}><td class="rt">${halveLabel(t)}</td>${cells}</tr>`;
+5021-  }).join("");
+5022-  return `${bigTarget()}<table class="ht">${head}${rows}</table>`;
+5023-}
+5024-function renderHalveDock(){
+5025-  const t = halveTarget(), dis = match.over ? "disabled" : "";
+5026-  const name = esc(whoName());
+5027-  if(!match.over && t==="CHOICE" && !match.choice){
+5028-    const keys = [...Array(20).keys()].map(k=>k+1).concat([25]).map(n=>`<button type="button" class="k ${n===25?"bullk":""}" data-ch="${n}">${n===25?"Bull":n}</button>`).join("");
+5029-    return `<div class="dock"><div class="throwing"><span class="tname">${name}</span>: call your number</div>
+5030-      <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+5031-      <div class="disp"><span class="muted">Choice round</span></div><div></div></div>
+5032-      <div class="pad np">${keys}</div></div>`;
+5033-  }
+5034-  if(t==="EVEN" || t==="ODD"){
+5035-    const q = v=>`<button type="button" class="q" data-score="${v}" ${dis}>${v}</button>`;
+5036-    const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
+5037-    const disp = entry ? calcText(entry) : `<span class="muted">Enter 3-dart total</span>`;
+5038-    return `<div class="dock">
+5039-    <div class="throwing"><span class="tname">${name}</span> · <b>${t}</b> · total must be ${t.toLowerCase()}</div>
+5040-    ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
+5041-      <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):""}">${disp}</div>
+5042-      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
+5043-    <div class="pad p3">
+5044-      ${k(1)}${k(2)}${k(3)}${k(4)}${k(5)}${k(6)}${k(7)}${k(8)}${k(9)}
+5045-      ${calcRows(q,k,dis,false)}
+5046-    </div></div>`;
+5047-  }
+5048-  const left = 3 - match.turn.length;
+5049-  const slots = [0,1,2].map(k=>{ const d = match.turn[k];
+5050-    return d ? `<span class="dart ${d.counted?"":"void"}">${dartLabel(d.n,d.m)}</span>` : `<span class="dart empty">${k+1}</span>`; }).join("");
+5051-  const running = match.turn.length ? ` · ${halveScore(match.turn, t, match.choice)||"0"} so far` : "";
+5052-  const btn = (n,m,label,cls="") => `<button type="button" class="k ${cls}" data-hd="${n}" data-hmm="${m}" ${dis}>${label}</button>`;
+5053-  const single = typeof t==="number" ? t : t==="CHOICE" ? match.choice : null;
+5054-  let input;
+5055-  if(single===25 || t==="BULL")
+--
+5069-    <div class="throwing"><span class="tname">${name}</span> · <b>${modeText()}</b> · ${left} dart${left===1?"":"s"} left${running}</div>
+5070-    <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+5071-      <div class="disp">${slots}</div>
+5072-      <button type="button" class="miss ${match.turn.length>=3?"go":""}" data-act="crest" ${dis}>${match.turn.length?"END<br>TURN":"MISS"}</button></div>
+5073-    ${input}
+5074-  </div>`;
+5075-}
+5076-function renderRGBoard(){
+5077-  const L = match.leg, g = match.game;
+5078-  if(isATC(g)){
+5079-    return `${bigTarget()}<div class="atc">${match.players.map((pl,i)=>{
+5080-      const P = L.p[i], on = i===match.cur && !match.over;
+5081-      return `<div class="pr ${on?"on":""}"><div class="pn">${esc(pl.name)} · ${P.darts} darts</div><div class="chips">${ATC_T.map((t,k)=>
+5082-        `<span class="c ${k<P.pos?"done":k===P.pos?"next":""}">${t===25?"B":t}</span>`).join("")}</div></div>`;
+5083-    }).join("")}</div>`;
+5084-  }
+5085-  const rounds = rgRounds();
+5086-  const head = `<tr><th class="rt">${g==="golf"?"Hole":g==="baseball"?"Inning":"Round"}</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>`;
+5087-  const rows = rounds.map((t,r)=>{
+5088-    const cur = r===L.round && !match.over;
+5089-    const cells = L.p.map((P,i)=>{
+5090-      const h = P.hist[r];
+5091-      if(!h) return `<td class="${cur && i===match.cur ? "now" : ""}">${P.out && r>=P.hist.length ? `<small>out</small>` : ""}</td>`;
+5092-      return `<td><small class="${h.score<0?"half":""}">${esc(h.tag)}</small>${h.total}</td>`;
+5093-    }).join("");
+5094:    return `<tr class="${cur?"cur":""}" ${cur?'id="hcur"':""}><td class="rt">${rgRowLabel(t, r)}</td>${cells}</tr>`;
+5095-  }).join("");
+5096-  const start = g==="bobs" ? `<tr><td class="rt">Start</td>${L.p.map(()=>`<td>27</td>`).join("")}</tr>` : "";
+5097-  return `${bigTarget()}<table class="ht">${head}${start}${rows}</table>`;
+5098-}
+5099-function renderRGDock(){
+5100-  const g = match.game, t = rgTarget(), dis = match.over ? "disabled" : "";
+5101-  const name = esc(whoName());
+5102-  const back = `<button type="button" class="back" data-act="${g==="countup"?"back":"undo"}" ${g==="countup"||hist.length?"":"disabled"}>BACK</button>`;
+5103-  if(g==="countup"){
+5104-    const q = (v,off)=>`<button type="button" class="q" data-score="${v}" ${off||dis?"disabled":""}>${v}</button>`;
+5105-    const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
+5106-    return `<div class="dock">
+5107-    <div class="throwing"><span class="tname">${name}</span> · round ${roundNo()} of ${rgRounds().length}</div>
+5108-    ${calcLine()}<div class="entry">${back}<div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):""}">${entry ? calcText(entry) : `<span class="muted">Enter 3-dart score</span>`}</div>
+5109-      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
+5110-    <div class="pad">
+5111-      ${q(qs(0),!!entry)}${k(1)}${k(2)}${k(3)}${q(qs(5),!!entry)}
+5112-      ${q(qs(1),!!entry)}${k(4)}${k(5)}${k(6)}${q(qs(6),!!entry)}
+5113-      ${q(qs(2),!!entry)}${k(7)}${k(8)}${k(9)}${q(qs(7),!!entry)}
+5114-      ${calcRows(q,k,dis,true)}
+5115-    </div></div>`;
+5116-  }
+5117-  if(g==="bobs"){
+5118-    const lbl = t===25 ? "D-Bull" : "D"+t, val = t===25 ? 50 : 2*t;
+5119-    return `<div class="dock">
+5120-    <div class="throwing"><span class="tname">${name}</span> · <b>${lbl}</b> · hits add ${val}, a full miss takes off ${val}</div>
+5121-    <div class="entry">${back}<div class="disp">${lbl}</div><div></div></div>
+5122-    <div class="pad p4">${[0,1,2,3].map(h=>`<button type="button" class="k ${h===0?"r":h===3?"g":""}" data-bobs="${h}" ${dis}><small>${h===1?"hit":"hits"}</small>${h}</button>`).join("")}</div></div>`;
+5123-  }
+5124-  const left = 3 - match.turn.length;
+5125-  const slots = [0,1,2].map(k=>{ const d = match.turn[k];
+5126-    if(!d) return `<span class="dart empty">${k+1}</span>`;
+5127-    const lab = g==="golf" ? d.golf.s : isATC(g) ? (d.counted ? atcLbl(g, d.n) : "Miss") : g==="jdc" && d.want!==undefined ? (d.counted ? (d.n===25?"Bull":"D"+d.n) : "Miss") : dartLabel(d.n,d.m);
+5128-    return `<span class="dart ${d.counted?"":"void"}">${lab}</span>`; }).join("");
+5129-  if(g==="golf"){
+=== COMPACT LAYOUT STYLES ===
+=== DIFF INTEGRITY ===
