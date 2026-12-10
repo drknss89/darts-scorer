@@ -37,3 +37,20 @@ Abandonment, settings changes, asynchronous race conditions
 and peak animation title containment require further testing.
 
 No R5 correction is marked complete.
+
+## R5.06-F verification update
+
+The five previously reproduced stale achievement animation
+defects now pass targeted cancellation tests.
+
+Status: corrected in representative browser testing.
+Full acceptance remains pending.
+
+Additional verification:
+- Abandonment and preference changes.
+- Asynchronous loading races.
+- Online match replacement and remote undo.
+- Halve-It score visibility and input cleanup.
+- Killer Reaper compatibility.
+- Independent settings previews and sound cancellation.
+- Full regression and visual acceptance.

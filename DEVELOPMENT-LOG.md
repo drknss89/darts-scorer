@@ -179,3 +179,61 @@ V1.12 R5 animation lifecycle correction.
 
 Security reconciliation and Claude acknowledgment
 remain deferred until Claude becomes available.
+
+## 2026-12-10 — V1.12 R5.06 A–F
+
+DOC-04.2:
+Consolidated roadmap published at commit
+59426f4462299a8e15b8ef31ad37b619ce77d3dd.
+Independent clone verified all 14 documentation files.
+No application or deployment workflow changes.
+
+Owner approved resuming R5.06 animation lifecycle work.
+
+R5.06-A:
+Original R4 index and animation engine preserved.
+Animation integration and Halve-It inspected.
+
+R5.06-B:
+Achievement engine cancellation implemented.
+Active controller, pending queue settlement, overlay,
+animation frame and timer cleanup added.
+Syntax and recovery checks passed.
+
+R5.06-C:
+Independent Chromium engine testing: 46/46.
+Portrait 320x568 and landscape 640x360.
+Zero JavaScript errors and unhandled rejections.
+Cancellation settlement: 1.3 ms and 0.7 ms.
+Normal Maximum playback duration preserved at tested speed.
+Sound and Halve-It cancellation not verified.
+
+R5.06-D:
+Verified engine checkpoint preserved.
+Local and online lifecycle integration inspected.
+
+R5.06-E:
+Application cancellation hooks and generation guards added.
+Four inline JavaScript syntax checks passed.
+Tested engine and Halve-It source preserved.
+
+R5.06-F:
+Application lifecycle harness: 56/56, exit 0.
+All five original stale achievement scenarios clean.
+Representative configuration: 320x568, three-player Classic.
+Engine availability verified across all 48 configurations.
+Zero JavaScript errors.
+Scoring and post-animation layout checks passed.
+Candidate and original recovery checksums passed.
+
+GitHub issue checkpoint:
+https://github.com/drknss89/darts-scorer/issues/25#issuecomment-7578394378
+
+Owner approved R5.06-G extended lifecycle verification.
+Passing three-file candidate preserved.
+Eight local evidence files registered by checksum.
+
+No deployment performed.
+Full configuration lifecycle coverage, online testing,
+Halve-It, Killer, preview isolation, sound, regression
+and visual acceptance remain outstanding.

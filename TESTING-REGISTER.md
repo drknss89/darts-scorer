@@ -44,3 +44,21 @@ Published historical V1.11 evidence is preserved.
 V1.12 raw evidence remains local pending confidentiality review.
 
 Post-R5 regression and physical-device validation remain pending.
+
+## V1.12 R5.06 achievement cancellation
+
+| Suite | Result | Coverage |
+|---|---|---|
+| Independent engine | 46/46 | Two Chromium viewports |
+| Application lifecycle | 56/56 | Five representative lifecycle scenarios and engine availability across 48 configurations |
+| Original stale effects | 5/5 clean | Three-player Classic, 320x568 |
+| JavaScript errors | 0 | Both completed suites |
+| Candidate integrity | PASS | Three application files |
+| Original R4 recovery | PASS | Two preserved source files |
+
+Historical successful assertion total: 3,750/3,750.
+This combines R4 and R5 results from different candidates.
+It is not a completed R5 regression result.
+
+Evidence: evidence/V1.12-R5-MANIFEST.tsv.
+Raw evidence remains local.

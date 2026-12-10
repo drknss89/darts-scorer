@@ -41,3 +41,7 @@ Raw evidence publication requires confidentiality review.
 ## Consolidated planning
 
 - [Complete feature register](FEATURE-REGISTER.md)
+
+### R5 development evidence
+
+- [V1.12 R5 evidence manifest](evidence/V1.12-R5-MANIFEST.tsv)

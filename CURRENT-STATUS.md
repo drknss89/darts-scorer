@@ -60,3 +60,22 @@ from the verified R4 lifecycle diagnostic checkpoint.
 
 R4 remains unchanged.
 No application deployment authorized.
+
+## Latest checkpoint — R5.06-F
+
+Achievement engine and application lifecycle integration
+implemented and independently tested.
+
+Engine: 46/46.
+Application lifecycle: 56/56.
+Five original stale achievement scenarios: 5/5 clean.
+Engine availability: 48/48 configurations.
+JavaScript errors: zero.
+
+Owner approved R5.06-G extended verification.
+Passing candidate and original R4 recovery preserved.
+Next: expand lifecycle testing across all configurations.
+
+Live, Staging and Security unchanged.
+No deployment authorized or performed.
+Claude security reconciliation remains deferred.
