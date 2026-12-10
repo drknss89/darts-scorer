@@ -143,3 +143,15 @@ network restrictions.
 Do not modify security rules or deploy the graphical candidate.
 After branch integration, repeat multiplayer functional and
 security regression tests against the integrated protocol.
+
+## Repository privacy coordination
+
+Coordinate the approved privacy and access hardening
+workstream with both development assistants.
+
+Review hosting, workflow compatibility, access controls,
+migration dependencies and rollback requirements before
+changing repository visibility.
+
+Keep detailed security findings in restricted storage.
+Do not interrupt the existing graphical testing workstream.

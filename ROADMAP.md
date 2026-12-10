@@ -184,3 +184,26 @@ Security acceptance remains independently required.
 Three of ten extended verification stages complete.
 
 All previously approved release gates remain mandatory.
+
+## Repository Privacy and Access Hardening
+
+Priority: High
+Owner approval: 2026-12-10
+Status: Approved, implementation pending.
+
+- RPA.01: Permanent audit documentation.
+- RPA.02: Account credential and access review.
+- RPA.03: Workflow dependency review.
+- RPA.04: Workflow security improvements.
+- RPA.05: Production verification requirements.
+- RPA.06: Additional branch protections.
+- RPA.07: Deployment authorization review.
+- RPA.08: Private repository hosting assessment.
+- RPA.09: Migration and rollback preparation.
+- RPA.10: Owner-approved privacy migration.
+- RPA.11: Application environment verification.
+- RPA.12: Collaboration verification.
+- RPA.13: Final acceptance and documentation.
+
+Coordinate implementation with existing security work.
+Preserve application availability and owner release authority.
