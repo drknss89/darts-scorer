@@ -180,3 +180,19 @@ Three screenshots preserved.
 Application integrity and recovery checkpoints verified.
 
 Online scoring and animation lifecycle tests remain pending.
+
+## R5.06-G.4B.3 — Online gameplay milestone
+
+2026-12-10: Three-browser multiplayer gameplay passed
+140/140 assertions, including 110 new gameplay
+assertions and 30 repeated baseline assertions.
+
+Normal scoring, turn ownership, tested spectator
+restrictions, authorized undo, replacement scoring
+and database synchronization passed.
+
+Evidence includes 36 screenshots with 18 distinct
+hashes and 15 identical rejected-action comparisons.
+
+The successful functional baseline is retained for
+subsequent online animation lifecycle diagnostics.

@@ -311,3 +311,48 @@ This is not hardened security acceptance, physical-device
 acceptance or full online gameplay regression acceptance.
 
 Fourteen new evidence artifacts registered.
+
+## R5.06-G.4B.3 — Online gameplay regression
+
+Test classification: isolated emulator functional testing,
+using three independent simulated browser contexts.
+
+Viewports: 320x568, 640x360 and 1280x720.
+
+Authorized scoring used normal keypad controls.
+Rejected scoring and undo attempts used keyboard controls.
+
+| Verification | Result |
+|---|---|
+| Initial state synchronization | PASS |
+| Host score of 60 | PASS |
+| Guest score of 100 | PASS |
+| Host score of 180 | PASS |
+| Five unauthorized action scenarios | PASS |
+| Authorized host undo | PASS |
+| Replacement score of 140 | PASS |
+| Final scoring and undo history | PASS |
+| Database consistency | PASS |
+| JavaScript errors | 0 |
+| External WebSocket attempts | 0 |
+| Runtime exit code | 0 |
+
+Assertion accounting:
+
+- Previous corrected gameplay/lifecycle executions: 4648.
+- Earlier online baseline executions: 30.
+- Current multiplayer executions: 140.
+- Current run includes 110 new gameplay assertions and
+  30 repeated baseline assertions.
+- Cumulative corrected successful executions: 4818.
+- Combined historical and corrected successes: 9334.
+
+These are assertion executions, not unique test cases.
+
+Screenshot evidence: 36 files, 18 distinct hashes.
+All 15 rejected-action comparisons were identical.
+The three baseline-named screenshots from this execution
+actually capture the final gameplay state.
+
+Visual acceptance, physical-device testing and hardened
+security acceptance are not established by this run.

@@ -568,3 +568,26 @@ manifests and all 258 registered entries.
 The failure affected documentation tooling only.
 No multiplayer retesting or application changes were needed.
 The original documentation failure log was preserved locally.
+
+## R5.06-G.4B.3 — Multiplayer functional gameplay
+
+2026-12-10: The isolated multiplayer gameplay harness
+completed successfully on its first execution.
+
+The run passed 140 assertions: 110 new gameplay
+assertions and 30 repeated baseline assertions.
+
+Three independent browser contexts remained synchronized
+during scoring, turn changes, rejected scoring attempts,
+authorized undo and replacement scoring.
+
+The final score was 301 versus 401, with the second
+player throwing. The emulator database and all three
+clients agreed on match state and history.
+
+All 36 screenshots passed header, dimension and checksum
+verification. Fifteen rejected-action image comparisons
+were identical. There were 18 distinct screenshot hashes.
+
+No application source or database rule files were changed.
+No shared environment was deployed.

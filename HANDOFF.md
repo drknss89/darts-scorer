@@ -167,3 +167,24 @@ Next stage: G.4B.3 online scoring and ownership tests.
 
 Continue using isolated emulator infrastructure.
 Do not modify shared environments or existing security rules.
+
+## R5.06-G.4B.3 — Multiplayer baseline handoff
+
+Functional multiplayer execution completed with
+140 successful assertions and zero runtime errors.
+
+The evidence register includes the inspection log,
+separate gameplay harness, runtime logs, checksum
+manifests and 36 screenshots.
+
+Preserve the verified application candidate and
+successful gameplay harness.
+
+Next: G.4C online animation lifecycle diagnostics.
+Enable animations only within the isolated diagnostic
+environment and evaluate remote cancellation and
+session lifecycle behavior against the functional
+baseline.
+
+Do not deploy or alter security rules as part of
+this diagnostic transition.

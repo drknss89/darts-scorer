@@ -285,3 +285,22 @@ the existing corrected gameplay regression totals.
 
 Next: G.4B.3 online scoring and ownership verification.
 Full online lifecycle acceptance remains pending.
+
+## R5.06-G.4B.3 — Functional baseline complete
+
+- Online initial synchronization: PASS.
+- Online scoring and turn ownership: PASS.
+- Tested spectator scoring and undo restrictions: PASS.
+- Authorized undo and replacement scoring: PASS.
+- Client and emulator database consistency: PASS.
+- Gameplay runtime: 140/140 assertions.
+- New gameplay assertions: 110.
+- Repeated baseline assertions: 30.
+- JavaScript errors: zero.
+- External WebSocket attempts: zero.
+- Screenshot integrity: 36/36.
+- Registered evidence entries: 301.
+- Next stage: G.4C online animation lifecycle diagnostics.
+
+R5.06 remains at three of ten completed major gates.
+Online animation lifecycle acceptance remains outstanding.

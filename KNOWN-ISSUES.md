@@ -219,3 +219,20 @@ No new application defect was established by this failure.
 
 Previously identified online lifecycle concerns remain
 subject to targeted runtime testing.
+
+## R5.06-G.4B.3 — Remaining verification
+
+The tested normal scoring, turn ownership, spectator
+scoring restrictions and authorized undo behavior passed.
+
+Online animation lifecycle behavior remains unverified
+because animations were disabled for this functional run.
+
+Remote undo cancellation, reconnect behavior, stale
+animation suppression, match transitions and session
+termination remain scheduled for diagnostic testing.
+
+Screenshot integrity has been established; visual
+acceptance remains pending.
+
+No new application defect was established by this run.

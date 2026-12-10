@@ -157,3 +157,22 @@ Do not treat it as security or release acceptance.
 
 Continue with online scoring, turn ownership, spectator
 updates and subsequent animation lifecycle diagnostics.
+
+## R5.06-G.4B.3 — Multiplayer baseline acceptance
+
+Decision: Accept the isolated functional gameplay
+baseline as the foundation for online animation
+lifecycle diagnostics.
+
+Preserve existing score ownership and authorized undo
+behavior. Do not change application behavior based on
+unconfirmed concurrency or reconnect concerns.
+
+Keep the successful harness and all evidence unchanged,
+including screenshot filenames.
+
+The baseline-named screenshots in this execution are
+documented as final-state captures rather than renamed.
+
+This acceptance does not authorize deployment or
+establish hardened database security acceptance.
