@@ -29,3 +29,18 @@ issues, pull requests, evidence and available project records.
 
 Unverified historical approval details must remain labeled
 as pending reconciliation.
+
+## 2026-12-10 — Selective animation cancellation
+
+Owner approved R5.06-G.3C following diagnostic results.
+
+Individual animation preference changes should
+cancel only the corresponding disabled animation.
+
+Unrelated active and queued effects must remain valid.
+Re-enabling an effect must not replay obsolete requests.
+
+Global cancellation behavior must remain unchanged.
+
+Halve-It, Killer and settings preview compatibility
+remain separately scheduled work.

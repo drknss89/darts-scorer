@@ -97,3 +97,20 @@ Online, Halve-It, Killer, preview, sound,
 full regression and visual acceptance pending.
 
 No deployment performed.
+
+## Latest checkpoint — R5.06-G.3B
+
+Extended local lifecycle diagnostics: 94/96.
+One unique defect reproduced twice.
+Zero reported JavaScript errors.
+
+Individual animation cancellation correction approved.
+
+R5.06-G.3C:
+Preserve pre-correction checkpoint, inspect current
+engine implementation and apply selective cancellation.
+
+Existing five lifecycle corrections remain verified
+across the earlier 48-configuration test matrix.
+
+No deployment performed.

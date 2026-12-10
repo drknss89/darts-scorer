@@ -65,3 +65,25 @@ multiplayer small-screen matrix.
 
 Broader lifecycle and animation compatibility
 acceptance remains pending.
+
+## R5.06-G.3B — Individual animation cancellation
+
+Status: confirmed, correction approved.
+
+Disabling an individual active animation does not
+immediately stop playback.
+
+Reproduced with Maximum in two configurations.
+Future disabled effects remain suppressed.
+
+Correction requirements:
+- Cancel matching active effect.
+- Remove matching queued effects.
+- Preserve unrelated active and queued effects.
+- Prevent obsolete delayed requests after disable/re-enable.
+- Preserve global cancellation behavior.
+
+Mixed queues and delayed individual preference
+changes require additional verification.
+
+Halve-It cancellation remains a separate G.5 task.

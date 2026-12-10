@@ -84,3 +84,24 @@ These totals do not constitute full current-candidate regression.
 
 48 screenshots captured; visual review pending.
 Evidence filenames, sizes and hashes registered.
+
+## R5.06-G.3B extended runtime diagnostics
+
+| Configuration | Passed | Failed |
+|---|---:|---:|
+| 320x568, 3-player Classic | 47 | 1 |
+| 640x360, 8-player Tournament | 47 | 1 |
+| Total | 94 | 2 |
+
+Both failures concern individual active Maximum
+animation cancellation.
+
+R5 cumulative development assertions:
+868 passed, 2 failed.
+
+Zero reported JavaScript errors.
+Two final gameplay screenshots captured.
+Application and recovery integrity verified.
+
+The failed diagnostic is retained as evidence.
+These results are not full regression acceptance.

@@ -261,3 +261,51 @@ abandonment, preference changes and asynchronous races.
 
 No application changes or deployment in G.2.
 Screenshot visual acceptance remains pending.
+
+## 2026-12-10 — R5.06-G.3B
+
+Extended runtime diagnostics completed.
+
+Results: 94/96 assertions passed.
+Two failures represent one confirmed defect.
+Zero reported JavaScript errors.
+Diagnostic exit code 1.
+
+Configurations:
+- 320x568, three-player Classic.
+- 640x360, eight-player Tournament.
+
+Confirmed defect:
+Disabling the individual Maximum animation preference
+does not cancel an already active Maximum animation.
+Reproduced in both configurations.
+
+Future disabled Maximum animations remain suppressed.
+
+Passed:
+- Match abandonment and queued-effect cleanup.
+- Leaving and resuming gameplay.
+- Global animation disable and re-enable.
+- Ordinary redraw and scoring during active effects.
+- Natural completion.
+- Delayed requests after undo and match replacement.
+- Delayed requests after global preference changes.
+- Valid delayed requests after ordinary redraw.
+- Rapid undo and rescore.
+- Repeated cancellation and subsequent playback.
+- Final scoring and gameplay layout.
+
+Preference tests used synthetic controls invoking
+actual application event handlers.
+Asynchronous races used controlled browser-runtime delays.
+
+Owner approved R5.06-G.3C selective cancellation.
+
+Proposed correction:
+Cancel only the disabled active effect and matching
+queued effects. Preserve unrelated animations.
+Invalidate obsolete individual animation requests
+without suppressing unrelated valid requests.
+
+Pre-correction recovery checkpoint preserved.
+No application changes or deployment in G.3B.
