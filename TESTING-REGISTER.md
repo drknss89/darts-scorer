@@ -275,3 +275,19 @@ registration passed. Documentation whitespace validation blocked
 publication before runtime diagnostics began.
 
 No additional application regression assertions are counted.
+
+## R2.2 diagnostic and R3 inspection results
+
+- Diagnostic execution exit code: 0.
+- Authenticated browser contexts: three.
+- Database connectivity: established.
+- Legacy game-code lookup: permission denied.
+- Host match creation: blocked.
+- JavaScript page errors: zero across all three browsers.
+- Diagnostic screenshots: two, checksum verified.
+- Recovery checkpoints: six, verified.
+- Rules source inspection: three files, committed versions verified.
+
+Nine additional evidence artifacts registered.
+No new successful gameplay assertions are claimed.
+Diagnostic success is not multiplayer or security acceptance.

@@ -510,3 +510,18 @@ No application source changes or deployment.
 - Runtime confirmation of the hosting timeout remains pending.
 - Documentation publication was blocked by trailing blank lines.
 - R2.2 corrects formatting and preserves the previous evidence.
+
+## R5.06-G.4B.2-R3 — Online protocol diagnostics
+
+R2.2 completed successfully as a diagnostic execution.
+Three independent authenticated browser contexts initialized.
+The database connection was established, but the legacy
+game-code lookup returned Permission denied under the final
+security rules. The host function returned without a match.
+
+R3 inspection independently verified the diagnostic findings,
+all six recovery checkpoints, and all three committed rules files.
+
+The historical staging rules were selected for isolated
+legacy functional testing only. No application or rules
+source modifications or deployments were performed.

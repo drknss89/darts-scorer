@@ -193,3 +193,19 @@ the newer hardened database rules. Source-level incompatibility
 is established, but the exact runtime failure remains unverified.
 
 Do not weaken deployed rules or modify the security branch.
+
+## Online test protocol incompatibility — confirmed
+
+The legacy graphical candidate cannot establish an online
+match using the tested final security rules. Runtime evidence
+confirms database connectivity and a denied game-code lookup.
+
+The application displays a generic connection notification
+for this authorization failure.
+
+This is a confirmed test-environment incompatibility.
+It is not evidence of a new graphical regression.
+
+Legacy functional testing will use the committed historical
+staging rules in a disposable local emulator namespace.
+Integrated security and functional acceptance remains required.

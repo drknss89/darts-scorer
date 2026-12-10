@@ -130,3 +130,16 @@ Three blocked attempts are documented. The next execution must
 establish database connectivity and capture the hosting result,
 including errors and notifications. Do not proceed to multiplayer
 regression until the baseline is established.
+
+## R3 online testing handoff
+
+Legacy hosting failure under final rules is runtime-confirmed.
+Historical staging rules selected for local functional testing.
+
+Next: prepare a separate emulator harness using the verified
+historical rules, synthetic accounts, local SDKs and existing
+network restrictions.
+
+Do not modify security rules or deploy the graphical candidate.
+After branch integration, repeat multiplayer functional and
+security regression tests against the integrated protocol.

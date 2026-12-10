@@ -112,3 +112,20 @@ remain unchanged. Raw diagnostic evidence remains local.
 Owner approved documentation recovery and isolated protocol
 diagnostics. Any subsequent legacy-rule functional test requires
 separate approval and an isolated local emulator namespace.
+
+## Approved legacy functional testing separation
+
+Owner approved isolated historical-rules testing for the
+legacy graphical candidate.
+
+Selected source: database.rules.staging.json from graphical
+baseline commit 3185ee16a3dd5b40b8fa81034e341ed6427eb55a.
+
+Selected rules SHA256:
+641e4e9ff3779578dbc9c4c1ac431a0c493311ed1a3630324fdc06dc63bbf066
+
+Selection is limited to a disposable local demo emulator.
+Historical rules must not be deployed or treated as security
+acceptance. Final and transitional security rules remain unchanged.
+
+Documentation publication is separated from runtime testing.

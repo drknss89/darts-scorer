@@ -252,3 +252,14 @@ Corrected candidate assertion total remains 4,648.
 Source-level protocol incompatibility identified.
 Documentation recovery and runtime diagnostics are separate steps.
 Application regression totals remain unchanged.
+
+## R5.06-G.4B.2-R3 status
+
+- R3-A diagnostic evidence verification: complete.
+- R3-C historical rules inspection: complete.
+- R3-B documentation: publication prepared.
+- R3-D isolated legacy emulator preparation: next.
+- Host creation, joining and synchronization remain unverified.
+- Overall R5.06 completion remains three of ten stages.
+- Corrected candidate regression count remains 4,648.
+- Historical combined successful assertions remain 9,164.
