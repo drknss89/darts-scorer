@@ -1,0 +1,1230 @@
+=== V1.8 SOURCE INTEGRITY ===
+2d095cbac0f6da49c8d7cd235871c11f4879dff0ebb43a52f371604c0074644b  index.html
+CANDIDATE BACKUP: MATCH
+=== HALVE-IT DOCK RENDERING ===
+4948:function renderHalveDock(){
+4949-  const t = halveTarget(), dis = match.over ? "disabled" : "";
+4950-  const name = esc(whoName());
+4951-  if(!match.over && t==="CHOICE" && !match.choice){
+4952-    const keys = [...Array(20).keys()].map(k=>k+1).concat([25]).map(n=>`<button type="button" class="k ${n===25?"bullk":""}" data-ch="${n}">${n===25?"Bull":n}</button>`).join("");
+4953-    return `<div class="dock"><div class="throwing"><span class="tname">${name}</span>: call your number</div>
+4954-      <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+4955-      <div class="disp"><span class="muted">Choice round</span></div><div></div></div>
+4956-      <div class="pad np">${keys}</div></div>`;
+4957-  }
+4958-  if(t==="EVEN" || t==="ODD"){
+4959-    const q = v=>`<button type="button" class="q" data-score="${v}" ${dis}>${v}</button>`;
+4960-    const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
+4961-    const disp = entry ? calcText(entry) : `<span class="muted">Enter 3-dart total</span>`;
+4962-    return `<div class="dock">
+4963-    <div class="throwing"><span class="tname">${name}</span> · <b>${t}</b> · total must be ${t.toLowerCase()}</div>
+4964-    ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
+4965-      <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):""}">${disp}</div>
+4966-      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
+4967-    <div class="pad p3">
+4968-      ${k(1)}${k(2)}${k(3)}${k(4)}${k(5)}${k(6)}${k(7)}${k(8)}${k(9)}
+4969-      ${calcRows(q,k,dis,false)}
+4970-    </div></div>`;
+4971-  }
+4972-  const left = 3 - match.turn.length;
+4973-  const slots = [0,1,2].map(k=>{ const d = match.turn[k];
+4974-    return d ? `<span class="dart ${d.counted?"":"void"}">${dartLabel(d.n,d.m)}</span>` : `<span class="dart empty">${k+1}</span>`; }).join("");
+4975-  const running = match.turn.length ? ` · ${halveScore(match.turn, t, match.choice)||"0"} so far` : "";
+4976-  const btn = (n,m,label,cls="") => `<button type="button" class="k ${cls}" data-hd="${n}" data-hmm="${m}" ${dis}>${label}</button>`;
+4977-  const single = typeof t==="number" ? t : t==="CHOICE" ? match.choice : null;
+4978-  let input;
+4979-  if(single===25 || t==="BULL")
+4980-    input = `<div class="pad big2">${btn(25,1,"Single Bull 25","g")}${btn(25,2,"Double Bull 50","r")}</div>`;
+4981-  else if(single)
+4982-    input = `<div class="pad big3">${btn(single,1,`<small>Single</small>${single}`)}${btn(single,2,`<small>Double</small>D${single}`,"g")}${btn(single,3,`<small>Triple</small>T${single}`,"r")}</div>`;
+4983-  else if(t==="TRIPLE")
+4984-    input = `<div class="pad np">${[...Array(20).keys()].map(k=>btn(k+1,3,"T"+(k+1))).join("")}</div>`;
+4985-  else if(t==="DOUBLE")
+4986-    input = `<div class="pad np">${[...Array(20).keys()].map(k=>btn(k+1,2,"D"+(k+1))).join("")}${btn(25,2,"Bull 50","bullk")}</div>`;
+4987-  else {
+4988-    const keys = [...Array(20).keys()].map(k=>k+1).map(n=>`<button type="button" class="k" data-hd="${n}" ${dis}>${n}</button>`).join("");
+4989-    input = `<div class="mods">${[[1,"Single"],[2,"Double"],[3,"Triple"]].map(([m,l])=>`<button type="button" data-hm="${m}" aria-pressed="${mod===m}">${l}</button>`).join("")}</div>
+4990-    <div class="pad np m${mod}">${keys}<button type="button" class="k bullk" data-hd="25" ${mod===3||dis?"disabled":""}>${mod===2?"Bull 50":"Bull 25"}</button></div>`;
+4991-  }
+4992-  return `<div class="dock">
+4993-    <div class="throwing"><span class="tname">${name}</span> · <b>${modeText()}</b> · ${left} dart${left===1?"":"s"} left${running}</div>
+4994-    <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+4995-      <div class="disp">${slots}</div>
+4996-      <button type="button" class="miss ${match.turn.length>=3?"go":""}" data-act="crest" ${dis}>${match.turn.length?"END<br>TURN":"MISS"}</button></div>
+4997-    ${input}
+4998-  </div>`;
+4999-}
+5000-function renderRGBoard(){
+5001-  const L = match.leg, g = match.game;
+5002-  if(isATC(g)){
+5003-    return `${bigTarget()}<div class="atc">${match.players.map((pl,i)=>{
+5004-      const P = L.p[i], on = i===match.cur && !match.over;
+5005-      return `<div class="pr ${on?"on":""}"><div class="pn">${esc(pl.name)} · ${P.darts} darts</div><div class="chips">${ATC_T.map((t,k)=>
+5006-        `<span class="c ${k<P.pos?"done":k===P.pos?"next":""}">${t===25?"B":t}</span>`).join("")}</div></div>`;
+5007-    }).join("")}</div>`;
+5008-  }
+5009-  const rounds = rgRounds();
+5010-  const head = `<tr><th class="rt">${g==="golf"?"Hole":g==="baseball"?"Inning":"Round"}</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>`;
+5011-  const rows = rounds.map((t,r)=>{
+5012-    const cur = r===L.round && !match.over;
+5013-    const cells = L.p.map((P,i)=>{
+5014-      const h = P.hist[r];
+5015-      if(!h) return `<td class="${cur && i===match.cur ? "now" : ""}">${P.out && r>=P.hist.length ? `<small>out</small>` : ""}</td>`;
+5016-      return `<td><small class="${h.score<0?"half":""}">${esc(h.tag)}</small>${h.total}</td>`;
+5017-    }).join("");
+5018-    return `<tr class="${cur?"cur":""}" ${cur?'id="hcur"':""}><td class="rt">${rgRowLabel(t, r)}</td>${cells}</tr>`;
+5019-  }).join("");
+5020-  const start = g==="bobs" ? `<tr><td class="rt">Start</td>${L.p.map(()=>`<td>27</td>`).join("")}</tr>` : "";
+5021-  return `${bigTarget()}<table class="ht">${head}${start}${rows}</table>`;
+5022-}
+5023-function renderRGDock(){
+5024-  const g = match.game, t = rgTarget(), dis = match.over ? "disabled" : "";
+5025-  const name = esc(whoName());
+5026-  const back = `<button type="button" class="back" data-act="${g==="countup"?"back":"undo"}" ${g==="countup"||hist.length?"":"disabled"}>BACK</button>`;
+5027-  if(g==="countup"){
+5028-    const q = (v,off)=>`<button type="button" class="q" data-score="${v}" ${off||dis?"disabled":""}>${v}</button>`;
+5029-    const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
+5030-    return `<div class="dock">
+5031-    <div class="throwing"><span class="tname">${name}</span> · round ${roundNo()} of ${rgRounds().length}</div>
+5032-    ${calcLine()}<div class="entry">${back}<div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):""}">${entry ? calcText(entry) : `<span class="muted">Enter 3-dart score</span>`}</div>
+5033-      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
+5034-    <div class="pad">
+5035-      ${q(qs(0),!!entry)}${k(1)}${k(2)}${k(3)}${q(qs(5),!!entry)}
+5036-      ${q(qs(1),!!entry)}${k(4)}${k(5)}${k(6)}${q(qs(6),!!entry)}
+5037-      ${q(qs(2),!!entry)}${k(7)}${k(8)}${k(9)}${q(qs(7),!!entry)}
+5038-      ${calcRows(q,k,dis,true)}
+5039-    </div></div>`;
+5040-  }
+5041-  if(g==="bobs"){
+5042-    const lbl = t===25 ? "D-Bull" : "D"+t, val = t===25 ? 50 : 2*t;
+5043-    return `<div class="dock">
+5044-    <div class="throwing"><span class="tname">${name}</span> · <b>${lbl}</b> · hits add ${val}, a full miss takes off ${val}</div>
+5045-    <div class="entry">${back}<div class="disp">${lbl}</div><div></div></div>
+5046-    <div class="pad p4">${[0,1,2,3].map(h=>`<button type="button" class="k ${h===0?"r":h===3?"g":""}" data-bobs="${h}" ${dis}><small>${h===1?"hit":"hits"}</small>${h}</button>`).join("")}</div></div>`;
+5047-  }
+5048-  const left = 3 - match.turn.length;
+5049-  const slots = [0,1,2].map(k=>{ const d = match.turn[k];
+5050-    if(!d) return `<span class="dart empty">${k+1}</span>`;
+5051-    const lab = g==="golf" ? d.golf.s : isATC(g) ? (d.counted ? atcLbl(g, d.n) : "Miss") : g==="jdc" && d.want!==undefined ? (d.counted ? (d.n===25?"Bull":"D"+d.n) : "Miss") : dartLabel(d.n,d.m);
+5052-    return `<span class="dart ${d.counted?"":"void"}">${lab}</span>`; }).join("");
+5053-  if(g==="golf"){
+5054-    const cur = match.turn.length ? match.turn[match.turn.length-1].golf : null;
+5055-    return `<div class="dock">
+5056-    <div class="throwing"><span class="tname">${name}</span> · <b>Hole ${t}</b> · ${left} dart${left===1?"":"s"} left${cur?` · keeping ${cur.v}`:""}</div>
+5057-    <div class="entry">${back}<div class="disp">${slots}</div>
+5058-      <button type="button" class="miss ${match.turn.length>=3?"go":""}" data-act="crest" ${match.turn.length&&!dis?"":"disabled"}>KEEP<br>SCORE</button></div>
+5059-    <div class="pad p4">
+5060-      <button type="button" class="k g" data-rg="${t}" data-m="2" ${dis}><small>Double</small>1</button>
+5061-      <button type="button" class="k r" data-rg="${t}" data-m="3" ${dis}><small>Triple</small>2</button>
+5062-      <button type="button" class="k" data-rg="${t}" data-m="1" ${dis}><small>Single</small>3</button>
+5063-      <button type="button" class="k" data-rg="0" data-m="0" ${dis}><small>Miss</small>5</button>
+5064-    </div></div>`;
+5065-  }
+5066-  const endBtn = `<button type="button" class="miss ${match.turn.length>=3?"go":""}" data-act="crest" ${dis}>${match.turn.length?"END<br>TURN":"MISS"}</button>`;
+5067-  if(g==="jdc" && Array.isArray(t)){
+5068-    const w = jdcWant(t), lbl = w===25 ? "D-Bull" : "D"+w, full = match.turn.length>=3;
+5069-    return `<div class="dock">
+5070-    <div class="throwing"><span class="tname">${name}</span> · doubles · aiming at <b>${full ? "–" : lbl}</b> · ${left} dart${left===1?"":"s"} left</div>
+5071-    <div class="entry">${back}<div class="disp">${slots}</div>${endBtn}</div>
+5072-    <div class="pad big2"><button type="button" class="k g" data-rg="${w}" data-m="2" ${dis||full?"disabled":""}>Hit ${lbl}</button><button type="button" class="k" data-rg="0" data-m="1" ${dis||full?"disabled":""}>Miss</button></div></div>`;
+5073-  }
+5074-  if(isATC(g)){
+5075-    const lbl = atcLbl(g, t);
+5076-    return `<div class="dock">
+5077-    <div class="throwing"><span class="tname">${name}</span> · aiming at <b>${lbl}</b> · ${left} dart${left===1?"":"s"} left</div>
+5078-    <div class="entry">${back}<div class="disp">${slots}</div>${endBtn}</div>
+5079-    <div class="pad big2"><button type="button" class="k g" data-rg="${t}" data-m="1" ${dis}>Hit ${lbl}</button><button type="button" class="k" data-rg="0" data-m="0" ${dis}>Miss</button></div></div>`;
+5080-  }
+5081-  if(g==="hammer"){
+5082-    const k = match.turn.length, mult = hammerMult(Math.min(k,2)), masters = match.opts.hammerMode==="masters";
+5083-    const lbl = t===25 ? "Bull" : t, sofar = match.turn.reduce((a,d)=>a+(d.v||0),0);
+5084-    const last = match.leg.round>=match.hTargets.length-1;
+5085-    const btn = (m, cls, name) => `<button type="button" class="k ${cls}" data-rg="${t}" data-m="${m}" ${dis}><small>${name}</small>${segVal(t,m)*mult}</button>`;
+5086-    const pads = t===25
+5087-      ? `<div class="pad big2">${masters ? "" : btn(1,"g","Single bull")}${btn(2,"r","Double bull")}</div>`
+5088-      : masters ? `<div class="pad big2">${btn(3,"r",`Triple ${lbl}`)}<button type="button" class="k" data-rg="0" data-m="1" ${dis}><small>Miss</small>0</button></div>`
+5089-      : `<div class="pad big3">${btn(1,"",`Single ${lbl}`)}${btn(2,"g",`Double ${lbl}`)}${btn(3,"r",`Triple ${lbl}`)}</div>`;
+5090-    return `<div class="dock">
+5091-    <div class="throwing"><span class="tname">${name}</span> · <b>${match.hWild[Math.min(match.leg.round,7)]?"Wild ":""}${lbl}</b> · dart ${Math.min(k+1,3)} is <b>×${mult}</b>${last?" (final round)":""} · ${sofar ? `${sofar} so far` : `miss all 3 and lose ${3*segVal(t,1)}`}</div>
+5092-    <div class="entry">${back}<div class="disp">${slots}</div>${endBtn}</div>
+5093-    ${pads}</div>`;
+5094-  }
+5095-  // shanghai / baseball
+5096-  const sub = g==="baseball" ? ["1 run","2 runs","3 runs"] : ["Single","Double","Triple"];
+5097-  return `<div class="dock">
+5098-    <div class="throwing"><span class="tname">${name}</span> · <b>${g==="baseball"?"Inning":g==="jdc"?`Part ${jdcPart(match.leg.round)} · Shanghai`:"Round"} ${t}</b> · ${left} dart${left===1?"":"s"} left</div>
+5099-    <div class="entry">${back}<div class="disp">${slots}</div>${endBtn}</div>
+5100-    <div class="pad big3">
+5101-      <button type="button" class="k" data-rg="${t}" data-m="1" ${dis}><small>${sub[0]}</small>${t}</button>
+5102-      <button type="button" class="k g" data-rg="${t}" data-m="2" ${dis}><small>${sub[1]}</small>D${t}</button>
+5103-      <button type="button" class="k r" data-rg="${t}" data-m="3" ${dis}><small>${sub[2]}</small>T${t}</button>
+5104-    </div></div>`;
+5105-}
+5106-function renderGame(){
+5107-  const previousActive = app.querySelector(".game .side.active")?.dataset.si;
+5108-  const oldBoard = document.getElementById("board"), keepTop = oldBoard ? oldBoard.scrollTop : 0;
+=== SCOREBOARD RENDERING ===
+4152:function renderHeader(){
+4153-  const n = match.players.length;
+4154-  if(n===2) return `<div class="hdr">${sideCard(0,"L")}<div class="mid">${prefs.keypadStyle!=="classic"?`<small class="gp-stat">ROUND</small>`:""}<div class="rnd">${roundNo()}</div>${modeLabels().length ? `<div class="mode mode-stack"><span>${modeText()}</span>${modeLabels().map(l=>`<span class="mode-size" aria-hidden="true">${esc(String(l))}</span>`).join("")}</div>` : `<div class="mode">${modeText()}</div>`}</div>${sideCard(1,"R")}</div>`;
+4155-  return `<div class="roundline"><span>Round ${roundNo()}</span><span class="mode">${modeText()}</span></div>
+4156-    <div class="hdr many">${match.players.map((_,i)=>sideCard(i,"L")).join("")}</div>`;
+4157-}
+4158-function render01Board(){
+4159-  const L = match.leg, n = match.players.length, start = +match.game;
+4160-  const per = match.players.map((_,i)=>L.log.filter(e=>e.i===i));
+4161-  const rounds = Math.max(0, ...per.map(a=>a.length));
+4162-  const modern = prefs.keypadStyle!=="classic";
+4163-  const highlight = e => !modern||!e ? "" : e.bust?" gp-bust":e.left===0?" gp-checkout":e.v===180?" gp-max":e.v>=140?" gp-ton":"";
+4164-  const cell = e => !e ? ["",""] : e.bust ? [`<td class="bust">BUST</td>`, `<td class="lf">${e.left}</td>`] : [`<td class="sc${highlight(e)}">${e.v}</td>`, `<td class="lf">${e.left}</td>`];
+4165-  if(n===2){
+4166-    let rows = `<tr class="start"><td class="sc"></td><td class="lf">${start}</td><td class="rn"></td><td class="sc"></td><td class="lf">${start}</td></tr>`;
+4167-    for(let r=0;r<rounds;r++){
+4168-      const a = per[0][r], b = per[1][r];
+4169-      const [as, al] = a ? cell(a) : ["<td></td>","<td></td>"];
+4170-      const [bs, bl] = b ? cell(b) : ["<td></td>","<td></td>"];
+4171-      rows += `<tr${prefs.keypadStyle!=="classic"&&!match.over&&r===rounds-1?' class="gp-current"':""}>${as}${al}<td class="rn">${r+1}</td>${bs}${bl}</tr>`;
+4172-    }
+4173-    return `<table class="hist">${prefs.keypadStyle!=="classic"?`<thead><tr>${["HIT","LEFT","RND","HIT","LEFT"].map(t=>`<th scope="col">${t}</th>`).join("")}</tr></thead>`:""}${rows}</table>`;
+4174-  }
+4175-  let head = `<tr><th style="width:44px">Rnd</th>${match.players.map(p=>`<th>${esc(p.name)}</th>`).join("")}</tr>`;
+4176-  let rows = `<tr class="start"><td class="rn" style="width:44px"></td>${match.players.map(()=>`<td class="cell">${start}</td>`).join("")}</tr>`;
+4177-  for(let r=0;r<rounds;r++){
+4178-    rows += `<tr${modern&&!match.over&&r===rounds-1?' class="gp-current"':""}><td class="rn">${r+1}</td>${per.map(a=>{ const e=a[r]; if(!e) return "<td></td>";
+4179-      return `<td class="cell${highlight(e)}"><small>${e.bust?"BUST":e.v}</small>${e.left}</td>`; }).join("")}</tr>`;
+4180-  }
+4181-  return `<table class="hist">${head}${rows}</table>`;
+4182-}
+4183-function renderCricketBoard(){
+4184-  const L = match.leg, n = match.players.length;
+4185-  const leftN = Math.ceil(n/2), left = [...Array(leftN).keys()], right = [...Array(n-leftN).keys()].map(k=>k+leftN);
+4186-  const mid = n>2 ? "minmax(40px,58px) minmax(52px,76px) minmax(40px,58px)" : "58px 76px 58px";
+4187-  const cols = `${"minmax(0,1fr) ".repeat(left.length)}${mid} ${"minmax(0,1fr) ".repeat(right.length)}`;
+4188-  const dis = match.over ? "disabled" : "";
+4189-  let html = "";
+4190-  if(n>2){
+4191-    html += left.map(i=>`<div class="lbl">${esc(match.players[i].name)}</div>`).join("") + `<div></div><div></div><div></div>` +
+4192-            right.map(i=>`<div class="lbl">${esc(match.players[i].name)}</div>`).join("");
+4193-  }
+4194-  const turnHits = {}; match.turn.forEach(d=>{ if(TARGETS.includes(d.n)) turnHits[d.n] = (turnHits[d.n]||0) + d.m; });
+4195-  for(const t of TARGETS){
+4196-    const dead = L.p.every(p=>p.marks[t]===3) ? "dead" : "";
+4197-    const tm = i => i===match.cur && !match.over && turnHits[t] ? `<span class="tm">${turnHits[t]}</span>` : `<span class="tm"></span>`;
+4198-    html += left.map(i=>`<div class="mk L">${tm(i)}${MARK[L.p[i].marks[t]]}</div>`).join("");
+4199-    html += `<button type="button" class="cmod ${dead}" data-n="${t}" data-m="2" ${dis}>D</button>`;
+4200-    html += `<button type="button" class="cnum ${dead}" data-n="${t}" data-m="1" ${dis}>${t===25?"B":t}</button>`;
+4201-    html += t===25 ? `<div></div>` : `<button type="button" class="cmod ${dead}" data-n="${t}" data-m="3" ${dis}>T</button>`;
+4202-    html += right.map(i=>`<div class="mk R">${MARK[L.p[i].marks[t]]}${tm(i)}</div>`).join("");
+4203-  }
+4204-  return `<div class="cg ${n>2?"many":""}" style="grid-template-columns:${cols};grid-template-rows:${n>2?"auto ":""}repeat(7,minmax(34px,1fr))">${html}</div>`;
+4205-}
+4206-function renderBar(){
+4207-  const o = match.opts, n = match.players.length;
+4208-  const kil = oneGame(match.game);
+4209-  const rr = isRG(match.game) ? rgRounds() : null;
+4210-  const t = isCO(match.game) ? (match.game==="catch40" ? `Target ${roundNo()}/40` : `Attempt ${roundNo()}`) : match.game==="halveit" ? `Round ${roundNo()}/12` : rr ? `${match.game==="golf"?"Hole":match.game==="baseball"?"Inning":"Round"} ${roundNo()}/${rr.length}` : isATC(match.game) ? `Turn ${roundNo()}` : kil ? `${match.leg.p.filter(q=>!q.out).length} of ${n} left` : `${o.sets>1?`Set ${match.setNo} · `:""}Leg ${match.legNo}`;
+4211-  let s = "";
+4212-  if(n===2 && !kil) s = o.sets>1 ? `${match.players[0].sets}-${match.players[1].sets} · ${match.players[0].legs}-${match.players[1].legs}` : `${match.players[0].legs} - ${match.players[1].legs}`;
+4213-  return `<div class="bar"><button type="button" class="ib" data-act="quit" aria-label="Menu">✕</button>
+4214-    <span class="bt">${match.base==="medley" ? "Medley · " : ""}${match.game==="hammer" ? "Hammer" : shortName(match.game)} · ${t}</span><span class="bs">${s}${online ? ` <button type="button" class="codechip" data-act="share">● ${esc(online.code)}</button>` : ""}${camChip()}</span>
+4215-    <button type="button" class="ib" data-act="undo" aria-label="Undo" ${hist.length?"":"disabled"}>↶</button></div>`;
+4216-}
+4217-/* calculator for typed totals: digits, × and + (e.g. 2+9+5×3) */
+4218-function calcValue(str){
+4219-  const s = String(str||"").replace(/[+×]+$/,"");
+4220-  if(!s) return null;
+4221-  return s.split("+").reduce((sum,term)=>sum + term.split("×").reduce((a,b)=>a*(+b||0),1), 0);
+4222-}
+4223-const isCalc = str => /[+×]/.test(str||"");
+4224-function calcText(str){
+4225-  if(!isCalc(str)) return esc(str);
+4226-  const terms = String(str).split("+").map(t=>t.includes("×") ? `(${t.split("×").join(" × ")})` : t);
+4227-  const v = calcValue(str);
+4228-  return `<span class="calceq">${v===null ? "" : v}</span>`;
+4229-}
+4230-function calcLine(){
+4231-  if(!isCalc(entry)) return reverseKind() ? `<div class="calcline reverse-hint${reverseReady()?"":" reverse-inactive"}"><span>ENTER = Hit</span><span>${isCO(match.game)?"Tap Left = Remaining":reverseKind()==="down"?"Tap Score = Left":"Tap Score = Total"}</span></div>` : "";
+4232-  const terms = entry.replace(/[+×]$/,m=>m).split("+").map(t=>t.includes("×") ? `(${t.split("×").join(" × ")})` : t);
+4233-  return `<div class="calcline${reverseKind()?" reverse-expression"+(reverseReady()?"":" reverse-inactive"):""}">${esc(terms.join(" + "))}</div>`;
+4234-}
+4235-function calcKey(ch){
+4236-  if(/[0-9]/.test(ch)){
+4237-    const last = (entry.split(/[+×]/).pop()) || "";
+4238-    if(last.length>=((reverseKind()==="up"||reverseKind()==="halve")&&!isCalc(entry)?4:3) || (last==="" && ch==="0" && !isCalc(entry) && entry==="" && reverseKind()!=="down")) return;
+4239-    if(last==="0") return;
+4240-    if(entry.length<24) entry += ch;
+4241-  } else if(ch==="+" || ch==="×"){
+4242-    if(!entry) return;
+4243-    if(/[+×]$/.test(entry)) entry = entry.slice(0,-1) + ch;
+4244-    else if(entry.length<24) entry += ch;
+4245-  } else if(ch==="C") entry = "";
+4246-}
+4247-const entryValue = () => calcValue(entry);
+4248-/* the bottom rows of a total keypad: quick scores when empty, calculator keys while typing */
+4249-function calcRows(q, k, dis, wide){
+4250-  /* DartConnect-style 4th row: quick 100/180/140 when nothing is typed, × 0 + while typing a sum.
+4251-     No extra row: MISS turns into ENTER while typing and BACK deletes one character. */
+4252-  const ops = `<button type="button" class="k op" data-op="×" ${entry&&!dis?"":"disabled"}>×</button>${entry ? k(0) : `<button type="button" class="k" data-digit="0" disabled>0</button>`}<button type="button" class="k op" data-op="+" ${entry&&!dis?"":"disabled"}>+</button>`;
+4253-  if(!wide) return ops;
+4254-  return entry
+4255-    ? `${q(qs(3),true)}${ops}${q(qs(8),true)}`
+4256-    : `${q(qs(3))}<button type="button" class="k g" data-score="100" ${dis}>100</button>${reverseZero()||`<button type="button" class="k r" data-score="180" ${dis}>180</button>`}<button type="button" class="k g" data-score="140" ${dis}>140</button>${q(qs(8))}`;
+4257-}
+4258-/* ---------- colour themes (saved per device) ---------- */
+4259-const THEME_KEY = "dartsScorer.theme";
+4260-const THEMES = [
+4261-  { id:"icon",   name:"Neon Purple",  note:"Matches the app icon", accent:"#9b22d6", hl:"#f0d4a4", bg:"#0b0b0c", neon:"#e020f0" },
+4262-  { id:"classic",name:"Classic Red",  note:"Red and yellow",       accent:"#c8102e", hl:"#ffd60a", bg:"#0b0b0c" },
+4263-  { id:"pub",    name:"Pub Green",    note:"Green and brass",      accent:"#0e7f45", hl:"#f2d16b", bg:"#0a0d0b" },
+4264-  { id:"ocean",  name:"Ocean Blue",   note:"Blue and ice",         accent:"#1f63c4", hl:"#8be6ff", bg:"#090c12" },
+4265-  { id:"sunset", name:"Sunset",       note:"Orange and gold",      accent:"#b94716", hl:"#ffd166", bg:"#0e0a08" },
+4266-  { id:"pink",   name:"Hot Pink",     note:"Pink and white",       accent:"#d01f78", hl:"#ffd6ea", bg:"#0d0a0c" },
+4267-  { id:"gold",   name:"Gold Rush",    note:"Gold and black",       accent:"#8e6507", hl:"#ffe27a", bg:"#0c0b08" },
+4268-  { id:"steel",  name:"Steel",        note:"Slate and white",      accent:"#4a5c7a", hl:"#ffffff", bg:"#0a0b0d" }
+4269-];
+4270-const hexRGB = h=>{ h = String(h||"#000").replace("#",""); if(h.length===3) h = h.split("").map(c=>c+c).join(""); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)||0); };
+4271-const mixHex = (a,b,t)=>{ const A = hexRGB(a), B = hexRGB(b); return "#"+A.map((v,i)=>Math.round(v*t + B[i]*(1-t)).toString(16).padStart(2,"0")).join(""); };
+4272-const rgbaHex = (a,al)=>`rgba(${hexRGB(a).join(",")},${al})`;
+4273-const lumHex = h=>{ const [r,g,b] = hexRGB(h).map(v=>{ v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); }); return .2126*r+.7152*g+.0722*b; };
+4274-function loadTheme(){ try{ return JSON.parse(localStorage.getItem(THEME_KEY) || "null") || { preset:"icon" }; }catch(e){ return { preset:"icon" }; } }
+4275-let theme = loadTheme();
+4276-function themeColors(t){
+4277-  const p = THEMES.find(x=>x.id===t.preset);
+4278-  if(p) return p;
+4279-  const c = t.custom || {}, base = THEMES[0];
+4280-  return { accent:c.accent||base.accent, hl:c.hl||base.hl, bg:c.bg||base.bg };
+4281-}
+4282-function themeContrastWarning(c){
+4283-  return [lumHex(c.accent)>.4?"This main colour is very light, so white text on it may be hard to read.":"",lumHex(c.bg)>.25?"This background is too light for the app's light text. Choose a darker background for readable menus and scoring.":""].filter(Boolean).join(" ");
+4284-}
+4285-function applyTheme(){
+4286-  const c = themeColors(theme), A = c.accent, H = c.hl, B = c.bg, N = c.neon || mixHex(A,"#ffffff",.7);
+4287-  const hl2 = mixHex(H,"#ffffff",.75);
+4288-  const kpTarget=mixHex(A,"#000000",.78), kpLight=mixHex(A,"#ffffff",.22);
+4289-  const v = {
+4290-    "--kp-edge":mixHex(A,"#ffffff",.42), "--kp-target":kpTarget, "--kp-target-ink":lumHex(kpTarget)>.1791287847?"#000":"#fff", "--kp-light":kpLight,
+4291-    "--bg":B,
+4292-    "--panel":mixHex(A, mixHex("#ffffff",B,.055), .05),
+4293-    "--panel-2":mixHex(A, mixHex("#ffffff",B,.13), .07),
+4294-    "--line":mixHex(A, mixHex("#ffffff",B,.2), .08),
+4295-    "--career-accent-ink":lumHex(A)>.1791287847?"#000000":"#ffffff",
+4296-    "--accent":A, "--accent-hi":mixHex(A,"#ffffff",.82), "--accent-lo":mixHex(A,"#000000",.58),
+4297-    "--accent-dark":mixHex(A,"#000000",.4), "--accent-tint":mixHex(A,B,.13), "--accent-row":mixHex(A,B,.24),
+4298-    "--accent-shadow":mixHex(A,"#000000",.28), "--banner":mixHex(A,B,.15),
+4299-    "--neon":N, "--neon-glow":rgbaHex(N,.7),
+4300-    "--gold":H, "--hl2":hl2, "--hl2-a50":rgbaHex(hl2,.5), "--hl2-a20":rgbaHex(hl2,.2),
+4301-    "--back-hi":mixHex(H,"#ffffff",.85), "--back-lo":mixHex(H,"#000000",.8), "--back-bd":mixHex(H,"#ffffff",.55),
+4302-    "--back-ink": lumHex(H) > .35 ? "#16110a" : "#ffffff"
+4303-  };
+4304-  const st = document.documentElement.style;
+4305-  Object.keys(v).forEach(k=>st.setProperty(k, v[k]));
+4306-  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", B);
+4307-}
+4308-function saveTheme(){ try{ localStorage.setItem(THEME_KEY, JSON.stringify(theme)); }catch(e){} applyTheme(); }
+4309-applyTheme();
+4310-let settingsFrom = "setup";
+4311-
+4312-/* ---------- device preferences (Settings screen) ---------- */
+=== SCOREBOARD NAME FITTING ===
+5120:function fitScoreTags(){
+5121-  const boxes = [...app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2")].filter(sb=>getComputedStyle(sb).display==="grid"
+5122-    && (sb.classList.contains("lt") || getComputedStyle(sb.querySelector(":scope > .stk") || sb).display==="contents"));
+5123-  const key = match.id + "|" + window.innerWidth;
+5124-  if(ltStacked===key){ boxes.forEach(sb=>sb.classList.add("lt-stack")); return; }   /* once stacked, stay stacked: no flip-flopping */
+5125-  let k = 1;
+5126-  boxes.forEach(sb=>{
+5127-    const big = sb.querySelector(":scope > .big"), stk = sb.querySelector(":scope > .stk");
+5128-    if(!big || !stk || !stk.textContent.trim()) return;
+5129-    const r = document.createRange(); r.selectNodeContents(big.querySelector(":scope > span") || big);
+5130-    const a = r.getBoundingClientRect(), cx = a.left + a.width/2;
+5131-    const tags = sb.classList.contains("lt2") ? [...stk.children] : [stk];
+5132-    tags.forEach(tag=>{ const t = tag.getBoundingClientRect(); if(!t.width || t.top > a.bottom) return;
+5133-      const room = t.left >= cx ? t.left - 6 - cx : cx - t.right - 6;        /* figure on the right / left of the score */
+5134-      if(a.width) k = Math.min(k, room / (a.width/2)); });
+5135-  });
+5136-  if(k >= 1) return;
+5137-  /* every card the same way, so the scores stay one size. Scaling (not font-size) keeps the card height and the
+5138-     baseline: the score shrinks towards its own baseline. */
+5139-  boxes.forEach(sb=>{ const big = sb.querySelector(":scope > .big"); if(!big) return;
+5140-    if(k >= .78){
+5141-      const m = document.createElement("span"); m.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+5142-      (big.querySelector(":scope > span") || big).appendChild(m); const by = m.getBoundingClientRect().top - big.getBoundingClientRect().top; m.remove();
+5143-      const z = big.getBoundingClientRect().height / big.offsetHeight || 1;
+5144-      big.style.transformOrigin = `50% ${by / z}px`; big.style.transform = `scale(${Math.max(k, .78).toFixed(3)})`;
+5145-    } else { sb.classList.add("lt-stack"); ltStacked = key; } });
+5146-}
+5147-/* ---------- scoreboard scrolling (round tables: Shanghai, Halve-It, Baseball, Golf, Bob's 27, Count-Up, Hammer, JDC,
+5148-   checkout practice; per-player rows: Around the Clock, Killer; X01 history) ----------
+5149-   The current round (and the next one when there is room) is kept inside the part of the board that is really visible:
+5150-   below the sticky target banner and column headers, above the keypad and the visual-viewport bottom. It scrolls only
+5151-   by the amount needed, so earlier rounds stay above and a change of player within the same round moves nothing.
+5152-   Renders that don't change the game (claims, settings, online echoes) keep the player's own scroll position. */
+5153-function boardState(){
+5154-  return [match.id, match.game, match.setNo, match.legNo, match.leg && match.leg.round, match.cur, (match.turn||[]).length,
+5155-          (match.tlog||[]).length, hist.length, match.over ? 1 : 0].join("|");
+5156-}
+5157-function syncBoard(force){
+5158-  const b = document.getElementById("board"); if(!b || !match) return;
+5159-  const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
+5160-  const c = document.getElementById("hcur") || b.querySelector(".atc .pr.on, .kr.active");   /* round row, or the thrower's row */
+5161-  b.style.maxHeight = "";
+5162-  if(boardKeep !== null){ b.scrollTop = boardKeep; boardKeep = null; }
+5163-  const zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;            /* CSS zoom on tablets (fitGame) */
+5164-  /* Landscape grid: the board's grid area can run past the bottom of the game screen (which clips it). Keep the
+5165-     board inside what is on screen, so every round can be scrolled to. */
+5166-  if(g){ const over = b.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom; if(over > 1) b.style.maxHeight = Math.max(60, (b.getBoundingClientRect().height - over) / zf) + "px"; }
+5167-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5168-  const btFull = bt ? bt.getBoundingClientRect().height / zf : 0;
+5169-  /* If the sticky target banner + headers + the current round don't fit, the banner scrolls away with the rounds
+5170-     (the keypad line still names the target) so the round itself can be shown. */
+5171-  const free = !!(bt && c && btFull + headH + c.getBoundingClientRect().height / zf > b.clientHeight);
+5172-  b.classList.toggle("bt-free", free);
+5173-  const btH = bt && !free ? bt.getBoundingClientRect().height / zf : 0;
+5174-  b.style.setProperty("--bt-h", btH + "px");
+5175-  const sig = boardState(), h = b.clientHeight;
+5176-  const changed = force || boardFresh || sig!==boardSig || Math.abs(h - boardH) > 1;
+5177-  boardSig = sig; boardH = h; boardFresh = false;
+5178-  if(!changed) return;
+5179-  if(is01(match.game)){ b.scrollTop = b.scrollHeight; return; }
+5180-  if(c) boardReveal(c, true);
+5181-}
+5182-/* Scroll the board by the least amount that shows `c` (and the row after it, when withNext and there is room) in the
+5183-   board's unobstructed area. */
+5184-function boardReveal(c, withNext){
+5185-  /* Prioritize the active target when the history cannot fit. */
+5186-  const roundBoard = document.getElementById("board");
+5187-
+5188-  if (
+5189-    match &&
+5190-    (match.game === "halveit" || match.game === "shanghai") &&
+5191-    window.innerWidth <= 899 &&
+5192-    window.innerHeight <= 680 &&
+5193-    roundBoard &&
+5194-    roundBoard.classList.contains("bt-free")
+5195-  ) {
+5196-    roundBoard.scrollTop = 0;
+5197-    return;
+5198-  }
+5199-
+5200-  const compactCheckoutBoard =
+5201-    document.querySelector(
+5202-      '.game[data-layout="c121"] .board.bt-free'
+5203-    );
+5204-
+5205-  if (
+5206-    compactCheckoutBoard &&
+5207-    window.innerWidth < 700 &&
+5208-    window.innerHeight <= 680 &&
+5209-    window.innerHeight > window.innerWidth
+5210-  ) {
+5211-    compactCheckoutBoard.scrollTop = 0;
+5212-    return;
+5213-  }
+5214-
+5215-  const b = document.getElementById("board"); if(!b || !c || !b.contains(c)) return;
+5216-  const g = app.querySelector(".game"), zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;
+5217-  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+5218-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5219-  const br = b.getBoundingClientRect(), vv = window.visualViewport;
+5220-  let top = br.top + (b.clientTop + btH + headH) * zf, bot = br.top + (b.clientTop + b.clientHeight) * zf;
+=== KEYPAD AND SCOREBOARD STYLES ===
+89:.hdr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;padding:8px 8px 6px;border-bottom:2px solid var(--chalk)}
+90:.hdr.many{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+92:.nmbar{background:transparent;color:var(--muted);font-family:var(--display);font-weight:800;font-size:calc(28px * var(--ts,1));line-height:1.15;text-align:center;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+93:.side.active .nmbar{background:var(--accent);color:#fff}
+94:.scorebox{display:flex;align-items:center;gap:6px;padding:2px 8px;min-height:84px}
+95:.side.R .scorebox{flex-direction:row-reverse}
+96:.side.active .scorebox{background:#ececec;color:#111}
+107:.calcline.reverse-hint,.calcline.reverse-expression{box-sizing:border-box;height:calc(28px * var(--ts,1));line-height:1.15;padding:4px 2px;direction:ltr;align-items:center}
+108:.calcline.reverse-hint{display:flex;justify-content:space-evenly;gap:4px;font-size:clamp(11px,calc(3.2vw * var(--ts,1)),calc(15px * var(--ts,1)));white-space:normal;text-align:center}
+109:.calcline.reverse-hint span{min-width:0;flex:1}
+110:.calcline.reverse-inactive{opacity:.55}
+118:.roundline{display:flex;justify-content:center;gap:12px;align-items:center;padding:6px;font-family:var(--display);font-weight:700;font-size:18px}
+119:.roundline .mode{font-size:16px}
+173:/* halve-it */
+190:.pad.big3{grid-template-columns:repeat(3,1fr)}
+192:.pad.big2{grid-template-columns:repeat(2,1fr)}
+193:.pad.big3 .k,.pad.big2 .k{height:76px;font-size:36px;line-height:1}
+194:.pad.big2 .k{font-size:26px}
+213:.pad.p4{grid-template-columns:repeat(4,1fr)}
+214:.pad.p4 .k{height:76px;font-size:24px;line-height:1.05}
+215:.pad.p4 .k small{font-size:13px}
+291:.game.wide > .roundline{grid-column:1/-1;grid-row:1}
+292:.game.wide > .hdr{grid-column:1/-1;grid-row:2}
+297:.game.wide .pad.big2 .k,.game.wide .pad.big3 .k,.game.wide .pad.p4 .k{height:clamp(76px,12vh,110px)}
+330:.calcline{font-size:24px;font-weight:800;color:#fff;text-align:center;padding:2px 8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;unicode-bidi:plaintext}
+534:.nmbar.team b{font-weight:800}
+535:.nmbar.team small{font-size:.62em;font-weight:600;opacity:.7;margin:0 .15em}
+579:.throwing{text-align:center;font-size:15px;color:var(--muted)}
+580:.throwing .tname{color:#fff;font-weight:700;font-size:17px}
+581:.throwing b{color:var(--gold)}
+611:@media (max-width:380px){.big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}.nmbar{font-size:24px}.pad button{height:46px}.cnum{height:50px;font-size:40px}}
+657:html[data-keypad]:not([data-keypad="classic"]) .game .hdr{border-bottom:0;gap:5px}
+660:html[data-keypad]:not([data-keypad="classic"]) .game .nmbar{background:#ffffff0a;color:#eee;padding:3px 4px}
+661:html[data-keypad]:not([data-keypad="classic"]) .game .side.active .nmbar{background:var(--accent);color:var(--career-accent-ink,#fff)}
+662:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox{background:none;color:#fff;flex-direction:column;gap:2px;padding:2px 5px 5px;min-height:0}
+683:html[data-keypad]:not([data-keypad="classic"]) .game .hdr{padding:3px 6px;gap:4px}
+684:html[data-keypad]:not([data-keypad="classic"]) .game .nmbar{padding:1px 4px;line-height:1.05;font-size:calc(23px * var(--ts,1))}
+685:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox{padding:0 4px 2px;gap:0}
+723::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"l big r";column-gap:6px;align-items:center}
+724::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{grid-area:big;flex:none;min-width:0;font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+725::root:is(:not([data-keypad]),[data-keypad="classic"]) .many .scorebox > .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+726::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .stk{grid-area:l;justify-self:start;min-width:0}
+727::root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox > .stk{grid-area:r;justify-self:end}
+729:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox{grid-template-columns:minmax(0,1fr);grid-template-areas:"big" "l";grid-template-rows:auto auto;align-content:center;row-gap:0}
+730:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+731:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .many .scorebox > .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+732:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .stk,
+733:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox > .stk{grid-area:l;justify-self:center;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:10px;min-height:1.1em;text-align:center}
+736::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt{align-items:baseline}
+738:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt:not(.lt-stack){grid-template-columns:1fr auto 1fr;grid-template-areas:"l big r";grid-template-rows:auto}
+739:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt:not(.lt-stack) > .stk{grid-area:l;justify-self:start;flex-direction:column;min-height:0}
+740:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox.lt:not(.lt-stack) > .stk{grid-area:r;justify-self:end}
+743:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+744:  @container (max-width:259.98px){:root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}}
+750:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:4px}
+751:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt > .big{grid-area:1/2;width:auto;min-width:0}
+752:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt > .stk{grid-area:1/1;justify-self:start;width:auto;min-height:0;border-top:0;padding-top:0}
+754:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack){display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:4px}
+755:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .big{grid-area:1/2;width:auto;min-width:0}
+756:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk{display:contents}
+757:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:first-child{grid-area:1/1;justify-self:start;white-space:nowrap}
+758:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:nth-child(2){grid-area:1/3;justify-self:end;white-space:nowrap}
+759:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:nth-child(n+3){grid-area:2/3;justify-self:end;white-space:nowrap}
+761:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack{grid-template-columns:minmax(0,1fr)}
+762:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack > .big{grid-area:1/1;justify-self:stretch}
+763:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack > .stk{grid-area:2/1;justify-self:stretch;min-height:calc(14px * var(--ts,1) * 1.25 + 4px);border-top:1px solid #ffffff26;padding-top:1px}
+777::root:is(:not([data-keypad]),[data-keypad="classic"]) .game.tapset .scorebox > .big:not(.reverse-score)::after{content:"";display:block;height:calc(min(calc(11px * var(--ts,1)),calc(100cqw / 10)) * 1.2 + 2px)}
+806:  .game .pad:not(.big2):not(.big3):not(.p4) button {
+811:  .game .roundline {
+815:  .game .hdr {
+835:  .game > .roundline {
+841:  .game > .hdr {
+897:  .game .throwing {
+901:  .game .hdr.many {
+937:  .game[data-layout="c121"] > .hdr {
+944:  .game[data-layout="c121"] > .roundline {
+1014:  .game[data-layout="c121"] .scorebox {
+1036:  .game[data-layout="cricket"] > .hdr {
+1058:  .game[data-layout="cricket"] .nmbar {
+1064:  .game[data-layout="cricket"] .scorebox {
+1079:  .game[data-layout="c121"] .nmbar {
+1085:  .game[data-layout="c121"] .scorebox > .big {
+1090:  .game[data-layout="c121"] .scorebox {
+1096:  .game[data-layout="c121"] .throwing {
+1101:  .game[data-layout="c121"] .throwing .tname {
+1105:  .game[data-layout="c121"] .calcline {
+1123:  .game[data-layout="cricket"] > .roundline {
+1128:  .game[data-layout="cricket"] > .hdr {
+1152:  .game[data-layout="cricket"] .nmbar {
+1192:  html[data-keypad] .game[data-layout="c121"] > .hdr {
+1199:  html[data-keypad] .game[data-layout="c121"] .nmbar {
+1205:  html[data-keypad] .game[data-layout="c121"] .scorebox {
+1211:  html[data-keypad] .game[data-layout="c121"] .scorebox > .big {
+1216:  html[data-keypad] .game[data-layout="c121"] .scorebox > .stk {
+1222:  .game[data-layout="c121"] .calcline.reverse-hint,
+1223:  .game[data-layout="c121"] .calcline.reverse-expression {
+1229:  .game[data-layout="c121"] .dock .throwing {
+1796:  ["party","Party",["killer","halveit","shanghai","baseball","golf"]],
+2067:  } else if(g==="halveit"){
+2069:    rows.push(["Final score", P.total], ["Times halved", t.filter(e=>e.halved).length], ["Best round", Math.max(0,...t.map(e=>e.score))], ["Darts thrown", P.darts]);
+2110:        : e.k==="hv" ? (e.halved ? "½" : "+"+e.score)
+2314:          if(e.k==="hv") return TD(e.halved ? `<span style="color:${RED}">½</span>` : "+"+e.score, "text-align:right") + TD(e.total, "text-align:right;font-weight:bold");
+2321:      out += TBL(`<tr>${TH("Rnd")}${pn.map((n,i)=>TH(`${leg.starter===i?"♦ ":""}${H(n)}`,"text-align:left")+TH(k01?"Left":kcr?"Pts":g.game==="halveit"?"Total":"", "text-align:right")).join("")}</tr>${rows}${foot}`);
+2856:const NAMES = { c121:"121 Ladder", catch40:"Catch 40", medley:"Medley", cricket:"Cricket", cutthroat:"Cut-Throat", hammer:"Hammer Cricket", killer:"Killer", halveit:"Halve-It", shanghai:"Shanghai", baseball:"Baseball", golf:"Golf", atc:"Around the Clock", atcd:"Doubles Around the Clock", atct:"Trebles Around the Clock", jdc:"JDC Challenge", bobs:"Bob's 27", countup:"Count-Up" };
+2871:const oneGame = g => g==="killer" || g==="halveit" || isRG(g) || isCO(g);
+2882:const halveLabel = t => typeof t==="number" ? String(t) : t.charAt(0)+t.slice(1).toLowerCase();
+2887:  if(g==="halveit") return "Halve-It";
+2926:    : g==="halveit"
+3240:  if(match.game==="halveit" && ["EVEN","ODD"].includes(halveTarget())) return "halve";
+3244:  return screen==="game" && match && !match.over && !match.cork && !dialog && !pending && !coAsk && !ddAsk && !halveBusy && !isBotTurn() && isMyTurn() && !!reverseKind();
+3253:  if(kind==="halve" && target===Math.ceil(before/2)) v=0;
+3256:     (kind==="halve" && v!==0 && (v%2!==(halveTarget()==="ODD"?1:0)))||
+3257:     (kind==="halve" && v===0 && target!==Math.ceil(before/2))){
+3276:  if(match.game==="halveit") return halveTotal(v);
+3341:/* halve-it */
+3342:function halveTarget(){ return HALVE[match.leg.round]; }
+3353:function halveScore(darts, t, choice){
+3362:function halveDart(n, m){
+3365:  const t = halveTarget();
+3375:function halveTotal(v){
+3377:  if(!["EVEN","ODD"].includes(halveTarget())) return;
+3381:  const t = halveTarget();
+3386:  const L = match.leg, i = match.cur, p = L.p[i], t = halveTarget();
+3387:  const sc = override!==undefined ? override : halveScore(match.turn, t, match.choice);
+3390:  p.hist.push({ score:sc, halved:sc===0, total:p.total, before, choice: t==="CHOICE" ? match.choice : null });
+3391:  tl({ k:"hv", p:i, r:L.round, score:sc, halved:sc===0, total:p.total, before });
+3406:function halveLast(i){
+3409:  return last.halved ? `<span class="avg">½</span>` : `<span>+${last.score}</span>`;
+3567:  const g = match.game, fn = g==="killer" ? killerDart : g==="halveit" ? halveDart : throwDart, who = match.cur;
+3571:  if(g==="killer") killerEndTurn(); else if(g==="halveit") endHalveTurn(); else endCricketTurn();
+3623:      else if(g==="halveit") o.line = `Target ${halveTarget()}`;
+3692:  if(g==="halveit"){
+3693:    const t = halveTarget();
+3694:    if(t==="EVEN" || t==="ODD") return halveTotal(sum);
+3696:    for(const d of ds){ if(match.cur!==who) break; halveDart(d.n, d.m||1); }
+3794:  if(match.game==="halveit") return P.total;
+3850:  if(g==="halveit") return [
+4077:  if(match.game==="halveit"){ const t = HALVE[Math.min(match.leg.round,11)]; return t==="CHOICE" && match.choice ? `CHOICE: ${match.choice===25?"BULL":match.choice}` : String(t); }
+4083:  return match.game==="halveit" ? Math.min(match.leg.round,11)+1 : match.leg.p[match.cur].turns + 1; }
+4091:  if(match.game==="halveit") return P.total;
+4103:    ${modern?`<div class="gp-turn">${match.over?(match.over.type==="match"?"FINISHED":match.over.type==="set"?"SET COMPLETE":"LEG COMPLETE"):active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox${(match.game==="halveit" || isRG(match.game)) ? " lt" : !isCO(match.game) ? " lt2" : ""}"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
+4146:  if(g==="halveit") return HALVE.map(String).concat(["CHOICE: BULL", "CHOICE: 20"]);
+4210:  const t = isCO(match.game) ? (match.game==="catch40" ? `Target ${roundNo()}/40` : `Attempt ${roundNo()}`) : match.game==="halveit" ? `Round ${roundNo()}/12` : rr ? `${match.game==="golf"?"Hole":match.game==="baseball"?"Inning":"Round"} ${roundNo()}/${rr.length}` : isATC(match.game) ? `Turn ${roundNo()}` : kil ? `${match.leg.p.filter(q=>!q.out).length} of ${n} left` : `${o.sets>1?`Set ${match.setNo} · `:""}Leg ${match.legNo}`;
+4238:    if(last.length>=((reverseKind()==="up"||reverseKind()==="halve")&&!isCalc(entry)?4:3) || (last==="" && ch==="0" && !isCalc(entry) && entry==="" && reverseKind()!=="down")) return;
+4315:const PREF_DEF = { keypadStyle:"classic", wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, finAsk:true, sound:false, vibrate:false, deaths:true, halveFx:true, anim:true, animOff:[], animSpeed:"1", animSound:false, animReduced:false, quick:null, startWith:"last", defaults:null };
+4390:  if(e.k==="hv") return e.halved ? "Halved!" : big ? null : String(e.score);
+4429:  disabled: (prefs.animOff||[]).concat(prefs.halveFx ? [] : ["halve"]) });
+4443:  ["round9","Round of 9 (Cricket)"],["horse","White Horse"],["hat","Hat Trick (3 Bulls)"],["triple19","171 (Three T19s)"],["bust","Bust"],["halve","Halve-It Halving"]];
+4524:    if(id==="halve"){
+4527:      document.body.appendChild(tmp); await E.play("halve", { scoreElement: tmp, originalScore: 87 });
+4531:/* Halve-It halving animation. The visuals live in halveit-anim.js (a separate, reusable component).
+4532:   The game has already halved the score (Math.ceil); this only plays the effect, once per halving,
+4534:let halveSeen = null, halveQueue = Promise.resolve(), halveMod = null, halveBusy = false;
+4535:const loadHalveFx = () => halveMod || (halveMod = import("./halveit-anim.js").catch(err=>{ halveMod = null; throw err; }));
+4536:function halveCheck(){
+4537:  if(!match){ halveSeen = null; return; }
+4538:  const n = (match.tlog||[]).length, now = { id:match.id, n }, prev = halveSeen; halveSeen = now;
+4539:  if(!prev || prev.id!==now.id || !prefs.halveFx || !prefs.anim || match.game!=="halveit" || n<=prev.n || n-prev.n>3) return;
+4541:    if(e.k!=="hv" || !e.halved) return;
+4546:function halveBlock(on){
+4547:  halveBusy = on;
+4548:  let b = document.getElementById("halveblock");
+4549:  if(on && !b){ b = document.createElement("div"); b.id = "halveblock"; b.setAttribute("aria-hidden","true");
+4556:  halveBlock(true);
+4557:  halveQueue = halveQueue.then(async ()=>{
+4561:      if(el && E) await E.play("halve", { scoreElement: el, originalScore: before });
+4563:  }).finally(()=>{ halveBlock(false); });
+4623:        ${FX_LIST.map(([id,l])=>{ const on = id==="halve" ? !!prefs.halveFx : !(prefs.animOff||[]).includes(id);
+4822:  else if(o.type==="match" && match.game==="halveit"){
+4836:  const extra = isCO(match.game) && o.type==="match" ? `${match.leg.p[o.winner].darts} darts thrown` : o.checkout ? `Checked out ${o.checkout} · ${o.darts}-dart leg` : match.game==="killer" ? `${o.darts} darts thrown` : match.game==="halveit" ? "After 12 rounds" : isRG(match.game) ? `${match.leg.p[o.winner].darts} darts thrown` : `Won in ${o.darts} darts`;
+4900:  if(g==="halveit"){
+4901:    const t = halveTarget(); label = `Round ${match.leg.round+1} of 12`;
+4931:  return `<div class="bigtarget" ${g==="halveit" || g==="shanghai" ? "data-compact-round" : ""} aria-live="polite"><div class="bt-label"><b>${name}</b> · ${esc(label)}</div><div class="bt-val">${esc(val)}</div>${sub ? `<div class="bt-sub">${esc(sub)}</div>` : ""}</div>`;
+4941:      const tag = h.halved ? `<small class="half">½</small>` : `<small>+${h.score}${h.choice?` <i>(${h.choice===25?"B":h.choice})</i>`:""}</small>`;
+4944:    return `<tr class="${cur?"cur":""} ${r<L.round?"done":""}" ${cur?'id="hcur"':""}><td class="rt">${halveLabel(t)}</td>${cells}</tr>`;
+4949:  const t = halveTarget(), dis = match.over ? "disabled" : "";
+4975:  const running = match.turn.length ? ` · ${halveScore(match.turn, t, match.choice)||"0"} so far` : "";
+5109:  const x01 = is01(match.game), kil = match.game==="killer", hv = match.game==="halveit", rg = isRG(match.game), cog = isCO(match.game);
+5121:  const boxes = [...app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2")].filter(sb=>getComputedStyle(sb).display==="grid"
+5190:    (match.game === "halveit" || match.game === "shanghai") &&
+5244:window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
+5273:    halveCheck(); fxCheck();
+5311:    if(id==="halve") prefs.halveFx = !prefs.halveFx;
+5373:  if(d.hd!==undefined){ halveDart(+d.hd, d.hmm ? +d.hmm : mod); return; }
+5507:  if(screen!=="game" || !match || dialog || e.target.tagName==="INPUT" || halveBusy) return;
+5510:  const totalEntry = is01(match.game) || isCO(match.game) || match.game==="countup" || (match.game==="halveit" && ["EVEN","ODD"].includes(halveTarget()));
+=== SMALL SCREEN CORRECTIONS ===
+<style id="small-screen-layout-v1">
+
+/* Compact portrait: preserve scoring controls. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game > .board {
+    min-height:44px;
+  }
+
+  .game .dock {
+    gap:3px;
+    padding:4px;
+    margin-bottom:3px;
+  }
+
+  .game .entry,
+  .game .pad {
+    gap:3px;
+  }
+
+  .game .entry > :is(.back,.miss,.disp) {
+    height:44px;
+    min-height:44px;
+  }
+
+  .game .pad:not(.big2):not(.big3):not(.p4) button {
+    height:44px;
+    min-height:44px;
+  }
+
+  .game .roundline {
+    padding-block:3px;
+  }
+
+  .game .hdr {
+    padding-block:2px;
+  }
+}
+
+/* Phone landscape: scoreboard left, scorer right. */
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game {
+    max-width:none;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+    grid-template-rows:auto auto minmax(0,1fr);
+    column-gap:4px;
+    padding-top:4px;
+    overflow-y:auto;
+  }
+
+  .game > .roundline {
+    grid-column:1;
+    grid-row:1;
+    padding-block:2px;
+  }
+
+  .game > .hdr {
+    grid-column:1;
+    grid-row:2;
+    padding-block:2px;
+  }
+
+  .game > .board {
+    grid-column:1;
+    grid-row:3;
+    min-height:0;
+    min-width:0;
+  }
+
+  .game > .bar {
+    grid-column:2;
+    grid-row:1;
+    gap:3px;
+    padding:3px 4px;
+    margin-inline:2px;
+    min-width:0;
+  }
+
+  .game > .dock {
+    grid-column:2;
+    grid-row:2/4;
+    align-self:start;
+    min-width:0;
+    margin:0 2px 3px;
+    padding:3px;
+    gap:3px;
+  }
+
+  .game .entry,
+  .game .pad {
+    gap:3px;
+  }
+
+  .game .entry > :is(.back,.miss,.disp) {
+    height:44px;
+    min-height:44px;
+  }
+
+  .game .pad button {
+    height:44px;
+    min-height:44px;
+    min-width:0;
+  }
+
+  .game .pad .q {
+    font-size:22px;
+  }
+
+  .game .pad .k {
+    font-size:28px;
+  }
+
+  .game .throwing {
+    line-height:1.1;
+  }
+
+  .game .hdr.many {
+    grid-template-columns:repeat(
+      auto-fit,minmax(100px,1fr)
+    );
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-2">
+
+/* Extend existing Cricket touch protection to Classic. */
+:root:is(:not([data-keypad]),[data-keypad="classic"])
+.game .board.fit .cg {
+  flex-shrink:0;
+  gap:3px 6px;
+  padding:4px 8px;
+  min-height:0;
+  grid-template-rows:repeat(7,minmax(44px,1fr)) !important;
+}
+
+:root:is(:not([data-keypad]),[data-keypad="classic"])
+.game .board.fit .cg.many {
+  grid-template-rows:auto repeat(7,minmax(44px,1fr)) !important;
+}
+
+:root:is(:not([data-keypad]),[data-keypad="classic"])
+.game .board.fit .cg :is(.cnum,.cmod) {
+  min-height:44px;
+}
+
+/* Compact 121 Ladder on short portrait screens. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="c121"] > .hdr {
+    padding-block:0;
+    min-height:0;
+    max-height:110px;
+    overflow-y:auto;
+  }
+
+  .game[data-layout="c121"] > .roundline {
+    padding-block:1px;
+  }
+
+  .game[data-layout="c121"] > .dock {
+    padding:3px;
+    gap:2px;
+    margin-bottom:2px;
+  }
+}
+
+/* Recover vertical spacing in landscape 121 Ladder. */
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game[data-layout="c121"] {
+    padding-top:0;
+    grid-template-rows:36px auto minmax(0,1fr);
+  }
+
+  .game[data-layout="c121"] > .bar {
+    padding-block:0;
+  }
+
+  .game[data-layout="c121"] > .dock {
+    gap:2px;
+    padding:2px;
+    margin-bottom:0;
+  }
+
+  .game[data-layout="c121"] .pad,
+  .game[data-layout="c121"] .entry {
+    gap:2px;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-3">
+
+@media (max-width:899px) and (max-height:680px) {
+
+  .game[data-layout="c121"] .bigtarget {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:2px 6px;
+    padding:3px 6px;
+  }
+
+  .game[data-layout="c121"] .bt-label {
+    grid-column:1;
+    font-size:calc(11px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="c121"] .bt-val {
+    grid-column:2;
+    grid-row:1/3;
+    font-size:calc(24px * var(--ts,1));
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .bt-sub {
+    grid-column:1;
+    font-size:calc(10px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="c121"] .scorebox {
+    min-height:0;
+    padding-block:0;
+  }
+
+  .game .pad button.reverse-zero {
+    white-space:nowrap;
+    font-size:calc(13px * var(--ts,1));
+    line-height:1;
+    padding-inline:1px;
+  }
+}
+
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game[data-layout="cricket"] {
+    grid-template-columns:minmax(0,1fr) minmax(180px,34%);
+    grid-template-rows:auto minmax(0,1fr) auto;
+  }
+
+  .game[data-layout="cricket"] > .hdr {
+    grid-column:1/-1;
+    grid-row:1;
+  }
+
+  .game[data-layout="cricket"] > .board {
+    grid-column:1;
+    grid-row:2/4;
+  }
+
+  .game[data-layout="cricket"] > .bar {
+    grid-column:2;
+    grid-row:2;
+    align-self:start;
+  }
+
+  .game[data-layout="cricket"] > .dock {
+    grid-column:2;
+    grid-row:3;
+    align-self:end;
+  }
+
+  .game[data-layout="cricket"] .nmbar {
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.1;
+  }
+
+  .game[data-layout="cricket"] .scorebox {
+    min-height:0;
+    padding-block:0;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-4">
+
+/* Compact 121 Ladder portrait scoreboard. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="c121"] .nmbar {
+    font-size:calc(16px * var(--ts,1));
+    line-height:1.2;
+    padding-block:1px;
+  }
+
+  .game[data-layout="c121"] .scorebox > .big {
+    font-size:calc(38px * var(--ts,1));
+    line-height:1;
+  }
+
+  .game[data-layout="c121"] .scorebox {
+    min-height:0;
+    padding-block:0;
+    gap:2px;
+  }
+
+  .game[data-layout="c121"] .throwing {
+    font-size:calc(11px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="c121"] .throwing .tname {
+    font-size:inherit;
+  }
+
+  .game[data-layout="c121"] .calcline {
+    font-size:calc(10px * var(--ts,1));
+    line-height:1.1;
+    padding-block:0;
+  }
+}
+
+/* Full-height Cricket board in landscape. */
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game[data-layout="cricket"] {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto minmax(0,1fr);
+    column-gap:4px;
+  }
+
+  .game[data-layout="cricket"] > .roundline {
+    grid-column:2;
+    grid-row:1;
+  }
+
+  .game[data-layout="cricket"] > .hdr {
+    grid-column:2;
+    grid-row:2;
+    min-width:0;
+  }
+
+  .game[data-layout="cricket"] > .board {
+    grid-column:1;
+    grid-row:1/5;
+    min-height:0;
+  }
+
+  .game[data-layout="cricket"] > .bar {
+    grid-column:2;
+    grid-row:3;
+    align-self:start;
+  }
+
+  .game[data-layout="cricket"] > .dock {
+    grid-column:2;
+    grid-row:4;
+    align-self:end;
+  }
+
+  .game[data-layout="cricket"] .nmbar {
+    font-size:calc(18px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="cricket"] .board.fit .cg {
+    padding-block:2px;
+    row-gap:2px;
+  }
+
+  .game[data-layout="cricket"] .entry {
+    grid-template-columns:minmax(44px,1fr)
+                          minmax(0,2.2fr)
+                          minmax(44px,1fr);
+  }
+
+  .game[data-layout="cricket"] .entry > * {
+    min-width:0;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-5">
+
+/* Restore the original adaptive sticky target behavior. */
+.game[data-layout="c121"] .board:not(.bt-free) .bigtarget {
+  position:sticky;
+  top:0;
+}
+
+.game[data-layout="c121"] .board.bt-free .bigtarget {
+  position:relative;
+}
+
+/* Compact 121 portrait without shrinking scoring buttons. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  html[data-keypad] .game[data-layout="c121"] > .hdr {
+    padding-block:0;
+    gap:0;
+    max-height:none;
+    overflow:visible;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .nmbar {
+    font-size:calc(14px * var(--ts,1));
+    line-height:1.2;
+    padding-block:1px;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .scorebox {
+    min-height:0;
+    padding-block:0;
+    gap:0;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .scorebox > .big {
+    font-size:calc(30px * var(--ts,1));
+    line-height:1;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .scorebox > .stk {
+    padding-block:0;
+    min-height:0;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .calcline.reverse-hint,
+  .game[data-layout="c121"] .calcline.reverse-expression {
+    height:calc(17px * var(--ts,1));
+    padding:0 2px;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .dock .throwing {
+    margin:0;
+    padding:0;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .board .ht.co td {
+    padding-block:2px;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .board .ht.co th {
+    padding-block:2px;
+    line-height:1.1;
+  }
+
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-6">
+
+/* Keep checkout suggestions inside the available space. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="c121"] .entry {
+    grid-template-columns:minmax(44px,1fr)
+                          minmax(0,2.5fr)
+                          minmax(44px,1fr);
+  }
+
+  .game[data-layout="c121"] .entry > * {
+    min-width:0;
+    box-sizing:border-box;
+  }
+
+  .game[data-layout="c121"] .entry > .disp {
+    min-width:0;
+    max-width:100%;
+    padding-inline:3px;
+    overflow-wrap:anywhere;
+  }
+
+  .game[data-layout="c121"] .entry > .disp > * {
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+    overflow-wrap:anywhere;
+  }
+
+  /* Keep history reachable without hiding the target. */
+  .game[data-layout="c121"] .board.bt-free {
+    scroll-padding-top:0;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-7">
+
+/* Keep longer checkout suggestions inside the score display. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="standard"] .entry:has(> .disp.co) {
+    grid-template-columns:minmax(44px,1fr)
+                          minmax(0,2.5fr)
+                          minmax(44px,1fr);
+  }
+
+  .game[data-layout="standard"] .entry:has(> .disp.co) > * {
+    min-width:0;
+    box-sizing:border-box;
+  }
+
+  .game[data-layout="standard"] .entry > .disp.co {
+    min-width:0;
+    max-width:100%;
+    padding-inline:3px;
+    overflow-wrap:anywhere;
+  }
+
+  .game[data-layout="standard"] .entry > .disp.co > * {
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+    overflow-wrap:anywhere;
+  }
+}
+
+/* Keep standard dialogs accessible on compact screens. */
+@media (max-width:899px) and (max-height:680px) {
+
+  .ov > .sheet:not(.wide):not(.rules) {
+    box-sizing:border-box;
+    min-height:0;
+    max-height:calc(100dvh - 32px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .ov > .sheet:not(.wide):not(.rules) > * {
+    flex-shrink:0;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-8">
+
+/* Compact round targets without reducing scoring controls. */
+@media (max-width:899px) and (max-height:680px) {
+
+  .game .bigtarget[data-compact-round] {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:2px 6px;
+    padding:3px 6px;
+    box-sizing:border-box;
+  }
+
+  .game .bigtarget[data-compact-round] .bt-label {
+    grid-column:1;
+    min-width:0;
+    font-size:calc(11px * var(--ts,1));
+    line-height:1.15;
+    overflow-wrap:anywhere;
+  }
+
+  .game .bigtarget[data-compact-round] .bt-val {
+    grid-column:2;
+    grid-row:1/3;
+    font-size:calc(24px * var(--ts,1));
+    line-height:1.1;
+    letter-spacing:0;
+  }
+
+  .game .bigtarget[data-compact-round] .bt-sub {
+    grid-column:1;
+    min-width:0;
+    font-size:calc(10px * var(--ts,1));
+    line-height:1.15;
+    overflow-wrap:anywhere;
+  }
+
+  .game .board:has(.bigtarget[data-compact-round]) .ht td,
+  .game .board:has(.bigtarget[data-compact-round]) .ht th {
+    padding-block:2px;
+    line-height:1.15;
+  }
+
+}
+
+</style>
+
+</head>
+=== DIFF INTEGRITY ===
+ index.html | 644 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 642 insertions(+), 2 deletions(-)

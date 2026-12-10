@@ -1,0 +1,15 @@
+=== VERIFY LOCAL BRANCH ===
+=== VERIFY SOURCE INTEGRITY ===
+index.html: OK
+=== PUSH FEATURE BRANCH ONLY ===
+To https://github.com/drknss89/darts-scorer.git
+   e92f02a..a237906  HEAD -> feature/small-screen-gameplay-v1
+branch 'feature/small-screen-gameplay-v1' set up to track 'origin/feature/small-screen-gameplay-v1'.
+=== VERIFY REMOTE HEAD ===
+LOCAL:  a237906f97081448ef6157f7f10aced50aaa086d
+REMOTE: a237906f97081448ef6157f7f10aced50aaa086d
+=== COMMIT HISTORY ===
+a237906 Small-screen V1.10: experimental current-round scrolling
+264b106 Small-screen V1.9: compact targets, scoreboard and dock
+210c221 Small-screen V1.7: preserve verified recovery point
+GITHUB SOURCE SYNCHRONIZATION: PASS

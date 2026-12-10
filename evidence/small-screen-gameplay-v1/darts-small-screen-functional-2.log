@@ -1,0 +1,184 @@
+(node:69338) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: python3 /home/rknox/darts-small-screen-functional-2.py
+PASS 320 568 classic Cricket single
+PASS 320 568 classic Cricket close 20
+PASS 320 568 classic Cricket scoring
+PASS 320 568 classic Cricket undo
+PASS 320 568 classic Cricket turn progression
+PASS 320 568 classic Shanghai scoring
+PASS 320 568 classic Shanghai miss and next round
+PASS 320 568 classic Shanghai target update
+PASS 320 568 classic Shanghai instant win
+PASS 320 568 classic Halve-It scoring
+PASS 320 568 classic Halve-It missed target
+PASS 320 568 classic Halve-It EVEN target
+PASS 320 568 classic Halve-It even score
+PASS 320 568 classic Halve-It invalid odd total
+PASS 320 568 classic Halve-It next target
+PASS 320 568 classic Killer first number
+PASS 320 568 classic Killer duplicate prevention
+PASS 320 568 classic Killer number selection complete
+PASS 320 568 classic Killer gain life
+PASS 320 568 classic Killer undo
+PASS 320 568 classic Killer turn progression
+PASS 320 568 metallic Cricket single
+PASS 320 568 metallic Cricket close 20
+PASS 320 568 metallic Cricket scoring
+PASS 320 568 metallic Cricket undo
+PASS 320 568 metallic Cricket turn progression
+PASS 320 568 metallic Shanghai scoring
+PASS 320 568 metallic Shanghai miss and next round
+PASS 320 568 metallic Shanghai target update
+PASS 320 568 metallic Shanghai instant win
+PASS 320 568 metallic Halve-It scoring
+PASS 320 568 metallic Halve-It missed target
+PASS 320 568 metallic Halve-It EVEN target
+PASS 320 568 metallic Halve-It even score
+PASS 320 568 metallic Halve-It invalid odd total
+PASS 320 568 metallic Halve-It next target
+PASS 320 568 metallic Killer first number
+PASS 320 568 metallic Killer duplicate prevention
+PASS 320 568 metallic Killer number selection complete
+PASS 320 568 metallic Killer gain life
+PASS 320 568 metallic Killer undo
+PASS 320 568 metallic Killer turn progression
+PASS 320 568 arcade Cricket single
+PASS 320 568 arcade Cricket close 20
+PASS 320 568 arcade Cricket scoring
+PASS 320 568 arcade Cricket undo
+PASS 320 568 arcade Cricket turn progression
+PASS 320 568 arcade Shanghai scoring
+PASS 320 568 arcade Shanghai miss and next round
+PASS 320 568 arcade Shanghai target update
+PASS 320 568 arcade Shanghai instant win
+PASS 320 568 arcade Halve-It scoring
+PASS 320 568 arcade Halve-It missed target
+PASS 320 568 arcade Halve-It EVEN target
+PASS 320 568 arcade Halve-It even score
+PASS 320 568 arcade Halve-It invalid odd total
+PASS 320 568 arcade Halve-It next target
+PASS 320 568 arcade Killer first number
+PASS 320 568 arcade Killer duplicate prevention
+PASS 320 568 arcade Killer number selection complete
+PASS 320 568 arcade Killer gain life
+PASS 320 568 arcade Killer undo
+PASS 320 568 arcade Killer turn progression
+PASS 320 568 tournament Cricket single
+PASS 320 568 tournament Cricket close 20
+PASS 320 568 tournament Cricket scoring
+PASS 320 568 tournament Cricket undo
+PASS 320 568 tournament Cricket turn progression
+PASS 320 568 tournament Shanghai scoring
+PASS 320 568 tournament Shanghai miss and next round
+PASS 320 568 tournament Shanghai target update
+PASS 320 568 tournament Shanghai instant win
+PASS 320 568 tournament Halve-It scoring
+PASS 320 568 tournament Halve-It missed target
+PASS 320 568 tournament Halve-It EVEN target
+PASS 320 568 tournament Halve-It even score
+PASS 320 568 tournament Halve-It invalid odd total
+PASS 320 568 tournament Halve-It next target
+PASS 320 568 tournament Killer first number
+PASS 320 568 tournament Killer duplicate prevention
+PASS 320 568 tournament Killer number selection complete
+PASS 320 568 tournament Killer gain life
+PASS 320 568 tournament Killer undo
+PASS 320 568 tournament Killer turn progression
+JAVASCRIPT ERRORS: []
+PASS 640 360 classic Cricket single
+PASS 640 360 classic Cricket close 20
+PASS 640 360 classic Cricket scoring
+PASS 640 360 classic Cricket undo
+PASS 640 360 classic Cricket turn progression
+PASS 640 360 classic Shanghai scoring
+PASS 640 360 classic Shanghai miss and next round
+PASS 640 360 classic Shanghai target update
+PASS 640 360 classic Shanghai instant win
+PASS 640 360 classic Halve-It scoring
+PASS 640 360 classic Halve-It missed target
+PASS 640 360 classic Halve-It EVEN target
+PASS 640 360 classic Halve-It even score
+PASS 640 360 classic Halve-It invalid odd total
+PASS 640 360 classic Halve-It next target
+PASS 640 360 classic Killer first number
+PASS 640 360 classic Killer duplicate prevention
+PASS 640 360 classic Killer number selection complete
+PASS 640 360 classic Killer gain life
+PASS 640 360 classic Killer undo
+PASS 640 360 classic Killer turn progression
+PASS 640 360 metallic Cricket single
+PASS 640 360 metallic Cricket close 20
+PASS 640 360 metallic Cricket scoring
+PASS 640 360 metallic Cricket undo
+PASS 640 360 metallic Cricket turn progression
+PASS 640 360 metallic Shanghai scoring
+PASS 640 360 metallic Shanghai miss and next round
+PASS 640 360 metallic Shanghai target update
+PASS 640 360 metallic Shanghai instant win
+PASS 640 360 metallic Halve-It scoring
+PASS 640 360 metallic Halve-It missed target
+PASS 640 360 metallic Halve-It EVEN target
+PASS 640 360 metallic Halve-It even score
+PASS 640 360 metallic Halve-It invalid odd total
+PASS 640 360 metallic Halve-It next target
+PASS 640 360 metallic Killer first number
+PASS 640 360 metallic Killer duplicate prevention
+PASS 640 360 metallic Killer number selection complete
+PASS 640 360 metallic Killer gain life
+PASS 640 360 metallic Killer undo
+PASS 640 360 metallic Killer turn progression
+PASS 640 360 arcade Cricket single
+PASS 640 360 arcade Cricket close 20
+PASS 640 360 arcade Cricket scoring
+PASS 640 360 arcade Cricket undo
+PASS 640 360 arcade Cricket turn progression
+PASS 640 360 arcade Shanghai scoring
+PASS 640 360 arcade Shanghai miss and next round
+PASS 640 360 arcade Shanghai target update
+PASS 640 360 arcade Shanghai instant win
+PASS 640 360 arcade Halve-It scoring
+PASS 640 360 arcade Halve-It missed target
+PASS 640 360 arcade Halve-It EVEN target
+PASS 640 360 arcade Halve-It even score
+PASS 640 360 arcade Halve-It invalid odd total
+PASS 640 360 arcade Halve-It next target
+PASS 640 360 arcade Killer first number
+PASS 640 360 arcade Killer duplicate prevention
+PASS 640 360 arcade Killer number selection complete
+PASS 640 360 arcade Killer gain life
+PASS 640 360 arcade Killer undo
+PASS 640 360 arcade Killer turn progression
+PASS 640 360 tournament Cricket single
+PASS 640 360 tournament Cricket close 20
+PASS 640 360 tournament Cricket scoring
+PASS 640 360 tournament Cricket undo
+PASS 640 360 tournament Cricket turn progression
+PASS 640 360 tournament Shanghai scoring
+PASS 640 360 tournament Shanghai miss and next round
+PASS 640 360 tournament Shanghai target update
+PASS 640 360 tournament Shanghai instant win
+PASS 640 360 tournament Halve-It scoring
+PASS 640 360 tournament Halve-It missed target
+PASS 640 360 tournament Halve-It EVEN target
+PASS 640 360 tournament Halve-It even score
+PASS 640 360 tournament Halve-It invalid odd total
+PASS 640 360 tournament Halve-It next target
+PASS 640 360 tournament Killer first number
+PASS 640 360 tournament Killer duplicate prevention
+PASS 640 360 tournament Killer number selection complete
+PASS 640 360 tournament Killer gain life
+PASS 640 360 tournament Killer undo
+PASS 640 360 tournament Killer turn progression
+JAVASCRIPT ERRORS: []
+FUNCTIONAL TOTAL: 168/168 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

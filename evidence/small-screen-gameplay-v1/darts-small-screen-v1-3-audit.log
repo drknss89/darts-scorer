@@ -1,0 +1,419 @@
+=== V1.2 INTEGRITY ===
+643484ec93d9ad36ec250b5f17de78ca03ebc5d0f64af4943662cd87c63cde04  index.html
+643484ec93d9ad36ec250b5f17de78ca03ebc5d0f64af4943662cd87c63cde04  /home/rknox/darts-small-screen-v1-2-passed.html
+
+=== TARGET BANNER ===
+4489:function bigTarget(){
+4490-  if(!match || match.over) return "";
+4491-  const g = match.game, name = esc(whoName());
+4492-  const bl = n => n===25 ? "BULL" : String(n);
+4493-  let label = "", val = "", sub = "";
+4494-  if(g==="halveit"){
+4495-    const t = halveTarget(); label = `Round ${match.leg.round+1} of 12`;
+4496-    if(typeof t==="number"){ val = String(t); sub = "Singles, doubles and triples count"; }
+4497-    else if(t==="EVEN"){ val = "EVEN"; sub = "3-dart total must be even"; }
+4498-    else if(t==="ODD"){ val = "ODD"; sub = "3-dart total must be odd"; }
+4499-    else if(t==="TRIPLE"){ val = "TRIPLE"; sub = "Any triple counts"; }
+4500-    else if(t==="DOUBLE"){ val = "DOUBLE"; sub = "Any double counts"; }
+4501-    else if(t==="CHOICE"){ val = match.choice ? bl(match.choice) : "CHOICE"; sub = match.choice ? "Called number" : "Call your number"; }
+4502-    else if(t==="BULL"){ val = "BULL"; sub = "25 or 50"; }
+4503-  } else if(isRG(g)){
+4504-    const t = rgTarget(), r = rgRounds();
+4505-    if(g==="shanghai"){ label = `Round ${roundNo()} of ${r.length}`; val = bl(t); sub = "Single + double + triple = Shanghai"; }
+4506-    else if(g==="baseball"){ label = `Inning ${roundNo()} of 9`; val = bl(t); sub = "Single 1 run · Double 2 · Triple 3"; }
+4507-    else if(g==="golf"){ label = `Hole ${roundNo()} of 9`; val = bl(t); sub = "Double 1 · Triple 2 · Single 3 · Miss 5"; }
+4508-    else if(g==="hammer"){ const k = Math.min(match.leg.round, r.length-1), last = k===r.length-1;
+4509-      label = `Round ${k+1} of ${r.length}${match.hWild[k] ? " · Wild" : ""}`; val = bl(t); sub = last ? "Final round: ×1 · ×3 · ×5" : "Darts score ×1 · ×2 · ×3"; }
+4510-    else if(isATC(g)){ const pos = match.leg.p[match.cur].pos; label = NAMES[g]; val = atcLbl(g, t).toUpperCase();
+4511-      sub = pos+1 < ATC_T.length ? `Then ${atcLbl(g, ATC_T[pos+1])}` : "Last one!"; }
+4512-    else if(g==="jdc"){ const k = Math.min(match.leg.round, r.length-1), pt = jdcPart(k);
+4513-      if(Array.isArray(t)){ const i = Math.min(match.turn.length,2), w = t[i]; label = `Part 2 · Doubles · visit ${k-5} of 7`; val = w===25 ? "D-BULL" : "D"+w;
+4514-        sub = `This visit: ${t.map(x=>x===25?"Bull":"D"+x).join(", ")} (one dart each) · 50 a hit, bull 100`; }
+4515-      else { label = `Part ${pt} · Shanghai ${pt===1?"10–15":"15–20"}`; val = bl(t); sub = "Single + double + triple = +100 bonus"; } }
+4516-    else if(g==="bobs"){ const v = t===25 ? 50 : 2*t; label = `Round ${roundNo()} of ${r.length}`; val = t===25 ? "D-BULL" : "D"+t; sub = `Hits add ${v} · full miss loses ${v}`; }
+4517-    else if(g==="countup"){ label = `Round ${roundNo()} of ${r.length}`; val = "ANY"; sub = "Score as much as you can"; }
+4518-  } else if(isCO(g)){
+4519-    const P = match.leg.p[match.cur], md = coMaxDarts(g);
+4520-    if(g==="c121"){ label = `Attempt ${P.att+1} · target ${P.target} of ${C121_TOP}`; val = String(P.left);
+4521-      sub = `${md - P.used} darts left${P.banker ? ` · 🔒 never below ${P.banker}` : ""} · finish in 3 = banker`; }
+4522-    else { label = `Target ${P.att+1} of 40 · ${P.target}`; val = String(P.left);
+4523-      sub = `${md - P.used} darts left · 2 darts 3 pts · 3 darts 2 · 4–6 darts 1`; }
+4524-  } else return "";
+4525-  return `<div class="bigtarget" aria-live="polite"><div class="bt-label"><b>${name}</b> · ${esc(label)}</div><div class="bt-val">${esc(val)}</div>${sub ? `<div class="bt-sub">${esc(sub)}</div>` : ""}</div>`;
+4526-}
+4527-function renderHalveBoard(){
+4528-  const L = match.leg, n = match.players.length;
+4529-  const head = `<tr><th class="rt">Target</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>`;
+4530-  const rows = HALVE.map((t,r)=>{
+4531-    const cur = r===L.round && !match.over;
+4532-    const cells = L.p.map((p,i)=>{
+4533-      const h = p.hist[r];
+4534-      if(!h) return `<td class="${cur && i===match.cur ? "now" : ""}"></td>`;
+4535-      const tag = h.halved ? `<small class="half">½</small>` : `<small>+${h.score}${h.choice?` <i>(${h.choice===25?"B":h.choice})</i>`:""}</small>`;
+4536-      return `<td>${tag}${h.total}</td>`;
+4537-    }).join("");
+4538-    return `<tr class="${cur?"cur":""} ${r<L.round?"done":""}" ${cur?'id="hcur"':""}><td class="rt">${halveLabel(t)}</td>${cells}</tr>`;
+4539-  }).join("");
+4540-  return `${bigTarget()}<table class="ht">${head}${rows}</table>`;
+4541-}
+4542-function renderHalveDock(){
+4543-  const t = halveTarget(), dis = match.over ? "disabled" : "";
+4544-  const name = esc(whoName());
+4545-  if(!match.over && t==="CHOICE" && !match.choice){
+4546-    const keys = [...Array(20).keys()].map(k=>k+1).concat([25]).map(n=>`<button type="button" class="k ${n===25?"bullk":""}" data-ch="${n}">${n===25?"Bull":n}</button>`).join("");
+4547-    return `<div class="dock"><div class="throwing"><span class="tname">${name}</span>: call your number</div>
+4548-      <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+4549-      <div class="disp"><span class="muted">Choice round</span></div><div></div></div>
+4550-      <div class="pad np">${keys}</div></div>`;
+4551-  }
+4552-  if(t==="EVEN" || t==="ODD"){
+4553-    const q = v=>`<button type="button" class="q" data-score="${v}" ${dis}>${v}</button>`;
+4554-    const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
+
+=== ZERO LEFT AND CALCULATOR ===
+3843:function calcRows(q, k, dis, wide){
+3844-  /* DartConnect-style 4th row: quick 100/180/140 when nothing is typed, × 0 + while typing a sum.
+3845-     No extra row: MISS turns into ENTER while typing and BACK deletes one character. */
+3846-  const ops = `<button type="button" class="k op" data-op="×" ${entry&&!dis?"":"disabled"}>×</button>${entry ? k(0) : `<button type="button" class="k" data-digit="0" disabled>0</button>`}<button type="button" class="k op" data-op="+" ${entry&&!dis?"":"disabled"}>+</button>`;
+3847-  if(!wide) return ops;
+3848-  return entry
+3849-    ? `${q(qs(3),true)}${ops}${q(qs(8),true)}`
+3850-    : `${q(qs(3))}<button type="button" class="k g" data-score="100" ${dis}>100</button>${reverseZero()||`<button type="button" class="k r" data-score="180" ${dis}>180</button>`}<button type="button" class="k g" data-score="140" ${dis}>140</button>${q(qs(8))}`;
+3851-}
+3852-/* ---------- colour themes (saved per device) ---------- */
+3853-const THEME_KEY = "dartsScorer.theme";
+3854-const THEMES = [
+3855-  { id:"icon",   name:"Neon Purple",  note:"Matches the app icon", accent:"#9b22d6", hl:"#f0d4a4", bg:"#0b0b0c", neon:"#e020f0" },
+3856-  { id:"classic",name:"Classic Red",  note:"Red and yellow",       accent:"#c8102e", hl:"#ffd60a", bg:"#0b0b0c" },
+3857-  { id:"pub",    name:"Pub Green",    note:"Green and brass",      accent:"#0e7f45", hl:"#f2d16b", bg:"#0a0d0b" },
+3858-  { id:"ocean",  name:"Ocean Blue",   note:"Blue and ice",         accent:"#1f63c4", hl:"#8be6ff", bg:"#090c12" },
+3859-  { id:"sunset", name:"Sunset",       note:"Orange and gold",      accent:"#b94716", hl:"#ffd166", bg:"#0e0a08" },
+3860-  { id:"pink",   name:"Hot Pink",     note:"Pink and white",       accent:"#d01f78", hl:"#ffd6ea", bg:"#0d0a0c" },
+3861-  { id:"gold",   name:"Gold Rush",    note:"Gold and black",       accent:"#8e6507", hl:"#ffe27a", bg:"#0c0b08" },
+3862-  { id:"steel",  name:"Steel",        note:"Slate and white",      accent:"#4a5c7a", hl:"#ffffff", bg:"#0a0b0d" }
+3863-];
+3864-const hexRGB = h=>{ h = String(h||"#000").replace("#",""); if(h.length===3) h = h.split("").map(c=>c+c).join(""); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)||0); };
+3865-const mixHex = (a,b,t)=>{ const A = hexRGB(a), B = hexRGB(b); return "#"+A.map((v,i)=>Math.round(v*t + B[i]*(1-t)).toString(16).padStart(2,"0")).join(""); };
+3866-const rgbaHex = (a,al)=>`rgba(${hexRGB(a).join(",")},${al})`;
+3867-const lumHex = h=>{ const [r,g,b] = hexRGB(h).map(v=>{ v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); }); return .2126*r+.7152*g+.0722*b; };
+3868-function loadTheme(){ try{ return JSON.parse(localStorage.getItem(THEME_KEY) || "null") || { preset:"icon" }; }catch(e){ return { preset:"icon" }; } }
+3869-let theme = loadTheme();
+3870-function themeColors(t){
+3871-  const p = THEMES.find(x=>x.id===t.preset);
+3872-  if(p) return p;
+3873-  const c = t.custom || {}, base = THEMES[0];
+3874-  return { accent:c.accent||base.accent, hl:c.hl||base.hl, bg:c.bg||base.bg };
+3875-}
+3876-function themeContrastWarning(c){
+3877-  return [lumHex(c.accent)>.4?"This main colour is very light, so white text on it may be hard to read.":"",lumHex(c.bg)>.25?"This background is too light for the app's light text. Choose a darker background for readable menus and scoring.":""].filter(Boolean).join(" ");
+3878-}
+3879-function applyTheme(){
+3880-  const c = themeColors(theme), A = c.accent, H = c.hl, B = c.bg, N = c.neon || mixHex(A,"#ffffff",.7);
+3881-  const hl2 = mixHex(H,"#ffffff",.75);
+3882-  const kpTarget=mixHex(A,"#000000",.78), kpLight=mixHex(A,"#ffffff",.22);
+3883-  const v = {
+3884-    "--kp-edge":mixHex(A,"#ffffff",.42), "--kp-target":kpTarget, "--kp-target-ink":lumHex(kpTarget)>.1791287847?"#000":"#fff", "--kp-light":kpLight,
+3885-    "--bg":B,
+3886-    "--panel":mixHex(A, mixHex("#ffffff",B,.055), .05),
+3887-    "--panel-2":mixHex(A, mixHex("#ffffff",B,.13), .07),
+3888-    "--line":mixHex(A, mixHex("#ffffff",B,.2), .08),
+3889-    "--career-accent-ink":lumHex(A)>.1791287847?"#000000":"#ffffff",
+3890-    "--accent":A, "--accent-hi":mixHex(A,"#ffffff",.82), "--accent-lo":mixHex(A,"#000000",.58),
+3891-    "--accent-dark":mixHex(A,"#000000",.4), "--accent-tint":mixHex(A,B,.13), "--accent-row":mixHex(A,B,.24),
+3892-    "--accent-shadow":mixHex(A,"#000000",.28), "--banner":mixHex(A,B,.15),
+3893-    "--neon":N, "--neon-glow":rgbaHex(N,.7),
+3894-    "--gold":H, "--hl2":hl2, "--hl2-a50":rgbaHex(hl2,.5), "--hl2-a20":rgbaHex(hl2,.2),
+3895-    "--back-hi":mixHex(H,"#ffffff",.85), "--back-lo":mixHex(H,"#000000",.8), "--back-bd":mixHex(H,"#ffffff",.55),
+3896-    "--back-ink": lumHex(H) > .35 ? "#16110a" : "#ffffff"
+3897-  };
+3898-  const st = document.documentElement.style;
+103:.big.reverse-score:focus-visible,.reverse-left:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+104:.reverse-left{padding:4px 8px;min-height:44px;font-size:calc(18px * var(--ts,1));border:1px solid var(--accent);border-radius:6px;text-decoration:underline;text-underline-offset:2px}
+107:.calcline.reverse-hint,.calcline.reverse-expression{box-sizing:border-box;height:calc(28px * var(--ts,1));line-height:1.15;padding:4px 2px;direction:ltr;align-items:center}
+108:.calcline.reverse-hint{display:flex;justify-content:space-evenly;gap:4px;font-size:clamp(11px,calc(3.2vw * var(--ts,1)),calc(15px * var(--ts,1)));white-space:normal;text-align:center}
+109:.calcline.reverse-hint span{min-width:0;flex:1}
+110:.calcline.reverse-inactive{opacity:.55}
+330:.calcline{font-size:24px;font-weight:800;color:#fff;text-align:center;padding:2px 8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;unicode-bidi:plaintext}
+2864:  return checkout(left,3,isCO(match.game)||match.opts.outMode==="double") ? '<button type="button" class="k reverse-zero" data-act="reverseZero" aria-label="Enter zero remaining">0 LEFT</button>' : "";
+3724:    <div class="throwing"><span class="tname">${esc(whoName())}</span> · <button type="button" class="reverse-left" ${reverseReady()?`data-remainder="${match.cur}" title="Tap to submit remaining score"`:`disabled style="opacity:.55"`}>${P.left} left</button> · darts ${P.used+1}–${P.used+3} of ${coMaxDarts(g)}</div>
+3725:    ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
+3824:function calcLine(){
+3825:  if(!isCalc(entry)) return reverseKind() ? `<div class="calcline reverse-hint${reverseReady()?"":" reverse-inactive"}"><span>ENTER = Hit</span><span>${isCO(match.game)?"Tap Left = Remaining":reverseKind()==="down"?"Tap Score = Left":"Tap Score = Total"}</span></div>` : "";
+3827:  return `<div class="calcline${reverseKind()?" reverse-expression"+(reverseReady()?"":" reverse-inactive"):""}">${esc(terms.join(" + "))}</div>`;
+4343:    ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
+4558:    ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
+4626:    ${calcLine()}<div class="entry">${back}<div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):""}">${entry ? calcText(entry) : `<span class="muted">Enter 3-dart score</span>`}</div>
+
+=== CRICKET RENDERING ===
+3777:function renderCricketBoard(){
+3778-  const L = match.leg, n = match.players.length;
+3779-  const leftN = Math.ceil(n/2), left = [...Array(leftN).keys()], right = [...Array(n-leftN).keys()].map(k=>k+leftN);
+3780-  const mid = n>2 ? "minmax(40px,58px) minmax(52px,76px) minmax(40px,58px)" : "58px 76px 58px";
+3781-  const cols = `${"minmax(0,1fr) ".repeat(left.length)}${mid} ${"minmax(0,1fr) ".repeat(right.length)}`;
+3782-  const dis = match.over ? "disabled" : "";
+3783-  let html = "";
+3784-  if(n>2){
+3785-    html += left.map(i=>`<div class="lbl">${esc(match.players[i].name)}</div>`).join("") + `<div></div><div></div><div></div>` +
+3786-            right.map(i=>`<div class="lbl">${esc(match.players[i].name)}</div>`).join("");
+3787-  }
+3788-  const turnHits = {}; match.turn.forEach(d=>{ if(TARGETS.includes(d.n)) turnHits[d.n] = (turnHits[d.n]||0) + d.m; });
+3789-  for(const t of TARGETS){
+3790-    const dead = L.p.every(p=>p.marks[t]===3) ? "dead" : "";
+3791-    const tm = i => i===match.cur && !match.over && turnHits[t] ? `<span class="tm">${turnHits[t]}</span>` : `<span class="tm"></span>`;
+3792-    html += left.map(i=>`<div class="mk L">${tm(i)}${MARK[L.p[i].marks[t]]}</div>`).join("");
+3793-    html += `<button type="button" class="cmod ${dead}" data-n="${t}" data-m="2" ${dis}>D</button>`;
+3794-    html += `<button type="button" class="cnum ${dead}" data-n="${t}" data-m="1" ${dis}>${t===25?"B":t}</button>`;
+3795-    html += t===25 ? `<div></div>` : `<button type="button" class="cmod ${dead}" data-n="${t}" data-m="3" ${dis}>T</button>`;
+3796-    html += right.map(i=>`<div class="mk R">${MARK[L.p[i].marks[t]]}${tm(i)}</div>`).join("");
+3797-  }
+3798-  return `<div class="cg ${n>2?"many":""}" style="grid-template-columns:${cols};grid-template-rows:${n>2?"auto ":""}repeat(7,minmax(34px,1fr))">${html}</div>`;
+3799-}
+3800-function renderBar(){
+3801-  const o = match.opts, n = match.players.length;
+3802-  const kil = oneGame(match.game);
+3803-  const rr = isRG(match.game) ? rgRounds() : null;
+3804-  const t = isCO(match.game) ? (match.game==="catch40" ? `Target ${roundNo()}/40` : `Attempt ${roundNo()}`) : match.game==="halveit" ? `Round ${roundNo()}/12` : rr ? `${match.game==="golf"?"Hole":match.game==="baseball"?"Inning":"Round"} ${roundNo()}/${rr.length}` : isATC(match.game) ? `Turn ${roundNo()}` : kil ? `${match.leg.p.filter(q=>!q.out).length} of ${n} left` : `${o.sets>1?`Set ${match.setNo} · `:""}Leg ${match.legNo}`;
+3805-  let s = "";
+3806-  if(n===2 && !kil) s = o.sets>1 ? `${match.players[0].sets}-${match.players[1].sets} · ${match.players[0].legs}-${match.players[1].legs}` : `${match.players[0].legs} - ${match.players[1].legs}`;
+3807-  return `<div class="bar"><button type="button" class="ib" data-act="quit" aria-label="Menu">✕</button>
+3808-    <span class="bt">${match.base==="medley" ? "Medley · " : ""}${match.game==="hammer" ? "Hammer" : shortName(match.game)} · ${t}</span><span class="bs">${s}${online ? ` <button type="button" class="codechip" data-act="share">● ${esc(online.code)}</button>` : ""}${camChip()}</span>
+3809-    <button type="button" class="ib" data-act="undo" aria-label="Undo" ${hist.length?"":"disabled"}>↶</button></div>`;
+3810-}
+3811-/* calculator for typed totals: digits, × and + (e.g. 2+9+5×3) */
+3812-function calcValue(str){
+3813-  const s = String(str||"").replace(/[+×]+$/,"");
+3814-  if(!s) return null;
+3815-  return s.split("+").reduce((sum,term)=>sum + term.split("×").reduce((a,b)=>a*(+b||0),1), 0);
+3816-}
+3817-const isCalc = str => /[+×]/.test(str||"");
+3818-function calcText(str){
+3819-  if(!isCalc(str)) return esc(str);
+3820-  const terms = String(str).split("+").map(t=>t.includes("×") ? `(${t.split("×").join(" × ")})` : t);
+3821-  const v = calcValue(str);
+3822-  return `<span class="calceq">${v===null ? "" : v}</span>`;
+3823-}
+3824-function calcLine(){
+3825-  if(!isCalc(entry)) return reverseKind() ? `<div class="calcline reverse-hint${reverseReady()?"":" reverse-inactive"}"><span>ENTER = Hit</span><span>${isCO(match.game)?"Tap Left = Remaining":reverseKind()==="down"?"Tap Score = Left":"Tap Score = Total"}</span></div>` : "";
+3826-  const terms = entry.replace(/[+×]$/,m=>m).split("+").map(t=>t.includes("×") ? `(${t.split("×").join(" × ")})` : t);
+3827-  return `<div class="calcline${reverseKind()?" reverse-expression"+(reverseReady()?"":" reverse-inactive"):""}">${esc(terms.join(" + "))}</div>`;
+3828-}
+3829-function calcKey(ch){
+3830-  if(/[0-9]/.test(ch)){
+3831-    const last = (entry.split(/[+×]/).pop()) || "";
+3832-    if(last.length>=((reverseKind()==="up"||reverseKind()==="halve")&&!isCalc(entry)?4:3) || (last==="" && ch==="0" && !isCalc(entry) && entry==="" && reverseKind()!=="down")) return;
+3833-    if(last==="0") return;
+3834-    if(entry.length<24) entry += ch;
+3835-  } else if(ch==="+" || ch==="×"){
+3836-    if(!entry) return;
+3837-    if(/[+×]$/.test(entry)) entry = entry.slice(0,-1) + ch;
+3838-    else if(entry.length<24) entry += ch;
+3839-  } else if(ch==="C") entry = "";
+3840-}
+3841-const entryValue = () => calcValue(entry);
+3842-/* the bottom rows of a total keypad: quick scores when empty, calculator keys while typing */
+3843-function calcRows(q, k, dis, wide){
+3844-  /* DartConnect-style 4th row: quick 100/180/140 when nothing is typed, × 0 + while typing a sum.
+3845-     No extra row: MISS turns into ENTER while typing and BACK deletes one character. */
+3846-  const ops = `<button type="button" class="k op" data-op="×" ${entry&&!dis?"":"disabled"}>×</button>${entry ? k(0) : `<button type="button" class="k" data-digit="0" disabled>0</button>`}<button type="button" class="k op" data-op="+" ${entry&&!dis?"":"disabled"}>+</button>`;
+3847-  if(!wide) return ops;
+3848-  return entry
+3849-    ? `${q(qs(3),true)}${ops}${q(qs(8),true)}`
+3850-    : `${q(qs(3))}<button type="button" class="k g" data-score="100" ${dis}>100</button>${reverseZero()||`<button type="button" class="k r" data-score="180" ${dis}>180</button>`}<button type="button" class="k g" data-score="140" ${dis}>140</button>${q(qs(8))}`;
+3851-}
+3852-/* ---------- colour themes (saved per device) ---------- */
+3853-const THEME_KEY = "dartsScorer.theme";
+3854-const THEMES = [
+3855-  { id:"icon",   name:"Neon Purple",  note:"Matches the app icon", accent:"#9b22d6", hl:"#f0d4a4", bg:"#0b0b0c", neon:"#e020f0" },
+3856-  { id:"classic",name:"Classic Red",  note:"Red and yellow",       accent:"#c8102e", hl:"#ffd60a", bg:"#0b0b0c" },
+3857-  { id:"pub",    name:"Pub Green",    note:"Green and brass",      accent:"#0e7f45", hl:"#f2d16b", bg:"#0a0d0b" },
+3858-  { id:"ocean",  name:"Ocean Blue",   note:"Blue and ice",         accent:"#1f63c4", hl:"#8be6ff", bg:"#090c12" },
+3859-  { id:"sunset", name:"Sunset",       note:"Orange and gold",      accent:"#b94716", hl:"#ffd166", bg:"#0e0a08" },
+3860-  { id:"pink",   name:"Hot Pink",     note:"Pink and white",       accent:"#d01f78", hl:"#ffd6ea", bg:"#0d0a0c" },
+3861-  { id:"gold",   name:"Gold Rush",    note:"Gold and black",       accent:"#8e6507", hl:"#ffe27a", bg:"#0c0b08" },
+3862-  { id:"steel",  name:"Steel",        note:"Slate and white",      accent:"#4a5c7a", hl:"#ffffff", bg:"#0a0b0d" }
+3863-];
+3864-const hexRGB = h=>{ h = String(h||"#000").replace("#",""); if(h.length===3) h = h.split("").map(c=>c+c).join(""); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)||0); };
+3865-const mixHex = (a,b,t)=>{ const A = hexRGB(a), B = hexRGB(b); return "#"+A.map((v,i)=>Math.round(v*t + B[i]*(1-t)).toString(16).padStart(2,"0")).join(""); };
+3866-const rgbaHex = (a,al)=>`rgba(${hexRGB(a).join(",")},${al})`;
+3867-const lumHex = h=>{ const [r,g,b] = hexRGB(h).map(v=>{ v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); }); return .2126*r+.7152*g+.0722*b; };
+3868-function loadTheme(){ try{ return JSON.parse(localStorage.getItem(THEME_KEY) || "null") || { preset:"icon" }; }catch(e){ return { preset:"icon" }; } }
+3869-let theme = loadTheme();
+3870-function themeColors(t){
+3871-  const p = THEMES.find(x=>x.id===t.preset);
+3872-  if(p) return p;
+3873-  const c = t.custom || {}, base = THEMES[0];
+3874-  return { accent:c.accent||base.accent, hl:c.hl||base.hl, bg:c.bg||base.bg };
+3875-}
+3876-function themeContrastWarning(c){
+3877-  return [lumHex(c.accent)>.4?"This main colour is very light, so white text on it may be hard to read.":"",lumHex(c.bg)>.25?"This background is too light for the app's light text. Choose a darker background for readable menus and scoring.":""].filter(Boolean).join(" ");
+
+=== GAME SCREEN RENDERING ===
+4700:function renderGame(){
+4701-  const previousActive = app.querySelector(".game .side.active")?.dataset.si;
+4702-  const oldBoard = document.getElementById("board"), keepTop = oldBoard ? oldBoard.scrollTop : 0;
+4703-  const x01 = is01(match.game), kil = match.game==="killer", hv = match.game==="halveit", rg = isRG(match.game), cog = isCO(match.game);
+4704-  const tapset = x01 || hv || match.game==="countup";   /* games whose active card can show the tap-to-set hint */
+4705-  app.innerHTML = `<div class="game${tapset ? " tapset" : ""}">${kil ? `<div class="roundline"><span>${L_round()}</span><span class="mode">${modeText()}</span></div>` : renderHeader()}
+4706-    <div class="board ${isCricket(match.game) ? "fit" : ""}" id="board">${cog ? renderCOBoard() : x01 ? render01Board() : kil ? renderKillerBoard() : hv ? renderHalveBoard() : rg ? renderRGBoard() : renderCricketBoard()}</div>
+4707-    ${renderBar()}${cog ? renderCODock() : x01 ? render01Dock() : kil ? renderKillerDock() : hv ? renderHalveDock() : rg ? renderRGDock() : renderCricketDock()}</div>${renderOverlay()}`;
+4708-  if(prefs.keypadStyle!=="classic"&&prefs.anim&&!prefs.animReduced&&previousActive!==undefined&&previousActive!==String(match.cur)&&!match.over){app.querySelector(".game .side.active")?.classList.add("gp-enter");}
+4709-  boardKeep = keepTop; boardFresh = !oldBoard;   /* restored and positioned by syncBoard(), after fitGame() sets the zoom */
+4710-}
+4711-/* Professional styles, round games: the last-turn figure shares the score's line. If it would touch the score, shrink
+4712-   the score by up to 22%; if that's not enough, put the figure back on its own line. */
+4713-let ltStacked = "";   /* match + screen width for which the figures already had to go on their own line */
+4714-function fitScoreTags(){
+4715-  const boxes = [...app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2")].filter(sb=>getComputedStyle(sb).display==="grid"
+4716-    && (sb.classList.contains("lt") || getComputedStyle(sb.querySelector(":scope > .stk") || sb).display==="contents"));
+4717-  const key = match.id + "|" + window.innerWidth;
+4718-  if(ltStacked===key){ boxes.forEach(sb=>sb.classList.add("lt-stack")); return; }   /* once stacked, stay stacked: no flip-flopping */
+4719-  let k = 1;
+4720-  boxes.forEach(sb=>{
+4721-    const big = sb.querySelector(":scope > .big"), stk = sb.querySelector(":scope > .stk");
+4722-    if(!big || !stk || !stk.textContent.trim()) return;
+4723-    const r = document.createRange(); r.selectNodeContents(big.querySelector(":scope > span") || big);
+4724-    const a = r.getBoundingClientRect(), cx = a.left + a.width/2;
+4725-    const tags = sb.classList.contains("lt2") ? [...stk.children] : [stk];
+4726-    tags.forEach(tag=>{ const t = tag.getBoundingClientRect(); if(!t.width || t.top > a.bottom) return;
+4727-      const room = t.left >= cx ? t.left - 6 - cx : cx - t.right - 6;        /* figure on the right / left of the score */
+4728-      if(a.width) k = Math.min(k, room / (a.width/2)); });
+4729-  });
+4730-  if(k >= 1) return;
+4731-  /* every card the same way, so the scores stay one size. Scaling (not font-size) keeps the card height and the
+4732-     baseline: the score shrinks towards its own baseline. */
+4733-  boxes.forEach(sb=>{ const big = sb.querySelector(":scope > .big"); if(!big) return;
+4734-    if(k >= .78){
+4735-      const m = document.createElement("span"); m.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+4736-      (big.querySelector(":scope > span") || big).appendChild(m); const by = m.getBoundingClientRect().top - big.getBoundingClientRect().top; m.remove();
+4737-      const z = big.getBoundingClientRect().height / big.offsetHeight || 1;
+4738-      big.style.transformOrigin = `50% ${by / z}px`; big.style.transform = `scale(${Math.max(k, .78).toFixed(3)})`;
+4739-    } else { sb.classList.add("lt-stack"); ltStacked = key; } });
+4740-}
+4741-/* ---------- scoreboard scrolling (round tables: Shanghai, Halve-It, Baseball, Golf, Bob's 27, Count-Up, Hammer, JDC,
+4742-   checkout practice; per-player rows: Around the Clock, Killer; X01 history) ----------
+4743-   The current round (and the next one when there is room) is kept inside the part of the board that is really visible:
+4744-   below the sticky target banner and column headers, above the keypad and the visual-viewport bottom. It scrolls only
+4745-   by the amount needed, so earlier rounds stay above and a change of player within the same round moves nothing.
+4746-   Renders that don't change the game (claims, settings, online echoes) keep the player's own scroll position. */
+4747-function boardState(){
+4748-  return [match.id, match.game, match.setNo, match.legNo, match.leg && match.leg.round, match.cur, (match.turn||[]).length,
+4749-          (match.tlog||[]).length, hist.length, match.over ? 1 : 0].join("|");
+4750-}
+4751-function syncBoard(force){
+4752-  const b = document.getElementById("board"); if(!b || !match) return;
+4753-  const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
+4754-  const c = document.getElementById("hcur") || b.querySelector(".atc .pr.on, .kr.active");   /* round row, or the thrower's row */
+4755-  b.style.maxHeight = "";
+4756-  if(boardKeep !== null){ b.scrollTop = boardKeep; boardKeep = null; }
+4757-  const zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;            /* CSS zoom on tablets (fitGame) */
+4758-  /* Landscape grid: the board's grid area can run past the bottom of the game screen (which clips it). Keep the
+4759-     board inside what is on screen, so every round can be scrolled to. */
+4760-  if(g){ const over = b.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom; if(over > 1) b.style.maxHeight = Math.max(60, (b.getBoundingClientRect().height - over) / zf) + "px"; }
+4761-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+4762-  const btFull = bt ? bt.getBoundingClientRect().height / zf : 0;
+4763-  /* If the sticky target banner + headers + the current round don't fit, the banner scrolls away with the rounds
+4764-     (the keypad line still names the target) so the round itself can be shown. */
+4765-  const free = !!(bt && c && btFull + headH + c.getBoundingClientRect().height / zf > b.clientHeight);
+4766-  b.classList.toggle("bt-free", free);
+4767-  const btH = bt && !free ? bt.getBoundingClientRect().height / zf : 0;
+4768-  b.style.setProperty("--bt-h", btH + "px");
+4769-  const sig = boardState(), h = b.clientHeight;
+4770-  const changed = force || boardFresh || sig!==boardSig || Math.abs(h - boardH) > 1;
+4771-  boardSig = sig; boardH = h; boardFresh = false;
+4772-  if(!changed) return;
+4773-  if(is01(match.game)){ b.scrollTop = b.scrollHeight; return; }
+4774-  if(c) boardReveal(c, true);
+4775-}
+4776-/* Scroll the board by the least amount that shows `c` (and the row after it, when withNext and there is room) in the
+4777-   board's unobstructed area. */
+4778-function boardReveal(c, withNext){
+4779-  const b = document.getElementById("board"); if(!b || !c || !b.contains(c)) return;
+4780-  const g = app.querySelector(".game"), zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;
+4781-  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+4782-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+4783-  const br = b.getBoundingClientRect(), vv = window.visualViewport;
+4784-  let top = br.top + (b.clientTop + btH + headH) * zf, bot = br.top + (b.clientTop + b.clientHeight) * zf;
+4785-  if(vv){ top = Math.max(top, vv.offsetTop); bot = Math.min(bot, vv.offsetTop + vv.height); } else bot = Math.min(bot, window.innerHeight);
+4786-  if(g) bot = Math.min(bot, g.getBoundingClientRect().bottom);
+4787-  const dock = app.querySelector(".game .dock");
+4788-  if(dock){ const r = dock.getBoundingClientRect(); if(r.top < bot && r.bottom > top && r.left < br.right && r.right > br.left) bot = Math.min(bot, r.top); }
+4789-  const m = 1, cr = c.getBoundingClientRect(), lo = cr.top; let hi = cr.bottom;
+4790-  const n = withNext ? c.nextElementSibling : null;
+4791-  if(n && (n.tagName==="TR" || n.classList.contains("pr") || n.classList.contains("kr"))){ const nr = n.getBoundingClientRect(); if(nr.bottom - lo <= bot - top - 2*m) hi = nr.bottom; }
+4792-  let d = 0;
+4793-  if(hi > bot + .5 || lo < top - .5) d = hi - (bot - m);     /* clipped: show current (+ next) at the bottom, earlier rounds above */
+4794-  if(d && lo - d < top + m) d = lo - (top + m);                /* never push the current round under the headers */
+4795-  if(Math.abs(d) >= 1) b.scrollTop += d / zf;
+
+=== RELEVANT CSS ===
+92:.nmbar{background:transparent;color:var(--muted);font-family:var(--display);font-weight:800;font-size:calc(28px * var(--ts,1));line-height:1.15;text-align:center;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+93:.side.active .nmbar{background:var(--accent);color:#fff}
+94:.scorebox{display:flex;align-items:center;gap:6px;padding:2px 8px;min-height:84px}
+95:.side.R .scorebox{flex-direction:row-reverse}
+96:.side.active .scorebox{background:#ececec;color:#111}
+107:.calcline.reverse-hint,.calcline.reverse-expression{box-sizing:border-box;height:calc(28px * var(--ts,1));line-height:1.15;padding:4px 2px;direction:ltr;align-items:center}
+108:.calcline.reverse-hint{display:flex;justify-content:space-evenly;gap:4px;font-size:clamp(11px,calc(3.2vw * var(--ts,1)),calc(15px * var(--ts,1)));white-space:normal;text-align:center}
+109:.calcline.reverse-hint span{min-width:0;flex:1}
+110:.calcline.reverse-inactive{opacity:.55}
+135:.cg{display:grid;gap:6px 6px;padding:10px 8px;align-items:center}
+247:.board.fit .cg{flex:1 1 auto;min-height:0;width:100%;max-width:560px;margin:0 auto;padding:8px;gap:5px 6px}
+290:.game.wide{max-width:1400px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(380px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;column-gap:14px;flex-direction:initial}
+291:.game.wide > .roundline{grid-column:1/-1;grid-row:1}
+292:.game.wide > .hdr{grid-column:1/-1;grid-row:2}
+293:.game.wide > .board{grid-column:1;grid-row:3/6;min-height:0}
+294:.game.wide > .bar{grid-column:2;grid-row:4;align-self:end}
+295:.game.wide > .dock{grid-column:2;grid-row:5}
+296:.game.wide .pad button{height:clamp(50px,7.2vh,66px)}
+297:.game.wide .pad.big2 .k,.game.wide .pad.big3 .k,.game.wide .pad.p4 .k{height:clamp(76px,12vh,110px)}
+299:.bigtarget{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px 10px;text-align:center;
+308:.game.wide .bt-val{font-size:calc(clamp(64px,13vh,170px) * var(--ts,1))}
+329:.disp .calceq{color:var(--hl2)}
+330:.calcline{font-size:24px;font-weight:800;color:#fff;text-align:center;padding:2px 8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;unicode-bidi:plaintext}
+534:.nmbar.team b{font-weight:800}
+535:.nmbar.team small{font-size:.62em;font-weight:600;opacity:.7;margin:0 .15em}
+579:.throwing{text-align:center;font-size:15px;color:var(--muted)}
+580:.throwing .tname{color:#fff;font-weight:700;font-size:17px}
+581:.throwing b{color:var(--gold)}
+611:@media (max-width:380px){.big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}.nmbar{font-size:24px}.pad button{height:46px}.cnum{height:50px;font-size:40px}}
+660:html[data-keypad]:not([data-keypad="classic"]) .game .nmbar{background:#ffffff0a;color:#eee;padding:3px 4px}
+661:html[data-keypad]:not([data-keypad="classic"]) .game .side.active .nmbar{background:var(--accent);color:var(--career-accent-ink,#fff)}
+662:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox{background:none;color:#fff;flex-direction:column;gap:2px;padding:2px 5px 5px;min-height:0}
+684:html[data-keypad]:not([data-keypad="classic"]) .game .nmbar{padding:1px 4px;line-height:1.05;font-size:calc(23px * var(--ts,1))}
+685:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox{padding:0 4px 2px;gap:0}
+698:html[data-keypad]:not([data-keypad="classic"]) .game .board.fit .cg{flex-shrink:0;gap:3px 6px;padding:4px 8px;min-height:0}
+700:html[data-keypad]:not([data-keypad="classic"]) .game .board.fit .cg{grid-template-rows:repeat(7,minmax(44px,1fr)) !important}
+723::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"l big r";column-gap:6px;align-items:center}
+724::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{grid-area:big;flex:none;min-width:0;font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+725::root:is(:not([data-keypad]),[data-keypad="classic"]) .many .scorebox > .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+726::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .stk{grid-area:l;justify-self:start;min-width:0}
+727::root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox > .stk{grid-area:r;justify-self:end}
+729:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox{grid-template-columns:minmax(0,1fr);grid-template-areas:"big" "l";grid-template-rows:auto auto;align-content:center;row-gap:0}
+730:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+731:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .many .scorebox > .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+732:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .stk,
+733:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox > .stk{grid-area:l;justify-self:center;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:10px;min-height:1.1em;text-align:center}
+736::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt{align-items:baseline}
+738:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt:not(.lt-stack){grid-template-columns:1fr auto 1fr;grid-template-areas:"l big r";grid-template-rows:auto}
+739:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt:not(.lt-stack) > .stk{grid-area:l;justify-self:start;flex-direction:column;min-height:0}
+740:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox.lt:not(.lt-stack) > .stk{grid-area:r;justify-self:end}
+743:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+744:  @container (max-width:259.98px){:root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}}
+750:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:4px}
+751:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt > .big{grid-area:1/2;width:auto;min-width:0}
+752:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt > .stk{grid-area:1/1;justify-self:start;width:auto;min-height:0;border-top:0;padding-top:0}
+754:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack){display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:4px}
+755:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .big{grid-area:1/2;width:auto;min-width:0}
+756:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk{display:contents}
+757:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:first-child{grid-area:1/1;justify-self:start;white-space:nowrap}
+758:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:nth-child(2){grid-area:1/3;justify-self:end;white-space:nowrap}
+759:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:nth-child(n+3){grid-area:2/3;justify-self:end;white-space:nowrap}
+761:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack{grid-template-columns:minmax(0,1fr)}
+762:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack > .big{grid-area:1/1;justify-self:stretch}
+763:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack > .stk{grid-area:2/1;justify-self:stretch;min-height:calc(14px * var(--ts,1) * 1.25 + 4px);border-top:1px solid #ffffff26;padding-top:1px}
+768:.board.bt-free .bigtarget{position:relative}
+777::root:is(:not([data-keypad]),[data-keypad="classic"]) .game.tapset .scorebox > .big:not(.reverse-score)::after{content:"";display:block;height:calc(min(calc(11px * var(--ts,1)),calc(100cqw / 10)) * 1.2 + 2px)}
+897:  .game .throwing {
+4715:  const boxes = [...app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2")].filter(sb=>getComputedStyle(sb).display==="grid"
+4753:  const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
+4781:  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+4808:window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });

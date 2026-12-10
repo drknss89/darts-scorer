@@ -1,0 +1,251 @@
+=== V1.1 SOURCE HASH ===
+648afde01a1521daf49ba6eac45d3cc68acd9e054137526ed1c762bd97968c7e  index.html
+648afde01a1521daf49ba6eac45d3cc68acd9e054137526ed1c762bd97968c7e  /home/rknox/darts-small-screen-v1-1-passed.html
+
+=== DIFF CHECK ===
+ index.html | 131 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 131 insertions(+)
+
+=== CURRENT TEST RUNNER ===
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+root = Path.home() / "darts-security-testing"
+script = root / "tests/phase2/phase2_client.py"
+sys.path.insert(0, str(script.parent))
+
+import phase2_client as p
+from playwright.sync_api import sync_playwright
+
+built = Path.home() / "darts-small-screen-testing"
+html = (built / "index.html").read_text()
+
+assert "--sec-dialog-zoom" not in html
+assert "SEC dialog sizing trial" not in html
+
+games = [
+    ("501", "501"),
+    ("cricket", "Cricket"),
+    ("shanghai", "Shanghai"),
+    ("halveit", "Halve-It"),
+    ("killer", "Killer"),
+    ("c121", "121 Ladder"),
+]
+
+sizes = [(320,568), (360,640), (412,915), (640,360), (800,1280), (1280,800), (1920,1080)]
+
+out = Path.home() / "darts-small-screen-v1-1-results"
+out.mkdir(parents=True, exist_ok=True)
+
+ns = "demo-darts"
+p.set_rules(ns, "final")
+
+measure = """() => {
+    const game = document.querySelector(".game");
+    const dock = game?.querySelector(".dock");
+    const banner = document.querySelector(
+        "#sec-environment-banner"
+    );
+
+    if (!game || !dock) {
+        return {error: "Missing gameplay, dock or banner"};
+    }
+
+    const gr = game.getBoundingClientRect();
+    const br = banner ? banner.getBoundingClientRect() : {bottom: 0, height: 0};
+    const buttons = [...dock.querySelectorAll("button")]
+        .filter(b => b.getBoundingClientRect().width > 0
+                  && b.getBoundingClientRect().height > 0);
+
+    const clipped = [];
+
+    for (const b of buttons) {
+        const r = b.getBoundingClientRect();
+        let top = Math.max(br.bottom, gr.top, 0);
+        let bottom = Math.min(innerHeight, gr.bottom);
+        let left = Math.max(0, gr.left);
+        let right = Math.min(innerWidth, gr.right);
+
+        for (let a = b.parentElement; a; a = a.parentElement) {
+            const c = getComputedStyle(a);
+            const ar = a.getBoundingClientRect();
+
+            if (/hidden|clip|auto|scroll/.test(c.overflowY)) {
+                top = Math.max(top, ar.top);
+                bottom = Math.min(bottom, ar.bottom);
+            }
+            if (/hidden|clip|auto|scroll/.test(c.overflowX)) {
+                left = Math.max(left, ar.left);
+                right = Math.min(right, ar.right);
+            }
+        }
+
+        const loss = Math.max(
+            0, top-r.top, r.bottom-bottom,
+            left-r.left, r.right-right
+        );
+
+        if (loss > 1) {
+            clipped.push({
+                button: b.textContent.trim(),
+                pixels: Math.round(loss*10)/10
+            });
+        }
+    }
+
+    return {
+        zoom: getComputedStyle(game).zoom,
+        gameBottom: gr.bottom,
+        viewportHeight: innerHeight,
+        bannerHeight: br.height,
+        buttons: buttons.length,
+        gameHeight: gr.height,
+        dockHeight: dock.getBoundingClientRect().height,
+        sections: [...game.children].map(el => ({
+            name: el.className,
+            height: Math.round(el.getBoundingClientRect().height),
+            scrollHeight: el.scrollHeight,
+            clientHeight: el.clientHeight
+        })),
+        minButtonHeight: buttons.length
+            ? Math.round(Math.min(...buttons.map(
+                b => b.getBoundingClientRect().height)))
+            : 0,
+        clipped: clipped
+    };
+}"""
+
+passed = 0
+total = 0
+
+with tempfile.TemporaryDirectory() as tmp:
+    site = Path(tmp)
+    p.build_site(
+        str(site),
+        lambda f: (built / f).read_bytes(),
+        ns
+    )
+    server = p.serve(str(site))
+
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(
+                executable_path=os.environ.get("CHROME"),
+                headless=True
+            )
+
+            for w, h in sizes:
+                d = p.Dev(browser, f"tablet-{w}x{h}")
+                d.pg.set_viewport_size({
+                    "width": w, "height": h
+                })
+
+                d.open(p.ORIG + "/index.html").auth(
+                    f"tablet-{w}@example.com",
+                    "Tablet Tester"
+                )
+
+                for game, name in games:
+                    total += 1
+
+                    d.E(
+                        "mode='local'; online=null; dialog=null;"
+                        f"settings.game='{game}';"
+                        "settings.players=['Player A','Player B'];"
+                        "settings.links=[null,null];"
+                        "settings.pids=[null,null];"
+                        "settings.bot=0; settings.teams='0';"
+                        "settings.firstThrow='0';"
+                        "settings.legs=1; settings.sets=1;"
+                        "startMatch();"
+                    )
+
+                    d.pg.wait_for_selector(".game .dock")
+                    d.pg.wait_for_timeout(400)
+
+                    result = d.pg.evaluate(measure)
+
+                    good = (
+                        not result.get("error")
+                        and result.get("buttons", 0) > 0
+                        and not result.get("clipped")
+                        and result.get("gameBottom", 9999) <= h+1
+                        and result.get("bannerHeight") == 0
+                    )
+
+                    passed += int(good)
+
+                    print(
+                        "PASS" if good else "FAIL",
+                        f"{w}x{h}", name, result,
+                        flush=True
+                    )
+
+                    d.pg.screenshot(
+                        path=str(out / f"{w}x{h}-{game}.png")
+                    )
+
+                print("JAVASCRIPT ERRORS:", d.errs, flush=True)
+                if d.errs:
+                    raise RuntimeError("Browser JavaScript errors")
+
+                d.ctx.close()
+
+            browser.close()
+    finally:
+        server.shutdown()
+
+print(f"KEYPAD TOTAL: {passed}/{total} PASS")
+sys.exit(0 if passed == total == 42 else 1)
+
+=== KEYPAD AND TEXT SETTINGS ===
+92:.nmbar{background:transparent;color:var(--muted);font-family:var(--display);font-weight:800;font-size:calc(28px * var(--ts,1));line-height:1.15;text-align:center;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+101:.big{flex:1;text-align:center;font-family:var(--display);font-weight:800;font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 62px) / 1.75));line-height:1;font-variant-numeric:tabular-nums}
+104:.reverse-left{padding:4px 8px;min-height:44px;font-size:calc(18px * var(--ts,1));border:1px solid var(--accent);border-radius:6px;text-decoration:underline;text-underline-offset:2px}
+106:.reverse-preview{display:block;max-width:100%;min-width:0;font:600 min(calc(11px * var(--ts,1)),calc(100cqw / 10))/1.2 var(--body);white-space:normal;overflow-wrap:anywhere;text-align:center}
+107:.calcline.reverse-hint,.calcline.reverse-expression{box-sizing:border-box;height:calc(28px * var(--ts,1));line-height:1.15;padding:4px 2px;direction:ltr;align-items:center}
+108:.calcline.reverse-hint{display:flex;justify-content:space-evenly;gap:4px;font-size:clamp(11px,calc(3.2vw * var(--ts,1)),calc(15px * var(--ts,1)));white-space:normal;text-align:center}
+111:.pad .k.reverse-zero{font-size:clamp(14px,calc(4vw * var(--ts,1)),calc(22px * var(--ts,1)));padding-inline:0;white-space:normal;line-height:1}
+114:.many .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+139:.cnum{height:56px;border-radius:8px;background:linear-gradient(var(--accent-hi),var(--accent-lo));color:#fff;font-family:var(--display);font-weight:800;font-size:calc(46px * var(--ts,1));line-height:1;
+168:.knum{font-family:var(--display);font-weight:800;font-size:calc(36px * var(--ts,1));min-width:56px;text-align:center;color:var(--gold)}
+249:.board.fit .cnum{height:100%;max-height:64px;font-size:calc(clamp(24px,5.2vh,46px) * var(--ts,1));align-self:center;width:100%}
+303:.bt-val{font-family:var(--display);font-weight:800;font-size:calc(clamp(64px,10.5vh,150px) * var(--ts,1));line-height:.95;color:#fff;letter-spacing:.02em;text-shadow:0 0 22px var(--neon-glow)}
+305:.ht tr.cur td{font-size:calc(30px * var(--ts,1));padding:9px 4px;background:var(--accent-row)}
+308:.game.wide .bt-val{font-size:calc(clamp(64px,13vh,170px) * var(--ts,1))}
+312:.cg .mk .tm{min-width:22px;font-family:var(--display);font-weight:800;font-size:calc(clamp(22px,3.4vh,40px) * var(--ts,1));color:var(--hl2);text-align:center}
+319:.cg.many .mk .tm{min-width:0;font-size:calc(clamp(18px,2.8vh,34px) * var(--ts,1))}
+611:@media (max-width:380px){.big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}.nmbar{font-size:24px}.pad button{height:46px}.cnum{height:50px;font-size:40px}}
+663:html[data-keypad]:not([data-keypad="classic"]) .game .big{order:-1;flex:none;width:100%;font-size:min(calc(68px * var(--ts,1)),calc(100cqw / 2.05));color:#fff}
+684:html[data-keypad]:not([data-keypad="classic"]) .game .nmbar{padding:1px 4px;line-height:1.05;font-size:calc(23px * var(--ts,1))}
+686:html[data-keypad]:not([data-keypad="classic"]) .game .big{font-size:min(calc(54px * var(--ts,1)),calc(100cqw / 2.35))}
+687:html[data-keypad]:not([data-keypad="classic"]) .game .many .big{font-size:min(calc(42px * var(--ts,1)),calc(100cqw / 2.35))}
+688:html[data-keypad]:not([data-keypad="classic"]) .game .stk{padding-top:1px;gap:2px;font-size:calc(14px * var(--ts,1));flex-wrap:wrap}
+689:html[data-keypad]:not([data-keypad="classic"]) .game .gp-turn{font-size:calc(11px * var(--ts,1));line-height:1.1;padding:1px 0;color:#eee}
+691:html[data-keypad]:not([data-keypad="classic"]) .game .gp-stat{font-size:calc(10px * var(--ts,1));line-height:1.1;color:#fff}
+724::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{grid-area:big;flex:none;min-width:0;font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+725::root:is(:not([data-keypad]),[data-keypad="classic"]) .many .scorebox > .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+730:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+731:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .many .scorebox > .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+743:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+744:  @container (max-width:259.98px){:root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}}
+747:html[data-keypad]:not([data-keypad="classic"]) .game .stk{min-height:calc(14px * var(--ts,1) * 1.25 + 4px);box-sizing:border-box}
+763:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack > .stk{grid-area:2/1;justify-self:stretch;min-height:calc(14px * var(--ts,1) * 1.25 + 4px);border-top:1px solid #ffffff26;padding-top:1px}
+765:html[data-keypad]:not([data-keypad="classic"]) .game.tapset .side .big:not(.reverse-score)::after{content:"";display:block;height:calc(min(calc(11px * var(--ts,1)),calc(100cqw / 10)) * 1.2 + 2px)}
+777::root:is(:not([data-keypad]),[data-keypad="classic"]) .game.tapset .scorebox > .big:not(.reverse-score)::after{content:"";display:block;height:calc(min(calc(11px * var(--ts,1)),calc(100cqw / 10)) * 1.2 + 2px)}
+3621:  const modern = prefs.keypadStyle!=="classic";
+3675:  if(n===2) return `<div class="hdr">${sideCard(0,"L")}<div class="mid">${prefs.keypadStyle!=="classic"?`<small class="gp-stat">ROUND</small>`:""}<div class="rnd">${roundNo()}</div>${modeLabels().length ? `<div class="mode mode-stack">
+3683:  const modern = prefs.keypadStyle!=="classic";
+3692:      rows += `<tr${prefs.keypadStyle!=="classic"&&!match.over&&r===rounds-1?' class="gp-current"':""}>${as}${al}<td class="rn">${r+1}</td>${bs}${bl}</tr>`;
+3694:    return `<table class="hist">${prefs.keypadStyle!=="classic"?`<thead><tr>${["HIT","LEFT","RND","HIT","LEFT"].map(t=>`<th scope="col">${t}</th>`).join("")}</tr></thead>`:""}${rows}</table>`;
+3836:const PREF_DEF = { keypadStyle:"classic", wake:true, caller:"off", voice:"", rate:"1", pitch:"1", textSize:"normal", hints:true, ddAsk:true, finAsk:true, sound:false, vibrate:false, deaths:true, halveFx:true, anim:true, animOff:[], ani
+3841:  const p=Object.assign({},PREF_DEF,saved!==null ? JSON.parse(saved)||{} : {keypadStyle:existing?"classic":"metallic"});
+3842:  if(!KEYPAD_STYLES.includes(p.keypadStyle)) p.keypadStyle="classic";
+3849:  if(!KEYPAD_STYLES.includes(prefs.keypadStyle)) prefs.keypadStyle="classic";
+3850:  document.documentElement.dataset.keypad = prefs.keypadStyle;
+3851:  document.documentElement.style.setProperty("--ts", prefs.textSize==="xl" ? "1.3" : prefs.textSize==="large" ? "1.15" : "1");
+4128:      ${prefRow("Text Size", "Scores, targets and marks", prefSeg("textSize", [["normal","Normal"],["large","Large"],["xl","Extra Large"]]))}
+4131:      <div class="kp-style-options">${[["classic","Classic"],["metallic","Premium Metallic"],["arcade","Neon Arcade"],["tournament","Professional Tournament"]].map(([v,l])=>`<button type="button" data-pref="keypadStyle" data-val="${v}"
+4635:  if(prefs.keypadStyle!=="classic"&&prefs.anim&&!prefs.animReduced&&previousActive!==undefined&&previousActive!==String(match.cur)&&!match.over){app.querySelector(".game .side.active")?.classList.add("gp-enter");}

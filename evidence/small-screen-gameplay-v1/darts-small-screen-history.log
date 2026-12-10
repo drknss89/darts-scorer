@@ -1,0 +1,64 @@
+(node:68891) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: python3 /home/rknox/darts-small-screen-history.py
+HISTORY SCROLL: {'top': 155, 'max': 155}
+PASS 320 568 classic History scrolls to bottom
+PASS 320 568 classic End Game button reachable
+PASS 320 568 classic History returns to top
+PASS 320 568 classic Current target visible
+PASS 320 568 classic Scrolling preserves match state
+HISTORY SCROLL: {'top': 191, 'max': 191}
+PASS 320 568 metallic History scrolls to bottom
+PASS 320 568 metallic End Game button reachable
+PASS 320 568 metallic History returns to top
+PASS 320 568 metallic Current target visible
+PASS 320 568 metallic Scrolling preserves match state
+HISTORY SCROLL: {'top': 191, 'max': 191}
+PASS 320 568 arcade History scrolls to bottom
+PASS 320 568 arcade End Game button reachable
+PASS 320 568 arcade History returns to top
+PASS 320 568 arcade Current target visible
+PASS 320 568 arcade Scrolling preserves match state
+HISTORY SCROLL: {'top': 191, 'max': 191}
+PASS 320 568 tournament History scrolls to bottom
+PASS 320 568 tournament End Game button reachable
+PASS 320 568 tournament History returns to top
+PASS 320 568 tournament Current target visible
+PASS 320 568 tournament Scrolling preserves match state
+JAVASCRIPT ERRORS: []
+HISTORY SCROLL: {'top': 106, 'max': 106}
+PASS 640 360 classic History scrolls to bottom
+PASS 640 360 classic End Game button reachable
+PASS 640 360 classic History returns to top
+PASS 640 360 classic Current target visible
+PASS 640 360 classic Scrolling preserves match state
+HISTORY SCROLL: {'top': 135, 'max': 135}
+PASS 640 360 metallic History scrolls to bottom
+PASS 640 360 metallic End Game button reachable
+PASS 640 360 metallic History returns to top
+PASS 640 360 metallic Current target visible
+PASS 640 360 metallic Scrolling preserves match state
+HISTORY SCROLL: {'top': 135, 'max': 135}
+PASS 640 360 arcade History scrolls to bottom
+PASS 640 360 arcade End Game button reachable
+PASS 640 360 arcade History returns to top
+PASS 640 360 arcade Current target visible
+PASS 640 360 arcade Scrolling preserves match state
+HISTORY SCROLL: {'top': 135, 'max': 135}
+PASS 640 360 tournament History scrolls to bottom
+PASS 640 360 tournament End Game button reachable
+PASS 640 360 tournament History returns to top
+PASS 640 360 tournament Current target visible
+PASS 640 360 tournament Scrolling preserves match state
+JAVASCRIPT ERRORS: []
+FUNCTIONAL TOTAL: 40/40 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

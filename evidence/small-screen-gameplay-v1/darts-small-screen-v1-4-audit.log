@@ -1,0 +1,335 @@
+=== SOURCE INTEGRITY ===
+1ed69185b85a595a0630ea54c6fc8e06561c9a5889f0408ea5d0f01f0b04b13b  index.html
+1ed69185b85a595a0630ea54c6fc8e06561c9a5889f0408ea5d0f01f0b04b13b  /home/rknox/darts-small-screen-v1-3-passed.html
+=== HEADER RENDERING ===
+3836:function renderHeader(){
+3837-  const n = match.players.length;
+3838-  if(n===2) return `<div class="hdr">${sideCard(0,"L")}<div class="mid">${prefs.keypadStyle!=="classic"?`<small class="gp-stat">ROUND</small>`:""}<div class="rnd">${roundNo()}</div>${modeLabels().length ? `<div class="mode mode-stack"><span>${modeText()}</span>${modeLabels().map(l=>`<span class="mode-size" aria-hidden="true">${esc(String(l))}</span>`).join("")}</div>` : `<div class="mode">${modeText()}</div>`}</div>${sideCard(1,"R")}</div>`;
+3839-  return `<div class="roundline"><span>Round ${roundNo()}</span><span class="mode">${modeText()}</span></div>
+3840-    <div class="hdr many">${match.players.map((_,i)=>sideCard(i,"L")).join("")}</div>`;
+3841-}
+3842-function render01Board(){
+3843-  const L = match.leg, n = match.players.length, start = +match.game;
+3844-  const per = match.players.map((_,i)=>L.log.filter(e=>e.i===i));
+3845-  const rounds = Math.max(0, ...per.map(a=>a.length));
+3846-  const modern = prefs.keypadStyle!=="classic";
+3847-  const highlight = e => !modern||!e ? "" : e.bust?" gp-bust":e.left===0?" gp-checkout":e.v===180?" gp-max":e.v>=140?" gp-ton":"";
+3848-  const cell = e => !e ? ["",""] : e.bust ? [`<td class="bust">BUST</td>`, `<td class="lf">${e.left}</td>`] : [`<td class="sc${highlight(e)}">${e.v}</td>`, `<td class="lf">${e.left}</td>`];
+3849-  if(n===2){
+3850-    let rows = `<tr class="start"><td class="sc"></td><td class="lf">${start}</td><td class="rn"></td><td class="sc"></td><td class="lf">${start}</td></tr>`;
+3851-    for(let r=0;r<rounds;r++){
+3852-      const a = per[0][r], b = per[1][r];
+3853-      const [as, al] = a ? cell(a) : ["<td></td>","<td></td>"];
+3854-      const [bs, bl] = b ? cell(b) : ["<td></td>","<td></td>"];
+3855-      rows += `<tr${prefs.keypadStyle!=="classic"&&!match.over&&r===rounds-1?' class="gp-current"':""}>${as}${al}<td class="rn">${r+1}</td>${bs}${bl}</tr>`;
+3856-    }
+3857-    return `<table class="hist">${prefs.keypadStyle!=="classic"?`<thead><tr>${["HIT","LEFT","RND","HIT","LEFT"].map(t=>`<th scope="col">${t}</th>`).join("")}</tr></thead>`:""}${rows}</table>`;
+3858-  }
+3859-  let head = `<tr><th style="width:44px">Rnd</th>${match.players.map(p=>`<th>${esc(p.name)}</th>`).join("")}</tr>`;
+3860-  let rows = `<tr class="start"><td class="rn" style="width:44px"></td>${match.players.map(()=>`<td class="cell">${start}</td>`).join("")}</tr>`;
+3861-  for(let r=0;r<rounds;r++){
+3862-    rows += `<tr${modern&&!match.over&&r===rounds-1?' class="gp-current"':""}><td class="rn">${r+1}</td>${per.map(a=>{ const e=a[r]; if(!e) return "<td></td>";
+3863-      return `<td class="cell${highlight(e)}"><small>${e.bust?"BUST":e.v}</small>${e.left}</td>`; }).join("")}</tr>`;
+3864-  }
+3865-  return `<table class="hist">${head}${rows}</table>`;
+3866-}
+3867-function renderCricketBoard(){
+3868-  const L = match.leg, n = match.players.length;
+3869-  const leftN = Math.ceil(n/2), left = [...Array(leftN).keys()], right = [...Array(n-leftN).keys()].map(k=>k+leftN);
+3870-  const mid = n>2 ? "minmax(40px,58px) minmax(52px,76px) minmax(40px,58px)" : "58px 76px 58px";
+3871-  const cols = `${"minmax(0,1fr) ".repeat(left.length)}${mid} ${"minmax(0,1fr) ".repeat(right.length)}`;
+3872-  const dis = match.over ? "disabled" : "";
+3873-  let html = "";
+3874-  if(n>2){
+3875-    html += left.map(i=>`<div class="lbl">${esc(match.players[i].name)}</div>`).join("") + `<div></div><div></div><div></div>` +
+3876-            right.map(i=>`<div class="lbl">${esc(match.players[i].name)}</div>`).join("");
+3877-  }
+3878-  const turnHits = {}; match.turn.forEach(d=>{ if(TARGETS.includes(d.n)) turnHits[d.n] = (turnHits[d.n]||0) + d.m; });
+3879-  for(const t of TARGETS){
+3880-    const dead = L.p.every(p=>p.marks[t]===3) ? "dead" : "";
+3881-    const tm = i => i===match.cur && !match.over && turnHits[t] ? `<span class="tm">${turnHits[t]}</span>` : `<span class="tm"></span>`;
+3882-    html += left.map(i=>`<div class="mk L">${tm(i)}${MARK[L.p[i].marks[t]]}</div>`).join("");
+3883-    html += `<button type="button" class="cmod ${dead}" data-n="${t}" data-m="2" ${dis}>D</button>`;
+3884-    html += `<button type="button" class="cnum ${dead}" data-n="${t}" data-m="1" ${dis}>${t===25?"B":t}</button>`;
+3885-    html += t===25 ? `<div></div>` : `<button type="button" class="cmod ${dead}" data-n="${t}" data-m="3" ${dis}>T</button>`;
+3886-    html += right.map(i=>`<div class="mk R">${MARK[L.p[i].marks[t]]}${tm(i)}</div>`).join("");
+3887-  }
+3888-  return `<div class="cg ${n>2?"many":""}" style="grid-template-columns:${cols};grid-template-rows:${n>2?"auto ":""}repeat(7,minmax(34px,1fr))">${html}</div>`;
+3889-}
+3890-function renderBar(){
+3891-  const o = match.opts, n = match.players.length;
+3892-  const kil = oneGame(match.game);
+3893-  const rr = isRG(match.game) ? rgRounds() : null;
+3894-  const t = isCO(match.game) ? (match.game==="catch40" ? `Target ${roundNo()}/40` : `Attempt ${roundNo()}`) : match.game==="halveit" ? `Round ${roundNo()}/12` : rr ? `${match.game==="golf"?"Hole":match.game==="baseball"?"Inning":"Round"} ${roundNo()}/${rr.length}` : isATC(match.game) ? `Turn ${roundNo()}` : kil ? `${match.leg.p.filter(q=>!q.out).length} of ${n} left` : `${o.sets>1?`Set ${match.setNo} · `:""}Leg ${match.legNo}`;
+3895-  let s = "";
+3896-  if(n===2 && !kil) s = o.sets>1 ? `${match.players[0].sets}-${match.players[1].sets} · ${match.players[0].legs}-${match.players[1].legs}` : `${match.players[0].legs} - ${match.players[1].legs}`;
+3897-  return `<div class="bar"><button type="button" class="ib" data-act="quit" aria-label="Menu">✕</button>
+3898-    <span class="bt">${match.base==="medley" ? "Medley · " : ""}${match.game==="hammer" ? "Hammer" : shortName(match.game)} · ${t}</span><span class="bs">${s}${online ? ` <button type="button" class="codechip" data-act="share">● ${esc(online.code)}</button>` : ""}${camChip()}</span>
+3899-    <button type="button" class="ib" data-act="undo" aria-label="Undo" ${hist.length?"":"disabled"}>↶</button></div>`;
+3900-}
+3901-/* calculator for typed totals: digits, × and + (e.g. 2+9+5×3) */
+3902-function calcValue(str){
+3903-  const s = String(str||"").replace(/[+×]+$/,"");
+3904-  if(!s) return null;
+3905-  return s.split("+").reduce((sum,term)=>sum + term.split("×").reduce((a,b)=>a*(+b||0),1), 0);
+3906-}
+3907-const isCalc = str => /[+×]/.test(str||"");
+3908-function calcText(str){
+3909-  if(!isCalc(str)) return esc(str);
+3910-  const terms = String(str).split("+").map(t=>t.includes("×") ? `(${t.split("×").join(" × ")})` : t);
+3911-  const v = calcValue(str);
+3912-  return `<span class="calceq">${v===null ? "" : v}</span>`;
+3913-}
+3914-function calcLine(){
+3915-  if(!isCalc(entry)) return reverseKind() ? `<div class="calcline reverse-hint${reverseReady()?"":" reverse-inactive"}"><span>ENTER = Hit</span><span>${isCO(match.game)?"Tap Left = Remaining":reverseKind()==="down"?"Tap Score = Left":"Tap Score = Total"}</span></div>` : "";
+3916-  const terms = entry.replace(/[+×]$/,m=>m).split("+").map(t=>t.includes("×") ? `(${t.split("×").join(" × ")})` : t);
+3917-  return `<div class="calcline${reverseKind()?" reverse-expression"+(reverseReady()?"":" reverse-inactive"):""}">${esc(terms.join(" + "))}</div>`;
+3918-}
+3919-function calcKey(ch){
+3920-  if(/[0-9]/.test(ch)){
+3921-    const last = (entry.split(/[+×]/).pop()) || "";
+3922-    if(last.length>=((reverseKind()==="up"||reverseKind()==="halve")&&!isCalc(entry)?4:3) || (last==="" && ch==="0" && !isCalc(entry) && entry==="" && reverseKind()!=="down")) return;
+3923-    if(last==="0") return;
+3924-    if(entry.length<24) entry += ch;
+3925-  } else if(ch==="+" || ch==="×"){
+3926-    if(!entry) return;
+3927-    if(/[+×]$/.test(entry)) entry = entry.slice(0,-1) + ch;
+3928-    else if(entry.length<24) entry += ch;
+3929-  } else if(ch==="C") entry = "";
+3930-}
+3931-const entryValue = () => calcValue(entry);
+3932-/* the bottom rows of a total keypad: quick scores when empty, calculator keys while typing */
+3933-function calcRows(q, k, dis, wide){
+3934-  /* DartConnect-style 4th row: quick 100/180/140 when nothing is typed, × 0 + while typing a sum.
+3935-     No extra row: MISS turns into ENTER while typing and BACK deletes one character. */
+3936-  const ops = `<button type="button" class="k op" data-op="×" ${entry&&!dis?"":"disabled"}>×</button>${entry ? k(0) : `<button type="button" class="k" data-digit="0" disabled>0</button>`}<button type="button" class="k op" data-op="+" ${entry&&!dis?"":"disabled"}>+</button>`;
+=== CHECKOUT DOCK ===
+3808:function renderCODock(){
+3809-  const g = match.game, P = match.leg.p[match.cur], dis = match.over ? "disabled" : "";
+3810-  const co = !match.over && prefs.hints ? checkout(P.left,3,true) : null;
+3811-  const q = (v,off)=>`<button type="button" class="q" data-score="${v}" ${off||dis?"disabled":""}>${v}</button>`;
+3812-  const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
+3813-  return `<div class="dock">
+3814-    <div class="throwing"><span class="tname">${esc(whoName())}</span> · <button type="button" class="reverse-left" ${reverseReady()?`data-remainder="${match.cur}" title="Tap to submit remaining score"`:`disabled style="opacity:.55"`}>${P.left} left</button> · darts ${P.used+1}–${P.used+3} of ${coMaxDarts(g)}</div>
+3815-    ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
+3816-      <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):co?"co":""}">${entry ? calcText(entry) : co ? co.join(" · ") : `<span class="muted">Enter 3-dart score</span>`}</div>
+3817-      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
+3818-    <div class="pad">
+3819-      ${q(qs(0),!!entry)}${k(1)}${k(2)}${k(3)}${q(qs(5),!!entry)}
+3820-      ${q(qs(1),!!entry)}${k(4)}${k(5)}${k(6)}${q(qs(6),!!entry)}
+3821-      ${q(qs(2),!!entry)}${k(7)}${k(8)}${k(9)}${q(qs(7),!!entry)}
+3822-      ${calcRows(q,k,dis,true)}
+3823-    </div></div>`;
+3824-}
+3825-/* Every label the middle column can show during this game, so the column (and both player cards) keep one width
+3826-   from round to round (Hammer's "WILD 20", Halve-It's "CHOICE: BULL", …). */
+3827-function modeLabels(){
+3828-  const g = match.game;
+3829-  if(g==="hammer") return match.hTargets.map((t,r)=>(match.hWild[r] ? "WILD " : "") + (t===25 ? "BULL" : t));
+3830-  if(g==="halveit") return HALVE.map(String).concat(["CHOICE: BULL", "CHOICE: 20"]);
+3831-  if(g==="bobs") return rgRounds().map(t=>t===25 ? "D-BULL" : "D"+t);
+3832-  if(isATC(g)) return ATC_T.map(t=>atcLbl(g, t).toUpperCase());
+3833-  if(g==="jdc") return ["PART 1", "PART 2", "PART 3"];
+3834-  return [];
+3835-}
+3836-function renderHeader(){
+3837-  const n = match.players.length;
+3838-  if(n===2) return `<div class="hdr">${sideCard(0,"L")}<div class="mid">${prefs.keypadStyle!=="classic"?`<small class="gp-stat">ROUND</small>`:""}<div class="rnd">${roundNo()}</div>${modeLabels().length ? `<div class="mode mode-stack"><span>${modeText()}</span>${modeLabels().map(l=>`<span class="mode-size" aria-hidden="true">${esc(String(l))}</span>`).join("")}</div>` : `<div class="mode">${modeText()}</div>`}</div>${sideCard(1,"R")}</div>`;
+3839-  return `<div class="roundline"><span>Round ${roundNo()}</span><span class="mode">${modeText()}</span></div>
+3840-    <div class="hdr many">${match.players.map((_,i)=>sideCard(i,"L")).join("")}</div>`;
+3841-}
+3842-function render01Board(){
+3843-  const L = match.leg, n = match.players.length, start = +match.game;
+3844-  const per = match.players.map((_,i)=>L.log.filter(e=>e.i===i));
+3845-  const rounds = Math.max(0, ...per.map(a=>a.length));
+3846-  const modern = prefs.keypadStyle!=="classic";
+3847-  const highlight = e => !modern||!e ? "" : e.bust?" gp-bust":e.left===0?" gp-checkout":e.v===180?" gp-max":e.v>=140?" gp-ton":"";
+3848-  const cell = e => !e ? ["",""] : e.bust ? [`<td class="bust">BUST</td>`, `<td class="lf">${e.left}</td>`] : [`<td class="sc${highlight(e)}">${e.v}</td>`, `<td class="lf">${e.left}</td>`];
+3849-  if(n===2){
+3850-    let rows = `<tr class="start"><td class="sc"></td><td class="lf">${start}</td><td class="rn"></td><td class="sc"></td><td class="lf">${start}</td></tr>`;
+3851-    for(let r=0;r<rounds;r++){
+3852-      const a = per[0][r], b = per[1][r];
+3853-      const [as, al] = a ? cell(a) : ["<td></td>","<td></td>"];
+3854-      const [bs, bl] = b ? cell(b) : ["<td></td>","<td></td>"];
+3855-      rows += `<tr${prefs.keypadStyle!=="classic"&&!match.over&&r===rounds-1?' class="gp-current"':""}>${as}${al}<td class="rn">${r+1}</td>${bs}${bl}</tr>`;
+3856-    }
+3857-    return `<table class="hist">${prefs.keypadStyle!=="classic"?`<thead><tr>${["HIT","LEFT","RND","HIT","LEFT"].map(t=>`<th scope="col">${t}</th>`).join("")}</tr></thead>`:""}${rows}</table>`;
+3858-  }
+3859-  let head = `<tr><th style="width:44px">Rnd</th>${match.players.map(p=>`<th>${esc(p.name)}</th>`).join("")}</tr>`;
+3860-  let rows = `<tr class="start"><td class="rn" style="width:44px"></td>${match.players.map(()=>`<td class="cell">${start}</td>`).join("")}</tr>`;
+3861-  for(let r=0;r<rounds;r++){
+3862-    rows += `<tr${modern&&!match.over&&r===rounds-1?' class="gp-current"':""}><td class="rn">${r+1}</td>${per.map(a=>{ const e=a[r]; if(!e) return "<td></td>";
+3863-      return `<td class="cell${highlight(e)}"><small>${e.bust?"BUST":e.v}</small>${e.left}</td>`; }).join("")}</tr>`;
+3864-  }
+3865-  return `<table class="hist">${head}${rows}</table>`;
+3866-}
+3867-function renderCricketBoard(){
+3868-  const L = match.leg, n = match.players.length;
+3869-  const leftN = Math.ceil(n/2), left = [...Array(leftN).keys()], right = [...Array(n-leftN).keys()].map(k=>k+leftN);
+3870-  const mid = n>2 ? "minmax(40px,58px) minmax(52px,76px) minmax(40px,58px)" : "58px 76px 58px";
+3871-  const cols = `${"minmax(0,1fr) ".repeat(left.length)}${mid} ${"minmax(0,1fr) ".repeat(right.length)}`;
+3872-  const dis = match.over ? "disabled" : "";
+3873-  let html = "";
+3874-  if(n>2){
+3875-    html += left.map(i=>`<div class="lbl">${esc(match.players[i].name)}</div>`).join("") + `<div></div><div></div><div></div>` +
+3876-            right.map(i=>`<div class="lbl">${esc(match.players[i].name)}</div>`).join("");
+3877-  }
+3878-  const turnHits = {}; match.turn.forEach(d=>{ if(TARGETS.includes(d.n)) turnHits[d.n] = (turnHits[d.n]||0) + d.m; });
+3879-  for(const t of TARGETS){
+3880-    const dead = L.p.every(p=>p.marks[t]===3) ? "dead" : "";
+3881-    const tm = i => i===match.cur && !match.over && turnHits[t] ? `<span class="tm">${turnHits[t]}</span>` : `<span class="tm"></span>`;
+3882-    html += left.map(i=>`<div class="mk L">${tm(i)}${MARK[L.p[i].marks[t]]}</div>`).join("");
+3883-    html += `<button type="button" class="cmod ${dead}" data-n="${t}" data-m="2" ${dis}>D</button>`;
+3884-    html += `<button type="button" class="cnum ${dead}" data-n="${t}" data-m="1" ${dis}>${t===25?"B":t}</button>`;
+3885-    html += t===25 ? `<div></div>` : `<button type="button" class="cmod ${dead}" data-n="${t}" data-m="3" ${dis}>T</button>`;
+3886-    html += right.map(i=>`<div class="mk R">${MARK[L.p[i].marks[t]]}${tm(i)}</div>`).join("");
+3887-  }
+3888-  return `<div class="cg ${n>2?"many":""}" style="grid-template-columns:${cols};grid-template-rows:${n>2?"auto ":""}repeat(7,minmax(34px,1fr))">${html}</div>`;
+=== CRICKET DOCK ===
+4443:function renderCricketDock(){
+4444-  const name = esc(whoName()), left = 3 - match.turn.length;
+4445-  const slots = [0,1,2].map(k=>{ const d = match.turn[k];
+4446-    return d ? `<span class="dart ${d.counted?"":"void"}">${dartLabel(d.n,d.m)}</span>` : `<span class="dart empty">${k+1}</span>`; }).join("");
+4447-  const dis = match.over ? "disabled" : "";
+4448-  return `<div class="dock">
+4449-    <div class="throwing"><span class="tname">${name}</span> is throwing · <b>${left} dart${left===1?"":"s"} left</b>${isCricket(match.game)&&match.turn.length?` · ${match.turnMarks} mk`:""}</div>
+4450-    <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+4451-    <div class="disp" aria-live="polite">${slots}</div>
+4452-    <button type="button" class="miss ${match.turn.length>=3?"go":""}" data-act="crest" ${dis}>${match.turn.length?"END<br>TURN":"MISS"}</button></div></div>`;
+4453-}
+4454-function renderOverlay(){
+4455-  const so = sessionOverlay(); if(so) return so;
+4456-  if(dialog==="rules") return rulesOverlay(match.game, match.opts);
+4457-  if(dialog==="rematch"){
+4458-    const o = match.over || {}, wins = o.tie ? o.tie : [o.winner];
+4459-    return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rmh">
+4460-      <h2 id="rmh">Rematch: who throws first?</h2>
+4461-      <div class="claims">${match.players.map((p,i)=>`<button type="button" class="claim" data-act="rematchGo" data-ft="${i}"><span>${esc(p.name)}</span><span class="cs">${wins.includes(i) ? "Won last game" : ""}</span></button>`).join("")}</div>
+4462-      <div class="dchoice" style="grid-template-columns:1fr 1fr"><button type="button" data-act="rematchGo" data-ft="bull" style="font-size:22px">Bull-off</button><button type="button" data-act="rematchGo" data-ft="random" style="font-size:22px">Random</button></div>
+4463-      <button type="button" class="secondary" data-act="closeDlg">Cancel</button></div></div>`;
+4464-  }
+4465-  if(dialog==="share") return onlineOverlay();
+4466-  if(dialog==="quit") return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qh">
+4467-    <h2 id="qh">Menu</h2><div class="hint">Leaving keeps this match saved on this device, so you can resume it from the start screen.</div>
+4468-    <div class="btns"><button type="button" class="secondary" data-act="rules">How to play ${esc(shortName(match.game))}</button>
+4469-    ${profilesOn() && (!online || online.host) ? `<button type="button" class="secondary" data-act="endConfirm">End session &amp; email results</button>` : ""}
+4470-    <button type="button" class="primary" data-act="toSetup">Leave match (resume later)</button>
+4471-    ${match.game==="c121" && !match.over ? `<button type="button" class="secondary" data-act="coEnd">End game now (keeps the result)</button>` : ""}
+4472-    ${!online && !(match.over && match.over.type==="match") ? `<button type="button" class="secondary" data-act="abandon">End match without finishing</button>` : ""}
+4473-    <button type="button" class="secondary" data-act="closeDlg">Keep playing</button></div></div></div>`;
+4474-  if(coAsk) return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="coh">
+4475-    <h2 id="coh">Checked out ${match.leg.p[match.cur].left}! Darts used this visit?</h2>
+4476-    <div class="hint">${match.game==="catch40" ? "Total darts decide the points: 2 = 3 pts, 3 = 2 pts, 4–6 = 1 pt." : "Finish in 3 darts or fewer to make it a banker."}</div>
+4477-    <div class="dchoice">${[1,2,3].map(d=>`<button type="button" data-cofin="${d}" ${coAsk.opts.includes(d)?"":"disabled"}>${d}</button>`).join("")}</div>
+4478-    <button type="button" class="secondary" data-act="cancelCo">Cancel</button></div></div>`;
+4479-  if(pending) return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ph">
+4480-    <h2 id="ph">Game shot! Darts used to check out ${pending.score}?</h2>
+4481-    <div class="dchoice">${[1,2,3].map(d=>`<button type="button" data-fin="${d}" ${pending.opts.includes(d)?"":"disabled"}>${d}</button>`).join("")}</div>
+4482-    <button type="button" class="secondary" data-act="cancelFin">Cancel</button></div></div>`;
+4483-  if(match.cork){
+4484-    const c = match.cork;
+4485-    if(c.stage==="who") return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ckh">
+4486-      <h2 id="ckh">${c.start ? "Throw for the bull" : "Deciding leg: throw for the bull"}</h2>
+4487-      <div class="hint">${c.start ? "Each player throws one dart at the bull. Closest throws first." : "Each player throws one dart at the bull. Closest wins, picks the game and throws first."}</div>
+4488-      <div class="label">Who won the bull?</div>
+4489-      <div class="claims">${match.players.map((p,i)=>`<button type="button" class="claim" data-act="corkWin" data-i="${i}"><span>${esc(p.name)}</span><span class="cs">Won the bull</span></button>`).join("")}</div>
+4490-      ${c.start ? "" : `<button type="button" class="secondary" data-act="undo">Undo</button>`}</div></div>`;
+4491-    return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ckh2">
+4492-      <h2 id="ckh2">${esc(match.players[c.winner].name)}, pick the game</h2>
+4493-      <div class="hint">${esc(match.players[c.winner].name)} throws first in the deciding leg.</div>
+4494-      <div class="dchoice" style="grid-template-columns:1fr 1fr"><button type="button" data-act="corkGame" data-g="501">501</button><button type="button" data-act="corkGame" data-g="cricket">Cricket</button></div>
+4495-      <button type="button" class="secondary" data-act="undo">Back</button></div></div>`;
+4496-  }
+4497-  const o = match.over; if(!o) return "";
+4498-  const w = esc(match.players[o.winner].name), legScore = o.legScore.join("–"), setScore = o.setScore ? o.setScore.join("–") : "";
+4499-  let title, line;
+4500-  if(o.type==="match" && isRG(match.game)){
+4501-    const P = match.leg.p[o.winner], g = match.game;
+4502-    title = o.tie ? `Tie: ${o.tie.map(i=>esc(match.players[i].name)).join(" & ")}` : match.players.length===1 ? `${shortName(g)} complete` : `${w} wins ${esc(shortName(g))}`;
+4503-    line = g==="golf" ? `${P.total} strokes` : isATC(g) ? `Finished in ${P.darts} darts` : g==="bobs" && P.out ? "Everyone dropped below 0" : g==="baseball" ? `${P.total} runs` : `Final score ${P.total}`;
+4504-    if(o.instant) line = `Shanghai on ${rgTarget()}!`;
+4505-  }
+4506-  else if(o.type==="match" && match.game==="halveit"){
+4507-    const best = match.leg.p[o.winner].total;
+4508-    title = o.tie ? `Tie: ${o.tie.map(i=>esc(match.players[i].name)).join(" & ")}` : `${w} wins Halve-It`;
+4509-    line = `Final score ${best}`;
+4510-  }
+4511-  else if(o.type==="match" && match.game==="killer"){ title = `${w} wins Killer`; line = "Last one standing"; }
+4512-  else if(o.type==="match" && isCO(match.game)){
+4513-    const P = match.leg.p[o.winner];
+4514-    title = o.tie ? `Tie: ${o.tie.map(i=>esc(match.players[i].name)).join(" & ")}` : match.players.length===1 ? `${shortName(match.game)} complete` : `${w} wins ${esc(shortName(match.game))}`;
+4515-    line = match.game==="c121" ? `${P.top ? "Made it to 170! · " : ""}Highest checkout ${P.best || "–"} · ${P.fin} of ${P.att} finished${P.banker ? ` · banker ${P.banker}` : ""}` : `${P.pts} of 120 points · ${P.fin} of 40 finished`;
+4516-  }
+4517-  else if(o.type==="match"){ title = `${w} wins the match`; line = match.opts.sets>1 ? `Sets ${setScore}` : `Legs ${legScore}`; }
+4518-  else if(o.type==="set"){ title = `${w} wins set ${match.setNo}`; line = `Legs ${legScore} · Sets ${setScore}`; }
+4519-  else { title = `${w} wins leg ${match.legNo}`; line = `Legs ${legScore}${match.opts.sets>1?` in set ${match.setNo}`:""}`; }
+4520-  const extra = isCO(match.game) && o.type==="match" ? `${match.leg.p[o.winner].darts} darts thrown` : o.checkout ? `Checked out ${o.checkout} · ${o.darts}-dart leg` : match.game==="killer" ? `${o.darts} darts thrown` : match.game==="halveit" ? "After 12 rounds" : isRG(match.game) ? `${match.leg.p[o.winner].darts} darts thrown` : `Won in ${o.darts} darts`;
+4521-  const statLabel = match.game==="c121" ? "Highest" : match.game==="catch40" ? "Points" : is01(match.game) ? "3-dart avg" : match.game==="killer" ? "Lives taken" : match.game==="golf" ? "Strokes" : isATC(match.game) ? "Progress" : match.game==="baseball" ? "Runs" : oneGame(match.game) ? "Score" : "MPR";
+4522-  const kil = oneGame(match.game);
+4523-  const stats = o.type==="match" ? `<table class="stats"><thead><tr><th>Player</th>${match.opts.sets>1?"<th>Sets</th>":""}${kil?"":"<th>Legs</th>"}<th>${statLabel}</th></tr></thead><tbody>
+=== RELEVANT CSS ===
+92:.nmbar{background:transparent;color:var(--muted);font-family:var(--display);font-weight:800;font-size:calc(28px * var(--ts,1));line-height:1.15;text-align:center;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+93:.side.active .nmbar{background:var(--accent);color:#fff}
+94:.scorebox{display:flex;align-items:center;gap:6px;padding:2px 8px;min-height:84px}
+95:.side.R .scorebox{flex-direction:row-reverse}
+96:.side.active .scorebox{background:#ececec;color:#111}
+111:.pad .k.reverse-zero{font-size:clamp(14px,calc(4vw * var(--ts,1)),calc(22px * var(--ts,1)));padding-inline:0;white-space:normal;line-height:1}
+113:.disp .reverse-zero{flex:none;font-size:18px;line-height:1;padding:6px;border:1px solid #777;border-radius:4px;color:#fff}
+301:.bt-label{font-family:var(--display);font-weight:600;font-size:clamp(16px,2.4vh,26px);color:var(--muted);letter-spacing:.03em}
+302:.bt-label b{color:#fff}
+303:.bt-val{font-family:var(--display);font-weight:800;font-size:calc(clamp(64px,10.5vh,150px) * var(--ts,1));line-height:.95;color:#fff;letter-spacing:.02em;text-shadow:0 0 22px var(--neon-glow)}
+304:.bt-sub{font-family:var(--display);font-weight:700;font-size:clamp(15px,2.2vh,24px);color:var(--gold);letter-spacing:.04em}
+308:.game.wide .bt-val{font-size:calc(clamp(64px,13vh,170px) * var(--ts,1))}
+534:.nmbar.team b{font-weight:800}
+535:.nmbar.team small{font-size:.62em;font-weight:600;opacity:.7;margin:0 .15em}
+579:.throwing{text-align:center;font-size:15px;color:var(--muted)}
+580:.throwing .tname{color:#fff;font-weight:700;font-size:17px}
+581:.throwing b{color:var(--gold)}
+611:@media (max-width:380px){.big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}.nmbar{font-size:24px}.pad button{height:46px}.cnum{height:50px;font-size:40px}}
+660:html[data-keypad]:not([data-keypad="classic"]) .game .nmbar{background:#ffffff0a;color:#eee;padding:3px 4px}
+661:html[data-keypad]:not([data-keypad="classic"]) .game .side.active .nmbar{background:var(--accent);color:var(--career-accent-ink,#fff)}
+662:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox{background:none;color:#fff;flex-direction:column;gap:2px;padding:2px 5px 5px;min-height:0}
+684:html[data-keypad]:not([data-keypad="classic"]) .game .nmbar{padding:1px 4px;line-height:1.05;font-size:calc(23px * var(--ts,1))}
+685:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox{padding:0 4px 2px;gap:0}
+723::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"l big r";column-gap:6px;align-items:center}
+724::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{grid-area:big;flex:none;min-width:0;font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+725::root:is(:not([data-keypad]),[data-keypad="classic"]) .many .scorebox > .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+726::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .stk{grid-area:l;justify-self:start;min-width:0}
+727::root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox > .stk{grid-area:r;justify-self:end}
+729:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox{grid-template-columns:minmax(0,1fr);grid-template-areas:"big" "l";grid-template-rows:auto auto;align-content:center;row-gap:0}
+730:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+731:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .many .scorebox > .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+732:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .stk,
+733:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox > .stk{grid-area:l;justify-self:center;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:10px;min-height:1.1em;text-align:center}
+736::root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt{align-items:baseline}
+738:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt:not(.lt-stack){grid-template-columns:1fr auto 1fr;grid-template-areas:"l big r";grid-template-rows:auto}
+739:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox.lt:not(.lt-stack) > .stk{grid-area:l;justify-self:start;flex-direction:column;min-height:0}
+740:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .side.R .scorebox.lt:not(.lt-stack) > .stk{grid-area:r;justify-self:end}
+743:  :root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+744:  @container (max-width:259.98px){:root:is(:not([data-keypad]),[data-keypad="classic"]) .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}}
+750:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:4px}
+751:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt > .big{grid-area:1/2;width:auto;min-width:0}
+752:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt > .stk{grid-area:1/1;justify-self:start;width:auto;min-height:0;border-top:0;padding-top:0}
+754:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack){display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:4px}
+755:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .big{grid-area:1/2;width:auto;min-width:0}
+756:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk{display:contents}
+757:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:first-child{grid-area:1/1;justify-self:start;white-space:nowrap}
+758:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:nth-child(2){grid-area:1/3;justify-self:end;white-space:nowrap}
+759:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt2:not(.lt-stack) > .stk > span:nth-child(n+3){grid-area:2/3;justify-self:end;white-space:nowrap}
+761:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack{grid-template-columns:minmax(0,1fr)}
+762:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack > .big{grid-area:1/1;justify-self:stretch}
+763:html[data-keypad]:not([data-keypad="classic"]) .game .scorebox.lt.lt-stack > .stk{grid-area:2/1;justify-self:stretch;min-height:calc(14px * var(--ts,1) * 1.25 + 4px);border-top:1px solid #ffffff26;padding-top:1px}
+777::root:is(:not([data-keypad]),[data-keypad="classic"]) .game.tapset .scorebox > .big:not(.reverse-score)::after{content:"";display:block;height:calc(min(calc(11px * var(--ts,1)),calc(100cqw / 10)) * 1.2 + 2px)}
+897:  .game .throwing {
+996:  .game[data-layout="c121"] .bt-label {
+1002:  .game[data-layout="c121"] .bt-val {
+1009:  .game[data-layout="c121"] .bt-sub {
+1015:  .game[data-layout="c121"] .scorebox {
+1020:  .game .pad button.reverse-zero {
+1059:  .game[data-layout="cricket"] .nmbar {
+1065:  .game[data-layout="cricket"] .scorebox {
+4805:  const boxes = [...app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2")].filter(sb=>getComputedStyle(sb).display==="grid"
+4898:window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
+=== DIFF INTEGRITY ===
+ index.html | 296 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 295 insertions(+), 1 deletion(-)

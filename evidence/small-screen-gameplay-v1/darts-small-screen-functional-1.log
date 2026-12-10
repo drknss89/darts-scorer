@@ -1,0 +1,88 @@
+(node:66542) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: python3 /home/rknox/darts-small-screen-functional-1.py
+PASS 320 568 classic 501 score entry
+PASS 320 568 classic 501 undo
+PASS 320 568 classic 501 reverse entry
+PASS 320 568 classic 121 score entry
+PASS 320 568 classic 121 undo
+PASS 320 568 classic 121 reverse entry
+PASS 320 568 classic 121 bust
+PASS 320 568 classic 121 checkout and banker
+PASS 320 568 classic 121 checkout undo
+PASS 320 568 metallic 501 score entry
+PASS 320 568 metallic 501 undo
+PASS 320 568 metallic 501 reverse entry
+PASS 320 568 metallic 121 score entry
+PASS 320 568 metallic 121 undo
+PASS 320 568 metallic 121 reverse entry
+PASS 320 568 metallic 121 bust
+PASS 320 568 metallic 121 checkout and banker
+PASS 320 568 metallic 121 checkout undo
+PASS 320 568 arcade 501 score entry
+PASS 320 568 arcade 501 undo
+PASS 320 568 arcade 501 reverse entry
+PASS 320 568 arcade 121 score entry
+PASS 320 568 arcade 121 undo
+PASS 320 568 arcade 121 reverse entry
+PASS 320 568 arcade 121 bust
+PASS 320 568 arcade 121 checkout and banker
+PASS 320 568 arcade 121 checkout undo
+PASS 320 568 tournament 501 score entry
+PASS 320 568 tournament 501 undo
+PASS 320 568 tournament 501 reverse entry
+PASS 320 568 tournament 121 score entry
+PASS 320 568 tournament 121 undo
+PASS 320 568 tournament 121 reverse entry
+PASS 320 568 tournament 121 bust
+PASS 320 568 tournament 121 checkout and banker
+PASS 320 568 tournament 121 checkout undo
+JAVASCRIPT ERRORS: []
+PASS 640 360 classic 501 score entry
+PASS 640 360 classic 501 undo
+PASS 640 360 classic 501 reverse entry
+PASS 640 360 classic 121 score entry
+PASS 640 360 classic 121 undo
+PASS 640 360 classic 121 reverse entry
+PASS 640 360 classic 121 bust
+PASS 640 360 classic 121 checkout and banker
+PASS 640 360 classic 121 checkout undo
+PASS 640 360 metallic 501 score entry
+PASS 640 360 metallic 501 undo
+PASS 640 360 metallic 501 reverse entry
+PASS 640 360 metallic 121 score entry
+PASS 640 360 metallic 121 undo
+PASS 640 360 metallic 121 reverse entry
+PASS 640 360 metallic 121 bust
+PASS 640 360 metallic 121 checkout and banker
+PASS 640 360 metallic 121 checkout undo
+PASS 640 360 arcade 501 score entry
+PASS 640 360 arcade 501 undo
+PASS 640 360 arcade 501 reverse entry
+PASS 640 360 arcade 121 score entry
+PASS 640 360 arcade 121 undo
+PASS 640 360 arcade 121 reverse entry
+PASS 640 360 arcade 121 bust
+PASS 640 360 arcade 121 checkout and banker
+PASS 640 360 arcade 121 checkout undo
+PASS 640 360 tournament 501 score entry
+PASS 640 360 tournament 501 undo
+PASS 640 360 tournament 501 reverse entry
+PASS 640 360 tournament 121 score entry
+PASS 640 360 tournament 121 undo
+PASS 640 360 tournament 121 reverse entry
+PASS 640 360 tournament 121 bust
+PASS 640 360 tournament 121 checkout and banker
+PASS 640 360 tournament 121 checkout undo
+JAVASCRIPT ERRORS: []
+FUNCTIONAL TOTAL: 72/72 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

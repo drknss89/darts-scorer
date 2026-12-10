@@ -1,0 +1,173 @@
+=== SOURCE INTEGRITY ===
+0afc61bd30299b97dc86ca1d7243a50a67473e279d29d5f2492a02a5d3c39223  index.html
+0afc61bd30299b97dc86ca1d7243a50a67473e279d29d5f2492a02a5d3c39223  /home/rknox/darts-small-screen-v1-6-passed.html
+=== COMPLETED GAME DIALOG ===
+1708:function save(){ try{ localStorage.setItem(KEY, JSON.stringify({settings, match, hist:hist.slice(-60)})); }catch(e){} recordIfOver(); if(online && screen==="game") pushState(); }
+1849:function onlineOverlay(){
+1886:function recordIfOver(){
+2346:function sessionOverlay(){
+2734:function accountOverlay(){
+3008:function undo(){ if(!hist.length) return; botStop(); match = JSON.parse(hist.pop());
+3285:function endHalveTurn(override){
+3361:function rgEndTurn(override){
+3429:function finishRG(winners, instant){
+3452:function cricketSummary(){ return { darts: match.turn.map(d=>dartLabel(d.n,d.m)), marks: match.turnMarks }; }
+3666:function corkWinner(i){
+3814:function rulesOverlay(g, o){
+4304:function overText(){
+4486:function defaultSummary(d){
+4670:function renderOverlay(){
+=== DIALOG AND UNDO CONTROLS ===
+1859:      <button type="button" class="secondary" data-act="closeDlg">Cancel</button></div></div></div>`;
+1870:      <div class="btns"><button type="button" class="primary" data-act="closeDlg">Done</button></div></div></div>`;
+2360:      <button type="button" class="ghost" data-act="closeDlg">Keep playing</button></div></div></div>` : `
+2362:      <button type="button" class="secondary" data-act="closeDlg">Keep playing</button></div></div></div>`}`;
+2368:      <button type="button" class="ghost" data-act="closeDlg">Cancel</button></div></div></div>`;
+2370:      <div class="mailview">${summaryHtml||""}</div><button type="button" class="primary" data-act="closeSummary">Done</button></div></div>`;
+2395:      <button type="button" class="primary" data-act="closeDlg">Close</button></div></div>`;
+2748:      <button type="button" class="secondary" data-act="closeDlg">Cancel</button></div></div></div>`;
+3818:    <button type="button" class="primary" data-act="closeRules">Got it</button></div></div>`;
+4115:    <button type="button" class="ib" data-act="undo" aria-label="Undo" ${hist.length?"":"disabled"}>↶</button></div>`;
+4666:    <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+4677:      <div class="claims">${match.players.map((p,i)=>`<button type="button" class="claim" data-act="rematchGo" data-ft="${i}"><span>${esc(p.name)}</span><span class="cs">${wins.includes(i) ? "Won last game" : ""}</span></button>`).join("")}</div>
+4678:      <div class="dchoice" style="grid-template-columns:1fr 1fr"><button type="button" data-act="rematchGo" data-ft="bull" style="font-size:22px">Bull-off</button><button type="button" data-act="rematchGo" data-ft="random" style="font-size:22px">Random</button></div>
+4679:      <button type="button" class="secondary" data-act="closeDlg">Cancel</button></div></div>`;
+4689:    <button type="button" class="secondary" data-act="closeDlg">Keep playing</button></div></div></div>`;
+4706:      ${c.start ? "" : `<button type="button" class="secondary" data-act="undo">Undo</button>`}</div></div>`;
+4711:      <button type="button" class="secondary" data-act="undo">Back</button></div></div>`;
+4742:    ? `<button type="button" class="primary" data-act="rematch">Rematch</button>${online ? (online.host ? `<button type="button" class="secondary" data-act="nextGame">Different game</button>` : "") : `<button type="button" class="secondary" data-act="toSetup">New game</button>`}${profilesOn() && (!online || online.host) ? `<button type="button" class="secondary" data-act="endConfirm">End session &amp; email results</button>` : ""}`
+4746:    <div class="btns">${btns}<button type="button" class="secondary" data-act="undo">Undo last score</button></div></div></div>`;
+4786:    return `<div class="dock"><div class="throwing"><span class="tname">${esc(match.players[match.cur].name)}</span> · throw for a number</div><div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+4854:      <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+4894:    <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+=== UNDO IMPLEMENTATION ===
+3008:function undo(){ if(!hist.length) return; botStop(); match = JSON.parse(hist.pop());
+3009-  while(hist.length && isBotTurn()) match = JSON.parse(hist.pop());   /* undo goes back to the last human turn */
+3010-  entry = ""; pending = null; coAsk = null; ddAsk = null; save(); render(); }
+3011-function nextPlayer(){
+3012-  const n = match.players.length;
+3013-  if(match.teams){ const L = match.leg; L.tc = L.tc || []; L.tc[match.cur] = (L.tc[match.cur]||0) + 1; }
+3014-  for(let k=0;k<n;k++){
+3015-    match.cur = (match.cur+1) % n;
+3016-    if((match.game!=="killer" && match.game!=="bobs" && !isCO(match.game)) || !match.leg.p[match.cur].out) return;
+3017-  }
+3018-}
+3019-
+3020-/* killer: throw for numbers, then dart-by-dart */
+3021-function pickNumber(n){
+3022-  const L = match.leg;
+3023-  if(L.p.some(q=>q.num===n)){ msg(`${n===25?"Bull":n} is taken. Throw again.`); return; }
+3024-  snapshot();
+3025-  L.p[match.cur].num = n;
+3026-  advancePick(); save(); render();
+3027-}
+3028-function advancePick(){
+3029-  const L = match.leg, n = match.players.length;
+3030-  for(let k=0;k<n;k++){ const i = (match.legStarter+k) % n; if(L.p[i].num===null){ match.cur = i; return; } }
+3031-  L.phase = "play"; match.cur = match.legStarter;
+3032-}
+3033-function randomPick(){
+3034-  const used = match.leg.p.map(q=>q.num);
+3035-  const free = [...Array(20).keys()].map(k=>k+1).concat([25]).filter(n=>!used.includes(n));
+3036-  pickNumber(free[Math.floor(Math.random()*free.length)]);
+3037-}
+3038-function reuseNumbers(){
+3039-  snapshot();
+3040-  match.leg.p.forEach((q,i)=>q.num = match.lastNums[i]);
+3041-  advancePick(); save(); render();
+3042-}
+3043-function killerDart(n, m){
+3044-  if(!match || match.over || match.leg.phase!=="play") return;
+3045-  if(match.turn.length>=3){ msg("All 3 darts are in. Tap END TURN."); render(); return; }
+3046-  snapshot();
+3047-  const L = match.leg, idx = match.cur, p = L.p[idx], max = match.opts.lives;
+3048-  p.darts++;
+3049-  let counted = false;
+3050-  const o = n ? L.p.findIndex(q=>q.num===n && !q.out) : -1;
+3051-  if(o>=0 && o!==idx && (p.lives!==max || L.p[o].turns===0)){ { const prev = hist.pop(); match.by = JSON.parse(prev).by; } p.darts--; return; }
+3052-  if(o===idx){
+3053-    counted = true;
+=== DIALOG ACTION HANDLERS ===
+5316-    case "copyInvite": {
+5317-      const text = `Join my darts game: ${location.href.split("#")[0]} (code ${online ? online.code : ""})`;
+5318-      try{ navigator.clipboard.writeText(text).then(()=>msg("Invite copied"), ()=>msg(text)); }catch(err){ msg(text); }
+5319-      break;
+5320-    }
+5321:    case "undo": undo(); break;
+5322-    case "back": if(entry){ entry = entry.slice(0,-1); render(); } else undo(); break;
+5323-    case "enter": if(entry){ const v = entryValue(); if(v!==null) submitScore(v); } break;
+5324-    case "crest": if(isRG(match.game)) rgRest(); else cricketRest(); break;
+5325-    case "rules": dialog = "rules"; render(); break;
+5326-    case "closeRules": dialog = screen==="game" ? "quit" : null; render(); break;
+5327-    case "rand": randomPick(); break;
+5328-    case "reuse": reuseNumbers(); break;
+5329-    case "cancelFin": pending = null; render(); break;
+5330-    case "cancelCo": coAsk = null; render(); break;
+5331-    case "coEnd": askConfirm(`End the game now? ${match.teams ? "Your team's" : "Your"} highest checkout is the score. It counts as a finished game.`, "End game", ()=>{ snapshot(); coNext(true); save(); render(); }); break;
+5332-    case "nextLeg": nextLeg(); break;
+5333-    case "corkWin": corkWinner(+d.i); break;
+5334-    case "corkGame": corkGame(d.g); break;
+5335-    case "quit": dialog = "quit"; render(); break;
+5336-    case "closeDlg": dialog = null; render(); break;
+5337-    case "toSetup": dialog = null; screen = profilesOn() ? "home" : "setup"; stopListening(); online = null; remoteClaims = {}; render(); break;
+5338:    case "rematch": dialog = "rematch"; render(); break;
+5339-    case "rematchGo": {
+5340-      const pv = match;
+5341-      Object.assign(settings, { game:pv.base||pv.game, inMode:pv.opts.inMode, outMode:pv.opts.outMode, points:pv.opts.points, lives:pv.opts.lives||3, hammerMode:pv.opts.hammerMode||"open", shRounds:pv.opts.shRounds||settings.shRounds, cuRounds:pv.opts.cuRounds||settings.cuRounds, sets:pv.opts.sets, legs:pv.opts.legs, firstThrow:d.ft });
+5342-      restoreRematchLineup(pv);
+5343-      dialog = null;
+5344-      startMatch(keepOf(pv.players)); break;
+5345-    }
+5346-  }
+5347-});
+5348-app.addEventListener("input", e=>{
+5349-  const t = e.target, d = t.dataset;
+5350-  if(d.botlvl){ settings.bot = settings.botLast = +t.value; save();
+5351-    const v = document.getElementById("botv"), n = document.getElementById("botn"); if(v) v.textContent = t.value; if(n) n.textContent = botLevelName(+t.value);
+5352-    return; }
+5353-  if(d.tc!==undefined){
+=== CHECKOUT CALCULATION ===
+2807:function checkout(s, left, dbl){
+2808-  if(s<=0 || s>180 || left<1) return null;
+2809-  const fins = dbl ? DOUBLES : ALL;
+2810-  if(!dbl){ const a = oneDart(s); if(a) return [a]; }
+2811-  for(const f of fins) if(f.v===s) return [f.l];
+2812-  if(left<2) return null;
+2813-  for(const f of fins){ const a = oneDart(s-f.v); if(a) return [a,f.l]; }
+2814-  if(left<3) return null;
+2815-  for(const f of fins) for(const a of ALL){ const b = oneDart(s-f.v-a.v); if(b) return [a.l,b,f.l]; }
+2816-  return null;
+2817-}
+2818-
+2819-/* ---------- match engine ---------- */
+2820-function newLeg(){
+2821-  const g = match.game;
+2822-  const p = match.players.map(() => isCO(g)
+2823-    ? { target:coStart(g), left:coStart(g), used:0, att:0, banker:0, best:0, fin:0, pts:0, darts:0, turns:0, out:false, hist:[] }
+2824-    : is01(g)
+2825-    ? { score:+g, isIn: match.opts.inMode==="straight", darts:0, turns:0 }
+2826-    : g==="halveit"
+2827-    ? { total:0, darts:0, turns:0, hist:[] }
+2828-    : isRG(g)
+2829-    ? { total: g==="bobs" ? 27 : 0, darts:0, turns:0, hist:[], out:false, pos:0 }
+2830-    : g==="killer"
+2831-    ? { num:null, lives:0, out:false, darts:0, turns:0, taken:0, last:null }
+2832-    : { marks:{20:0,19:0,18:0,17:0,16:0,15:0,25:0}, points:0, darts:0, hits:0, turns:0, last:null });
+2833-  return { p, log:[], phase: g==="killer" ? "pick" : "play", round:0 };
+2834-}
+2835-let fxDarts = null;   /* dart tokens of the visit being committed, when the actual darts are known (bot, camera) */
+2836-const fxTok = (n,m) => !n ? "0" : n===25 ? (m===2 ? "B" : "25") : (m===3 ? "T" : m===2 ? "D" : "S") + n;
+2837-function tl(e){ if(!match.tlog) match.tlog = []; e.s = match.setNo; e.l = match.legNo;
+2838-  if(e.k==="01" && fxDarts){ e.ds = fxDarts; } fxDarts = null;
+2839-  if(match.teams && ["01","cr","hv","rg","ki","co"].includes(e.k)){ const w = upIdx(e.p); if(w!==null) e.w = w; }
+2840-  match.tlog.push(e); return match.tlog.length-1; }
+2841-/* ---------- teams: each side is one "player"; partners take turns (A1, B1, A2, B2) ---------- */
+2842-const teamable = g => !["killer","bobs","c121","catch40"].includes(g);
+2843-const TEAM_L = ["A","B","C","D"];
+2844-function teamsOn(){ const k = +settings.teams||0; return !botOn() && k>=2 && teamable(settings.game) && settings.players.length>k; }
+2845-const teamOfP = i => { const k = +settings.teams||0, t = (settings.teamOf||[])[i]; return Number.isInteger(t) && t<k ? t : i % k; };
+2846-function teamGroups(){ const k = +settings.teams||0, g = [...Array(k)].map(()=>[]); settings.players.forEach((_,i)=>g[teamOfP(i)].push(i)); return g; }
+2847-function upIdx(i){
+=== DIFF INTEGRITY ===
+ index.html | 527 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 526 insertions(+), 1 deletion(-)

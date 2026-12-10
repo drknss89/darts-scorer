@@ -1,0 +1,1056 @@
+(node:70490) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: python3 /home/rknox/darts-small-screen-v1-8-visual.py
+PASS 320 568 classic Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 0}
+PASS 320 568 classic Halve-It 20 player 1 scoring
+PASS 320 568 classic Halve-It 20 player 2 scoring
+PASS 320 568 classic Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': False, 'next': False, 'boardHeight': 95, 'scrollTop': 0}
+PASS 320 568 classic Halve-It EVEN player 1 scoring
+PASS 320 568 classic Halve-It EVEN player 2 scoring
+PASS 320 568 classic Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 11}
+PASS 320 568 classic Halve-It 19 player 1 scoring
+PASS 320 568 classic Halve-It 19 player 2 scoring
+PASS 320 568 classic Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': False, 'next': False, 'boardHeight': 95, 'scrollTop': 0}
+PASS 320 568 classic Halve-It ODD player 1 scoring
+PASS 320 568 classic Halve-It ODD player 2 scoring
+PASS 320 568 classic Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 104}
+PASS 320 568 classic Halve-It 18 player 1 scoring
+PASS 320 568 classic Halve-It 18 player 2 scoring
+PASS 320 568 classic Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': False, 'boardHeight': 134, 'scrollTop': 231}
+PASS 320 568 classic Halve-It TRIPLE player 1 scoring
+PASS 320 568 classic Halve-It TRIPLE player 2 scoring
+PASS 320 568 classic Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 231}
+PASS 320 568 classic Halve-It 17 player 1 scoring
+PASS 320 568 classic Halve-It 17 player 2 scoring
+PASS 320 568 classic Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': False, 'next': False, 'boardHeight': 87, 'scrollTop': 0}
+PASS 320 568 classic Halve-It DOUBLE player 1 scoring
+PASS 320 568 classic Halve-It DOUBLE player 2 scoring
+PASS 320 568 classic Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 291}
+PASS 320 568 classic Halve-It 16 player 1 scoring
+PASS 320 568 classic Halve-It 16 player 2 scoring
+PASS 320 568 classic Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': False, 'next': False, 'boardHeight': 87, 'scrollTop': 0}
+PASS 320 568 classic Halve-It CHOICE player 1 scoring
+PASS 320 568 classic Halve-It CHOICE player 2 scoring
+PASS 320 568 classic Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 384}
+PASS 320 568 classic Halve-It 15 player 1 scoring
+PASS 320 568 classic Halve-It 15 player 2 scoring
+PASS 320 568 classic Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 243, 'scrollTop': 403}
+PASS 320 568 classic Halve-It BULL player 1 scoring
+PASS 320 568 classic Halve-It BULL player 2 scoring
+PASS 320 568 classic Halve-It full game completion
+PASS 320 568 classic Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 0}
+PASS 320 568 classic Shanghai round 1 player 1
+PASS 320 568 classic Shanghai round 1 player 2
+PASS 320 568 classic Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 0}
+PASS 320 568 classic Shanghai round 2 player 1
+PASS 320 568 classic Shanghai round 2 player 2
+PASS 320 568 classic Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 11}
+PASS 320 568 classic Shanghai round 3 player 1
+PASS 320 568 classic Shanghai round 3 player 2
+PASS 320 568 classic Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 58}
+PASS 320 568 classic Shanghai round 4 player 1
+PASS 320 568 classic Shanghai round 4 player 2
+PASS 320 568 classic Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 105}
+PASS 320 568 classic Shanghai round 5 player 1
+PASS 320 568 classic Shanghai round 5 player 2
+PASS 320 568 classic Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 151}
+PASS 320 568 classic Shanghai round 6 player 1
+PASS 320 568 classic Shanghai round 6 player 2
+PASS 320 568 classic Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 198}
+PASS 320 568 classic Shanghai round 7 player 1
+PASS 320 568 classic Shanghai round 7 player 2
+PASS 320 568 classic Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 244}
+PASS 320 568 classic Shanghai round 8 player 1
+PASS 320 568 classic Shanghai round 8 player 2
+PASS 320 568 classic Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 291}
+PASS 320 568 classic Shanghai round 9 player 1
+PASS 320 568 classic Shanghai round 9 player 2
+PASS 320 568 classic Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 338}
+PASS 320 568 classic Shanghai round 10 player 1
+PASS 320 568 classic Shanghai round 10 player 2
+PASS 320 568 classic Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 384}
+PASS 320 568 classic Shanghai round 11 player 1
+PASS 320 568 classic Shanghai round 11 player 2
+PASS 320 568 classic Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 431}
+PASS 320 568 classic Shanghai round 12 player 1
+PASS 320 568 classic Shanghai round 12 player 2
+PASS 320 568 classic Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 477}
+PASS 320 568 classic Shanghai round 13 player 1
+PASS 320 568 classic Shanghai round 13 player 2
+PASS 320 568 classic Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 524}
+PASS 320 568 classic Shanghai round 14 player 1
+PASS 320 568 classic Shanghai round 14 player 2
+PASS 320 568 classic Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 570}
+PASS 320 568 classic Shanghai round 15 player 1
+PASS 320 568 classic Shanghai round 15 player 2
+PASS 320 568 classic Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 617}
+PASS 320 568 classic Shanghai round 16 player 1
+PASS 320 568 classic Shanghai round 16 player 2
+PASS 320 568 classic Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 664}
+PASS 320 568 classic Shanghai round 17 player 1
+PASS 320 568 classic Shanghai round 17 player 2
+PASS 320 568 classic Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 710}
+PASS 320 568 classic Shanghai round 18 player 1
+PASS 320 568 classic Shanghai round 18 player 2
+PASS 320 568 classic Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 243, 'scrollTop': 757}
+PASS 320 568 classic Shanghai round 19 player 1
+PASS 320 568 classic Shanghai round 19 player 2
+PASS 320 568 classic Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 243, 'scrollTop': 775}
+PASS 320 568 classic Shanghai round 20 player 1
+PASS 320 568 classic Shanghai round 20 player 2
+PASS 320 568 classic Shanghai full game completion
+PASS 320 568 metallic Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 231, 'scrollTop': 0}
+PASS 320 568 metallic Halve-It 20 player 1 scoring
+PASS 320 568 metallic Halve-It 20 player 2 scoring
+PASS 320 568 metallic Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': False, 'next': False, 'boardHeight': 82, 'scrollTop': 0}
+PASS 320 568 metallic Halve-It EVEN player 1 scoring
+PASS 320 568 metallic Halve-It EVEN player 2 scoring
+PASS 320 568 metallic Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 51}
+PASS 320 568 metallic Halve-It 19 player 1 scoring
+PASS 320 568 metallic Halve-It 19 player 2 scoring
+PASS 320 568 metallic Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': False, 'next': False, 'boardHeight': 56, 'scrollTop': 0}
+PASS 320 568 metallic Halve-It ODD player 1 scoring
+PASS 320 568 metallic Halve-It ODD player 2 scoring
+PASS 320 568 metallic Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 144}
+PASS 320 568 metallic Halve-It 18 player 1 scoring
+PASS 320 568 metallic Halve-It 18 player 2 scoring
+PASS 320 568 metallic Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': False, 'next': False, 'boardHeight': 95, 'scrollTop': 0}
+PASS 320 568 metallic Halve-It TRIPLE player 1 scoring
+PASS 320 568 metallic Halve-It TRIPLE player 2 scoring
+PASS 320 568 metallic Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 237}
+PASS 320 568 metallic Halve-It 17 player 1 scoring
+PASS 320 568 metallic Halve-It 17 player 2 scoring
+PASS 320 568 metallic Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': False, 'next': False, 'boardHeight': 48, 'scrollTop': 0}
+PASS 320 568 metallic Halve-It DOUBLE player 1 scoring
+PASS 320 568 metallic Halve-It DOUBLE player 2 scoring
+PASS 320 568 metallic Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 331}
+PASS 320 568 metallic Halve-It 16 player 1 scoring
+PASS 320 568 metallic Halve-It 16 player 2 scoring
+PASS 320 568 metallic Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': False, 'next': False, 'boardHeight': 48, 'scrollTop': 0}
+PASS 320 568 metallic Halve-It CHOICE player 1 scoring
+PASS 320 568 metallic Halve-It CHOICE player 2 scoring
+PASS 320 568 metallic Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 423}
+PASS 320 568 metallic Halve-It 15 player 1 scoring
+PASS 320 568 metallic Halve-It 15 player 2 scoring
+PASS 320 568 metallic Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 204, 'scrollTop': 442}
+PASS 320 568 metallic Halve-It BULL player 1 scoring
+PASS 320 568 metallic Halve-It BULL player 2 scoring
+PASS 320 568 metallic Halve-It full game completion
+PASS 320 568 metallic Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 0}
+PASS 320 568 metallic Shanghai round 1 player 1
+PASS 320 568 metallic Shanghai round 1 player 2
+PASS 320 568 metallic Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 0}
+PASS 320 568 metallic Shanghai round 2 player 1
+PASS 320 568 metallic Shanghai round 2 player 2
+PASS 320 568 metallic Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 8}
+PASS 320 568 metallic Shanghai round 3 player 1
+PASS 320 568 metallic Shanghai round 3 player 2
+PASS 320 568 metallic Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 55}
+PASS 320 568 metallic Shanghai round 4 player 1
+PASS 320 568 metallic Shanghai round 4 player 2
+PASS 320 568 metallic Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 102}
+PASS 320 568 metallic Shanghai round 5 player 1
+PASS 320 568 metallic Shanghai round 5 player 2
+PASS 320 568 metallic Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 148}
+PASS 320 568 metallic Shanghai round 6 player 1
+PASS 320 568 metallic Shanghai round 6 player 2
+PASS 320 568 metallic Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 195}
+PASS 320 568 metallic Shanghai round 7 player 1
+PASS 320 568 metallic Shanghai round 7 player 2
+PASS 320 568 metallic Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 241}
+PASS 320 568 metallic Shanghai round 8 player 1
+PASS 320 568 metallic Shanghai round 8 player 2
+PASS 320 568 metallic Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 315}
+PASS 320 568 metallic Shanghai round 9 player 1
+PASS 320 568 metallic Shanghai round 9 player 2
+PASS 320 568 metallic Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 361}
+PASS 320 568 metallic Shanghai round 10 player 1
+PASS 320 568 metallic Shanghai round 10 player 2
+PASS 320 568 metallic Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 408}
+PASS 320 568 metallic Shanghai round 11 player 1
+PASS 320 568 metallic Shanghai round 11 player 2
+PASS 320 568 metallic Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 454}
+PASS 320 568 metallic Shanghai round 12 player 1
+PASS 320 568 metallic Shanghai round 12 player 2
+PASS 320 568 metallic Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 501}
+PASS 320 568 metallic Shanghai round 13 player 1
+PASS 320 568 metallic Shanghai round 13 player 2
+PASS 320 568 metallic Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 548}
+PASS 320 568 metallic Shanghai round 14 player 1
+PASS 320 568 metallic Shanghai round 14 player 2
+PASS 320 568 metallic Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 594}
+PASS 320 568 metallic Shanghai round 15 player 1
+PASS 320 568 metallic Shanghai round 15 player 2
+PASS 320 568 metallic Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 641}
+PASS 320 568 metallic Shanghai round 16 player 1
+PASS 320 568 metallic Shanghai round 16 player 2
+PASS 320 568 metallic Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 687}
+PASS 320 568 metallic Shanghai round 17 player 1
+PASS 320 568 metallic Shanghai round 17 player 2
+PASS 320 568 metallic Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 734}
+PASS 320 568 metallic Shanghai round 18 player 1
+PASS 320 568 metallic Shanghai round 18 player 2
+PASS 320 568 metallic Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 780}
+PASS 320 568 metallic Shanghai round 19 player 1
+PASS 320 568 metallic Shanghai round 19 player 2
+PASS 320 568 metallic Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 220, 'scrollTop': 798}
+PASS 320 568 metallic Shanghai round 20 player 1
+PASS 320 568 metallic Shanghai round 20 player 2
+PASS 320 568 metallic Shanghai full game completion
+PASS 320 568 arcade Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 231, 'scrollTop': 0}
+PASS 320 568 arcade Halve-It 20 player 1 scoring
+PASS 320 568 arcade Halve-It 20 player 2 scoring
+PASS 320 568 arcade Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': False, 'next': False, 'boardHeight': 82, 'scrollTop': 0}
+PASS 320 568 arcade Halve-It EVEN player 1 scoring
+PASS 320 568 arcade Halve-It EVEN player 2 scoring
+PASS 320 568 arcade Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 51}
+PASS 320 568 arcade Halve-It 19 player 1 scoring
+PASS 320 568 arcade Halve-It 19 player 2 scoring
+PASS 320 568 arcade Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': False, 'next': False, 'boardHeight': 56, 'scrollTop': 0}
+PASS 320 568 arcade Halve-It ODD player 1 scoring
+PASS 320 568 arcade Halve-It ODD player 2 scoring
+PASS 320 568 arcade Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 144}
+PASS 320 568 arcade Halve-It 18 player 1 scoring
+PASS 320 568 arcade Halve-It 18 player 2 scoring
+PASS 320 568 arcade Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': False, 'next': False, 'boardHeight': 95, 'scrollTop': 0}
+PASS 320 568 arcade Halve-It TRIPLE player 1 scoring
+PASS 320 568 arcade Halve-It TRIPLE player 2 scoring
+PASS 320 568 arcade Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 237}
+PASS 320 568 arcade Halve-It 17 player 1 scoring
+PASS 320 568 arcade Halve-It 17 player 2 scoring
+PASS 320 568 arcade Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': False, 'next': False, 'boardHeight': 48, 'scrollTop': 0}
+PASS 320 568 arcade Halve-It DOUBLE player 1 scoring
+PASS 320 568 arcade Halve-It DOUBLE player 2 scoring
+PASS 320 568 arcade Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 331}
+PASS 320 568 arcade Halve-It 16 player 1 scoring
+PASS 320 568 arcade Halve-It 16 player 2 scoring
+PASS 320 568 arcade Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': False, 'next': False, 'boardHeight': 48, 'scrollTop': 0}
+PASS 320 568 arcade Halve-It CHOICE player 1 scoring
+PASS 320 568 arcade Halve-It CHOICE player 2 scoring
+PASS 320 568 arcade Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 423}
+PASS 320 568 arcade Halve-It 15 player 1 scoring
+PASS 320 568 arcade Halve-It 15 player 2 scoring
+PASS 320 568 arcade Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 204, 'scrollTop': 442}
+PASS 320 568 arcade Halve-It BULL player 1 scoring
+PASS 320 568 arcade Halve-It BULL player 2 scoring
+PASS 320 568 arcade Halve-It full game completion
+PASS 320 568 arcade Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 0}
+PASS 320 568 arcade Shanghai round 1 player 1
+PASS 320 568 arcade Shanghai round 1 player 2
+PASS 320 568 arcade Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 0}
+PASS 320 568 arcade Shanghai round 2 player 1
+PASS 320 568 arcade Shanghai round 2 player 2
+PASS 320 568 arcade Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 8}
+PASS 320 568 arcade Shanghai round 3 player 1
+PASS 320 568 arcade Shanghai round 3 player 2
+PASS 320 568 arcade Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 55}
+PASS 320 568 arcade Shanghai round 4 player 1
+PASS 320 568 arcade Shanghai round 4 player 2
+PASS 320 568 arcade Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 102}
+PASS 320 568 arcade Shanghai round 5 player 1
+PASS 320 568 arcade Shanghai round 5 player 2
+PASS 320 568 arcade Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 148}
+PASS 320 568 arcade Shanghai round 6 player 1
+PASS 320 568 arcade Shanghai round 6 player 2
+PASS 320 568 arcade Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 195}
+PASS 320 568 arcade Shanghai round 7 player 1
+PASS 320 568 arcade Shanghai round 7 player 2
+PASS 320 568 arcade Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 241}
+PASS 320 568 arcade Shanghai round 8 player 1
+PASS 320 568 arcade Shanghai round 8 player 2
+PASS 320 568 arcade Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 315}
+PASS 320 568 arcade Shanghai round 9 player 1
+PASS 320 568 arcade Shanghai round 9 player 2
+PASS 320 568 arcade Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 361}
+PASS 320 568 arcade Shanghai round 10 player 1
+PASS 320 568 arcade Shanghai round 10 player 2
+PASS 320 568 arcade Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 408}
+PASS 320 568 arcade Shanghai round 11 player 1
+PASS 320 568 arcade Shanghai round 11 player 2
+PASS 320 568 arcade Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 454}
+PASS 320 568 arcade Shanghai round 12 player 1
+PASS 320 568 arcade Shanghai round 12 player 2
+PASS 320 568 arcade Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 501}
+PASS 320 568 arcade Shanghai round 13 player 1
+PASS 320 568 arcade Shanghai round 13 player 2
+PASS 320 568 arcade Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 548}
+PASS 320 568 arcade Shanghai round 14 player 1
+PASS 320 568 arcade Shanghai round 14 player 2
+PASS 320 568 arcade Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 594}
+PASS 320 568 arcade Shanghai round 15 player 1
+PASS 320 568 arcade Shanghai round 15 player 2
+PASS 320 568 arcade Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 641}
+PASS 320 568 arcade Shanghai round 16 player 1
+PASS 320 568 arcade Shanghai round 16 player 2
+PASS 320 568 arcade Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 687}
+PASS 320 568 arcade Shanghai round 17 player 1
+PASS 320 568 arcade Shanghai round 17 player 2
+PASS 320 568 arcade Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 734}
+PASS 320 568 arcade Shanghai round 18 player 1
+PASS 320 568 arcade Shanghai round 18 player 2
+PASS 320 568 arcade Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 780}
+PASS 320 568 arcade Shanghai round 19 player 1
+PASS 320 568 arcade Shanghai round 19 player 2
+PASS 320 568 arcade Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 220, 'scrollTop': 798}
+PASS 320 568 arcade Shanghai round 20 player 1
+PASS 320 568 arcade Shanghai round 20 player 2
+PASS 320 568 arcade Shanghai full game completion
+PASS 320 568 tournament Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 231, 'scrollTop': 0}
+PASS 320 568 tournament Halve-It 20 player 1 scoring
+PASS 320 568 tournament Halve-It 20 player 2 scoring
+PASS 320 568 tournament Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': False, 'next': False, 'boardHeight': 82, 'scrollTop': 0}
+PASS 320 568 tournament Halve-It EVEN player 1 scoring
+PASS 320 568 tournament Halve-It EVEN player 2 scoring
+PASS 320 568 tournament Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 51}
+PASS 320 568 tournament Halve-It 19 player 1 scoring
+PASS 320 568 tournament Halve-It 19 player 2 scoring
+PASS 320 568 tournament Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': False, 'next': False, 'boardHeight': 56, 'scrollTop': 0}
+PASS 320 568 tournament Halve-It ODD player 1 scoring
+PASS 320 568 tournament Halve-It ODD player 2 scoring
+PASS 320 568 tournament Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 144}
+PASS 320 568 tournament Halve-It 18 player 1 scoring
+PASS 320 568 tournament Halve-It 18 player 2 scoring
+PASS 320 568 tournament Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': False, 'next': False, 'boardHeight': 95, 'scrollTop': 0}
+PASS 320 568 tournament Halve-It TRIPLE player 1 scoring
+PASS 320 568 tournament Halve-It TRIPLE player 2 scoring
+PASS 320 568 tournament Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 237}
+PASS 320 568 tournament Halve-It 17 player 1 scoring
+PASS 320 568 tournament Halve-It 17 player 2 scoring
+PASS 320 568 tournament Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': False, 'next': False, 'boardHeight': 48, 'scrollTop': 0}
+PASS 320 568 tournament Halve-It DOUBLE player 1 scoring
+PASS 320 568 tournament Halve-It DOUBLE player 2 scoring
+PASS 320 568 tournament Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 331}
+PASS 320 568 tournament Halve-It 16 player 1 scoring
+PASS 320 568 tournament Halve-It 16 player 2 scoring
+PASS 320 568 tournament Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': False, 'next': False, 'boardHeight': 48, 'scrollTop': 0}
+PASS 320 568 tournament Halve-It CHOICE player 1 scoring
+PASS 320 568 tournament Halve-It CHOICE player 2 scoring
+PASS 320 568 tournament Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 204, 'scrollTop': 423}
+PASS 320 568 tournament Halve-It 15 player 1 scoring
+PASS 320 568 tournament Halve-It 15 player 2 scoring
+PASS 320 568 tournament Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 204, 'scrollTop': 442}
+PASS 320 568 tournament Halve-It BULL player 1 scoring
+PASS 320 568 tournament Halve-It BULL player 2 scoring
+PASS 320 568 tournament Halve-It full game completion
+PASS 320 568 tournament Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 0}
+PASS 320 568 tournament Shanghai round 1 player 1
+PASS 320 568 tournament Shanghai round 1 player 2
+PASS 320 568 tournament Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 0}
+PASS 320 568 tournament Shanghai round 2 player 1
+PASS 320 568 tournament Shanghai round 2 player 2
+PASS 320 568 tournament Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 8}
+PASS 320 568 tournament Shanghai round 3 player 1
+PASS 320 568 tournament Shanghai round 3 player 2
+PASS 320 568 tournament Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 55}
+PASS 320 568 tournament Shanghai round 4 player 1
+PASS 320 568 tournament Shanghai round 4 player 2
+PASS 320 568 tournament Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 102}
+PASS 320 568 tournament Shanghai round 5 player 1
+PASS 320 568 tournament Shanghai round 5 player 2
+PASS 320 568 tournament Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 148}
+PASS 320 568 tournament Shanghai round 6 player 1
+PASS 320 568 tournament Shanghai round 6 player 2
+PASS 320 568 tournament Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 195}
+PASS 320 568 tournament Shanghai round 7 player 1
+PASS 320 568 tournament Shanghai round 7 player 2
+PASS 320 568 tournament Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 247, 'scrollTop': 241}
+PASS 320 568 tournament Shanghai round 8 player 1
+PASS 320 568 tournament Shanghai round 8 player 2
+PASS 320 568 tournament Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 315}
+PASS 320 568 tournament Shanghai round 9 player 1
+PASS 320 568 tournament Shanghai round 9 player 2
+PASS 320 568 tournament Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 361}
+PASS 320 568 tournament Shanghai round 10 player 1
+PASS 320 568 tournament Shanghai round 10 player 2
+PASS 320 568 tournament Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 408}
+PASS 320 568 tournament Shanghai round 11 player 1
+PASS 320 568 tournament Shanghai round 11 player 2
+PASS 320 568 tournament Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 454}
+PASS 320 568 tournament Shanghai round 12 player 1
+PASS 320 568 tournament Shanghai round 12 player 2
+PASS 320 568 tournament Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 501}
+PASS 320 568 tournament Shanghai round 13 player 1
+PASS 320 568 tournament Shanghai round 13 player 2
+PASS 320 568 tournament Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 548}
+PASS 320 568 tournament Shanghai round 14 player 1
+PASS 320 568 tournament Shanghai round 14 player 2
+PASS 320 568 tournament Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 594}
+PASS 320 568 tournament Shanghai round 15 player 1
+PASS 320 568 tournament Shanghai round 15 player 2
+PASS 320 568 tournament Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 641}
+PASS 320 568 tournament Shanghai round 16 player 1
+PASS 320 568 tournament Shanghai round 16 player 2
+PASS 320 568 tournament Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 687}
+PASS 320 568 tournament Shanghai round 17 player 1
+PASS 320 568 tournament Shanghai round 17 player 2
+PASS 320 568 tournament Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 734}
+PASS 320 568 tournament Shanghai round 18 player 1
+PASS 320 568 tournament Shanghai round 18 player 2
+PASS 320 568 tournament Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 220, 'scrollTop': 780}
+PASS 320 568 tournament Shanghai round 19 player 1
+PASS 320 568 tournament Shanghai round 19 player 2
+PASS 320 568 tournament Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 220, 'scrollTop': 798}
+PASS 320 568 tournament Shanghai round 20 player 1
+PASS 320 568 tournament Shanghai round 20 player 2
+PASS 320 568 tournament Shanghai full game completion
+JAVASCRIPT ERRORS: []
+PASS 640 360 classic Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 0}
+PASS 640 360 classic Halve-It 20 player 1 scoring
+PASS 640 360 classic Halve-It 20 player 2 scoring
+PASS 640 360 classic Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 28}
+PASS 640 360 classic Halve-It EVEN player 1 scoring
+PASS 640 360 classic Halve-It EVEN player 2 scoring
+PASS 640 360 classic Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 75}
+PASS 640 360 classic Halve-It 19 player 1 scoring
+PASS 640 360 classic Halve-It 19 player 2 scoring
+PASS 640 360 classic Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 121}
+PASS 640 360 classic Halve-It ODD player 1 scoring
+PASS 640 360 classic Halve-It ODD player 2 scoring
+PASS 640 360 classic Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 168}
+PASS 640 360 classic Halve-It 18 player 1 scoring
+PASS 640 360 classic Halve-It 18 player 2 scoring
+PASS 640 360 classic Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 214}
+PASS 640 360 classic Halve-It TRIPLE player 1 scoring
+PASS 640 360 classic Halve-It TRIPLE player 2 scoring
+PASS 640 360 classic Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 261}
+PASS 640 360 classic Halve-It 17 player 1 scoring
+PASS 640 360 classic Halve-It 17 player 2 scoring
+PASS 640 360 classic Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 308}
+PASS 640 360 classic Halve-It DOUBLE player 1 scoring
+PASS 640 360 classic Halve-It DOUBLE player 2 scoring
+PASS 640 360 classic Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 354}
+PASS 640 360 classic Halve-It 16 player 1 scoring
+PASS 640 360 classic Halve-It 16 player 2 scoring
+PASS 640 360 classic Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 401}
+PASS 640 360 classic Halve-It CHOICE player 1 scoring
+PASS 640 360 classic Halve-It CHOICE player 2 scoring
+PASS 640 360 classic Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 447}
+PASS 640 360 classic Halve-It 15 player 1 scoring
+PASS 640 360 classic Halve-It 15 player 2 scoring
+PASS 640 360 classic Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 180, 'scrollTop': 466}
+PASS 640 360 classic Halve-It BULL player 1 scoring
+PASS 640 360 classic Halve-It BULL player 2 scoring
+PASS 640 360 classic Halve-It full game completion
+PASS 640 360 classic Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 0}
+PASS 640 360 classic Shanghai round 1 player 1
+PASS 640 360 classic Shanghai round 1 player 2
+PASS 640 360 classic Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 28}
+PASS 640 360 classic Shanghai round 2 player 1
+PASS 640 360 classic Shanghai round 2 player 2
+PASS 640 360 classic Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 75}
+PASS 640 360 classic Shanghai round 3 player 1
+PASS 640 360 classic Shanghai round 3 player 2
+PASS 640 360 classic Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 121}
+PASS 640 360 classic Shanghai round 4 player 1
+PASS 640 360 classic Shanghai round 4 player 2
+PASS 640 360 classic Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 168}
+PASS 640 360 classic Shanghai round 5 player 1
+PASS 640 360 classic Shanghai round 5 player 2
+PASS 640 360 classic Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 214}
+PASS 640 360 classic Shanghai round 6 player 1
+PASS 640 360 classic Shanghai round 6 player 2
+PASS 640 360 classic Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 261}
+PASS 640 360 classic Shanghai round 7 player 1
+PASS 640 360 classic Shanghai round 7 player 2
+PASS 640 360 classic Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 308}
+PASS 640 360 classic Shanghai round 8 player 1
+PASS 640 360 classic Shanghai round 8 player 2
+PASS 640 360 classic Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 354}
+PASS 640 360 classic Shanghai round 9 player 1
+PASS 640 360 classic Shanghai round 9 player 2
+PASS 640 360 classic Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 401}
+PASS 640 360 classic Shanghai round 10 player 1
+PASS 640 360 classic Shanghai round 10 player 2
+PASS 640 360 classic Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 447}
+PASS 640 360 classic Shanghai round 11 player 1
+PASS 640 360 classic Shanghai round 11 player 2
+PASS 640 360 classic Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 494}
+PASS 640 360 classic Shanghai round 12 player 1
+PASS 640 360 classic Shanghai round 12 player 2
+PASS 640 360 classic Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 541}
+PASS 640 360 classic Shanghai round 13 player 1
+PASS 640 360 classic Shanghai round 13 player 2
+PASS 640 360 classic Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 587}
+PASS 640 360 classic Shanghai round 14 player 1
+PASS 640 360 classic Shanghai round 14 player 2
+PASS 640 360 classic Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 634}
+PASS 640 360 classic Shanghai round 15 player 1
+PASS 640 360 classic Shanghai round 15 player 2
+PASS 640 360 classic Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 680}
+PASS 640 360 classic Shanghai round 16 player 1
+PASS 640 360 classic Shanghai round 16 player 2
+PASS 640 360 classic Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 727}
+PASS 640 360 classic Shanghai round 17 player 1
+PASS 640 360 classic Shanghai round 17 player 2
+PASS 640 360 classic Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 774}
+PASS 640 360 classic Shanghai round 18 player 1
+PASS 640 360 classic Shanghai round 18 player 2
+PASS 640 360 classic Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 180, 'scrollTop': 820}
+PASS 640 360 classic Shanghai round 19 player 1
+PASS 640 360 classic Shanghai round 19 player 2
+PASS 640 360 classic Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 180, 'scrollTop': 838}
+PASS 640 360 classic Shanghai round 20 player 1
+PASS 640 360 classic Shanghai round 20 player 2
+PASS 640 360 classic Shanghai full game completion
+PASS 640 360 metallic Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 186, 'scrollTop': 0}
+PASS 640 360 metallic Halve-It 20 player 1 scoring
+PASS 640 360 metallic Halve-It 20 player 2 scoring
+PASS 640 360 metallic Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 186, 'scrollTop': 22}
+PASS 640 360 metallic Halve-It EVEN player 1 scoring
+PASS 640 360 metallic Halve-It EVEN player 2 scoring
+PASS 640 360 metallic Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 67}
+PASS 640 360 metallic Halve-It 19 player 1 scoring
+PASS 640 360 metallic Halve-It 19 player 2 scoring
+PASS 640 360 metallic Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 114}
+PASS 640 360 metallic Halve-It ODD player 1 scoring
+PASS 640 360 metallic Halve-It ODD player 2 scoring
+PASS 640 360 metallic Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 161}
+PASS 640 360 metallic Halve-It 18 player 1 scoring
+PASS 640 360 metallic Halve-It 18 player 2 scoring
+PASS 640 360 metallic Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 207}
+PASS 640 360 metallic Halve-It TRIPLE player 1 scoring
+PASS 640 360 metallic Halve-It TRIPLE player 2 scoring
+PASS 640 360 metallic Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 254}
+PASS 640 360 metallic Halve-It 17 player 1 scoring
+PASS 640 360 metallic Halve-It 17 player 2 scoring
+PASS 640 360 metallic Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 300}
+PASS 640 360 metallic Halve-It DOUBLE player 1 scoring
+PASS 640 360 metallic Halve-It DOUBLE player 2 scoring
+PASS 640 360 metallic Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 347}
+PASS 640 360 metallic Halve-It 16 player 1 scoring
+PASS 640 360 metallic Halve-It 16 player 2 scoring
+PASS 640 360 metallic Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 394}
+PASS 640 360 metallic Halve-It CHOICE player 1 scoring
+PASS 640 360 metallic Halve-It CHOICE player 2 scoring
+PASS 640 360 metallic Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 440}
+PASS 640 360 metallic Halve-It 15 player 1 scoring
+PASS 640 360 metallic Halve-It 15 player 2 scoring
+PASS 640 360 metallic Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 160, 'scrollTop': 486}
+PASS 640 360 metallic Halve-It BULL player 1 scoring
+PASS 640 360 metallic Halve-It BULL player 2 scoring
+PASS 640 360 metallic Halve-It full game completion
+PASS 640 360 metallic Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 0}
+PASS 640 360 metallic Shanghai round 1 player 1
+PASS 640 360 metallic Shanghai round 1 player 2
+PASS 640 360 metallic Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 7}
+PASS 640 360 metallic Shanghai round 2 player 1
+PASS 640 360 metallic Shanghai round 2 player 2
+PASS 640 360 metallic Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 54}
+PASS 640 360 metallic Shanghai round 3 player 1
+PASS 640 360 metallic Shanghai round 3 player 2
+PASS 640 360 metallic Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 100}
+PASS 640 360 metallic Shanghai round 4 player 1
+PASS 640 360 metallic Shanghai round 4 player 2
+PASS 640 360 metallic Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 147}
+PASS 640 360 metallic Shanghai round 5 player 1
+PASS 640 360 metallic Shanghai round 5 player 2
+PASS 640 360 metallic Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 193}
+PASS 640 360 metallic Shanghai round 6 player 1
+PASS 640 360 metallic Shanghai round 6 player 2
+PASS 640 360 metallic Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 240}
+PASS 640 360 metallic Shanghai round 7 player 1
+PASS 640 360 metallic Shanghai round 7 player 2
+PASS 640 360 metallic Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 287}
+PASS 640 360 metallic Shanghai round 8 player 1
+PASS 640 360 metallic Shanghai round 8 player 2
+PASS 640 360 metallic Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 360}
+PASS 640 360 metallic Shanghai round 9 player 1
+PASS 640 360 metallic Shanghai round 9 player 2
+PASS 640 360 metallic Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 407}
+PASS 640 360 metallic Shanghai round 10 player 1
+PASS 640 360 metallic Shanghai round 10 player 2
+PASS 640 360 metallic Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 453}
+PASS 640 360 metallic Shanghai round 11 player 1
+PASS 640 360 metallic Shanghai round 11 player 2
+PASS 640 360 metallic Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 500}
+PASS 640 360 metallic Shanghai round 12 player 1
+PASS 640 360 metallic Shanghai round 12 player 2
+PASS 640 360 metallic Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 546}
+PASS 640 360 metallic Shanghai round 13 player 1
+PASS 640 360 metallic Shanghai round 13 player 2
+PASS 640 360 metallic Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 593}
+PASS 640 360 metallic Shanghai round 14 player 1
+PASS 640 360 metallic Shanghai round 14 player 2
+PASS 640 360 metallic Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 640}
+PASS 640 360 metallic Shanghai round 15 player 1
+PASS 640 360 metallic Shanghai round 15 player 2
+PASS 640 360 metallic Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 686}
+PASS 640 360 metallic Shanghai round 16 player 1
+PASS 640 360 metallic Shanghai round 16 player 2
+PASS 640 360 metallic Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 733}
+PASS 640 360 metallic Shanghai round 17 player 1
+PASS 640 360 metallic Shanghai round 17 player 2
+PASS 640 360 metallic Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 779}
+PASS 640 360 metallic Shanghai round 18 player 1
+PASS 640 360 metallic Shanghai round 18 player 2
+PASS 640 360 metallic Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 825}
+PASS 640 360 metallic Shanghai round 19 player 1
+PASS 640 360 metallic Shanghai round 19 player 2
+PASS 640 360 metallic Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 175, 'scrollTop': 843}
+PASS 640 360 metallic Shanghai round 20 player 1
+PASS 640 360 metallic Shanghai round 20 player 2
+PASS 640 360 metallic Shanghai full game completion
+PASS 640 360 arcade Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 186, 'scrollTop': 0}
+PASS 640 360 arcade Halve-It 20 player 1 scoring
+PASS 640 360 arcade Halve-It 20 player 2 scoring
+PASS 640 360 arcade Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 186, 'scrollTop': 22}
+PASS 640 360 arcade Halve-It EVEN player 1 scoring
+PASS 640 360 arcade Halve-It EVEN player 2 scoring
+PASS 640 360 arcade Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 67}
+PASS 640 360 arcade Halve-It 19 player 1 scoring
+PASS 640 360 arcade Halve-It 19 player 2 scoring
+PASS 640 360 arcade Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 114}
+PASS 640 360 arcade Halve-It ODD player 1 scoring
+PASS 640 360 arcade Halve-It ODD player 2 scoring
+PASS 640 360 arcade Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 161}
+PASS 640 360 arcade Halve-It 18 player 1 scoring
+PASS 640 360 arcade Halve-It 18 player 2 scoring
+PASS 640 360 arcade Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 207}
+PASS 640 360 arcade Halve-It TRIPLE player 1 scoring
+PASS 640 360 arcade Halve-It TRIPLE player 2 scoring
+PASS 640 360 arcade Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 254}
+PASS 640 360 arcade Halve-It 17 player 1 scoring
+PASS 640 360 arcade Halve-It 17 player 2 scoring
+PASS 640 360 arcade Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 300}
+PASS 640 360 arcade Halve-It DOUBLE player 1 scoring
+PASS 640 360 arcade Halve-It DOUBLE player 2 scoring
+PASS 640 360 arcade Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 347}
+PASS 640 360 arcade Halve-It 16 player 1 scoring
+PASS 640 360 arcade Halve-It 16 player 2 scoring
+PASS 640 360 arcade Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 394}
+PASS 640 360 arcade Halve-It CHOICE player 1 scoring
+PASS 640 360 arcade Halve-It CHOICE player 2 scoring
+PASS 640 360 arcade Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 440}
+PASS 640 360 arcade Halve-It 15 player 1 scoring
+PASS 640 360 arcade Halve-It 15 player 2 scoring
+PASS 640 360 arcade Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 160, 'scrollTop': 486}
+PASS 640 360 arcade Halve-It BULL player 1 scoring
+PASS 640 360 arcade Halve-It BULL player 2 scoring
+PASS 640 360 arcade Halve-It full game completion
+PASS 640 360 arcade Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 0}
+PASS 640 360 arcade Shanghai round 1 player 1
+PASS 640 360 arcade Shanghai round 1 player 2
+PASS 640 360 arcade Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 7}
+PASS 640 360 arcade Shanghai round 2 player 1
+PASS 640 360 arcade Shanghai round 2 player 2
+PASS 640 360 arcade Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 54}
+PASS 640 360 arcade Shanghai round 3 player 1
+PASS 640 360 arcade Shanghai round 3 player 2
+PASS 640 360 arcade Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 100}
+PASS 640 360 arcade Shanghai round 4 player 1
+PASS 640 360 arcade Shanghai round 4 player 2
+PASS 640 360 arcade Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 147}
+PASS 640 360 arcade Shanghai round 5 player 1
+PASS 640 360 arcade Shanghai round 5 player 2
+PASS 640 360 arcade Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 193}
+PASS 640 360 arcade Shanghai round 6 player 1
+PASS 640 360 arcade Shanghai round 6 player 2
+PASS 640 360 arcade Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 240}
+PASS 640 360 arcade Shanghai round 7 player 1
+PASS 640 360 arcade Shanghai round 7 player 2
+PASS 640 360 arcade Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 287}
+PASS 640 360 arcade Shanghai round 8 player 1
+PASS 640 360 arcade Shanghai round 8 player 2
+PASS 640 360 arcade Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 360}
+PASS 640 360 arcade Shanghai round 9 player 1
+PASS 640 360 arcade Shanghai round 9 player 2
+PASS 640 360 arcade Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 407}
+PASS 640 360 arcade Shanghai round 10 player 1
+PASS 640 360 arcade Shanghai round 10 player 2
+PASS 640 360 arcade Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 453}
+PASS 640 360 arcade Shanghai round 11 player 1
+PASS 640 360 arcade Shanghai round 11 player 2
+PASS 640 360 arcade Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 500}
+PASS 640 360 arcade Shanghai round 12 player 1
+PASS 640 360 arcade Shanghai round 12 player 2
+PASS 640 360 arcade Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 546}
+PASS 640 360 arcade Shanghai round 13 player 1
+PASS 640 360 arcade Shanghai round 13 player 2
+PASS 640 360 arcade Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 593}
+PASS 640 360 arcade Shanghai round 14 player 1
+PASS 640 360 arcade Shanghai round 14 player 2
+PASS 640 360 arcade Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 640}
+PASS 640 360 arcade Shanghai round 15 player 1
+PASS 640 360 arcade Shanghai round 15 player 2
+PASS 640 360 arcade Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 686}
+PASS 640 360 arcade Shanghai round 16 player 1
+PASS 640 360 arcade Shanghai round 16 player 2
+PASS 640 360 arcade Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 733}
+PASS 640 360 arcade Shanghai round 17 player 1
+PASS 640 360 arcade Shanghai round 17 player 2
+PASS 640 360 arcade Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 779}
+PASS 640 360 arcade Shanghai round 18 player 1
+PASS 640 360 arcade Shanghai round 18 player 2
+PASS 640 360 arcade Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 825}
+PASS 640 360 arcade Shanghai round 19 player 1
+PASS 640 360 arcade Shanghai round 19 player 2
+PASS 640 360 arcade Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 175, 'scrollTop': 843}
+PASS 640 360 arcade Shanghai round 20 player 1
+PASS 640 360 arcade Shanghai round 20 player 2
+PASS 640 360 arcade Shanghai full game completion
+PASS 640 360 tournament Halve-It round 1 target
+TARGET VISIBILITY halveit 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 186, 'scrollTop': 0}
+PASS 640 360 tournament Halve-It 20 player 1 scoring
+PASS 640 360 tournament Halve-It 20 player 2 scoring
+PASS 640 360 tournament Halve-It round 2 target
+TARGET VISIBILITY halveit 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 186, 'scrollTop': 22}
+PASS 640 360 tournament Halve-It EVEN player 1 scoring
+PASS 640 360 tournament Halve-It EVEN player 2 scoring
+PASS 640 360 tournament Halve-It round 3 target
+TARGET VISIBILITY halveit 3 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 67}
+PASS 640 360 tournament Halve-It 19 player 1 scoring
+PASS 640 360 tournament Halve-It 19 player 2 scoring
+PASS 640 360 tournament Halve-It round 4 target
+TARGET VISIBILITY halveit 4 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 114}
+PASS 640 360 tournament Halve-It ODD player 1 scoring
+PASS 640 360 tournament Halve-It ODD player 2 scoring
+PASS 640 360 tournament Halve-It round 5 target
+TARGET VISIBILITY halveit 5 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 161}
+PASS 640 360 tournament Halve-It 18 player 1 scoring
+PASS 640 360 tournament Halve-It 18 player 2 scoring
+PASS 640 360 tournament Halve-It round 6 target
+TARGET VISIBILITY halveit 6 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 207}
+PASS 640 360 tournament Halve-It TRIPLE player 1 scoring
+PASS 640 360 tournament Halve-It TRIPLE player 2 scoring
+PASS 640 360 tournament Halve-It round 7 target
+TARGET VISIBILITY halveit 7 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 254}
+PASS 640 360 tournament Halve-It 17 player 1 scoring
+PASS 640 360 tournament Halve-It 17 player 2 scoring
+PASS 640 360 tournament Halve-It round 8 target
+TARGET VISIBILITY halveit 8 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 300}
+PASS 640 360 tournament Halve-It DOUBLE player 1 scoring
+PASS 640 360 tournament Halve-It DOUBLE player 2 scoring
+PASS 640 360 tournament Halve-It round 9 target
+TARGET VISIBILITY halveit 9 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 347}
+PASS 640 360 tournament Halve-It 16 player 1 scoring
+PASS 640 360 tournament Halve-It 16 player 2 scoring
+PASS 640 360 tournament Halve-It round 10 target
+TARGET VISIBILITY halveit 10 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 394}
+PASS 640 360 tournament Halve-It CHOICE player 1 scoring
+PASS 640 360 tournament Halve-It CHOICE player 2 scoring
+PASS 640 360 tournament Halve-It round 11 target
+TARGET VISIBILITY halveit 11 {'target': True, 'current': True, 'next': False, 'boardHeight': 160, 'scrollTop': 440}
+PASS 640 360 tournament Halve-It 15 player 1 scoring
+PASS 640 360 tournament Halve-It 15 player 2 scoring
+PASS 640 360 tournament Halve-It round 12 target
+TARGET VISIBILITY halveit 12 {'target': True, 'current': True, 'next': None, 'boardHeight': 160, 'scrollTop': 486}
+PASS 640 360 tournament Halve-It BULL player 1 scoring
+PASS 640 360 tournament Halve-It BULL player 2 scoring
+PASS 640 360 tournament Halve-It full game completion
+PASS 640 360 tournament Shanghai round 1 target
+TARGET VISIBILITY shanghai 1 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 0}
+PASS 640 360 tournament Shanghai round 1 player 1
+PASS 640 360 tournament Shanghai round 1 player 2
+PASS 640 360 tournament Shanghai round 2 target
+TARGET VISIBILITY shanghai 2 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 7}
+PASS 640 360 tournament Shanghai round 2 player 1
+PASS 640 360 tournament Shanghai round 2 player 2
+PASS 640 360 tournament Shanghai round 3 target
+TARGET VISIBILITY shanghai 3 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 54}
+PASS 640 360 tournament Shanghai round 3 player 1
+PASS 640 360 tournament Shanghai round 3 player 2
+PASS 640 360 tournament Shanghai round 4 target
+TARGET VISIBILITY shanghai 4 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 100}
+PASS 640 360 tournament Shanghai round 4 player 1
+PASS 640 360 tournament Shanghai round 4 player 2
+PASS 640 360 tournament Shanghai round 5 target
+TARGET VISIBILITY shanghai 5 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 147}
+PASS 640 360 tournament Shanghai round 5 player 1
+PASS 640 360 tournament Shanghai round 5 player 2
+PASS 640 360 tournament Shanghai round 6 target
+TARGET VISIBILITY shanghai 6 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 193}
+PASS 640 360 tournament Shanghai round 6 player 1
+PASS 640 360 tournament Shanghai round 6 player 2
+PASS 640 360 tournament Shanghai round 7 target
+TARGET VISIBILITY shanghai 7 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 240}
+PASS 640 360 tournament Shanghai round 7 player 1
+PASS 640 360 tournament Shanghai round 7 player 2
+PASS 640 360 tournament Shanghai round 8 target
+TARGET VISIBILITY shanghai 8 {'target': True, 'current': True, 'next': True, 'boardHeight': 201, 'scrollTop': 287}
+PASS 640 360 tournament Shanghai round 8 player 1
+PASS 640 360 tournament Shanghai round 8 player 2
+PASS 640 360 tournament Shanghai round 9 target
+TARGET VISIBILITY shanghai 9 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 360}
+PASS 640 360 tournament Shanghai round 9 player 1
+PASS 640 360 tournament Shanghai round 9 player 2
+PASS 640 360 tournament Shanghai round 10 target
+TARGET VISIBILITY shanghai 10 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 407}
+PASS 640 360 tournament Shanghai round 10 player 1
+PASS 640 360 tournament Shanghai round 10 player 2
+PASS 640 360 tournament Shanghai round 11 target
+TARGET VISIBILITY shanghai 11 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 453}
+PASS 640 360 tournament Shanghai round 11 player 1
+PASS 640 360 tournament Shanghai round 11 player 2
+PASS 640 360 tournament Shanghai round 12 target
+TARGET VISIBILITY shanghai 12 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 500}
+PASS 640 360 tournament Shanghai round 12 player 1
+PASS 640 360 tournament Shanghai round 12 player 2
+PASS 640 360 tournament Shanghai round 13 target
+TARGET VISIBILITY shanghai 13 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 546}
+PASS 640 360 tournament Shanghai round 13 player 1
+PASS 640 360 tournament Shanghai round 13 player 2
+PASS 640 360 tournament Shanghai round 14 target
+TARGET VISIBILITY shanghai 14 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 593}
+PASS 640 360 tournament Shanghai round 14 player 1
+PASS 640 360 tournament Shanghai round 14 player 2
+PASS 640 360 tournament Shanghai round 15 target
+TARGET VISIBILITY shanghai 15 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 640}
+PASS 640 360 tournament Shanghai round 15 player 1
+PASS 640 360 tournament Shanghai round 15 player 2
+PASS 640 360 tournament Shanghai round 16 target
+TARGET VISIBILITY shanghai 16 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 686}
+PASS 640 360 tournament Shanghai round 16 player 1
+PASS 640 360 tournament Shanghai round 16 player 2
+PASS 640 360 tournament Shanghai round 17 target
+TARGET VISIBILITY shanghai 17 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 733}
+PASS 640 360 tournament Shanghai round 17 player 1
+PASS 640 360 tournament Shanghai round 17 player 2
+PASS 640 360 tournament Shanghai round 18 target
+TARGET VISIBILITY shanghai 18 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 779}
+PASS 640 360 tournament Shanghai round 18 player 1
+PASS 640 360 tournament Shanghai round 18 player 2
+PASS 640 360 tournament Shanghai round 19 target
+TARGET VISIBILITY shanghai 19 {'target': True, 'current': True, 'next': True, 'boardHeight': 175, 'scrollTop': 825}
+PASS 640 360 tournament Shanghai round 19 player 1
+PASS 640 360 tournament Shanghai round 19 player 2
+PASS 640 360 tournament Shanghai round 20 target
+TARGET VISIBILITY shanghai 20 {'target': True, 'current': True, 'next': None, 'boardHeight': 175, 'scrollTop': 843}
+PASS 640 360 tournament Shanghai round 20 player 1
+PASS 640 360 tournament Shanghai round 20 player 2
+PASS 640 360 tournament Shanghai full game completion
+JAVASCRIPT ERRORS: []
+FUNCTIONAL TOTAL: 784/784 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

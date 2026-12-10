@@ -1,0 +1,88 @@
+(node:67625) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+i  emulators: Starting emulators: auth, database
+i  emulators: Detected demo project ID "demo-darts", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  database: Did not find a Realtime Database rules file specified in a firebase.json config file. The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: python3 /home/rknox/darts-small-screen-functional-2-1.py
+PASS 320 568 classic 501 setup to 40 remaining
+PASS 320 568 classic 501 double-out bust
+PASS 320 568 classic 501 bust undo
+PASS 320 568 classic 501 checkout completion
+PASS 320 568 classic 501 checkout undo
+CHECKOUT DETAILS 320 568 classic 501 {'checked': 162, 'failures': []}
+PASS 320 568 classic 501 all checkout routes contained
+CHECKOUT DETAILS 320 568 classic c121 {'checked': 162, 'failures': []}
+PASS 320 568 classic c121 all checkout routes contained
+PASS 320 568 metallic 501 setup to 40 remaining
+PASS 320 568 metallic 501 double-out bust
+PASS 320 568 metallic 501 bust undo
+PASS 320 568 metallic 501 checkout completion
+PASS 320 568 metallic 501 checkout undo
+CHECKOUT DETAILS 320 568 metallic 501 {'checked': 162, 'failures': []}
+PASS 320 568 metallic 501 all checkout routes contained
+CHECKOUT DETAILS 320 568 metallic c121 {'checked': 162, 'failures': []}
+PASS 320 568 metallic c121 all checkout routes contained
+PASS 320 568 arcade 501 setup to 40 remaining
+PASS 320 568 arcade 501 double-out bust
+PASS 320 568 arcade 501 bust undo
+PASS 320 568 arcade 501 checkout completion
+PASS 320 568 arcade 501 checkout undo
+CHECKOUT DETAILS 320 568 arcade 501 {'checked': 162, 'failures': []}
+PASS 320 568 arcade 501 all checkout routes contained
+CHECKOUT DETAILS 320 568 arcade c121 {'checked': 162, 'failures': []}
+PASS 320 568 arcade c121 all checkout routes contained
+PASS 320 568 tournament 501 setup to 40 remaining
+PASS 320 568 tournament 501 double-out bust
+PASS 320 568 tournament 501 bust undo
+PASS 320 568 tournament 501 checkout completion
+PASS 320 568 tournament 501 checkout undo
+CHECKOUT DETAILS 320 568 tournament 501 {'checked': 162, 'failures': []}
+PASS 320 568 tournament 501 all checkout routes contained
+CHECKOUT DETAILS 320 568 tournament c121 {'checked': 162, 'failures': []}
+PASS 320 568 tournament c121 all checkout routes contained
+JAVASCRIPT ERRORS: []
+PASS 640 360 classic 501 setup to 40 remaining
+PASS 640 360 classic 501 double-out bust
+PASS 640 360 classic 501 bust undo
+PASS 640 360 classic 501 checkout completion
+PASS 640 360 classic 501 checkout undo
+CHECKOUT DETAILS 640 360 classic 501 {'checked': 162, 'failures': []}
+PASS 640 360 classic 501 all checkout routes contained
+CHECKOUT DETAILS 640 360 classic c121 {'checked': 162, 'failures': []}
+PASS 640 360 classic c121 all checkout routes contained
+PASS 640 360 metallic 501 setup to 40 remaining
+PASS 640 360 metallic 501 double-out bust
+PASS 640 360 metallic 501 bust undo
+PASS 640 360 metallic 501 checkout completion
+PASS 640 360 metallic 501 checkout undo
+CHECKOUT DETAILS 640 360 metallic 501 {'checked': 162, 'failures': []}
+PASS 640 360 metallic 501 all checkout routes contained
+CHECKOUT DETAILS 640 360 metallic c121 {'checked': 162, 'failures': []}
+PASS 640 360 metallic c121 all checkout routes contained
+PASS 640 360 arcade 501 setup to 40 remaining
+PASS 640 360 arcade 501 double-out bust
+PASS 640 360 arcade 501 bust undo
+PASS 640 360 arcade 501 checkout completion
+PASS 640 360 arcade 501 checkout undo
+CHECKOUT DETAILS 640 360 arcade 501 {'checked': 162, 'failures': []}
+PASS 640 360 arcade 501 all checkout routes contained
+CHECKOUT DETAILS 640 360 arcade c121 {'checked': 162, 'failures': []}
+PASS 640 360 arcade c121 all checkout routes contained
+PASS 640 360 tournament 501 setup to 40 remaining
+PASS 640 360 tournament 501 double-out bust
+PASS 640 360 tournament 501 bust undo
+PASS 640 360 tournament 501 checkout completion
+PASS 640 360 tournament 501 checkout undo
+CHECKOUT DETAILS 640 360 tournament 501 {'checked': 162, 'failures': []}
+PASS 640 360 tournament 501 all checkout routes contained
+CHECKOUT DETAILS 640 360 tournament c121 {'checked': 162, 'failures': []}
+PASS 640 360 tournament c121 all checkout routes contained
+JAVASCRIPT ERRORS: []
+FUNCTIONAL TOTAL: 56/56 PASS
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

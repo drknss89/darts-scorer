@@ -1,0 +1,75 @@
+=== LOCAL BASELINE ===
+e92f02aa0bc05d7912f71dfec717b8ec567b2c9c
+=== REMOTE FEATURE BRANCH ===
+e92f02aa0bc05d7912f71dfec717b8ec567b2c9c	refs/heads/feature/small-screen-gameplay-v1
+=== RECOVERY AND CANDIDATE HASHES ===
+8b27a79f9f47c074c123d5e5d49a7b8d97d56f30a27df74b701f8ffd95ce34bc  /home/rknox/darts-small-screen-v1-7-passed.html
+7b027d568cb49fde07fc42836c1ca27c9bc79af390dd875ed5160b995f50dff6  /home/rknox/darts-small-screen-v1-9-candidate.html
+bf829bdb07da41fb067d234514ea477d915a1cb389e6b562258e9de3bdc4ba6b  index.html
+=== LOCAL CHANGES ===
+ M index.html
+?? 2
+?? cd
+ index.html | 716 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 713 insertions(+), 3 deletions(-)
+=== AVAILABLE TEST EVIDENCE ===
+-rw-r--r-- 1 rknox rknox  68K Dec  9 21:22 /home/rknox/darts-small-screen-advanced-rounds.log
+-rw-r--r-- 1 rknox rknox  25K Dec  9 19:36 /home/rknox/darts-small-screen-baseline.log
+-rw-r--r-- 1 rknox rknox 3.8K Dec  9 21:05 /home/rknox/darts-small-screen-functional-1.log
+-rw-r--r-- 1 rknox rknox  19K Dec  9 21:09 /home/rknox/darts-small-screen-functional-2-1.log
+-rw-r--r-- 1 rknox rknox  12K Dec  9 21:08 /home/rknox/darts-small-screen-functional-2-audit.log
+-rw-r--r-- 1 rknox rknox 8.2K Dec  9 21:20 /home/rknox/darts-small-screen-functional-2.log
+-rw-r--r-- 1 rknox rknox  16K Dec  9 21:00 /home/rknox/darts-small-screen-functional-audit.log
+-rw-r--r-- 1 rknox rknox  61K Dec  9 21:19 /home/rknox/darts-small-screen-game-controls-audit.log
+-rw-r--r-- 1 rknox rknox  735 Dec  9 21:40 /home/rknox/darts-small-screen-github-sync.log
+-rw-r--r-- 1 rknox rknox 3.4K Dec  9 21:17 /home/rknox/darts-small-screen-history.log
+-rw-r--r-- 1 rknox rknox  40K Dec  9 19:39 /home/rknox/darts-small-screen-layout-audit.log
+-rw-r--r-- 1 rknox rknox  28K Dec  9 19:55 /home/rknox/darts-small-screen-phase2-controls.log
+-rw-r--r-- 1 rknox rknox  14K Dec  9 19:49 /home/rknox/darts-small-screen-phase2-prep.log
+-rw-r--r-- 1 rknox rknox 192K Dec  9 19:58 /home/rknox/darts-small-screen-phase2.log
+-rw-r--r-- 1 rknox rknox  83K Dec  9 21:18 /home/rknox/darts-small-screen-remaining-games-audit.log
+-rw-r--r-- 1 rknox rknox  59K Dec  9 21:01 /home/rknox/darts-small-screen-scoring-audit.log
+-rw-r--r-- 1 rknox rknox  36K Dec  9 20:43 /home/rknox/darts-small-screen-scroll-audit.log
+-rw-r--r-- 1 rknox rknox  32K Dec  9 20:44 /home/rknox/darts-small-screen-scroll.log
+-rw-r--r-- 1 rknox rknox  34K Dec  9 21:23 /home/rknox/darts-small-screen-target-audit.log
+-rw-r--r-- 1 rknox rknox  23K Dec  9 19:45 /home/rknox/darts-small-screen-v1-1.log
+-rw-r--r-- 1 rknox rknox  33K Dec  9 21:36 /home/rknox/darts-small-screen-v1-10-scroll-audit.log
+-rw-r--r-- 1 rknox rknox  18K Dec  9 20:00 /home/rknox/darts-small-screen-v1-2-audit.log
+-rw-r--r-- 1 rknox rknox 176K Dec  9 20:06 /home/rknox/darts-small-screen-v1-2.log
+-rw-r--r-- 1 rknox rknox  39K Dec  9 20:12 /home/rknox/darts-small-screen-v1-3-audit.log
+-rw-r--r-- 1 rknox rknox 176K Dec  9 20:22 /home/rknox/darts-small-screen-v1-3.log
+-rw-r--r-- 1 rknox rknox  32K Dec  9 20:30 /home/rknox/darts-small-screen-v1-4-audit.log
+-rw-r--r-- 1 rknox rknox 176K Dec  9 20:34 /home/rknox/darts-small-screen-v1-4.log
+-rw-r--r-- 1 rknox rknox  54K Dec  9 20:36 /home/rknox/darts-small-screen-v1-5-audit.log
+-rw-r--r-- 1 rknox rknox 176K Dec  9 20:40 /home/rknox/darts-small-screen-v1-5.log
+-rw-r--r-- 1 rknox rknox 176K Dec  9 20:59 /home/rknox/darts-small-screen-v1-6-full.log
+-rw-r--r-- 1 rknox rknox  34K Dec  9 20:55 /home/rknox/darts-small-screen-v1-6.log
+-rw-r--r-- 1 rknox rknox  37K Dec  9 21:10 /home/rknox/darts-small-screen-v1-7-audit.log
+-rw-r--r-- 1 rknox rknox 4.8K Dec  9 21:11 /home/rknox/darts-small-screen-v1-7-functional.log
+-rw-r--r-- 1 rknox rknox 212K Dec  9 21:16 /home/rknox/darts-small-screen-v1-7-regression.log
+-rw-r--r-- 1 rknox rknox  68K Dec  9 21:26 /home/rknox/darts-small-screen-v1-8-advanced.log
+-rw-r--r-- 1 rknox rknox  68K Dec  9 21:28 /home/rknox/darts-small-screen-v1-8-visual.log
+-rw-r--r-- 1 rknox rknox  63K Dec  9 21:30 /home/rknox/darts-small-screen-v1-9-audit.log
+-rw-r--r-- 1 rknox rknox  68K Dec  9 21:33 /home/rknox/darts-small-screen-v1-9-visual.log
+-rw-r--r-- 1 rknox rknox  26K Dec  9 19:42 /home/rknox/darts-small-screen-v1.log
+-rw-r--r-- 1 rknox rknox  13K Dec  9 21:21 /home/rknox/darts-small-screen-advanced-rounds.py
+-rw-r--r-- 1 rknox rknox 5.8K Dec  9 19:38 /home/rknox/darts-small-screen-baseline.py
+-rw-r--r-- 1 rknox rknox 9.7K Dec  9 21:05 /home/rknox/darts-small-screen-functional-1.py
+-rw-r--r-- 1 rknox rknox  12K Dec  9 21:09 /home/rknox/darts-small-screen-functional-2-1.py
+-rw-r--r-- 1 rknox rknox  12K Dec  9 21:20 /home/rknox/darts-small-screen-functional-2.py
+-rw-r--r-- 1 rknox rknox  11K Dec  9 21:17 /home/rknox/darts-small-screen-history.py
+-rw-r--r-- 1 rknox rknox 8.9K Dec  9 19:56 /home/rknox/darts-small-screen-phase2.py
+-rw-r--r-- 1 rknox rknox  11K Dec  9 20:44 /home/rknox/darts-small-screen-scroll.py
+-rw-r--r-- 1 rknox rknox 5.8K Dec  9 19:44 /home/rknox/darts-small-screen-v1-1.py
+-rw-r--r-- 1 rknox rknox 8.9K Dec  9 20:03 /home/rknox/darts-small-screen-v1-2.py
+-rw-r--r-- 1 rknox rknox 8.9K Dec  9 20:19 /home/rknox/darts-small-screen-v1-3.py
+-rw-r--r-- 1 rknox rknox 8.9K Dec  9 20:31 /home/rknox/darts-small-screen-v1-4.py
+-rw-r--r-- 1 rknox rknox 8.9K Dec  9 20:37 /home/rknox/darts-small-screen-v1-5.py
+-rw-r--r-- 1 rknox rknox 8.9K Dec  9 20:57 /home/rknox/darts-small-screen-v1-6-full.py
+-rw-r--r-- 1 rknox rknox  12K Dec  9 20:54 /home/rknox/darts-small-screen-v1-6.py
+-rw-r--r-- 1 rknox rknox 8.9K Dec  9 21:12 /home/rknox/darts-small-screen-v1-7-full.py
+-rw-r--r-- 1 rknox rknox  12K Dec  9 21:12 /home/rknox/darts-small-screen-v1-7-targeted.py
+-rw-r--r-- 1 rknox rknox  13K Dec  9 21:25 /home/rknox/darts-small-screen-v1-8-advanced.py
+-rw-r--r-- 1 rknox rknox  14K Dec  9 21:27 /home/rknox/darts-small-screen-v1-8-visual.py
+-rw-r--r-- 1 rknox rknox  14K Dec  9 21:32 /home/rknox/darts-small-screen-v1-9-visual.py
+-rw-r--r-- 1 rknox rknox 5.8K Dec  9 19:41 /home/rknox/darts-small-screen-v1.py

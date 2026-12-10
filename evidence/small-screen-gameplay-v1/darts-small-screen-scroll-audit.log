@@ -1,0 +1,536 @@
+=== V1.5 SOURCE INTEGRITY ===
+265c60bdd21f0a51935a776df2c890c7652b512391999abca083832b966b9d84  index.html
+265c60bdd21f0a51935a776df2c890c7652b512391999abca083832b966b9d84  /home/rknox/darts-small-screen-v1-5-passed.html
+=== BOARD SCROLLING ===
+5017:function syncBoard(force){
+5018-  const b = document.getElementById("board"); if(!b || !match) return;
+5019-  const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
+5020-  const c = document.getElementById("hcur") || b.querySelector(".atc .pr.on, .kr.active");   /* round row, or the thrower's row */
+5021-  b.style.maxHeight = "";
+5022-  if(boardKeep !== null){ b.scrollTop = boardKeep; boardKeep = null; }
+5023-  const zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;            /* CSS zoom on tablets (fitGame) */
+5024-  /* Landscape grid: the board's grid area can run past the bottom of the game screen (which clips it). Keep the
+5025-     board inside what is on screen, so every round can be scrolled to. */
+5026-  if(g){ const over = b.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom; if(over > 1) b.style.maxHeight = Math.max(60, (b.getBoundingClientRect().height - over) / zf) + "px"; }
+5027-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5028-  const btFull = bt ? bt.getBoundingClientRect().height / zf : 0;
+5029-  /* If the sticky target banner + headers + the current round don't fit, the banner scrolls away with the rounds
+5030-     (the keypad line still names the target) so the round itself can be shown. */
+5031-  const free = !!(bt && c && btFull + headH + c.getBoundingClientRect().height / zf > b.clientHeight);
+5032-  b.classList.toggle("bt-free", free);
+5033-  const btH = bt && !free ? bt.getBoundingClientRect().height / zf : 0;
+5034-  b.style.setProperty("--bt-h", btH + "px");
+5035-  const sig = boardState(), h = b.clientHeight;
+5036-  const changed = force || boardFresh || sig!==boardSig || Math.abs(h - boardH) > 1;
+5037-  boardSig = sig; boardH = h; boardFresh = false;
+5038-  if(!changed) return;
+5039-  if(is01(match.game)){ b.scrollTop = b.scrollHeight; return; }
+5040-  if(c) boardReveal(c, true);
+5041-}
+5042-/* Scroll the board by the least amount that shows `c` (and the row after it, when withNext and there is room) in the
+5043-   board's unobstructed area. */
+5044-function boardReveal(c, withNext){
+5045-  const b = document.getElementById("board"); if(!b || !c || !b.contains(c)) return;
+5046-  const g = app.querySelector(".game"), zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;
+5047-  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+5048-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5049-  const br = b.getBoundingClientRect(), vv = window.visualViewport;
+5050-  let top = br.top + (b.clientTop + btH + headH) * zf, bot = br.top + (b.clientTop + b.clientHeight) * zf;
+5051-  if(vv){ top = Math.max(top, vv.offsetTop); bot = Math.min(bot, vv.offsetTop + vv.height); } else bot = Math.min(bot, window.innerHeight);
+5052-  if(g) bot = Math.min(bot, g.getBoundingClientRect().bottom);
+5053-  const dock = app.querySelector(".game .dock");
+5054-  if(dock){ const r = dock.getBoundingClientRect(); if(r.top < bot && r.bottom > top && r.left < br.right && r.right > br.left) bot = Math.min(bot, r.top); }
+5055-  const m = 1, cr = c.getBoundingClientRect(), lo = cr.top; let hi = cr.bottom;
+5056-  const n = withNext ? c.nextElementSibling : null;
+5057-  if(n && (n.tagName==="TR" || n.classList.contains("pr") || n.classList.contains("kr"))){ const nr = n.getBoundingClientRect(); if(nr.bottom - lo <= bot - top - 2*m) hi = nr.bottom; }
+5058-  let d = 0;
+5059-  if(hi > bot + .5 || lo < top - .5) d = hi - (bot - m);     /* clipped: show current (+ next) at the bottom, earlier rounds above */
+5060-  if(d && lo - d < top + m) d = lo - (top + m);                /* never push the current round under the headers */
+5061-  if(Math.abs(d) >= 1) b.scrollTop += d / zf;
+5062-}
+5063-/* scale the game screen to fill tablets and unfolded phones */
+5064-function fitGame(){
+5065-  const g = app.querySelector(".game"); if(!g) return;
+5066-  const W = window.innerWidth, H = window.innerHeight;
+5067-  const wide = W>=900 && W>H*1.15;
+5068-  g.classList.toggle("wide", wide);
+5069-  let z = wide ? Math.min(W/1150, H/720) : (W>=700 ? Math.min(W/640, H/880) : 1);
+5070-  z = Math.max(1, Math.min(z, 1.9));
+5071-  g.style.zoom = z === 1 ? "" : String(z);
+5072-  g.style.height = z === 1 ? "" : (H/z) + "px";
+5073-}
+5074-window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
+5075-if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ if(screen==="game") syncBoard(true); });
+5076-if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>{ if(screen==="game") syncBoard(true); });
+5077-function revealCareerTab(){
+5078-  const row=app.querySelector(".career-tabs"), selected=row?.querySelector('[aria-pressed="true"]');
+5079-  if(row && selected){const a=row.getBoundingClientRect(), b=selected.getBoundingClientRect(); if(b.right>a.right) row.scrollLeft+=b.right-a.right; else if(b.left<a.left) row.scrollLeft-=a.left-b.left;}
+5080-}
+5081-function renderOnlineLobby(){
+5082-  const saved=savedOnline();
+5083-  app.innerHTML=`<div class="wrap narrow online-lobby">
+5084-    <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button></div>
+5085-    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online Multiplayer (Beta)</h1><div class="hint">Challenge your friends from anywhere.</div></div>
+5086-    ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
+5087-    <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
+5088-    <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
+5089-    </div>${dialog==="join"?onlineOverlay():sessionOverlay()}`;
+5090-}
+5091-let gpLoadTimer;
+5092-function render(){
+5093-  if(cam) setTimeout(camInfo, 0);
+5094-  if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
+5095-  lastScreen = screen;
+5096-  if(screen==="game" && match){
+5097-    renderGame();
+5098-    fitGame();
+5099-    fitScoreTags();
+5100-    syncBoard();
+5101-    callerCheck();
+5102-    deathCheck();
+5103-    halveCheck(); fxCheck();
+5104-    botLock(); botCheck();
+5105-    if(online && !match.over && !isMyTurn()){
+5106-      const dock = app.querySelector(".dock");
+5107-      if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg">Waiting for ${esc(whoName())}…</div>`); }
+5108-    }
+5109-  } else if(screen==="loading") {
+5110-    app.innerHTML = `<div class="gp-loading ${!prefs.anim||prefs.animReduced?"still":""}"><div class="gp-loading-logo"><img src="icon-192.png" alt=""></div><h1>Darts Scorer</h1><div class="gp-kicker">STAGING</div><div class="gp-loading-track" aria-hidden="true"></div><div role="status">Connecting to your clubhouse…</div><div id="gp-load-help" hidden><p class="hint">Taking longer than expected? Check your connection.</p><button type="button" class="secondary" data-act="gpRetry">Retry</button></div></div>`;
+5111-    clearTimeout(gpLoadTimer); gpLoadTimer=setTimeout(()=>{const el=document.getElementById("gp-load-help");if(screen==="loading"&&el)el.hidden=false;},12000);
+5112-  }
+5113-  else if(screen==="auth") renderAuth();
+5114-  else if(screen==="home" && profilesOn()) renderHome();
+5115-  else if(screen==="onlineLobby" && profilesOn()) renderOnlineLobby();
+5116-  else if(screen==="players" && profilesOn()) renderPlayers();
+5117-  else if(screen==="records" && profilesOn()) renderRecords();
+5118-  else if(screen==="settings") renderSettings();
+5119-  else renderSetup();
+5120-}
+5121-
+5122-/* ---------- events ---------- */
+5123-app.addEventListener("click", e=>{
+5124-  const b = e.target.closest("button"); if(!b || b.disabled) return;
+5125-  const d = b.dataset;
+5126-  if(d.theme!==undefined){
+5127-    if(d.theme==="custom"){ if(theme.preset!=="custom") theme = { preset:"custom", custom:{...themeColors(theme)} }; }
+5128-    else theme = { preset:d.theme, custom:theme.custom };
+5129-    if(theme.custom) delete theme.custom.neon, delete theme.custom.id, delete theme.custom.name, delete theme.custom.note;
+5130-    saveTheme(); render(); return;
+5131-  }
+5132-  if(d.act==="settings"){ settingsFrom = screen; settingsSection = ""; settingsNavPush(""); screen = "settings"; window.scrollTo(0,0); render(); return; }
+5133-  if(d.act==="settingsSection" && screen==="settings"){ openSettingsSection(d.section); return; }
+5134-  if(d.act==="settingsBack"){ if(settingsSection){ closeSettingsSection(); return; } if(window.history.state?.dartsSettingsNav===settingsNavSession){ window.history.back(); }else{ leaveSettings(); } return; }
+5135-  if(d.act==="camLink"){ camLink(); return; }
+5136-  if(d.act==="camOff"){ camUnlink(); return; }
+5137-  if(d.act==="deathPreview"){ const nums=[...Array(20).keys()].map(k=>k+1).concat([25]); Reaper.play(nums[Math.floor(Math.random()*21)], Math.floor(Math.random()*Reaper.count()), ()=>{ const b=document.querySelector('[data-act="deathPreview"]'); return b && b.getBoundingClientRect(); }); return; }
+5044:function boardReveal(c, withNext){
+5045-  const b = document.getElementById("board"); if(!b || !c || !b.contains(c)) return;
+5046-  const g = app.querySelector(".game"), zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;
+5047-  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+5048-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5049-  const br = b.getBoundingClientRect(), vv = window.visualViewport;
+5050-  let top = br.top + (b.clientTop + btH + headH) * zf, bot = br.top + (b.clientTop + b.clientHeight) * zf;
+5051-  if(vv){ top = Math.max(top, vv.offsetTop); bot = Math.min(bot, vv.offsetTop + vv.height); } else bot = Math.min(bot, window.innerHeight);
+5052-  if(g) bot = Math.min(bot, g.getBoundingClientRect().bottom);
+5053-  const dock = app.querySelector(".game .dock");
+5054-  if(dock){ const r = dock.getBoundingClientRect(); if(r.top < bot && r.bottom > top && r.left < br.right && r.right > br.left) bot = Math.min(bot, r.top); }
+5055-  const m = 1, cr = c.getBoundingClientRect(), lo = cr.top; let hi = cr.bottom;
+5056-  const n = withNext ? c.nextElementSibling : null;
+5057-  if(n && (n.tagName==="TR" || n.classList.contains("pr") || n.classList.contains("kr"))){ const nr = n.getBoundingClientRect(); if(nr.bottom - lo <= bot - top - 2*m) hi = nr.bottom; }
+5058-  let d = 0;
+5059-  if(hi > bot + .5 || lo < top - .5) d = hi - (bot - m);     /* clipped: show current (+ next) at the bottom, earlier rounds above */
+5060-  if(d && lo - d < top + m) d = lo - (top + m);                /* never push the current round under the headers */
+5061-  if(Math.abs(d) >= 1) b.scrollTop += d / zf;
+5062-}
+5063-/* scale the game screen to fill tablets and unfolded phones */
+5064-function fitGame(){
+5065-  const g = app.querySelector(".game"); if(!g) return;
+5066-  const W = window.innerWidth, H = window.innerHeight;
+5067-  const wide = W>=900 && W>H*1.15;
+5068-  g.classList.toggle("wide", wide);
+5069-  let z = wide ? Math.min(W/1150, H/720) : (W>=700 ? Math.min(W/640, H/880) : 1);
+5070-  z = Math.max(1, Math.min(z, 1.9));
+5071-  g.style.zoom = z === 1 ? "" : String(z);
+5072-  g.style.height = z === 1 ? "" : (H/z) + "px";
+5073-}
+5074-window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
+5075-if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ if(screen==="game") syncBoard(true); });
+5076-if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>{ if(screen==="game") syncBoard(true); });
+5077-function revealCareerTab(){
+5078-  const row=app.querySelector(".career-tabs"), selected=row?.querySelector('[aria-pressed="true"]');
+5079-  if(row && selected){const a=row.getBoundingClientRect(), b=selected.getBoundingClientRect(); if(b.right>a.right) row.scrollLeft+=b.right-a.right; else if(b.left<a.left) row.scrollLeft-=a.left-b.left;}
+5080-}
+5081-function renderOnlineLobby(){
+5082-  const saved=savedOnline();
+5083-  app.innerHTML=`<div class="wrap narrow online-lobby">
+5084-    <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button></div>
+5085-    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online Multiplayer (Beta)</h1><div class="hint">Challenge your friends from anywhere.</div></div>
+5086-    ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
+5087-    <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
+5088-    <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
+5089-    </div>${dialog==="join"?onlineOverlay():sessionOverlay()}`;
+5090-}
+5091-let gpLoadTimer;
+5092-function render(){
+5093-  if(cam) setTimeout(camInfo, 0);
+5094-  if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
+5095-  lastScreen = screen;
+5096-  if(screen==="game" && match){
+5097-    renderGame();
+5098-    fitGame();
+5099-    fitScoreTags();
+5100-    syncBoard();
+5101-    callerCheck();
+5102-    deathCheck();
+5103-    halveCheck(); fxCheck();
+5104-    botLock(); botCheck();
+5105-    if(online && !match.over && !isMyTurn()){
+5106-      const dock = app.querySelector(".dock");
+5107-      if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg">Waiting for ${esc(whoName())}…</div>`); }
+5108-    }
+5109-  } else if(screen==="loading") {
+5110-    app.innerHTML = `<div class="gp-loading ${!prefs.anim||prefs.animReduced?"still":""}"><div class="gp-loading-logo"><img src="icon-192.png" alt=""></div><h1>Darts Scorer</h1><div class="gp-kicker">STAGING</div><div class="gp-loading-track" aria-hidden="true"></div><div role="status">Connecting to your clubhouse…</div><div id="gp-load-help" hidden><p class="hint">Taking longer than expected? Check your connection.</p><button type="button" class="secondary" data-act="gpRetry">Retry</button></div></div>`;
+5111-    clearTimeout(gpLoadTimer); gpLoadTimer=setTimeout(()=>{const el=document.getElementById("gp-load-help");if(screen==="loading"&&el)el.hidden=false;},12000);
+5112-  }
+5113-  else if(screen==="auth") renderAuth();
+5114-  else if(screen==="home" && profilesOn()) renderHome();
+5115-  else if(screen==="onlineLobby" && profilesOn()) renderOnlineLobby();
+5116-  else if(screen==="players" && profilesOn()) renderPlayers();
+5117-  else if(screen==="records" && profilesOn()) renderRecords();
+5118-  else if(screen==="settings") renderSettings();
+5119-  else renderSetup();
+5120-}
+5121-
+5122-/* ---------- events ---------- */
+5123-app.addEventListener("click", e=>{
+5124-  const b = e.target.closest("button"); if(!b || b.disabled) return;
+5125-  const d = b.dataset;
+5126-  if(d.theme!==undefined){
+5127-    if(d.theme==="custom"){ if(theme.preset!=="custom") theme = { preset:"custom", custom:{...themeColors(theme)} }; }
+5128-    else theme = { preset:d.theme, custom:theme.custom };
+5129-    if(theme.custom) delete theme.custom.neon, delete theme.custom.id, delete theme.custom.name, delete theme.custom.note;
+5130-    saveTheme(); render(); return;
+5131-  }
+5132-  if(d.act==="settings"){ settingsFrom = screen; settingsSection = ""; settingsNavPush(""); screen = "settings"; window.scrollTo(0,0); render(); return; }
+5133-  if(d.act==="settingsSection" && screen==="settings"){ openSettingsSection(d.section); return; }
+5134-  if(d.act==="settingsBack"){ if(settingsSection){ closeSettingsSection(); return; } if(window.history.state?.dartsSettingsNav===settingsNavSession){ window.history.back(); }else{ leaveSettings(); } return; }
+5135-  if(d.act==="camLink"){ camLink(); return; }
+5136-  if(d.act==="camOff"){ camUnlink(); return; }
+5137-  if(d.act==="deathPreview"){ const nums=[...Array(20).keys()].map(k=>k+1).concat([25]); Reaper.play(nums[Math.floor(Math.random()*21)], Math.floor(Math.random()*Reaper.count()), ()=>{ const b=document.querySelector('[data-act="deathPreview"]'); return b && b.getBoundingClientRect(); }); return; }
+5138-  if(d.act==="themeReset"){ theme = { preset:"icon" }; saveTheme(); render(); return; }
+5139-  if(d.fxprev){ fxPreview(d.fxprev); return; }
+5140-  if(d.fxtog){ const id = d.fxtog;
+5141-    if(id==="halve") prefs.halveFx = !prefs.halveFx;
+5142-    else { const off = new Set(prefs.animOff||[]); off.has(id) ? off.delete(id) : off.add(id); prefs.animOff = [...off]; }
+5143-    savePrefs(); render(); return; }
+5144-  if(d.pref!==undefined){
+=== TARGET RENDERING ===
+4755:function bigTarget(){
+4756-  if(!match || match.over) return "";
+4757-  const g = match.game, name = esc(whoName());
+4758-  const bl = n => n===25 ? "BULL" : String(n);
+4759-  let label = "", val = "", sub = "";
+4760-  if(g==="halveit"){
+4761-    const t = halveTarget(); label = `Round ${match.leg.round+1} of 12`;
+4762-    if(typeof t==="number"){ val = String(t); sub = "Singles, doubles and triples count"; }
+4763-    else if(t==="EVEN"){ val = "EVEN"; sub = "3-dart total must be even"; }
+4764-    else if(t==="ODD"){ val = "ODD"; sub = "3-dart total must be odd"; }
+4765-    else if(t==="TRIPLE"){ val = "TRIPLE"; sub = "Any triple counts"; }
+4766-    else if(t==="DOUBLE"){ val = "DOUBLE"; sub = "Any double counts"; }
+4767-    else if(t==="CHOICE"){ val = match.choice ? bl(match.choice) : "CHOICE"; sub = match.choice ? "Called number" : "Call your number"; }
+4768-    else if(t==="BULL"){ val = "BULL"; sub = "25 or 50"; }
+4769-  } else if(isRG(g)){
+4770-    const t = rgTarget(), r = rgRounds();
+4771-    if(g==="shanghai"){ label = `Round ${roundNo()} of ${r.length}`; val = bl(t); sub = "Single + double + triple = Shanghai"; }
+4772-    else if(g==="baseball"){ label = `Inning ${roundNo()} of 9`; val = bl(t); sub = "Single 1 run · Double 2 · Triple 3"; }
+4773-    else if(g==="golf"){ label = `Hole ${roundNo()} of 9`; val = bl(t); sub = "Double 1 · Triple 2 · Single 3 · Miss 5"; }
+4774-    else if(g==="hammer"){ const k = Math.min(match.leg.round, r.length-1), last = k===r.length-1;
+4775-      label = `Round ${k+1} of ${r.length}${match.hWild[k] ? " · Wild" : ""}`; val = bl(t); sub = last ? "Final round: ×1 · ×3 · ×5" : "Darts score ×1 · ×2 · ×3"; }
+4776-    else if(isATC(g)){ const pos = match.leg.p[match.cur].pos; label = NAMES[g]; val = atcLbl(g, t).toUpperCase();
+4777-      sub = pos+1 < ATC_T.length ? `Then ${atcLbl(g, ATC_T[pos+1])}` : "Last one!"; }
+4778-    else if(g==="jdc"){ const k = Math.min(match.leg.round, r.length-1), pt = jdcPart(k);
+4779-      if(Array.isArray(t)){ const i = Math.min(match.turn.length,2), w = t[i]; label = `Part 2 · Doubles · visit ${k-5} of 7`; val = w===25 ? "D-BULL" : "D"+w;
+4780-        sub = `This visit: ${t.map(x=>x===25?"Bull":"D"+x).join(", ")} (one dart each) · 50 a hit, bull 100`; }
+4781-      else { label = `Part ${pt} · Shanghai ${pt===1?"10–15":"15–20"}`; val = bl(t); sub = "Single + double + triple = +100 bonus"; } }
+4782-    else if(g==="bobs"){ const v = t===25 ? 50 : 2*t; label = `Round ${roundNo()} of ${r.length}`; val = t===25 ? "D-BULL" : "D"+t; sub = `Hits add ${v} · full miss loses ${v}`; }
+4783-    else if(g==="countup"){ label = `Round ${roundNo()} of ${r.length}`; val = "ANY"; sub = "Score as much as you can"; }
+4784-  } else if(isCO(g)){
+4785-    const P = match.leg.p[match.cur], md = coMaxDarts(g);
+4786-    if(g==="c121"){ label = `Attempt ${P.att+1} · target ${P.target} of ${C121_TOP}`; val = String(P.left);
+4787-      sub = `${md - P.used} darts left${P.banker ? ` · 🔒 never below ${P.banker}` : ""} · finish in 3 = banker`; }
+4788-    else { label = `Target ${P.att+1} of 40 · ${P.target}`; val = String(P.left);
+4789-      sub = `${md - P.used} darts left · 2 darts 3 pts · 3 darts 2 · 4–6 darts 1`; }
+4790-  } else return "";
+4791-  return `<div class="bigtarget" aria-live="polite"><div class="bt-label"><b>${name}</b> · ${esc(label)}</div><div class="bt-val">${esc(val)}</div>${sub ? `<div class="bt-sub">${esc(sub)}</div>` : ""}</div>`;
+4792-}
+4793-function renderHalveBoard(){
+4794-  const L = match.leg, n = match.players.length;
+4795-  const head = `<tr><th class="rt">Target</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>`;
+4796-  const rows = HALVE.map((t,r)=>{
+4797-    const cur = r===L.round && !match.over;
+4798-    const cells = L.p.map((p,i)=>{
+4799-      const h = p.hist[r];
+4800-      if(!h) return `<td class="${cur && i===match.cur ? "now" : ""}"></td>`;
+4801-      const tag = h.halved ? `<small class="half">½</small>` : `<small>+${h.score}${h.choice?` <i>(${h.choice===25?"B":h.choice})</i>`:""}</small>`;
+4802-      return `<td>${tag}${h.total}</td>`;
+4803-    }).join("");
+4804-    return `<tr class="${cur?"cur":""} ${r<L.round?"done":""}" ${cur?'id="hcur"':""}><td class="rt">${halveLabel(t)}</td>${cells}</tr>`;
+4805-  }).join("");
+4806-  return `${bigTarget()}<table class="ht">${head}${rows}</table>`;
+4807-}
+4808-function renderHalveDock(){
+4809-  const t = halveTarget(), dis = match.over ? "disabled" : "";
+4810-  const name = esc(whoName());
+4811-  if(!match.over && t==="CHOICE" && !match.choice){
+4812-    const keys = [...Array(20).keys()].map(k=>k+1).concat([25]).map(n=>`<button type="button" class="k ${n===25?"bullk":""}" data-ch="${n}">${n===25?"Bull":n}</button>`).join("");
+4813-    return `<div class="dock"><div class="throwing"><span class="tname">${name}</span>: call your number</div>
+4814-      <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+4815-      <div class="disp"><span class="muted">Choice round</span></div><div></div></div>
+4816-      <div class="pad np">${keys}</div></div>`;
+4817-  }
+4818-  if(t==="EVEN" || t==="ODD"){
+4819-    const q = v=>`<button type="button" class="q" data-score="${v}" ${dis}>${v}</button>`;
+4820-    const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
+4821-    const disp = entry ? calcText(entry) : `<span class="muted">Enter 3-dart total</span>`;
+4822-    return `<div class="dock">
+4823-    <div class="throwing"><span class="tname">${name}</span> · <b>${t}</b> · total must be ${t.toLowerCase()}</div>
+4824-    ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
+4825-      <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):""}">${disp}</div>
+4826-      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
+4827-    <div class="pad p3">
+4828-      ${k(1)}${k(2)}${k(3)}${k(4)}${k(5)}${k(6)}${k(7)}${k(8)}${k(9)}
+4829-      ${calcRows(q,k,dis,false)}
+4830-    </div></div>`;
+4831-  }
+4832-  const left = 3 - match.turn.length;
+4833-  const slots = [0,1,2].map(k=>{ const d = match.turn[k];
+4834-    return d ? `<span class="dart ${d.counted?"":"void"}">${dartLabel(d.n,d.m)}</span>` : `<span class="dart empty">${k+1}</span>`; }).join("");
+4835-  const running = match.turn.length ? ` · ${halveScore(match.turn, t, match.choice)||"0"} so far` : "";
+4836-  const btn = (n,m,label,cls="") => `<button type="button" class="k ${cls}" data-hd="${n}" data-hmm="${m}" ${dis}>${label}</button>`;
+4837-  const single = typeof t==="number" ? t : t==="CHOICE" ? match.choice : null;
+4838-  let input;
+4839-  if(single===25 || t==="BULL")
+4840-    input = `<div class="pad big2">${btn(25,1,"Single Bull 25","g")}${btn(25,2,"Double Bull 50","r")}</div>`;
+4841-  else if(single)
+4842-    input = `<div class="pad big3">${btn(single,1,`<small>Single</small>${single}`)}${btn(single,2,`<small>Double</small>D${single}`,"g")}${btn(single,3,`<small>Triple</small>T${single}`,"r")}</div>`;
+4843-  else if(t==="TRIPLE")
+4844-    input = `<div class="pad np">${[...Array(20).keys()].map(k=>btn(k+1,3,"T"+(k+1))).join("")}</div>`;
+4845-  else if(t==="DOUBLE")
+=== TEST RUNNER ===
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+root = Path.home() / "darts-security-testing"
+script = root / "tests/phase2/phase2_client.py"
+sys.path.insert(0, str(script.parent))
+
+import phase2_client as p
+from playwright.sync_api import sync_playwright
+
+built = Path.home() / "darts-small-screen-testing"
+html = (built / "index.html").read_text()
+
+assert "--sec-dialog-zoom" not in html
+assert "SEC dialog sizing trial" not in html
+
+games = [
+    ("501", "501"),
+    ("cricket", "Cricket"),
+    ("shanghai", "Shanghai"),
+    ("halveit", "Halve-It"),
+    ("killer", "Killer"),
+    ("c121", "121 Ladder"),
+]
+
+sizes = [(320,568), (360,640), (412,915), (640,360)]
+styles = ["classic", "metallic", "arcade", "tournament"]
+text_sizes = ["normal", "large", "xl"]
+
+out = Path.home() / "darts-small-screen-v1-5-results"
+out.mkdir(parents=True, exist_ok=True)
+
+ns = "demo-darts"
+p.set_rules(ns, "final")
+
+measure = """() => {
+    const game = document.querySelector(".game");
+    const dock = game?.querySelector(".dock");
+    const banner = document.querySelector(
+        "#sec-environment-banner"
+    );
+
+    if (!game || !dock) {
+        return {error: "Missing gameplay, dock or banner"};
+    }
+
+    const gr = game.getBoundingClientRect();
+    const br = banner ? banner.getBoundingClientRect() : {bottom: 0, height: 0};
+    const buttons = [...dock.querySelectorAll("button")]
+        .filter(b => b.getBoundingClientRect().width > 0
+                  && b.getBoundingClientRect().height > 0);
+
+    const clipped = [];
+
+    for (const b of buttons) {
+        const r = b.getBoundingClientRect();
+        let top = Math.max(br.bottom, gr.top, 0);
+        let bottom = Math.min(innerHeight, gr.bottom);
+        let left = Math.max(0, gr.left);
+        let right = Math.min(innerWidth, gr.right);
+
+        for (let a = b.parentElement; a; a = a.parentElement) {
+            const c = getComputedStyle(a);
+            const ar = a.getBoundingClientRect();
+
+            if (/hidden|clip|auto|scroll/.test(c.overflowY)) {
+                top = Math.max(top, ar.top);
+                bottom = Math.min(bottom, ar.bottom);
+            }
+            if (/hidden|clip|auto|scroll/.test(c.overflowX)) {
+                left = Math.max(left, ar.left);
+                right = Math.min(right, ar.right);
+            }
+        }
+
+        const loss = Math.max(
+            0, top-r.top, r.bottom-bottom,
+            left-r.left, r.right-right
+        );
+
+        if (loss > 1) {
+            clipped.push({
+                button: b.textContent.trim(),
+                pixels: Math.round(loss*10)/10
+            });
+        }
+    }
+
+    return {
+        zoom: getComputedStyle(game).zoom,
+        gameBottom: gr.bottom,
+        viewportHeight: innerHeight,
+        bannerHeight: br.height,
+        buttons: buttons.length,
+        gameHeight: gr.height,
+        dockHeight: dock.getBoundingClientRect().height,
+        sections: [...game.children].map(el => ({
+            name: el.className,
+            height: Math.round(el.getBoundingClientRect().height),
+            scrollHeight: el.scrollHeight,
+            clientHeight: el.clientHeight
+        })),
+        minButtonHeight: buttons.length
+            ? Math.round(Math.min(...buttons.map(
+                b => b.getBoundingClientRect().height)))
+            : 0,
+        clipped: clipped
+    };
+}"""
+
+extra_measure = '\n() => {\n    const game = document.querySelector(".game");\n    const dock = game.querySelector(".dock");\n    const problems = [];\n    const targets = [...game.querySelectorAll(".board .cnum, .board .cmod")];\n    const buttons = [...dock.querySelectorAll("button")];\n\n    function visible(b) {\n        const r = b.getBoundingClientRect();\n        const c = getComputedStyle(b);\n        return r.width > 0 && r.height > 0\n            && c.visibility !== "hidden"\n            && c.display !== "none";\n    }\n\n    function inspect(b, minimum, group) {\n        const r = b.getBoundingClientRect();\n        const label = b.textContent.trim();\n        if (r.width < minimum-0.5 || r.height < minimum-0.5) {\n            problems.push({\n                type:"small-target", group, label,\n                width:Math.round(r.width*10)/10,\n                height:Math.round(r.height*10)/10\n            });\n        }\n\n        if (!b.disabled) {\n            const hit = document.elementFromPoint(\n                r.left+r.width/2,\n                r.top+r.height/2\n            );\n            if (!hit || !b.contains(hit)) {\n                problems.push({\n                    type:"obstructed", group, label\n                });\n            }\n        }\n    }\n\n    for (const b of buttons.filter(visible)) {\n        inspect(b,44,"dock");\n    }\n\n    const board = game.querySelector(".board");\n    const originalScroll = board.scrollTop;\n\n    for (const b of targets.filter(visible)) {\n        b.scrollIntoView({block:"nearest",inline:"nearest"});\n        inspect(b,44,"cricket");\n    }\n\n    board.scrollTop = originalScroll;\n\n    return {\n        style:document.documentElement.dataset.keypad,\n        textScale:document.documentElement.style.getPropertyValue("--ts"),\n        cricketTargets:targets.length,\n        problems\n    };\n}\n'
+
+passed = 0
+total = 0
+
+with tempfile.TemporaryDirectory() as tmp:
+    site = Path(tmp)
+    p.build_site(
+        str(site),
+        lambda f: (built / f).read_bytes(),
+        ns
+    )
+    server = p.serve(str(site))
+
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(
+                executable_path=os.environ.get("CHROME"),
+                headless=True
+            )
+
+            for w, h in sizes:
+                d = p.Dev(browser, f"tablet-{w}x{h}")
+                d.pg.set_viewport_size({
+                    "width": w, "height": h
+                })
+
+                d.open(p.ORIG + "/index.html").auth(
+                    f"tablet-{w}@example.com",
+                    "Tablet Tester"
+                )
+
+                for style in styles:
+                    for text_size in text_sizes:
+                        d.E(
+                            f"prefs.keypadStyle='{style}';"
+                            f"prefs.textSize='{text_size}';"
+                            "applyPrefs();"
+                        )
+                        for game, name in games:
+                            total += 1
+
+                            d.E(
+                                "mode='local'; online=null; dialog=null;"
+                                f"settings.game='{game}';"
+                                "settings.players=['Player A','Player B'];"
+                                "settings.links=[null,null];"
+                                "settings.pids=[null,null];"
+                                "settings.bot=0; settings.teams='0';"
+                                "settings.firstThrow='0';"
+                                "settings.legs=1; settings.sets=1;"
+                                "startMatch();"
+                            )
+
+                            d.pg.wait_for_selector(".game .dock")
+                            d.pg.wait_for_timeout(400)
+
+                            result = d.pg.evaluate(measure)
+                            extra = d.pg.evaluate(extra_measure)
+                            result["expanded"] = extra
+                            expected_scale = {
+                                "normal":"1",
+                                "large":"1.15",
+                                "xl":"1.3"
+                            }[text_size]
+
+                            good = (
+                                not result.get("error")
+                                and result.get("buttons", 0) > 0
+                                and not result.get("clipped")
+                                and result.get("gameBottom", 9999) <= h+1
+                                and result.get("bannerHeight") == 0
+                                and not extra["problems"]
+                                and extra["style"] == style
+                                and extra["textScale"] == expected_scale
+                                and (game != "cricket" or extra["cricketTargets"] > 0)
+                            )
+
+                            passed += int(good)
+
+                            print(
+                                "PASS" if good else "FAIL",
+                                f"{w}x{h}", name, style, text_size, result,
+                                flush=True
+                            )
+
+                            d.pg.screenshot(
+                                path=str(out / f"{w}x{h}-{game}-{style}-{text_size}.png")
+                            )
+
+                print("JAVASCRIPT ERRORS:", d.errs, flush=True)
+                if d.errs:
+                    raise RuntimeError("Browser JavaScript errors")
+
+                d.ctx.close()
+
+            browser.close()
+    finally:
+        server.shutdown()
+
+print(f"EXPANDED TOTAL: {passed}/{total} PASS")
+sys.exit(0 if passed == total == 288 else 1)
+=== DIFF INTEGRITY ===
+ index.html | 472 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 471 insertions(+), 1 deletion(-)

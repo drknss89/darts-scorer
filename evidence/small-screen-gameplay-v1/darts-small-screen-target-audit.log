@@ -1,0 +1,864 @@
+=== V1.7 RECOVERY INTEGRITY ===
+8b27a79f9f47c074c123d5e5d49a7b8d97d56f30a27df74b701f8ffd95ce34bc  index.html
+8b27a79f9f47c074c123d5e5d49a7b8d97d56f30a27df74b701f8ffd95ce34bc  /home/rknox/darts-small-screen-v1-7-passed.html
+RECOVERY BACKUP: MATCH
+=== TARGET RENDERING ===
+4847:function bigTarget(){
+4848-  if(!match || match.over) return "";
+4849-  const g = match.game, name = esc(whoName());
+4850-  const bl = n => n===25 ? "BULL" : String(n);
+4851-  let label = "", val = "", sub = "";
+4852-  if(g==="halveit"){
+4853-    const t = halveTarget(); label = `Round ${match.leg.round+1} of 12`;
+4854-    if(typeof t==="number"){ val = String(t); sub = "Singles, doubles and triples count"; }
+4855-    else if(t==="EVEN"){ val = "EVEN"; sub = "3-dart total must be even"; }
+4856-    else if(t==="ODD"){ val = "ODD"; sub = "3-dart total must be odd"; }
+4857-    else if(t==="TRIPLE"){ val = "TRIPLE"; sub = "Any triple counts"; }
+4858-    else if(t==="DOUBLE"){ val = "DOUBLE"; sub = "Any double counts"; }
+4859-    else if(t==="CHOICE"){ val = match.choice ? bl(match.choice) : "CHOICE"; sub = match.choice ? "Called number" : "Call your number"; }
+4860-    else if(t==="BULL"){ val = "BULL"; sub = "25 or 50"; }
+4861-  } else if(isRG(g)){
+4862-    const t = rgTarget(), r = rgRounds();
+4863-    if(g==="shanghai"){ label = `Round ${roundNo()} of ${r.length}`; val = bl(t); sub = "Single + double + triple = Shanghai"; }
+4864-    else if(g==="baseball"){ label = `Inning ${roundNo()} of 9`; val = bl(t); sub = "Single 1 run · Double 2 · Triple 3"; }
+4865-    else if(g==="golf"){ label = `Hole ${roundNo()} of 9`; val = bl(t); sub = "Double 1 · Triple 2 · Single 3 · Miss 5"; }
+4866-    else if(g==="hammer"){ const k = Math.min(match.leg.round, r.length-1), last = k===r.length-1;
+4867-      label = `Round ${k+1} of ${r.length}${match.hWild[k] ? " · Wild" : ""}`; val = bl(t); sub = last ? "Final round: ×1 · ×3 · ×5" : "Darts score ×1 · ×2 · ×3"; }
+4868-    else if(isATC(g)){ const pos = match.leg.p[match.cur].pos; label = NAMES[g]; val = atcLbl(g, t).toUpperCase();
+4869-      sub = pos+1 < ATC_T.length ? `Then ${atcLbl(g, ATC_T[pos+1])}` : "Last one!"; }
+4870-    else if(g==="jdc"){ const k = Math.min(match.leg.round, r.length-1), pt = jdcPart(k);
+4871-      if(Array.isArray(t)){ const i = Math.min(match.turn.length,2), w = t[i]; label = `Part 2 · Doubles · visit ${k-5} of 7`; val = w===25 ? "D-BULL" : "D"+w;
+4872-        sub = `This visit: ${t.map(x=>x===25?"Bull":"D"+x).join(", ")} (one dart each) · 50 a hit, bull 100`; }
+4873-      else { label = `Part ${pt} · Shanghai ${pt===1?"10–15":"15–20"}`; val = bl(t); sub = "Single + double + triple = +100 bonus"; } }
+4874-    else if(g==="bobs"){ const v = t===25 ? 50 : 2*t; label = `Round ${roundNo()} of ${r.length}`; val = t===25 ? "D-BULL" : "D"+t; sub = `Hits add ${v} · full miss loses ${v}`; }
+4875-    else if(g==="countup"){ label = `Round ${roundNo()} of ${r.length}`; val = "ANY"; sub = "Score as much as you can"; }
+4876-  } else if(isCO(g)){
+4877-    const P = match.leg.p[match.cur], md = coMaxDarts(g);
+4878-    if(g==="c121"){ label = `Attempt ${P.att+1} · target ${P.target} of ${C121_TOP}`; val = String(P.left);
+4879-      sub = `${md - P.used} darts left${P.banker ? ` · 🔒 never below ${P.banker}` : ""} · finish in 3 = banker`; }
+4880-    else { label = `Target ${P.att+1} of 40 · ${P.target}`; val = String(P.left);
+4881-      sub = `${md - P.used} darts left · 2 darts 3 pts · 3 darts 2 · 4–6 darts 1`; }
+4882-  } else return "";
+4883-  return `<div class="bigtarget" aria-live="polite"><div class="bt-label"><b>${name}</b> · ${esc(label)}</div><div class="bt-val">${esc(val)}</div>${sub ? `<div class="bt-sub">${esc(sub)}</div>` : ""}</div>`;
+4884-}
+4885-function renderHalveBoard(){
+4886-  const L = match.leg, n = match.players.length;
+4887-  const head = `<tr><th class="rt">Target</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>`;
+4888-  const rows = HALVE.map((t,r)=>{
+4889-    const cur = r===L.round && !match.over;
+4890-    const cells = L.p.map((p,i)=>{
+4891-      const h = p.hist[r];
+4892-      if(!h) return `<td class="${cur && i===match.cur ? "now" : ""}"></td>`;
+4893-      const tag = h.halved ? `<small class="half">½</small>` : `<small>+${h.score}${h.choice?` <i>(${h.choice===25?"B":h.choice})</i>`:""}</small>`;
+4894-      return `<td>${tag}${h.total}</td>`;
+4895-    }).join("");
+4896-    return `<tr class="${cur?"cur":""} ${r<L.round?"done":""}" ${cur?'id="hcur"':""}><td class="rt">${halveLabel(t)}</td>${cells}</tr>`;
+4897-  }).join("");
+4898-  return `${bigTarget()}<table class="ht">${head}${rows}</table>`;
+4899-}
+4900-function renderHalveDock(){
+4901-  const t = halveTarget(), dis = match.over ? "disabled" : "";
+4902-  const name = esc(whoName());
+4903-  if(!match.over && t==="CHOICE" && !match.choice){
+4904-    const keys = [...Array(20).keys()].map(k=>k+1).concat([25]).map(n=>`<button type="button" class="k ${n===25?"bullk":""}" data-ch="${n}">${n===25?"Bull":n}</button>`).join("");
+4905-    return `<div class="dock"><div class="throwing"><span class="tname">${name}</span>: call your number</div>
+4906-      <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+4907-      <div class="disp"><span class="muted">Choice round</span></div><div></div></div>
+4908-      <div class="pad np">${keys}</div></div>`;
+4909-  }
+4910-  if(t==="EVEN" || t==="ODD"){
+4911-    const q = v=>`<button type="button" class="q" data-score="${v}" ${dis}>${v}</button>`;
+4912-    const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
+=== BOARD SYNCHRONIZATION ===
+5109:function syncBoard(force){
+5110-  const b = document.getElementById("board"); if(!b || !match) return;
+5111-  const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
+5112-  const c = document.getElementById("hcur") || b.querySelector(".atc .pr.on, .kr.active");   /* round row, or the thrower's row */
+5113-  b.style.maxHeight = "";
+5114-  if(boardKeep !== null){ b.scrollTop = boardKeep; boardKeep = null; }
+5115-  const zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;            /* CSS zoom on tablets (fitGame) */
+5116-  /* Landscape grid: the board's grid area can run past the bottom of the game screen (which clips it). Keep the
+5117-     board inside what is on screen, so every round can be scrolled to. */
+5118-  if(g){ const over = b.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom; if(over > 1) b.style.maxHeight = Math.max(60, (b.getBoundingClientRect().height - over) / zf) + "px"; }
+5119-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5120-  const btFull = bt ? bt.getBoundingClientRect().height / zf : 0;
+5121-  /* If the sticky target banner + headers + the current round don't fit, the banner scrolls away with the rounds
+5122-     (the keypad line still names the target) so the round itself can be shown. */
+5123-  const free = !!(bt && c && btFull + headH + c.getBoundingClientRect().height / zf > b.clientHeight);
+5124-  b.classList.toggle("bt-free", free);
+5125-  const btH = bt && !free ? bt.getBoundingClientRect().height / zf : 0;
+5126-  b.style.setProperty("--bt-h", btH + "px");
+5127-  const sig = boardState(), h = b.clientHeight;
+5128-  const changed = force || boardFresh || sig!==boardSig || Math.abs(h - boardH) > 1;
+5129-  boardSig = sig; boardH = h; boardFresh = false;
+5130-  if(!changed) return;
+5131-  if(is01(match.game)){ b.scrollTop = b.scrollHeight; return; }
+5132-  if(c) boardReveal(c, true);
+5133-}
+5134-/* Scroll the board by the least amount that shows `c` (and the row after it, when withNext and there is room) in the
+5135-   board's unobstructed area. */
+5136-function boardReveal(c, withNext){
+5137-  const compactCheckoutBoard =
+5138-    document.querySelector(
+5139-      '.game[data-layout="c121"] .board.bt-free'
+5140-    );
+5141-
+5142-  if (
+5143-    compactCheckoutBoard &&
+5144-    window.innerWidth < 700 &&
+5145-    window.innerHeight <= 680 &&
+5146-    window.innerHeight > window.innerWidth
+5147-  ) {
+5148-    compactCheckoutBoard.scrollTop = 0;
+5149-    return;
+5150-  }
+5151-
+5152-  const b = document.getElementById("board"); if(!b || !c || !b.contains(c)) return;
+5153-  const g = app.querySelector(".game"), zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;
+5154-  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+5155-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5156-  const br = b.getBoundingClientRect(), vv = window.visualViewport;
+5157-  let top = br.top + (b.clientTop + btH + headH) * zf, bot = br.top + (b.clientTop + b.clientHeight) * zf;
+5158-  if(vv){ top = Math.max(top, vv.offsetTop); bot = Math.min(bot, vv.offsetTop + vv.height); } else bot = Math.min(bot, window.innerHeight);
+5159-  if(g) bot = Math.min(bot, g.getBoundingClientRect().bottom);
+5160-  const dock = app.querySelector(".game .dock");
+5161-  if(dock){ const r = dock.getBoundingClientRect(); if(r.top < bot && r.bottom > top && r.left < br.right && r.right > br.left) bot = Math.min(bot, r.top); }
+5162-  const m = 1, cr = c.getBoundingClientRect(), lo = cr.top; let hi = cr.bottom;
+5163-  const n = withNext ? c.nextElementSibling : null;
+5164-  if(n && (n.tagName==="TR" || n.classList.contains("pr") || n.classList.contains("kr"))){ const nr = n.getBoundingClientRect(); if(nr.bottom - lo <= bot - top - 2*m) hi = nr.bottom; }
+5165-  let d = 0;
+5166-  if(hi > bot + .5 || lo < top - .5) d = hi - (bot - m);     /* clipped: show current (+ next) at the bottom, earlier rounds above */
+5167-  if(d && lo - d < top + m) d = lo - (top + m);                /* never push the current round under the headers */
+5168-  if(Math.abs(d) >= 1) b.scrollTop += d / zf;
+5169-}
+5170-/* scale the game screen to fill tablets and unfolded phones */
+5171-function fitGame(){
+5172-  const g = app.querySelector(".game"); if(!g) return;
+5173-  const W = window.innerWidth, H = window.innerHeight;
+5174-  const wide = W>=900 && W>H*1.15;
+5175-  g.classList.toggle("wide", wide);
+5176-  let z = wide ? Math.min(W/1150, H/720) : (W>=700 ? Math.min(W/640, H/880) : 1);
+5177-  z = Math.max(1, Math.min(z, 1.9));
+5178-  g.style.zoom = z === 1 ? "" : String(z);
+5179-  g.style.height = z === 1 ? "" : (H/z) + "px";
+5180-}
+5181-window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
+5182-if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ if(screen==="game") syncBoard(true); });
+5183-if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>{ if(screen==="game") syncBoard(true); });
+5184-function revealCareerTab(){
+5185-  const row=app.querySelector(".career-tabs"), selected=row?.querySelector('[aria-pressed="true"]');
+5186-  if(row && selected){const a=row.getBoundingClientRect(), b=selected.getBoundingClientRect(); if(b.right>a.right) row.scrollLeft+=b.right-a.right; else if(b.left<a.left) row.scrollLeft-=a.left-b.left;}
+5187-}
+5188-function renderOnlineLobby(){
+5189-  const saved=savedOnline();
+5190-  app.innerHTML=`<div class="wrap narrow online-lobby">
+5191-    <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button></div>
+5192-    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online Multiplayer (Beta)</h1><div class="hint">Challenge your friends from anywhere.</div></div>
+5193-    ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
+5194-    <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
+5195-    <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
+5196-    </div>${dialog==="join"?onlineOverlay():sessionOverlay()}`;
+5197-}
+5198-let gpLoadTimer;
+5199-function render(){
+5200-  if(cam) setTimeout(camInfo, 0);
+5201-  if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
+5202-  lastScreen = screen;
+5203-  if(screen==="game" && match){
+5204-    renderGame();
+5205-    fitGame();
+5206-    fitScoreTags();
+5207-    syncBoard();
+5208-    callerCheck();
+5209-    deathCheck();
+=== AUTOMATIC TARGET SCROLLING ===
+5136:function boardReveal(c, withNext){
+5137-  const compactCheckoutBoard =
+5138-    document.querySelector(
+5139-      '.game[data-layout="c121"] .board.bt-free'
+5140-    );
+5141-
+5142-  if (
+5143-    compactCheckoutBoard &&
+5144-    window.innerWidth < 700 &&
+5145-    window.innerHeight <= 680 &&
+5146-    window.innerHeight > window.innerWidth
+5147-  ) {
+5148-    compactCheckoutBoard.scrollTop = 0;
+5149-    return;
+5150-  }
+5151-
+5152-  const b = document.getElementById("board"); if(!b || !c || !b.contains(c)) return;
+5153-  const g = app.querySelector(".game"), zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;
+5154-  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+5155-  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+5156-  const br = b.getBoundingClientRect(), vv = window.visualViewport;
+5157-  let top = br.top + (b.clientTop + btH + headH) * zf, bot = br.top + (b.clientTop + b.clientHeight) * zf;
+5158-  if(vv){ top = Math.max(top, vv.offsetTop); bot = Math.min(bot, vv.offsetTop + vv.height); } else bot = Math.min(bot, window.innerHeight);
+5159-  if(g) bot = Math.min(bot, g.getBoundingClientRect().bottom);
+5160-  const dock = app.querySelector(".game .dock");
+5161-  if(dock){ const r = dock.getBoundingClientRect(); if(r.top < bot && r.bottom > top && r.left < br.right && r.right > br.left) bot = Math.min(bot, r.top); }
+5162-  const m = 1, cr = c.getBoundingClientRect(), lo = cr.top; let hi = cr.bottom;
+5163-  const n = withNext ? c.nextElementSibling : null;
+5164-  if(n && (n.tagName==="TR" || n.classList.contains("pr") || n.classList.contains("kr"))){ const nr = n.getBoundingClientRect(); if(nr.bottom - lo <= bot - top - 2*m) hi = nr.bottom; }
+5165-  let d = 0;
+5166-  if(hi > bot + .5 || lo < top - .5) d = hi - (bot - m);     /* clipped: show current (+ next) at the bottom, earlier rounds above */
+5167-  if(d && lo - d < top + m) d = lo - (top + m);                /* never push the current round under the headers */
+5168-  if(Math.abs(d) >= 1) b.scrollTop += d / zf;
+5169-}
+5170-/* scale the game screen to fill tablets and unfolded phones */
+5171-function fitGame(){
+5172-  const g = app.querySelector(".game"); if(!g) return;
+5173-  const W = window.innerWidth, H = window.innerHeight;
+5174-  const wide = W>=900 && W>H*1.15;
+5175-  g.classList.toggle("wide", wide);
+5176-  let z = wide ? Math.min(W/1150, H/720) : (W>=700 ? Math.min(W/640, H/880) : 1);
+5177-  z = Math.max(1, Math.min(z, 1.9));
+5178-  g.style.zoom = z === 1 ? "" : String(z);
+5179-  g.style.height = z === 1 ? "" : (H/z) + "px";
+5180-}
+5181-window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
+5182-if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ if(screen==="game") syncBoard(true); });
+5183-if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>{ if(screen==="game") syncBoard(true); });
+5184-function revealCareerTab(){
+5185-  const row=app.querySelector(".career-tabs"), selected=row?.querySelector('[aria-pressed="true"]');
+5186-  if(row && selected){const a=row.getBoundingClientRect(), b=selected.getBoundingClientRect(); if(b.right>a.right) row.scrollLeft+=b.right-a.right; else if(b.left<a.left) row.scrollLeft-=a.left-b.left;}
+5187-}
+5188-function renderOnlineLobby(){
+5189-  const saved=savedOnline();
+5190-  app.innerHTML=`<div class="wrap narrow online-lobby">
+5191-    <div class="row"><button type="button" class="ghost small" data-act="home">‹ Home</button></div>
+5192-    <div class="lobby-heading"><div class="lobby-kicker">PLAY TOGETHER</div><h1>Online Multiplayer (Beta)</h1><div class="hint">Challenge your friends from anywhere.</div></div>
+5193-    ${saved?`<section class="card lobby-panel lobby-reconnect"><h2>Reconnect to match</h2><div class="hint">Pick up where you left off.</div><div class="lobby-saved-code"><div class="label">Saved game</div><strong>${esc(saved.code)}</strong></div><button type="button" class="primary" data-act="rejoin">Rejoin match</button><button type="button" class="ghost" data-act="forget">Forget saved match</button></section>`:""}
+5194-    <div class="lobby-grid"><section class="card lobby-panel lobby-host"><div class="lobby-kicker">HOST A MATCH</div><h2>Create a game</h2><div class="hint">Choose your game and players, then share the game code with friends.</div><button type="button" class="primary" data-act="onlineHostSetup">Set up match</button></section>
+5195-    <section class="card lobby-panel"><h2>Join a match</h2><label class="label" for="joincode">Enter the host's game code</label><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false"><button type="button" class="primary" data-act="join">Join game</button><div class="hint">Play on this phone or join just to watch.</div></section></div>
+5196-    </div>${dialog==="join"?onlineOverlay():sessionOverlay()}`;
+5197-}
+5198-let gpLoadTimer;
+5199-function render(){
+5200-  if(cam) setTimeout(camInfo, 0);
+5201-  if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
+5202-  lastScreen = screen;
+5203-  if(screen==="game" && match){
+5204-    renderGame();
+5205-    fitGame();
+5206-    fitScoreTags();
+5207-    syncBoard();
+5208-    callerCheck();
+5209-    deathCheck();
+5210-    halveCheck(); fxCheck();
+5211-    botLock(); botCheck();
+5212-    if(online && !match.over && !isMyTurn()){
+5213-      const dock = app.querySelector(".dock");
+5214-      if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg">Waiting for ${esc(whoName())}…</div>`); }
+5215-    }
+5216-  } else if(screen==="loading") {
+5217-    app.innerHTML = `<div class="gp-loading ${!prefs.anim||prefs.animReduced?"still":""}"><div class="gp-loading-logo"><img src="icon-192.png" alt=""></div><h1>Darts Scorer</h1><div class="gp-kicker">STAGING</div><div class="gp-loading-track" aria-hidden="true"></div><div role="status">Connecting to your clubhouse…</div><div id="gp-load-help" hidden><p class="hint">Taking longer than expected? Check your connection.</p><button type="button" class="secondary" data-act="gpRetry">Retry</button></div></div>`;
+5218-    clearTimeout(gpLoadTimer); gpLoadTimer=setTimeout(()=>{const el=document.getElementById("gp-load-help");if(screen==="loading"&&el)el.hidden=false;},12000);
+5219-  }
+5220-  else if(screen==="auth") renderAuth();
+5221-  else if(screen==="home" && profilesOn()) renderHome();
+5222-  else if(screen==="onlineLobby" && profilesOn()) renderOnlineLobby();
+5223-  else if(screen==="players" && profilesOn()) renderPlayers();
+5224-  else if(screen==="records" && profilesOn()) renderRecords();
+5225-  else if(screen==="settings") renderSettings();
+5226-  else renderSetup();
+5227-}
+5228-
+5229-/* ---------- events ---------- */
+5230-app.addEventListener("click", e=>{
+5231-  const b = e.target.closest("button"); if(!b || b.disabled) return;
+5232-  const d = b.dataset;
+5233-  if(d.theme!==undefined){
+5234-    if(d.theme==="custom"){ if(theme.preset!=="custom") theme = { preset:"custom", custom:{...themeColors(theme)} }; }
+5235-    else theme = { preset:d.theme, custom:theme.custom };
+5236-    if(theme.custom) delete theme.custom.neon, delete theme.custom.id, delete theme.custom.name, delete theme.custom.note;
+=== TARGET AND HISTORY STYLES ===
+299:.bigtarget{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px 10px;text-align:center;
+301:.bt-label{font-family:var(--display);font-weight:600;font-size:clamp(16px,2.4vh,26px);color:var(--muted);letter-spacing:.03em}
+302:.bt-label b{color:#fff}
+303:.bt-val{font-family:var(--display);font-weight:800;font-size:calc(clamp(64px,10.5vh,150px) * var(--ts,1));line-height:.95;color:#fff;letter-spacing:.02em;text-shadow:0 0 22px var(--neon-glow)}
+304:.bt-sub{font-family:var(--display);font-weight:700;font-size:clamp(15px,2.2vh,24px);color:var(--gold);letter-spacing:.04em}
+308:.game.wide .bt-val{font-size:calc(clamp(64px,13vh,170px) * var(--ts,1))}
+766:/* Column headers stay in place while the rounds scroll (below the sticky target banner, whose height JS puts in --bt-h). */
+767:.board .ht tr:first-child th,.board .hist tr:first-child th{position:sticky;top:var(--bt-h,0px);z-index:2;background:var(--bg)}
+768:.board.bt-free .bigtarget{position:relative}
+988:  .game[data-layout="c121"] .bigtarget {
+995:  .game[data-layout="c121"] .bt-label {
+1001:  .game[data-layout="c121"] .bt-val {
+1008:  .game[data-layout="c121"] .bt-sub {
+1179:.game[data-layout="c121"] .board:not(.bt-free) .bigtarget {
+1184:.game[data-layout="c121"] .board.bt-free .bigtarget {
+1282:  .game[data-layout="c121"] .board.bt-free {
+4883:  return `<div class="bigtarget" aria-live="polite"><div class="bt-label"><b>${name}</b> · ${esc(label)}</div><div class="bt-val">${esc(val)}</div>${sub ? `<div class="bt-sub">${esc(sub)}</div>` : ""}</div>`;
+5111:  const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
+5124:  b.classList.toggle("bt-free", free);
+5126:  b.style.setProperty("--bt-h", btH + "px");
+5139:      '.game[data-layout="c121"] .board.bt-free'
+5154:  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+=== CURRENT SMALL SCREEN CORRECTIONS ===
+<style id="small-screen-layout-v1">
+
+/* Compact portrait: preserve scoring controls. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game > .board {
+    min-height:44px;
+  }
+
+  .game .dock {
+    gap:3px;
+    padding:4px;
+    margin-bottom:3px;
+  }
+
+  .game .entry,
+  .game .pad {
+    gap:3px;
+  }
+
+  .game .entry > :is(.back,.miss,.disp) {
+    height:44px;
+    min-height:44px;
+  }
+
+  .game .pad:not(.big2):not(.big3):not(.p4) button {
+    height:44px;
+    min-height:44px;
+  }
+
+  .game .roundline {
+    padding-block:3px;
+  }
+
+  .game .hdr {
+    padding-block:2px;
+  }
+}
+
+/* Phone landscape: scoreboard left, scorer right. */
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game {
+    max-width:none;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+    grid-template-rows:auto auto minmax(0,1fr);
+    column-gap:4px;
+    padding-top:4px;
+    overflow-y:auto;
+  }
+
+  .game > .roundline {
+    grid-column:1;
+    grid-row:1;
+    padding-block:2px;
+  }
+
+  .game > .hdr {
+    grid-column:1;
+    grid-row:2;
+    padding-block:2px;
+  }
+
+  .game > .board {
+    grid-column:1;
+    grid-row:3;
+    min-height:0;
+    min-width:0;
+  }
+
+  .game > .bar {
+    grid-column:2;
+    grid-row:1;
+    gap:3px;
+    padding:3px 4px;
+    margin-inline:2px;
+    min-width:0;
+  }
+
+  .game > .dock {
+    grid-column:2;
+    grid-row:2/4;
+    align-self:start;
+    min-width:0;
+    margin:0 2px 3px;
+    padding:3px;
+    gap:3px;
+  }
+
+  .game .entry,
+  .game .pad {
+    gap:3px;
+  }
+
+  .game .entry > :is(.back,.miss,.disp) {
+    height:44px;
+    min-height:44px;
+  }
+
+  .game .pad button {
+    height:44px;
+    min-height:44px;
+    min-width:0;
+  }
+
+  .game .pad .q {
+    font-size:22px;
+  }
+
+  .game .pad .k {
+    font-size:28px;
+  }
+
+  .game .throwing {
+    line-height:1.1;
+  }
+
+  .game .hdr.many {
+    grid-template-columns:repeat(
+      auto-fit,minmax(100px,1fr)
+    );
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-2">
+
+/* Extend existing Cricket touch protection to Classic. */
+:root:is(:not([data-keypad]),[data-keypad="classic"])
+.game .board.fit .cg {
+  flex-shrink:0;
+  gap:3px 6px;
+  padding:4px 8px;
+  min-height:0;
+  grid-template-rows:repeat(7,minmax(44px,1fr)) !important;
+}
+
+:root:is(:not([data-keypad]),[data-keypad="classic"])
+.game .board.fit .cg.many {
+  grid-template-rows:auto repeat(7,minmax(44px,1fr)) !important;
+}
+
+:root:is(:not([data-keypad]),[data-keypad="classic"])
+.game .board.fit .cg :is(.cnum,.cmod) {
+  min-height:44px;
+}
+
+/* Compact 121 Ladder on short portrait screens. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="c121"] > .hdr {
+    padding-block:0;
+    min-height:0;
+    max-height:110px;
+    overflow-y:auto;
+  }
+
+  .game[data-layout="c121"] > .roundline {
+    padding-block:1px;
+  }
+
+  .game[data-layout="c121"] > .dock {
+    padding:3px;
+    gap:2px;
+    margin-bottom:2px;
+  }
+}
+
+/* Recover vertical spacing in landscape 121 Ladder. */
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game[data-layout="c121"] {
+    padding-top:0;
+    grid-template-rows:36px auto minmax(0,1fr);
+  }
+
+  .game[data-layout="c121"] > .bar {
+    padding-block:0;
+  }
+
+  .game[data-layout="c121"] > .dock {
+    gap:2px;
+    padding:2px;
+    margin-bottom:0;
+  }
+
+  .game[data-layout="c121"] .pad,
+  .game[data-layout="c121"] .entry {
+    gap:2px;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-3">
+
+@media (max-width:899px) and (max-height:680px) {
+
+  .game[data-layout="c121"] .bigtarget {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:2px 6px;
+    padding:3px 6px;
+  }
+
+  .game[data-layout="c121"] .bt-label {
+    grid-column:1;
+    font-size:calc(11px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="c121"] .bt-val {
+    grid-column:2;
+    grid-row:1/3;
+    font-size:calc(24px * var(--ts,1));
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .bt-sub {
+    grid-column:1;
+    font-size:calc(10px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="c121"] .scorebox {
+    min-height:0;
+    padding-block:0;
+  }
+
+  .game .pad button.reverse-zero {
+    white-space:nowrap;
+    font-size:calc(13px * var(--ts,1));
+    line-height:1;
+    padding-inline:1px;
+  }
+}
+
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game[data-layout="cricket"] {
+    grid-template-columns:minmax(0,1fr) minmax(180px,34%);
+    grid-template-rows:auto minmax(0,1fr) auto;
+  }
+
+  .game[data-layout="cricket"] > .hdr {
+    grid-column:1/-1;
+    grid-row:1;
+  }
+
+  .game[data-layout="cricket"] > .board {
+    grid-column:1;
+    grid-row:2/4;
+  }
+
+  .game[data-layout="cricket"] > .bar {
+    grid-column:2;
+    grid-row:2;
+    align-self:start;
+  }
+
+  .game[data-layout="cricket"] > .dock {
+    grid-column:2;
+    grid-row:3;
+    align-self:end;
+  }
+
+  .game[data-layout="cricket"] .nmbar {
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.1;
+  }
+
+  .game[data-layout="cricket"] .scorebox {
+    min-height:0;
+    padding-block:0;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-4">
+
+/* Compact 121 Ladder portrait scoreboard. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="c121"] .nmbar {
+    font-size:calc(16px * var(--ts,1));
+    line-height:1.2;
+    padding-block:1px;
+  }
+
+  .game[data-layout="c121"] .scorebox > .big {
+    font-size:calc(38px * var(--ts,1));
+    line-height:1;
+  }
+
+  .game[data-layout="c121"] .scorebox {
+    min-height:0;
+    padding-block:0;
+    gap:2px;
+  }
+
+  .game[data-layout="c121"] .throwing {
+    font-size:calc(11px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="c121"] .throwing .tname {
+    font-size:inherit;
+  }
+
+  .game[data-layout="c121"] .calcline {
+    font-size:calc(10px * var(--ts,1));
+    line-height:1.1;
+    padding-block:0;
+  }
+}
+
+/* Full-height Cricket board in landscape. */
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game[data-layout="cricket"] {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto minmax(0,1fr);
+    column-gap:4px;
+  }
+
+  .game[data-layout="cricket"] > .roundline {
+    grid-column:2;
+    grid-row:1;
+  }
+
+  .game[data-layout="cricket"] > .hdr {
+    grid-column:2;
+    grid-row:2;
+    min-width:0;
+  }
+
+  .game[data-layout="cricket"] > .board {
+    grid-column:1;
+    grid-row:1/5;
+    min-height:0;
+  }
+
+  .game[data-layout="cricket"] > .bar {
+    grid-column:2;
+    grid-row:3;
+    align-self:start;
+  }
+
+  .game[data-layout="cricket"] > .dock {
+    grid-column:2;
+    grid-row:4;
+    align-self:end;
+  }
+
+  .game[data-layout="cricket"] .nmbar {
+    font-size:calc(18px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="cricket"] .board.fit .cg {
+    padding-block:2px;
+    row-gap:2px;
+  }
+
+  .game[data-layout="cricket"] .entry {
+    grid-template-columns:minmax(44px,1fr)
+                          minmax(0,2.2fr)
+                          minmax(44px,1fr);
+  }
+
+  .game[data-layout="cricket"] .entry > * {
+    min-width:0;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-5">
+
+/* Restore the original adaptive sticky target behavior. */
+.game[data-layout="c121"] .board:not(.bt-free) .bigtarget {
+  position:sticky;
+  top:0;
+}
+
+.game[data-layout="c121"] .board.bt-free .bigtarget {
+  position:relative;
+}
+
+/* Compact 121 portrait without shrinking scoring buttons. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  html[data-keypad] .game[data-layout="c121"] > .hdr {
+    padding-block:0;
+    gap:0;
+    max-height:none;
+    overflow:visible;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .nmbar {
+    font-size:calc(14px * var(--ts,1));
+    line-height:1.2;
+    padding-block:1px;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .scorebox {
+    min-height:0;
+    padding-block:0;
+    gap:0;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .scorebox > .big {
+    font-size:calc(30px * var(--ts,1));
+    line-height:1;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .scorebox > .stk {
+    padding-block:0;
+    min-height:0;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .calcline.reverse-hint,
+  .game[data-layout="c121"] .calcline.reverse-expression {
+    height:calc(17px * var(--ts,1));
+    padding:0 2px;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .dock .throwing {
+    margin:0;
+    padding:0;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .board .ht.co td {
+    padding-block:2px;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .board .ht.co th {
+    padding-block:2px;
+    line-height:1.1;
+  }
+
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-6">
+
+/* Keep checkout suggestions inside the available space. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="c121"] .entry {
+    grid-template-columns:minmax(44px,1fr)
+                          minmax(0,2.5fr)
+                          minmax(44px,1fr);
+  }
+
+  .game[data-layout="c121"] .entry > * {
+    min-width:0;
+    box-sizing:border-box;
+  }
+
+  .game[data-layout="c121"] .entry > .disp {
+    min-width:0;
+    max-width:100%;
+    padding-inline:3px;
+    overflow-wrap:anywhere;
+  }
+
+  .game[data-layout="c121"] .entry > .disp > * {
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+    overflow-wrap:anywhere;
+  }
+
+  /* Keep history reachable without hiding the target. */
+  .game[data-layout="c121"] .board.bt-free {
+    scroll-padding-top:0;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-7">
+
+/* Keep longer checkout suggestions inside the score display. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="standard"] .entry:has(> .disp.co) {
+    grid-template-columns:minmax(44px,1fr)
+                          minmax(0,2.5fr)
+                          minmax(44px,1fr);
+  }
+
+  .game[data-layout="standard"] .entry:has(> .disp.co) > * {
+    min-width:0;
+    box-sizing:border-box;
+  }
+
+  .game[data-layout="standard"] .entry > .disp.co {
+    min-width:0;
+    max-width:100%;
+    padding-inline:3px;
+    overflow-wrap:anywhere;
+  }
+
+  .game[data-layout="standard"] .entry > .disp.co > * {
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+    overflow-wrap:anywhere;
+  }
+}
+
+/* Keep standard dialogs accessible on compact screens. */
+@media (max-width:899px) and (max-height:680px) {
+
+  .ov > .sheet:not(.wide):not(.rules) {
+    box-sizing:border-box;
+    min-height:0;
+    max-height:calc(100dvh - 32px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .ov > .sheet:not(.wide):not(.rules) > * {
+    flex-shrink:0;
+  }
+}
+
+</style>
+
+</head>
+=== DIFF INTEGRITY ===
+ index.html | 579 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 578 insertions(+), 1 deletion(-)

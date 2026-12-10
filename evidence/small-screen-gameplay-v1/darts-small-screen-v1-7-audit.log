@@ -1,0 +1,427 @@
+=== V1.6 SOURCE INTEGRITY ===
+0afc61bd30299b97dc86ca1d7243a50a67473e279d29d5f2492a02a5d3c39223  index.html
+0afc61bd30299b97dc86ca1d7243a50a67473e279d29d5f2492a02a5d3c39223  /home/rknox/darts-small-screen-v1-6-passed.html
+=== CHECKOUT DISPLAY CSS ===
+113:.disp .reverse-zero{flex:none;font-size:18px;line-height:1;padding:6px;border:1px solid #777;border-radius:4px;color:#fff}
+329:.disp .calceq{color:var(--hl2)}
+568:.entry{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:6px}
+571:.disp{height:58px;border-radius:6px;background:#000;border:1px solid #5a5a62;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;overflow:hidden;
+573:.disp.typed{font-size:42px;color:#fff}
+574:.disp.co{font-size:26px}
+575:.disp .dart{font-size:24px;color:#fff;background:var(--panel-2);border-radius:5px;padding:0 6px}
+576:.disp .dart.void{color:var(--muted);text-decoration:line-through}
+577:.disp .dart.empty{color:#55555c;background:transparent;border:1px dashed #44444b;min-width:44px;text-align:center}
+578:.disp .dart{min-width:44px;text-align:center}
+583:.disp .muted{color:var(--muted);font-size:20px;font-weight:600}
+624:html[data-keypad]:not([data-keypad="classic"]) .dock .disp{background:#09080c;color:#fff;border-color:var(--kp-border);border-radius:var(--kp-radius);box-shadow:inset 0 0 12px color-mix(in srgb,var(--accent) 18%,transparent);text-shadow:var(--kp-glow)}
+626:html[data-keypad="tournament"] .dock .disp{box-shadow:inset 3px 0 0 var(--accent)}
+633:.kp-preview .entry{grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1.3fr)}
+634:.kp-preview .disp.typed{min-width:0;padding-inline:4px;font-size:clamp(24px,8vw,36px)}
+635:.kp-preview .entry button{min-width:0;padding-inline:2px;font-size:clamp(15px,5vw,22px)}
+796:  .game .entry,
+801:  .game .entry > :is(.back,.miss,.disp) {
+873:  .game .entry,
+878:  .game .entry > :is(.back,.miss,.disp) {
+976:  .game[data-layout="c121"] .entry {
+1162:  .game[data-layout="cricket"] .entry {
+1168:  .game[data-layout="cricket"] .entry > * {
+1256:  .game[data-layout="c121"] .entry {
+1262:  .game[data-layout="c121"] .entry > * {
+1267:  .game[data-layout="c121"] .entry > .disp {
+1274:  .game[data-layout="c121"] .entry > .disp > * {
+2446:      account = { name: v.name || u.displayName || u.email.split("@")[0], guests: v.guests || {} };
+5021:  const boxes = [...app.querySelectorAll(".game .scorebox.lt, .game .scorebox.lt2")].filter(sb=>getComputedStyle(sb).display==="grid"
+5022:    && (sb.classList.contains("lt") || getComputedStyle(sb.querySelector(":scope > .stk") || sb).display==="contents"));
+=== OVERLAY AND DIALOG CSS ===
+203:.sheet.rules{max-height:85vh;overflow-y:auto}
+204:.sheet.rules ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;line-height:1.45}
+241:.sheet.wide{max-width:680px;max-height:88vh;overflow-y:auto}
+242:.mailview{background:#fff;color:#111;border-radius:8px;padding:12px;overflow-x:auto}
+337:@media (min-width:700px) and (min-height:600px){ .ov .sheet:not(.wide):not(.rules){max-width:440px;transform:scale(1.1)} }
+338:@media (min-width:700px) and (min-height:900px){ .ov .sheet:not(.wide):not(.rules){transform:scale(1.25)} }
+594:.ov{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+595:.sheet{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+596:.sheet h2{margin:0;font-family:var(--display);font-weight:800;font-size:32px;text-wrap:balance;line-height:1.1}
+597:.sheet .bigl{font-family:var(--display);font-weight:700;font-size:22px;color:var(--gold)}
+1647:`body.rp-on .ov{visibility:hidden}
+1888:  const done = match.over && match.over.type==="match";
+2021:  const order = placeOrder(m), done = m.over && m.over.type==="match", o = done ? m.over : {};
+2303:const unfinished = () => !!match && !(match.over && match.over.type==="match") && !online;
+2622:  const resumable = match && !(match.over && match.over.type==="match") && !online;
+2947:const botFree = () => screen==="game" && match && !match.over && !dialog && !pending && !ddAsk && !match.cork && !online && isBotTurn();
+2964:    if(match.over || botKeyNow()!==key){ botStop(); render(); return; }
+2999:  if(screen!=="game" || !match || match.over || online || !isBotTurn()) return;
+3044:  if(!match || match.over || match.leg.phase!=="play") return;
+3130:    match.over = { type:"match", winner:winners[0], tie: winners.length>1 ? winners : null, legScore: match.players.map(p=>p.legs), darts:P[winners[0]].darts };
+3144:  return screen==="game" && match && !match.over && !match.cork && !dialog && !pending && !coAsk && !ddAsk && !halveBusy && !isBotTurn() && isMyTurn() && !!reverseKind();
+3174:  if(!match || match.over) return;
+3217:  if(!match || match.over) return;
+3263:  if(!match || match.over) return;
+3303:  match.over = { type:"match", winner:winners[0], tie: winners.length>1 ? winners : null, legScore: match.players.map(p=>p.legs), darts: L.p[winners[0]].darts };
+3335:  if(!match || match.over) return;
+3410:  if(!match || match.over) return;
+3413:  while(match.cur===who && match.turn.length<3 && !match.over){ const before = match.turn.length; rgDart(0,0); if(match.turn.length===before) break; }
+3414:  if(match.over || match.cur!==who || !match.turn.length) return;
+3418:  if(!match || match.over) return;
+3442:  match.over = { type:"match", winner:winners[0], tie: winners.length>1 ? winners : null, legScore: match.players.map(p=>p.legs), darts:P[winners[0]].darts, instant:!!instant };
+3466:  if(!match || match.over) return;
+3468:  while(match.cur===who && match.turn.length<3 && !match.over){ const before = match.turn.length; fn(0,1); if(match.turn.length===before) break; }
+3469:  if(match.over || match.cur!==who || !match.turn.length) return;
+3517:    if(screen==="game" && match && !match.over){
+3526:    } else o.line = match && match.over ? "Game over" : "No game running";
+3551:  if(screen!=="game" || !match || match.over){ msg("Camera darts arrived, but no game is running"); return; }
+3559:  const rest = fn => { if(!match.over && match.cur===who) fn(); save(); render(); };
+3589:    for(const d of ds){ if(match.over || match.cur!==who) break; killerDart(d.n, d.m||1); }
+3604:      if(match.over || match.cur!==who) break;
+3612:  for(const d of ds){ if(match.over || match.cur!==who) break; throwDart(d.n, d.m||1); }   // cricket, cut-throat
+3645:  match.over = result; match.turn = []; match.turnMarks = 0;
+3649:  if(!match.over || match.over.type==="match") return;
+3651:  if(match.over.type==="set"){ match.setNo++; match.legNo = 1; } else match.legNo++;
+3652:  const n = match.players.length, ls = match.opts.legStart || "alt", lw = match.over.tie ? null : match.over.winner;
+3662:  match.leg = newLeg(); match.over = null; match.turn = []; match.turnMarks = 0;
+3682:  match.leg = newLeg(); match.over = null; match.turn = []; match.turnMarks = 0;
+3688:  const pl = match.players[i], P = match.leg.p[i], live = !match.over;
+3869:  const s = settings, resumable = match && !(match.over && match.over.type==="match");
+3998:  const pl = match.players[i], active = i===match.cur && !match.over;
+4003:    ${modern?`<div class="gp-turn">${match.over?(match.over.type==="match"?"FINISHED":match.over.type==="set"?"SET COMPLETE":"LEG COMPLETE"):active?"● THROWING":"WAITING"}</div>`:""}<div class="scorebox${(match.game==="halveit" || isRG(match.game)) ? " lt" : !isCO(match.game) ? " lt2" : ""}"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${modern&&is01(match.game)?`<small class="gp-stat">AVG</small>`:""}${avgText(i)}</span><span>${modern&&is01(match.game)?`<small class="gp-stat">LEGS</small>`:""}${pl.legs}</span>${setsLine}`}</div>
+4015:    const cur = !match.over && L.p[match.cur].hist.length===r;
+4018:      if(r===q.hist.length && !q.out) return `<td class="${i===match.cur&&!match.over?"now":""}">${q.target}<small>${q.left<q.target ? `${q.left} left · ` : ""}${q.used}/${coMaxDarts(g)} darts</small></td>`;
+4021:  const endBtn = g==="c121" && !match.over ? `<div style="text-align:center;padding:10px"><button type="button" class="ghost small" data-act="coEnd">End game</button></div>` : "";
+4022:  return `${bigTarget()}<table class="ht co"><tr><th class="rt">#</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>${body}</table>${endBtn}`;
+4025:  const g = match.game, P = match.leg.p[match.cur], dis = match.over ? "disabled" : "";
+4026:  const co = !match.over && prefs.hints ? checkout(P.left,3,true) : null;
+4071:      rows += `<tr${prefs.keypadStyle!=="classic"&&!match.over&&r===rounds-1?' class="gp-current"':""}>${as}${al}<td class="rn">${r+1}</td>${bs}${bl}</tr>`;
+4078:    rows += `<tr${modern&&!match.over&&r===rounds-1?' class="gp-current"':""}><td class="rn">${r+1}</td>${per.map(a=>{ const e=a[r]; if(!e) return "<td></td>";
+4088:  const dis = match.over ? "disabled" : "";
+4097:    const tm = i => i===match.cur && !match.over && turnHits[t] ? `<span class="tm">${turnHits[t]}</span>` : `<span class="tm"></span>`;
+4305:  const o = match.over, w = match.players[o.winner] ? match.players[o.winner].name : "";
+4376:  const n = (match.tlog||[]).length, overKey = match.over ? `${match.setNo}.${match.legNo}.${match.over.type}` : "";
+4380:  const matchEnd = overKey && overKey!==prev.overKey && match.over.type==="match" && !match.over.tie && match.players.length>1 && match.game!=="killer";
+4381:  const legEnd = overKey && overKey!==prev.overKey && !matchEnd;
+4412:      if(matchEnd) cand.push({ id:"winner", payload:{ player: name(match.over.winner) } });
+4413:      else if(legEnd && !fresh.some(e=>e.co) && (isCricket(match.game) || is01(match.game))) cand.push({ id:"game", payload:{ player: name(match.over.winner) } });
+4469:  const overKey = match.over ? `${match.setNo}.${match.legNo}.${match.over.type}.${match.over.winner}` : "";
+4475:  if(overKey && overKey!==prev.overKey) said.push(overText());
+4476:  else if(!match.over && is01(match.game) && (now.cur!==prev.cur || now.leg!==prev.leg)){
+4645:  const dis = match.over ? "disabled" : "";
+4663:  const dis = match.over ? "disabled" : "";
+4674:    const o = match.over || {}, wins = o.tie ? o.tie : [o.winner];
+4687:    ${match.game==="c121" && !match.over ? `<button type="button" class="secondary" data-act="coEnd">End game now (keeps the result)</button>` : ""}
+4688:    ${!online && !(match.over && match.over.type==="match") ? `<button type="button" class="secondary" data-act="abandon">End match without finishing</button>` : ""}
+4713:  const o = match.over; if(!o) return "";
+4759:  const dis = match.over ? "disabled" : "";
+4761:    const p = L.p[i], pl = match.players[i], active = i===match.cur && !match.over;
+4763:    const danger = !picking && !match.over && !p.out && p.lives===0 && p.turns>0 && L.p.some((q,j)=>j!==i && !q.out && q.lives===max);
+4796:  if(!match || match.over) return "";
+4835:  const head = `<tr><th class="rt">Target</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>`;
+4837:    const cur = r===L.round && !match.over;
+4849:  const t = halveTarget(), dis = match.over ? "disabled" : "";
+4851:  if(!match.over && t==="CHOICE" && !match.choice){
+4904:      const P = L.p[i], on = i===match.cur && !match.over;
+4910:  const head = `<tr><th class="rt">${g==="golf"?"Hole":g==="baseball"?"Inning":"Round"}</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>`;
+4912:    const cur = r===L.round && !match.over;
+4924:  const g = match.game, t = rgTarget(), dis = match.over ? "disabled" : "";
+5014:  if(prefs.keypadStyle!=="classic"&&prefs.anim&&!prefs.animReduced&&previousActive!==undefined&&previousActive!==String(match.cur)&&!match.over){app.querySelector(".game .side.active")?.classList.add("gp-enter");}
+5055:          (match.tlog||[]).length, hist.length, match.over ? 1 : 0].join("|");
+5160:    if(online && !match.over && !isMyTurn()){
+5213:  if(screen==="game" && (prefs.sound || prefs.vibrate) && b.closest(".dock,.board,.cg,.ov")) tapFeedback();
+5237:    } else if(!free.includes(d.act) && !match.over && !isMyTurn()){ msg(`It's ${match.players[match.cur].name}'s turn`); return; }
+5396:  if(!totalEntry || match.over || pending) return;
+=== COMPLETED GAME DIALOG ===
+function renderOverlay(){
+  const so = sessionOverlay(); if(so) return so;
+  if(dialog==="rules") return rulesOverlay(match.game, match.opts);
+  if(dialog==="rematch"){
+    const o = match.over || {}, wins = o.tie ? o.tie : [o.winner];
+    return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rmh">
+      <h2 id="rmh">Rematch: who throws first?</h2>
+      <div class="claims">${match.players.map((p,i)=>`<button type="button" class="claim" data-act="rematchGo" data-ft="${i}"><span>${esc(p.name)}</span><span class="cs">${wins.includes(i) ? "Won last game" : ""}</span></button>`).join("")}</div>
+      <div class="dchoice" style="grid-template-columns:1fr 1fr"><button type="button" data-act="rematchGo" data-ft="bull" style="font-size:22px">Bull-off</button><button type="button" data-act="rematchGo" data-ft="random" style="font-size:22px">Random</button></div>
+      <button type="button" class="secondary" data-act="closeDlg">Cancel</button></div></div>`;
+  }
+  if(dialog==="share") return onlineOverlay();
+  if(dialog==="quit") return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qh">
+    <h2 id="qh">Menu</h2><div class="hint">Leaving keeps this match saved on this device, so you can resume it from the start screen.</div>
+    <div class="btns"><button type="button" class="secondary" data-act="rules">How to play ${esc(shortName(match.game))}</button>
+    ${profilesOn() && (!online || online.host) ? `<button type="button" class="secondary" data-act="endConfirm">End session &amp; email results</button>` : ""}
+    <button type="button" class="primary" data-act="toSetup">Leave match (resume later)</button>
+    ${match.game==="c121" && !match.over ? `<button type="button" class="secondary" data-act="coEnd">End game now (keeps the result)</button>` : ""}
+    ${!online && !(match.over && match.over.type==="match") ? `<button type="button" class="secondary" data-act="abandon">End match without finishing</button>` : ""}
+    <button type="button" class="secondary" data-act="closeDlg">Keep playing</button></div></div></div>`;
+  if(coAsk) return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="coh">
+    <h2 id="coh">Checked out ${match.leg.p[match.cur].left}! Darts used this visit?</h2>
+    <div class="hint">${match.game==="catch40" ? "Total darts decide the points: 2 = 3 pts, 3 = 2 pts, 4–6 = 1 pt." : "Finish in 3 darts or fewer to make it a banker."}</div>
+    <div class="dchoice">${[1,2,3].map(d=>`<button type="button" data-cofin="${d}" ${coAsk.opts.includes(d)?"":"disabled"}>${d}</button>`).join("")}</div>
+    <button type="button" class="secondary" data-act="cancelCo">Cancel</button></div></div>`;
+  if(pending) return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ph">
+    <h2 id="ph">Game shot! Darts used to check out ${pending.score}?</h2>
+    <div class="dchoice">${[1,2,3].map(d=>`<button type="button" data-fin="${d}" ${pending.opts.includes(d)?"":"disabled"}>${d}</button>`).join("")}</div>
+    <button type="button" class="secondary" data-act="cancelFin">Cancel</button></div></div>`;
+  if(match.cork){
+    const c = match.cork;
+    if(c.stage==="who") return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ckh">
+      <h2 id="ckh">${c.start ? "Throw for the bull" : "Deciding leg: throw for the bull"}</h2>
+      <div class="hint">${c.start ? "Each player throws one dart at the bull. Closest throws first." : "Each player throws one dart at the bull. Closest wins, picks the game and throws first."}</div>
+      <div class="label">Who won the bull?</div>
+      <div class="claims">${match.players.map((p,i)=>`<button type="button" class="claim" data-act="corkWin" data-i="${i}"><span>${esc(p.name)}</span><span class="cs">Won the bull</span></button>`).join("")}</div>
+      ${c.start ? "" : `<button type="button" class="secondary" data-act="undo">Undo</button>`}</div></div>`;
+    return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ckh2">
+      <h2 id="ckh2">${esc(match.players[c.winner].name)}, pick the game</h2>
+      <div class="hint">${esc(match.players[c.winner].name)} throws first in the deciding leg.</div>
+      <div class="dchoice" style="grid-template-columns:1fr 1fr"><button type="button" data-act="corkGame" data-g="501">501</button><button type="button" data-act="corkGame" data-g="cricket">Cricket</button></div>
+      <button type="button" class="secondary" data-act="undo">Back</button></div></div>`;
+  }
+  const o = match.over; if(!o) return "";
+  const w = esc(match.players[o.winner].name), legScore = o.legScore.join("–"), setScore = o.setScore ? o.setScore.join("–") : "";
+  let title, line;
+  if(o.type==="match" && isRG(match.game)){
+    const P = match.leg.p[o.winner], g = match.game;
+    title = o.tie ? `Tie: ${o.tie.map(i=>esc(match.players[i].name)).join(" & ")}` : match.players.length===1 ? `${shortName(g)} complete` : `${w} wins ${esc(shortName(g))}`;
+    line = g==="golf" ? `${P.total} strokes` : isATC(g) ? `Finished in ${P.darts} darts` : g==="bobs" && P.out ? "Everyone dropped below 0" : g==="baseball" ? `${P.total} runs` : `Final score ${P.total}`;
+    if(o.instant) line = `Shanghai on ${rgTarget()}!`;
+  }
+  else if(o.type==="match" && match.game==="halveit"){
+    const best = match.leg.p[o.winner].total;
+    title = o.tie ? `Tie: ${o.tie.map(i=>esc(match.players[i].name)).join(" & ")}` : `${w} wins Halve-It`;
+    line = `Final score ${best}`;
+  }
+  else if(o.type==="match" && match.game==="killer"){ title = `${w} wins Killer`; line = "Last one standing"; }
+  else if(o.type==="match" && isCO(match.game)){
+    const P = match.leg.p[o.winner];
+    title = o.tie ? `Tie: ${o.tie.map(i=>esc(match.players[i].name)).join(" & ")}` : match.players.length===1 ? `${shortName(match.game)} complete` : `${w} wins ${esc(shortName(match.game))}`;
+    line = match.game==="c121" ? `${P.top ? "Made it to 170! · " : ""}Highest checkout ${P.best || "–"} · ${P.fin} of ${P.att} finished${P.banker ? ` · banker ${P.banker}` : ""}` : `${P.pts} of 120 points · ${P.fin} of 40 finished`;
+  }
+  else if(o.type==="match"){ title = `${w} wins the match`; line = match.opts.sets>1 ? `Sets ${setScore}` : `Legs ${legScore}`; }
+  else if(o.type==="set"){ title = `${w} wins set ${match.setNo}`; line = `Legs ${legScore} · Sets ${setScore}`; }
+  else { title = `${w} wins leg ${match.legNo}`; line = `Legs ${legScore}${match.opts.sets>1?` in set ${match.setNo}`:""}`; }
+  const extra = isCO(match.game) && o.type==="match" ? `${match.leg.p[o.winner].darts} darts thrown` : o.checkout ? `Checked out ${o.checkout} · ${o.darts}-dart leg` : match.game==="killer" ? `${o.darts} darts thrown` : match.game==="halveit" ? "After 12 rounds" : isRG(match.game) ? `${match.leg.p[o.winner].darts} darts thrown` : `Won in ${o.darts} darts`;
+  const statLabel = match.game==="c121" ? "Highest" : match.game==="catch40" ? "Points" : is01(match.game) ? "3-dart avg" : match.game==="killer" ? "Lives taken" : match.game==="golf" ? "Strokes" : isATC(match.game) ? "Progress" : match.game==="baseball" ? "Runs" : oneGame(match.game) ? "Score" : "MPR";
+  const kil = oneGame(match.game);
+  const stats = o.type==="match" ? `<table class="stats"><thead><tr><th>Player</th>${match.opts.sets>1?"<th>Sets</th>":""}${kil?"":"<th>Legs</th>"}<th>${statLabel}</th></tr></thead><tbody>
+    ${match.players.map((pl,i)=>`<tr><td>${esc(pl.name)}</td>${match.opts.sets>1?`<td>${pl.sets}</td>`:""}${kil?"":`<td>${pl.legsTotal}</td>`}<td>${avgText(i)}</td></tr>`).join("")}</tbody></table>` : "";
+  const btns = o.type==="match"
+    ? `<button type="button" class="primary" data-act="rematch">Rematch</button>${online ? (online.host ? `<button type="button" class="secondary" data-act="nextGame">Different game</button>` : "") : `<button type="button" class="secondary" data-act="toSetup">New game</button>`}${profilesOn() && (!online || online.host) ? `<button type="button" class="secondary" data-act="endConfirm">End session &amp; email results</button>` : ""}`
+    : `<button type="button" class="primary" data-act="nextLeg">${o.type==="set"?"Start next set":"Next leg"}${match.base==="medley" ? (()=>{ const k = medleyKind(o.type==="set" ? 1 : match.legNo+1); return k==="choice" ? ": bull-off" : k==="501" ? ": 501" : ": Cricket"; })() : ""}</button>`;
+  return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="oh">
+    <h2 id="oh">${title}</h2><div class="bigl">${line}</div><div class="hint">${extra}</div>${stats}
+    <div class="btns">${btns}<button type="button" class="secondary" data-act="undo">Undo last score</button></div></div></div>`;
+}
+const SKULL = `<img class="skull" src="killer-skull.webp" alt="Killer" title="Killer" width="44" height="44" decoding="async">`;   /* animated purple flaming skull (Ryan's killer-skull-purple.webp) */
+function pips(lives, max){
+  return Array.from({length:max},(_,k)=>`<span class="pip ${k<lives?"on":""}"></span>`).join("");
+}
+function dangerHeart(i){
+  const id="dangerHeart"+i;
+  return `<svg class="danger-heart ${!prefs.anim || fxReduced()?"still":""}" viewBox="0 0 48 48" width="44" height="44" role="img" aria-label="In danger: one life remaining"><title>In danger: one life remaining</title><defs><linearGradient id="${id}" x1="0%" y1="0%" x2="70%" y2="100%"><stop stop-color="#ff939d"/><stop offset=".35" stop-color="#ff254b"/><stop offset="1" stop-color="#98001d"/></linearGradient></defs><path d="M24 43C19 37 3 27 3 15C3 2 18 1 24 11C30 1 45 2 45 15C45 27 29 37 24 43Z" fill="url(#${id})" stroke="#ff687a" stroke-width="1.3"/><path d="M5 23H15L19 16 23 31 28 19 31 23H43" stroke="#fff1f2" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M9 15Q9 7 17 9" fill="none" stroke="#ffd0d5" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+}
+=== GAMEPLAY DOCK RENDERING ===
+function renderKillerBoard(){
+  const L = match.leg, max = match.opts.lives, n = match.players.length, picking = L.phase==="pick";
+  const order = [...Array(n).keys()].map(k=>(match.legStarter+k)%n);
+  const dis = match.over ? "disabled" : "";
+  const rows = order.map(i=>{
+    const p = L.p[i], pl = match.players[i], active = i===match.cur && !match.over;
+    const killer = !p.out && p.lives===max;
+    const danger = !picking && !match.over && !p.out && p.lives===0 && p.turns>0 && L.p.some((q,j)=>j!==i && !q.out && q.lives===max);
+    const status = p.out ? `<span class="kchip out">OUT</span>` : (killer ? SKULL : "") + (danger ? dangerHeart(i) : "");
+    const info = `<div class="kinfo"><div class="kname"><span class="knm">${esc(pl.name)}</span> ${status}</div>
+      <div class="ksub">${picking ? "" : `<span class="pips" aria-label="${Math.max(0,p.lives)} of ${max} lives">${pips(p.lives,max)}</span>`}
+      </div></div>`;
+    if(picking) return `<div class="kr ${active?"active":""}" data-ki="${i}">${info}<div class="knum">${p.num===null ? "–" : p.num===25 ? "Bull" : p.num}</div></div>`;
+    const thrower = L.p[match.cur], throwerKiller = thrower.lives===max && !thrower.out;
+    const off = p.out || dis || (i!==match.cur && (!throwerKiller || p.turns===0)) ? "disabled" : "";
+    const bull = p.num===25;
+    return `<div class="kr play ${active?"active":""} ${p.out?"out":""}" data-ki="${i}">${info}
+      <button type="button" class="cmod" data-kn="${p.num}" data-m="2" ${off} aria-label="${bull?"Double bull":"Double "+p.num}">D</button>
+      <button type="button" class="cnum" data-kn="${p.num}" data-m="1" ${off}>${bull?"B":p.num}</button>
+      ${bull ? "<div></div>" : `<button type="button" class="cmod" data-kn="${p.num}" data-m="3" ${off}>T</button>`}</div>`;
+  }).join("");
+  const lasts = order.map(i=>L.p[i].last ? `${esc(match.players[i].name)}: ${esc(L.p[i].last.join(" "))}` : "").filter(Boolean);
+  return `<div class="kl">${rows}</div>${lasts.length?`<div class="hint" style="padding:0 12px 10px;text-align:center">${lasts.join(" · ")}</div>`:""}`;
+}
+function renderKillerDock(){
+  const L = match.leg;
+  if(L.phase==="pick"){
+    const used = L.p.map(q=>q.num);
+    const canReuse = match.lastNums && match.lastNums.length===match.players.length && L.p.every(q=>q.num===null);
+    const keys = [...Array(20).keys()].map(k=>k+1).concat([25]).map(n=>`<button type="button" class="k ${n===25?"bullk":""}" data-pick="${n}" ${used.includes(n)?"disabled":""}>${n===25?"Bull":n}</button>`).join("");
+    return `<div class="dock"><div class="throwing"><span class="tname">${esc(match.players[match.cur].name)}</span> · throw for a number</div><div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+      <div class="disp"><span class="muted">Tap the number hit</span></div>
+      <button type="button" class="miss" data-act="rand">RANDOM</button></div>
+      <div class="pad np">${keys}</div>
+      ${canReuse ? `<button type="button" class="secondary" data-act="reuse">Keep last leg's numbers</button>` : ""}</div>`;
+  }
+  return renderCricketDock();
+}
+/* big "what are we shooting at" banner, readable from the oche */
+function bigTarget(){
+  if(!match || match.over) return "";
+  const g = match.game, name = esc(whoName());
+  const bl = n => n===25 ? "BULL" : String(n);
+  let label = "", val = "", sub = "";
+  if(g==="halveit"){
+    const t = halveTarget(); label = `Round ${match.leg.round+1} of 12`;
+    if(typeof t==="number"){ val = String(t); sub = "Singles, doubles and triples count"; }
+    else if(t==="EVEN"){ val = "EVEN"; sub = "3-dart total must be even"; }
+    else if(t==="ODD"){ val = "ODD"; sub = "3-dart total must be odd"; }
+    else if(t==="TRIPLE"){ val = "TRIPLE"; sub = "Any triple counts"; }
+    else if(t==="DOUBLE"){ val = "DOUBLE"; sub = "Any double counts"; }
+    else if(t==="CHOICE"){ val = match.choice ? bl(match.choice) : "CHOICE"; sub = match.choice ? "Called number" : "Call your number"; }
+    else if(t==="BULL"){ val = "BULL"; sub = "25 or 50"; }
+  } else if(isRG(g)){
+    const t = rgTarget(), r = rgRounds();
+    if(g==="shanghai"){ label = `Round ${roundNo()} of ${r.length}`; val = bl(t); sub = "Single + double + triple = Shanghai"; }
+    else if(g==="baseball"){ label = `Inning ${roundNo()} of 9`; val = bl(t); sub = "Single 1 run · Double 2 · Triple 3"; }
+    else if(g==="golf"){ label = `Hole ${roundNo()} of 9`; val = bl(t); sub = "Double 1 · Triple 2 · Single 3 · Miss 5"; }
+    else if(g==="hammer"){ const k = Math.min(match.leg.round, r.length-1), last = k===r.length-1;
+      label = `Round ${k+1} of ${r.length}${match.hWild[k] ? " · Wild" : ""}`; val = bl(t); sub = last ? "Final round: ×1 · ×3 · ×5" : "Darts score ×1 · ×2 · ×3"; }
+    else if(isATC(g)){ const pos = match.leg.p[match.cur].pos; label = NAMES[g]; val = atcLbl(g, t).toUpperCase();
+      sub = pos+1 < ATC_T.length ? `Then ${atcLbl(g, ATC_T[pos+1])}` : "Last one!"; }
+    else if(g==="jdc"){ const k = Math.min(match.leg.round, r.length-1), pt = jdcPart(k);
+      if(Array.isArray(t)){ const i = Math.min(match.turn.length,2), w = t[i]; label = `Part 2 · Doubles · visit ${k-5} of 7`; val = w===25 ? "D-BULL" : "D"+w;
+        sub = `This visit: ${t.map(x=>x===25?"Bull":"D"+x).join(", ")} (one dart each) · 50 a hit, bull 100`; }
+      else { label = `Part ${pt} · Shanghai ${pt===1?"10–15":"15–20"}`; val = bl(t); sub = "Single + double + triple = +100 bonus"; } }
+    else if(g==="bobs"){ const v = t===25 ? 50 : 2*t; label = `Round ${roundNo()} of ${r.length}`; val = t===25 ? "D-BULL" : "D"+t; sub = `Hits add ${v} · full miss loses ${v}`; }
+    else if(g==="countup"){ label = `Round ${roundNo()} of ${r.length}`; val = "ANY"; sub = "Score as much as you can"; }
+  } else if(isCO(g)){
+    const P = match.leg.p[match.cur], md = coMaxDarts(g);
+    if(g==="c121"){ label = `Attempt ${P.att+1} · target ${P.target} of ${C121_TOP}`; val = String(P.left);
+      sub = `${md - P.used} darts left${P.banker ? ` · 🔒 never below ${P.banker}` : ""} · finish in 3 = banker`; }
+    else { label = `Target ${P.att+1} of 40 · ${P.target}`; val = String(P.left);
+      sub = `${md - P.used} darts left · 2 darts 3 pts · 3 darts 2 · 4–6 darts 1`; }
+  } else return "";
+  return `<div class="bigtarget" aria-live="polite"><div class="bt-label"><b>${name}</b> · ${esc(label)}</div><div class="bt-val">${esc(val)}</div>${sub ? `<div class="bt-sub">${esc(sub)}</div>` : ""}</div>`;
+}
+function renderHalveBoard(){
+  const L = match.leg, n = match.players.length;
+  const head = `<tr><th class="rt">Target</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>`;
+  const rows = HALVE.map((t,r)=>{
+    const cur = r===L.round && !match.over;
+    const cells = L.p.map((p,i)=>{
+      const h = p.hist[r];
+      if(!h) return `<td class="${cur && i===match.cur ? "now" : ""}"></td>`;
+      const tag = h.halved ? `<small class="half">½</small>` : `<small>+${h.score}${h.choice?` <i>(${h.choice===25?"B":h.choice})</i>`:""}</small>`;
+      return `<td>${tag}${h.total}</td>`;
+    }).join("");
+    return `<tr class="${cur?"cur":""} ${r<L.round?"done":""}" ${cur?'id="hcur"':""}><td class="rt">${halveLabel(t)}</td>${cells}</tr>`;
+  }).join("");
+  return `${bigTarget()}<table class="ht">${head}${rows}</table>`;
+}
+function renderHalveDock(){
+  const t = halveTarget(), dis = match.over ? "disabled" : "";
+  const name = esc(whoName());
+  if(!match.over && t==="CHOICE" && !match.choice){
+    const keys = [...Array(20).keys()].map(k=>k+1).concat([25]).map(n=>`<button type="button" class="k ${n===25?"bullk":""}" data-ch="${n}">${n===25?"Bull":n}</button>`).join("");
+    return `<div class="dock"><div class="throwing"><span class="tname">${name}</span>: call your number</div>
+      <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+      <div class="disp"><span class="muted">Choice round</span></div><div></div></div>
+      <div class="pad np">${keys}</div></div>`;
+  }
+  if(t==="EVEN" || t==="ODD"){
+    const q = v=>`<button type="button" class="q" data-score="${v}" ${dis}>${v}</button>`;
+    const k = d=>`<button type="button" class="k" data-digit="${d}" ${dis}>${d}</button>`;
+    const disp = entry ? calcText(entry) : `<span class="muted">Enter 3-dart total</span>`;
+    return `<div class="dock">
+    <div class="throwing"><span class="tname">${name}</span> · <b>${t}</b> · total must be ${t.toLowerCase()}</div>
+    ${calcLine()}<div class="entry"><button type="button" class="back" data-act="back">BACK</button>
+      <div class="disp ${entry?(isCalc(entry)?"typed calcd":"typed"):""}">${disp}</div>
+      ${entry ? `<button type="button" class="miss ent" data-act="enter" ${dis}>ENTER</button>` : `<button type="button" class="miss" data-score="0" ${dis}>MISS</button>`}</div>
+    <div class="pad p3">
+      ${k(1)}${k(2)}${k(3)}${k(4)}${k(5)}${k(6)}${k(7)}${k(8)}${k(9)}
+      ${calcRows(q,k,dis,false)}
+    </div></div>`;
+  }
+  const left = 3 - match.turn.length;
+  const slots = [0,1,2].map(k=>{ const d = match.turn[k];
+    return d ? `<span class="dart ${d.counted?"":"void"}">${dartLabel(d.n,d.m)}</span>` : `<span class="dart empty">${k+1}</span>`; }).join("");
+  const running = match.turn.length ? ` · ${halveScore(match.turn, t, match.choice)||"0"} so far` : "";
+  const btn = (n,m,label,cls="") => `<button type="button" class="k ${cls}" data-hd="${n}" data-hmm="${m}" ${dis}>${label}</button>`;
+  const single = typeof t==="number" ? t : t==="CHOICE" ? match.choice : null;
+  let input;
+  if(single===25 || t==="BULL")
+    input = `<div class="pad big2">${btn(25,1,"Single Bull 25","g")}${btn(25,2,"Double Bull 50","r")}</div>`;
+  else if(single)
+    input = `<div class="pad big3">${btn(single,1,`<small>Single</small>${single}`)}${btn(single,2,`<small>Double</small>D${single}`,"g")}${btn(single,3,`<small>Triple</small>T${single}`,"r")}</div>`;
+  else if(t==="TRIPLE")
+    input = `<div class="pad np">${[...Array(20).keys()].map(k=>btn(k+1,3,"T"+(k+1))).join("")}</div>`;
+  else if(t==="DOUBLE")
+    input = `<div class="pad np">${[...Array(20).keys()].map(k=>btn(k+1,2,"D"+(k+1))).join("")}${btn(25,2,"Bull 50","bullk")}</div>`;
+  else {
+    const keys = [...Array(20).keys()].map(k=>k+1).map(n=>`<button type="button" class="k" data-hd="${n}" ${dis}>${n}</button>`).join("");
+    input = `<div class="mods">${[[1,"Single"],[2,"Double"],[3,"Triple"]].map(([m,l])=>`<button type="button" data-hm="${m}" aria-pressed="${mod===m}">${l}</button>`).join("")}</div>
+    <div class="pad np m${mod}">${keys}<button type="button" class="k bullk" data-hd="25" ${mod===3||dis?"disabled":""}>${mod===2?"Bull 50":"Bull 25"}</button></div>`;
+  }
+  return `<div class="dock">
+    <div class="throwing"><span class="tname">${name}</span> · <b>${modeText()}</b> · ${left} dart${left===1?"":"s"} left${running}</div>
+    <div class="entry"><button type="button" class="back" data-act="undo" ${hist.length?"":"disabled"}>BACK</button>
+      <div class="disp">${slots}</div>
+      <button type="button" class="miss ${match.turn.length>=3?"go":""}" data-act="crest" ${dis}>${match.turn.length?"END<br>TURN":"MISS"}</button></div>
+    ${input}
+  </div>`;
+}
+function renderRGBoard(){
+  const L = match.leg, g = match.game;
+  if(isATC(g)){
+    return `${bigTarget()}<div class="atc">${match.players.map((pl,i)=>{
+      const P = L.p[i], on = i===match.cur && !match.over;
+      return `<div class="pr ${on?"on":""}"><div class="pn">${esc(pl.name)} · ${P.darts} darts</div><div class="chips">${ATC_T.map((t,k)=>
+        `<span class="c ${k<P.pos?"done":k===P.pos?"next":""}">${t===25?"B":t}</span>`).join("")}</div></div>`;
+    }).join("")}</div>`;
+  }
+  const rounds = rgRounds();
+  const head = `<tr><th class="rt">${g==="golf"?"Hole":g==="baseball"?"Inning":"Round"}</th>${match.players.map((pl,i)=>`<th class="${i===match.cur&&!match.over?"on":""}">${esc(pl.name)}</th>`).join("")}</tr>`;
+=== V1.6 CHECKOUT CORRECTION ===
+1250:<style id="small-screen-layout-v1-6">
+1251-
+1252-/* Keep checkout suggestions inside the available space. */
+1253-@media (max-width:699px) and (max-height:680px)
+1254-       and (orientation:portrait) {
+1255-
+1256-  .game[data-layout="c121"] .entry {
+1257-    grid-template-columns:minmax(44px,1fr)
+1258-                          minmax(0,2.5fr)
+1259-                          minmax(44px,1fr);
+1260-  }
+1261-
+1262-  .game[data-layout="c121"] .entry > * {
+1263-    min-width:0;
+1264-    box-sizing:border-box;
+1265-  }
+1266-
+1267-  .game[data-layout="c121"] .entry > .disp {
+1268-    min-width:0;
+1269-    max-width:100%;
+1270-    padding-inline:3px;
+1271-    overflow-wrap:anywhere;
+1272-  }
+1273-
+1274-  .game[data-layout="c121"] .entry > .disp > * {
+1275-    min-width:0;
+1276-    max-width:100%;
+1277-    box-sizing:border-box;
+1278-    overflow-wrap:anywhere;
+1279-  }
+1280-
+1281-  /* Keep history reachable without hiding the target. */
+1282-  .game[data-layout="c121"] .board.bt-free {
+1283-    scroll-padding-top:0;
+1284-  }
+1285-}
+1286-
+1287-</style>
+1288-
+1289-</head>
+1290-<body>
+1291-<!-- STAGING: test banner (pointer-events:none; thin stripe during play so gameplay layout is unchanged) -->
+1292-<style>#stg-banner{position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;background:#ffb300;color:#111;font:700 12px/20px system-ui,sans-serif;text-align:center;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+1293-body:not(.stg-game){padding-top:20px}body.stg-game #stg-banner{height:4px;font-size:0;background:repeating-linear-gradient(45deg,#ffb300 0 8px,#111 8px 16px)}</style>
+1294-<div id="stg-banner" role="note">STAGING · darts-scorer-staging · test data only · email off</div>
+1295-<script>new MutationObserver(()=>document.body.classList.toggle("stg-game",!!document.querySelector("#app .game"))).observe(document.documentElement,{subtree:true,childList:true});</script>
+1296-<div id="app"></div>
+1297-<script>
+1298-/* Killer deaths v2 (Ryan's "killer-deaths-v2", Nov 2026). Same API: Reaper.play(num, deathIndex, getRect), Reaper.count(), Reaper.names(). */
+1299-/* Killer death animations ("Reaper vs. the Numbers") from the Darts Scorer app.
+1300-   Usage: Reaper.play(number 1-20 or 25 for Bull, deathIndex 0-20, () => rowElement.getBoundingClientRect())
+=== DIFF INTEGRITY ===
+ index.html | 527 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 526 insertions(+), 1 deletion(-)
