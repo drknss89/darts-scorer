@@ -150,3 +150,36 @@ Combined registered evidence entries: 121.
 
 Next: G.3D.2 expanded 48-configuration verification.
 No deployment performed.
+
+## Latest checkpoint — R5.06-G.3D.3
+
+Expanded small-screen application verification:
+4272/4272 assertions passed.
+48/48 configurations passed.
+Zero reported JavaScript errors.
+
+Current corrected candidate cumulative runtime:
+4648/4648 assertions.
+
+Cumulative R5 historical passed assertions: 5516.
+Combined R4 and R5 historical passed assertions: 9164.
+Two corrected historical failures remain documented.
+
+All five recovery checkpoints verified.
+
+Evidence register:
+43 original V1.12 entries.
+177 R5 entries.
+220 combined entries.
+
+Owner approved additional release gates:
+G.9 all-display compatibility.
+G.10 physical-device acceptance.
+
+Extended verification now contains ten stages.
+G.1 and G.2 complete; G.3 finalizing.
+
+Next: G.3D.4 final G.3 acceptance, then G.4 online
+multiplayer lifecycle verification.
+
+No application deployment performed.

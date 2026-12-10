@@ -56,3 +56,21 @@ and small-screen V1.12 R5 development.
 Do not duplicate Claude's security work.
 Do not infer security completion.
 No application deployment authorized.
+
+## 2026-12-10 — Updated R5.06 acceptance scope
+
+The expanded small-screen lifecycle and selective
+cancellation suite passed 4272/4272 assertions.
+
+Owner approved G.9 all-display compatibility and G.10
+physical-device acceptance as mandatory release gates.
+
+Do not interpret small-screen runtime results as
+larger-display, physical-device or security acceptance.
+
+All assistants contributing to this project should
+preserve these requirements when preparing subsequent
+corrections, testing plans and deployment proposals.
+
+See ROADMAP.md, DECISION-LOG.md and TESTING-REGISTER.md
+for scope and evidence.

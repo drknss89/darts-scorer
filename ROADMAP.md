@@ -66,3 +66,102 @@ Security reconciliation is deferred, not abandoned.
 ChatGPT continues non-security development.
 
 Next application task: V1.12 R5.
+
+## Owner-approved R5.06 verification expansion — 2026-12-10
+
+The extended verification plan now contains ten stages.
+
+| Stage | Scope | Status |
+|---|---|---|
+| G.1 | Recovery and documentation | Complete |
+| G.2 | Small-screen lifecycle verification | Complete |
+| G.3 | Extended lifecycle and preference races | Finalizing |
+| G.4 | Online multiplayer lifecycle | Pending |
+| G.5 | Halve-It cancellation | Pending |
+| G.6 | Killer compatibility | Pending |
+| G.7 | Preview isolation and sound | Pending |
+| G.8 | Full functional regression | Pending |
+| G.9 | All-display compatibility | Approved, pending |
+| G.10 | Physical-device acceptance | Approved, pending |
+
+### G.9 — All-display compatibility
+
+Required CSS viewport matrix:
+
+| Display class | Viewport |
+|---|---|
+| Small phone portrait | 320x568 |
+| Small phone landscape | 640x360 |
+| Modern phone portrait | 390x844 |
+| Modern phone landscape | 844x390 |
+| Tablet portrait | 800x1280 |
+| Tablet landscape | 1280x800 |
+| Laptop | 1366x768 |
+| Desktop | 1920x1080 |
+| Large desktop / TV | 2560x1440 |
+
+Include all four keypad styles, supported player counts
+from one through eight, and all five text-size settings.
+
+Potential full-factorial gameplay matrix:
+9 viewports x 4 keypad styles x 8 player counts
+x 5 text sizes = 1440 configurations.
+
+Confirm supported combinations before execution.
+Document any unsupported or inapplicable combinations.
+
+Additional coverage:
+- All supported game modes.
+- Theme and custom-color compatibility.
+- Spectator and extended spectator layouts.
+- Scoreboard alignment and text readability.
+- Keypad placement and touch-target sizing.
+- History visibility and scrolling.
+- Animation sizing, positioning and cleanup.
+- Orientation changes and viewport resizing.
+- Long player names and overflow handling.
+- Dialogs, checkout prompts and match transitions.
+- Normal scoring and undo behavior.
+
+Use systematic layout coverage and risk-based functional
+testing. Document exact coverage, exclusions and results.
+
+The 1440 figure is a planning matrix, not an executed
+test count or a promise that every game and theme uses
+every possible combination.
+
+### G.10 — Physical-device acceptance
+
+Include available physical phones, Samsung Galaxy Tab S4,
+laptop/desktop browsers and representative larger displays.
+
+Verify:
+- Portrait and landscape where supported.
+- Touch interaction and keypad usability.
+- Real-device scrolling and rendering.
+- Animation performance and sound.
+- Orientation changes.
+- Online multiplayer and spectator behavior.
+- Installed app/PWA behavior where applicable.
+- Visual quality and user acceptance.
+
+Record actual device, operating system, browser,
+viewport, application revision and observed results.
+
+Any unavailable device class must be explicitly recorded
+and reviewed before release acceptance.
+
+### Release gate
+
+Complete G.8, G.9 and G.10 against the final candidate
+after remaining corrections, not merely an earlier
+passing revision.
+
+Complete outstanding visual acceptance and document
+any unresolved defects.
+
+Do not promote the completed update to shared Staging
+or Live until these requirements have been satisfied
+and owner approval has been obtained.
+
+Security acceptance remains independently required.

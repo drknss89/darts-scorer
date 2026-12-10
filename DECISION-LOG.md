@@ -44,3 +44,25 @@ Global cancellation behavior must remain unchanged.
 
 Halve-It, Killer and settings preview compatibility
 remain separately scheduled work.
+
+## 2026-12-10 — All-display and physical-device release gates
+
+Decision: Approved by owner.
+
+The small-screen correction must not regress gameplay
+or presentation on larger displays.
+
+Add G.9 all-display compatibility and G.10 physical-device
+acceptance to the R5.06 extended verification roadmap.
+
+The existing small-screen test results remain valid
+within their documented coverage.
+
+Require final functional, responsive, visual and physical
+acceptance before promoting the completed update to
+shared Staging or Live.
+
+Isolated test environments may be used for verification
+under the existing deployment approval policy.
+
+Final release remains subject to separate owner approval.

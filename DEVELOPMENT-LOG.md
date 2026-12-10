@@ -400,3 +400,39 @@ Owner approved expansion to all 48 configurations.
 Projected 4272 assertions and 96 screenshots.
 
 No application deployment or branch publication.
+
+## 2026-12-10 — R5.06-G.3D.2 and G.3D.3
+
+Expanded application lifecycle and selective cancellation
+verification completed successfully.
+
+48 unique small-screen configurations.
+89 assertions per configuration.
+4272/4272 assertions passed.
+Zero reported JavaScript errors.
+Emulator exit code 0.
+Runtime 40 minutes 50 seconds.
+
+Both original selective cancellation failures remain
+corrected across the expanded test matrix.
+
+All application checksums and five recovery checkpoints
+verified.
+
+96 screenshots captured.
+PNG headers, dimensions and duplicate hashes audited.
+Visual acceptance remains pending.
+
+99 additional evidence entries registered.
+
+Owner requested clarification of display coverage.
+Confirmed the latest runtime matrix verifies small
+displays only.
+
+Owner approved additional all-display compatibility
+and physical-device acceptance stages G.9 and G.10.
+
+These requirements are mandatory release gates.
+Existing completed stages remain complete.
+
+No application source changes or deployment.

@@ -114,3 +114,26 @@ remain corrected in both representative configurations.
 Expanded 48-configuration verification pending.
 Online lifecycle, Halve-It, Killer, preview isolation,
 sound and full regression remain separate tasks.
+
+## R5.06-G.3D expanded verification
+
+Selective cancellation correction passed all 4272
+assertions across 48 small-screen configurations.
+
+No new functional failures identified in this suite.
+
+Larger-display compatibility is not established by
+these results.
+
+Outstanding acceptance:
+- Online multiplayer lifecycle.
+- Halve-It cancellation.
+- Killer compatibility.
+- Preview isolation and sound.
+- Full functional regression.
+- All-display compatibility.
+- Physical-device testing.
+- Visual acceptance.
+
+Permissive local emulator rules are not security
+acceptance. Security remains a separate workstream.

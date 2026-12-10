@@ -162,3 +162,46 @@ controlled by test instrumentation.
 
 Local emulator gameplay testing is not security,
 physical-device, live online or visual acceptance.
+
+
+## R5.06-G.3D.2 expanded small-screen verification
+
+| Configuration group | Passed | Failed |
+|---|---:|---:|
+| Portrait, 24 configurations | 2136 | 0 |
+| Landscape, 24 configurations | 2136 | 0 |
+| Total, 48 configurations | 4272 | 0 |
+
+89 assertions per configuration.
+Three through eight players.
+Four keypad styles.
+XL text size.
+320x568 portrait and 640x360 landscape.
+
+Runtime: 40 minutes 50 seconds.
+Reported JavaScript errors: 0.
+Emulator exit code: 0.
+
+Screenshot files: 96.
+Unique screenshot hashes: 55.
+Duplicate image files by hash: 41.
+
+PNG headers and dimensions verified.
+Visual inspection remains pending.
+Raw evidence remains local; hashes registered.
+
+Current corrected candidate cumulative assertions:
+4648 passed, 0 failed.
+
+Cumulative R5 development assertions:
+5516 passed, 2 historical failures.
+
+Combined R4 and R5 historical passed assertions:
+9164.
+
+Totals include repeated assertions and different revisions.
+Both historical failures passed after correction.
+
+This suite verifies the tested small-screen configurations
+only. Larger displays, other text sizes, physical devices
+and online multiplayer require separate acceptance.
