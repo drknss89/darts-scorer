@@ -27,3 +27,11 @@ Never merge this branch into application or deployment branches.
 - Existing evidence and backup branches remain preserved.
 
 This repository is public. Publish sanitized information only.
+
+## Detailed development history
+
+- [Small-screen V1.12 history](history/SMALL-SCREEN-V1.12.md)
+- [V1.12 evidence manifest](evidence/V1.12-MANIFEST.tsv)
+
+Evidence manifests identify preserved local files.
+Raw evidence publication requires confidentiality review.

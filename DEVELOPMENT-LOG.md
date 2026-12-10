@@ -64,3 +64,40 @@ Owner approved permanent shared development documentation.
   initiated. Final results will be recorded after verification.
 
 No application source changes or deployments performed.
+
+## 2026-12-10 — Documentation publication verified
+
+DOC-02C.2 completed successfully.
+
+Initial documentation commit:
+daad97d2cdded62eee77d9f0e18f1c2e0ed68fd8
+
+All ten documentation files verified by independent
+fresh clone and SHA-256 checksums.
+
+GitHub issue #6 updated with shared documentation policy.
+Comment ID: 7578021162.
+
+GitHub issue #25 updated with the R4 development checkpoint.
+Comment ID: 7578021642.
+
+DOC-03A.1 completed successfully.
+43 V1.12 local evidence files inventoried and checksummed.
+R4 source, animation engine and recovery copy verified.
+
+DOC-03A.2:
+Detailed V1.12 development history and evidence manifest
+prepared locally for review and publication.
+
+Claude acknowledgment remains pending.
+No application deployment performed.
+
+DOC-03A.2 completed successfully.
+Detailed V1.12 history and 43-file evidence manifest prepared.
+Four documentation changes verified.
+R4 source and recovery copy unchanged.
+
+DOC-03A.3:
+Evidence manifest independently checked against local files.
+Documentation publication initiated.
+Remote verification results to be recorded after completion.
