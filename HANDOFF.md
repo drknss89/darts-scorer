@@ -40,3 +40,19 @@ without coordination and applicable owner approval.
 No Live, Staging or Security deployment authorized here.
 No sensitive evidence publication.
 No application changes in the documentation branch.
+
+## Temporary coordination update - 2026-12-10
+
+Claude unavailable until Friday.
+
+Pending Claude tasks:
+- DOC-03C.2 security reconciliation report.
+- Permanent documentation policy acknowledgment.
+- Confirm remaining security development sequence.
+
+ChatGPT continues the consolidated roadmap
+and small-screen V1.12 R5 development.
+
+Do not duplicate Claude's security work.
+Do not infer security completion.
+No application deployment authorized.

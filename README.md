@@ -37,3 +37,7 @@ Evidence manifests identify preserved local files.
 Raw evidence publication requires confidentiality review.
 
 - [Historical feature milestones](history/FEATURE-MILESTONES.md)
+
+## Consolidated planning
+
+- [Complete feature register](FEATURE-REGISTER.md)

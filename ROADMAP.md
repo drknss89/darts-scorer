@@ -48,3 +48,21 @@ Historical completion and deployment states require reconciliation.
 - Beta labels and settings polish.
 
 Roadmap inclusion is not deployment authorization.
+
+## Consolidated roadmap - 2026-12-10
+
+See [FEATURE-REGISTER.md](FEATURE-REGISTER.md)
+for the consolidated feature and defect register.
+
+Priority groups:
+- P0: Security and release safety.
+- P1: Responsive gameplay and stability.
+- P2: Gameplay and spectator features.
+- P3: Reports, About and support.
+- P4: Publication and future expansion.
+
+Claude is temporarily unavailable until Friday.
+Security reconciliation is deferred, not abandoned.
+ChatGPT continues non-security development.
+
+Next application task: V1.12 R5.

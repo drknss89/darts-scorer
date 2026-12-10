@@ -1,0 +1,210 @@
+# Consolidated feature register
+
+Reconciled: 2026-12-10.
+Owner: Ryan.
+Development collaborators: ChatGPT and Claude.
+
+This register combines repository milestones,
+previous owner approvals and development backlog.
+
+Implemented, tested, merged and deployed are
+distinct statuses. Concept approval does not
+authorize production deployment.
+
+## P0 - Security and infrastructure
+
+| Work item | Status |
+|---|---|
+| Security Hardening V1 | Implemented; final reconciliation pending |
+| Isolated Security Hosting | Historical deployment recorded |
+| Permanent Firebase staging | Established |
+| Credential and service account hardening | Historical checks passed |
+| Environment verification | Historical corrections recorded |
+| Trusted runner verification | Historical testing passed |
+| C1 emulator CI R30 | Merged through PR 17 |
+| Subsequent infrastructure work | Claude reconciliation pending |
+| Production security deployment | Not established |
+| Permanent project documentation | Active |
+
+Security remains Claude's primary workstream.
+DOC-03C.1 repository audit completed.
+DOC-03C.2 through DOC-03C.5 deferred until
+Claude becomes available on Friday.
+
+No security completion or deployment is inferred.
+
+## P1 - Responsive gameplay and stability
+
+Tracking issue: 25.
+
+| Work item | Status |
+|---|---|
+| Small-screen V1 through V1.11 | Feature branch |
+| Multiplayer 01 V1.12 R4 | Local verified checkpoint |
+| Animation lifecycle cancellation | Confirmed defect; next task |
+| Responsive animation title sizing | Confirmed visual issue |
+| Animation text contrast | Confirmed visual issue |
+| Incomplete scoreboard row centering | Pending correction |
+| Crowded portrait history visibility | Pending correction |
+| Classic compact statistics labels | Pending correction |
+| Long player name readability | Pending correction |
+| Clean animation-free visual recapture | Pending |
+| Full R5 regression testing | Pending |
+| Multiplayer Cricket responsive layouts | Pending |
+| Physical phone and tablet acceptance | Pending |
+| Professional Gameplay V2 production integration | Pending |
+| Home screen UI consistency | Approved |
+| Shanghai and Halve-It automatic scrolling | Partial implementation |
+
+R4 acceptance: 48/48 configurations.
+Extended gameplay: 2064/2064.
+Targeted gameplay: 960/960.
+Final animation assertions: 576/576.
+Combined successful assertions: 3648/3648.
+
+Lifecycle diagnostic harness: 50/50.
+Desired lifecycle behavior: 0/5.
+Five stale animation scenarios reproduced.
+
+Only 96 of 384 selected R4 screenshots
+have received visual inspection.
+
+R4 is preserved. R5 has not been implemented.
+No application deployment is authorized.
+
+## P2 - Scoring and gameplay
+
+| Work item | Status |
+|---|---|
+| Interface redesign | Production merge recorded |
+| Tap-to-Set Score V4 | Production merge recorded |
+| Keypad customization V4 | Production merge recorded |
+| Killer Danger Heart V2 | Production merge recorded |
+| Beta labels and settings polish V3 | Production merge recorded |
+| Player lineup retention V4 | Three application branch merges |
+| Rematch lineup retention | Implemented and tested |
+| Suggested checkout route improvements | Implementation reconciliation pending |
+| Handicap options for 01 and Cricket | Design pending |
+| Full game placements | Approved concept |
+| Cricket closed-target retention | Approved concept |
+| Checkout Lives practice improvements | Implementation reconciliation pending |
+| Standardized How to Play | Approved |
+
+### Retained requirements
+
+Player retention is standard behavior, not a setting.
+Preserve names, order, profile associations,
+untracked players and owner exclusion.
+
+Handicap design should offer alternative methods.
+Preserve existing gameplay graphics.
+
+Full placements should continue beyond first place.
+Cricket targets already closed by every participant
+remain closed when first place is determined.
+
+Checkout Lives practice:
+One life regenerated per successful checkout.
+After 170, offer completion or endless continuation.
+
+Suggested checkout routes must remain suitable for
+guest players without known preferred doubles.
+
+Game instructions should be available at the top
+of gameplay and from the home screen.
+
+## P2 - Spectator experience
+
+| Work item | Status |
+|---|---|
+| Simplified TV 01 spectator | Approved design |
+| Extended spectator turn history | Approved design |
+| Circular scoreboard option | Approved design |
+| Leg starter indicator | Approved concept |
+| Full placement spectator integration | Approved concept |
+| Multiplayer Cricket spectator improvements | Pending |
+
+Preserve simplified and extended spectator options.
+Extended mode includes complete turn history.
+
+Circular checkout panels should follow the
+scoreboard curvature.
+
+Leg starter indication must remain distinct from
+the current thrower indication.
+
+## P3 - Reports and statistics
+
+| Work item | Status |
+|---|---|
+| Report data integrity audit | Approved backlog |
+| Modern match summary | Approved prototype |
+| Game detail and player performance | Approved backlog |
+| Match counts and performance analysis | Approved backlog |
+| Expanded game-specific statistics | Approved backlog |
+| Secure interactive web reports | Approved backlog |
+| Summary and detailed email reports | Approved backlog |
+| PDF and CSV exports | Approved backlog |
+| Career statistics integration | Approved backlog |
+
+Audit dart totals, career best leg, scoring buckets
+and untracked checkout attempts before redesign.
+
+The owner approved the report prototype.
+Implementation remains parked pending security work.
+
+## P3 - About and support
+
+| Work item | Status |
+|---|---|
+| Theme-aware About page | Approved |
+| Home footer About link | Approved |
+| Automatic version identification | Approved |
+| Environment identification | Approved |
+| Expandable version history | Approved |
+| Significant-release What's New notices | Approved |
+| Privacy policy and terms | Approved |
+| Data deletion information | Approved |
+| Third-party licenses | Approved |
+| Bug reports and feature suggestions | Approved |
+| Support and FAQ | Approved |
+| Simplified public roadmap | Approved |
+| Play Store rating and sharing | After publication |
+
+Public release history must exclude sensitive
+security implementation information.
+
+Version identification should reflect the actual
+build rather than manually maintained labels.
+
+## P4 - Publication and future expansion
+
+| Work item | Status |
+|---|---|
+| Google Play Store publication | Planned |
+| Premium subscription options | Exploratory |
+| Camera scoring improvements | Future development |
+| Autodarts integration | Future development |
+| Live video integration | Parked |
+
+Publication requires separate owner approval,
+security readiness and physical-device acceptance.
+
+## Development sequence
+
+1. Complete consolidated roadmap publication.
+2. Resume V1.12 R5 animation lifecycle correction.
+3. Correct remaining R5 visual issues.
+4. Recapture clean visual evidence.
+5. Complete multiplayer 01 regression.
+6. Continue multiplayer Cricket responsive work.
+7. Complete physical-device acceptance.
+8. Reconcile Claude's security report when available.
+9. Reconcile remaining feature and release priorities.
+10. Obtain explicit approval before any deployment.
+
+Security reconciliation may proceed in parallel
+when Claude becomes available.
+
+The priority ordering is a planning recommendation.
+It does not supersede owner approvals or dependencies.

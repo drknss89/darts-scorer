@@ -41,3 +41,22 @@ Existing Live, Staging and Security environments remain separate.
 
 Security work is tracked independently in issue #10.
 Its current detailed status requires reconciliation with Claude.
+
+## Checkpoint update - 2026-12-10
+
+Historical feature documentation published and
+independently verified at commit:
+867b8c9236e0e52e1dcd04759c0e444736a89641
+
+DOC-03C.1 security repository audit completed.
+Claude unavailable until Friday.
+
+DOC-03C.2 through DOC-03C.5 deferred.
+Security completion remains unconfirmed.
+
+DOC-04 consolidated roadmap prepared.
+After roadmap publication, resume V1.12 R5
+from the verified R4 lifecycle diagnostic checkpoint.
+
+R4 remains unchanged.
+No application deployment authorized.
