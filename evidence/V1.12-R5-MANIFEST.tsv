@@ -69,3 +69,11 @@ darts-small-screen-v1-12-r5-06g3c4.py	29776	3afca8d23c6058042c098ff29bfccaa8d7e1
 darts-small-screen-v1-12-r5-06g3c4-runtime.log	16515	22fced69c1a3f513d0959d8e99e9b0c42e04cc5bc774d6c519d4fa1f8932c1c3
 darts-small-screen-v1-12-r5-06g3c4-results/320x568-3players-classic-clean.png	46784	a402dfce2601e2b328bc3c1e8d89c68358100afdec6b429ec8f1464e0d8f94e6
 darts-small-screen-v1-12-r5-06g3c4-results/640x360-8players-tournament-clean.png	53267	7cc83351789d1c1306a7fe4af8c91cabe4bcf7d341994230cf5900841a80174f
+darts-small-screen-v1-12-r5-06g3c5.py	45365	81e558cc3affb2a4ee15250df79024d203c8b9f674c9b8387fd4cae4bcd005a1
+darts-small-screen-v1-12-r5-06g3c5-runtime.log	26558	dbc44eb9450249f6c49e5a8d81861a032fedf96d975b5961561e3cfaec13910d
+darts-small-screen-v1-12-r5-06g3c5.log	30561	2960f7cee4f5cdbebec384b05c9da252403c31d04cf74dc96ec598187c0a3f6f
+darts-small-screen-v1-12-r5-06g3c5-passed/SHA256SUMS	245	601c1a98dda5e55a46e6ee46d35e333950ea27f36d749f3eb85d7737eda26e45
+darts-small-screen-v1-12-r5-06g3c5-results/320x568-3players-classic-clean.png	46784	a402dfce2601e2b328bc3c1e8d89c68358100afdec6b429ec8f1464e0d8f94e6
+darts-small-screen-v1-12-r5-06g3c5-results/320x568-3players-classic-selective.png	46784	a402dfce2601e2b328bc3c1e8d89c68358100afdec6b429ec8f1464e0d8f94e6
+darts-small-screen-v1-12-r5-06g3c5-results/640x360-8players-tournament-clean.png	53267	7cc83351789d1c1306a7fe4af8c91cabe4bcf7d341994230cf5900841a80174f
+darts-small-screen-v1-12-r5-06g3c5-results/640x360-8players-tournament-selective.png	53267	7cc83351789d1c1306a7fe4af8c91cabe4bcf7d341994230cf5900841a80174f

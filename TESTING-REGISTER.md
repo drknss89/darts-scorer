@@ -132,3 +132,33 @@ and do not constitute final regression acceptance.
 
 Two new application screenshots captured.
 Physical-device and visual acceptance remain pending.
+
+## R5.06-G.3C.5 extended selective cancellation
+
+| Configuration | Passed | Failed |
+|---|---:|---:|
+| Portrait three-player Classic | 89 | 0 |
+| Landscape eight-player Tournament | 89 | 0 |
+| Total | 178 | 0 |
+
+Original diagnostic assertions: 96.
+Additional assertions: 82.
+JavaScript errors: 0.
+Exit code: 0.
+
+Current corrected candidate cumulative assertions:
+376 passed, 0 failed.
+
+Cumulative R5 development assertions:
+1244 passed, 2 historical failures.
+
+These totals include repeated regression assertions.
+Both historical failures passed after correction.
+
+Mixed queues were deliberately constructed through
+the application engine. Preference handlers used
+synthetic controls and asynchronous delays were
+controlled by test instrumentation.
+
+Local emulator gameplay testing is not security,
+physical-device, live online or visual acceptance.

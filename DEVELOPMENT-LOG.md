@@ -361,3 +361,42 @@ races, expanded configuration verification and full
 regression acceptance.
 
 No application branch publication or deployment.
+
+## 2026-12-10 — R5.06-G.3C.5 and G.3D.1
+
+Extended application selective cancellation diagnostics
+completed successfully.
+
+178/178 assertions passed across two representative
+configurations: 320x568 three-player Classic and
+640x360 eight-player Tournament.
+
+All 96 original diagnostic assertions retained.
+82 additional assertions passed.
+Zero reported JavaScript errors.
+Emulator exit code 0.
+
+Verified:
+- Matching active and queued effects cancelled.
+- Unrelated active effects and queue priority preserved.
+- Cancelled and retained promises settled.
+- Obsolete individual preference requests suppressed.
+- Achievements earned while disabled did not replay.
+- Unrelated preference changes preserved valid requests.
+- Fresh requests remained valid after re-enabling.
+- Scoring and gameplay layout remained functional.
+- Global cancellation remained compatible.
+
+Four screenshots captured; visual review pending.
+
+Manifest audit confirmed both evidence manifests
+follow their respective column headers.
+No formatting correction required.
+
+New verified G.3C.5 recovery checkpoint created.
+All four earlier recovery checkpoints verified.
+
+Owner approved expansion to all 48 configurations.
+Projected 4272 assertions and 96 screenshots.
+
+No application deployment or branch publication.

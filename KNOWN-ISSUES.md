@@ -103,3 +103,14 @@ verification remains pending before final acceptance.
 
 Halve-It cancellation, Killer compatibility, online
 lifecycle and preview isolation remain separate tasks.
+
+## R5.06-G.3C.5 selective cancellation verification
+
+No new defects identified in the 178-assertion suite.
+
+Original individual Maximum cancellation failures
+remain corrected in both representative configurations.
+
+Expanded 48-configuration verification pending.
+Online lifecycle, Halve-It, Killer, preview isolation,
+sound and full regression remain separate tasks.

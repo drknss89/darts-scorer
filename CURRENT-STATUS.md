@@ -132,3 +132,21 @@ Expanded configuration and full regression testing
 remain pending.
 
 No deployment performed.
+
+## Latest checkpoint — R5.06-G.3D.1
+
+G.3C.5 extended application diagnostics passed 178/178.
+All 82 additional assertions passed.
+Zero reported JavaScript errors.
+
+Corrected candidate cumulative runtime assertions:
+376/376 across independent and application suites.
+
+New recovery checkpoint verified.
+Four previous recovery checkpoints preserved.
+
+Evidence manifest audit complete.
+Combined registered evidence entries: 121.
+
+Next: G.3D.2 expanded 48-configuration verification.
+No deployment performed.
