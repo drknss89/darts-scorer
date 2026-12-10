@@ -1462,6 +1462,38 @@ html[data-keypad]:not([data-keypad="classic"]) .game.tapset .side .big:not(.reve
 
 </style>
 
+
+<style id="small-screen-layout-v1-11">
+@media (max-width:699px) and (max-height:680px) and (orientation:portrait) {
+
+  .game .board:has(.bigtarget[data-compact-round]) .ht.halve-history tr.cur td {
+    font-size:calc(18px * var(--ts,1));
+    line-height:1.05;
+    padding-block:2px;
+    vertical-align:middle;
+  }
+
+  .game .board .ht.halve-history tr.cur td.rt {
+    font-size:calc(16px * var(--ts,1));
+    line-height:1.1;
+  }
+
+  .game .board .ht.halve-history tr.cur td:not(.rt):empty::before,
+  .game .board .ht.halve-history tr.cur td:not(.rt):empty::after {
+    content:none;
+    display:none;
+  }
+
+  .game .board .ht.halve-history tr.cur td small {
+    display:inline;
+    font-size:calc(10px * var(--ts,1));
+    line-height:1;
+    margin-right:3px;
+  }
+
+}
+</style>
+
 </head>
 <body>
 <!-- STAGING: test banner (pointer-events:none; thin stripe during play so gameplay layout is unchanged) -->
@@ -5019,7 +5051,7 @@ function renderHalveBoard(){
     }).join("");
     return `<tr class="${cur?"cur":""} ${r<L.round?"done":""}" ${cur?'id="hcur"':""}><td class="rt">${halveLabel(t)}</td>${cells}</tr>`;
   }).join("");
-  return `${bigTarget()}<table class="ht">${head}${rows}</table>`;
+  return `${bigTarget()}<table class="ht halve-history">${head}${rows}</table>`;
 }
 function renderHalveDock(){
   const t = halveTarget(), dis = match.over ? "disabled" : "";
