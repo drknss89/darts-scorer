@@ -165,3 +165,22 @@ or Live until these requirements have been satisfied
 and owner approval has been obtained.
 
 Security acceptance remains independently required.
+
+## R5.06-G.3 acceptance checkpoint
+
+| Stage | Scope | Status |
+|---|---|---|
+| G.1 | Recovery and documentation | Complete |
+| G.2 | Small-screen lifecycle | Complete |
+| G.3 | Extended lifecycle and preference races | Complete |
+| G.4 | Online multiplayer lifecycle | Next |
+| G.5 | Halve-It cancellation | Pending |
+| G.6 | Killer compatibility | Pending |
+| G.7 | Preview isolation and sound | Pending |
+| G.8 | Full functional regression | Pending |
+| G.9 | All-display compatibility | Pending |
+| G.10 | Physical-device acceptance | Pending |
+
+Three of ten extended verification stages complete.
+
+All previously approved release gates remain mandatory.

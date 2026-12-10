@@ -66,3 +66,19 @@ Isolated test environments may be used for verification
 under the existing deployment approval policy.
 
 Final release remains subject to separate owner approval.
+
+## 2026-12-10 — Final G.3 functional acceptance
+
+Decision: Approved by owner.
+
+Accept the corrected local animation lifecycle and
+selective cancellation implementation within the
+verified test scope.
+
+Retain all historical failures, evidence and recovery
+checkpoints.
+
+Proceed next to G.4 online multiplayer verification.
+
+This decision does not waive any remaining release
+acceptance requirement or authorize deployment.

@@ -137,3 +137,24 @@ Outstanding acceptance:
 
 Permissive local emulator rules are not security
 acceptance. Security remains a separate workstream.
+
+## R5.06-G.3 closure
+
+Local animation lifecycle and selective preference
+cancellation corrections accepted for tested scope.
+
+The two historical individual Maximum cancellation
+failures are corrected and remain documented.
+
+Pending release acceptance:
+- G.4 online multiplayer lifecycle.
+- G.5 Halve-It cancellation.
+- G.6 Killer compatibility.
+- G.7 preview isolation and sound.
+- G.8 full functional regression.
+- G.9 all-display compatibility.
+- G.10 physical-device acceptance.
+- Outstanding visual inspection.
+- Independent security acceptance.
+
+G.3 closure does not authorize deployment.

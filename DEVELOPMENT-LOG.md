@@ -436,3 +436,27 @@ These requirements are mandatory release gates.
 Existing completed stages remain complete.
 
 No application source changes or deployment.
+
+## 2026-12-10 — R5.06-G.3D.4
+
+Final G.3 functional acceptance approved by owner.
+
+Reconciled historical test results and corrected
+candidate results.
+
+Verified all registered R5 evidence against recorded
+sizes and SHA-256 checksums.
+
+Verified application candidate and all five recovery
+checkpoints.
+
+G.3 formally closed for its tested functional scope.
+
+Outstanding visual, online multiplayer, special
+animation, preview, sound, larger-display and physical
+device acceptance remains required.
+
+Next stage: G.4 online multiplayer lifecycle.
+
+No new runtime test execution in this documentation
+step. No application source modifications or deployment.

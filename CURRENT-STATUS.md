@@ -183,3 +183,34 @@ Next: G.3D.4 final G.3 acceptance, then G.4 online
 multiplayer lifecycle verification.
 
 No application deployment performed.
+
+## Latest checkpoint — R5.06-G.3D.4
+
+Owner approved final G.3 functional acceptance.
+
+G.3 extended local animation lifecycle and selective
+preference cancellation verification is complete.
+
+Corrected candidate cumulative runtime assertions:
+4648 passed, 0 failed.
+
+Historical R5 development assertions:
+5516 passed, 2 corrected historical failures.
+
+Combined historical R4 and R5 passes: 9164.
+
+All 177 registered R5 evidence files verified locally.
+All five recovery checkpoints verified.
+
+G.1, G.2 and G.3 complete.
+Three of ten extended verification stages complete.
+
+Next: G.4 online multiplayer lifecycle verification.
+
+Visual acceptance remains pending, including review
+of seven configurations with differing screenshot pairs.
+
+All-display and physical-device release gates remain
+mandatory.
+
+No application source changes or deployment.

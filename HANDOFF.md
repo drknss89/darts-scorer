@@ -74,3 +74,28 @@ corrections, testing plans and deployment proposals.
 
 See ROADMAP.md, DECISION-LOG.md and TESTING-REGISTER.md
 for scope and evidence.
+
+## R5.06-G.3 closed — next G.4
+
+Current corrected candidate cumulative runtime:
+4648/4648 passing assertions.
+
+G.3 local lifecycle and selective preference races
+formally accepted within tested scope.
+
+G.4 should verify actual online state synchronization
+using isolated Firebase emulators and multiple browser
+contexts.
+
+Required scenarios include remote undo, remote new
+match, next-leg transitions, session abandonment,
+disconnect/reconnect, delayed state updates, ordinary
+remote scoring and prevention of stale animations.
+
+Preserve valid animations during unrelated state
+updates and prevent obsolete effects from replaying.
+
+Inspect existing online implementation and test
+infrastructure before modifying application source.
+
+No production or shared staging data should be used.

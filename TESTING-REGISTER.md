@@ -205,3 +205,31 @@ Both historical failures passed after correction.
 This suite verifies the tested small-screen configurations
 only. Larger displays, other text sizes, physical devices
 and online multiplayer require separate acceptance.
+
+## R5.06-G.3 final functional acceptance
+
+| Corrected candidate suite | Passed | Failed |
+|---|---:|---:|
+| Independent engine | 102 | 0 |
+| Application regression | 96 | 0 |
+| Mixed queues and preference races | 178 | 0 |
+| Expanded application verification | 4272 | 0 |
+| Total | 4648 | 0 |
+
+Historical R5 totals: 5516 passed, 2 failed.
+Both historical failures corrected and retested.
+
+G.3D.4 is an evidence reconciliation and acceptance
+step, not a new runtime test suite.
+
+Coverage remains limited to the documented local
+browser and emulator configurations.
+
+Screenshot integrity does not establish visual
+acceptance.
+
+The 96 expanded screenshots contain 55 unique hashes
+and 41 duplicate files. Seven configuration pairs
+differ and require visual review.
+
+Preserve all existing evidence and recovery checkpoints.
