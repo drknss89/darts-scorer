@@ -291,3 +291,23 @@ No additional application regression assertions are counted.
 Nine additional evidence artifacts registered.
 No new successful gameplay assertions are claimed.
 Diagnostic success is not multiplayer or security acceptance.
+
+## R5.06-G.4B.2-R3.1
+
+Result: PASS.
+Runtime exit code: 0.
+Reported baseline assertions: 30.
+Page JavaScript errors: 0.
+Independent authenticated browser contexts: 3.
+
+Verified initial match identity, starting scores,
+seat ownership and emulator database consistency.
+
+Three screenshot files passed integrity and dimension checks.
+Visual inspection remains pending.
+
+Historical rules were used only in an isolated emulator.
+This is not hardened security acceptance, physical-device
+acceptance or full online gameplay regression acceptance.
+
+Fourteen new evidence artifacts registered.

@@ -536,3 +536,35 @@ workstream. No repository settings or application environments
 were modified during the review.
 
 Current graphical development remains authorized to continue.
+
+## R5.06-G.4B.2-R3.1 multiplayer baseline
+
+2026-12-10: Isolated multiplayer baseline completed.
+
+The preceding R3 execution stopped during test harness
+initialization. Inspection confirmed incorrect request-body
+handling for an unnecessary database clearing operation.
+
+R3.1 removed that operation and retained a read-only
+empty namespace assertion.
+
+The corrected harness completed successfully with 30
+reported baseline assertions, three independent authenticated
+browser contexts and zero page JavaScript errors.
+
+Application and existing database rule files remained unchanged.
+
+## R5.06-G.4B.2-R3-H documentation recovery
+
+2026-12-10: Initial documentation publication stopped
+during combined evidence verification because the two
+manifest formats were incorrectly assumed to share a
+column order.
+
+The existing documentation updates were preserved.
+Header-aware verification was used to validate both
+manifests and all 258 registered entries.
+
+The failure affected documentation tooling only.
+No multiplayer retesting or application changes were needed.
+The original documentation failure log was preserved locally.

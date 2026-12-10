@@ -146,3 +146,14 @@ migration plan, hosting assessment and rollback procedure.
 
 Detailed security findings must not be published in the
 public documentation repository.
+
+## Isolated multiplayer baseline acceptance
+
+2026-12-10: Owner approved preservation and documentation
+of the successful multiplayer baseline.
+
+Accept R3.1 as initial functional connectivity evidence.
+Do not treat it as security or release acceptance.
+
+Continue with online scoring, turn ownership, spectator
+updates and subsequent animation lifecycle diagnostics.

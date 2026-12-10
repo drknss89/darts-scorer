@@ -272,3 +272,16 @@ Implementation and migration acceptance remain pending.
 
 Current graphical testing resumes at R5.06-G.4B.2-R3-D/E/F/G.
 No application or hosting changes authorized by this entry.
+
+## Online multiplayer baseline checkpoint
+
+R5.06-G.4B.2-R3.1: PASS.
+
+Host, guest and spectator established a shared session.
+Initial gameplay state and seat ownership were consistent.
+
+Thirty baseline assertions are recorded separately from
+the existing corrected gameplay regression totals.
+
+Next: G.4B.3 online scoring and ownership verification.
+Full online lifecycle acceptance remains pending.

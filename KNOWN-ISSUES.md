@@ -209,3 +209,13 @@ It is not evidence of a new graphical regression.
 Legacy functional testing will use the committed historical
 staging rules in a disposable local emulator namespace.
 Integrated security and functional acceptance remains required.
+
+## Multiplayer test harness initialization
+
+R3 initialization failure: resolved in R3.1.
+
+The correction affected only the isolated test harness.
+No new application defect was established by this failure.
+
+Previously identified online lifecycle concerns remain
+subject to targeted runtime testing.

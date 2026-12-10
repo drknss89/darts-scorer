@@ -200,3 +200,17 @@ darts-small-screen-v1-12-r5-06g4b2-r22-results/host-before.png	70992	2c4b8f2b83b
 darts-small-screen-v1-12-r5-06g4b2-r22-results/host-after.png	70992	2c4b8f2b83bd47c63b96d1133ddfdb1f29c941738ac9ac144e57b5d218fe3801
 darts-small-screen-v1-12-r5-06g4b2-r3-inspection.log	74312	60267553a0189358058f2493e7cde0afbfcd143f7e75516a599620b409c3ab9d
 darts-small-screen-v1-12-r5-06g4b2-r3-rules.sha256	406	e552202e05e120376b746e425cd69538fc1fabccb0c2be137909286480643101
+darts-small-screen-v1-12-r5-06g4b2-r3.py	16462	1ae3b270e0833f056dbe486d3754fc0807f3d9146025a85e2af79fefc26c0b9d
+darts-small-screen-v1-12-r5-06g4b2-r3.log	8627	97a53cad47fe5c27426e163a72e5e83d54e945262e2d57fb7ed3feff1b888964
+darts-small-screen-v1-12-r5-06g4b2-r3-runtime.log	3077	f6e74d49feb8af188356a5b902cb61a66a9bd9bd86616e8c1cc571eac4c0de25
+darts-small-screen-v1-12-r5-06g4b2-r3-harness.sha256	119	bc8913e93019520821b1089539f67836eb1aec455db47ae0114e2076dca7aef8
+darts-small-screen-v1-12-r5-06g4b2-r3-runtime.sha256	378	3c06978a8d85e1f1905e17b849d552d49dfa2f61c41e17f3a0c5ab5864a80651
+darts-small-screen-v1-12-r5-06g4b2-r3-failed.sha256	629	bad4e37711ec00507314c24a969ed7c40b71a9abe99e0db1d6ba9562a212387e
+darts-small-screen-v1-12-r5-06g4b2-r31.py	16485	0c7bda4b8187200fa1d34949bbbab55b429bd0ce061fb6b622d418116e1a46eb
+darts-small-screen-v1-12-r5-06g4b2-r31.log	10633	30e8acfb23ce7e42284ec56727a7ca3be60077d1384d241eb8b0c6cb1a7d14e0
+darts-small-screen-v1-12-r5-06g4b2-r31-runtime.log	3935	d04ed866852640c924496a84d75e642f7e08145133f970ade0b67e602b0937d8
+darts-small-screen-v1-12-r5-06g4b2-r31-harness.sha256	120	01793eef211dc4324e4dd80467ccf4376dd5443417547d0441cf7273a6bf7625
+darts-small-screen-v1-12-r5-06g4b2-r31-runtime.sha256	381	5b2a93afe4e179c9ba34e7fd057edbb94765d6c60c85387315556f0a69f8ebeb
+darts-small-screen-v1-12-r5-06g4b2-r31-results/host-baseline.png	100555	50e9d3633f4696b123be455984a6419d280355320da427e863517f5843d58487
+darts-small-screen-v1-12-r5-06g4b2-r31-results/guest-baseline.png	121410	a4f5717aafe42555a4fbccf19c0f0f2dc8a2e42cc4067801e7073cb14a361620
+darts-small-screen-v1-12-r5-06g4b2-r31-results/spectator-baseline.png	221421	62c7583bedc63c79e718d2962552ecbc436c74f44de3d201b4816c618d8bd4bb

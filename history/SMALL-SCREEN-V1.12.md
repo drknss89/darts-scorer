@@ -169,3 +169,14 @@ evidence/small-screen-gameplay-v1
 
 Historical evidence commit at audit:
 16490429c4352d1f000eee72f36b3c8119bd2749
+
+## R5.06-G.4B.2 multiplayer baseline
+
+R3: Test harness initialization blocked.
+R3.1: Successful initial three-browser multiplayer baseline.
+
+Thirty reported baseline assertions passed.
+Three screenshots preserved.
+Application integrity and recovery checkpoints verified.
+
+Online scoring and animation lifecycle tests remain pending.
