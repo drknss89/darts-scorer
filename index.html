@@ -776,6 +776,568 @@ html[data-keypad]:not([data-keypad="classic"]) .game.tapset .side .big:not(.reve
 .mid .mode-stack > .mode-size{visibility:hidden}
 :root:is(:not([data-keypad]),[data-keypad="classic"]) .game.tapset .scorebox > .big:not(.reverse-score)::after{content:"";display:block;height:calc(min(calc(11px * var(--ts,1)),calc(100cqw / 10)) * 1.2 + 2px)}
 </style>
+
+<style id="small-screen-layout-v1">
+
+/* Compact portrait: preserve scoring controls. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game > .board {
+    min-height:44px;
+  }
+
+  .game .dock {
+    gap:3px;
+    padding:4px;
+    margin-bottom:3px;
+  }
+
+  .game .entry,
+  .game .pad {
+    gap:3px;
+  }
+
+  .game .entry > :is(.back,.miss,.disp) {
+    height:44px;
+    min-height:44px;
+  }
+
+  .game .pad:not(.big2):not(.big3):not(.p4) button {
+    height:44px;
+    min-height:44px;
+  }
+
+  .game .roundline {
+    padding-block:3px;
+  }
+
+  .game .hdr {
+    padding-block:2px;
+  }
+}
+
+/* Phone landscape: scoreboard left, scorer right. */
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game {
+    max-width:none;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+    grid-template-rows:auto auto minmax(0,1fr);
+    column-gap:4px;
+    padding-top:4px;
+    overflow-y:auto;
+  }
+
+  .game > .roundline {
+    grid-column:1;
+    grid-row:1;
+    padding-block:2px;
+  }
+
+  .game > .hdr {
+    grid-column:1;
+    grid-row:2;
+    padding-block:2px;
+  }
+
+  .game > .board {
+    grid-column:1;
+    grid-row:3;
+    min-height:0;
+    min-width:0;
+  }
+
+  .game > .bar {
+    grid-column:2;
+    grid-row:1;
+    gap:3px;
+    padding:3px 4px;
+    margin-inline:2px;
+    min-width:0;
+  }
+
+  .game > .dock {
+    grid-column:2;
+    grid-row:2/4;
+    align-self:start;
+    min-width:0;
+    margin:0 2px 3px;
+    padding:3px;
+    gap:3px;
+  }
+
+  .game .entry,
+  .game .pad {
+    gap:3px;
+  }
+
+  .game .entry > :is(.back,.miss,.disp) {
+    height:44px;
+    min-height:44px;
+  }
+
+  .game .pad button {
+    height:44px;
+    min-height:44px;
+    min-width:0;
+  }
+
+  .game .pad .q {
+    font-size:22px;
+  }
+
+  .game .pad .k {
+    font-size:28px;
+  }
+
+  .game .throwing {
+    line-height:1.1;
+  }
+
+  .game .hdr.many {
+    grid-template-columns:repeat(
+      auto-fit,minmax(100px,1fr)
+    );
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-2">
+
+/* Extend existing Cricket touch protection to Classic. */
+:root:is(:not([data-keypad]),[data-keypad="classic"])
+.game .board.fit .cg {
+  flex-shrink:0;
+  gap:3px 6px;
+  padding:4px 8px;
+  min-height:0;
+  grid-template-rows:repeat(7,minmax(44px,1fr)) !important;
+}
+
+:root:is(:not([data-keypad]),[data-keypad="classic"])
+.game .board.fit .cg.many {
+  grid-template-rows:auto repeat(7,minmax(44px,1fr)) !important;
+}
+
+:root:is(:not([data-keypad]),[data-keypad="classic"])
+.game .board.fit .cg :is(.cnum,.cmod) {
+  min-height:44px;
+}
+
+/* Compact 121 Ladder on short portrait screens. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="c121"] > .hdr {
+    padding-block:0;
+    min-height:0;
+    max-height:110px;
+    overflow-y:auto;
+  }
+
+  .game[data-layout="c121"] > .roundline {
+    padding-block:1px;
+  }
+
+  .game[data-layout="c121"] > .dock {
+    padding:3px;
+    gap:2px;
+    margin-bottom:2px;
+  }
+}
+
+/* Recover vertical spacing in landscape 121 Ladder. */
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game[data-layout="c121"] {
+    padding-top:0;
+    grid-template-rows:36px auto minmax(0,1fr);
+  }
+
+  .game[data-layout="c121"] > .bar {
+    padding-block:0;
+  }
+
+  .game[data-layout="c121"] > .dock {
+    gap:2px;
+    padding:2px;
+    margin-bottom:0;
+  }
+
+  .game[data-layout="c121"] .pad,
+  .game[data-layout="c121"] .entry {
+    gap:2px;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-3">
+
+@media (max-width:899px) and (max-height:680px) {
+
+  .game[data-layout="c121"] .bigtarget {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:2px 6px;
+    padding:3px 6px;
+  }
+
+  .game[data-layout="c121"] .bt-label {
+    grid-column:1;
+    font-size:calc(11px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="c121"] .bt-val {
+    grid-column:2;
+    grid-row:1/3;
+    font-size:calc(24px * var(--ts,1));
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .bt-sub {
+    grid-column:1;
+    font-size:calc(10px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="c121"] .scorebox {
+    min-height:0;
+    padding-block:0;
+  }
+
+  .game .pad button.reverse-zero {
+    white-space:nowrap;
+    font-size:calc(13px * var(--ts,1));
+    line-height:1;
+    padding-inline:1px;
+  }
+}
+
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game[data-layout="cricket"] {
+    grid-template-columns:minmax(0,1fr) minmax(180px,34%);
+    grid-template-rows:auto minmax(0,1fr) auto;
+  }
+
+  .game[data-layout="cricket"] > .hdr {
+    grid-column:1/-1;
+    grid-row:1;
+  }
+
+  .game[data-layout="cricket"] > .board {
+    grid-column:1;
+    grid-row:2/4;
+  }
+
+  .game[data-layout="cricket"] > .bar {
+    grid-column:2;
+    grid-row:2;
+    align-self:start;
+  }
+
+  .game[data-layout="cricket"] > .dock {
+    grid-column:2;
+    grid-row:3;
+    align-self:end;
+  }
+
+  .game[data-layout="cricket"] .nmbar {
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.1;
+  }
+
+  .game[data-layout="cricket"] .scorebox {
+    min-height:0;
+    padding-block:0;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-4">
+
+/* Compact 121 Ladder portrait scoreboard. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="c121"] .nmbar {
+    font-size:calc(16px * var(--ts,1));
+    line-height:1.2;
+    padding-block:1px;
+  }
+
+  .game[data-layout="c121"] .scorebox > .big {
+    font-size:calc(38px * var(--ts,1));
+    line-height:1;
+  }
+
+  .game[data-layout="c121"] .scorebox {
+    min-height:0;
+    padding-block:0;
+    gap:2px;
+  }
+
+  .game[data-layout="c121"] .throwing {
+    font-size:calc(11px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="c121"] .throwing .tname {
+    font-size:inherit;
+  }
+
+  .game[data-layout="c121"] .calcline {
+    font-size:calc(10px * var(--ts,1));
+    line-height:1.1;
+    padding-block:0;
+  }
+}
+
+/* Full-height Cricket board in landscape. */
+@media (min-width:560px) and (max-width:899px)
+       and (max-height:500px)
+       and (orientation:landscape) {
+
+  .game[data-layout="cricket"] {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto minmax(0,1fr);
+    column-gap:4px;
+  }
+
+  .game[data-layout="cricket"] > .roundline {
+    grid-column:2;
+    grid-row:1;
+  }
+
+  .game[data-layout="cricket"] > .hdr {
+    grid-column:2;
+    grid-row:2;
+    min-width:0;
+  }
+
+  .game[data-layout="cricket"] > .board {
+    grid-column:1;
+    grid-row:1/5;
+    min-height:0;
+  }
+
+  .game[data-layout="cricket"] > .bar {
+    grid-column:2;
+    grid-row:3;
+    align-self:start;
+  }
+
+  .game[data-layout="cricket"] > .dock {
+    grid-column:2;
+    grid-row:4;
+    align-self:end;
+  }
+
+  .game[data-layout="cricket"] .nmbar {
+    font-size:calc(18px * var(--ts,1));
+    line-height:1.15;
+  }
+
+  .game[data-layout="cricket"] .board.fit .cg {
+    padding-block:2px;
+    row-gap:2px;
+  }
+
+  .game[data-layout="cricket"] .entry {
+    grid-template-columns:minmax(44px,1fr)
+                          minmax(0,2.2fr)
+                          minmax(44px,1fr);
+  }
+
+  .game[data-layout="cricket"] .entry > * {
+    min-width:0;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-5">
+
+/* Restore the original adaptive sticky target behavior. */
+.game[data-layout="c121"] .board:not(.bt-free) .bigtarget {
+  position:sticky;
+  top:0;
+}
+
+.game[data-layout="c121"] .board.bt-free .bigtarget {
+  position:relative;
+}
+
+/* Compact 121 portrait without shrinking scoring buttons. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  html[data-keypad] .game[data-layout="c121"] > .hdr {
+    padding-block:0;
+    gap:0;
+    max-height:none;
+    overflow:visible;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .nmbar {
+    font-size:calc(14px * var(--ts,1));
+    line-height:1.2;
+    padding-block:1px;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .scorebox {
+    min-height:0;
+    padding-block:0;
+    gap:0;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .scorebox > .big {
+    font-size:calc(30px * var(--ts,1));
+    line-height:1;
+  }
+
+  html[data-keypad] .game[data-layout="c121"] .scorebox > .stk {
+    padding-block:0;
+    min-height:0;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .calcline.reverse-hint,
+  .game[data-layout="c121"] .calcline.reverse-expression {
+    height:calc(17px * var(--ts,1));
+    padding:0 2px;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .dock .throwing {
+    margin:0;
+    padding:0;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .board .ht.co td {
+    padding-block:2px;
+    line-height:1.1;
+  }
+
+  .game[data-layout="c121"] .board .ht.co th {
+    padding-block:2px;
+    line-height:1.1;
+  }
+
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-6">
+
+/* Keep checkout suggestions inside the available space. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="c121"] .entry {
+    grid-template-columns:minmax(44px,1fr)
+                          minmax(0,2.5fr)
+                          minmax(44px,1fr);
+  }
+
+  .game[data-layout="c121"] .entry > * {
+    min-width:0;
+    box-sizing:border-box;
+  }
+
+  .game[data-layout="c121"] .entry > .disp {
+    min-width:0;
+    max-width:100%;
+    padding-inline:3px;
+    overflow-wrap:anywhere;
+  }
+
+  .game[data-layout="c121"] .entry > .disp > * {
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+    overflow-wrap:anywhere;
+  }
+
+  /* Keep history reachable without hiding the target. */
+  .game[data-layout="c121"] .board.bt-free {
+    scroll-padding-top:0;
+  }
+}
+
+</style>
+
+
+<style id="small-screen-layout-v1-7">
+
+/* Keep longer checkout suggestions inside the score display. */
+@media (max-width:699px) and (max-height:680px)
+       and (orientation:portrait) {
+
+  .game[data-layout="standard"] .entry:has(> .disp.co) {
+    grid-template-columns:minmax(44px,1fr)
+                          minmax(0,2.5fr)
+                          minmax(44px,1fr);
+  }
+
+  .game[data-layout="standard"] .entry:has(> .disp.co) > * {
+    min-width:0;
+    box-sizing:border-box;
+  }
+
+  .game[data-layout="standard"] .entry > .disp.co {
+    min-width:0;
+    max-width:100%;
+    padding-inline:3px;
+    overflow-wrap:anywhere;
+  }
+
+  .game[data-layout="standard"] .entry > .disp.co > * {
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+    overflow-wrap:anywhere;
+  }
+}
+
+/* Keep standard dialogs accessible on compact screens. */
+@media (max-width:899px) and (max-height:680px) {
+
+  .ov > .sheet:not(.wide):not(.rules) {
+    box-sizing:border-box;
+    min-height:0;
+    max-height:calc(100dvh - 32px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .ov > .sheet:not(.wide):not(.rules) > * {
+    flex-shrink:0;
+  }
+}
+
+</style>
+
 </head>
 <body>
 <!-- STAGING: test banner (pointer-events:none; thin stripe during play so gameplay layout is unchanged) -->
@@ -4498,7 +5060,7 @@ function renderGame(){
   const oldBoard = document.getElementById("board"), keepTop = oldBoard ? oldBoard.scrollTop : 0;
   const x01 = is01(match.game), kil = match.game==="killer", hv = match.game==="halveit", rg = isRG(match.game), cog = isCO(match.game);
   const tapset = x01 || hv || match.game==="countup";   /* games whose active card can show the tap-to-set hint */
-  app.innerHTML = `<div class="game${tapset ? " tapset" : ""}">${kil ? `<div class="roundline"><span>${L_round()}</span><span class="mode">${modeText()}</span></div>` : renderHeader()}
+  app.innerHTML = `<div class="game${tapset ? " tapset" : ""}" data-layout="${isCricket(match.game) ? "cricket" : match.game==="c121" ? "c121" : "standard"}">${kil ? `<div class="roundline"><span>${L_round()}</span><span class="mode">${modeText()}</span></div>` : renderHeader()}
     <div class="board ${isCricket(match.game) ? "fit" : ""}" id="board">${cog ? renderCOBoard() : x01 ? render01Board() : kil ? renderKillerBoard() : hv ? renderHalveBoard() : rg ? renderRGBoard() : renderCricketBoard()}</div>
     ${renderBar()}${cog ? renderCODock() : x01 ? render01Dock() : kil ? renderKillerDock() : hv ? renderHalveDock() : rg ? renderRGDock() : renderCricketDock()}</div>${renderOverlay()}`;
   if(prefs.keypadStyle!=="classic"&&prefs.anim&&!prefs.animReduced&&previousActive!==undefined&&previousActive!==String(match.cur)&&!match.over){app.querySelector(".game .side.active")?.classList.add("gp-enter");}
@@ -4572,6 +5134,21 @@ function syncBoard(force){
 /* Scroll the board by the least amount that shows `c` (and the row after it, when withNext and there is room) in the
    board's unobstructed area. */
 function boardReveal(c, withNext){
+  const compactCheckoutBoard =
+    document.querySelector(
+      '.game[data-layout="c121"] .board.bt-free'
+    );
+
+  if (
+    compactCheckoutBoard &&
+    window.innerWidth < 700 &&
+    window.innerHeight <= 680 &&
+    window.innerHeight > window.innerWidth
+  ) {
+    compactCheckoutBoard.scrollTop = 0;
+    return;
+  }
+
   const b = document.getElementById("board"); if(!b || !c || !b.contains(c)) return;
   const g = app.querySelector(".game"), zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;
   const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
