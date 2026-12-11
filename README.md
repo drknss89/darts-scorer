@@ -55,3 +55,6 @@ Raw evidence publication requires confidentiality review.
 
 ## Management assurance
 [Management Assurance Register](MANAGEMENT-ASSURANCE.md) — candidate tracking, test accounting, environment and compatibility matrices, release readiness and audit controls.
+
+## App management proposals
+[DartFusion subscription and ecosystem proposal](PREMIUM-PROPOSAL.md) — REL-04 / FUT-04.
