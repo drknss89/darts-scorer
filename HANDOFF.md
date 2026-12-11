@@ -209,3 +209,6 @@ Preserve C.2 first mixed harness/runtime/screenshot manifests. Next reverse mixe
 
 ## 2026-12-11 — G.4C.5-C.2-F.8-B evidence registration
 Preserve R2 harness/runtime/screenshot manifests and F8 failure evidence. Next identical-effect cancellation: genuine active and queued Maximum on all three clients, disable only spectator Maximum, verify both local jobs settle, active abort and queued never renders, remote completion, unchanged generation, fresh suppression/re-enable and no stale replay. Inspect existing harness before deriving; verify emulator identity and use disposable local historical rules only. No shared rules changes or deployment. Spectator disabled/re-enabled screenshot difference retained for visual review.
+
+## 2026-12-11 — G.4C.5-C.2-G.4 evidence registration
+Preserve identical-effect harness/runtime/screenshot manifests and all prior evidence. C.2 tested selective scenarios complete. Next G.4C.5-D inspect local revision/listener/write paths and existing tests before deriving isolated revision/concurrent-write diagnostics. Coordinate UI-01/ANIM-01 and security owners; distinguish legacy protocol findings from hardened integration. No shared rules changes or deployment. Leave two empty untracked files untouched. Visual and physical acceptance pending.
