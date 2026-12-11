@@ -1,5 +1,13 @@
 # Current Project Status
 
+## Authoritative current summary — 2026-12-10
+
+Canonical documented checkpoint: R5.06-G.4B.3 PASS; G.4C next; 3/10 major gates complete. G.4C.3 is reported locally, not independently reconciled; verify raw evidence and candidate before G.4C.4. Recorded totals: 4,818 corrected successful assertion executions, 9,334 historical successes, 301 evidence entries, six recovery checkpoints. Security reconciliation, served builds, integrated hardened regression, visual and physical acceptance remain pending. No release authorized. See MANAGEMENT-ASSURANCE.md.
+
+## Historical checkpoint archive
+
+All entries below are chronological historical records, not independent current instructions. Later accepted evidence supersedes earlier status statements.
+
 Checkpoint: 2026-12-10.
 
 ## Active work
