@@ -200,3 +200,6 @@ Graphics/UI UI-01 leads with Gameplay ANIM-01 coordination. C.2/C.3 evidence rec
 
 ## 2026-12-11 — G.4C.4-H.2 evidence registration
 G.4C.4 runtime and evidence accounting complete. Preserve candidate, harness, runtime and screenshot manifests, six recovery points and failed preparation evidence. Next reconcile remaining G.4 scenarios (default-speed queue behavior, selective cancellation, revision ordering, concurrent writes, reconnect and session termination) against existing coverage before preparing separate diagnostics. Coordinate UI-01 with ANIM-01; no shared environment changes or deployment. Local emulator shutdown still to be verified; visual and hardened integration acceptance pending.
+
+## 2026-12-11 — G.4C.5-C.1-C-R1 evidence registration
+C.1 complete; preserve normal-speed harness, runtime and screenshot manifests, six recovery points and failed reconciliation evidence. Next C.2 inspect selective preference handler and existing harness; distinguish in-flight selective cancellation from settings navigation/global invalidation and device-specific preferences. Use real scoring events and isolated local emulator only; verify process identity before reuse or shutdown. Coordinate UI-01/ANIM-01 and security owners for remaining synchronization concerns. No shared rules changes or deployment; visual, physical and hardened acceptance pending.
