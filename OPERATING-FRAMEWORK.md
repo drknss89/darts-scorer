@@ -44,3 +44,6 @@ Triage security and data integrity first, then regressions and usability; mainta
 
 ## Documentation checks
 Weekly audit is read-only; compare dashboard, roadmap, handoff, issues, PRs and release/test evidence. Flag inconsistencies rather than silently rewriting. Automated CI enforcement is not enabled by this document and requires separate review.
+
+## Assurance extension — owner approved 2026-12-10
+Apply [Management Assurance Register](MANAGEMENT-ASSURANCE.md) for test accounting, candidate tracking, environment compatibility, PR review, first-release scope, sensitivity review and weekly ownership reconciliation. No gate waived.
