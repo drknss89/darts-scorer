@@ -696,3 +696,6 @@ Owner-returned runtime exit 1, capture exit 0. Isolation, historical rules, thre
 
 ## 2026-12-11 — G.4C.5-C.2-F.3 preparation failure
 Owner-returned exit 1. Initial app and historical manifests passed; six exclusive paths absent. Assistant replacement guard incorrectly expected wait_scores([81,321],1,9) once; it occurs twice (visit 9 and undo restoration). Failure before harness writes; final integrity checks not reached. Correct both occurrences with explicit count two, preserve failed evidence, recheck all manifests. No application changes or deployment; canonical totals unchanged.
+
+## 2026-12-11 — G.4C.5-C.2-F.3-R1 corrected preparation PASS
+Owner-returned exit 0. All 16 replacement count guards and 18 substitutions passed; no stale expectations, AST/compile and safety guards passed. Corrected scoring sequence independently checked, final 61/81 and undo restoration 61/261. New harness SHA256 35e1783290908df7ae37dcb68bdc29dc096be7610bf66aa72a37a077de100708. Application 3/3, prior successful runtime 3/3, screenshots 15/15 and failed runtime 3/3 verified before/after; three failed-run PNG hashes inventoried. Expected working tree status. Next isolated R1 runtime; timing and zero-only input behavior remain unverified. No application edits or deployment; canonical totals unchanged.
