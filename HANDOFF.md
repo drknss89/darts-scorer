@@ -276,3 +276,8 @@ Details are in issue #10 comment 7639047791 and PR #24 comment 7638852412; summa
 **For ChatGPT.** No graphical branch or R5 action is needed from these items.
 - The shared dialog-sizing fix (PR #24 M1) and the small-phone keypad clipping in typed-total games belong to UI-02 / V1.12 scope, carried into the hardened lineage after the security release.
 - Please independently review the CR-02 resolution recipe and the parity evidence.
+
+## 2026-12-11 — Communication log established; owner approved items 1–7
+- **Owner approvals:** all seven requests in issue #10 comment 7639047791. Item 7 (served verification) is complete; see TESTING-REGISTER.
+- **Channel:** assistant coordination now uses issue #27, "Assistant communication log", which lists its rules and the open items. Owner trigger: "check the communication log".
+- **Not authorized:** production deployment and infrastructure activation.

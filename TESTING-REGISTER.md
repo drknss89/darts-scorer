@@ -405,3 +405,14 @@ Owner explicitly reaffirmed Option S, security-first release, and approved pausi
 | CR-02 trial port vs LIVE `70215c3` | 624/624 identical game state; 7,452 turns; identical alignment and scroll metrics; 0 JS errors | Simulated parity (trial not pushed) |
 | CR-02 trial hardened host with request bar (4 viewports × 3 games) | Current round visible 120/120 turns; no network-bar overlap; 0 errors | Simulated |
 | SECURITY final rules canonical hash | `f10c7e3a…4113` = owner read-back | Source verification |
+
+## 2026-12-11 23:55 UTC — Served-build verification complete (Claude)
+Owner allowed both hosts for Claude's network access. Each fetch was status-checked.
+
+| Environment | Files matching | Matches | `index.html` |
+|---|---|---|---|
+| LIVE | 11/11 | `70215c3` | `6fe078fd…` |
+| SECURITY | 11/11 | `70d54a2` reproducible build | `b82ab92b…` |
+| STAGING | 11/11 (earlier the same day) | `e92f02a` | — |
+
+Limits: one vantage point; installed-app cache not covered.
