@@ -732,3 +732,6 @@ Owner-returned runtime/capture/execution exit 0. Base 3185ee16a3dd5b40b8fa81034e
 
 ## 2026-12-11 — G.4C.5-C.2-G.4 evidence registration
 Owner-returned G.4 reconciliation exit 0. App and historical manifests before/after, six recovery manifests (17 files), six candidate comparisons, 170 hard and one desired pass independently reconciled, three queue identity checks, final revision 7. 27 PNG structural and manifest checks, 21 distinct hashes, six identical delayed pairs, zero different. Expected working tree preserved. Canonical totals 6072/10588/135. No source changes or deployment. Next revision/concurrency inspection.
+
+## 2026-12-11 — G.4C.5-D.1 revision/concurrency inspection PASS
+Owner-returned exit 0. App 3/3, four runtime manifests 12/12, identical screenshots 27/27 before/after, four harness AST checks, expected branch/base and working tree, emulator PID identity and loopback isolation passed. Source references 2227–2240 show local revision increment, state .set and own-device-only stale guard; G4-01/02 remain potential defects pending full function inspection and isolated runtime evidence. Existing harnesses check sequential state/ownership and final revision, not dedicated competing writes. Next D.2 inspect complete writer/listener, scoring/undo and harness helpers. No source changes/deployment; canonical totals 6072/10588/135 unchanged.
