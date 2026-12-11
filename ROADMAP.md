@@ -288,3 +288,5 @@ Do not wholesale merge environment-configured branches. Preserve hardened behavi
 
 ### Premium proposal reference
 REL-04 / FUT-04: [DartFusion subscription and ecosystem proposal](PREMIUM-PROPOSAL.md). Proposed only; owner authorized documentation, not pricing, paywalls or implementation.
+
+APP-01 / REL-05 / REL-04 / FUT-04: [Owner-selected Fusion Energy and Championship Edition visual directions and organizer companion proposal](PREMIUM-PROPOSAL.md#2026-12-11--owner-selected-visual-direction-and-organizer-companion). Deferred; no change to existing workstream status or release gates.
