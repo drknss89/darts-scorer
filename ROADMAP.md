@@ -207,3 +207,81 @@ Status: Approved, implementation pending.
 
 Coordinate implementation with existing security work.
 Preserve application availability and owner release authority.
+
+## Owner-approved master roadmap baseline — 2026-12-10
+
+Provisional planning baseline approved in project conversation. Independent review and outstanding evidence reconciliation remain required. This section supersedes older planning priorities, not historical evidence or release gates. IDs are stable planning identifiers; inclusion is not implementation or deployment authorization.
+
+| ID | Workstream | Status |
+|---|---|---|
+| SEC-01 | Security hardening V1 | In development |
+| SEC-02 | Repository privacy and access | Approved |
+| SEC-03 | SECURITY banner and installed identity | Awaiting testing |
+| SEC-04 | Authentication and preflight reliability | Under review |
+| SEC-05 | Production security rollout | Blocked |
+| DOC-01 | Permanent documentation | In development |
+| INT-01 | Cross-branch integration and release reconciliation | Approved |
+| UI-01 | Small-screen V1.12 | In development |
+| UI-02 | Multiplayer 01 responsive layout | Awaiting testing |
+| UI-03 | Multiplayer Cricket centering | Approved |
+| UI-04 | Round visibility and scrolling | In development |
+| UI-05 | Animation visual corrections | Approved |
+| UI-06 | All-display compatibility | Approved |
+| UI-07 | Physical-device acceptance | Approved |
+| UI-08 | Professional Gameplay V2 integration | Awaiting testing |
+| UI-09 | Home screen consistency | Approved |
+| UI-10 | Game setup redesign | Approved planning |
+| UI-11 | Settings organization | Approved planning |
+| QA-01 | Historical regression and deployment reconciliation | Approved |
+| APP-01 | About, support and release management | Approved |
+| APP-02 | Game instructions library | Under review |
+| GAME-01 | Universal checkout routes | Approved planning; implementation reconciliation pending |
+| ANIM-01 | Professional celebrations | In development |
+| STAT-01 | Statistics integrity audit | Deferred until security |
+| STAT-02 | In-app statistics and history redesign | Approved planning |
+| GAME-02 | Complete finishing placements | Approved concept |
+| GAME-03 | Preserve universally closed Cricket targets | Approved concept |
+| REPORT-01 | Game report redesign | Deferred until security |
+| SPEC-01 | Simplified TV spectator | Approved concept |
+| SPEC-02 | Extended spectator history | Approved concept |
+| SPEC-03 | Circular broadcast layout | Approved concept |
+| SPEC-04 | Leg starter indication | Approved concept |
+| SPEC-05 | Multiplayer spectator integration | Approved concept |
+| GAME-04 | Multiple handicap methods | Proposed |
+| GAME-05 | Checkout Survival | Deferred |
+| ONLINE-01 | Online beta graduation | Proposed |
+| CAM-01 | Camera improvements | Proposed |
+| REL-01 | Privacy, legal and account management | Approved planning |
+| REL-02 | Full release regression | Proposed |
+| REL-03 | Version and release infrastructure | Approved planning |
+| REL-04 | Premium design | Proposed |
+| REL-05 | Play Store preparation | Proposed |
+| REL-06 | Publication | Proposed |
+| FUT-01 | Autodarts | Proposed |
+| FUT-02 | Online video and camera-only participation | Deferred |
+| FUT-03 | Advanced spectator statistics | Proposed |
+| FUT-04 | Premium implementation | Proposed |
+| FUT-05 | Postrelease support and growth | Proposed |
+
+Priority: security, privacy, documentation and responsive stability first; controlled integration and regression before release; then approved gameplay/support improvements, statistics and reports, spectator enhancements and publication readiness. Future features are not automatically first-release requirements.
+
+### INT-01 acceptance gates
+
+1. Branch inventory and divergence: completed for returned inventory.
+2. Main application source comparison: partial.
+3. Selected shared asset comparison: completed for six assets.
+4. Local candidate and published source reconciliation: pending.
+5. Feature compatibility matrix: partial, targeted source regions only.
+6. Environment configuration and isolation review: pending.
+7. Controlled integration branch preparation: requires separate implementation approval.
+8. Security and gameplay integration regression: pending.
+9. Independent assistant review: pending.
+10. Isolated environment acceptance: pending.
+11. Physical-device acceptance: pending.
+12. Owner-approved release and rollback verification: pending.
+
+Do not wholesale merge environment-configured branches. Preserve hardened behavior, production fixes and approved graphical functionality. No release gate is waived.
+
+### Audit limitations
+
+39 branches returned across pagination; eight open issues; 18 PRs returned, 12 verified merged, one closed unmerged and five open. Older superseded PRs remain open; closure is a recommendation only. Selected source comparisons are not semantic or runtime verification. Latest local R5 candidate and raw evidence remain independently unverified. Current served assets require verification. Security reconciliation and Claude review outstanding. No runtime tests executed during this audit.
