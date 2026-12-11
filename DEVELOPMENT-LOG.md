@@ -660,3 +660,6 @@ Owner-returned inspection exit 0; application 3/3 before and after, C.4 runtime 
 
 ## 2026-12-11 — G.4C.5-C.1-A preparation failure
 Owner-returned exit 1. Candidate and C.4 evidence checksums passed; all five forward substitutions matched exactly once. Assistant-authored reverse validation incorrectly required globally unique replacement text (prefs.animSpeed=1;), which already occurs elsewhere. Failure preceded output writes; confirm absence on retry. Correct using recorded substitution offsets and reverse reconstruction, retaining exclusive output creation and isolation checks. No runtime execution, application change, deployment or test-count advancement. C.1-A-R1 pending.
+
+## 2026-12-11 — G.4C.5-C.1-A-R1 preparation PASS
+Owner-returned exit 0. Position-specific reverse reconstruction passed; exact diff confirms five intended substitutions only (results directory, diagnostic heading, speed assignment, speed assertion and label). New harness SHA256 a3837ab805637395121135c472f45429fbd27bb4204af1ddc800046e2c2dc7aa. Syntax/compilation and 13 required markers passed; original candidate and C.4 evidence unchanged, five loopback ports unreachable. No runtime execution or application changes. Next start separately identified disposable local emulator and verify isolation before normal-speed runtime. Totals unchanged; G.4 active.
