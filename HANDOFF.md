@@ -197,3 +197,6 @@ Start with PROJECT-CONTROL-CENTER.md and OPERATING-FRAMEWORK.md; refresh current
 
 ## 2026-12-11 — G.4C.4 continuation
 Graphics/UI UI-01 leads with Gameplay ANIM-01 coordination. C.2/C.3 evidence reconciled; preserve candidate and six verified recovery points. Next inspect existing C.3 harness and isolation configuration, prepare separate C.4 queued undo diagnostics, prove queue occupancy before undo, verify cancellation, settlement, fresh playback and no stale replay across host/guest/spectator. Preserve unrelated valid effects and scoring ownership. Use only approved disposable local emulator; no shared environment or rules changes. Raw evidence local. Two empty untracked files left untouched; exclude from commits. G.4 not accepted yet.
+
+## 2026-12-11 — G.4C.4-H.2 evidence registration
+G.4C.4 runtime and evidence accounting complete. Preserve candidate, harness, runtime and screenshot manifests, six recovery points and failed preparation evidence. Next reconcile remaining G.4 scenarios (default-speed queue behavior, selective cancellation, revision ordering, concurrent writes, reconnect and session termination) against existing coverage before preparing separate diagnostics. Coordinate UI-01 with ANIM-01; no shared environment changes or deployment. Local emulator shutdown still to be verified; visual and hardened integration acceptance pending.
