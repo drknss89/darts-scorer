@@ -120,3 +120,6 @@ Preserve lineup as standard behavior, including owner exclusion, order and untra
 - Latest GitHub checkpoint at review: G.4B.3 passed, G.4C next; 3/10 major gates complete. Conversation claims of later G.4C substeps require evidence reconciliation; do not advance canonical status without evidence.
 - Full dedicated chat transcripts and historical implementation/deployment verification remain outstanding. This register is a planning reconciliation, not certification of complete implementation.
 - Never merge documentation branch into application branches; no application changes or deployments authorized.
+
+### Premium proposal handoff
+Play Store & App Management owns [PREMIUM-PROPOSAL.md](PREMIUM-PROPOSAL.md) under REL-04/FUT-04; consult Security, Gameplay, Statistics & Game Reports, Graphics/UI and Testing before implementation. No ownership/status changes.
