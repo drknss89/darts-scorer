@@ -58,3 +58,5 @@ Raw evidence publication requires confidentiality review.
 
 ## App management proposals
 [DartFusion subscription and ecosystem proposal](PREMIUM-PROPOSAL.md) — REL-04 / FUT-04.
+
+[DartFusion branding concept artwork](DartFusion-Branding-Concepts-V1.png) — four original concepts; selections 03 and 04; future design reference.
