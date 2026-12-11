@@ -687,3 +687,6 @@ Owner-returned runtime and capture exit 0. 157 hard executions (131 new,26 repea
 
 ## 2026-12-11 — G.4C.5-C.2-E evidence registration
 C.2-E reconciliation exit 0; 157 hard and one desired pass verified, three pre/post job identity checks, 15 PNGs (12 distinct hashes), six recovery points and unchanged candidate verified. Canonical totals 5705 corrected hard, 10221 historical successes, 133 desired. No source changes or deployment. Next reverse mixed scenario.
+
+## 2026-12-11 — G.4C.5-C.2-F.1 reverse harness preparation
+Owner-returned preparation exit 0; application 3/3, prior runtime 3/3 and screenshots 15/15 passed before and after. Six exclusive paths confirmed; replacement boundaries 1097/1305; AST/compile and guard checks passed. Reverse harness SHA256 03179ad59488c835f7bd9e0c640c01f1964f26b736f54ff6a4ba44b750fe7835. Covers reverse mixed cancellation, fresh suppression and re-enable with authorized undo/replacement scoring. Runtime pending; no source edits or deployment; canonical totals unchanged.
