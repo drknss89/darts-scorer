@@ -45,3 +45,7 @@ Raw evidence publication requires confidentiality review.
 ### R5 development evidence
 
 - [V1.12 R5 evidence manifest](evidence/V1.12-R5-MANIFEST.tsv)
+
+## Start here
+[Project Control Center](PROJECT-CONTROL-CENTER.md) — first continuation checkpoint.
+[Operating Framework](OPERATING-FRAMEWORK.md) — lifecycle, milestones, release gates, test matrix and recovery.
