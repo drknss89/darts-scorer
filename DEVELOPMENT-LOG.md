@@ -723,3 +723,6 @@ Owner-returned F.8-B exit 0. Original two-file recovery and five three-file reco
 
 ## 2026-12-11 — G.4C.5-C.2-G.1 inspection PASS
 Owner-returned exit 0. App 3/3, normal and reverse R2 runtime manifests 3/3 each, R2 screenshots 30/30, six recovery manifests (17 files), both harness AST parses and six exclusive future paths passed. Existing normal-speed queued/active helpers and R2 delegated preference toggle inspected; cancelEffect resolves matching pending jobs and aborts matching active render without global generation invalidation. Emulator PID 21938, Java 21975, loopback listeners only, port 8767 absent. Expected working tree preserved. Next derive identical-effect harness using verified helpers; no app edits or deployment, canonical counts unchanged.
+
+## 2026-12-11 — G.4C.5-C.2-G.2 harness preparation PASS
+Owner-returned exit 0. App 3/3, normal and reverse R2 runtime manifests 3/3 each, reverse screenshots 30/30 before and after. Six exclusive paths, verified replacement boundaries, R2 toggle reuse, 11 guards, AST and compilation passed. Exclusive identical-effect harness 1448 lines, SHA-256 bf32c6a8483f720e2170aa5a91c21603cb424c0a1bd765eb22f8552b04d4f0f4. Expected working tree preserved. Next G.3 isolated runtime; no application edits/deployment or canonical count changes.
