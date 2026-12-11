@@ -26,3 +26,6 @@ For every release record exact source SHA, build identity, environment, served c
 ## Next checkpoint
 G.4C online animation lifecycle; security independent reconciliation; local candidate and served build verification. Keep release blocked pending mandatory gates.
 Weekly read-only audit scheduled Monday mornings Eastern beginning 2026-12-14; reports recommendations only.
+
+## Management assurance controls
+Read [Conversation ownership](CONVERSATION-OWNERSHIP.md) and [Management assurance](MANAGEMENT-ASSURANCE.md) before continuation. CURRENT-STATUS.md top summary governs documented checkpoint; reconcile newer local evidence before advancing. All six dedicated reconciliation entries are recorded in DEVELOPMENT-LOG.md; 48 primary IDs accounted for. G.4C.3 remains reported, G.4C.4 conditional on verification.
