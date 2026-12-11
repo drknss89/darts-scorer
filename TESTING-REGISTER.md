@@ -356,3 +356,6 @@ actually capture the final gameplay state.
 
 Visual acceptance, physical-device testing and hardened
 security acceptance are not established by this run.
+
+## 2026-12-11 — G.4C.2/C.3 evidence reconciliation
+Owner-returned local preflight and evidence logs confirm isolated emulator diagnostic results: C.2 120 hard passes (94 new, 26 repeated), 39 desired passes; C.3 144 hard passes (118 new, 26 repeated), 81 desired passes. Zero reported failures, JS errors, unhandled rejections or external WebSocket attempts; both runtime exits 0. Corrected cumulative hard executions 5082; combined historical successes 9598; 120 desired checks separate. Both harness/runtime manifests passed. 54 PNGs inspected for basic structure and dimensions (24/30, 53 distinct hashes across reported sets); one identical C.3 pair retained. Full decoding and visual acceptance pending. Six recovery manifests passed, current three-file candidate matches G.3C.2 snapshot and G.4 baseline. No new runtime execution in reconciliation. Raw evidence remains local; no hardened security or release acceptance.
