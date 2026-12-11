@@ -678,3 +678,6 @@ Owner-returned inspection exit 0; application and prior harness manifests passed
 
 ## 2026-12-11 — G.4C.5-C.2-B.1 scoring route confirmation
 Owner-returned inspection exit 0; app and C.1 runtime manifests passed; feature/small-screen-gameplay-v1 base 3185ee16a3dd5b40b8fa81034e341ed6427eb55a. submitScore validates POSSIBLE then records bust for overscore or double-out remainder 1, preserves score and advances turn. Existing online harness search found no bust coverage. Use legitimate numeric visits to establish mixed Maximum/Bust queues; verify occupancy before preference action, preserve unrelated effects and remote devices. No new runtime assertions, application edits or deployments. Totals unchanged.
+
+## 2026-12-11 — G.4C.5-C.2-C harness preparation
+Owner-returned preparation exit 0; application 3/3 and C.1 runtime manifest 3/3 passed before and after. Exclusive derivative g4c5c2.py SHA256 7e5f12d82072935b5fb1a37801c4195399bb905d86a04229a509ac1566fab8e7; AST/compile and guard checks passed. First mixed Maximum/Bust scenario only; runtime pending. Reuse verified disposable emulator only after identity and listener preflight; historical rules installation/readback and random namespace isolation retained. No application changes or deployment; totals unchanged.
