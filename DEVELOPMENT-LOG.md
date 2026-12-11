@@ -639,3 +639,6 @@ All six category reconciliation entries reviewed; 48 primary workstreams account
 
 ## 2026-12-10 — Public branding decision
 Owner selected DartFusion as intended public brand; proposed store title DartFusion – Darts Scorer. APP-01 / REL-05, Play Store & App Management primary; Graphics/UI, Security and Testing support. Name availability and trademark clearance pending before implementation. Retain repository, package identity, infrastructure and existing features unchanged. Play, Live, Stats, Practice and Premium sub-brand structure is a recommendation awaiting owner approval, not separate app or feature-removal authorization. No application edits or deployments.
+
+## 2026-12-10 — Premium proposal preservation
+Owner authorized recording and routing the DartFusion subscription proposal to Play Store & App Management. PREMIUM-PROPOSAL.md preserves proposed free core gameplay, host-level benefits, optional personal/organizational subscriptions, pricing examples, ecosystem, safeguards and phased dependencies. REL-04/FUT-04 remain Proposed. No billing, application, settings or deployment changes.
