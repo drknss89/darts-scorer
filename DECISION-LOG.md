@@ -182,3 +182,6 @@ Owner approved provisional master roadmap, five additional workstreams (INT-01, 
 
 ## 2026-12-10 — Management framework approval
 Owner approved six management improvements and weekly read-only audit. Monday morning Eastern selected by ChatGPT. Framework does not authorize code changes, CI activation, deployment or housekeeping mutations.
+
+## 2026-12-10 — Public branding decision
+Owner selected DartFusion as intended public brand; proposed store title DartFusion – Darts Scorer. APP-01 / REL-05, Play Store & App Management primary; Graphics/UI, Security and Testing support. Name availability and trademark clearance pending before implementation. Retain repository, package identity, infrastructure and existing features unchanged. Play, Live, Stats, Practice and Premium sub-brand structure is a recommendation awaiting owner approval, not separate app or feature-removal authorization. No application edits or deployments.
