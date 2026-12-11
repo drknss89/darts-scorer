@@ -194,3 +194,6 @@ Review the owner-approved provisional baseline in ROADMAP.md. Claude: independen
 
 ## Management continuation protocol
 Start with PROJECT-CONTROL-CENTER.md and OPERATING-FRAMEWORK.md; refresh current evidence and assignments before work. Weekly audit reports only. Existing G.4C and security checkpoints unchanged.
+
+## 2026-12-11 — G.4C.4 continuation
+Graphics/UI UI-01 leads with Gameplay ANIM-01 coordination. C.2/C.3 evidence reconciled; preserve candidate and six verified recovery points. Next inspect existing C.3 harness and isolation configuration, prepare separate C.4 queued undo diagnostics, prove queue occupancy before undo, verify cancellation, settlement, fresh playback and no stale replay across host/guest/spectator. Preserve unrelated valid effects and scoring ownership. Use only approved disposable local emulator; no shared environment or rules changes. Raw evidence local. Two empty untracked files left untouched; exclude from commits. G.4 not accepted yet.
