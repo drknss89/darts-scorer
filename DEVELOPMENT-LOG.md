@@ -750,3 +750,6 @@ Direct PR #5/21/22/23/24/26 and four historical commit/workflow checks recorded 
 
 ## 2026-12-11 — Synchronization Phase 5
 Direct historical records #1–4, #7–9, #11–20 reviewed. Production scoreboard/scrolling port #12 deliberately excluded Professional Gameplay V2; historical approved releases and security boundaries preserved. See SYNCHRONIZATION-AUDIT.md. No runtime tests, application edits, PR closures or deployments.
+
+## 2026-12-11 — Synchronization Phase 6
+Exact original Professional Gameplay V2 candidate compared with four published branches. STG/DEV retain all 10 professional CSS and 72 data-keypad candidate marker lines; LIVE/SEC lack professional marker block. Selected home render region matches all five; game render differs. Preserve newer responsive/security changes; no older wholesale port. See SYNCHRONIZATION-AUDIT.md. No application edits, runtime tests or deployments.
