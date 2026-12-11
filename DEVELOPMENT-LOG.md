@@ -594,3 +594,6 @@ No shared environment was deployed.
 
 ## 2026-12-10 — Comprehensive roadmap audit
 ChatGPT performed read-only branch, issue, PR, selected source and documentation review. Recorded provisional master roadmap and integration gates on documentation branch (4a3a798f1e2f15d9d77b7842aa084c5e78a33b26). Historical merge evidence reconciled for 13 closed PRs; 12 merged and one intentionally unmerged. Selected source comparisons are not runtime tests. Local candidate and served build verification remain pending. No application changes, deployments or new runtime tests. Independent review outstanding.
+
+## 2026-12-10 — Management framework implementation
+Created PROJECT-CONTROL-CENTER.md (8e1bc2f) and OPERATING-FRAMEWORK.md (d2f31e5), linked from README. Weekly read-only audit created and active; first scheduled 2026-12-14. No runtime tests or application changes. Operational recovery drills and automated CI enforcement remain pending separate review.
