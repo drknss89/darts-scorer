@@ -675,3 +675,6 @@ Owner-returned inspection exit 0; candidate, C.1 runtime and 33 screenshot check
 
 ## 2026-12-11 — G.4C.5-C.2-B mixed-effect preparation
 Owner-returned inspection exit 0; application and prior harness manifests passed, six exclusive target paths absent. Exact source confirms typed 171 alone does not trigger Triple19: requires three recorded T19 darts. Correct proposed diagnostic before construction; inspect individual-dart input path or use genuine Maximum/Bust visits with valid remaining scores. Harness replacement boundaries confirmed (1425 lines; preserve setup through 1095 and final checks from 1378). No runtime assertions, source edits or deployment; totals unchanged.
+
+## 2026-12-11 — G.4C.5-C.2-B.1 scoring route confirmation
+Owner-returned inspection exit 0; app and C.1 runtime manifests passed; feature/small-screen-gameplay-v1 base 3185ee16a3dd5b40b8fa81034e341ed6427eb55a. submitScore validates POSSIBLE then records bust for overscore or double-out remainder 1, preserves score and advances turn. Existing online harness search found no bust coverage. Use legitimate numeric visits to establish mixed Maximum/Bust queues; verify occupancy before preference action, preserve unrelated effects and remote devices. No new runtime assertions, application edits or deployments. Totals unchanged.
