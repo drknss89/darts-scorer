@@ -52,3 +52,6 @@ Raw evidence publication requires confidentiality review.
 
 ## Conversation ownership
 [Conversation Ownership Register](CONVERSATION-OWNERSHIP.md) — owner-approved allocation of all 48 master roadmap workstreams and historical feature responsibilities.
+
+## Management assurance
+[Management Assurance Register](MANAGEMENT-ASSURANCE.md) — candidate tracking, test accounting, environment and compatibility matrices, release readiness and audit controls.
