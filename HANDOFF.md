@@ -206,3 +206,6 @@ C.1 complete; preserve normal-speed harness, runtime and screenshot manifests, s
 
 ## 2026-12-11 — G.4C.5-C.2-E evidence registration
 Preserve C.2 first mixed harness/runtime/screenshot manifests. Next reverse mixed queue (active Bust, queued Maximum), using fresh isolated match and genuine visits; verify occupancy, local queued removal, active preservation, remote completion and fresh suppression/re-enable. Identical-effect scenario also pending. Verify emulator identity before reuse; no shared rules changes or deployment. Visual, physical and hardened acceptance pending.
+
+## 2026-12-11 — G.4C.5-C.2-F.8-B evidence registration
+Preserve R2 harness/runtime/screenshot manifests and F8 failure evidence. Next identical-effect cancellation: genuine active and queued Maximum on all three clients, disable only spectator Maximum, verify both local jobs settle, active abort and queued never renders, remote completion, unchanged generation, fresh suppression/re-enable and no stale replay. Inspect existing harness before deriving; verify emulator identity and use disposable local historical rules only. No shared rules changes or deployment. Spectator disabled/re-enabled screenshot difference retained for visual review.
