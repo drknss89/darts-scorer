@@ -392,3 +392,16 @@ Limitations: single network vantage point; no device-cache verification; the unp
 
 ## 2026-12-11 — Owner decisions CR-01 and CR-04 (18:26 Eastern)
 Owner explicitly reaffirmed Option S, security-first release, and approved pausing new legacy-protocol diagnostics, preserving evidence and re-verifying on the hardened protocol. This resolves the decision holds in the Claude review and ChatGPT response (CR-01/04); it does not authorize production deployment or application changes by itself. Preserve existing production feature parity, original P1–P6 rollout, minimum 48-hour transition subject to adoption verification, and approved rollback order. G.4C.5-D deferred on legacy protocol; G4-01/02 remain open for hardened verification. Preserve all R5 evidence and recovery checkpoints; coordinate non-deploying publication with owner when laptop available. Protocol-independent work may resume within existing approved scope after dependency/checkpoint review. Controlled integration and security release require their separate acceptance and authorization gates. Claude leads security closeout; ChatGPT coordinates graphical work and R5 preservation. No application, rules, configuration, workflow or deployment changes made by this documentation entry.
+
+## 2026-12-11 — Claude security closeout verification (headless Chrome, in-memory Firebase mock; not real devices or live Firebase)
+
+| Suite | Result | Class |
+|---|---|---|
+| PR #24 V5 `0922b6c` rebuild | `index.html` `9cba4d7c…` (matches owner); other 10 files identical to base | Reproducible build |
+| V5 gameplay, tablets and desktop (800×1280, 1280×800, 1366×768, 1920×1080, 840×757) | 0 clipped buttons, 0 overflow (B1 fixed) | Simulated |
+| V5 dialogs (quit, rules, abandon; 6 games × 11 viewports) | 198/198 fit, last button reachable, banner on top, match unchanged (base: 185/198) | Simulated |
+| V5 online room dialog through rotation (7 sizes) | 7/7 fit (base clips at 1280×800 and 840×757) | Simulated |
+| V5 small phones (zoom 1) | Pre-existing clipping, 24px worse; owner acceptance needed | Simulated |
+| CR-02 trial port vs LIVE `70215c3` | 624/624 identical game state; 7,452 turns; identical alignment and scroll metrics; 0 JS errors | Simulated parity (trial not pushed) |
+| CR-02 trial hardened host with request bar (4 viewports × 3 games) | Current round visible 120/120 turns; no network-bar overlap; 0 errors | Simulated |
+| SECURITY final rules canonical hash | `f10c7e3a…4113` = owner read-back | Source verification |

@@ -330,3 +330,27 @@ Owner decisions CR-01 and CR-04 pending; no integration or G.4C.5-D advancement.
 
 ## 2026-12-11 — Owner decisions CR-01 and CR-04 (18:26 Eastern)
 Owner explicitly reaffirmed Option S, security-first release, and approved pausing new legacy-protocol diagnostics, preserving evidence and re-verifying on the hardened protocol. This resolves the decision holds in the Claude review and ChatGPT response (CR-01/04); it does not authorize production deployment or application changes by itself. Preserve existing production feature parity, original P1–P6 rollout, minimum 48-hour transition subject to adoption verification, and approved rollback order. G.4C.5-D deferred on legacy protocol; G4-01/02 remain open for hardened verification. Preserve all R5 evidence and recovery checkpoints; coordinate non-deploying publication with owner when laptop available. Protocol-independent work may resume within existing approved scope after dependency/checkpoint review. Controlled integration and security release require their separate acceptance and authorization gates. Claude leads security closeout; ChatGPT coordinates graphical work and R5 preservation. No application, rules, configuration, workflow or deployment changes made by this documentation entry.
+
+## Claude security closeout reviews — 2026-12-11 (after owner decisions CR-01/CR-04)
+Read-only reviews and proposals. No branch, PR merge, rules, config, workflow or deployment change. No infrastructure activation. Full report on issue #10 (comment 7639047791); PR #24 review in comment 7638852412.
+
+- **CR-02 parity plan [V, local dry run, not pushed].**
+  - Applying the production port `510f392` to `70d54a2` produces 2 conflicts, both resolved without loss: the CSS block (keep the SECURITY contrast rules, then the alignment rules), and `renderGame` (keep SECURITY's request slot and region attributes, add `tapset`).
+  - Net diff: 156 lines, identical to the port.
+  - Compared with LIVE `70215c3` over 624 cases and 7,452 seeded turns (21 games, 4 styles, 3 viewports): game state 624/624 identical; alignment and scroll metrics identical; 0 JS errors.
+  - Hardened host view with the request bar: the current round is always visible when there is room; the network bar does not overlap the headers.
+  - Proposal: a new branch `security/feature-parity-v1` (owner approval needed).
+- **PR #24 V5: PASS [V].**
+  - B1 fixed: 0 tablet or desktop keypad clipping.
+  - Dialogs: 198/198 fit (the base build fails 13); online room dialog 7/7 through rotation.
+  - The extra 24px of small-phone clipping needs owner acceptance for SECURITY only.
+  - Note: the dialog-sizing fix is build-only, so it will not reach production; a shared CSS fix is proposed.
+- **SEC-04 proposal.**
+  - The profile listener `users/{uid}` and the camera listeners have no error callbacks; several game listeners swallow errors. Proposed: error UI, a 15-second watchdog, routing errors to `lostAccess`, and tests.
+  - Acceptance preflight gate: served hash, rules hash, auth domains, own-profile read versus cross-account read denied, no concurrent operations.
+- **Phase 2 test defect, root cause [V].** `stateDoc()` was removed in Phase 4B (`498025a`), so the stale-revision assertion has passed vacuously since then. Rules-level S10 tests remain valid. A test-only fix is proposed.
+- **`accept_live` [V].**
+  - The canonical hash of the final rules @ `70d54a2` (blob `d2de169`) is `f10c7e3a…4113`, matching the owner read-back; the locked baseline is `015b3c95…28ab`.
+  - Proposed entry: SECURITY `accept_live` `{class: final, marker: null}`, included in the eventual I4 PR. Re-check live rules before I7. The I6 blocker (legacy database secret) remains.
+- **Infrastructure.** C1.1 R3 is still unimplemented. No drift: the patch hash is unchanged and still applies cleanly to `70215c3`. Owner re-confirmation is requested before implementation.
+- **Served builds.** STAGING verified. SECURITY verified at deploy time. Current LIVE and SECURITY bytes are still blocked from this session. Owner options are given on #10, with expected hashes.

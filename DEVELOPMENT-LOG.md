@@ -782,3 +782,10 @@ Owner explicitly reaffirmed Option S, security-first release, and approved pausi
 
 ## 2026-12-11 — Owner decisions CR-01 and CR-04 (18:26 Eastern)
 Owner explicitly reaffirmed Option S, security-first release, and approved pausing new legacy-protocol diagnostics, preserving evidence and re-verifying on the hardened protocol. This resolves the decision holds in the Claude review and ChatGPT response (CR-01/04); it does not authorize production deployment or application changes by itself. Preserve existing production feature parity, original P1–P6 rollout, minimum 48-hour transition subject to adoption verification, and approved rollback order. G.4C.5-D deferred on legacy protocol; G4-01/02 remain open for hardened verification. Preserve all R5 evidence and recovery checkpoints; coordinate non-deploying publication with owner when laptop available. Protocol-independent work may resume within existing approved scope after dependency/checkpoint review. Controlled integration and security release require their separate acceptance and authorization gates. Claude leads security closeout; ChatGPT coordinates graphical work and R5 preservation. No application, rules, configuration, workflow or deployment changes made by this documentation entry.
+
+## 2026-12-11 — CR-SEC-01: Claude security closeout reviews (read-only)
+- **Authority:** owner decisions CR-01/CR-04 (DECISION-LOG `6a145a7`).
+- **Done:** PR #24 V5 review, PASS (comment 7638852412); CR-02 parity dry run and plan; SEC-04 proposal; Phase 2 test-defect root cause; `accept_live` proposal; infrastructure drift check; served-build status.
+- **Where:** issue #10 comment 7639047791.
+- **Trial port:** local only (source `cb884f6b…`); not pushed.
+- **Not done:** no application, branch, merge, rules, config, workflow or deployment changes; no activation.

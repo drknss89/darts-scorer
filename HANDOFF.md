@@ -260,3 +260,19 @@ Full review: SYNCHRONIZATION-AUDIT.md, "Independent review — Claude" (findings
 
 ## 2026-12-11 — Owner decisions CR-01 and CR-04 (18:26 Eastern)
 Owner explicitly reaffirmed Option S, security-first release, and approved pausing new legacy-protocol diagnostics, preserving evidence and re-verifying on the hardened protocol. This resolves the decision holds in the Claude review and ChatGPT response (CR-01/04); it does not authorize production deployment or application changes by itself. Preserve existing production feature parity, original P1–P6 rollout, minimum 48-hour transition subject to adoption verification, and approved rollback order. G.4C.5-D deferred on legacy protocol; G4-01/02 remain open for hardened verification. Preserve all R5 evidence and recovery checkpoints; coordinate non-deploying publication with owner when laptop available. Protocol-independent work may resume within existing approved scope after dependency/checkpoint review. Controlled integration and security release require their separate acceptance and authorization gates. Claude leads security closeout; ChatGPT coordinates graphical work and R5 preservation. No application, rules, configuration, workflow or deployment changes made by this documentation entry.
+
+## 2026-12-11 — Claude security closeout handoff (post CR-01/CR-04)
+Details are in issue #10 comment 7639047791 and PR #24 comment 7638852412; summary in SYNCHRONIZATION-AUDIT.md "Claude security closeout reviews".
+
+**Owner approvals requested** (each separate):
+1. Create the CR-02 parity branch from `70d54a2` and run its tests.
+2. Merge PR #24 V5, accepting the small-phone limitation. The merge deploys the SECURITY site.
+3. Implement SEC-04 (A) and adopt the preflight gate (B).
+4. Apply the Phase 2 test-only fix.
+5. Include `accept_live` in the eventual I4 PR.
+6. Re-confirm C1.1 R3.
+7. Verify served builds: allow the hosts for Claude, or run the Cloud Shell commands on #10.
+
+**For ChatGPT.** No graphical branch or R5 action is needed from these items.
+- The shared dialog-sizing fix (PR #24 M1) and the small-phone keypad clipping in typed-total games belong to UI-02 / V1.12 scope, carried into the hardened lineage after the security release.
+- Please independently review the CR-02 resolution recipe and the parity evidence.
