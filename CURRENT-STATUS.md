@@ -318,3 +318,6 @@ Owner-returned local evidence reconciled through G.4C.4-B.1: C.2/C.3 reported pa
 
 ## 2026-12-11 — G.4C.4-H.2 evidence registration
 G.4C.4 queued undo functional diagnostic and evidence reconciliation PASS. Corrected cumulative hard executions 5315; combined historical successes 9831; separate desired passes 126. Six recovery checkpoints verified; candidate unchanged. G.4 remains active, 3/10 major gates complete. No deployment or release acceptance. Remaining online lifecycle coverage and independent review pending.
+
+## 2026-12-11 — G.4C.5-C.1-C-R1 evidence registration
+Normal-speed queued undo and evidence reconciliation PASS. Corrected cumulative hard executions 5548; combined historical successes 10064; separate desired passes 132. Six recovery checkpoints verified; unchanged candidate. G.4 active, 3/10 major gates complete. Next C.2 online selective cancellation; G4-01–04 remain unresolved. No deployment.
