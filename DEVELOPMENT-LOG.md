@@ -705,3 +705,6 @@ Owner-returned R1 runtime exit 1, capture exit 0. Corrected setup passed; genuin
 
 ## 2026-12-11 — G.4C.5-C.2-F.5 undo inspection PASS
 Owner-returned exit 0. App 3/3 and C1, original failed and R1 runtime manifests verified initially; final app/C1/R1 verified. Dev wrapper defines self.pg; proven C1 lines1159–1169 use pg.evaluate blur and pg.keyboard.press Control+z. R1 lines1372–1373 use E blur and invalid page attribute. Correct both using proven pattern in exclusive R2 derivative. 18 R1 PNG hashes inventoried, 15 distinct, all three reverse settled/delayed pairs identical. Six R2 paths absent; expected tree. No source edits/deployment; canonical totals unchanged.
+
+## 2026-12-11 — G.4C.5-C.2-F.6 R2 preparation PASS
+Owner-returned exit 0. App 3/3, four historical runtime manifests 12/12, prior screenshots 15/15 before/after. Six exclusive paths, three replacement guards, exact reverse reconstruction, 17 scoring/safety guards and AST/compile passed. Complete diff confirms only results path, heading and proven pg.evaluate/pg.keyboard undo correction. R2 SHA256 62a987c7ea101666807cb4e2e049ebc36a0c8fe70cc91db102c8d2925644561a. R1 18 PNG hashes unchanged from F.5 inventory. Expected tree. Next isolated R2 runtime; no application edits/deployment; canonical totals unchanged.
