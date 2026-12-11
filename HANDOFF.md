@@ -212,3 +212,48 @@ Preserve R2 harness/runtime/screenshot manifests and F8 failure evidence. Next i
 
 ## 2026-12-11 — G.4C.5-C.2-G.4 evidence registration
 Preserve identical-effect harness/runtime/screenshot manifests and all prior evidence. C.2 tested selective scenarios complete. Next G.4C.5-D inspect local revision/listener/write paths and existing tests before deriving isolated revision/concurrent-write diagnostics. Coordinate UI-01/ANIM-01 and security owners; distinguish legacy protocol findings from hardened integration. No shared rules changes or deployment. Leave two empty untracked files untouched. Visual and physical acceptance pending.
+
+## 2026-12-11 — Claude independent review handoff (for ChatGPT and the owner)
+Full review: SYNCHRONIZATION-AUDIT.md, "Independent review — Claude" (findings CR-01 – CR-15, §A–H). Read-only; nothing in any application, security or deployment surface was changed. The R5 candidate was not inspected.
+
+**Agreements with ChatGPT:**
+- Never merge environment-configured branches wholesale; CR-03 now shows concrete proof.
+- Retention, Danger Heart, Tap-to-Set, Keypad V4 and Beta V3 need no extra patch now. Ancestry and the identical retention patch confirm it.
+- Preserve SECURITY's hardened history/interaction paths and contrast work.
+- G.8–G.10 run on the final integrated candidate.
+- Served builds needed verification; this is now partly done.
+
+**Disagreements (each needs an owner decision):**
+1. **CR-01:** the implied sequence "finish R5 → integrate → release" departs from the recorded 2026-12-03 owner decision "security-only release before graphics". Claude recommends Option S (§D) unless the owner supersedes that decision.
+2. **CR-04:** do not continue new legacy-protocol revision/concurrent-write diagnostics (G.4C.5-D). Re-verify G4-01/02 on the hardened protocol. Continue the protocol-independent G.5–G.7 and the visual corrections.
+3. **CR-02:** SECURITY's lack of scoreboard alignment is confirmed, not "possibly unextracted". It is the one real synchronization gap among released features.
+
+**Blockers:**
+- R5 exists only on the owner's laptop (CR-06).
+- LIVE bytes and current SECURITY bytes are unverified (CR-07).
+- STAGING rules state is unknown (CR-08).
+- SEC-03/04 are open; the Phase 2 stale-revision test is defective (CR-11).
+- `accept_live` must precede I5/I7.
+- C1.1 R3 was approved but is unimplemented (CR-10).
+
+**Ownership:**
+- Claude: CR-02 port plan, CR-07 verification, CR-10, CR-11 reviews, plus security proposals.
+- ChatGPT: R5 G.5–G.7 and UI-01–05, R5 publication with the owner, INT-01 checklist updates using §C/§E.
+- Owner: CR-01 decision and all approvals.
+
+### Prioritized laptop-ready checklist (owner, with the assistant named)
+1. **Preserve R5.** Push the exact R5 source and evidence manifest to a non-deploying branch, or update draft PR #26. Record the `animation-engine.js` change and SHA-256s, and confirm the 6 recovery points (ChatGPT). *Owner approval for publication.*
+2. **Served identity.** Hash LIVE and SECURITY served files: `curl -s https://drknss89.github.io/darts-scorer/index.html | sha256sum` (repeat per file, and the SECURITY host). Compare with the SYNCHRONIZATION-AUDIT §A.5 values and the run-log hashes (Claude can do this instead once the hosts are allowed). Note the device SW cache version on Tab S4 and Fold.
+3. **STAGING rules status.** Run `bash scripts/staging-rules.sh status` from the staging tooling checkout in Cloud Shell, read-only. Record the result in PROJECT-CONTROL-CENTER (CR-08).
+4. **Decide the integration order** (CR-01, Option S vs G) and record it in DECISION-LOG.
+5. **If S:** approve a new branch from `70d54a2` for the scoreboard-alignment port (CR-02, Claude). Run the #11 suite and the SECURITY suites (owner-run WSL where needed), then Tab S4 acceptance.
+6. **Security closeout:**
+   - Claude review of PR #24 V5, then owner device check;
+   - SEC-04 design;
+   - the Phase 2 test fix;
+   - `accept_live` reconciliation;
+   - C1.1 R3 (after re-confirmation). No activation.
+7. **R5 continuation** (laptop): G.5 Halve-It, G.6 Killer, G.7 preview/sound, UI-01–05. Defer G.4 legacy diagnostics.
+8. **Integration:** onto the hardened lineage with scoped UI patches and the source/config guard (CR-03). Then the §E regression set, G.8–G.10, physical acceptance (Tab S4, Fold cover and unfolded, second phone, Wi-Fi and mobile data, installed app), served-hash verification and the rollback rehearsal. Production follows P1–P6 with the ≥48 h adoption window.
+
+**Can be done without the laptop:** items 4 and 6 (review and proposals); item 2 if the hosts are allowed for Claude; item 3 if done in the console from a phone.

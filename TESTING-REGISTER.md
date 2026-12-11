@@ -374,3 +374,18 @@ R2 reverse mixed selective cancellation: 197 hard executions (171 new, 26 repeat
 
 ## 2026-12-11 — G.4C.5-C.2-G.4 evidence registration
 170 hard executions (144 new,26 repeated), 176 raw minus six standalone setup messages, one desired pass 17.6 ms, zero failures. Three queue identity/settlement/generation checks passed; final revision 7, fresh suppression/re-enable and no replay. 27 PNG structural/CRC/stream/dimension and manifest checks passed, 21 distinct hashes, six identical delayed pairs. Six recovery manifests (17 files) and six candidate comparisons passed. Canonical totals 6072 corrected hard executions, 10588 combined historical successes, 135 separate desired passes. Counts are executions, not unique cases.
+
+## 2026-12-11 — Served-build and source verification (Claude, independent review)
+Classification: live-service byte verification and source analysis. No application runtime tests.
+
+| Check | Result | Class |
+|---|---|---|
+| STAGING served files vs `e92f02a`, fetched 2026-12-11 23:06 UTC (11 allowlisted files) | 11/11 SHA-256 identical; Last-Modified 2026-12-09 04:33 GMT | Live-service verification |
+| SECURITY offline rebuild of `70d54a2` vs run `48239030833` build manifest | 11/11 identical | Reproducible build |
+| SECURITY deploy-time served check, run `48239030833` | 4 served files = build at 2026-12-09 05:50:37Z | Historical (workflow log) |
+| LIVE `github-pages` deployment `8400251131` (`70215c3`) | status success, 2026-12-09 05:02:26Z | Deployment record only; bytes not fetched |
+| Retention patch identity across PR #21/#22/#23 | identical changed-line set; test blob `f155ebc` in all four heads | Source |
+| Professional V2 `16e8f75` added lines present | STG 83/86, GFX 83/86, LIVE 2/86, SEC 2/86 | Source |
+| Scoreboard alignment in SECURITY `70d54a2` | absent (0 markers; port commits not ancestors) | Source |
+
+Limitations: single network vantage point; no device-cache verification; the unpublished R5 candidate was not inspected.

@@ -52,3 +52,17 @@ Actual local evidence, served builds, full historical implementation coverage, P
 
 ## Synchronization preparation — 2026-12-11
 See [SYNCHRONIZATION-AUDIT.md](SYNCHRONIZATION-AUDIT.md) for fresh branch/asset comparison, initial expanded feature matrix and permanent synchronization procedure. INT-01/QA-01 preparation authorized; integration and deployments require separate approval. Full semantic and served verification pending.
+
+## Feature/environment matrix — independent verification addendum, 2026-12-11 (Claude)
+Source/ancestry verification, not runtime or served-behaviour certification. The original matrix above is preserved.
+
+| Feature | LIVE `70215c3` | STAGING `e92f02a` | SECURITY `70d54a2` | GFX `3185ee1` |
+|---|---|---|---|---|
+| Player retention (one patch; "V2"/"V4" are PR names) | present | present | present | present (via STAGING) |
+| Tap-to-Set V4 (`6201a56` ancestor) | present | present | present; ARIA labels changed | present |
+| Keypad V4 / Danger Heart V2 / Beta V3 / interface redesign (ancestors) | present | present | present; contrast, tap areas and join text changed | present |
+| Scoreboard alignment & auto-scroll | production port (Classic) | staging variant (with V2 figures) | **absent** | staging variant + V1.9–V1.11 scrolling |
+| Professional Gameplay V2 (`16e8f75`) | absent (intentional, #12) | present (83/86 exact lines + 3 evolved) | absent | present |
+| Hardened online protocol v2 | absent | absent | present | absent |
+
+Served identity: STAGING verified 2026-12-11; SECURITY verified at deploy; LIVE pending (see TESTING-REGISTER).

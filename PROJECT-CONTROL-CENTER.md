@@ -29,3 +29,17 @@ Weekly read-only audit scheduled Monday mornings Eastern beginning 2026-12-14; r
 
 ## Management assurance controls
 Read [Conversation ownership](CONVERSATION-OWNERSHIP.md) and [Management assurance](MANAGEMENT-ASSURANCE.md) before continuation. CURRENT-STATUS.md top summary governs documented checkpoint; reconcile newer local evidence before advancing. All six dedicated reconciliation entries are recorded in DEVELOPMENT-LOG.md; 48 primary IDs accounted for. G.4C.3 remains reported, G.4C.4 conditional on verification.
+
+## Verification addendum — 2026-12-11 (Claude independent review)
+These are additions; the register above is unchanged.
+
+- **STAGING:** served build verified byte-identical to `e92f02a` (11/11 files, deployed 2026-12-09 04:33 GMT).
+- **SECURITY:** deploy-time served check passed for `70d54a2` (run `48239030833`). Claude reproduced the build hashes offline. Current state not re-fetched.
+- **LIVE:** Pages deployment `70215c3` success. Bytes not fetched.
+- **STAGING database rules:** last recorded *transitional* (2026-12-03). Current state undocumented (CR-08).
+- **SECURITY:**
+  - lacks scoreboard alignment (CR-02);
+  - installed app uses the production manifest and icons.
+- **Open owner decision CR-01:** integration order, given the 2026-12-03 "security-only release before graphics" decision (DECISION-LOG).
+
+See SYNCHRONIZATION-AUDIT.md "Independent review — Claude".

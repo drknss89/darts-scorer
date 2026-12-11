@@ -236,3 +236,21 @@ Screenshot integrity has been established; visual
 acceptance remains pending.
 
 No new application defect was established by this run.
+
+## 2026-12-11 — Added by Claude's independent synchronization review (read-only)
+Details and evidence are in SYNCHRONIZATION-AUDIT.md, "Independent review — Claude".
+
+**High:**
+- **CR-05 (existing):** production database access-control exposure, previously recorded in #9/#10. It persists until SEC-05 production rollout. Details intentionally not repeated in this public file.
+- **CR-02:** SECURITY (`70d54a2`) lacks Scoreboard Alignment and Automatic Scrolling, which LIVE has. A SECURITY→LIVE release without a port would regress LIVE.
+- **CR-03:** a textual merge of the graphical branch into SECURITY silently brings in the staging Firebase config and disables email. Never merge wholesale.
+- **CR-04:** the legacy-protocol online lifecycle concerns G4-01/G4-02 concern code that SECURITY replaces. Re-verify them on the hardened protocol rather than correcting the legacy paths.
+
+**Medium:**
+- **CR-08:** STAGING database rules state is undocumented; the last recorded state is transitional (2026-12-03).
+- **CR-11:** the SECURITY Phase 2 suite's stale-revision assertions report "`stateDoc is not defined`" (four known false positives), so that check is not exercised. Also: the installed SECURITY app uses the production name and icons.
+- **CR-11:** PR #24 tablet keypad clipping (B1) and the baseline 360×640 keypad clipping on SECURITY.
+
+**Low:**
+- STAGING root `/` served with `max-age=3600` (finding F7) is still live on 2026-12-11; SECURITY's configuration fixes it.
+- After a wrong password, the email field is cleared (F8, pre-existing in production).

@@ -330,3 +330,15 @@ Reverse mixed R2 runtime and F.8-B reconciliation PASS. Canonical totals 5902 co
 
 ## 2026-12-11 — G.4C.5-C.2-G.4 evidence registration
 Identical-effect runtime and G.4 reconciliation PASS; selective cancellation subsection C.2 complete for tested isolated scenarios. Canonical totals 6072 corrected hard, 10588 historical successes, 135 desired passes. Six recovery points intact, candidate unchanged. G.4 active, 3/10 major gates. Next revision/concurrent-write diagnostics; reconnect/session, visual, physical and hardened integration acceptance pending. No deployment.
+
+## 2026-12-11 — Claude independent synchronization review recorded
+Documentation-only; the canonical graphical checkpoint above is unchanged.
+
+**Results:**
+- Served STAGING was verified as `e92f02a`.
+- SECURITY's build was reproducible at deploy.
+- SECURITY lacks scoreboard alignment.
+
+**Owner decision pending:** integration order (CR-01) versus the 2026-12-03 "security-only release before graphics" decision.
+
+No deployment. See SYNCHRONIZATION-AUDIT.md "Independent review — Claude" and HANDOFF.md.

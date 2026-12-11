@@ -67,3 +67,242 @@ Fetched index.html at exact candidate 16e8f754b9bee5ad15f3c7602e5f8bd3d2122906 (
 
 ## Phase 7 — current branch heads, deployment and owner visual evidence, 2026-12-11
 Refreshed exact branch heads: LIVE 70215c31cad8c9920581a050e355950ddf19810c; STG e92f02aa0bc05d7912f71dfec717b8ec567b2c9c; SEC 70d54a20bc8ba0267253432f80b3b42462078dbf; DEV 3185ee16a3dd5b40b8fa81034e341ed6427eb55a. LIVE dynamic event Pages workflow success run 48232882865; SEC push hosting success run 48239030833; STG push/dynamic returned no runs (manual deployment possible, not failure); DEV no runs expected for development baseline, no deployment asserted. Owner supplied two phone screenshots: identified LIVE flat 501 scoreboard vs STG professional rounded cards, throwing/waiting, ROUND, AVG/LEGS, HIT/LEFT/RND history headings and themed history panel; both metallic keypad. Use sanitized descriptive visual acceptance reference only; screenshots contain personal name, do not publish originals. Screenshots do not establish exact served revision, device cache freshness or runtime acceptance. Release history/current status/handoff reviewed; served verification still pending. Next laptop-ready checklist: capture fresh served asset hashes and environment identity without credentials; reconcile local R5 and exact source; verify STG deployment evidence; preserve V2 visual acceptance and SEC contrast/interaction; coordinate Claude, then separately authorize controlled integration and full regression. No application edits, tests or deployments.
+
+
+## Independent review — Claude, 2026-12-11 (read-only)
+
+**What this review is.** The owner authorized a read-only, documentation-only review of Phases 1–7 above. No application code, branch, PR, security control, Firebase configuration, workflow or deployment changed. Claude did not see or touch the unpublished graphical R5 candidate, and no existing test evidence was altered.
+
+**How each claim is labelled:**
+
+| Label | Meaning |
+|---|---|
+| **[V]** | Verified by Claude in this review, with the command evidence summarised |
+| **[H]** | Historical report from an issue, PR or earlier test; not re-executed |
+| **[A]** | Assumption or inference |
+| **[R]** | Recommendation |
+
+**Baseline used.**
+- Documentation branch head reviewed: `914989c`.
+- Heads re-fetched 2026-12-11 ~23:00 UTC [V]:
+
+| Environment | Branch | Head |
+|---|---|---|
+| LIVE | `main` | `70215c31cad8c9920581a050e355950ddf19810c` |
+| STAGING | `staging/scoreboard-alignment` | `e92f02aa0bc05d7912f71dfec717b8ec567b2c9c` |
+| SECURITY | `security-hardening-v1` | `70d54a20bc8ba0267253432f80b3b42462078dbf` |
+| Graphical (published) | `feature/small-screen-gameplay-v1` | `3185ee16a3dd5b40b8fa81034e341ed6427eb55a` |
+
+- Other heads relevant here [V]:
+  - `staging/security-hardening-v1` `d28dc1a`;
+  - `staging/professional-v2` `f18edd4`;
+  - `professional-gameplay-ui` `16e8f75`;
+  - `infra/i4-review` `1310b48`;
+  - `proposal/infra-automation` `da9fddc`.
+- **Naming note.** A branch literally named `development` exists at `17943c7` (main before retention V4, same commit as `backup/pre-retention-v4-production-20261209`). It is **not** the graphical branch called "DEV" in Phases 1–7. [R] Use "GFX" for the graphical branch in future records.
+
+### A. Verified facts that change or strengthen Phases 1–7
+
+1. **Ancestry, not just markers [V].** Each of these production merge commits is an ancestor of all four published heads, and no revert was found:
+   - interface redesign `a7adb2e`;
+   - Danger Heart V2 `87afa92`;
+   - Keypad V4 `1503d49`;
+   - Beta/Settings V3 `cd2baab`;
+   - Tap-to-Set V4 `6201a56`.
+
+   This is stronger evidence than the Phase 1–3 marker scans that these features exist in every branch.
+
+   Supporting checks [V]:
+   - The inline Killer deaths v2 `Reaper` block is byte-identical in all four.
+   - The blobs of `animation-engine.js` (`a2c71af`), `halveit-anim.js` (`21541b6`) and `killer-skull.webp` (`3257d8e`) are identical in all four.
+   - `renderHome` is identical in all five branches compared, including `16e8f75`.
+   - `submitScore` is identical in all four.
+2. **Retention V2/V4 is one patch [V].** The changed `index.html` lines of PR #21 (`bc8be69..e92f02a`), #22 (`17943c7..70215c3`) and #23 (`e034d14..70d54a2`) are byte-identical: 50 changed lines, the same SHA-256 over the +/- line set. The regression test blob `.github/feature-tests/retain-player-lineup.cjs` is `f155ebc` in all four heads. "V2" on STAGING versus "V4" elsewhere is a PR naming artifact, not a code difference.
+   - Exception: `staging/security-hardening-v1` (`d28dc1a`, a frozen staging-tooling branch) has no retention code.
+3. **SECURITY lacks Scoreboard Alignment & Automatic Scrolling entirely [V].**
+   - `70d54a2` contains 0 occurrences of `fitScoreTags`, `syncBoard`, `boardReveal`, `modeLabels` and `lt-stack`.
+   - None of `49b5872`, `510f392` or `1309899` is its ancestor.
+   - Phase 3 recorded this as "not returned by bounded extractor, not proof of absence". The absence is now confirmed.
+   - The #11/CLAUDE.md note about a trial merge into `security-hardening-v1` was a trial only; it was never applied.
+4. **Professional Gameplay V2 presence [V].** Against the exact candidate `16e8f75` (86 added `index.html` lines relative to `0d1af8f`):
+
+   | Branch | Exact V2 lines present | V2 markers present (26 total) |
+   |---|---|---|
+   | STAGING `e92f02a` | 83 of 86 | 26 |
+   | GFX `3185ee1` | 83 of 86 | 26 |
+   | LIVE `70215c3` | 2 of 86 | 0 |
+   | SECURITY `70d54a2` | 2 of 86 | 0 |
+
+   - The 26 markers are the `gp-*` classes, `--gp-*` variables, THROWING/WAITING and LEG/SET COMPLETE/FINISHED.
+   - The 3 V2 lines that differ in STAGING/GFX were evolved by later scoreboard-alignment and staging-label work: the `gp-turn` header, the 2-player ROUND middle and the loading screen.
+   - This agrees with Phase 6.
+5. **Served identity**
+   - **STAGING [V].** Claude fetched the live staging site at 2026-12-11 23:06 UTC from Claude's cloud network vantage point.
+     - All 11 allowlisted files are byte-identical (SHA-256) to `e92f02a`: `index.html` `dcf4ed2c…`, plus camera, sw, manifest, the two animation modules, the skull and the 4 Precision V3 icons.
+     - Last-Modified is 2026-12-09 04:33 GMT, matching the owner's #10 note "Deploying staging Hosting now — Player Retention V4".
+   - **SECURITY [V].** The run `48239030833` log shows two things:
+     - the 11-file build manifest;
+     - an in-workflow served check: 4 files (`index.html` `b82ab92b…`, `camera.html`, `sw.js`, `manifest.webmanifest`) equalled the build at 05:50:37Z on 2026-12-09.
+
+     Claude rebuilt `70d54a2` offline with the committed `tools/build_sec.py`, and all 11 hashes are identical to that log. SECURITY was therefore serving `70d54a2` at deploy time. Its current served state was not re-checked, because the host is not reachable from this session.
+   - **LIVE [V/A].**
+     - [V] The GitHub deployments API shows `github-pages` deployment `8400251131` for `70215c3`, status `success` at 05:02:26Z on 2026-12-09.
+     - [A] The bytes were not compared, because `drknss89.github.io` is not reachable from this session.
+     - Expected LIVE SHA-256 at `70215c3`:
+       - `index.html` `6fe078fd76c4e85ccb3b8cbf40ceb68c2d561bcd20db29cc74d5ea5f087eb236`
+       - `camera.html` `37bd3d93fbec4a691661681df8a7bc9b23029b33e09c141e47dec9ad848c9630`
+       - `sw.js` `0ac20a47…f5fe2b6`
+       - `manifest.webmanifest` `12d4e736…4f597`
+6. **SECURITY installed identity [V].**
+   - The SECURITY build serves the same `sw.js` and `manifest.webmanifest` as LIVE (identical hashes): name "Darts Scorer", short name "Darts", production icons. The SEC build overlay changes only the title, config, robots tag and email.
+   - An installed SECURITY app is therefore visually indistinguishable from production apart from its title (SEC-03; PR #24 addresses only the in-page banner).
+   - The earlier red "Darts SEC" icon was on the *staging preview channel* build, not the isolated SECURITY project.
+
+### B. Findings
+
+| ID | Severity | Finding and verified evidence | References | vs ChatGPT | Corrective action [R] | Owner approval / laptop |
+|---|---|---|---|---|---|---|
+| CR-01 | **High** | **Overlooked owner decisions.** On 2026-12-03 the owner approved seven Security V1 decisions [H, #10 comments], including **"security-only release before graphics"**: host-authoritative scoring, 20 persistent undos, same-account camera, Spark plan, preserve profiles/history, and 4-character codes with host approval and invitations. The owner also approved spectator mode, a **minimum 48-hour transition subject to adoption verification**, and five reliability requirements. The approved rollout plan (design §K) is P1 transitional rules → P2 merge client → P3 ≥48 h adoption → P4 final rules → P5 two-device smoke → P6 legacy cleanup; its rollback order is "roll rules back to T before the client". None of this appears in DECISION-LOG, ROADMAP or SYNCHRONIZATION-AUDIT. | #10 (Dec 3 owner comments; Claude design comment §K/§M) | **Disagree** with Phase 1/6/7's implied sequence (finish R5 → integrate everything → release) as an unflagged departure from a recorded owner decision | Record the decisions as historical (done below in DECISION-LOG). Owner to **reaffirm or explicitly supersede** "security-only release before graphics" before any integration branch is created | Owner decision; no laptop |
+| CR-02 | **High** | **SECURITY is missing a production feature.** It has no Scoreboard Alignment/Automatic Scrolling (§A.3). Any SECURITY→LIVE release without it would regress LIVE. Read-only `git merge-tree` of the production port `510f392` onto `70d54a2` gives **2 conflict hunks** in `index.html` [V], consistent with #11's trial. | #11, #12, `510f392`, `70d54a2` | **Disagree** with Phase 3's "not proof of absence" framing; agree "do not copy blindly" | A separate approved scoped port onto a **new** branch from `70d54a2`, using the Classic production variant `510f392`, not the V2 staging variant. Rerun the #11 suite (440 cases, scroll/alignment audits) plus the SECURITY Phase 2–6 suites and rules tests. Tab S4 physical check | Owner approval (implementation); cloud-capable; physical test later |
+| CR-03 | **High** | **A textual merge contaminates the environment without conflicts [V].** In a read-only `git merge-tree` of GFX `3185ee1` into SECURITY `70d54a2`, `index.html` shows only 3 conflict hunks, but the merged file silently carries `projectId: "darts-scorer-staging"` and `const MAILER = null` (staging config and email disabled), with no conflict marker on those lines. STAGING/GFX keep environment configuration **in source**; SECURITY and LIVE keep production config in source, and SECURITY applies its overlay at build time. | `3185ee1`, `70d54a2`, `scripts/build-staging.sh`, `tools/build_sec.py` | **Agree** with "never wholesale merge"; this adds concrete proof | Integrate only by scoped UI hunks. Before any integration PR: an automated source guard (production `projectId` exactly once, mailer present, no `STAGING` strings, no staging/security project IDs). Keep environment overlays at build time | Owner approval for integration; no laptop |
+| CR-04 | **High** | **R5's online work targets the protocol that SECURITY replaces.**<br>• [V] SECURITY rewrote `listen`, `pushState`, `undo`, `snapshot`, `isMyTurn`, `confirmJoin`, `lookupGame`, `hostOnline` and `camApply`, and added ~100 functions: intents, `applyHostState`, `resyncRev`, archive blocks `arc*`, presence, IndexedDB `Hist`.<br>• [V] Undo history entries change from JSON strings to objects (`HS().popObj()`).<br>• [V] Uid identity `match.byu` is added beside `match.by` (device).<br>• [V] Undo enablement becomes `canUndo()` (role-aware) instead of `hist.length`. Published GFX still uses `hist.length` in 15 places, including the scoreboard-scroll state key.<br>• [H] The design's rules enforce `state.rev` +1 by the writer only (S10) and a single writer (C3).<br>• [A] The G4-01 (stale revisions) and G4-02 (concurrent writes) concerns therefore apply to the legacy protocol and are structurally addressed in v2, subject to integrated verification.<br>• [V] Published function overlap GFX∩SECURITY: 10, namely `render`, `renderGame`, `renderOnlineLobby`, `onlineOverlay`, `reportHtml`, `load`, plus the 4 identical retention functions.<br>• [A] The local R5 lifecycle hooks probably touch undo/listen paths (not visible to Claude). | `3185ee1`, `70d54a2`, KNOWN-ISSUES G4-01–04 | **Partially disagree** that completing all of G.4 on the legacy protocol before integration is safest | Pause *new* legacy-protocol revision/concurrent-write diagnostics (G.4C.5-D). Record G4-01/02 as "re-verify on the hardened protocol". Finish protocol-independent G.5–G.7 and the UI-01–05 visual work. Re-implement remote cancellation hooks on `applyHostState`/`HS()`/`canUndo()` in integration, then run G.4 equivalents there | Owner approval (G.4 scope change); R5 work needs laptop |
+| CR-05 | **High (existing)** | **Production exposure persists.** [H] Production still runs the legacy database access model. The access-control weaknesses previously recorded publicly in #9/#10 remain until SEC-05 completes. Details are intentionally not repeated here. Not in KNOWN-ISSUES. | #9 (Dec 3 live staging audit), #10 | Omission | Added to KNOWN-ISSUES by reference. Weigh it explicitly when choosing the integration order (§D) | Owner decision; no laptop |
+| CR-06 | Medium | **The R5 candidate exists only on the owner's laptop.** No independent review, recovery or integration planning can use it.<br>• [H] The DEVELOPMENT-LOG records that R5 modifies `animation-engine.js`.<br>• [V] That file is byte-identical `ff3e8b1…` in all four published branches, and CLAUDE.md treats it as the owner's engine "kept verbatim; replace the file to update".<br>• Changing it requires every environment to move together, plus the service-worker cache (it is pre-cached by `sw.js`). | #25, #26, DEVELOPMENT-LOG 2026-12-11 | Agree that it is unreconciled; add publication urgency | When the laptop is available, push the exact R5 source and manifest to a **non-deploying** branch (update draft PR #26 or create a new candidate branch). Record the engine change and its owner approval, and the planned SW cache bump | Owner approval; **laptop** |
+| CR-07 | Medium | **Served-build identity is now partly verified** (§A.5): STAGING [V] today; SECURITY [V] at deploy and reproducible; LIVE deployment success [V], bytes [A]. Still missing: LIVE byte check; SECURITY post-deploy drift check; device-level identity (installed SW cache version, TWA); and an in-app build identity (REL-03). | runs `48239030833`, `48232882865`; deployment `8400251131` | Supersedes Phase 7's "STG deployment evidence pending"; agree on the rest | Owner either allows `drknss89.github.io` and `darts-scorer-security.web.app` for Claude's network access (then Claude verifies from the cloud, **no laptop**), or runs `curl -s URL \| sha256sum` per file. Long term: a build stamp (source SHA) shown on the About page (APP-01/REL-03) and a read-only served-hash check for LIVE | Owner setting change or owner commands; no laptop needed |
+| CR-08 | Medium | **The STAGING database rules state is undocumented.** The last recorded state is **transitional** (#10, 2026-12-03 Phase A: 91 pass / 0 fail / 4 manual). Phase B (final) never ran and no restore is recorded [H]. The R5 emulator harness uses the committed historical staging rules [H]; those differ from the live STAGING rules [A]. | #10 Phase A report; KNOWN-ISSUES H-G4-04 | Omission | Owner records the current STAGING rules status read-only (`staging-rules.sh status` in Cloud Shell, or the console). Note it in the environment register. Do not change the rules | Owner read-only action; Cloud Shell |
+| CR-09 | Medium | **SECURITY-specific accessibility, contrast and UX improvements must be preserved** (list in §C). Several of them fix LIVE's documented minor issues (pasted room code with spaces, extra back press after a Settings reload, light custom accent contrast). | `c8aabf6`, `df2c05b`, `70d54a2` | Agree (Phases 2/3/6); list made explicit | Add §C to the INT-01 acceptance checklist. Rerun `tests/phase6/contrast_audit.py` and `a11y_audit.py` over all four keypad styles **and** the V2 `gp-*` surfaces after integration | Integration approval; no laptop |
+| CR-10 | Medium | **Infrastructure checkpoint, reconciled [V/H].**<br>• I1–I3 complete.<br>• I4 prepared on `infra/i4-review` `1310b48`, with no PR.<br>• I5–I10 pending.<br>• `accept_live` reconciliation is required before I5/I7: SECURITY rules are now the reviewed final rules (published 2026-12-09), not the locked baseline.<br>• C1 is merged but disabled (PR #17). A1 dispatch FAILED (run `48165005558`, trusted-path check).<br>• C1.1 and C1.1 R2 are on `proposal/infra-automation` `da9fddc`.<br>• **C1.1 R3 (D1/D2) was owner-approved on 2026-12-08 but never implemented** (no commit after `da9fddc`).<br>• H2–H5 are a deferred backlog. | #10 (Dec 8–9), `da9fddc`, `1310b48` | Omission (C1.1 R3 status absent from the docs) | Claude: implement C1.1 R3 on the proposal branch only after the owner re-confirms the Dec 8 approval is still current. No activation, dispatch, settings or C2 | Owner re-confirmation; no laptop |
+| CR-11 | Medium | **Security application items still open.**<br>• SEC-03: PR #24 V5 `0922b6c` awaits Claude's independent review (requested 2026-12-10). It follows the V2 B1 finding (keypad bottom row off-screen on tablets).<br>• Installed identity (§A.6).<br>• SEC-04: auth listener permission-error handling and the preflight gap [H, #10 Dec 9].<br>• The SECURITY Phase 2 suite's stale-revision assertions report four false positives ("`stateDoc is not defined`") [H, PR #24]. That check is therefore **not currently exercised**.<br>• Production rollout P1–P6 and the production mailer checklist. | PR #24, #10 | Partly covered by SEC-03/04 | Claude: PR #24 V5 review (no laptop). Fix the Phase 2 test defect in a separate approved change. Track P1–P6 explicitly under SEC-05 | Owner approval per item |
+| CR-12 | Medium | **Repository privacy versus hosting [A].** LIVE is served by GitHub Pages from this public repository, and the TWA depends on that origin. Whether Pages remains available after the repository goes private depends on the account's GitHub plan, which is unverified. | ROADMAP RPA.08–10, SEC-02 | Partly covered (RPA.08) | Make "LIVE origin and TWA continuity" an explicit RPA.08 gate before any visibility change | Owner; no laptop |
+| CR-13 | Low | **The camera protocol differs [V].** SECURITY `camera.html` uses a new `cams/{code}` path and adds permission messaging. This is a functional protocol change, not just configuration; STAGING/GFX/LIVE use the legacy `games/{code}/cam`. | `70d54a2` camera.html | Agree "environment-aware review"; this is more specific | Integration takes SECURITY's `camera.html` plus the environment overlay | Integration approval |
+| CR-14 | Low | **No additional patching is needed now** for retention, Danger Heart, Tap-to-Set, Keypad V4 or Beta V3 (§A.1–2). The SECURITY deltas in those areas are intentional (ARIA labels, contrast, Cricket tap areas, join text, Killer undo plumbing). | §A | **Agree** (Phases 2–4) | Handle at integration only | — |
+| CR-15 | Low | **Documentation corrections.**<br>• Phase 1: "killer-deaths.js lookup unavailable" — no such file exists on any branch; deaths v2 is inline and identical [V].<br>• Phase 4: "no runs returned for other three SHAs" — superseded by Phase 7 (the LIVE Pages run exists [V]).<br>• The Phase 1 lineup row's "V2" is a naming artifact.<br>• STAGING finding F7 (root `/` served `max-age=3600`) is still live today [V]; SECURITY's `firebase.sec.json` fixes it. | this file | Corrections | Append corrections (this section); keep the history | — |
+
+### C. SECURITY-specific improvements to preserve (Q6) [V unless marked]
+
+- **Adaptive WCAG AA ink in `applyTheme()`.** Text is checked against the lightest surface it sits on, and dark custom highlights are lightened just enough to read. The commit message describes this as "AA for every preset and custom colour" [H]. Variables:
+  - `--on-accent` and `--on-accent-glow`;
+  - `--accent-on-light` and `--accent-on-dark`;
+  - adjusted `--muted` and `--back-ink`;
+  - `--on-accent-ib` and `--ib-shade` for the bar icon buttons.
+- **`themeContrastWarning`** and the `crHex`/`inkOn`/`toward` helpers.
+- **Accessible names.**
+  - Tap-to-Set score buttons: "`N` `preview`: current score; tap to submit the new score you entered".
+  - "0 LEFT: enter zero remaining".
+  - The scoreboard region is focusable [H].
+- **Cricket targets are at least 44px tall on every screen** (an invisible extension into the row gap), and the new keypad styles' D/T buttons fill their row [H, `df2c05b`]. The V2 work has its own 44px requirement, so check both together.
+- **Room-code normalization:** spaces, dashes, lower case and new lines are ignored, and a pasted invitation link joins. This fixes LIVE's known pasted-code issue.
+- **One back press after a Settings reload.** This fixes LIVE's known extra-back-press issue.
+- **Connection bar** showing unsaved-move counts, with an "all moves saved" announcement; netBar/requestBar/join requests.
+- **Spectator role** (`myRole`): spectators get no scoring, undo or claims.
+- **Storage.** Local games are saved as `dartsScorer.v3` while v2 keeps settings only, giving a rollback-safe migration. IndexedDB block storage comes with nearly-full and full warnings.
+- **Hosting headers.** SECURITY Hosting is configured to serve `/` with `no-cache` (F7 fixed) and `noindex` (`firebase.sec.json`, verified as configuration; not fetched live).
+- **Must still be fixed, not preserved:** PR #24's tablet keypad clipping (B1) and the baseline keypad clipping at 360×640 [H].
+
+### D. Integration order (Q7, Q12) [R]
+
+**Option S — security first.** This follows the 2026-12-03 decision; Claude recommends it, subject to the owner reaffirming that decision.
+1. Port production scoreboard alignment (`510f392`, Classic) onto a new branch from `70d54a2` (CR-02).
+2. Close SEC-03/04, the Phase 2 test defect and `accept_live`.
+3. Run hardened regression, then physical acceptance on Tab S4 and Fold.
+4. Production rollout P1–P6 with the ≥48 h adoption window.
+5. Then rebase the graphical work (V2 cards, small-screen V1.12, R5 lifecycle) onto the new `main` as scoped UI patches.
+6. Run G.4-equivalent online lifecycle tests on the hardened protocol, then G.8–G.10 on that final integrated candidate.
+
+Trade-offs:
+- **For S:**
+  - closes the production exposure (CR-05) without waiting for G.4–G.10;
+  - smaller diffs per release;
+  - matches the recorded owner decision and the design's rollback model.
+- **Against S:** two release cycles and two physical-acceptance rounds; graphical users wait longer.
+
+**Option G — the Phase 7 implied path.** Finish R5 on GFX → one integration of graphics plus security → a single release.
+- **For G:** one big regression.
+- **Against G:**
+  - production exposure persists through every remaining graphical gate;
+  - a larger semantic merge (CR-03/04);
+  - the legacy-protocol G.4 evidence will not transfer.
+
+**Either way:**
+- Never merge an environment-configured branch wholesale.
+- Integrate onto the hardened lineage, never the reverse.
+- G.8–G.10 run on the final integrated candidate only, which agrees with ROADMAP.
+
+**Work that can proceed independently now (no overlapping edits):**
+- **Claude:** PR #24 V5 review; C1.1 R3 (after re-confirmation); the `accept_live` proposal; the CR-02 port plan and test matrix; and an SEC-04 design proposal. Proposals only.
+- **ChatGPT:** R5 G.5 (Halve-It), G.6 (Killer), G.7 (preview/sound) and the UI-01–05 visual corrections. These are protocol-independent. Avoid new legacy-protocol online diagnostics (CR-04).
+- **Shared coordination point:** `index.html` is a single file, so any application change on any branch overlaps. Announce on #6 before starting any application-code branch.
+
+### E. Missing regression tests, edge cases, rollback and physical requirements (Q10) [R]
+
+- **Integrated online (hardened protocol × new UI):**
+  - host, guest and spectator with V2 cards and the small-screen layouts, including netBar, requestBar, the share dialog and the SECURITY banner within the vertical space budget;
+  - intent rejection with guest **optimistic display rollback**. This is a new stale-animation class: an animation triggered by optimistic state must be cancelled on rollback;
+  - host takeover (the `hist` rebuild);
+  - `guestResync`;
+  - archive assembly / partial archive (`arcPark`): no animation replay on large `tlog` jumps;
+  - IndexedDB local resume;
+  - DB-persisted 20-step undo (U1–U4), checking that remote undo cancels animations;
+  - reconnect on the same or a different device of the same account (C5).
+- **Design criteria carried over [H]:**
+  - 21-game byte-identical intent replay (H2), rerun after the UI integration;
+  - rules S1–S13 unchanged;
+  - fix and rerun the Phase 2 stale-revision assertion.
+- **Environment guards:** a source/config guard (CR-03); build-script checks for LIVE/STG/SEC; an SW cache-name bump with the update notice; TWA/Digital Asset Links continuity.
+- **Layout:**
+  - #11 suite (440 cases) and #7 V2 acceptance on the integrated candidate;
+  - G.9 matrix including the SECURITY banner and connection bar;
+  - long names, 8 players, teams (local only), bot (local only), Medley;
+  - the Medley in-game instructions defect (issue #13 D1) exists on all branches [V source].
+- **Storage migration:** v2→v3 and rollback to an older client on the same origin; storage nearly full / full.
+- **Rollback:**
+  - production backup branch before P2;
+  - rules rollback to T **before** client rollback after P4;
+  - served-hash verification after every deploy, including LIVE (no automated check exists today);
+  - SECURITY `accept_live` record.
+- **Physical:**
+  - Tab S4 as the wall scoreboard, portrait and landscape;
+  - Fold cover screen and unfolded;
+  - a second phone;
+  - two-device online over Wi-Fi **and mobile data**;
+  - installed PWA/TWA update path;
+  - SECURITY installed identity.
+  - Record device, OS, browser, served SHA and app revision.
+
+### F. Previously approved or deferred items not reflected in Phases 1–7 (Q11)
+
+- CR-01 decisions.
+- CR-02 SECURITY gap.
+- CR-08 staging rules state.
+- CR-10 C1.1 R3.
+- CR-11 Phase 2 test defect.
+- STAGING F7 (CR-15).
+- F8 (email field cleared after a wrong password; pre-existing in production) [H #9].
+- #11 accepted deferred issues: compact screens with less than one row of board; the narrow-screen figures fallback.
+- #13 audit findings D1–D20 (instruction inaccuracies; Medley in-game rules).
+- Design §K step P6: the legacy `games`/`cams` cleanup.
+
+### G. Work possible without the owner's laptop (Q13)
+
+- **Owner, from a phone:**
+  - reaffirm or supersede CR-01;
+  - allow the two hosts for Claude's network access (CR-07), or run the hash commands;
+  - re-confirm C1.1 R3;
+  - approve the Claude PR #24 V5 review;
+  - read the STAGING rules status in the Firebase console (CR-08).
+- **Claude, cloud only:**
+  - PR #24 V5 review;
+  - LIVE/SECURITY served verification once the hosts are allowed;
+  - C1.1 R3 on the proposal branch;
+  - `accept_live`, CR-02 port and integration-plan proposals;
+  - reproducible SECURITY builds.
+- **Requires the laptop:** the R5 candidate and its evidence (publication, G.5–G.7); owner-run WSL suites; Cloud Shell sessions if the phone is impractical.
+
+### H. Limitations
+
+- The unpublished R5 candidate and its raw evidence were not inspected.
+- No application runtime tests were executed in this review.
+- Function-level comparison is by named top-level `function` blocks only; CSS and inline handlers were compared by marker and line only.
+- Matching source regions do **not** establish runtime equivalence. Example: `submitScore` is byte-identical in all four branches, but on SECURITY a guest's taps reach it through host intent processing.
+- LIVE bytes and the current SECURITY bytes were not fetched (host not allowlisted).
+- STAGING served verification is from one network vantage point at one time; devices may hold cached service-worker content.

@@ -191,3 +191,32 @@ Owner selected Fusion Energy for future main icon and splash/loading screen, Cha
 
 ## 2026-12-11 — Branding artwork archive
 Owner uploaded [concept board](DartFusion-Branding-Concepts-V1.png); verified on documentation branch at commit 759bbe0171472ff0e2808c8bf86b7923e0f78abd. Retain root location to avoid unnecessary file movement. No production assets or deployment changes.
+
+## 2026-12-11 — Historical reconciliation: Security V1 owner decisions (recorded by Claude, read-only review)
+This entry records owner decisions from 2026-12-03 that were missing from this log. It approves nothing new. Source: issue #10, owner comments following Claude's architecture and design reports.
+
+**Seven approved recommendations:**
+- 4-character join codes with host approval and secure invitations;
+- 20 undos preserved, with efficient storage;
+- same-account camera authorization;
+- host-authoritative scoring;
+- remain on the Spark plan;
+- preserve existing profiles, statistics and history;
+- **security-only release before graphics**.
+
+**Further approvals:**
+- spectator mode;
+- a **minimum 48-hour transition subject to adoption verification**;
+- the five additional reliability requirements from the design review.
+
+**Approved rollout sequence (design §K):**
+- P1: transitional rules;
+- P2: client merge (backup branch first);
+- P3: adoption window of at least 48 hours;
+- P4: final rules;
+- P5: two-device smoke test;
+- P6: legacy cleanup.
+
+**Rollback rule:** after P4, roll the rules back to transitional *before* rolling back the client.
+
+**Status:** whether "security-only release before graphics" still governs integration order is an **open owner question**. See SYNCHRONIZATION-AUDIT.md "Independent review — Claude", CR-01 and §D. Not superseded by any entry found in this log.

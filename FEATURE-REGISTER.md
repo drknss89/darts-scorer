@@ -208,3 +208,8 @@ when Claude becomes available.
 
 The priority ordering is a planning recommendation.
 It does not supersede owner approvals or dependencies.
+
+## 2026-12-11 — Corrections from Claude's independent review (history preserved)
+- **"Player lineup retention V4 — Three application branch merges":** the same reviewed patch was merged into STAGING (#21, titled V2), LIVE (#22) and SECURITY (#23). The changed lines are byte-identical.
+- **Scoreboard alignment and automatic scrolling** is in LIVE and STAGING/GFX but **not in SECURITY**. It must be ported before any SECURITY-based release.
+- **Security V1 owner decisions of 2026-12-03** (including "security-only release before graphics" and the ≥48 h transition) are now recorded in DECISION-LOG.md.
