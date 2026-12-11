@@ -49,3 +49,6 @@ Raw evidence publication requires confidentiality review.
 ## Start here
 [Project Control Center](PROJECT-CONTROL-CENTER.md) — first continuation checkpoint.
 [Operating Framework](OPERATING-FRAMEWORK.md) — lifecycle, milestones, release gates, test matrix and recovery.
+
+## Conversation ownership
+[Conversation Ownership Register](CONVERSATION-OWNERSHIP.md) — owner-approved allocation of all 48 master roadmap workstreams and historical feature responsibilities.
