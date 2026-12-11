@@ -642,3 +642,6 @@ Owner selected DartFusion as intended public brand; proposed store title DartFus
 
 ## 2026-12-10 — Premium proposal preservation
 Owner authorized recording and routing the DartFusion subscription proposal to Play Store & App Management. PREMIUM-PROPOSAL.md preserves proposed free core gameplay, host-level benefits, optional personal/organizational subscriptions, pricing examples, ecosystem, safeguards and phased dependencies. REL-04/FUT-04 remain Proposed. No billing, application, settings or deployment changes.
+
+## 2026-12-11 — G.4C.4-A/B/B.1 reconciliation
+Owner requested continuation at G.4C.4. Reviewed canonical G.4B.3 and ownership; owner-returned local logs establish C.2/C.3 reported results and manifest verification, six recovery checkpoints and byte-identical candidate snapshots. Local branch feature/small-screen-gameplay-v1 at 3185ee16a3dd5b40b8fa81034e341ed6427eb55a with expected modified index.html and animation-engine.js; two empty untracked files preserved. 264 additional hard passes, 120 separate desired passes, 54 screenshots basic inspection, no reported runtime failures. See TESTING-REGISTER.md. No new runtime tests or source edits; documentation-only reconciliation under existing approval. Next C.4 harness inspection/preparation. G.4 remains active; visual, independent and integrated security verification outstanding.
