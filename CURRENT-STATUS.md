@@ -324,3 +324,6 @@ Normal-speed queued undo and evidence reconciliation PASS. Corrected cumulative 
 
 ## 2026-12-11 — G.4C.5-C.2-E evidence registration
 C.2 first mixed scenario runtime and reconciliation PASS. Canonical totals 5705 corrected hard, 10221 historical successes, 133 desired passes. Six recovery points intact, candidate unchanged, G.4 active, 3/10 gates. Reverse mixed, identical-effect cancellation and fresh suppression/re-enable remain pending.
+
+## 2026-12-11 — G.4C.5-C.2-F.8-B evidence registration
+Reverse mixed R2 runtime and F.8-B reconciliation PASS. Canonical totals 5902 corrected hard, 10418 historical successes, 134 desired passes. Six recovery points intact, candidate unchanged. G.4 active, 3/10 gates complete. Identical-effect cancellation next; revision/concurrency/reconnect/session diagnostics and visual, physical, hardened integration acceptance remain pending. No deployment.
