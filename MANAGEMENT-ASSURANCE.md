@@ -49,3 +49,6 @@ Public repository: sanitize all records before publication; exclude credentials,
 
 ## Remaining work
 Actual local evidence, served builds, full historical implementation coverage, PR dispositions, independent security review, integrated tests and first-release scope remain pending. Tracking controls do not certify implementation.
+
+## Synchronization preparation — 2026-12-11
+See [SYNCHRONIZATION-AUDIT.md](SYNCHRONIZATION-AUDIT.md) for fresh branch/asset comparison, initial expanded feature matrix and permanent synchronization procedure. INT-01/QA-01 preparation authorized; integration and deployments require separate approval. Full semantic and served verification pending.
