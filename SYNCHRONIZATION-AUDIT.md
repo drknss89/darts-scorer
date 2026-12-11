@@ -1,0 +1,51 @@
+# Cross-environment synchronization — preparation audit
+2026-12-11. Owner authorized phone-accessible read-only source audit and documentation/planning only. INT-01 / QA-01 primary Testing, Bugs & Releases; General Updates coordination; Security, Gameplay, Graphics/UI, Stats and App Management support.
+
+## Fresh comparison
+GitHub main base 70215c31cad8c9920581a050e355950ddf19810c; common ancestor 0d1af8fba742a8570eb70720f9afa1561f9f68aa for all three comparisons.
+| Branch | Ahead | Behind | index.html changed lines from common ancestor |
+|---|---:|---:|---:|
+| staging/scoreboard-alignment | 22 | 10 | 344 |
+| security-hardening-v1 | 21 | 10 | 1784 |
+| feature/small-screen-gameplay-v1 | 26 | 10 | 1090 |
+Counts are ancestry, not missing features. Compare output is not a direct endpoint diff. Exact current head SHAs beyond main not refreshed in this pass.
+
+## Source asset evidence
+Blob prefixes, not commit IDs or served hashes.
+| Asset | LIVE | STAGING | SECURITY | Graphical |
+|---|---|---|---|---|
+| index.html | 9f8e73b | f4ae0d6 | ed57700 | b7faf7a |
+| animation-engine.js | a2c71af | a2c71af | a2c71af | a2c71af |
+| halveit-anim.js | 21541b6 | 21541b6 | 21541b6 | 21541b6 |
+| camera.html | 5d980da | 52c611c | fcb905c | 52c611c |
+| manifest.webmanifest | 937e955 | 484ad06 | 937e955 | 484ad06 |
+| sw.js | 60ab7bd | a473140 | 60ab7bd | a473140 |
+Two shared animation assets byte-identical by blob identity; no synchronization indicated for these published assets. Local R5 excluded. Main file differs everywhere. Camera and installed identity/cache assets require environment-aware review. killer-deaths.js lookup unavailable on main/staging; no inference of missing feature.
+
+## Feature inventory and prioritization
+Historical register reviewed; marker scans in all four index.html files find Tap-to-Set, keypad preferences, rematch restoration, Danger Heart and beta labels. Presence is not version equivalence or behavior proof. Marker scans for scrollIntoView and selected spectator names returned no matches; alternative implementations possible. 
+| Feature | LIVE | STAGING | SECURITY | Graphical | Action |
+|---|---|---|---|---|---|
+| Lineup/rematch | V4 merge recorded | V2 merge recorded | V4 merge recorded | Marker present | First targeted semantic review; medium/high |
+| Tap-to-Set | V4 merge recorded | Marker present | Marker present | Marker present | Review full input/undo and score behavior; medium/high |
+| Keypad V4 | Historical merge | Marker present | Marker present | Marker present | Review preference/layout versions; medium |
+| Danger Heart V2 | Historical merge | Marker present | Marker present | Marker present | Review life transitions; lower relative risk |
+| Beta/settings V3 | Historical merge | Marker present | Marker present | Marker present | Separate labels from security join behavior; medium/high |
+| Professional gameplay V2/home/interface | Historical interface merge; exact V2 unknown | Review | Review | Review | Preserve approved design; high |
+| Checkout routes, Lives, scrolling | Reconcile | Reconcile | Reconcile | Reconcile | Review rules and existing partial work |
+| Spectator variants, leg starter, placements, Cricket centering/closure, handicap, instructions | Approved concepts/planning or pending; implementation not established | Review | Review | Review | Not automatic sync candidates |
+| R5 small-screen/animation lifecycle | Not released | Not released | Integration pending | Newer local candidate unverified | Hold pending final gates |
+| Security V1 | Blocked | Reconcile | Under review | Legacy test compatibility concern | Hold pending security acceptance |
+| Stats/reports, About/support, premium, future integrations | Existing approved backlog or proposed | Reconcile | Reconcile | Reconcile | Preserve backlog; no new implementation authorization |
+All served builds unverified. Full semantic feature inventory incomplete; no runtime tests. Historical FEATURE-REGISTER.md contains superseded R5 wording; use current checkpoint and newer evidence.
+
+## Permanent synchronization procedure
+For each completed feature record approved scope, source SHA, exact patch/dependencies, target branch, current implementation, tests and evidence, reviewer, recovery point, environment configuration exclusions, owner authorization, deployment and served verification. Evaluate all eligible branches; record reasons for intentional divergence. Never wholesale merge environment-configured branches or overwrite active security/local work. Separate common application code from environment config as future architecture proposal only. Test target-specific regression before promotion. Preserve security, data integrity, accessibility and all approved features. No gate waived. Weekly audit checks divergence.
+
+## Recommended execution sequence
+1. Refresh exact branch heads and PR/issue evidence, reconcile feature-level source regions and current served identity. 
+2. Review Danger Heart and isolated cosmetic fixes first for low-risk candidates; retention V4 vs V2 next as known historical divergence, then Tap-to-Set/keypad/settings; actual patch order depends on dependencies.
+3. Coordinate with Claude; preserve local R5 and exact recovery evidence before overlapping edits. Review hardened protocol compatibility; do not transplant legacy auth/join paths.
+4. Obtain separate approval for controlled integration branch and scoped patches; test in isolation, independent review, applicable physical acceptance, staging then explicit production approval and served/rollback verification. Security target acceptance separately required.
+5. Continue existing R5 G.8–10 and security gates; no release shortcut.
+Phone preparation partial: fresh branch comparison, six asset hashes, targeted marker scan and initial expanded matrix complete; full semantic review, PR/issue refresh, served verification and local evidence remain outstanding. No code changes, merges, deployment, settings or runtime tests.
