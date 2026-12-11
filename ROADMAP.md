@@ -285,3 +285,6 @@ Do not wholesale merge environment-configured branches. Preserve hardened behavi
 ### Audit limitations
 
 39 branches returned across pagination; eight open issues; 18 PRs returned, 12 verified merged, one closed unmerged and five open. Older superseded PRs remain open; closure is a recommendation only. Selected source comparisons are not semantic or runtime verification. Latest local R5 candidate and raw evidence remain independently unverified. Current served assets require verification. Security reconciliation and Claude review outstanding. No runtime tests executed during this audit.
+
+### Premium proposal reference
+REL-04 / FUT-04: [DartFusion subscription and ecosystem proposal](PREMIUM-PROPOSAL.md). Proposed only; owner authorized documentation, not pricing, paywalls or implementation.
