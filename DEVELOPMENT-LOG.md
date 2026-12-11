@@ -693,3 +693,6 @@ Owner-returned preparation exit 0; application 3/3, prior runtime 3/3 and screen
 
 ## 2026-12-11 — G.4C.5-C.2-F.2 reverse runtime blocked
 Owner-returned runtime exit 1, capture exit 0. Isolation, historical rules, three clients, initial synchronization and normal speed passed. Setup stopped at guest score 0: keypad_score line 671 expected one digit selector, found zero. Assistant introduced unverified zero-only input route; harness failure, underlying zero UI behavior not established. Reverse queue and subsequent scenarios not reached. Failed runtime manifest 3/3 and three initial PNGs preserved; application 3/3 and previous runtime/screenshots intact. Recovery: separate derivative using ordinary 20 visits with adjusted expected scores and event fields, preserve failed evidence. No source edits/deployment; canonical totals unchanged.
+
+## 2026-12-11 — G.4C.5-C.2-F.3 preparation failure
+Owner-returned exit 1. Initial app and historical manifests passed; six exclusive paths absent. Assistant replacement guard incorrectly expected wait_scores([81,321],1,9) once; it occurs twice (visit 9 and undo restoration). Failure before harness writes; final integrity checks not reached. Correct both occurrences with explicit count two, preserve failed evidence, recheck all manifests. No application changes or deployment; canonical totals unchanged.
