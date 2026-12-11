@@ -188,3 +188,6 @@ Owner selected DartFusion as intended public brand; proposed store title DartFus
 
 ## 2026-12-11 — DartFusion visual direction
 Owner selected Fusion Energy for future main icon and splash/loading screen, Championship Edition for future competitive branding, and authorized preservation of design proposals. Separate organizer-only companion and subscriber alternate appearance remain proposals. Main app retains existing features and participant league/tournament access. See PREMIUM-PROPOSAL.md; APP-01 / REL-05 / REL-04 / FUT-04. No implementation or deployment approval.
+
+## 2026-12-11 — Branding artwork archive
+Owner uploaded [concept board](DartFusion-Branding-Concepts-V1.png); verified on documentation branch at commit 759bbe0171472ff0e2808c8bf86b7923e0f78abd. Retain root location to avoid unnecessary file movement. No production assets or deployment changes.
