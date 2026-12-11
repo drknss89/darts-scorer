@@ -203,3 +203,6 @@ G.4C.4 runtime and evidence accounting complete. Preserve candidate, harness, ru
 
 ## 2026-12-11 — G.4C.5-C.1-C-R1 evidence registration
 C.1 complete; preserve normal-speed harness, runtime and screenshot manifests, six recovery points and failed reconciliation evidence. Next C.2 inspect selective preference handler and existing harness; distinguish in-flight selective cancellation from settings navigation/global invalidation and device-specific preferences. Use real scoring events and isolated local emulator only; verify process identity before reuse or shutdown. Coordinate UI-01/ANIM-01 and security owners for remaining synchronization concerns. No shared rules changes or deployment; visual, physical and hardened acceptance pending.
+
+## 2026-12-11 — G.4C.5-C.2-E evidence registration
+Preserve C.2 first mixed harness/runtime/screenshot manifests. Next reverse mixed queue (active Bust, queued Maximum), using fresh isolated match and genuine visits; verify occupancy, local queued removal, active preservation, remote completion and fresh suppression/re-enable. Identical-effect scenario also pending. Verify emulator identity before reuse; no shared rules changes or deployment. Visual, physical and hardened acceptance pending.
