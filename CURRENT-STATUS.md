@@ -321,3 +321,6 @@ G.4C.4 queued undo functional diagnostic and evidence reconciliation PASS. Corre
 
 ## 2026-12-11 — G.4C.5-C.1-C-R1 evidence registration
 Normal-speed queued undo and evidence reconciliation PASS. Corrected cumulative hard executions 5548; combined historical successes 10064; separate desired passes 132. Six recovery checkpoints verified; unchanged candidate. G.4 active, 3/10 major gates complete. Next C.2 online selective cancellation; G4-01–04 remain unresolved. No deployment.
+
+## 2026-12-11 — G.4C.5-C.2-E evidence registration
+C.2 first mixed scenario runtime and reconciliation PASS. Canonical totals 5705 corrected hard, 10221 historical successes, 133 desired passes. Six recovery points intact, candidate unchanged, G.4 active, 3/10 gates. Reverse mixed, identical-effect cancellation and fresh suppression/re-enable remain pending.
