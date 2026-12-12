@@ -72,3 +72,7 @@ Owner explicitly requests hold pending tests at home. Claude #27 comments 764239
 
 ## 2026-12-11 — STAGING identity update during owner acceptance hold
 Claude #27 comment 7643292576 reports owner merged PR31 and manually deployed STAGING Hosting; 11/11 served files match, reinstall Darts STG recommended. Independently verified PR31 merged at 1bd6f72c7d6f4d5d6d94593795687ba270602079; net diff from e92f02a exactly four icon PNGs and sw.js cache name darts-staging-v2→v3, no index/rules/manifest changes. LIVE70215c3 and SEC2eb3ac0 unchanged. Owner confirms distinct icons for SECURITY and STAGING. Served checks Claude-reported, not independently rerun; icon pixels and installed cache not independently inspected. Preserve hold on further implementation/deployment pending Tab S4 and online SECURITY acceptance. No new application changes by ChatGPT.
+
+
+## 2026-12-12 — C-log reconciliation
+SECURITY only PR34 merge 204f2f295c541596930346ac2e1341ba4300b55b; workflow 49013696020 success independently verified. Claude reports served 11/11 and published canonical rules a1953dec…; wrong-project baseline paste stopped before publication, correct baseline confirmed. Rollback rules f10c7e3a… first then revert merge. PR35 not cleared.
