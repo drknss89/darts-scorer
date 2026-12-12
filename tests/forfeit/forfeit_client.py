@@ -20,7 +20,8 @@ BAR = "#presbar:not([hidden])"
 def bar(d): return d.pg.evaluate("()=>{const b=document.getElementById('presbar'); return b && !b.hidden ? b.textContent : ''}")
 
 def setup(br, rules="final", opath="new", bpath="new", tag=""):
-    if rules == "final": P.set_rules(NS, "final")
+    if rules is None: pass                      # keep the rules and the games already there (two games at once)
+    elif rules == "final": P.set_rules(NS, "final")
     else: P.admin("PUT", ".settings/rules", NS, rules); P.admin("PUT", "", NS, b"null")
     O = P.Dev(br, "O" + tag, path=opath, perms=True).open().auth(f"owner{tag}@example.com", "Ola Owner")
     B = P.Dev(br, "B" + tag, path=bpath).open().auth(f"player{tag}@example.com", "Ben Player")
@@ -43,7 +44,13 @@ def setup(br, rules="final", opath="new", bpath="new", tag=""):
 def rematch(O, B):
     O.click('[data-act="rematch"]')
     if O.pg.locator('.ov [data-act="rematchGo"]').count(): O.click('.ov [data-act="rematchGo"]')
-    return P.until(lambda: O.E("!match.over") and B.E("!match.over && screen==='game'"), 12)
+    def go():   # a guest on this version is asked first ("Play again")
+        if O.E("!match.over") and B.E("!match.over && screen==='game'"): return True
+        try:
+            if B.pg.locator('.ov [data-act="again"]').is_visible(): B.click('.ov [data-act="again"]')
+        except Exception: pass
+        return False
+    return P.until(go, 15)
 
 def run(br):
     O, B, code, buid = setup(br)
@@ -73,15 +80,23 @@ def run(br):
     ok(G, "rejoining: online again and the notice clears", P.until(lambda: (pres() or {}).get("st") == "on" and not bar(O), 10), (pres(), bar(O)))
     ok(G, "the game carried on (no forfeit)", O.E("!match.over"))
     # --- airplane mode: the connection stays 'open' but the device goes silent; the heartbeat going stale counts as lost ---
+    ok(G, "this version marks its presence as refreshing (hb)", (pres() or {}).get("hb") is True, pres())
     B.E("clearInterval(myBeat)"); p1 = pres()
-    P.admin("PUT", f"games/{code}/presence/p/{buid}/{bdev}", NS, json.dumps({"st": "on", "t": p1["t"] - 60000}).encode())
-    ok(G, "silent device (heartbeat stale, still 'on'): counted as lost connection within a few seconds", P.until(lambda: "lost connection" in bar(O) or "disconnected for" in bar(O), 10), bar(O))
+    P.admin("PUT", f"games/{code}/presence/p/{buid}/{bdev}", NS, json.dumps({"st": "on", "t": p1["t"] - 65000, "hb": True}).encode()); time.sleep(5)
+    ok(G, "a beat held back ~1 minute (hidden-tab throttling) is not counted as lost", not bar(O), bar(O))
+    P.admin("PUT", f"games/{code}/presence/p/{buid}/{bdev}", NS, json.dumps({"st": "on", "t": p1["t"] - 600000}).encode()); time.sleep(5)
+    ok(G, "a stale 'on' without hb (older app, writes once) is never counted as lost", not bar(O), bar(O))
+    P.admin("PUT", f"games/{code}/presence/p/{buid}/{bdev}", NS, json.dumps({"st": "on", "t": p1["t"] - 90000, "hb": True}).encode())
+    ok(G, "silent device (hb, heartbeat stale, still 'on'): counted as lost connection within a few seconds", P.until(lambda: "lost connection" in bar(O) or "disconnected for" in bar(O), 10), bar(O))
+    B.E("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false}); document.dispatchEvent(new Event('visibilitychange'))")
+    ok(G, "back to the tab: presence refreshed at once (no wait for the next beat), the notice clears", P.until(lambda: not bar(O) and (pres() or {}).get("t", 0) > p1["t"], 8), (bar(O), pres()))
     B.E("stopMyPresence('remove'); startMyPresence()")
     ok(G, "heartbeat back: the notice clears", P.until(lambda: not bar(O), 10), bar(O))
-    t_on = P.until(lambda: (pres() or {}).get("st") == "on" and pres()["t"], 8)
+    P.until(lambda: (pres() or {}).get("st") == "on", 8)
+    B.E("clearInterval(myBeat)"); time.sleep(1); t_on = pres()["t"]   # no beat in between: the last-seen time is known exactly
     # --- guest loses connection: no buttons until the wait is over, never automatic ---
     B.E("firebase.database().goOffline()")
-    ok(G, "a dropped connection: the server marks the guest 'lost', keeping the last-seen time", P.until(lambda: (pres() or {}).get("st") == "lost", 8) and pres()["t"] >= t_on, pres())
+    ok(G, "a dropped connection: the server marks the guest 'lost', keeping exactly the last-seen time", P.until(lambda: (pres() or {}).get("st") == "lost", 8) and pres()["t"] == t_on and pres().get("hb") is True, (pres(), t_on))
     ok(G, "lost connection: countdown, no buttons yet", P.until(lambda: "lost connection · waiting" in bar(O), 6) and not claim(O).count(), bar(O))
     ok(G, "after the wait: Take the win / Keep waiting", P.until(lambda: claim(O).is_visible(), 8), bar(O))
     time.sleep(1.5)
@@ -90,7 +105,9 @@ def run(br):
     ok(G, "Keep waiting: buttons go until the next wait is over", not claim(O).count() and "lost connection · waiting" in bar(O), bar(O))
     P.until(lambda: claim(O).is_visible(), 8); O.click('#presbar [data-pact="claim"]'); O.click('.ov [data-act="doConfirm"]')
     ok(G, "Take the win: a win by forfeit (lost connection)", P.until(lambda: isff(O, 0, 1, "disconnect"), 8), ov(O))
-    ok(G, "the match report says which game was won by forfeit", O.E("reportHtml([buildRecord(match)], null, null).includes('won by forfeit')"))
+    rrow = O.E("(()=>{const r=buildRecord(match), d=document.createElement('div'); d.innerHTML=reportHtml([r], null, null); const rows=[...d.querySelectorAll('tr[bgcolor=\"#fff5f5\"]')].map(t=>[...t.cells].map(c=>c.textContent.trim())); return JSON.stringify({rows, result:r.result});})()")
+    rrow = json.loads(rrow)
+    ok(G, "match report: exactly one red 'Forfeit' row, with the exact result", rrow["rows"] == [["1", "Forfeit", rrow["result"]]] and rrow["result"] == "Ola Owner won by forfeit (Ben Player lost connection)", rrow)
     ok(G, "the result screen says so", P.until(lambda: "wins by forfeit" in O.pg.locator(".ov").inner_text() and "lost connection" in O.pg.locator(".ov").inner_text(), 5))
     sg = lambda: P.admin("GET", f"games/{code}/session/games", NS) or {}
     rec = P.until(lambda: next((json.loads(v) if isinstance(v, str) else v for v in sg().values()), None), 8)
@@ -99,6 +116,7 @@ def run(br):
        rec and (rec.get("result"), rec.get("forfeit")))
     B.E("firebase.database().goOnline()")
     ok(G, "the guest, back online, sees the same result", P.until(lambda: ov(B) == ov(O), 10), (ov(B), ov(O)))
+    ok(G, "reconnect: presence 'on' again with hb and a fresh last-seen time", P.until(lambda: (pres() or {}).get("st") == "on" and pres().get("hb") is True and pres()["t"] > t_on, 8), pres())
     ok(G, "guest's end screen after the scoreboard took the win: no Undo it can't use", P.until(lambda: B.pg.locator('.ov [data-act="leaveSafe"]').is_visible(), 6) and not B.pg.locator('.ov [data-act="undo"]').count())
     # --- stepped away and never came back: automatic win ---
     rematch(O, B)
@@ -112,8 +130,8 @@ def run(br):
     B.click('[data-act="forfeitAsk"]'); B.click('.ov [data-act="doConfirm"]')
     ok(G, "guest forfeit: the scoreboard ends the match, the other side wins", P.until(lambda: isff(O, 0, 1, "forfeit"), 10), ov(O))
     ok(G, "guest forfeit: the guest sees the same", P.until(lambda: ov(B) == ov(O), 8))
-    ok(G, "guest's end-of-match screen: Leave game, no Rematch",
-       P.until(lambda: B.pg.locator('.ov [data-act="leaveSafe"]').is_visible(), 6) and not B.pg.locator('.ov [data-act="rematch"]').count(), B.pg.locator('.ov').inner_text() if B.pg.locator('.ov').count() else "")
+    ok(G, "guest's end-of-match screen: Play again and Leave game, no Rematch",
+       P.until(lambda: B.pg.locator('.ov [data-act="leaveSafe"]').is_visible() and B.pg.locator('.ov [data-act="again"]').is_visible(), 6) and not B.pg.locator('.ov [data-act="rematch"]').count(), B.pg.locator('.ov').inner_text() if B.pg.locator('.ov').count() else "")
     ok(G, "scoreboard's end-of-match screen still has Rematch", O.pg.locator('.ov [data-act="rematch"]').is_visible())
     rematch(O, B)
     r0 = P.admin("GET", f"games/{code}/state/rev", NS)
@@ -224,8 +242,11 @@ def run(br):
        P.until(lambda: "left the match · you win by forfeit in" in bar(O2) and claim(O2).is_visible(), 8), bar(O2))
     ok(G, "…and at 0 the win is taken automatically", P.until(lambda: isff(O2, 0, 1, "left"), 10), ov(O2))
     ok(G, "leaving removes the guest's presence entry", P.until(lambda: pres2() is None, 6), pres2())
+    again(br)
+    resume(br)
     reliability(br)
     old_rules(br)
+    live_rules(br)
     mixed(br)
     errs = [e for d in DEVS for e in d.errs]
     ok(G, "no JavaScript errors", not errs, errs[:3])
@@ -362,8 +383,105 @@ def reliability(br):
     ok(G, "…and the win reaches the player's stats with the session (scoreboard recovery)",
        P.until(lambda: f"{code2}-ff-{mid}" in (P.admin("GET", f"users/{buid2}/history", NS) or {}), 20), list(P.admin("GET", f"users/{buid2}/history", NS) or {}))
 
-OLD = "a4a47b2"   # SECURITY before this PR (live rules f10c7e3a…)
-def old_src(path): return subprocess.check_output(["git", "-C", P.ROOT, "show", f"{OLD}:{path}"])
+OLD = "a4a47b2"   # SECURITY before PR #34 (rules f10c7e3a…)
+LIVE = "204f2f2"  # SECURITY now (PR #34: presence written once, no heartbeat; rules a1953dec…)
+def old_src(path, ref=None): return subprocess.check_output(["git", "-C", P.ROOT, "show", f"{ref or OLD}:{path}"])
+def live_src(path): return old_src(path, LIVE)
+
+def ovtext(d): return d.pg.locator(".ov").inner_text() if d.pg.locator(".ov").count() else ""
+
+def again(br):
+    """'Play again' after an online match: nobody is put into a rematch they didn't agree to"""
+    O, B, code, buid = setup(br, tag="8")
+    hist = lambda: P.admin("GET", f"users/{buid}/history", NS) or {}
+    def endm():
+        O.E("forfeitSide(1,'forfeit')")
+        return P.until(lambda: B.E("!!(match.over && match.over.type==='match')") and B.pg.locator('.ov [data-act="again"]').is_visible(), 10)
+    ok(G, "again: the guest's end screen has Play again and Leave game", endm() and not B.pg.locator('.ov [data-act="rematch"]').count(), ovtext(B))
+    # the host asks first
+    O.click('[data-act="rematch"]'); O.click('.ov [data-act="rematchGo"][data-ft="0"]')
+    ok(G, "host asks first: the host waits ('Waiting for Ben Player to say yes'), no rematch yet",
+       P.until(lambda: "Waiting for Ben Player to say yes" in ovtext(O), 6) and O.E("!!match.over") and P.admin("GET", f"games/{code}/state/phase", NS) == "over", ovtext(O))
+    ok(G, "…the guest is asked: 'Ola Owner wants a rematch' with Play again / Leave game",
+       P.until(lambda: "Ola Owner wants a rematch" in ovtext(B) and B.pg.locator('.ov [data-act="again"]').is_visible() and B.pg.locator('.ov [data-act="leaveSafe"]').is_visible(), 8), ovtext(B))
+    B.click('.ov [data-act="again"]')
+    ok(G, "…the guest says yes: the rematch starts on both, the chosen player throws first",
+       P.until(lambda: O.E("!match.over") and B.E("!match.over && screen==='game'"), 10) and O.E("match.cur") == 0, (ovtext(O), ovtext(B)))
+    # the guest asks first
+    endm(); B.click('.ov [data-act="again"]')
+    ok(G, "guest asks first: the guest waits for the host", P.until(lambda: "You want to play again" in ovtext(B), 8) and not B.pg.locator('.ov [data-act="again"]').count(), ovtext(B))
+    ok(G, "…the host sees 'Ben Player wants to play again' and a Play again button; nothing starts by itself",
+       P.until(lambda: "Ben Player wants to play again" in ovtext(O), 8) and O.pg.locator('.ov [data-act="rematch"]', has_text="Play again").is_visible() and O.E("!!match.over"), ovtext(O))
+    O.click('[data-act="rematch"]'); O.click('.ov [data-act="rematchGo"][data-ft="1"]')
+    ok(G, "…the host says yes: the rematch starts at once (no second question)", P.until(lambda: O.E("!match.over") and B.E("!match.over"), 8) and O.E("match.cur") == 1)
+    # a guest can't say yes twice, or before the match is over
+    r0 = P.admin("GET", f"games/{code}/state/rev", NS)
+    B.E("gBuf=[{act:'again'}]; sendIntent(1)"); time.sleep(2)
+    ok(G, "'Play again' during a match is refused (nothing written)", P.admin("GET", f"games/{code}/state/rev", NS) == r0 and O.E("!match.over"))
+    # the host cancels
+    endm(); O.click('[data-act="rematch"]'); O.click('.ov [data-act="rematchGo"][data-ft="0"]')
+    P.until(lambda: "Ola Owner wants a rematch" in ovtext(B), 8)
+    O.click('.ov [data-act="againCancel"]')
+    ok(G, "host cancels: back to Play again; the guest is no longer asked",
+       P.until(lambda: O.pg.locator('.ov [data-act="rematch"]').is_visible() and "wants a rematch" not in ovtext(B) and B.pg.locator('.ov [data-act="again"]').is_visible(), 8), (ovtext(O), ovtext(B)))
+    # the host waits, the guest taps Leave game (real click): saved, out, and the rematch never starts without it
+    O.click('[data-act="rematch"]'); O.click('.ov [data-act="rematchGo"][data-ft="0"]')
+    P.until(lambda: "Ola Owner wants a rematch" in ovtext(B), 8)
+    n0 = len(P.admin("GET", f"games/{code}/session/games", NS) or {})
+    B.click('.ov [data-act="leaveSafe"]')
+    ok(G, "guest taps Leave game: leaves the game and lands on home", P.until(lambda: B.E("!online && screen==='home'"), 20), (B.E("screen"), B.toasts()))
+    ok(G, "…its finished games are saved to its stats", P.until(lambda: sum(len(v.get("games", [])) for v in hist().values()) == n0, 10), (n0, list(hist())))
+    ok(G, "…its seat, presence and way back are gone, no online card", P.admin("GET", f"games/{code}/claims/1", NS) is None and B.E("localStorage.getItem('dartsScorer.online')") is None and not B.pg.locator('[data-act="rejoin"]').count())
+    ok(G, "…the host is told it left and the rematch doesn't start", P.until(lambda: "Ben Player left the game" in ovtext(O), 8) and O.E("!!match.over"), ovtext(O))
+
+def resume(br):
+    """the way back into an online game belongs to one game and one account"""
+    O, B, code, buid = setup(br, tag="9")
+    home = lambda: B.pg.locator(".home-continue").inner_text() if B.pg.locator(".home-continue").count() else ""
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]')
+    mk = json.loads(B.E("localStorage.getItem('dartsScorer.online')") or "null")
+    ok(G, "resume: the way back names the game, account and match", mk and mk.get("code") == code and mk.get("uid") == buid and mk.get("mid") == B.E("String(match.id)"), mk)
+    B.pg.reload(); P.until(lambda: B.E("!!user && !!account && screen==='home'"), 15)
+    ok(G, "after a reload: one 'Resume online match' card, no offline copy", B.pg.locator('[data-act="rejoin"]', has_text="Resume online match").is_visible() and not B.pg.locator('[data-act="resume"]').count(), home())
+    B.click('[data-act="modeLocal"]'); B.click('[data-act="home"]') if B.pg.locator('[data-act="home"]').count() else None
+    P.until(lambda: B.E("screen") == "home", 6)
+    ok(G, "Play local and back: the way back is kept", B.pg.locator('[data-act="rejoin"]').is_visible(), home())
+    # an unrelated local match next to it: both cards, Resume match continues the local one
+    B.E("settings.game='501'; settings.players=['Ann','Bob']; settings.legs=1; settings.sets=1; settings.teams='0'; settings.bot=0; settings.firstThrow='0'; startMatch(); screen='home'; render()")
+    lid = B.E("String(match.id)")
+    ok(G, "an unrelated local match is offered too (Resume match + Resume online match)", B.pg.locator('[data-act="resume"]').is_visible() and B.pg.locator('[data-act="rejoin"]').is_visible(), home())
+    B.click('[data-act="resume"]')
+    ok(G, "…Resume match continues the local one offline", P.until(lambda: B.E("screen") == "game", 6) and B.E("!online && String(match.id)") == lid)
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]'); P.until(lambda: B.E("screen") == "home", 6)
+    # rejoin brings back the online game (the local one is replaced on this device, as before)
+    B.click('[data-act="rejoin"]'); P.until(lambda: B.E("!!online && screen==='game'"), 12)
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]'); P.until(lambda: B.E("screen") == "home", 6)
+    # another account on this device: no card for the first account's game and no offline copy of it
+    B.pg.evaluate("()=>T(`firebase.auth().signOut()`)"); P.until(lambda: B.E("screen") == "auth", 10)
+    B.auth("other9@example.com", "Otto Other"); P.until(lambda: B.E("screen") == "home", 10)
+    ok(G, "another account signed in: no card for that game, and no offline copy of it", not B.pg.locator('[data-act="rejoin"]').count() and not B.pg.locator('[data-act="resume"]').count(), home())
+    B.E("rejoinOnline()"); time.sleep(1.5)
+    ok(G, "…and it can't rejoin it either", B.E("!online"))
+    B.pg.evaluate("()=>T(`firebase.auth().signOut()`)"); P.until(lambda: B.E("screen") == "auth", 10)
+    B.pg.wait_for_selector("#authform"); B.click('[data-tab="login"]'); B.auth("player9@example.com"); P.until(lambda: B.E("screen") == "home", 10)
+    ok(G, "…the first account signs back in: its card is back", P.until(lambda: B.pg.locator('[data-act="rejoin"]').is_visible(), 8), (home(), B.E("localStorage.getItem('dartsScorer.online')"), B.E("user && user.uid"), B.E("screen")))
+    # a rejoin that fails for a network reason keeps everything
+    B.E("firebase.database().goOffline()")
+    B.E("window._get=firebase.database.Reference.prototype.get; firebase.database.Reference.prototype.get=function(){ return Promise.reject(Object.assign(new Error('network'),{code:'network'})); }")
+    B.click('[data-act="rejoin"]'); time.sleep(1.5)
+    ok(G, "failed rejoin (network): card and way back kept, no offline copy offered", B.E("!online") and B.pg.locator('[data-act="rejoin"]').is_visible() and not B.pg.locator('[data-act="resume"]').count() and B.E("!!localStorage.getItem('dartsScorer.online')"), home())
+    B.E("firebase.database.Reference.prototype.get=window._get; firebase.database().goOnline()")
+    P.until(lambda: B.E("netUp!==false"), 10)
+    # Forget it: the way back and its offline copy are both gone (nothing stale left to resume)
+    B.click('[data-act="forget"]')
+    ok(G, "Forget it: no online card and no stale offline copy", P.until(lambda: B.E("screen") == "home" and not B.pg.locator('[data-act="rejoin"]').count(), 15) and not B.pg.locator('[data-act="resume"]').count() and B.E("!match"), (home(), B.toasts()))
+    ok(G, "…the seat is given up", P.until(lambda: P.admin("GET", f"games/{code}/claims/1", NS) is None, 8))
+    # a rejoin that fails because the game is gone: the way back and its copy are dropped
+    B.E("settings.game='501'; settings.players=['Ann','Bob']; settings.legs=1; settings.sets=1; settings.teams='0'; settings.bot=0; settings.firstThrow='0'; startMatch(); saveLocal()")
+    B.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:'GONE99', v:2, uid:{buid!r}, mid:String(match.id)}})); screen='home'; render()")
+    ok(G, "a copy of a game that is gone: only the online card", B.pg.locator('[data-act="rejoin"]').is_visible() and not B.pg.locator('[data-act="resume"]').count(), home())
+    B.click('[data-act="rejoin"]')
+    ok(G, "…rejoin finds the game gone: the card and the copy are dropped", P.until(lambda: B.E("localStorage.getItem('dartsScorer.online')") is None and B.E("!match"), 10) and not B.pg.locator('[data-act="resume"]').count(), (home(), B.toasts()))
 
 def old_rules(br):
     """old rules (published now) + new app: no notices, nobody removed, forfeit from the menu still works"""
@@ -378,6 +496,53 @@ def old_rules(br):
     B.E(f"enterGame({code!r}, 'player')"); P.until(lambda: B.E("screen") == "game", 10)
     B.click('[data-act="quit"]'); B.click('[data-act="forfeitAsk"]'); B.click('.ov [data-act="doConfirm"]')
     ok(G, "old rules: Forfeit this match still works", P.until(lambda: O.E("!!(match.over && match.over.forfeit && match.over.forfeit.why==='forfeit')"), 10))
+
+def live_rules(br):
+    """the rules live on SECURITY now (a1953dec…, no hb field) + this app: presence still works (written without hb),
+    nobody is shown as lost while playing, and the rematch starts straight away (no answer can be given)"""
+    O, B, code, buid = setup(br, rules=live_src("rules/database.rules.final.json"), tag="10")
+    bdev = B.pg.evaluate("()=>localStorage.getItem('dartsScorer.device')")
+    pres = lambda: P.admin("GET", f"games/{code}/presence/p/{buid}/{bdev}", NS)
+    ok(G, "live rules: presence written without hb (the extra field is refused, so it falls back)", P.until(lambda: (pres() or {}).get("st") == "on", 10) and "hb" not in pres(), pres())
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]')
+    ok(G, "live rules: stepped away still shown", P.until(lambda: "stepped away" in bar(O), 8), bar(O))
+    B.click('[data-act="rejoin"]'); P.until(lambda: not bar(O), 10)
+    P.admin("PUT", f"games/{code}/presence/p/{buid}/{bdev}", NS, json.dumps({"st": "on", "t": int(time.time()*1000) - 600000}).encode()); time.sleep(5)
+    ok(G, "live rules: an old 'on' (no hb) is never counted as lost", not bar(O), bar(O))
+    O.E("forfeitSide(1,'forfeit')"); P.until(lambda: B.E("!!(match.over && match.over.type==='match')"), 10)
+    ok(G, "live rules: the guest isn't offered Play again (the host couldn't tell), it waits as before", P.until(lambda: "Waiting for the host" in ovtext(B), 6) and not B.pg.locator('.ov [data-act="again"]').count(), ovtext(B))
+    O.click('[data-act="rematch"]'); O.click('.ov [data-act="rematchGo"][data-ft="0"]')
+    ok(G, "live rules: the host's rematch starts straight away", P.until(lambda: O.E("!match.over") and B.E("!match.over"), 10))
+
+def mixed_live(br):
+    """this app next to the app live on SECURITY now (PR #34: writes 'on' once, no heartbeat), under the new rules,
+    both directions, actively scoring for more than 2 minutes: nobody is shown lost and no win can be claimed"""
+    live = "/tmp/ff-site/live"
+    if not os.path.exists(os.path.join(live, "index.html")): P.build_site(live, live_src, NS)
+    O, B, code, buid = setup(br, opath="live", tag="11")     # live app hosts, this app is the guest
+    O2, B2, code2, buid2 = setup(br, rules=None, bpath="live", tag="12")  # this app hosts, live app is the guest (same database)
+    ouid = O.E("user.uid"); odev = O.pg.evaluate("()=>localStorage.getItem('dartsScorer.device')")
+    t_end = time.time() + float(os.environ.get("FF_MIX_S", "130")); turns = 0; errs = []
+    while time.time() < t_end:
+        for (h, g) in ((O, B), (O2, B2)):
+            try:
+                if h.E("!match.over && isMyTurn()"): h.click('[data-score="26"]'); turns += 1
+                elif g.E("!match.over && isMyTurn()"): g.click('[data-score="26"]'); turns += 1
+            except Exception as e: errs.append(str(e)[:200])
+        time.sleep(6)
+    op = P.admin("GET", f"games/{code}/presence/p/{ouid}/{odev}", NS) or {}
+    ok(G, "mixed (live app): played for over 2 minutes; the live app's 'on' is older than 2 minutes and has no hb", turns >= 15 and op.get("st") == "on" and "hb" not in op and time.time()*1000 - op.get("t", 0) > 120000, (turns, op))
+    ok(G, "mixed (live app hosting): the new guest shows no notice and no Take the win", not bar(B) and not B.pg.locator('#presbar [data-pact="claim"]').count(), bar(B))
+    side = B.E("myClaims()[0]"); mid = B.E("match.id")
+    B.E(f"gref({code!r},'ffclaim').set({{uid:user.uid, side:{side}, mid:{mid!r}, why:'disconnect', t:TS()}}).then(()=>window.ffw='ok', e=>window.ffw=String(e.code||e.message))")
+    ok(G, "mixed (live app hosting): rules refuse a 'disconnect' claim against an active older scoreboard", P.until(lambda: B.E("window.ffw||''"), 6) not in ("", "ok") and P.admin("GET", f"games/{code}/ffclaim", NS) is None, B.E("window.ffw"))
+    ok(G, "mixed (live app as guest): the new scoreboard shows no notice for it", not bar(O2), bar(O2))
+    ok(G, "mixed: both games are still being played", O.E("!match.over") and O2.E("!match.over"))
+    O.E("forfeitSide(1,'forfeit')"); P.until(lambda: B.E("!!(match.over && match.over.type==='match')"), 10)
+    ok(G, "mixed (live app hosting): the new guest isn't offered Play again (the live scoreboard couldn't tell), waits as before", P.until(lambda: "Waiting for the host" in ovtext(B), 6) and not B.pg.locator('.ov [data-act="again"]').count(), ovtext(B))
+    O2.E("forfeitSide(1,'forfeit')"); P.until(lambda: B2.E("!!(match.over && match.over.type==='match')"), 10)
+    O2.click('[data-act="rematch"]'); O2.click('.ov [data-act="rematchGo"][data-ft="0"]')
+    ok(G, "mixed (live app as guest): the rematch starts straight away (it can't be asked)", P.until(lambda: O2.E("!match.over") and B2.E("!match.over"), 10))
 
 def mixed(br):
     """new rules + the previous app (rollback of the app): plays normally next to the new one"""
@@ -395,6 +560,7 @@ def mixed(br):
     ok(G, "mixed: previous app as scoreboard, new app as guest", P.until(lambda: O2.E("match.leg.p[1].score") == 420, 8))
     time.sleep(1.5)
     ok(G, "mixed: the new guest shows no notice for an old scoreboard that is present", not bar(B2), bar(B2))
+    mixed_live(br)
 
 def main():
     site = "/tmp/ff-site"; os.makedirs(site, exist_ok=True)
@@ -402,7 +568,11 @@ def main():
     srv = P.serve(site)
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
-        try: run(br)
+        try:
+            only = os.environ.get("FF_ONLY")
+            if only:
+                for f in only.split(","): globals()[f](br)
+            else: run(br)
         finally: br.close(); srv.shutdown()
     fails = [r for r in P.R if r[1] != "PASS"]
     print(f"TOTAL {len(P.R)-len(fails)}/{len(P.R)} PASS"); sys.exit(1 if fails else 0)

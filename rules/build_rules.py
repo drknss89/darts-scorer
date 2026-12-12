@@ -214,7 +214,10 @@ def build(transitional):
                         ".write": f"auth != null && auth.uid === $uid && (!newData.exists() || {G}.child('members/' + auth.uid + '/role').val() === 'player')",
                         ".validate": v2(4, f"$dev.matches({DEV_RE}) && newData.hasChildren(['st','t'])"),
                         "st": s(4, 5, "(newData.val() === 'on' || newData.val() === 'away' || newData.val() === 'lost')"),
-                        "t": now(5), "$other": other(5),
+                        "t": now(5),
+                        # hb: true = this device refreshes its "on" every 20 s (only then can a silent "on" count as lost)
+                        "hb": {".validate": v2(5, "newData.val() === true")},
+                        "$other": other(5),
                     },
                 },
             },
@@ -321,7 +324,7 @@ def build(transitional):
         # - for the current match (mid = state/arc/m) while it is being played, in a 2-side game (lobby names 0 and 1 only);
         # - by a player holding one side while the owner holds the other (claims/(1-side));
         # - when the owner's device holding that seat says so: why "away" = its presence is "away";
-        #   why "disconnect" = its presence is "lost", or "on" but not refreshed, and its last-seen time t is at
+        #   why "disconnect" = its presence is "lost", or "on" from a refreshing device (hb) but not refreshed, and its last-seen time t is at
         #   least 2 minutes old (server time). A connected device refreshes t every 20 s (an airplane-mode phone
         #   keeps its connection "open" for minutes, so "on" alone doesn't prove it is there).
         # Create-once; only the owner removes it.
@@ -341,7 +344,7 @@ def build(transitional):
                 f" && ((newData.child('why').val() === 'away'"
                 f" && {G}.child('presence/p/' + root.child('games/' + $code).child('meta/owner').val() + '/' + {G}.child('claims/' + (1 - newData.child('side').val()) + '/dev').val() + '/st').val() === 'away')"
                 f" || (newData.child('why').val() === 'disconnect'"
-                f" && ({G}.child('presence/p/' + root.child('games/' + $code).child('meta/owner').val() + '/' + {G}.child('claims/' + (1 - newData.child('side').val()) + '/dev').val() + '/st').val() === 'lost' || {G}.child('presence/p/' + root.child('games/' + $code).child('meta/owner').val() + '/' + {G}.child('claims/' + (1 - newData.child('side').val()) + '/dev').val() + '/st').val() === 'on')"
+                f" && ({G}.child('presence/p/' + root.child('games/' + $code).child('meta/owner').val() + '/' + {G}.child('claims/' + (1 - newData.child('side').val()) + '/dev').val() + '/st').val() === 'lost' || ({G}.child('presence/p/' + root.child('games/' + $code).child('meta/owner').val() + '/' + {G}.child('claims/' + (1 - newData.child('side').val()) + '/dev').val() + '/st').val() === 'on' && {G}.child('presence/p/' + root.child('games/' + $code).child('meta/owner').val() + '/' + {G}.child('claims/' + (1 - newData.child('side').val()) + '/dev').val() + '/hb').val() === true))"
                 f" && now - {G}.child('presence/p/' + root.child('games/' + $code).child('meta/owner').val() + '/' + {G}.child('claims/' + (1 - newData.child('side').val()) + '/dev').val() + '/t').val() >= 120000)))"),
             ".validate": v2(1, "newData.hasChildren(['uid','side','mid','why','t'])"),
             "uid": s(128, 2),
