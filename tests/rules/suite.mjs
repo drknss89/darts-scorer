@@ -404,6 +404,23 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertSucceeds(read(as("own"), g("intents")));
     });
 
+    test("player presence: own entry only, players only, fixed shape; members read it", async () => {
+      await assertSucceeds(as("ply").ref(g("presence/p/ply")).set({ st: "on", t: TS }));
+      await assertSucceeds(as("ply").ref(g("presence/p/ply")).set({ st: "away", t: TS }));
+      await assertSucceeds(as("own").ref(g("presence/p/own")).set({ st: "on", t: TS }));
+      for (const u of ["own", "ply", "spc"]) await assertSucceeds(read(as(u), g("presence/p")));
+      await assertFails(read(as("out"), g("presence/p")));
+      await assertFails(as("ply").ref(g("presence/p/own")).set({ st: "on", t: TS }));          // someone else's entry
+      await assertFails(as("own").ref(g("presence/p/ply")).remove());                        // not even the owner
+      await assertFails(as("spc").ref(g("presence/p/spc")).set({ st: "on", t: TS }));          // spectators aren't players
+      await assertFails(as("out").ref(g("presence/p/out")).set({ st: "on", t: TS }));          // outsiders
+      await assertFails(as("ply").ref(g("presence/p/ply")).set({ st: "gone", t: TS }));        // only on / away
+      await assertFails(as("ply").ref(g("presence/p/ply")).set({ st: "on", t: 1 }));           // server time only
+      await assertFails(as("ply").ref(g("presence/p/ply")).set({ st: "on", t: TS, x: 1 }));    // nothing else stored
+      await assertFails(as("ply").ref(g("presence/p/ply")).set("on"));
+      await assertSucceeds(as("ply").ref(g("presence/p/ply")).remove());                       // leaving / disconnect
+    });
+
     if (extra) extra({ env: () => env, as, anon, read, g, C, TS });
   });
 }

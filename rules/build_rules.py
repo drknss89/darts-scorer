@@ -203,6 +203,16 @@ def build(transitional):
                 ".validate": v2(2, "newData.hasChildren(['dev','t'])"),
                 "dev": s(16, 3), "t": now(3), "$other": other(3),
             },
+            # Player presence: each seated player marks itself "on" (removed automatically when its connection
+            # drops) or "away" (left the game screen on purpose). Own entry only, players only; anyone may delete its own.
+            "p": {
+                "$uid": {
+                    ".write": f"auth != null && auth.uid === $uid && (!newData.exists() || {G}.child('members/' + auth.uid + '/role').val() === 'player')",
+                    ".validate": v2(3, "newData.hasChildren(['st','t'])"),
+                    "st": s(4, 4, "(newData.val() === 'on' || newData.val() === 'away')"),
+                    "t": now(4), "$other": other(4),
+                },
+            },
             "$other": other(2),
         },
 

@@ -163,6 +163,21 @@
               ".validate": "false"
             }
           },
+          "p": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('games/' + $code).child('members/' + auth.uid + '/role').val() === 'player')",
+              ".validate": "newData.hasChildren(['st','t'])",
+              "st": {
+                ".validate": "newData.isString() && newData.val().length <= 4 && (newData.val() === 'on' || newData.val() === 'away')"
+              },
+              "t": {
+                ".validate": "newData.val() === now"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            }
+          },
           "$other": {
             ".validate": "false"
           }
