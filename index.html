@@ -1272,10 +1272,12 @@ function pushState(){
   const rev = (online.rev || 0) + 1; online.rev = rev; revAuthor[rev] = "host";
   commitStart();
   const ffTag = ffPendingFor() ? ffClearPending : null, ffc = ffTag ? { ffclaim:null } : {};
-  if(ffClearPending && !ffTag && !(online && match && ffClearPending.code===online.code && ffClearPending.mid===match.id)) ffClearPending = null;   // another room / match: drop it
+  if(ffClearPending && !ffTag && !(online && match && ffClearPending.code===online.code && ffClearPending.mid===match.id && ffClearPending.gen===listenGen)) ffClearPending = null;   // another room / match / attachment: drop it
   if(ffTag) ffClearPending = null;
-  gref(online.code).update(Object.assign(stateWrites(rev), undoWrites(), promptWrites(), ffc)).then(()=>commitEnd(null), e=>{
-    if(ffTag && !ffClearPending && online && online.code===ffTag.code && match && match.id===ffTag.mid) ffClearPending = ffTag;   // not saved: the next write of this room and match clears it
+  gref(online.code).update(Object.assign(stateWrites(rev), undoWrites(), promptWrites(), ffc)).then(()=>{ if(ffTag){ ffFails = 0; ffNextTry = 0; } commitEnd(null); }, e=>{
+    if(ffTag){ ffFails++; ffNextTry = Date.now() + Math.min(60000, 1000 * 2 ** ffFails);
+      if(!ffClearPending && online && online.code===ffTag.code && match && match.id===ffTag.mid && listenGen===ffTag.gen) ffClearPending = ffTag;   // not saved: a later write of this room, match and attachment clears it
+      const g = listenGen; setTimeout(()=>{ if(listenGen===g && online && online.host && ffClaim && screen==="game") render(); }, ffNextTry - Date.now() + 50); }
     if(isDenied(e) && hostPresence && hostPresence.dev!==deviceId) msg("This device isn't the scoreboard for this game any more.");
     commitEnd(e);
   });
@@ -1442,7 +1444,13 @@ async function takeWin(i, why){
    while that account is signed in (now, then at its next start). */
 const FF_PENDING = "dartsScorer.ffPending";
 const ffPending = () => { try{ return JSON.parse(localStorage.getItem(FF_PENDING) || "[]"); }catch(e){ return []; } };
-const ffPendingSet = a => { try{ if(a.length) localStorage.setItem(FF_PENDING, JSON.stringify(a.slice(-20))); else localStorage.removeItem(FF_PENDING); }catch(e){} };
+const FF_PENDING_MAX = 50;   // over the limit, other accounts' oldest items go first; the signed-in account's are kept
+const ffPendingSet = a => {
+  const me = user && user.uid;
+  while(a.length > FF_PENDING_MAX){ const i = a.findIndex(x=>x.uid!==me); if(i<0) break; a.splice(i, 1); }
+  try{ if(a.length) localStorage.setItem(FF_PENDING, JSON.stringify(a)); else localStorage.removeItem(FF_PENDING); }
+  catch(e){ msg("This device is out of space: a forfeit win may only be saved when the scoreboard comes back."); }
+};
 const ffSame = (x, uid, code, id) => x.uid===uid && x.code===code && x.rec && x.rec.id===id;
 async function saveClaimedWin(code, rec, quiet){
   if(!profilesOn() || !rec || !user) return false;
@@ -1468,15 +1476,16 @@ async function retryClaimedWins(){
 }
 /* the scoreboard applies a guest's claim (now, or when it comes back). The claim is removed in the same
    update as the state that records the forfeit (pushState), so it can't be lost; stale claims are removed. */
-let ffClearPending = null;   // { code, mid, uid } of the claim to remove with the next state write of that room and match
+let ffClearPending = null;   // { code, mid, uid, gen } of the claim to remove with the next state write of that room, match and attachment
+let ffFails = 0, ffNextTry = 0;   // after a failed write that carried the clear: wait 2 s, 4 s, 8 s … (max 60 s) before trying again
 const ffPendingFor = () => ffClearPending && online && online.host && match && ffClearPending.code===online.code && ffClearPending.mid===match.id
-  && ffClaim && ffClaim.mid===ffClearPending.mid && ffClaim.uid===ffClearPending.uid;
+  && ffClearPending.gen===listenGen && ffClaim && ffClaim.mid===ffClearPending.mid && ffClaim.uid===ffClearPending.uid;
 function applyFfClaim(){
   if(!online || !online.host || !ffClaim || !match) return;
-  const f = ffClaim, c = claimOf(f.side), tag = { code:online.code, mid:f.mid, uid:f.uid };
+  const f = ffClaim, c = claimOf(f.side), tag = { code:online.code, mid:f.mid, uid:f.uid, gen:listenGen };
   if(f.mid===match.id && !match.over && match.players.length===2 && c && c.uid===f.uid){
     ffClearPending = tag; forfeitSide(1 - f.side, f.why); return; }
-  if(f.mid===match.id && match.over && match.over.forfeit){ if(!commitsOut){ ffClearPending = tag; pushState(); } return; }   // recorded already: clear it with a state write (retried after a failed one)
+  if(f.mid===match.id && match.over && match.over.forfeit){ if(!commitsOut && Date.now()>=ffNextTry){ ffClearPending = tag; pushState(); } return; }   // recorded already: clear it with a state write (retried, with a growing wait, after a failed one)
   if(f.mid!==match.id) gref(online.code, "ffclaim").remove().catch(()=>{});
 }
 /* end a 2-side match: side i forfeits (left, stepped away, lost connection or chose to forfeit), the other side wins */
@@ -3296,6 +3305,7 @@ function noteListenErr(where, e){
   try{ const l = netStats.errors || (netStats.errors = []); l.push({ where, code: String(e && (e.code || e.message) || e).slice(0, 80), t: Date.now() }); if(l.length > 20) l.shift(); }catch(_){}
 }
 function listenProfile(u){
+  ffRetried.delete(u.uid);   // each sign-in retries that account's pending forfeit wins once
   if(accountRef){ accountRef.off(); accountRef = null; }
   clearTimeout(profileTimer); profileErr = null;
   const ref = fb.ref(`users/${u.uid}`); accountRef = ref;     // callbacks and the timer act only while this is the current listener
@@ -3361,7 +3371,7 @@ async function startAuth(){
   try{ await fbInit(); }catch(e){ screen = "auth"; authMsg = "Couldn't reach the online service. Check your connection."; render(); return; }
   firebase.auth().onAuthStateChanged(async u=>{
     user = u;
-    if(!u){ if(accountRef){ accountRef.off(); accountRef = null; } clearTimeout(profileTimer); profileErr = null; account = null; screen = "auth"; render(); return; }
+    if(!u){ ffRetried.clear(); if(accountRef){ accountRef.off(); accountRef = null; } clearTimeout(profileTimer); profileErr = null; account = null; screen = "auth"; render(); return; }
     listenProfile(u);
     const so = savedOnline();
     if(so) fb.ref(`games/${so.code}/session/ended`).get().then(s=>{ if(s && s.val()) onlineSessionEnded(so.code); }).catch(()=>{});
@@ -3486,18 +3496,27 @@ async function showCareer(key){
 function askConfirm(text, button, run){ confirmAct = { text, button, run }; dialog = "confirm"; render(); }
 
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
-let sending = false;
 /* save stats + send reports for every player this account owns (the account holder and their guests) */
-async function deliver(games, sentRef, sid, opts){
-  opts = opts || {};
-  if(opts.strict && (sending || !user)) throw new Error(sending ? "busy" : "signed out");   // a claimed win must really be saved (the caller retries)
-  if(sending || !games.length || !user) return { sent:[], failed:[] };
+/* saves run one after another (a second save waits for the first instead of returning an empty
+   "success"), each for the account signed in when it was asked for */
+let deliverQ = Promise.resolve(), sending = false;
+function deliver(games, sentRef, sid, opts){
+  const uid = user && user.uid;
+  const run = () => deliverNow(games, sentRef, sid, opts || {}, uid);
+  const p = deliverQ.then(run, run); deliverQ = p.catch(()=>{}); return p;
+}
+async function deliverNow(games, sentRef, sid, opts, uid0){
+  const same = () => !!user && user.uid===uid0;
+  if(opts.strict && !same()) throw new Error("signed out");   // a claimed win must really be saved (the caller retries)
+  if(!same()){ if(games.length && uid0) throw new Error("account changed"); return { sent:[], failed:[] }; }
+  if(!games.length) return { sent:[], failed:[] };
   sending = true;
   const sent = [], failed = []; let wrote = 0;
   try{
     const who = g => g.members || g.players;
     const keys = [...new Set(games.flatMap(g=>who(g).map(p=>p.pid)).filter(k=>k && ownsKey(k)))];
     for(const key of keys){
+      if(!same()) throw new Error("account changed");
       const person = personByKey(key); if(!person) continue;
       let mine = games.map(g=>({ g, p:who(g).find(p=>p.pid===key) })).filter(x=>x.p);
       const entry = (xs, date) => JSON.parse(JSON.stringify({ date,
@@ -3505,9 +3524,9 @@ async function deliver(games, sentRef, sid, opts){
       if(opts.code){   // an online forfeited match always has its own entry under a fixed key, so the guest's claimed save
         const ff = mine.filter(x=>x.g.forfeit && x.g.id);   // and the later session save write the same place: no double counting, no read needed
         mine = mine.filter(x=>!(x.g.forfeit && x.g.id));
-        for(const x of ff){ await fb.ref(`${basePath(key)}/history/${opts.code}-ff-${x.g.id}`).set(entry([x], x.g.date)); wrote++; }
+        for(const x of ff){ if(!same()) throw new Error("account changed"); await fb.ref(`${basePath(key)}/history/${opts.code}-ff-${x.g.id}`).set(entry([x], x.g.date)); wrote++; }
       }
-      if(mine.length){ await fb.ref(`${basePath(key)}/history/${sid}`).set(entry(mine, games[0].date)); wrote++; }
+      if(mine.length){ if(!same()) throw new Error("account changed"); await fb.ref(`${basePath(key)}/history/${sid}`).set(entry(mine, games[0].date)); wrote++; }
       let career = null; try{ career = await careerFor(key); }catch(e){}
       const flag = key.replace(/[.#$\[\]\/:]/g,"_");
       if(sentRef){ const s = await sentRef.child(flag).get(); if(s.exists()) continue; await sentRef.child(flag).set(true); }
@@ -6143,7 +6162,7 @@ function render(){
   if(replaying) return;
   if(online && online.host) persistUi();
   netBar();
-  if(online && online.host && ffClaim && !commitsOut) applyFfClaim();   // a claim still there (e.g. after a failed write): apply / clear it
+  if(online && online.host && ffClaim && !commitsOut && Date.now()>=ffNextTry) applyFfClaim();   // a claim still there (e.g. after a failed write): apply / clear it, never more often than the wait allows
   setTimeout(presBar, 0);   // after the screen is drawn (it reads the dialog / screen)
   if(cam) setTimeout(camInfo, 0);
   if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;

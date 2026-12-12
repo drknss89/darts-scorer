@@ -209,10 +209,70 @@ def run(br):
        P.until(lambda: "left the match · you win by forfeit in" in bar(O2) and claim(O2).is_visible(), 8), bar(O2))
     ok(G, "…and at 0 the win is taken automatically", P.until(lambda: isff(O2, 0, 1, "left"), 10), ov(O2))
     ok(G, "leaving removes the guest's presence entry", P.until(lambda: pres2() is None, 6), pres2())
+    reliability(br)
     old_rules(br)
     mixed(br)
     errs = [e for d in DEVS for e in d.errs]
     ok(G, "no JavaScript errors", not errs, errs[:3])
+
+DELAY_FF = """(()=>{const R=firebase.database.Reference.prototype, o=R.set; window.ffDelay=%d;
+  R.set=function(v){ const r=this, a=arguments; if(window.ffDelay && /-ff-/.test(r.toString())) return new Promise(res=>setTimeout(res, window.ffDelay)).then(()=>o.apply(r, a)); return o.apply(r, a); };})()"""
+
+def reliability(br):
+    """session saves vs claimed saves, account switch, pending queue, reattach, permanent failure backoff"""
+    O, B, code, buid = setup(br, tag="6")
+    ouid = O.E("user.uid")
+    hist = lambda u=buid: P.admin("GET", f"users/{u}/history", NS) or {}
+    sg = lambda: P.admin("GET", f"games/{code}/session/games", NS) or {}
+    # an ordinary finished game in the session, plus a forfeit the guest claims (scoreboard away)
+    O.E("forfeitSide(1,'forfeit')"); P.until(lambda: len(sg()) == 1, 8)
+    k, v = next(iter(sg().items())); r = json.loads(v) if isinstance(v, str) else v
+    r.pop("forfeit", None); r["id"] = r["id"] + "n"; r["result"] = "Ola Owner won"
+    for p in r["players"]: p["raw"].pop("forfeit", None)
+    P.admin("PUT", f"games/{code}/session/games/{k}n", NS, json.dumps(json.dumps(r)).encode())
+    rematch(O, B)
+    O.click('[data-act="quit"]'); O.click('[data-act="toSetup"]')
+    P.until(lambda: B.pg.locator('#presbar [data-pact="claim"]').is_visible(), 8)
+    B.E(DELAY_FF % 4000)                                   # the claimed save is slow…
+    B.click('#presbar [data-pact="claim"]'); B.click('.ov [data-act="doConfirm"]')
+    P.until(lambda: B.E("!!(match.over && match.over.forfeit)"), 8)
+    O.E(f"rejoinCode({code!r})"); P.until(lambda: P.admin("GET", f"games/{code}/ffclaim", NS) is None and len(sg()) == 3, 12)
+    rec = B.E("JSON.stringify(Object.assign(JSON.parse(JSON.stringify(buildRecord(match))), {id:'swapmatch'}))")
+    t0 = time.time()
+    B.E(f"leaveSafe({code!r})")                            # …and the session save starts while it is still running
+    ok(G, "session save during a slow claimed save: waits for it (no empty success), then saves everything",
+       P.until(lambda: B.E("!online") and len([x for x in hist() if "-ff-" in x]) == 2 and any("-ff-" not in x for x in hist()), 20) and time.time() - t0 >= 3,
+       (list(hist()), round(time.time() - t0, 1), B.toasts()))
+    sess = next((v for x, v in hist().items() if "-ff-" not in x), {})
+    ok(G, "…the ordinary game is in the session entry, each forfeit in its own entry", len(sess.get("games", [])) == 1 and all(len(v["games"]) == 1 for x, v in hist().items() if "-ff-" in x), list(hist()))
+    # account switch while a claimed save is in flight: nothing goes to the other account; kept for the first and retried at its next sign-in
+    B.E(DELAY_FF % 2500); B.E(f"(saveClaimedWin('SWAP', JSON.parse({rec!r}), true), 1)"); time.sleep(0.5)
+    B.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('owner6@example.com','test-pass-123')`)"); time.sleep(6)
+    ok(G, "account switched mid-save: nothing written to the other account", not any("SWAP" in x for x in hist(ouid)), list(hist(ouid)))
+    ok(G, "…kept as pending for the account that claimed it", B.E(f"ffPending().some(x=>x.uid==={buid!r} && x.code==='SWAP')"), (B.E("user && user.uid"), buid, B.E("JSON.stringify(ffPending().map(x=>[x.uid,x.code]))"), list(hist())))
+    B.E("window.ffDelay=0"); B.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('player6@example.com','test-pass-123')`)")
+    ok(G, "…and saved when that account signs in again", P.until(lambda: any("SWAP-ff-swapmatch" == x for x in hist()), 15) and B.E("!ffPending().length"), (list(hist()), B.E("JSON.stringify(ffPending())")))
+    # pending queue: bounded, but the signed-in account's items are never evicted
+    B.E(f"(()=>{{const a=[]; for(let i=0;i<55;i++) a.push({{uid:'other',code:'C'+i,rec:{{id:'r'+i}}}}); for(let i=0;i<5;i++) a.push({{uid:{buid!r},code:'M'+i,rec:{{id:'m'+i}}}}); ffPendingSet(a);}})()")
+    ok(G, "pending queue capped at 50 without dropping the signed-in account's items",
+       B.E("ffPending().length") == 50 and B.E(f"ffPending().filter(x=>x.uid==={buid!r}).length") == 5)
+    B.E("localStorage.removeItem('dartsScorer.ffPending')")
+    # same room, new attachment: an old pending clear is not used
+    ok(G, "a pending clear from an earlier attachment to the same room is not used",
+       O.E("ffClearPending={code:online.code, mid:match.id, uid:'x', gen:listenGen-1}; const r=ffPendingFor(); ffClearPending=null; r") is False)
+    # permanent refusal of the write that clears a claim: retried with a growing wait, not on every screen update
+    O2, B2, code2, _ = setup(br, tag="7")
+    O2.click('[data-act="quit"]'); O2.click('[data-act="toSetup"]')
+    P.until(lambda: B2.pg.locator('#presbar [data-pact="claim"]').is_visible(), 8); B2.click('#presbar [data-pact="claim"]'); B2.click('.ov [data-act="doConfirm"]')
+    P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS), 8)
+    O2.E("(()=>{const R=firebase.database.Reference.prototype, o=R.update; window.ffTries=0; window.ffDeny=true; R.update=function(v){ if(v && ('ffclaim' in v)){ window.ffTries++; if(window.ffDeny) return Promise.reject(Object.assign(new Error('PERMISSION_DENIED'),{code:'PERMISSION_DENIED'})); } return o.apply(this, arguments); };})()")
+    O2.E(f"rejoinCode({code2!r})"); P.until(lambda: O2.E("!!online && online.host"), 10)
+    for _ in range(40): O2.E("render()"); time.sleep(0.15)
+    tries = O2.E("window.ffTries")
+    ok(G, "refused clear: a handful of tries in 6 s, not one per screen update", 1 <= tries <= 3, tries)
+    O2.E("window.ffDeny=false")
+    ok(G, "…and once writes work again the forfeit is recorded and the claim cleared",
+       P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS) is None and P.admin("GET", f"games/{code2}/state/phase", NS) == "over", 70), (O2.E("window.ffTries"), P.admin("GET", f"games/{code2}/ffclaim", NS)))
 
 OLD = "a4a47b2"   # SECURITY before this PR (live rules f10c7e3a…)
 def old_src(path): return subprocess.check_output(["git", "-C", P.ROOT, "show", f"{OLD}:{path}"])
