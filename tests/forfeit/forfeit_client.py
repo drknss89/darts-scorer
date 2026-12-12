@@ -243,7 +243,9 @@ def run(br):
     ok(G, "…and at 0 the win is taken automatically", P.until(lambda: isff(O2, 0, 1, "left"), 10), ov(O2))
     ok(G, "leaving removes the guest's presence entry", P.until(lambda: pres2() is None, 6), pres2())
     again(br)
+    again_seat(br)
     resume(br)
+    lifecycle(br)
     reliability(br)
     old_rules(br)
     live_rules(br)
@@ -433,6 +435,122 @@ def again(br):
     ok(G, "…its finished games are saved to its stats", P.until(lambda: sum(len(v.get("games", [])) for v in hist().values()) == n0, 10), (n0, list(hist())))
     ok(G, "…its seat, presence and way back are gone, no online card", P.admin("GET", f"games/{code}/claims/1", NS) is None and B.E("localStorage.getItem('dartsScorer.online')") is None and not B.pg.locator('[data-act="rejoin"]').count())
     ok(G, "…the host is told it left and the rematch doesn't start", P.until(lambda: "Ben Player left the game" in ovtext(O), 8) and O.E("!!match.over"), ovtext(O))
+
+def join_seat(br, O, code, label, email, name, seat):
+    """another account joins the room and takes a free seat"""
+    C = P.Dev(br, label).open().auth(email, name); DEVS.append(C)
+    C.click(".home-online"); C.pg.fill("#joincode", code); C.click('[data-act="join"]'); P.until(lambda: C.E("dialog") == "join", 8)
+    C.click('[data-act="confirmJoin"]'); P.until(lambda: O.pg.locator(".reqbar").count(), 8)
+    O.E(f"answerRequest({C.E('user.uid')!r}, true, false)")    # (the end-of-match screen covers the request bar)
+    P.until(lambda: C.pg.locator(f'.ov [data-claim="{seat}"]').is_visible(), 10); C.click(f'[data-claim="{seat}"]'); C.click('[data-act="confirmJoin"]')
+    P.until(lambda: (P.admin("GET", f"games/{code}/claims/{seat}", NS) or {}).get("uid") == C.E("user.uid"), 10)
+    return C
+
+def again_seat(br):
+    """a 'yes' belongs to the account and device that said it: whoever takes the seat afterwards is asked again"""
+    O, B, code, buid = setup(br, tag="13")
+    O.E("forfeitSide(1,'forfeit')"); P.until(lambda: B.pg.locator('.ov [data-act="again"]').is_visible(), 10)
+    B.click('.ov [data-act="again"]'); P.until(lambda: "Ben Player wants to play again" in ovtext(O), 8)
+    yes = (P.admin("GET", f"games/{code}/state", NS) or {})
+    ok(G, "a yes is stored with who said it (account and device)", '"again":{"1":{"u":"' + buid + '","d":"' in json.dumps(json.loads(yes["match"]) if isinstance(yes.get("match"), str) else yes.get("match"), separators=(",", ":")) if yes.get("match") else False)
+    # Ben gives up the seat (still in the room as a member), Cara takes it before the host accepts
+    B.E(f"gref({code!r},'claims/1').remove()"); P.until(lambda: P.admin("GET", f"games/{code}/claims/1", NS) is None, 8)
+    C = join_seat(br, O, code, "C13", "cara13@example.com", "Cara Third", 1)
+    P.until(lambda: C.E("!!online && screen==='game'"), 10); P.until(lambda: (P.admin("GET", f"games/{code}/presence/p/{C.E('user.uid')}", NS) or {}), 10)
+    ok(G, "replacement after a yes: the host no longer shows the old yes", P.until(lambda: "wants to play again" not in ovtext(O), 8), ovtext(O))
+    O.click('[data-act="rematch"]'); O.click('.ov [data-act="rematchGo"][data-ft="0"]')
+    ok(G, "…the host asks: no rematch yet, the new player is asked", P.until(lambda: "to say yes" in ovtext(O) and O.E("!!match.over") and C.pg.locator('.ov [data-act="again"]').is_visible(), 10), (ovtext(O), ovtext(C)))
+    C.click('.ov [data-act="again"]')
+    ok(G, "…the new player says yes: the rematch starts", P.until(lambda: O.E("!match.over") and C.E("!match.over"), 10))
+    # the host asked, and the seat changes hands before the answer: the newcomer is asked, the rematch waits for them
+    O.E("forfeitSide(1,'forfeit')"); P.until(lambda: C.E("!!(match.over && match.over.type==='match')"), 10)
+    O.click('[data-act="rematch"]'); O.click('.ov [data-act="rematchGo"][data-ft="0"]')
+    P.until(lambda: C.pg.locator('.ov [data-act="again"]').is_visible(), 8)
+    C.E(f"gref({code!r},'claims/1').remove()"); P.until(lambda: P.admin("GET", f"games/{code}/claims/1", NS) is None, 8)
+    ok(G, "seat emptied while the host waits: 'left the game', no rematch", P.until(lambda: "left the game" in ovtext(O), 8) and O.E("!!match.over"), ovtext(O))
+    B.E(f"gref({code!r},'claims/1').set({{uid:user.uid, dev:deviceId}})"); P.until(lambda: (P.admin("GET", f"games/{code}/claims/1", NS) or {}).get("uid") == buid, 8)
+    ok(G, "…someone takes it before the answer: the host waits for them (needed identity updated), still no rematch",
+       P.until(lambda: "to say yes" in ovtext(O) and O.E(f"match.over.againNeed.some(x=>x.u==={buid!r})"), 8) and O.E("!!match.over") and O.E(f"match.over.againNeed.some(x=>x.u==={buid!r})"), (ovtext(O), O.E("JSON.stringify(match.over.againNeed)")))
+    P.until(lambda: B.pg.locator('.ov [data-act="again"]').is_visible(), 8); B.click('.ov [data-act="again"]')
+    ok(G, "…they say yes: the rematch starts", P.until(lambda: O.E("!match.over") and B.E("!match.over"), 10))
+
+def lifecycle(br):
+    """a rejoin that ends late never touches a newer room or another account; the presence fallback ends with its game"""
+    O, B, code, buid = setup(br, tag="14")
+    mk = lambda: json.loads(B.E("localStorage.getItem('dartsScorer.online')") or "null")
+    DELAY_GET = """(()=>{const R=firebase.database.Reference.prototype; if(!window._g0) window._g0=R.get; window.slowGet=new RegExp(%s); window.slowMs=%d;
+      R.get=function(){ const r=this, a=arguments; if(window.slowGet && window.slowGet.test(r.toString())) return new Promise(res=>setTimeout(res, window.slowMs)).then(()=>window._g0.apply(r, a)); return window._g0.apply(r, a); };})()"""
+    # 1. a slow failure (game gone) after moving to another room: the newer room and its way back stay
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]'); P.until(lambda: B.E("screen") == "home", 6)
+    B.E(DELAY_GET % (json.dumps("/GONE14/"), 3000))
+    B.E("(rejoinCode('GONE14'), 1)"); time.sleep(0.3)
+    B.click('[data-act="rejoin"]'); P.until(lambda: B.E("!!online && online.code") == code, 10)
+    time.sleep(4)
+    ok(G, "slow failed rejoin, meanwhile back in the other room: still in it, its way back kept", B.E("!!online && online.code") == code and B.E("screen") == "game" and (mk() or {}).get("code") == code, (B.E("online && online.code"), mk(), B.toasts()))
+    # 2. a slow success after the room changed: it doesn't take over (the room in play stays attached)
+    O2, B2, code2, _ = setup(br, rules=None, tag="15")
+    B.E(DELAY_GET % (json.dumps(f"/{code2}/"), 3000))
+    lg = B.E("listenGen")
+    B.E(f"(rejoinCode({code2!r}), 1)"); time.sleep(0.3)
+    B.E("goOffline(); screen='home'; render()"); B.click('[data-act="rejoin"]'); P.until(lambda: B.E("!!online && online.code") == code, 10)
+    time.sleep(4)
+    ok(G, "slow rejoin finishing after another room was opened: it doesn't attach, the room in play stays", B.E("online && online.code") == code and B.E("screen") == "game", (B.E("online && online.code"), B.toasts()))
+    # 3. a slow failure after the account changed: the first account's way back isn't deleted
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]'); P.until(lambda: B.E("screen") == "home", 6)
+    B.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:'GONE14', v:2, uid:{buid!r}, mid:'mx'}}))")
+    B.E(DELAY_GET % (json.dumps("/GONE14/"), 3000)); B.E("(rejoinCode('GONE14'), 1)"); time.sleep(0.3)
+    B.pg.evaluate("()=>T(`firebase.auth().signOut()`)"); P.until(lambda: B.E("screen") == "auth", 10)
+    B.auth("other14@example.com", "Olly Other"); time.sleep(4)
+    ok(G, "slow failed rejoin, account switched meanwhile: the first account's way back is kept", (mk() or {}).get("uid") == buid, mk())
+    # 4. a slow success after the account changed: not attached for the new account
+    B.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:{buid!r}}}))")
+    B.pg.evaluate("()=>T(`firebase.auth().signOut()`)"); P.until(lambda: B.E("screen") == "auth", 10)
+    B.click('[data-tab="login"]'); B.auth("player14@example.com"); P.until(lambda: B.E("screen") == "home", 10)
+    B.E(DELAY_GET % (json.dumps(f"/{code}/state"), 3000)); B.E(f"(rejoinCode({code!r}), 1)"); time.sleep(0.5)
+    B.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('other14@example.com','test-pass-123')`)"); time.sleep(5)
+    ok(G, "slow rejoin finishing after the account changed: nothing attached for the new account", B.E("!online") and B.E("user && user.uid") != buid, (B.E("online && online.code"), B.E("user && user.uid")))
+    B.E("window.slowGet=null")
+    # 5. markers: only the exact one is dropped
+    B.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:'someone-else', mid:'m1'}}))")
+    B.E(f"dropOnlineCopy({code!r}, {{code:{code!r}, v:2, uid:{buid!r}, mid:'m1'}})")
+    ok(G, "another account's marker for the same room is not dropped", (mk() or {}).get("uid") == "someone-else", mk())
+    B.E(f"dropOnlineCopy({code!r}, {{code:{code!r}, v:2, uid:'someone-else', mid:'m0'}})")
+    ok(G, "…nor a newer marker of the same room (another match)", (mk() or {}).get("mid") == "m1", mk())
+    # 6. legacy marker (no account, no match): rejoin refused for this account keeps it; the game being gone drops it
+    B.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2}}))")
+    B.E(f"rejoinCode({code!r})"); time.sleep(2)
+    ok(G, "a marker saved before accounts were kept: refused for this account, kept (it may be another account's)", (mk() or {}).get("code") == code and "uid" not in mk() and B.E("!online"), (mk(), B.toasts()))
+    B.E("localStorage.setItem('dartsScorer.online', JSON.stringify({code:'GONE14', v:2}))"); B.E("rejoinCode('GONE14')"); time.sleep(2)
+    ok(G, "…and dropped once its game is gone", mk() is None, mk())
+    # 7. one way back per device: joining another room replaces it (and its copy)
+    B.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('player14@example.com','test-pass-123')`)"); P.until(lambda: B.E("!!user && !!account && screen==='home'"), 10)
+    B.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:{buid!r}}}))"); B.E("render()")
+    B.click('[data-act="rejoin"]'); P.until(lambda: B.E("!!online && online.code") == code and B.E("screen") == "game", 10)
+    B.E("dialog='quit'; render()"); B.click('.ov [data-act="toSetup"]'); P.until(lambda: B.E("screen") == "home", 6)
+    B.E("goOffline()"); P.admin("DELETE", f"games/{code2}/claims/1", NS)      # a free seat in the other room
+    B.click(".home-online"); B.pg.fill("#joincode", code2); B.click('[data-act="join"]'); P.until(lambda: B.E("dialog") == "join", 8)
+    B.click('[data-act="confirmJoin"]'); P.until(lambda: O2.pg.locator(".reqbar").count(), 8); O2.E(f"answerRequest({buid!r}, true, false)")
+    P.until(lambda: B.pg.locator('.ov [data-claim="1"]').is_visible(), 10); B.click('[data-claim="1"]'); B.click('[data-act="confirmJoin"]')
+    P.until(lambda: B.E("!!online && online.code") == code2 and B.E("screen") == "game", 10)
+    B.E("dialog='quit'; render()"); B.click('.ov [data-act="toSetup"]'); P.until(lambda: B.E("screen") == "home", 6)
+    ok(G, "joining another room replaces the way back: one card (the new room), no offline copy of the old one",
+       (mk() or {}).get("code") == code2 and B.pg.locator('[data-act="rejoin"]').count() <= 1 and not B.pg.locator('[data-act="resume"]').count(), (mk(), B.pg.locator(".home-continue").inner_text() if B.pg.locator(".home-continue").count() else ""))
+    # 8. presence fallback: a refusal arriving after leaving writes nothing and doesn't carry over
+    P.admin("PUT", ".settings/rules", NS, live_src("rules/database.rules.final.json"))
+    O3, B3, code3, buid3 = None, None, None, None
+    O.E(f"rejoinCode({code!r})"); P.until(lambda: O.E("!!online && online.host"), 10)
+    B.E("goOffline(); screen='home'; render()")
+    B.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:{buid!r}}}))")
+    bdev = B.pg.evaluate("()=>localStorage.getItem('dartsScorer.device')")
+    pres = lambda: P.admin("GET", f"games/{code}/presence/p/{buid}/{bdev}", NS)
+    B.E("(()=>{const R=firebase.database.Reference.prototype; if(!window._s0) window._s0=R.set; window.slowSet=true; window.lateSets=0; R.set=function(v){ const r=this, a=arguments; if(window.slowSet && /presence\/p\//.test(r.toString()) && v && v.st==='on'){ window.lateSets++; return new Promise(res=>setTimeout(res, 2500)).then(()=>window._s0.apply(r, a)); } return window._s0.apply(r, a); };})()")
+    B.click('[data-act="rejoin"]'); P.until(lambda: B.E("!!online && online.code") == code and B.E("screen") == "game", 10); time.sleep(0.3)
+    B.E("dialog='quit'; render()"); B.click('.ov [data-act="toSetup"]'); time.sleep(4)
+    ok(G, "refusal (older rules) arriving after leaving: no late 'on' written, the entry stays 'away'", (pres() or {}).get("st") == "away" and B.E("window.lateSets") == 1, (pres(), B.E("window.lateSets")))
+    B.E("window.slowSet=false")
+    P.set_rules(NS, "final") if False else P.admin("PUT", ".settings/rules", NS, open(os.path.join(P.ROOT, "rules", "database.rules.final.json"), "rb").read())
+    B.click('[data-act="rejoin"]')
+    ok(G, "…the next game tries the flag again (the fallback didn't stick)", P.until(lambda: (pres() or {}).get("st") == "on" and pres().get("hb") is True, 10), pres())
 
 def resume(br):
     """the way back into an online game belongs to one game and one account"""

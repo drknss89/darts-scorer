@@ -1241,12 +1241,15 @@ function myOnline(){ const s = savedOnline(); return s && s.code && (!s.uid || (
 /* is the saved game m this device's copy of an online game (any account)? Never continued offline. A marker from
    before match ids were kept (no mid) can't tell, so it counts as the copy, as before. */
 function isOnlineCopy(m, s){ s = s===undefined ? savedOnline() : s; return !!(m && s && s.code && (s.mid===undefined || s.mid===String(m.id))); }
-/* the online game is gone for good (left, forgotten, ended, no longer a member): drop the marker and its offline copy */
+/* the online game is gone for good (left, forgotten, ended, no longer a member): drop the marker and its offline copy.
+   Only the exact marker given (same code, account and match) is dropped: another account's, or a newer one for the
+   same room, is left alone. One way back per device: joining another room replaces it (and its copy) by the new game. */
+const sameMarker = (a, b) => !!a && !!b && a.code===b.code && (a.uid||null)===(b.uid||null) && (a.mid||null)===(b.mid||null);
 function dropOnlineCopy(code, s){
   s = s || savedOnline();
-  if(!s || s.code!==code) return;
+  if(!s || s.code!==code || !sameMarker(savedOnline(), s)) return;
   if(!online && isOnlineCopy(match, s)){ match = null; hist = []; saveLocal(); }
-  try{ const c = savedOnline(); if(c && c.code===code) localStorage.removeItem(ONLINE_KEY); }catch(e){}
+  try{ localStorage.removeItem(ONLINE_KEY); }catch(e){}
 }
 const phaseOf = m => m && m.over && m.over.type==="match" ? "over" : "play";
 function stateWrites(rev){
@@ -1342,34 +1345,40 @@ let PRES_WAIT = 120000;
 /* a phone switched to airplane mode doesn't close its connection: the server only notices minutes later. So each
    device refreshes its "on" every PRES_BEAT, and an "on" older than PRES_STALE counts as lost connection (hb devices only). t is
    always the last time the device was seen (the server's "lost" only changes st), so the 2 minutes run from there. */
-let PRES_BEAT = 20000, PRES_STALE = 80000, myBeat = null, presWatch = null, presHb = true;
+let PRES_BEAT = 20000, PRES_STALE = 80000, myBeat = null, presWatch = null, myPresHb = null;
 /* hb:true says "this device refreshes its presence": only such a device's silent "on" counts as lost connection
    (an older app writes "on" once and stays silent while playing). Older rules refuse the extra field, so the
-   device then falls back to the plain entry (and is treated like an older app). */
-const presOn = () => presHb ? { st:"on", t:TS(), hb:true } : { st:"on", t:TS() };
-function presSet(ref){
-  return ref.set(presOn()).catch(e=>{ if(presHb && isDenied(e)){ presHb = false; return ref.set(presOn()); } throw e; });
+   device then falls back to the plain entry (and is treated like an older app). The fallback belongs to one
+   attachment (h = {hb} made by startMyPresence): a late refusal after leaving writes nothing and changes nothing else. */
+const presOn = h => h.hb ? { st:"on", t:TS(), hb:true } : { st:"on", t:TS() };
+function presSet(ref, h){
+  if(myPresRef!==ref || myPresHb!==h) return Promise.resolve();
+  return ref.set(presOn(h)).catch(e=>{
+    if(h.hb && isDenied(e) && myPresRef===ref && myPresHb===h){ h.hb = false; return ref.set(presOn(h)); }
+    if(myPresRef!==ref) return;          // left meanwhile: nothing more
+    throw e;
+  });
 }
 let myPresRef = null, myConnRef = null, playerPres = {}, seatWatch = {}, presTimer = null, srvOff = 0, srvOffRef = null, ffClaim = null, presBusy = false;
 const srvToLocal = t => (typeof t==="number" ? t - srvOff : Date.now());
 function startMyPresence(){
   if(!online || !user || myPresRef || !(myRole==="player" || myRole==="owner")) return;
-  const ref = gref(online.code, `presence/p/${user.uid}/${deviceId}`); myPresRef = ref; myConnRef = fb.ref(".info/connected");
+  const ref = gref(online.code, `presence/p/${user.uid}/${deviceId}`), h = { hb:true }; myPresRef = ref; myPresHb = h; myConnRef = fb.ref(".info/connected");
   myConnRef.on("value", s=>{
     if(s.val()!==true || myPresRef!==ref) return;
     // "on" first: the server's "lost" only changes st of an existing entry (t stays the last-seen time)
-    presSet(ref).then(()=>{ if(myPresRef===ref) return ref.onDisconnect().update({ st:"lost" }); }).catch(()=>{});
+    presSet(ref, h).then(()=>{ if(myPresRef===ref) return ref.onDisconnect().update({ st:"lost" }); }).catch(()=>{});
   });
   clearInterval(myBeat);
-  myBeat = setInterval(()=>{ if(myPresRef===ref && netUp!==false) presSet(ref).catch(()=>{}); }, PRES_BEAT);
+  myBeat = setInterval(()=>{ if(myPresRef===ref && netUp!==false) presSet(ref, h).catch(()=>{}); }, PRES_BEAT);
 }
 /* a hidden tab's timers can be held back to once a minute (browser throttling), hence PRES_STALE 80 s; coming back
    to the tab refreshes at once */
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && myPresRef && netUp!==false) presSet(myPresRef).catch(()=>{}); });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && myPresRef && netUp!==false) presSet(myPresRef, myPresHb).catch(()=>{}); });
 function stopMyPresence(mode){        // "away": left on purpose (can come back); "remove": gone for good
   clearInterval(myBeat); myBeat = null;
   if(myConnRef){ myConnRef.off(); myConnRef = null; }
-  const ref = myPresRef; myPresRef = null; if(!ref) return;
+  const ref = myPresRef; myPresRef = null; myPresHb = null; if(!ref) return;
   ref.onDisconnect().cancel().catch(()=>{});
   (mode==="away" ? ref.set({ st:"away", t:TS() }) : ref.remove()).catch(()=>{});
 }
@@ -1568,7 +1577,7 @@ function listen(){
     saveLocal();
     if(screen==="game") render();
   }, e=>{ noteListenErr("state", e); if(alive()) lostAccess(code); });
-  gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; updateSeatWatch(); applyClaimProfiles(); syncLobby(); if(screen==="game") render(); }, gameListenErr(code, "claims", alive));
+  gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; updateSeatWatch(); applyClaimProfiles(); syncLobby(); if(online && online.host) againCheck(); if(screen==="game") render(); }, gameListenErr(code, "claims", alive));
   gameRef.child("members").on("value", snap=>{
     gameMembers = snap.val() || {};
     if(user && myRole!=="owner" && !gameMembers[user.uid]) return lostAccess(code);
@@ -1768,11 +1777,21 @@ async function confirmJoin(){
   render();
 }
 /* rejoin a saved game; the owner may resume (or take over) the scoreboard on this device */
+let rejoinGen = 0;
 async function rejoinCode(code, saved){
-  let meta = null; const s0 = savedOnline(), gone = () => { goOffline(); dropOnlineCopy(code, s0); };   // gone for good (not a network problem)
-  try{ meta = (await gref(code, "meta").get()).val(); }catch(e){ if(!isDenied(e)) return netMsg(); }
+  // this attempt belongs to the account signed in now, the room this device is in now and is the newest attempt:
+  // if any of them changes while it waits, it stops quietly (it never detaches or cleans up a newer room or account)
+  const uid0 = user && user.uid, gen = ++rejoinGen, room0 = online ? online.code : null, lg = listenGen, ep = commitEpoch;
+  const stale = () => !user || user.uid!==uid0 || gen!==rejoinGen || (online ? online.code : null)!==room0 || listenGen!==lg || commitEpoch!==ep;
+  let meta = null; const s0 = savedOnline();
+  // gone for good (not a network problem): leave this room if it is the one shown, and drop its own way back only
+  // (a marker of another account, or one saved before accounts were kept, is only dropped when the game itself is gone)
+  const gone = (noGame) => { if(stale()) return false; if(!online || online.code===code) goOffline();
+    if(s0 && s0.code===code && (s0.uid ? s0.uid===uid0 : noGame)) dropOnlineCopy(code, s0); return true; };
+  try{ meta = (await gref(code, "meta").get()).val(); }catch(e){ if(stale()) return; if(!isDenied(e)) return netMsg(); }
+  if(stale()) return;
   if(!meta){
-    gone(); render();
+    gone(true); render();
     msg(saved && !saved.v ? "That game was started on an older version of the app and can't be rejoined." : "That online game has ended.");
     return;
   }
@@ -1784,10 +1803,12 @@ async function rejoinCode(code, saved){
     cl = (await gref(code, "claims").get()).val() || {};
     ended = (await gref(code, "session/ended").get()).val();
     pres = (await gref(code, "presence/host").get()).val();
-  }catch(e){ if(isDenied(e)){ gone(); render(); msg("You're no longer in that game."); } else netMsg(); return; }
-  if(!me || !st){ gone(); render(); msg("You're no longer in that game."); return; }
+  }catch(e){ if(stale()) return; if(isDenied(e)){ gone(false); render(); msg("You're no longer in that game."); } else netMsg(); return; }
+  if(stale()) return;
+  if(!me || !st){ gone(false); render(); msg("You're no longer in that game."); return; }
   if(ended){ onlineSessionEnded(code); return; }
-  let full; try{ full = await loadFull(code, st, owner, true); }catch(e){ netMsg(); return; }
+  let full; try{ full = await loadFull(code, st, owner, true); }catch(e){ if(!stale()) netMsg(); return; }
+  if(stale()) return;
   goOffline(true);   // keep the blocks just loaded (and their listener)
   online = { code, rev: st.rev || 0, host:false, v:2 }; myRole = owner ? "owner" : me.role;
   match = full; hist = []; remoteClaims = cl; gBuf = []; gSent = { side:"*", ui:UI_CLEAN, kept:true };
@@ -1797,12 +1818,16 @@ async function rejoinCode(code, saved){
     const up = {}; moved.forEach(k=>{ up[`claims/${k}/dev`] = deviceId; });
     try{ await gref(code).update(up); moved.forEach(k=>{ remoteClaims[k] = { uid:user.uid, dev:deviceId }; }); }catch(e){}
   }
+  const mine = () => !!user && user.uid===uid0 && gen===rejoinGen && !!online && online.code===code;
+  const drop = () => { if(gen===rejoinGen && online && online.code===code) goOffline(); };   // a newer attempt manages itself
+  if(!mine()){ drop(); return; }           // signed out / switched / another attempt took over meanwhile
   if(owner){
     // a scoreboard must hold the whole history (it rewrites the archive from it): with turns missing everywhere it only follows
     if(arcPartialFor===match.id) msg("Earlier turns of this game are missing online and on this device, so this device follows the game for now.");
     else if(!pres || pres.dev===deviceId){ online.host = true; online.lobbyKey = null; await restoreScoreboard(code); }
     else dialog = "takeover";
   } else await restoreMyPrompts(code);
+  if(!mine()){ drop(); return; }
   listen(); saveOnline(); screen = "game"; entry = ""; render();
 }
 async function rejoinOnline(){
@@ -1991,7 +2016,8 @@ function applyEvent(e){
     case "corkWin": corkWinner(+e.i); break;
     case "corkGame": corkGame(e.g); break;
     case "forfeit": forfeitSide(+e.i, "forfeit"); break;
-    case "again": { const sd = replaying ? replaying.side : online && !online.host ? guestSideFor(e) : null; if(sd!==null) againMark([sd]); break; }
+    case "again": { const sd = replaying ? replaying.side : online && !online.host ? guestSideFor(e) : null;
+      if(sd!==null) againMark([sd], replaying ? { u:replaying.uid, d:replaying.dev } : { u:user && user.uid, d:deviceId }); break; }
   }
 }
 const isUndoEv = e => e.act==="undo" || (e.act==="back" && !entry);
@@ -2182,10 +2208,18 @@ async function processIntent(code, id, it){
 /* ---- "Play again" after an online match: a rematch starts only once every other device holding a player agrees.
    match.over.again = {side: 1} for each side that said yes; match.over.againFt = the host's who-throws-first choice
    (set when the host asks). Guests send "again" as a normal move; the scoreboard starts the rematch itself. */
-const againOf = i => !!(match && match.over && match.over.again && match.over.again[i]);
-function againMark(sides){
-  if(!match || !match.over) return;
-  const a = Object.assign({}, match.over.again); sides.forEach(i=>{ a[i] = 1; });
+/* a "yes" is kept with who said it (account u, device d): it only counts while that same account and device still
+   hold the player, so whoever takes the seat afterwards is asked again (a player nobody holds = the scoreboard's) */
+const sbDev = () => online && (online.host ? deviceId : hostPresence && hostPresence.dev);
+function againOf(i){
+  const a = match && match.over && match.over.again && match.over.again[i];
+  if(!a || typeof a!=="object") return false;
+  const c = claimOf(i);
+  return c ? a.u===c.uid && a.d===c.dev : !!sbDev() && a.d===sbDev();
+}
+function againMark(sides, who){
+  if(!match || !match.over || !who || !who.u || !who.d) return;
+  const a = Object.assign({}, match.over.again); sides.forEach(i=>{ a[i] = { u:String(who.u), d:String(who.d) }; });
   match.over = Object.assign({}, match.over, { again: a });
 }
 /* other devices holding players: [{dev, sides, ok}] (sides held by this device, or by nobody, need no answer).
@@ -2210,17 +2244,29 @@ function doRematch(ft){
 }
 /* the host has asked: match.over.againNeed = the sides whose devices must say yes. Each: "yes" (that device agreed),
    "wait", or "gone" (nobody holds that player any more: it left, so the rematch never starts without it) */
+/* againNeed = [{i, u, d}]: the account and device holding each of those players when the host asked */
 function againNeed(){
   const o = match && match.over; if(!o || !Array.isArray(o.againNeed)) return [];
-  return o.againNeed.map(i=>{ const c = claimOf(i);
+  return o.againNeed.filter(x=>x && typeof x==="object").map(x=>{ const i = +x.i, c = claimOf(i);
     if(!c || c.dev===deviceId) return { i, st:"gone" };
-    const yes = match.players.some((_,j)=>{ const d = claimOf(j); return d && d.dev===c.dev && againOf(j); });
+    if(c.uid!==x.u || c.dev!==x.d) return { i, st:"changed" };
+    const yes = match.players.some((_,j)=>{ const d = claimOf(j); return d && d.uid===x.u && d.dev===x.d && againOf(j); });
     return { i, st: yes ? "yes" : "wait" }; });
 }
-/* the scoreboard: start the rematch once the host asked and everyone else agreed */
+const needOf = sides => sides.map(i=>{ const c = claimOf(i); return { i, u:c.uid, d:c.dev }; });
+/* the scoreboard: start the rematch once the host asked and everyone else agreed. A seat taken by someone else
+   since the host asked: the new player is asked instead (their seat's earlier "yes" was someone else's) */
 function againCheck(){
   if(!online || !online.host || !match || !match.over || match.over.type!=="match" || match.over.againFt===undefined) return false;
-  if(againNeed().some(x=>x.st!=="yes")) return false;
+  const nd = againNeed();
+  if(nd.some(x=>x.st==="changed")){
+    const keep = match.over.againNeed.filter((x,k)=>nd[k].st!=="changed");
+    const fresh = nd.filter(x=>x.st==="changed").map(x=>x.i).filter(i=>{ const c = claimOf(i); return c && canAnswer(c); });
+    match.over = Object.assign({}, match.over, { againNeed: keep.concat(needOf(fresh)) });
+    save(); if(screen==="game") render();
+    return againCheck();
+  }
+  if(nd.some(x=>x.st!=="yes")) return false;
   doRematch(match.over.againFt); return true;
 }
 
@@ -6484,7 +6530,7 @@ app.addEventListener("click", e=>{
     case "rematchGo": {
       if(online && online.host && match && match.over && againDevs().length){   // online: everyone else has to agree first
         const mine = match.players.map((_,i)=>i).filter(i=>{ const c = claimOf(i); return !c || c.dev===deviceId; });
-        againMark(mine); match.over = Object.assign({}, match.over, { againFt: String(d.ft), againNeed: againDevs().flatMap(x=>x.sides) }); dialog = null;
+        againMark(mine, { u:user.uid, d:deviceId }); match.over = Object.assign({}, match.over, { againFt: String(d.ft), againNeed: needOf(againDevs().flatMap(x=>x.sides)) }); dialog = null;
         if(againCheck()) break;
         save(); render(); break;
       }
