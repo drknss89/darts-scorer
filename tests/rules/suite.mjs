@@ -409,6 +409,10 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertSucceeds(as("ply").ref(P("ply")).set({ st: "on", t: TS }));
       await assertSucceeds(as("ply").ref(P("ply")).set({ st: "away", t: TS }));
       await assertSucceeds(as("ply").ref(P("ply")).set({ st: "lost", t: TS }));            // what onDisconnect writes
+      { await as("ply").ref(P("ply", "hb")).set({ st: "on", t: TS }); let t0; await env.withSecurityRulesDisabled(async c => { t0 = (await c.database().ref(g("presence/p/ply/hb/t")).get()).val(); });
+        await assertSucceeds(as("ply").ref(P("ply", "hb")).update({ st: "lost" }));            // what onDisconnect does: only st changes
+        let v; await env.withSecurityRulesDisabled(async c => { v = (await c.database().ref(g("presence/p/ply/hb")).get()).val(); });
+        assert.equal(v.st, "lost"); assert.equal(v.t, t0); }                                  // t stays the last-seen time
       await assertSucceeds(as("ply").ref(P("ply", "phone2")).set({ st: "on", t: TS }));     // a second device of the same account
       await assertSucceeds(as("own").ref(P("own")).set({ st: "on", t: TS }));
       for (const u of ["own", "ply", "spc"]) await assertSucceeds(read(as(u), g("presence/p")));
@@ -455,6 +459,11 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertFails(ref().set(claim({ why: "disconnect" })));                              // only the device holding the owner's seat counts
       await ownP({ st: "lost", t: Date.now() });
       await assertFails(ref().set(claim({ why: "disconnect" })));                              // lost just now
+      await ownP({ st: "on", t: Date.now() - 30000 });
+      await assertFails(ref().set(claim({ why: "disconnect" })));                              // "on", refreshed recently: here
+      await ownP({ st: "on", t: Date.now() - 130000 });
+      await assertSucceeds(ref().set(claim({ why: "disconnect" })));                           // "on" but silent 2+ minutes (airplane mode)
+      await env.withSecurityRulesDisabled(c => c.database().ref(g("ffclaim")).remove());
       await ownP({ st: "lost", t: Date.now() - 130000 });
       await assertFails(ref().set(claim({ why: "away" })));                                    // reason must match: lost is not away
       await assertSucceeds(ref().set(claim({ why: "disconnect" })));                           // lost 2+ minutes ago

@@ -1324,6 +1324,10 @@ function stopPresence(){
    ffclaim (rules: only once the owner stepped away, or lost connection 2+ minutes ago by server time), saves its
    own stats, and the scoreboard applies it when it comes back. */
 let PRES_WAIT = 120000;
+/* a phone switched to airplane mode doesn't close its connection: the server only notices minutes later. So each
+   device refreshes its "on" every PRES_BEAT, and an "on" older than PRES_STALE counts as lost connection. t is
+   always the last time the device was seen (the server's "lost" only changes st), so the 2 minutes run from there. */
+let PRES_BEAT = 20000, PRES_STALE = 50000, myBeat = null, presWatch = null;
 let myPresRef = null, myConnRef = null, playerPres = {}, seatWatch = {}, presTimer = null, srvOff = 0, srvOffRef = null, ffClaim = null, presBusy = false;
 const srvToLocal = t => (typeof t==="number" ? t - srvOff : Date.now());
 function startMyPresence(){
@@ -1331,10 +1335,14 @@ function startMyPresence(){
   const ref = gref(online.code, `presence/p/${user.uid}/${deviceId}`); myPresRef = ref; myConnRef = fb.ref(".info/connected");
   myConnRef.on("value", s=>{
     if(s.val()!==true || myPresRef!==ref) return;
-    ref.onDisconnect().set({ st:"lost", t:TS() }).then(()=>{ if(myPresRef===ref) return ref.set({ st:"on", t:TS() }); }).catch(()=>{});   // older rules refuse: the feature stays off
+    // "on" first: the server's "lost" only changes st of an existing entry (t stays the last-seen time)
+    ref.set({ st:"on", t:TS() }).then(()=>{ if(myPresRef===ref) return ref.onDisconnect().update({ st:"lost" }); }).catch(()=>{});
   });
+  clearInterval(myBeat);
+  myBeat = setInterval(()=>{ if(myPresRef===ref && netUp!==false) ref.set({ st:"on", t:TS() }).catch(()=>{}); }, PRES_BEAT);
 }
 function stopMyPresence(mode){        // "away": left on purpose (can come back); "remove": gone for good
+  clearInterval(myBeat); myBeat = null;
   if(myConnRef){ myConnRef.off(); myConnRef = null; }
   const ref = myPresRef; myPresRef = null; if(!ref) return;
   ref.onDisconnect().cancel().catch(()=>{});
@@ -1349,7 +1357,11 @@ function updateSeatWatch(){
       const x = seatWatch[i], pr = playerPres[c.uid] && typeof playerPres[c.uid]==="object" ? playerPres[c.uid][c.dev] : null;   // the device holding the seat
       x.name = p.name;
       let kind = null, since = 0;
-      if(pr && (pr.st==="on" || pr.st==="away" || pr.st==="lost")){ x.seen = true; if(pr.st!=="on"){ kind = pr.st; since = srvToLocal(pr.t); } }
+      if(pr && (pr.st==="on" || pr.st==="away" || pr.st==="lost")){
+        x.seen = true;
+        if(pr.st==="away"){ kind = "away"; since = srvToLocal(pr.t); }
+        else if(pr.st==="lost" || Date.now() - srvToLocal(pr.t) > PRES_STALE){ kind = "lost"; since = srvToLocal(pr.t); }   // gone, or silent too long
+      }
       else if(x.seen){ kind = "lost"; since = x.kind==="lost" ? x.since : Date.now(); }   // only once seen online: older apps never trigger it
       if(kind!==x.kind || (kind && since!==x.since)){ x.kind = kind; x.since = since; x.from = since; x.auto = false; }
     } else if(w && w.seen && !Object.keys(remoteClaims).some(k=>{ const o = claimOf(k); return o && o.uid===w.uid; })){
@@ -1555,6 +1567,8 @@ function listen(){
   if(!online.host && !online.owner) gref(code, "meta/owner").get().then(s=>{ if(online && online.code===code){ online.owner = s.val(); updateSeatWatch(); } }).catch(()=>{});
   if(online.host){ startPresence(); startIntents(); }
   startMyPresence();
+  clearInterval(presWatch);
+  presWatch = setInterval(()=>{ if(!online){ clearInterval(presWatch); presWatch = null; return; } const k = JSON.stringify(Object.values(seatWatch).map(w=>w && [w.kind, w.since])); updateSeatWatch(); if(k!==JSON.stringify(Object.values(seatWatch).map(w=>w && [w.kind, w.since])) && screen==="game") presBar(); }, 4000);
 }
 function goOffline(keepArc){
   stopMyPresence(myRole==="owner" ? "away" : "remove"); playerPres = {}; seatWatch = {}; ffClaim = null;
@@ -3056,8 +3070,9 @@ function reportHtmlCore(games, forPid, career){
   const RECAP_LEGS = 150, shortGrid = [];
   games.forEach((g,gi)=>{
     const L = legsAll[gi], pn = g.players.map(p=>p.name);
+    const ffRow = g.forfeit ? `<tr bgcolor="#fff5f5">${TD(`<b>${gi+1}</b>`)}${TD("Forfeit")}${TD(`<b style="color:${RED}">${H(g.result || "Won by forfeit")}</b>`)}</tr>` : "";
     if(!is01(g.game) && !isCricket(g.game) && g.game!=="medley"){
-      grid += `<tr bgcolor="#fff" style="border-top:2px solid #ccd">${TD(`<b>${gi+1}</b>`)}${TD(H(gameType(g)))}${TD(g.players.map(p=>`${p.raw.won?"★ ":""}${H(p.name)}: ${H(p.rows[0][1])}`).join(" &nbsp;·&nbsp; "),"")}</tr>`;
+      grid += `<tr bgcolor="#fff" style="border-top:2px solid #ccd">${TD(`<b>${gi+1}</b>`)}${TD(H(gameType(g)))}${TD(g.players.map(p=>`${p.raw.won?"★ ":""}${H(p.name)}: ${H(p.rows[0][1])}`).join(" &nbsp;·&nbsp; "),"")}</tr>` + ffRow;
       return;
     }
     const fit = Math.max(20, Math.min(RECAP_LEGS, Math.floor(45000 / (pn.length * 120))));   // keep the list email-sized
@@ -3070,6 +3085,7 @@ function reportHtmlCore(games, forPid, career){
         return `${mark} ${H(n)} <b style="color:${leg.winner===i?RED:"#111"}">${st.score}</b> <span style="color:#666">(${(st.avg||0).toFixed(2)}, ${st.darts}d)</span>`; }).join(" &nbsp;|&nbsp; ");
       grid += `<tr bgcolor="${li%2?"#f3f5f8":"#fff"}" ${li===0?'style="border-top:2px solid #ccd"':""}>${TD(`<b>${gi+1}.${g.opts && g.opts.sets>1 ? leg.s+"."+leg.l : leg.l}</b>`)}${TD(H(gameType(g, leg)))}${TD(cells)}</tr>`;
     });
+    grid += ffRow;
   });
   h += SEC("Leg by leg");
   h += `<div style="font-size:12px;color:#555">♦ threw first · ★ won the leg · numbers are score left (cricket: points), then 3-dart average or MPR and darts thrown</div>`;
@@ -3576,8 +3592,8 @@ function renderAuth(){
   </div>`;
 }
 function renderHome(){
-  const resumable = match && !(match.over && match.over.type==="match") && !online;
   const so = savedOnline(), s = loadLocalSession();
+  const resumable = match && !(match.over && match.over.type==="match") && !online && !so;   // a game left online is resumed online (card below), never as an offline copy
   app.innerHTML = `<div class="wrap narrow home-dashboard">
     <header class="home-header"><div><div class="home-kicker">YOUR DARTS CLUB</div><h1>Darts Scorer</h1><div class="hint">Every dart counts.</div></div><button type="button" class="ghost small" data-act="logout">Log out</button></header>
     <div class="home-account"><strong>${esc(account ? account.name : "")}</strong><span class="hint">${esc(user ? user.email : "")}</span></div>
@@ -3586,8 +3602,8 @@ function renderHome(){
     ${resumable||so||s&&s.games.length ? '<div class="home-section">Continue playing</div>' : ""}
     ${resumable ? `<div class="card resume"><strong>Match in progress</strong><div class="hint">${esc(match.players.map(p=>p.name).join(" vs "))} · ${esc(gameName(match.base||match.game, match.opts))}</div>
       <div class="row home-resume-actions" style="gap:8px"><button type="button" class="secondary" style="flex:2" data-act="resume">Resume match</button><button type="button" class="ghost" style="flex:1" data-act="abandon">End match</button></div></div>` : ""}
-    ${so ? `<div class="card resume"><strong>Online game ${esc(so.code)}</strong><div class="hint">Pick up where you left off.</div>
-      <div class="row home-resume-actions"><button type="button" class="secondary" style="flex:1" data-act="rejoin">Rejoin</button><button type="button" class="ghost" data-act="forget">Forget it</button></div></div>` : ""}
+    ${so ? `<div class="card resume"><strong>Online game ${esc(so.code)}</strong><div class="hint">${match && !(match.over && match.over.type==="match") ? esc(match.players.map(p=>p.name).join(" vs ")) + " · " + esc(gameName(match.base||match.game, match.opts)) + " · " : ""}Pick up where you left off.</div>
+      <div class="row home-resume-actions"><button type="button" class="secondary" style="flex:1" data-act="rejoin">Resume online match</button><button type="button" class="ghost" data-act="forget">Forget it</button></div></div>` : ""}
     ${s && s.games.length ? `<div class="card resume"><strong>Tonight's session: ${s.games.length} game${s.games.length===1?"":"s"} finished</strong>
       <button type="button" class="secondary" data-act="endConfirm">End session &amp; email results</button></div>` : ""}
     </section>
@@ -4890,7 +4906,7 @@ const LEG_START_HINT = {
 };
 function renderSetup(){
   if(settings.game==="medley" && (settings.legs<3 || settings.legs%2===0)) settings.legs = Math.max(3, settings.legs|1);
-  const s = settings, resumable = match && !(match.over && match.over.type==="match");
+  const s = settings, resumable = match && !(match.over && match.over.type==="match") && !(onlineAvailable() && savedOnline());
   if(setupStep===2 && !hasOptionsStep(s.game)) setupStep = 3;
   const backRow = `<div class="row"><button type="button" class="ghost small" data-act="stepBack">‹ Back</button><span class="chip">${esc(shortName(s.game))}</span></div>`;
   let body = "";
@@ -5784,12 +5800,15 @@ function renderOverlay(){
   const kil = oneGame(match.game);
   const stats = o.type==="match" ? `<table class="stats"><thead><tr><th>Player</th>${match.opts.sets>1?"<th>Sets</th>":""}${kil?"":"<th>Legs</th>"}<th>${statLabel}</th></tr></thead><tbody>
     ${match.players.map((pl,i)=>`<tr><td>${esc(pl.name)}</td>${match.opts.sets>1?`<td>${pl.sets}</td>`:""}${kil?"":`<td>${pl.legsTotal}</td>`}<td>${avgText(i)}</td></tr>`).join("")}</tbody></table>` : "";
-  const btns = o.type==="match"
+  const guestEnd = o.type==="match" && online && !online.host;   // a player who isn't the scoreboard: wait for the next game, or leave
+  const btns = guestEnd
+    ? `<div class="hint">Waiting for the host to start the next game.</div><button type="button" class="primary" data-act="leaveSafe">Leave game</button>`
+    : o.type==="match"
     ? `<button type="button" class="primary" data-act="rematch">Rematch</button>${online ? (online.host ? `<button type="button" class="secondary" data-act="nextGame">Different game</button>` : "") : `<button type="button" class="secondary" data-act="toSetup">New game</button>`}${profilesOn() && (!online || online.host) ? `<button type="button" class="secondary" data-act="endConfirm">End session &amp; email results</button>` : ""}`
     : `<button type="button" class="primary" data-act="nextLeg">${o.type==="set"?"Start next set":"Next leg"}${match.base==="medley" ? (()=>{ const k = medleyKind(o.type==="set" ? 1 : match.legNo+1); return k==="choice" ? ": bull-off" : k==="501" ? ": 501" : ": Cricket"; })() : ""}</button>`;
   return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="oh">
     <h2 id="oh">${title}</h2><div class="bigl">${line}</div><div class="hint">${extra}</div>${stats}
-    <div class="btns">${btns}<button type="button" class="secondary" data-act="undo">Undo last score</button></div></div></div>`;
+    <div class="btns">${btns}${canUndo() ? `<button type="button" class="secondary" data-act="undo">Undo last score</button>` : ""}</div></div></div>`;
 }
 const SKULL = `<img class="skull" src="killer-skull.webp" alt="Killer" title="Killer" width="44" height="44" decoding="async">`;   /* animated purple flaming skull (Ryan's killer-skull-purple.webp) */
 function pips(lives, max){
@@ -6324,7 +6343,7 @@ app.addEventListener("click", e=>{
       askConfirm(`Forfeit? ${match.players[1-mine[0]].name} wins the match, and it's saved as a forfeit.`, "Forfeit", ()=>gameTap({ act:"forfeit", i:String(mine[0]) })); break; }
     case "abandonKeep": case "abandonDrop": { const keep = d.act==="abandonKeep"; abandonMatch(keep); dialog = null; screen = profilesOn() ? "home" : "setup"; render(); msg(keep ? "Stats saved to tonight's session" : "Match ended"); break; }
     case "closeSummary": dialog = null; summaryHtml = null; screen = profilesOn() ? "home" : "setup"; render(); break;
-    case "resume": goOffline(); screen = "game"; render(); break;
+    case "resume": if(savedOnline()){ rejoinOnline(); break; } goOffline(); screen = "game"; render(); break;   // never continue an online game as an offline copy
     case "forgot": doAuth("forgot"); break;
     case "google": googleLogin(); break;
     case "profileRetry": profileErr = null; render(); if(user && fb) listenProfile(user); break;

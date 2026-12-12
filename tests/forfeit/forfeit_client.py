@@ -66,12 +66,22 @@ def run(br):
     O.axe("presence notice", "#presbar")
     time.sleep(1.2); O.click('#presbar [data-pact="wait"]')
     ok(G, "Keep waiting restarts the countdown (no win yet)", "0:03" in bar(O) or "0:02" in bar(O), bar(O))
-    B.E(f"enterGame({code!r}, 'player')")
+    ok(G, "home after leaving: one 'Resume online match' card, no offline 'Resume match'",
+       B.pg.locator('[data-act="rejoin"]', has_text="Resume online match").is_visible() and not B.pg.locator('[data-act="resume"]').count(),
+       B.pg.locator(".home-continue").inner_text() if B.pg.locator(".home-continue").count() else "")
+    B.click('[data-act="rejoin"]')
     ok(G, "rejoining: online again and the notice clears", P.until(lambda: (pres() or {}).get("st") == "on" and not bar(O), 10), (pres(), bar(O)))
     ok(G, "the game carried on (no forfeit)", O.E("!match.over"))
+    # --- airplane mode: the connection stays 'open' but the device goes silent; the heartbeat going stale counts as lost ---
+    B.E("clearInterval(myBeat)"); p1 = pres()
+    P.admin("PUT", f"games/{code}/presence/p/{buid}/{bdev}", NS, json.dumps({"st": "on", "t": p1["t"] - 60000}).encode())
+    ok(G, "silent device (heartbeat stale, still 'on'): counted as lost connection within a few seconds", P.until(lambda: "lost connection" in bar(O) or "disconnected for" in bar(O), 10), bar(O))
+    B.E("stopMyPresence('remove'); startMyPresence()")
+    ok(G, "heartbeat back: the notice clears", P.until(lambda: not bar(O), 10), bar(O))
+    t_on = P.until(lambda: (pres() or {}).get("st") == "on" and pres()["t"], 8)
     # --- guest loses connection: no buttons until the wait is over, never automatic ---
     B.E("firebase.database().goOffline()")
-    ok(G, "a dropped connection: the server marks the guest 'lost'", P.until(lambda: (pres() or {}).get("st") == "lost", 8), pres())
+    ok(G, "a dropped connection: the server marks the guest 'lost', keeping the last-seen time", P.until(lambda: (pres() or {}).get("st") == "lost", 8) and pres()["t"] >= t_on, pres())
     ok(G, "lost connection: countdown, no buttons yet", P.until(lambda: "lost connection · waiting" in bar(O), 6) and not claim(O).count(), bar(O))
     ok(G, "after the wait: Take the win / Keep waiting", P.until(lambda: claim(O).is_visible(), 8), bar(O))
     time.sleep(1.5)
@@ -80,6 +90,7 @@ def run(br):
     ok(G, "Keep waiting: buttons go until the next wait is over", not claim(O).count() and "lost connection · waiting" in bar(O), bar(O))
     P.until(lambda: claim(O).is_visible(), 8); O.click('#presbar [data-pact="claim"]'); O.click('.ov [data-act="doConfirm"]')
     ok(G, "Take the win: a win by forfeit (lost connection)", P.until(lambda: isff(O, 0, 1, "disconnect"), 8), ov(O))
+    ok(G, "the match report says which game was won by forfeit", O.E("reportHtml([buildRecord(match)], null, null).includes('won by forfeit')"))
     ok(G, "the result screen says so", P.until(lambda: "wins by forfeit" in O.pg.locator(".ov").inner_text() and "lost connection" in O.pg.locator(".ov").inner_text(), 5))
     sg = lambda: P.admin("GET", f"games/{code}/session/games", NS) or {}
     rec = P.until(lambda: next((json.loads(v) if isinstance(v, str) else v for v in sg().values()), None), 8)
@@ -88,6 +99,7 @@ def run(br):
        rec and (rec.get("result"), rec.get("forfeit")))
     B.E("firebase.database().goOnline()")
     ok(G, "the guest, back online, sees the same result", P.until(lambda: ov(B) == ov(O), 10), (ov(B), ov(O)))
+    ok(G, "guest's end screen after the scoreboard took the win: no Undo it can't use", P.until(lambda: B.pg.locator('.ov [data-act="leaveSafe"]').is_visible(), 6) and not B.pg.locator('.ov [data-act="undo"]').count())
     # --- stepped away and never came back: automatic win ---
     rematch(O, B)
     B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]')
@@ -100,6 +112,9 @@ def run(br):
     B.click('[data-act="forfeitAsk"]'); B.click('.ov [data-act="doConfirm"]')
     ok(G, "guest forfeit: the scoreboard ends the match, the other side wins", P.until(lambda: isff(O, 0, 1, "forfeit"), 10), ov(O))
     ok(G, "guest forfeit: the guest sees the same", P.until(lambda: ov(B) == ov(O), 8))
+    ok(G, "guest's end-of-match screen: Leave game, no Rematch",
+       P.until(lambda: B.pg.locator('.ov [data-act="leaveSafe"]').is_visible(), 6) and not B.pg.locator('.ov [data-act="rematch"]').count(), B.pg.locator('.ov').inner_text() if B.pg.locator('.ov').count() else "")
+    ok(G, "scoreboard's end-of-match screen still has Rematch", O.pg.locator('.ov [data-act="rematch"]').is_visible())
     rematch(O, B)
     r0 = P.admin("GET", f"games/{code}/state/rev", NS)
     B.E("gBuf=[{act:'forfeit', i:'0'}]; sendIntent(1)"); time.sleep(2)
