@@ -678,6 +678,46 @@ html body :is(.kchip,.atc .c.done,.fxt[aria-pressed="true"],.claim.on,.choice:no
 html body .stk .avg{color:#ff4d4d}
 html body .side.active .stk .avg{color:var(--accent-on-light)}
 html body .pad .k.g{background:linear-gradient(#0c8231,#05521d)}
+/* Scoreboard alignment (every style): the primary score sits on the same centreline as the player's name, in the middle
+   column of a symmetric grid. Side figures (last turn, average, legs) live in an outer column, so their presence,
+   absence or width can't move the score. Narrow sides stack the figures under the score (same score size as before)
+   and always reserve their line, so nothing jumps when the first figure appears. In games with Tap-to-Set every card
+   also reserves the hint line, so the thrower's card is never taller than the others. */
+:root .scorebox{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"l big r";column-gap:6px;align-items:center}
+:root .scorebox > .big{grid-area:big;flex:none;min-width:0;font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+:root .many .scorebox > .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+:root .scorebox > .stk{grid-area:l;justify-self:start;min-width:0}
+:root .side.R .scorebox > .stk{grid-area:r;justify-self:end}
+@container (max-width:259.98px){
+  :root .scorebox{grid-template-columns:minmax(0,1fr);grid-template-areas:"big" "l";grid-template-rows:auto auto;align-content:center;row-gap:0}
+  :root .scorebox > .big{font-size:min(calc(68px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+  :root .many .scorebox > .big{font-size:min(calc(52px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}
+  :root .scorebox > .stk,
+  :root .side.R .scorebox > .stk{grid-area:l;justify-self:center;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:10px;min-height:1.1em;text-align:center}
+}
+/* Round games and Halve-It: the last-turn figure stays beside the score, on its baseline, at every width. */
+:root .scorebox.lt{align-items:baseline}
+@container (max-width:259.98px){
+  :root .scorebox.lt:not(.lt-stack){grid-template-columns:1fr auto 1fr;grid-template-areas:"l big r";grid-template-rows:auto}
+  :root .scorebox.lt:not(.lt-stack) > .stk{grid-area:l;justify-self:start;flex-direction:column;min-height:0}
+  :root .side.R .scorebox.lt:not(.lt-stack) > .stk{grid-area:r;justify-self:end}
+}
+@media (max-width:380px){
+  :root .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 132px) / 1.75))}
+  @container (max-width:259.98px){:root .scorebox > .big{font-size:min(calc(56px * var(--ts,1)),calc((100cqw - 62px) / 1.75))}}
+}
+/* Column headers stay in place while the rounds scroll (below the sticky target banner, whose height JS puts in --bt-h). */
+.board .ht tr:first-child th,.board .hist tr:first-child th{position:sticky;top:var(--bt-h,0px);z-index:2;background:var(--bg)}
+.board.bt-free .bigtarget{position:relative}
+/* The current round keeps one height while players fill it in: empty cells reserve the "+N" line and the total line,
+   so the board doesn't shift when the next player starts the same round. */
+.ht tr.cur td:not(.rt):empty::before{content:"\00a0";display:block;font-size:14px;line-height:1}
+.ht tr.cur td:not(.rt):empty::after{content:"\00a0"}
+.mid .mode-stack{display:grid;justify-items:center}
+.mid .mode-stack{width:min-content}
+.mid .mode-stack > span{grid-area:1/1;text-align:center}
+.mid .mode-stack > .mode-size{visibility:hidden}
+:root .game.tapset .scorebox > .big:not(.reverse-score)::after{content:"";display:block;height:calc(min(calc(11px * var(--ts,1)),calc(100cqw / 10)) * 1.2 + 2px)}
 </style>
 </head>
 <body>
@@ -1090,6 +1130,7 @@ const app = document.getElementById("app");
 
 let settings = { game:"501", inMode:"straight", outMode:"double", points:true, lives:3, shRounds:7, cuRounds:8, coAttempts:10, legStart:"alt", firstThrow:"0", hammerMode:"open", sets:1, legs:3, emails:[], players:["Home","Away"], teams:"0", teamOf:[] };
 let match = null, hist = [], screen = "setup", dialog = null, entry = "", pending = null, mod = 1;
+let boardSig = "", boardH = -1, boardFresh = true, boardKeep = null;   /* scoreboard scrolling state (syncBoard) */
 
 /* ---------- storage ---------- */
 function save(){ saveLocal(); recordIfOver(); if(online && screen==="game") pushState(); }
@@ -1262,6 +1303,7 @@ function stopPresence(){
   if(presenceRef){ presenceRef.onDisconnect().cancel().catch(()=>{}); presenceRef = null; }
 }
 function stopListening(keepArc){
+  listenGen++;
   if(gameRef){ ["state","claims","members","requests","presence/host","session/ended","lobby/joinOpen","blocked"].forEach(p=>gameRef.child(p).off()); gameRef = null; }
   if(!keepArc) arcUnfollow();
   if(resultRef){ resultRef.off(); resultRef = null; }
@@ -1274,7 +1316,7 @@ function lostAccess(code){
 }
 function listen(){
   stopListening(true);   // the block listener stays: arcFollow switches it if this is another game
-  const code = online.code; gameRef = gref(code); netWatch();
+  const code = online.code; gameRef = gref(code); netWatch(); const gen = ++listenGen, alive = ()=>gen===listenGen;
   gameRef.child("state").on("value", snap=>{
     const d = snap.val(); if(!d || !online || online.code!==code) return;
     if(d.arc) arcFollow(code, d.arc.m);
@@ -1290,14 +1332,14 @@ function listen(){
     restoreScoreboard(code).then(()=>{ if(screen==="game") render(); }).catch(()=>{});
     saveLocal();
     if(screen==="game") render();
-  }, ()=>lostAccess(code));
-  gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; applyClaimProfiles(); syncLobby(); if(screen==="game") render(); }, ()=>{});
+  }, e=>{ noteListenErr("state", e); if(alive()) lostAccess(code); });
+  gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; applyClaimProfiles(); syncLobby(); if(screen==="game") render(); }, gameListenErr(code, "claims", alive));
   gameRef.child("members").on("value", snap=>{
     gameMembers = snap.val() || {};
     if(user && myRole!=="owner" && !gameMembers[user.uid]) return lostAccess(code);
     if(screen==="game") render();
-  }, ()=>{});
-  if(myRole==="owner") gameRef.child("requests").on("value", snap=>{ joinRequests = snap.val() || {}; if(screen==="game") render(); }, ()=>{});
+  }, gameListenErr(code, "members", alive));
+  if(myRole==="owner") gameRef.child("requests").on("value", snap=>{ joinRequests = snap.val() || {}; if(screen==="game") render(); }, gameListenErr(code, "requests", alive));
   gameRef.child("presence/host").on("value", snap=>{
     hostPresence = snap.val();
     if(online && online.code===code && online.host){
@@ -1305,10 +1347,10 @@ function listen(){
       else if(!hostPresence && presenceRef){ const pr = presenceRef; presenceAssert(pr, code).then(mine=>{ if(!mine) followSaved(code); }); }   // re-assert after a stale disconnect
     }
     if(screen==="game") render();
-  }, ()=>{});
-  gameRef.child("session/ended").on("value", snap=>{ if(snap.val() && online && online.code===code) onlineSessionEnded(code); }, ()=>{});
-  gameRef.child("lobby/joinOpen").on("value", snap=>{ if(online && online.code===code){ online.joinOpen = snap.val()!==false; if(dialog==="share") render(); } }, ()=>{});
-  if(myRole==="owner") gameRef.child("blocked").on("value", snap=>{ gameBlocked = snap.val() || {}; if(dialog==="share") render(); }, ()=>{});
+  }, gameListenErr(code, "presence/host", alive));
+  gameRef.child("session/ended").on("value", snap=>{ if(snap.val() && online && online.code===code) onlineSessionEnded(code); }, gameListenErr(code, "session/ended", alive));
+  gameRef.child("lobby/joinOpen").on("value", snap=>{ if(online && online.code===code){ online.joinOpen = snap.val()!==false; if(dialog==="share") render(); } }, gameListenErr(code, "lobby/joinOpen", alive));
+  if(myRole==="owner") gameRef.child("blocked").on("value", snap=>{ gameBlocked = snap.val() || {}; if(dialog==="share") render(); }, gameListenErr(code, "blocked", alive));
   if(online.host){ startPresence(); startIntents(); }
 }
 function goOffline(keepArc){
@@ -1802,8 +1844,8 @@ function announce(text, alert){
 let replaying = null, sideUi = {}, intentsRef = null, intentQueue = Promise.resolve(), revAuthor = {}, lastIntent = {};
 function startIntents(){
   stopIntents(); if(!online || !online.host) return;
-  const code = online.code; intentsRef = gref(code, "intents");
-  intentsRef.on("child_added", snap=>{ const id = snap.key, it = snap.val(); intentQueue = intentQueue.then(()=>processIntent(code, id, it)).catch(()=>{}); }, ()=>{});
+  const code = online.code, ref = gref(code, "intents"); intentsRef = ref;
+  ref.on("child_added", snap=>{ const id = snap.key, it = snap.val(); intentQueue = intentQueue.then(()=>processIntent(code, id, it)).catch(()=>{}); }, gameListenErr(code, "intents", ()=>intentsRef===ref));
 }
 function stopIntents(){ if(intentsRef){ intentsRef.off(); intentsRef = null; } }
 function eventProblem(e, side, dev, uid){
@@ -2029,8 +2071,9 @@ function arcFollow(code, mid){
   if(arcHave.m!==mid) arcReset(mid);
   const ref = gref(code, `arc/${mid}`); ref._mid = mid; ref._code = code; arcRef = ref;
   const on = snap=>{ if(arcRef!==ref) return; arcSet(+snap.key, snap.val()); arcRetry(); };
-  ref.on("child_added", on, ()=>{}); ref.on("child_changed", on, ()=>{});
-  ref.on("child_removed", snap=>{ if(arcRef!==ref) return; const i = +snap.key; arcHave.b[i] = undefined; arcDirty(i); arcRepairSoon(); }, ()=>{});
+  const arcErr = gameListenErr(code, "arc", ()=>arcRef===ref);
+  ref.on("child_added", on, arcErr); ref.on("child_changed", on, arcErr);
+  ref.on("child_removed", snap=>{ if(arcRef!==ref) return; const i = +snap.key; arcHave.b[i] = undefined; arcDirty(i); arcRepairSoon(); }, arcErr);
 }
 function arcUnfollow(){ if(arcRef){ arcRef.off(); arcRef = null; } clearTimeout(arcTimer); arcTimer = null; arcWait = null; }
 /* missing-history recovery, scoreboard side: put back any block the database lost (no new revision) */
@@ -3044,6 +3087,49 @@ let authTab = "login", authBusy = false, authMsg = "", authDraft = { email:"", n
 let editing = null;         // { key|null, name, email, forRow } guest/me editor
 let confirmAct = null;      // { text, run } generic confirm dialog
 let accountRef = null;
+/* SEC-04: the profile listener reports failures instead of leaving "Loading…" on screen forever.
+   profileErr: null | "denied" (rules refused the read) | "net" (listener cancelled) | "slow" (nothing after 15 s). */
+let profileErr = null, profileTimer = null, PROFILE_WAIT_MS = 15000;
+function noteListenErr(where, e){
+  try{ const l = netStats.errors || (netStats.errors = []); l.push({ where, code: String(e && (e.code || e.message) || e).slice(0, 80), t: Date.now() }); if(l.length > 20) l.shift(); }catch(_){}
+}
+function listenProfile(u){
+  if(accountRef){ accountRef.off(); accountRef = null; }
+  clearTimeout(profileTimer); profileErr = null;
+  const ref = fb.ref(`users/${u.uid}`); accountRef = ref;     // callbacks and the timer act only while this is the current listener
+  profileTimer = setTimeout(()=>{ if(accountRef===ref && user===u && !account && !profileErr){ profileErr = "slow"; if(screen==="loading") render(); } }, PROFILE_WAIT_MS);
+  ref.on("value", snap=>{
+    if(accountRef!==ref) return;
+    clearTimeout(profileTimer); profileErr = null;
+    const v = snap.val() || {};
+    account = { name: v.name || u.displayName || u.email.split("@")[0], guests: v.guests || {} };
+    if(!v.name) ref.child("name").set(account.name);
+    if(screen==="loading" || screen==="auth") screen = "home";
+    if(screen!=="game") render();
+    if(!inviteChecked){ inviteChecked = true; acceptInvite(); }
+  }, e=>{
+    noteListenErr("users", e);
+    if(accountRef!==ref || user!==u) return;               // an earlier listener (retry or earlier sign-in): record only
+    clearTimeout(profileTimer);
+    accountRef = null; profileErr = isDenied(e) ? "denied" : "net";
+    if(!account && (screen==="loading" || screen==="auth")){ screen = "loading"; render(); }
+  });
+}
+/* SEC-04: game-node listeners. Every listener is attached only for nodes the device's role may read (members:
+   state/claims/members/presence/session/arc/live; owner: also requests/blocked/intents; anyone signed in: lobby),
+   so a permission error means this account lost access to the game: leave it like a removal. Errors of a
+   listener that belongs to another (earlier) game are only recorded. */
+function gameListenErr(code, where, alive){
+  return e=>{ noteListenErr(where, e); if(alive && !alive()) return; if(isDenied(e) && online && online.code===code) lostAccess(code); };
+}
+let listenGen = 0;          // bumped by every listen()/stopListening(): callbacks of detached listeners never act
+function profileErrHtml(){
+  const denied = profileErr==="denied";
+  return `<div class="wrap narrow"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1>
+    <div class="card" role="alert"><strong>${denied ? "Couldn't load your profile" : "Still loading your profile"}</strong>
+    <div class="hint">${denied ? "This server refused to read your profile, so nothing was loaded or changed. Try again, or log out and sign in again." : "This is taking longer than usual. Check your connection, then try again. Your saved games and stats are safe."}</div>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="primary" style="flex:2" data-act="profileRetry">Try again</button><button type="button" class="ghost" style="flex:1" data-act="profileLogout">Log out</button></div></div></div>`;
+}
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e).trim());
 const meKey = () => user ? `u:${user.uid}` : null;
 function people(){
@@ -3072,20 +3158,11 @@ async function startAuth(){
   try{ await fbInit(); }catch(e){ screen = "auth"; authMsg = "Couldn't reach the online service. Check your connection."; render(); return; }
   firebase.auth().onAuthStateChanged(async u=>{
     user = u;
-    if(accountRef){ accountRef.off(); accountRef = null; }
-    if(!u){ account = null; screen = "auth"; render(); return; }
-    accountRef = fb.ref(`users/${u.uid}`);
-    accountRef.on("value", snap=>{
-      const v = snap.val() || {};
-      account = { name: v.name || u.displayName || u.email.split("@")[0], guests: v.guests || {} };
-      if(!v.name) accountRef.child("name").set(account.name);
-      if(screen==="loading" || screen==="auth") screen = "home";
-      if(screen!=="game") render();
-      if(!inviteChecked){ inviteChecked = true; acceptInvite(); }
-    });
+    if(!u){ if(accountRef){ accountRef.off(); accountRef = null; } clearTimeout(profileTimer); profileErr = null; account = null; screen = "auth"; render(); return; }
+    listenProfile(u);
     const so = savedOnline();
     if(so) fb.ref(`games/${so.code}/session/ended`).get().then(s=>{ if(s && s.val()) onlineSessionEnded(so.code); }).catch(()=>{});
-  });
+  }, e=>{ noteListenErr("auth", e); authMsg = "Couldn't check your sign-in. Check your connection."; screen = "auth"; render(); });
 }
 async function doAuth(kind){
   const email = (document.getElementById("au-email")||{}).value || "", pass = (document.getElementById("au-pass")||{}).value || "";
@@ -4142,8 +4219,9 @@ async function camListen(){
   camStop(); if(!cam || !fb) return;
   const base = fb.ref(`cams/${cam.code}`), turns = base.child("turns"), live = base.child("visit");
   try{ await turns.remove(); }catch(e){}          // drop anything left over from before
-  live.on("value", s=>{ camVisit = s.val(); if(screen==="game") render(); });
-  turns.on("child_added", s=>{ const t = s.val(); s.ref.remove().catch(()=>{}); camVisit = null; if(t) camApply(Object.values(t.darts || {})); });
+  const camErr = e=>{ noteListenErr("cam", e); if(isDenied(e) && camRefs.length){ camStop(); camVisit = null; msg("The camera link was refused for this account. Link the camera again from Settings."); if(screen==="game") render(); } };
+  live.on("value", s=>{ camVisit = s.val(); if(screen==="game") render(); }, camErr);
+  turns.on("child_added", s=>{ const t = s.val(); s.ref.remove().catch(()=>{}); camVisit = null; if(t) camApply(Object.values(t.darts || {})); }, camErr);
   camRefs = [live, turns]; camInfoLast = "";
 }
 cam = camSaved();
@@ -4702,7 +4780,7 @@ function sideCard(i, cls){
   const setsLine = match.opts.sets>1 ? `<span>S${pl.sets}</span>` : "";
   return `<div class="side ${cls} ${active?"active":""}" data-si="${i}">
     <div class="nmbar ${pl.members?"team":""}">${pl.members ? (()=>{ const k = upIdx(i); return pl.members.map((m,j)=>j===k ? `<b>${esc(m.name)}</b>` : `<small>${esc(m.name)}</small>`).join(" "); })() : esc(pl.name)}</div>
-    <div class="scorebox"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${avgText(i)}</span><span>${pl.legs}</span>${setsLine}`}</div>
+    <div class="scorebox${(match.game==="halveit" || isRG(match.game)) ? " lt" : ""}"><div class="stk">${isCO(match.game) ? coSide(i) : match.game==="halveit" ? halveLast(i) : isRG(match.game) ? rgLast(i) : `<span class="avg">${avgText(i)}</span><span>${pl.legs}</span>${setsLine}`}</div>
     ${reverseScoreMarkup(i,bigValue(i))}</div></div>`;
 }
 function coSide(i){
@@ -4740,9 +4818,20 @@ function renderCODock(){
       ${calcRows(q,k,dis,true)}
     </div></div>`;
 }
+/* Every label the middle column can show during this game, so the column (and both player cards) keep one width
+   from round to round (Hammer's "WILD 20", Halve-It's "CHOICE: BULL", …). */
+function modeLabels(){
+  const g = match.game;
+  if(g==="hammer") return match.hTargets.map((t,r)=>(match.hWild[r] ? "WILD " : "") + (t===25 ? "BULL" : t));
+  if(g==="halveit") return HALVE.map(String).concat(["CHOICE: BULL", "CHOICE: 20"]);
+  if(g==="bobs") return rgRounds().map(t=>t===25 ? "D-BULL" : "D"+t);
+  if(isATC(g)) return ATC_T.map(t=>atcLbl(g, t).toUpperCase());
+  if(g==="jdc") return ["PART 1", "PART 2", "PART 3"];
+  return [];
+}
 function renderHeader(){
   const n = match.players.length;
-  if(n===2) return `<div class="hdr">${sideCard(0,"L")}<div class="mid"><div class="rnd">${roundNo()}</div><div class="mode">${modeText()}</div></div>${sideCard(1,"R")}</div>`;
+  if(n===2) return `<div class="hdr">${sideCard(0,"L")}<div class="mid"><div class="rnd">${roundNo()}</div>${modeLabels().length ? `<div class="mode mode-stack"><span>${modeText()}</span>${modeLabels().map(l=>`<span class="mode-size" aria-hidden="true">${esc(String(l))}</span>`).join("")}</div>` : `<div class="mode">${modeText()}</div>`}</div>${sideCard(1,"R")}</div>`;
   return `<div class="roundline"><span>Round ${roundNo()}</span><span class="mode">${modeText()}</span></div>
     <div class="hdr many">${match.players.map((_,i)=>sideCard(i,"L")).join("")}</div>`;
 }
@@ -5022,7 +5111,7 @@ function deathCheck(){
   match.tlog.slice(prev.n).forEach(e=>{
     if(e.k!=="out" || e.dth===undefined || !match.leg.p[e.p]) return;
     const p = e.p, num = match.leg.p[p].num;
-    setTimeout(()=>Reaper.play(num, e.dth, ()=>{ const el = document.querySelector(`.kr[data-ki="${p}"]`); return el && el.getBoundingClientRect(); }), 0);
+    setTimeout(()=>{ boardReveal(document.querySelector(`.kr[data-ki="${p}"]`), false); Reaper.play(num, e.dth, ()=>{ const el = document.querySelector(`.kr[data-ki="${p}"]`); return el && el.getBoundingClientRect(); }); }, 0);
   });
 }
 /* ---------- achievement animations: Ryan's Darts Animation Engine (animation-engine.js, its own module) ----------
@@ -5715,12 +5804,98 @@ function renderRGDock(){
     </div></div>`;
 }
 function renderGame(){
+  const oldBoard = document.getElementById("board"), keepTop = oldBoard ? oldBoard.scrollTop : 0;
   const x01 = is01(match.game), kil = match.game==="killer", hv = match.game==="halveit", rg = isRG(match.game), cog = isCO(match.game);
-  app.innerHTML = `<div class="game">${online && myRole==="owner" ? `<div class="reqslot">${requestBar()}</div>` : ""}${kil ? `<div class="roundline"><span>${L_round()}</span><span class="mode">${modeText()}</span></div>` : renderHeader()}
+  const tapset = x01 || hv || match.game==="countup";   /* games whose active card can show the tap-to-set hint */
+  app.innerHTML = `<div class="game${tapset ? " tapset" : ""}">${online && myRole==="owner" ? `<div class="reqslot">${requestBar()}</div>` : ""}${kil ? `<div class="roundline"><span>${L_round()}</span><span class="mode">${modeText()}</span></div>` : renderHeader()}
     <div class="board ${isCricket(match.game) ? "fit" : ""}" id="board" tabindex="0" role="region" aria-label="Scoreboard">${cog ? renderCOBoard() : x01 ? render01Board() : kil ? renderKillerBoard() : hv ? renderHalveBoard() : rg ? renderRGBoard() : renderCricketBoard()}</div>
     ${renderBar()}${cog ? renderCODock() : x01 ? render01Dock() : kil ? renderKillerDock() : hv ? renderHalveDock() : rg ? renderRGDock() : renderCricketDock()}</div>${renderOverlay()}`;
-  if(hv || rg || cog){ const c = document.getElementById("hcur"), b = document.getElementById("board"); if(c && b){ const bt = b.querySelector(".bigtarget"), off = bt ? bt.offsetHeight : 0; b.scrollTop = c.offsetTop - off - (b.clientHeight-off)/2 + c.offsetHeight/2; } }
-  if(x01){ const b = document.getElementById("board"); b.scrollTop = b.scrollHeight; }
+  boardKeep = keepTop; boardFresh = !oldBoard;   /* restored and positioned by syncBoard(), after fitGame() sets the zoom */
+}
+/* Round games and Halve-It: the last-turn figure shares the score's line. If it would touch the score, shrink
+   the score by up to 22%; if that's not enough, put the figure back on its own line. */
+let ltStacked = "";   /* match + screen width for which the figures already had to go on their own line */
+function fitScoreTags(){
+  const boxes = [...app.querySelectorAll(".game .scorebox.lt")].filter(sb=>getComputedStyle(sb).display==="grid");
+  const key = match.id + "|" + window.innerWidth;
+  if(ltStacked===key){ boxes.forEach(sb=>sb.classList.add("lt-stack")); return; }   /* once stacked, stay stacked: no flip-flopping */
+  let k = 1;
+  boxes.forEach(sb=>{
+    const big = sb.querySelector(":scope > .big"), stk = sb.querySelector(":scope > .stk");
+    if(!big || !stk || !stk.textContent.trim()) return;
+    const r = document.createRange(); r.selectNodeContents(big.querySelector(":scope > span") || big);
+    const a = r.getBoundingClientRect(), cx = a.left + a.width/2;
+    const tags = [stk];
+    tags.forEach(tag=>{ const t = tag.getBoundingClientRect(); if(!t.width || t.top > a.bottom) return;
+      const room = t.left >= cx ? t.left - 6 - cx : cx - t.right - 6;        /* figure on the right / left of the score */
+      if(a.width) k = Math.min(k, room / (a.width/2)); });
+  });
+  if(k >= 1) return;
+  /* every card the same way, so the scores stay one size. Scaling (not font-size) keeps the card height and the
+     baseline: the score shrinks towards its own baseline. */
+  boxes.forEach(sb=>{ const big = sb.querySelector(":scope > .big"); if(!big) return;
+    if(k >= .78){
+      const m = document.createElement("span"); m.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+      (big.querySelector(":scope > span") || big).appendChild(m); const by = m.getBoundingClientRect().top - big.getBoundingClientRect().top; m.remove();
+      const z = big.getBoundingClientRect().height / big.offsetHeight || 1;
+      big.style.transformOrigin = `50% ${by / z}px`; big.style.transform = `scale(${Math.max(k, .78).toFixed(3)})`;
+    } else { sb.classList.add("lt-stack"); ltStacked = key; } });
+}
+/* ---------- scoreboard scrolling (round tables: Shanghai, Halve-It, Baseball, Golf, Bob's 27, Count-Up, Hammer, JDC,
+   checkout practice; per-player rows: Around the Clock, Killer; X01 history) ----------
+   The current round (and the next one when there is room) is kept inside the part of the board that is really visible:
+   below the sticky target banner and column headers, above the keypad and the visual-viewport bottom. It scrolls only
+   by the amount needed, so earlier rounds stay above and a change of player within the same round moves nothing.
+   Renders that don't change the game (claims, settings, online echoes) keep the player's own scroll position. */
+function boardState(){
+  return [match.id, match.game, match.setNo, match.legNo, match.leg && match.leg.round, match.cur, (match.turn||[]).length,
+          (match.tlog||[]).length, hist.length, match.over ? 1 : 0].join("|");
+}
+function syncBoard(force){
+  const b = document.getElementById("board"); if(!b || !match) return;
+  const g = app.querySelector(".game"), bt = b.querySelector(".bigtarget");
+  const c = document.getElementById("hcur") || b.querySelector(".atc .pr.on, .kr.active");   /* round row, or the thrower's row */
+  b.style.maxHeight = "";
+  if(boardKeep !== null){ b.scrollTop = boardKeep; boardKeep = null; }
+  const zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;            /* CSS zoom on tablets (fitGame) */
+  /* Landscape grid: the board's grid area can run past the bottom of the game screen (which clips it). Keep the
+     board inside what is on screen, so every round can be scrolled to. */
+  if(g){ const over = b.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom; if(over > 1) b.style.maxHeight = Math.max(60, (b.getBoundingClientRect().height - over) / zf) + "px"; }
+  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+  const btFull = bt ? bt.getBoundingClientRect().height / zf : 0;
+  /* If the sticky target banner + headers + the current round don't fit, the banner scrolls away with the rounds
+     (the keypad line still names the target) so the round itself can be shown. */
+  const free = !!(bt && c && btFull + headH + c.getBoundingClientRect().height / zf > b.clientHeight);
+  b.classList.toggle("bt-free", free);
+  const btH = bt && !free ? bt.getBoundingClientRect().height / zf : 0;
+  b.style.setProperty("--bt-h", btH + "px");
+  const sig = boardState(), h = b.clientHeight;
+  const changed = force || boardFresh || sig!==boardSig || Math.abs(h - boardH) > 1;
+  boardSig = sig; boardH = h; boardFresh = false;
+  if(!changed) return;
+  if(is01(match.game)){ b.scrollTop = b.scrollHeight; return; }
+  if(c) boardReveal(c, true);
+}
+/* Scroll the board by the least amount that shows `c` (and the row after it, when withNext and there is room) in the
+   board's unobstructed area. */
+function boardReveal(c, withNext){
+  const b = document.getElementById("board"); if(!b || !c || !b.contains(c)) return;
+  const g = app.querySelector(".game"), zf = (b.getBoundingClientRect().height / b.offsetHeight) || 1;
+  const bt = b.querySelector(".bigtarget"), btH = bt && !b.classList.contains("bt-free") ? bt.getBoundingClientRect().height / zf : 0;
+  const head = b.querySelector("table tr:first-child > th"), headH = head ? head.getBoundingClientRect().height / zf : 0;
+  const br = b.getBoundingClientRect(), vv = window.visualViewport;
+  let top = br.top + (b.clientTop + btH + headH) * zf, bot = br.top + (b.clientTop + b.clientHeight) * zf;
+  if(vv){ top = Math.max(top, vv.offsetTop); bot = Math.min(bot, vv.offsetTop + vv.height); } else bot = Math.min(bot, window.innerHeight);
+  if(g) bot = Math.min(bot, g.getBoundingClientRect().bottom);
+  const dock = app.querySelector(".game .dock");
+  if(dock){ const r = dock.getBoundingClientRect(); if(r.top < bot && r.bottom > top && r.left < br.right && r.right > br.left) bot = Math.min(bot, r.top); }
+  const m = 1, cr = c.getBoundingClientRect(), lo = cr.top; let hi = cr.bottom;
+  const n = withNext ? c.nextElementSibling : null;
+  if(n && (n.tagName==="TR" || n.classList.contains("pr") || n.classList.contains("kr"))){ const nr = n.getBoundingClientRect(); if(nr.bottom - lo <= bot - top - 2*m) hi = nr.bottom; }
+  let d = 0;
+  if(hi > bot + .5 || lo < top - .5) d = hi - (bot - m);     /* clipped: show current (+ next) at the bottom, earlier rounds above */
+  if(d && lo - d < top + m) d = lo - (top + m);                /* never push the current round under the headers */
+  if(Math.abs(d) >= 1) b.scrollTop += d / zf;
 }
 /* scale the game screen to fill tablets and unfolded phones */
 function fitGame(){
@@ -5733,7 +5908,9 @@ function fitGame(){
   g.style.zoom = z === 1 ? "" : String(z);
   g.style.height = z === 1 ? "" : (H/z) + "px";
 }
-window.addEventListener("resize", ()=>{ if(screen==="game") fitGame(); });
+window.addEventListener("resize", ()=>{ if(screen==="game"){ fitGame(); app.querySelectorAll(".game .scorebox.lt").forEach(sb=>{ sb.classList.remove("lt-stack"); const b = sb.querySelector(":scope > .big"); if(b) b.style.transform = ""; }); fitScoreTags(); syncBoard(true); } });
+if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ if(screen==="game") syncBoard(true); });
+if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>{ if(screen==="game") syncBoard(true); });
 function revealCareerTab(){
   const row=app.querySelector(".career-tabs"), selected=row?.querySelector('[aria-pressed="true"]');
   if(row && selected){const a=row.getBoundingClientRect(), b=selected.getBoundingClientRect(); if(b.right>a.right) row.scrollLeft+=b.right-a.right; else if(b.left<a.left) row.scrollLeft-=a.left-b.left;}
@@ -5758,6 +5935,8 @@ function render(){
   if(screen==="game" && match){
     renderGame();
     fitGame();
+    fitScoreTags();
+    syncBoard();
     callerCheck();
     deathCheck();
     halveCheck(); fxCheck();
@@ -5769,7 +5948,7 @@ function render(){
       if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg" role="status" aria-live="polite">${why}</div>`); }
     }
 
-  } else if(screen==="loading") app.innerHTML = `<div class="wrap narrow"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1><div class="hint">Loading…</div></div>`;
+  } else if(screen==="loading") app.innerHTML = profileErr ? profileErrHtml() : `<div class="wrap narrow"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1><div class="hint">Loading…</div></div>`;
   else if(screen==="auth") renderAuth();
   else if(screen==="home" && profilesOn()) renderHome();
   else if(screen==="onlineLobby" && profilesOn()) renderOnlineLobby();
@@ -5898,6 +6077,8 @@ app.addEventListener("click", e=>{
     case "resume": goOffline(); screen = "game"; render(); break;
     case "forgot": doAuth("forgot"); break;
     case "google": googleLogin(); break;
+    case "profileRetry": profileErr = null; render(); if(user && fb) listenProfile(user); break;
+    case "profileLogout": firebase.auth().signOut().then(()=>{ goOffline(); clearTimeout(profileTimer); profileErr = null; }, ()=>{ msg("Couldn't log out. Check your connection and try again."); render(); }); break;   /* on failure the error screen (Try again / Log out) stays */
     case "logout": askConfirm("You'll need your email and password to log back in.", "Log out", async()=>{ goOffline(); await firebase.auth().signOut(); }); break;
     case "home": dialog = null; screen = "home"; render(); break;
     case "modeLocal": mode = "local"; goOffline(); screen = "setup"; seedInitialPlayer(); render(); break;

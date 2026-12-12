@@ -13,7 +13,8 @@
     "phase5": "firebase emulators:exec --config firebase.json --project demo-darts --only database,auth \"python3 phase5/phase5_client.py && python3 phase5/cleanup_test.py\"",
     "phase6": "firebase emulators:exec --config firebase.json --project demo-darts --only database,auth \"python3 phase6/phase6_client.py\"",
     "audits": "bash phase6/local_audits.sh",
-    "staging-tool": "python3 staging/test_staging_rules.py --cli"
+    "staging-tool": "python3 staging/test_staging_rules.py --cli",
+    "sec04": "firebase emulators:exec --config firebase.json --project demo-darts --only database,auth \"python3 sec04/sec04_client.py\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "5.0.2",
