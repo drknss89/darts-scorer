@@ -114,15 +114,22 @@ jobs:
         if: steps.build.outputs.deploy == 'true'
         run: |
           set -euo pipefail
+          # The CDN can serve the previous copy for a short time after a deploy, so each file gets
+          # up to 8 tries, 15 s apart (about 2 minutes), each with a fresh query string.
           for f in index.html camera.html sw.js manifest.webmanifest; do
             want=$(sha256sum "dist-sec/$f" | cut -d' ' -f1)
-            got=$(curl -fsS "https://darts-scorer-security.web.app/$f?v=${GITHUB_SHA}" | sha256sum | cut -d' ' -f1)
-            [ "$want" = "$got" ] || { echo "STOP: served $f differs from the build"; exit 1; }
+            ok=""
+            for try in 1 2 3 4 5 6 7 8; do
+              got=$(curl -fsS "https://darts-scorer-security.web.app/$f?v=${GITHUB_SHA}-$try" | sha256sum | cut -d' ' -f1) || got=""
+              if [ "$want" = "$got" ]; then ok=1; break; fi
+              echo "served $f not updated yet (try $try of 8)"; [ "$try" = 8 ] || sleep 15
+            done
+            [ -n "$ok" ] || { echo "STOP: served $f differs from the build after 8 tries"; exit 1; }
             echo "served $f = build ($want)"
           done
           mkdir -p served
           for f in index.html camera.html sw.js manifest.webmanifest animation-engine.js halveit-anim.js; do
-            curl -fsS "https://darts-scorer-security.web.app/$f?v=${GITHUB_SHA}" -o "served/$f"
+            curl -fsS "https://darts-scorer-security.web.app/$f?v=${GITHUB_SHA}-final" -o "served/$f"
           done
           if grep -lE 'darts-scorer-c9db4|darts-scorer-staging|script\.google\.com/macros|service_akr7m1u|AIzaSyC8Sr2pECf2HQO8fUOI8vSeaainMrXQUSs' served/*; then
             echo "STOP: served files reference production/staging Firebase or the production mailer"; exit 1; fi
