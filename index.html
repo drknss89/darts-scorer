@@ -1306,50 +1306,58 @@ function stopPresence(){
   if(connRef){ connRef.off(); connRef = null; }
   if(presenceRef){ presenceRef.onDisconnect().cancel().catch(()=>{}); presenceRef = null; }
 }
-/* ---- player presence (each seated player on a phone/tablet that isn't the scoreboard) ----
-   presence/p/{uid} = { st:"on" } while in the game (removed by the server when the connection drops),
-   { st:"away" } after "Leave match (resume later)". The others see who has stepped away, lost connection
-   or left, and after PRES_WAIT the scoreboard can claim the win (2 sides only). */
+/* ---- player presence (every seated player, the scoreboard's owner too) ----
+   presence/p/{uid} = { st:"on" } while in the game, { st:"away" } after leaving the game screen on purpose, and
+   { st:"lost" } written by the server when the connection drops (t = server time). The others see who stepped
+   away, lost connection or left, with a 2-minute countdown:
+   - stepped away / left: "Take the win now" and "Keep waiting" straight away; at 0 the win is taken automatically;
+   - lost connection: no buttons until 0 (they may just be reconnecting), then "Take the win" / "Keep waiting".
+   2-side games only. The scoreboard applies a win itself; a guest whose opponent is the scoreboard's owner writes
+   ffclaim (rules: only once the owner stepped away, or lost connection 2+ minutes ago by server time), saves its
+   own stats, and the scoreboard applies it when it comes back. */
 let PRES_WAIT = 120000;
-let myPresRef = null, myConnRef = null, playerPres = {}, seatWatch = {}, presDismissed = "", presTimer = null, presAsked = false;
+let myPresRef = null, myConnRef = null, playerPres = {}, seatWatch = {}, presTimer = null, srvOff = 0, srvOffRef = null, ffClaim = null, presBusy = false;
+const srvToLocal = t => (typeof t==="number" ? t - srvOff : Date.now());
 function startMyPresence(){
-  if(!online || online.host || myRole!=="player" || !user || myPresRef) return;
+  if(!online || !user || myPresRef || !(myRole==="player" || myRole==="owner")) return;
   const ref = gref(online.code, `presence/p/${user.uid}`); myPresRef = ref; myConnRef = fb.ref(".info/connected");
   myConnRef.on("value", s=>{
     if(s.val()!==true || myPresRef!==ref) return;
-    ref.onDisconnect().remove().then(()=>ref.set({ st:"on", t:TS() })).catch(()=>{});   // denied by older rules: the feature simply stays off
+    ref.onDisconnect().set({ st:"lost", t:TS() }).then(()=>ref.set({ st:"on", t:TS() })).catch(()=>{});   // older rules refuse: the feature stays off
   });
 }
-function stopMyPresence(mode){        // "away": keep a marker that we left on purpose; "remove": gone
+function stopMyPresence(mode){        // "away": left on purpose (can come back); "remove": gone for good
   if(myConnRef){ myConnRef.off(); myConnRef = null; }
   const ref = myPresRef; myPresRef = null; if(!ref) return;
   ref.onDisconnect().cancel().catch(()=>{});
   (mode==="away" ? ref.set({ st:"away", t:TS() }) : ref.remove()).catch(()=>{});
 }
-/* what each other seat is doing: null (fine / unknown), or { kind:"away"|"lost"|"left", name, since } */
-function seatStatus(i){
-  const w = seatWatch[i]; if(!w || !user || w.uid===user.uid) return null;
-  return w.kind ? w : null;
-}
 function updateSeatWatch(){
   if(!online || !match){ seatWatch = {}; return; }
-  const now = Date.now();
   match.players.forEach((p,i)=>{
     const c = claimOf(i), w = seatWatch[i];
     if(c){
-      if(!w || w.uid!==c.uid) seatWatch[i] = { uid:c.uid, name:p.name, seen:false, kind:null, since:0 };
+      if(!w || w.uid!==c.uid) seatWatch[i] = { uid:c.uid, name:p.name, seen:false, kind:null, since:0, from:0, auto:false };
       const x = seatWatch[i], pr = playerPres[c.uid];
-      let kind = null;
-      if(pr && pr.st==="on") x.seen = true;
-      else if(pr && pr.st==="away"){ x.seen = true; kind = "away"; }
-      else if(x.seen) kind = "lost";            // only once seen online: older apps and older rules never trigger it
-      if(kind!==x.kind){ x.kind = kind; x.since = now; }
-    } else if(w && w.seen && !Object.keys(remoteClaims).some(k=>{ const o = claimOf(k); return o && o.uid===w.uid; })){ if(w.kind!=="left"){ w.kind = "left"; w.since = now; } }
-    else delete seatWatch[i];
+      x.name = p.name;
+      let kind = null, since = 0;
+      if(pr && (pr.st==="on" || pr.st==="away" || pr.st==="lost")){ x.seen = true; if(pr.st!=="on"){ kind = pr.st; since = srvToLocal(pr.t); } }
+      else if(x.seen){ kind = "lost"; since = x.kind==="lost" ? x.since : Date.now(); }   // only once seen online: older apps never trigger it
+      if(kind!==x.kind || (kind && since!==x.since)){ x.kind = kind; x.since = since; x.from = since; x.auto = false; }
+    } else if(w && w.seen && !Object.keys(remoteClaims).some(k=>{ const o = claimOf(k); return o && o.uid===w.uid; })){
+      if(w.kind!=="left"){ w.kind = "left"; w.since = w.from = Date.now(); w.auto = false; }
+    } else delete seatWatch[i];
   });
 }
 /* the side that isn't mine in a 2-side game, if this device holds the other one */
 function opponentSide(){ if(!match || match.players.length!==2) return null; const mine = myClaims(); return mine.length===1 ? 1 - mine[0] : null; }
+const ownerUid = () => online && (online.host ? user && user.uid : online.owner);
+function canTakeWin(i){
+  if(!online || !match || match.over || myRole==="spectator" || opponentSide()!==i) return false;
+  if(online.host) return true;
+  const c = claimOf(i), u = c ? c.uid : seatWatch[i] && seatWatch[i].uid;
+  return !!u && !!ownerUid() && u===ownerUid() && !ffClaim;   // a guest can only claim against the scoreboard's owner
+}
 function presBar(){
   let el = document.getElementById("presbar");
   const info = presInfo();
@@ -1357,42 +1365,83 @@ function presBar(){
   if(!el){
     el = document.createElement("div"); el.id = "presbar"; el.className = "presbar"; el.setAttribute("role", "status"); document.body.appendChild(el);
     el.addEventListener("click", e=>{ const b = e.target.closest("[data-pact]"); if(!b) return;
-      const a = b.dataset.pact;
-      if(a==="wait"){ presDismissed = presInfo() ? presInfo().key : ""; presBar(); }
-      else if(a==="claim") askConfirm(`${match.players[+b.dataset.i].name} isn't here. End the match now and take the win? It's saved as a win by forfeit.`, "Take the win", ()=>forfeitSide(+b.dataset.i, b.dataset.why));
+      const a = b.dataset.pact, i = +b.dataset.i, x = seatWatch[i];
+      if(a==="wait"){ if(x){ x.from = Date.now(); x.auto = false; } presBar(); }
+      else if(a==="claim"){ const nm = match.players[i].name;
+        askConfirm(`End the match now and take the win? ${nm} loses by forfeit.`, "Take the win", ()=>takeWin(i, b.dataset.why)); }
       else if(a==="leave") leaveSafe();
     });
   }
   const nb = document.getElementById("netbar");
   el.style.top = `calc(max(6px, env(safe-area-inset-top)) + ${nb && !nb.hidden ? nb.offsetHeight + 8 : 0}px)`;
-  el.hidden = false; el.innerHTML = info.html;
-  if(!presTimer) presTimer = setInterval(()=>{ if(!presInfo()){ presBar(); return; } const i = presInfo(); const e2 = document.getElementById("presbar"); if(e2 && e2.dataset.key!==i.key+"|"+i.ready) presBar(); else if(e2){ const t = e2.querySelector(".pt"); if(t) t.textContent = i.text; } }, 1000);
-  el.dataset.key = info.key + "|" + info.ready;
+  el.hidden = false;
+  if(el.dataset.key!==info.key){ el.innerHTML = info.html; el.dataset.key = info.key; }
+  else { const t = el.querySelector(".pt"); if(t && t.textContent!==info.text) t.textContent = info.text; }
+  if(info.auto) takeWin(info.i, info.why);
+  if(!presTimer) presTimer = setInterval(presBar, 1000);
 }
 function presInfo(){
   if(!online || screen!=="game" || !match || (match.over && match.over.type==="match") || dialog) return null;
   const now = Date.now(), mmss = ms => { const t = Math.max(0, Math.ceil(ms/1000)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`; };
-  // the scoreboard itself is gone (guests only)
-  if(!online.host && myRole!=="spectator" && !hostPresence){
+  // an older scoreboard app (no presence entry of its own): the earlier, simpler notice
+  const ou = ownerUid();
+  if(!online.host && myRole!=="spectator" && !hostPresence && !(ou && playerPres[ou])){
     const since = seatWatch.host || (seatWatch.host = now), left = PRES_WAIT - (now - since), ready = left<=0;
     const text = ready ? "The scoreboard has been gone for 2 minutes." : `The scoreboard lost connection · waiting ${mmss(left)}`;
-    return { key:"host", ready, text, html:`<span class="pt">${esc(text)}</span>${ready ? `<button type="button" class="secondary" data-pact="leave">Leave game</button>` : ""}` };
+    return { key:"host|"+ready, text, html:`<span class="pt">${esc(text)}</span>${ready ? `<button type="button" class="secondary" data-pact="leave">Leave game</button>` : ""}` };
   }
-  if(hostPresence) delete seatWatch.host;
+  if(hostPresence || (ou && playerPres[ou])) delete seatWatch.host;
   for(let i=0;i<match.players.length;i++){
-    const st = seatStatus(i); if(!st) continue;
-    const key = `${i}:${st.kind}:${st.since}`; if(presDismissed===key) continue;
-    const name = st.name, left = st.kind==="left" ? 0 : PRES_WAIT - (now - st.since), ready = left<=0;
-    const canClaim = online.host && myRole!=="spectator" && opponentSide()===i;
-    const why = st.kind==="left" ? "left" : st.kind==="away" ? "away" : "disconnect";
-    const text = st.kind==="left" ? `${name} left the match.`
-      : st.kind==="away" ? (ready ? `${name} stepped away 2 minutes ago.` : `${name} stepped away · waiting ${mmss(left)}`)
-      : (ready ? `${name} has been disconnected for 2 minutes.` : `${name} lost connection · waiting ${mmss(left)}`);
-    const btns = (canClaim && ready ? `<button type="button" class="primary" data-pact="claim" data-i="${i}" data-why="${why}">Take the win</button>` : "")
-      + (ready ? `<button type="button" class="secondary" data-pact="wait">Keep waiting</button>` : "");
-    return { key, ready, text, html:`<span class="pt">${esc(text)}</span>${btns}` };
+    const x = seatWatch[i]; if(!x || !x.kind || !user || x.uid===user.uid) continue;
+    const claim = canTakeWin(i), margin = online.host ? 0 : 3000;   // a guest's claim is checked against server time
+    const left = PRES_WAIT + margin - (now - x.from), ready = left<=0, name = x.name;
+    const why = x.kind==="lost" ? "disconnect" : x.kind==="left" ? "left" : "away";
+    let text, btns = "";
+    if(x.kind==="lost"){
+      text = ready ? `${name} has been disconnected for 2 minutes.` : `${name} lost connection · waiting ${mmss(left)}`;
+      if(claim && ready) btns = `<button type="button" class="primary" data-pact="claim" data-i="${i}" data-why="${why}">Take the win</button><button type="button" class="secondary" data-pact="wait" data-i="${i}">Keep waiting</button>`;
+    } else {
+      const what = x.kind==="left" ? "left the match" : "stepped away";
+      text = claim ? `${name} ${what} · you win by forfeit in ${mmss(left)}` : `${name} ${what}`;
+      if(claim) btns = `<button type="button" class="primary" data-pact="claim" data-i="${i}" data-why="${why}">Take the win now</button><button type="button" class="secondary" data-pact="wait" data-i="${i}">Keep waiting</button>`;
+    }
+    const auto = claim && x.kind!=="lost" && ready && !x.auto;
+    if(auto) x.auto = true;
+    return { key:`${i}|${x.kind}|${x.from}|${claim}|${x.kind==="lost" && ready}`, i, why, auto, text, html:`<span class="pt">${esc(text)}</span>${btns}` };
   }
   return null;
+}
+/* take the win against side i: the scoreboard ends the match itself; a guest claims it against the absent owner */
+async function takeWin(i, why){
+  if(!canTakeWin(i) || presBusy) return;
+  if(online.host){ forfeitSide(i, why); return; }
+  const mine = 1 - i, code = online.code, mid = match.id;
+  presBusy = true;
+  try{ await gref(code, "ffclaim").set({ uid:user.uid, side:mine, mid, why: why==="disconnect" ? "disconnect" : "away", t:TS() }); }
+  catch(e){ presBusy = false; msg(isDenied(e) ? "The scoreboard is back (or hasn't been gone long enough), so the match carries on." : "Couldn't claim the win. Check your connection."); return; }
+  presBusy = false;
+  if(!online || online.code!==code || !match || match.id!==mid) return;
+  forfeitSide(i, why);                       // shown here now; the scoreboard records it when it's back
+  saveClaimedWin(code);
+}
+/* a guest's claimed forfeit win: saved to its own stats now (the scoreboard may never come back);
+   the same game is skipped when the session's games are saved later */
+const FF_SAVED = "dartsScorer.ffSaved";
+const ffSavedIds = () => { try{ return JSON.parse(localStorage.getItem(FF_SAVED) || "[]"); }catch(e){ return []; } };
+async function saveClaimedWin(code){
+  if(!match || !profilesOn()) return;
+  const rec = buildRecord(match), ids = ffSavedIds();
+  try{ await deliver([rec], null, `${code}-ff-${match.id}`, { email:false });
+    try{ localStorage.setItem(FF_SAVED, JSON.stringify(ids.concat([match.id]).slice(-50))); }catch(e){}
+    msg("You win by forfeit. Saved to your stats."); }
+  catch(e){ msg("You win by forfeit. It's saved when the scoreboard comes back."); }
+}
+/* the scoreboard applies a guest's claim (now, or when it comes back); stale claims are cleared */
+function applyFfClaim(){
+  if(!online || !online.host || !ffClaim || !match) return;
+  const f = ffClaim, c = claimOf(f.side);
+  if(f.mid===match.id && !match.over && match.players.length===2 && c && c.uid===f.uid) forfeitSide(1 - f.side, f.why);
+  gref(online.code, "ffclaim").remove().catch(()=>{});
 }
 /* end a 2-side match: side i forfeits (left, stepped away, lost connection or chose to forfeit), the other side wins */
 function forfeitSide(i, why){
@@ -1406,7 +1455,7 @@ function forfeitSide(i, why){
 }
 function stopListening(keepArc){
   listenGen++;
-  if(gameRef){ ["state","claims","members","requests","presence/host","presence/p","session/ended","lobby/joinOpen","blocked"].forEach(p=>gameRef.child(p).off()); gameRef = null; }
+  if(gameRef){ ["state","claims","members","requests","presence/host","presence/p","ffclaim","session/ended","lobby/joinOpen","blocked"].forEach(p=>gameRef.child(p).off()); gameRef = null; }
   if(!keepArc) arcUnfollow();
   if(resultRef){ resultRef.off(); resultRef = null; }
   stopPresence(); stopIntents();
@@ -1454,11 +1503,14 @@ function listen(){
   gameRef.child("session/ended").on("value", snap=>{ if(snap.val() && online && online.code===code) onlineSessionEnded(code); }, gameListenErr(code, "session/ended", alive));
   gameRef.child("lobby/joinOpen").on("value", snap=>{ if(online && online.code===code){ online.joinOpen = snap.val()!==false; if(dialog==="share") render(); } }, gameListenErr(code, "lobby/joinOpen", alive));
   if(myRole==="owner") gameRef.child("blocked").on("value", snap=>{ gameBlocked = snap.val() || {}; if(dialog==="share") render(); }, gameListenErr(code, "blocked", alive));
+  gameRef.child("ffclaim").on("value", snap=>{ ffClaim = snap.val(); applyFfClaim(); if(screen==="game") render(); }, ()=>{});
+  if(!srvOffRef){ srvOffRef = fb.ref(".info/serverTimeOffset"); srvOffRef.on("value", s=>{ srvOff = s.val() || 0; }); }
+  if(!online.host && !online.owner) gref(code, "meta/owner").get().then(s=>{ if(online && online.code===code){ online.owner = s.val(); updateSeatWatch(); } }).catch(()=>{});
   if(online.host){ startPresence(); startIntents(); }
-  else startMyPresence();
+  startMyPresence();
 }
 function goOffline(keepArc){
-  stopMyPresence("remove"); playerPres = {}; seatWatch = {}; presDismissed = "";
+  stopMyPresence(myRole==="owner" ? "away" : "remove"); playerPres = {}; seatWatch = {}; ffClaim = null;
   stopListening(keepArc); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; hostPresence = null;
   myRole = null; inviteKeys = null; joinWait = null; gameBlocked = {}; sideUi = {}; revAuthor = {}; lastIntent = {};
   gBuf = []; gOut = []; hostLatest = null; undoCache = {}; promptCache = {}; if(!keepArc) arcReset(null); commitsOut = 0; commitFail = null; gReset = false; saveOnline();
@@ -2488,7 +2540,8 @@ async function leaveSafe(code){
   try{
     if(!user || !netUp) throw new Error("offline");
     const s = (await timed(gref(code, "session/games").get(), 8000)).val() || {};
-    const games = (await Promise.all(Object.values(s).map(async g=>{ try{ return await timed(recordFull(code, g), 15000); }catch(e){ return recordPartial(g); } }))).sort((a,b)=>a.date-b.date);
+    const skip = ffSavedIds();
+    const games = (await Promise.all(Object.values(s).map(async g=>{ try{ return await timed(recordFull(code, g), 15000); }catch(e){ return recordPartial(g); } }))).filter(g=>!skip.includes(g.id)).sort((a,b)=>a.date-b.date);
     if(games.length){ const r = await timed(deliver(games, null, `${code}-${games[0].date}`, { email:false }), 20000); n = games.length; if(r && r.failed && r.failed.length) throw new Error("save"); }
   }catch(e){
     askConfirm("Your finished games couldn't be saved right now (are you offline?). Leave anyway? You can rejoin this game later to save them.", "Leave anyway", ()=>leaveNow(code, 0));
@@ -3128,7 +3181,8 @@ async function onlineSessionEnded(code){
     summaryHtml = games.length ? reportHtml(games, null, null) : `<p>No finished games in this session.</p>`;
     stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null;
     dialog = "summary"; screen = "home"; render();
-    const r = await deliver(games, fb.ref(`games/${code}/session/sent`), games.length ? `${code}-${games[0].date}` : code);
+    const skip = ffSavedIds(), mineOnly = games.filter(g=>!skip.includes(g.id));   // a forfeit win this device already saved
+    const r = await deliver(mineOnly, fb.ref(`games/${code}/session/sent`), games.length ? `${code}-${games[0].date}` : code);
     try{ localStorage.removeItem(ONLINE_KEY); }catch(e){}
     if(r.sent.length || r.failed.length) msg(r.failed.length ? `Couldn't email ${r.failed.join(", ")}` : `Results emailed to ${r.sent.join(", ")}`);
   }catch(e){ msg("Couldn't finish sending results. Open the app again to retry."); }

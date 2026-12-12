@@ -414,11 +414,36 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertFails(as("own").ref(g("presence/p/ply")).remove());                        // not even the owner
       await assertFails(as("spc").ref(g("presence/p/spc")).set({ st: "on", t: TS }));          // spectators aren't players
       await assertFails(as("out").ref(g("presence/p/out")).set({ st: "on", t: TS }));          // outsiders
-      await assertFails(as("ply").ref(g("presence/p/ply")).set({ st: "gone", t: TS }));        // only on / away
+      await assertSucceeds(as("ply").ref(g("presence/p/ply")).set({ st: "lost", t: TS }));      // what onDisconnect writes
+      await assertFails(as("ply").ref(g("presence/p/ply")).set({ st: "gone", t: TS }));        // only on / away / lost
       await assertFails(as("ply").ref(g("presence/p/ply")).set({ st: "on", t: 1 }));           // server time only
       await assertFails(as("ply").ref(g("presence/p/ply")).set({ st: "on", t: TS, x: 1 }));    // nothing else stored
       await assertFails(as("ply").ref(g("presence/p/ply")).set("on"));
       await assertSucceeds(as("ply").ref(g("presence/p/ply")).remove());                       // leaving / disconnect
+    });
+
+    test("forfeit claim against an absent scoreboard owner: only when the owner stepped away or lost connection 2+ minutes ago", async () => {
+      const claim = (side = 1, why = "away", uid = "ply") => ({ uid, side, mid: "m1", why, t: TS });
+      const raw = (p, v) => env.withSecurityRulesDisabled(c => c.database().ref(g(p)).set(v));
+      await assertFails(as("ply").ref(g("ffclaim")).set(claim()));                                   // owner not marked absent
+      await assertSucceeds(as("own").ref(g("presence/p/own")).set({ st: "on", t: TS }));
+      await assertFails(as("ply").ref(g("ffclaim")).set(claim()));                                   // owner here
+      await assertSucceeds(as("own").ref(g("presence/p/own")).set({ st: "lost", t: TS }));
+      await assertFails(as("ply").ref(g("ffclaim")).set(claim(1, "disconnect")));                     // lost just now
+      await raw("presence/p/own", { st: "lost", t: Date.now() - 130000 });
+      await assertFails(as("ply2").ref(g("ffclaim")).set(claim(1, "disconnect", "ply2")));            // not holding that side
+      await assertFails(as("spc").ref(g("ffclaim")).set(claim(1, "disconnect", "spc")));              // spectator
+      await assertFails(as("ply").ref(g("ffclaim")).set(claim(0, "disconnect")));                     // the owner's side
+      await assertFails(as("ply").ref(g("ffclaim")).set(claim(1, "disconnect", "own")));              // forged uid
+      await assertFails(as("ply").ref(g("ffclaim")).set(Object.assign(claim(1, "disconnect"), { x: 1 })));
+      await assertSucceeds(as("ply").ref(g("ffclaim")).set(claim(1, "disconnect")));                  // lost 2+ minutes ago
+      await assertFails(as("ply").ref(g("ffclaim")).set(claim(1, "away")));                          // create-once
+      await assertFails(as("ply").ref(g("ffclaim")).remove());
+      await assertSucceeds(read(as("spc"), g("ffclaim")));
+      await assertFails(read(as("out"), g("ffclaim")));
+      await assertSucceeds(as("own").ref(g("ffclaim")).remove());                                    // the owner clears it after applying
+      await assertSucceeds(as("own").ref(g("presence/p/own")).set({ st: "away", t: TS }));
+      await assertSucceeds(as("ply").ref(g("ffclaim")).set(claim(1, "away")));                       // stepped away: straight away
     });
 
     if (extra) extra({ env: () => env, as, anon, read, g, C, TS });

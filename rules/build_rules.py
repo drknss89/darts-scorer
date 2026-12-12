@@ -203,13 +203,14 @@ def build(transitional):
                 ".validate": v2(2, "newData.hasChildren(['dev','t'])"),
                 "dev": s(16, 3), "t": now(3), "$other": other(3),
             },
-            # Player presence: each seated player marks itself "on" (removed automatically when its connection
-            # drops) or "away" (left the game screen on purpose). Own entry only, players only; anyone may delete its own.
+            # Player presence: each seated player (the scoreboard's owner too) marks itself "on", "away" (left the game
+            # screen on purpose) or "lost" (set by the server when its connection drops; t = that server time).
+            # Own entry only, players only; anyone may delete its own.
             "p": {
                 "$uid": {
                     ".write": f"auth != null && auth.uid === $uid && (!newData.exists() || {G}.child('members/' + auth.uid + '/role').val() === 'player')",
                     ".validate": v2(3, "newData.hasChildren(['st','t'])"),
-                    "st": s(4, 4, "(newData.val() === 'on' || newData.val() === 'away')"),
+                    "st": s(4, 4, "(newData.val() === 'on' || newData.val() === 'away' || newData.val() === 'lost')"),
                     "t": now(4), "$other": other(4),
                 },
             },
@@ -308,6 +309,30 @@ def build(transitional):
             "sent": {"$flag": {
                 ".write": f"({MEMBER}) && !data.exists() && ($flag === 'u_' + auth.uid || $flag.beginsWith('g_' + auth.uid + '_'))",
                 ".validate": v2(3, "newData.val() === true")}},
+            "$other": other(2),
+        },
+
+        # A player's claim of a forfeit win when the SCOREBOARD's owner is gone (only the scoreboard writes the score,
+        # so it applies the claim when it comes back). Allowed only for a player holding the other side of a
+        # 2-side game, and only once the owner has stepped away, or lost connection at least 2 minutes ago
+        # (server time). Create-once; the owner removes it after applying it.
+        "ffclaim": {
+            ".read": f"({MEMBER}) || ({OWNER_OLD})",
+            ".write": (
+                f"(({owner_new(1)}) && !newData.exists())"
+                f" || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid"
+                f" && {G}.child('members/' + auth.uid + '/role').val() === 'player'"
+                f" && {G}.child('claims/' + newData.child('side').val() + '/uid').val() === auth.uid"
+                f" && {G}.child('meta/owner').val() !== auth.uid"
+                f" && ({G}.child('presence/p/' + {G}.child('meta/owner').val() + '/st').val() === 'away'"
+                f" || ({G}.child('presence/p/' + {G}.child('meta/owner').val() + '/st').val() === 'lost'"
+                f" && now - {G}.child('presence/p/' + {G}.child('meta/owner').val() + '/t').val() >= 120000)))"),
+            ".validate": v2(1, "newData.hasChildren(['uid','side','mid','why','t'])"),
+            "uid": s(128, 2),
+            "side": intin(2, 0, 7),
+            "mid": s(40, 2, f"newData.val().matches({ID_RE})"),
+            "why": s(10, 2, "(newData.val() === 'away' || newData.val() === 'disconnect')"),
+            "t": now(2),
             "$other": other(2),
         },
 
