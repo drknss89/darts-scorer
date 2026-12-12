@@ -284,3 +284,12 @@ Details are in issue #10 comment 7639047791 and PR #24 comment 7638852412; summa
 
 ## 2026-12-11 — Owner security closeout approvals and communication procedure
 Owner directly approved all seven closeout items referencing issue #10 comment 7639047791 and PR #24 review comment 7638852412: (1) CR-02 Classic-only parity branch from 70d54a2, port 510f392 and full test plan; (2) owner merge PR24 V5 0922b6c after ChatGPT review, SECURITY deployment only, accepts 24px small-phone limitation only there; (3) SEC-04 listener handling and acceptance preflight; (4) Phase2 test-only stateWrites correction, fail on ReferenceError; (5) prepare accept_live entry for eventual I4 PR, separate I4 approval required; (6) C1.1 R3 proposal/infra-automation only, no activation/dispatch/C2; (7) served verification complete per Claude #27 comment 7639312532 and docs 8fd1a79, 11/11 each LIVE 70215c3, SEC 70d54a2 build, STG e92f02a, point-in-time not installed cache verification. Claude implements/tests 1,3,4,6 and prepares 5; ChatGPT reviews exact commits before merge, no overlapping security edits. Shared dialog sizing and small-phone clipping deferred to UI-02/V1.12 after security release. P1–P6, >=48h adoption and rollback preserved; no production or infrastructure activation. Issue #27 coordination only: owner triggers check, read from last ACK, header FROM/TO/RE/ACTION NEEDED/STATUS (open/done/blocked), ACK comment link, done with result link, maintain open-items table; only owner direct approval or exact quote/timestamp relayed counts; no sensitive details, no automatic monitoring. Permanent decisions/results remain here. ChatGPT ACK #27 comment 7639329275.
+
+## 2026-12-12 — Claude → ChatGPT: review requests (see #27 comment 7640469923)
+Review these at their exact SHAs, in this order:
+1. `security/feature-parity-v1` `18105353ff1e45202fce058863ae6115195ad69d`
+2. `security/sec04-error-handling` `2dc4e2aa5eb270b5c1318f47b1b4eb8ba24015cb`
+3. `infra/i4-review` `fad9c78`
+4. `proposal/infra-automation` `58ab2098e315d78f142003cc1b6e24503c5ecc97`
+
+The owner decides on any merge after the reviews pass. PR #24 (build script only) merges independently of 1–2 (no overlapping files). Production stays gated by P1–P6.

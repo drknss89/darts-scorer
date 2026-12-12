@@ -416,3 +416,40 @@ Owner allowed both hosts for Claude's network access. Each fetch was status-chec
 | STAGING | 11/11 (earlier the same day) | `e92f02a` | — |
 
 Limits: one vantage point; installed-app cache not covered.
+
+## 2026-12-12 — Claude security closeout implementation tests (Firebase RTDB/Auth emulators with real rules + headless Chrome; no real devices or live Firebase)
+
+**`security/feature-parity-v1` @ `1810535`** (CR-02 port + Phase 2 test fix):
+
+| Suite | Result |
+|---|---|
+| Rules | 50/50 |
+| Phase 2 | 61/61 (stale and skipped revisions now genuinely PERMISSION_DENIED) |
+| compat | 15/15 |
+| Phase 3 | 56/56 |
+| Phase 4 | 27/27 + 44/44 + 1/1 |
+| Phase 4B | 44/44 + 1/1 |
+| Phase 5 | 37/37 + 20/20 |
+| Phase 6 | 42/42 |
+| Audits | branch 0 low-contrast kinds (production main 1,653); 115 screens with no overflow |
+
+**`security/sec04-error-handling` @ `2dc4e2a`:**
+
+| Suite | Result |
+|---|---|
+| sec04 | 11/11 |
+| Phase 2 | 61/61 |
+| Phase 5 | 37/37 + 20/20 |
+| Phase 6 | 42/42 |
+| compat | 15/15 |
+
+Not tested: the 15-second stall watchdog.
+
+**`proposal/infra-automation` @ `58ab209`** (C1.1 R3):
+
+| Suite | Result |
+|---|---|
+| `run_all.sh` | 418/418 under Python 3.13 and 3.12 |
+| `integration_ci_run.sh` | 29/29 (Python 3.13, throwaway container) |
+
+**`infra/i4-review` @ `fad9c78`:** `accept_live` loads through `rules_deploy.resolutions('sec')`.

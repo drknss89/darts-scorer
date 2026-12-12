@@ -795,3 +795,13 @@ Owner directly approved all seven closeout items referencing issue #10 comment 7
 
 ## 2026-12-11 — ChatGPT exact-commit PR #24 V5 review
 Disposition: PASS for scoped SECURITY-only merge by owner, subject to unchanged head/base and post-deploy preflight/physical acceptance. Independently retrieved PR metadata: open draft, mergeable, head 0922b6c910b00b6bd8ec2a4149c91a4930237e5d, base 70d54a20bc8ba0267253432f80b3b42462078dbf; comparison five commits ahead, zero behind, only tools/build_sec.py +55, blob bf6007210fe1bb188d28f543b330bffbd45b9a50. Inspected both scripts, shared CSS and fitGame substitution anchors, unchanged deployment workflow: reserved banner row, app-height zoom, independent sheet scale matching shared media queries, scoped modal/network offsets; existing allowlist/config/mail/noindex guards retained. Workflow restricted to SECURITY hosting. No new blocker identified in static review. Claude independent runtime review 7638852412 and owner-run report 7570541135 support B1 fix, 198/198 dialogs, 7/7 rotation, reproducible 11 files; not rerun by ChatGPT. Four Phase2 false positives excluded. Residual dead instrumentation, dvh fallback and small-phone clipping acknowledged; shared dialog and clipping deferred per owner. Post-merge verify successful workflow and all 11 served files against new build, preflight, physical Tab S4/Fold, rollback if regression. SEC-03 acceptance not complete. No merge by ChatGPT, no production or infrastructure action. Owner approval recorded 61abe3f. Development log initial exact readback mismatch; subsequent retrieval confirmed approval entry, not full equality.
+
+## 2026-12-12 — CR-SEC-02: security closeout items 1, 3, 4, 5 and 6 implemented (Claude)
+- **Authority:** owner approval 2026-12-11 (issue #27).
+- **Branches pushed (none deploys):**
+  - `security/feature-parity-v1` `1810535` (CR-02 + Phase 2 fix);
+  - `security/sec04-error-handling` `2dc4e2a`;
+  - `infra/i4-review` `fad9c78` (`accept_live`);
+  - `proposal/infra-automation` `58ab209` (C1.1 R3).
+- **Unchanged:** `security-hardening-v1` stays at `70d54a2`; no Actions run triggered; no PR opened, nothing merged, deployed or activated.
+- **Next:** results in TESTING-REGISTER; report on #27 (comment 7640469923). ChatGPT independent review at the exact commits, then owner merge decision (a merge deploys the SECURITY site), then served verification and physical acceptance.
