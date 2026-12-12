@@ -97,6 +97,18 @@ p = os.path.join(OUT, "camera.html"); s = open(p, encoding="utf-8").read()
 s = one(s, r"const FIREBASE_CONFIG = \{.*?\n\};", CFG, re.S)
 s = one(s, r"<title>Darts Scorer · Camera</title>", "<title>SEC – Darts Scorer · Camera</title>\n" + ROBOTS)
 open(p, "w", encoding="utf-8").write(s)
+# SEC app identity: own name, id and red-badged icons, so the installed SEC app is never mistaken for production
+man = json.load(open(os.path.join(OUT, "manifest.webmanifest"), encoding="utf-8"))
+man.update(name="Darts Scorer SECURITY", short_name="Darts SEC", id="./?app=darts-security",
+           description="SECURITY test build of Darts Scorer. Test data only.")
+open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8").write(json.dumps(man, indent=2) + "\n")
+for f in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):
+    src = os.path.join(ROOT, "sec", "icons", f)
+    if not os.path.exists(src): die(f"sec/icons/{f} is missing")
+    shutil.copy2(src, os.path.join(OUT, f))
+p = os.path.join(OUT, "sw.js"); s = open(p, encoding="utf-8").read()
+s = one(s, r'const CACHE = "[^"]*";', 'const CACHE = "darts-sec-v1"; /* SEC: own cache name */')
+open(p, "w", encoding="utf-8").write(s)
 # guards over every served file
 for f in ALLOW:
     b = open(os.path.join(OUT, f), "rb").read()
