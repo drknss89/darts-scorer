@@ -265,8 +265,26 @@ def reliability(br):
     # same room, new attachment: an old pending clear is not used
     ok(G, "a pending clear from an earlier attachment to the same room is not used",
        O.E("ffClearPending={code:online.code, mid:match.id, uid:'x', gen:listenGen-1}; const r=ffPendingFor(); ffClearPending=null; r") is False)
+    # session end: the account is checked before anything is torn down or saved, and the way back stays for its account
+    O.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:{ouid!r}}}))")
+    before = set(hist().keys())
+    O.E("window._rf=recordFull; recordFull=async (c,g)=>{ if(!window._sw){ window._sw=1; await firebase.auth().signInWithEmailAndPassword('player6@example.com','test-pass-123'); } return window._rf(c,g); }")
+    O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)"); time.sleep(2)
+    ok(G, "session end with the account switched meanwhile: stops, nothing saved to the other account",
+       set(hist().keys()) == before and "Couldn't finish" in O.toasts(), (sorted(set(hist().keys()) - before), O.toasts()))
+    O.E("recordFull=window._rf")
+    O.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('owner6@example.com','test-pass-123')`)"); P.until(lambda: O.E("!!user && !!account && user.uid") == ouid, 10)
+    O.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:'ZZZZ', v:2, uid:{ouid!r}}}))")
+    O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)")
+    ok(G, "session end leaves another room's way-back marker alone", O.E("JSON.parse(localStorage.getItem('dartsScorer.online')||'null')?.code") == "ZZZZ")
+    O.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:'someone-else'}}))")
+    O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)")
+    ok(G, "…and another account's marker for the same room", O.E("JSON.parse(localStorage.getItem('dartsScorer.online')||'null')?.uid") == "someone-else")
+    O.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:{ouid!r}}}))")
+    O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)")
+    ok(G, "…but clears its own once the session is saved", O.E("localStorage.getItem('dartsScorer.online')") is None)
     # permanent refusal of the write that clears a claim: retried with a growing wait, not on every screen update
-    O2, B2, code2, _ = setup(br, tag="7")
+    O2, B2, code2, buid2 = setup(br, tag="7")
     O2.click('[data-act="quit"]'); O2.click('[data-act="toSetup"]')
     P.until(lambda: B2.pg.locator('#presbar [data-pact="claim"]').is_visible(), 8); B2.click('#presbar [data-pact="claim"]'); B2.click('.ov [data-act="doConfirm"]')
     P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS), 8)
@@ -291,6 +309,31 @@ def reliability(br):
        not (O2.E("ffBack.gen===listenGen && ffBack.fails>0")) and O2.E("!ffClearPending || ffClearPending.gen===listenGen"), (O2.E("JSON.stringify(ffBack)"), O2.E("listenGen")))
     ok(G, "…and the current attachment records the forfeit and clears the claim",
        P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS) is None and P.admin("GET", f"games/{code2}/state/phase", NS) == "over", 30), P.admin("GET", f"games/{code2}/ffclaim", NS))
+    # an older attachment's write finishing late doesn't touch the new attachment's write count
+    rematch(O2, B2)
+    O2.E("(()=>{const R=firebase.database.Reference.prototype, o=R.update; window.slow=[]; R.update=function(v){ const d=window.slow.shift(); if(d && v && ('state' in v)) return new Promise(r=>setTimeout(r,d)).then(()=>o.apply(this, arguments)); return o.apply(this, arguments); };})()")
+    O2.E("window.slow=[3000]"); O2.click('[data-score="60"]'); time.sleep(0.3)
+    ok(G, "a slow write is out", O2.E("commitsOut") == 1)
+    O2.E(f"rejoinCode({code2!r})"); P.until(lambda: O2.E("!!online && online.host && screen==='game'"), 10)
+    O2.E("window.slow=[4000]; pushState()"); time.sleep(0.2)
+    n_new = O2.E("commitsOut")
+    time.sleep(3.2)
+    ok(G, "the older write finishing late leaves the new write counted (and nothing reloaded)", n_new == 1 and O2.E("commitsOut") == 1 and O2.E("!commitFail"), (n_new, O2.E("commitsOut")))
+    P.until(lambda: O2.E("commitsOut") == 0, 8)
+    # out of storage and the claimed save failing: the win is still saved, through the scoreboard and the session
+    P.until(lambda: B2.E("isMyTurn()"), 8); B2.click('[data-score="45"]'); P.until(lambda: O2.E("isMyTurn()"), 8)
+    O2.click('[data-act="quit"]'); O2.click('[data-act="toSetup"]')
+    P.until(lambda: B2.pg.locator('#presbar [data-pact="claim"]').is_visible(), 8)
+    B2.E("(()=>{const ls=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ if(k==='dartsScorer.ffPending') throw new DOMException('full','QuotaExceededError'); return ls.apply(this, arguments); }; const R=firebase.database.Reference.prototype, o=R.set; window.ffFail=true; R.set=function(v){ if(window.ffFail && /-ff-/.test(this.toString())) return Promise.reject(new Error('network')); return o.apply(this, arguments); };})()")
+    mid = B2.E("match.id")
+    B2.click('#presbar [data-pact="claim"]'); B2.click('.ov [data-act="doConfirm"]')
+    ok(G, "storage full and the save failing: the player is told", P.until(lambda: "out of space" in B2.toasts() or "out of space" in B2.E("document.body.innerText"), 15), B2.toasts())
+    B2.E("window.ffFail=false")
+    O2.E("window.slow=[]"); O2.E(f"rejoinCode({code2!r})")
+    P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS) is None and P.admin("GET", f"games/{code2}/state/phase", NS) == "over", 20)
+    B2.E(f"leaveSafe({code2!r})")
+    ok(G, "…and the win reaches the player's stats with the session (scoreboard recovery)",
+       P.until(lambda: f"{code2}-ff-{mid}" in (P.admin("GET", f"users/{buid2}/history", NS) or {}), 20), list(P.admin("GET", f"users/{buid2}/history", NS) or {}))
 
 OLD = "a4a47b2"   # SECURITY before this PR (live rules f10c7e3a…)
 def old_src(path): return subprocess.check_output(["git", "-C", P.ROOT, "show", f"{OLD}:{path}"])
