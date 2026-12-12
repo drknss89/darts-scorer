@@ -66,7 +66,10 @@ def run(br):
     O.axe("presence notice", "#presbar")
     time.sleep(1.2); O.click('#presbar [data-pact="wait"]')
     ok(G, "Keep waiting restarts the countdown (no win yet)", "0:03" in bar(O) or "0:02" in bar(O), bar(O))
-    B.E(f"enterGame({code!r}, 'player')")
+    ok(G, "home after leaving: one 'Resume online match' card, no offline 'Resume match'",
+       B.pg.locator('[data-act="rejoin"]', has_text="Resume online match").is_visible() and not B.pg.locator('[data-act="resume"]').count(),
+       B.pg.locator(".home-continue").inner_text() if B.pg.locator(".home-continue").count() else "")
+    B.click('[data-act="rejoin"]')
     ok(G, "rejoining: online again and the notice clears", P.until(lambda: (pres() or {}).get("st") == "on" and not bar(O), 10), (pres(), bar(O)))
     ok(G, "the game carried on (no forfeit)", O.E("!match.over"))
     # --- guest loses connection: no buttons until the wait is over, never automatic ---
