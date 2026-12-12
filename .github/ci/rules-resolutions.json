@@ -1,6 +1,8 @@
 {
  "version": 1,
  "_comment": "Trusted (main; changes only through a PR Ryan approves = explicit owner recovery authorization). 'runs': decisions for unresolved or unknown rules writes, keyed 'run_id/attempt': {'decision': 'abandoned' (the write did not take effect / is superseded) | 'completed' (its target is the live state), 'note'}. 'accept_live': owner-authorized live states after an emergency manual change (D6), each {'sha256': canonical hash, 'class': original|transitional|final|locked, 'marker': version id or null, 'note'}. Never edited by automation.",
- "sec": {"runs": {}, "accept_live": []},
+ "sec": {"runs": {}, "accept_live": [
+  {"sha256": "f10c7e3af41fd824b5de873abb7ecd9b3416a68383a30f096c1a758aeec44113", "class": "final", "marker": null, "note": "owner console publication 2026-12-09 of rules/database.rules.final.json @ security-hardening-v1 70d54a2 (blob d2de169); owner-reported read-back; issue #10, owner approval 2026-12-11 (#27 item 5)"}
+ ]},
  "stg": {"runs": {}, "accept_live": []}
 }
