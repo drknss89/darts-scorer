@@ -9,20 +9,22 @@ Reuses the Phase 2 harness. Checks: a seated guest marks itself online / away / 
 forfeit from the menu; the result is a forfeit everywhere (screen, session record, career kept apart);
 guests are told when the scoreboard is gone and can leave after the wait; nothing happens for players never seen online.
 """
-import os, sys, json, time
+import os, sys, json, time, subprocess
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "phase2"))
 import phase2_client as P
 from playwright.sync_api import sync_playwright
 
-ok = P.ok; NS = "demo-darts-ff"; G = "FF"
+ok = P.ok; NS = "demo-darts-ff"; G = "FF"; DEVS = []
 BAR = "#presbar:not([hidden])"
 
 def bar(d): return d.pg.evaluate("()=>{const b=document.getElementById('presbar'); return b && !b.hidden ? b.textContent : ''}")
 
-def setup(br):
-    P.set_rules(NS, "final")
-    O = P.Dev(br, "O", perms=True).open().auth("owner@example.com", "Ola Owner")
-    B = P.Dev(br, "B").open().auth("player@example.com", "Ben Player")
+def setup(br, rules="final", opath="new", bpath="new", tag=""):
+    if rules == "final": P.set_rules(NS, "final")
+    else: P.admin("PUT", ".settings/rules", NS, rules); P.admin("PUT", "", NS, b"null")
+    O = P.Dev(br, "O" + tag, path=opath, perms=True).open().auth(f"owner{tag}@example.com", "Ola Owner")
+    B = P.Dev(br, "B" + tag, path=bpath).open().auth(f"player{tag}@example.com", "Ben Player")
+    DEVS.extend([O, B])
     O.click(".home-online"); O.click('[data-act="onlineHostSetup"]')
     O.E("settings.game='501'; settings.legs=1; settings.sets=1; settings.players=['Ola Owner','Ben Player']; settings.bot=0; settings.teams='0'; settings.firstThrow='0'; setupStep=3; render()")
     O.click('[data-act="host"]'); code = P.until(lambda: O.E("online && !online.creating && online.code"), 15)
@@ -32,8 +34,10 @@ def setup(br):
     B.click('[data-act="confirmJoin"]'); P.until(lambda: O.pg.locator(".reqbar").count(), 8); O.click('.reqbar [data-req="allow"]')
     P.until(lambda: B.pg.locator('.ov [data-claim="1"]').is_visible(), 10); B.click('[data-claim="1"]'); B.click('[data-act="confirmJoin"]')
     buid = B.E("user.uid")
-    ok(G, "setup: player joined seat 2", P.until(lambda: (P.admin("GET", f"games/{code}/claims/1", NS) or {}).get("uid") == buid, 8))
-    for d in (O, B): d.E("PRES_WAIT=2500")
+    ok(G, f"setup{tag}: player joined seat 2", P.until(lambda: (P.admin("GET", f"games/{code}/claims/1", NS) or {}).get("uid") == buid, 8))
+    for d in (O, B):
+        try: d.E("PRES_WAIT=2500")
+        except Exception: pass
     return O, B, code, buid
 
 def rematch(O, B):
@@ -44,7 +48,9 @@ def rematch(O, B):
 def run(br):
     O, B, code, buid = setup(br)
     ouid = O.E("user.uid")
-    pres = lambda u=None: P.admin("GET", f"games/{code}/presence/p/{u or buid}", NS)
+    dev = lambda d: d.pg.evaluate("()=>localStorage.getItem('dartsScorer.device')")
+    bdev, odev = dev(B), dev(O)
+    pres = lambda u=None: P.admin("GET", f"games/{code}/presence/p/{u or buid}/{odev if u == ouid else bdev}", NS)
     ov = lambda d: d.E("JSON.stringify(match.over && {t:match.over.type, w:match.over.winner, f:match.over.forfeit})")
     isff = lambda d, w, p, why: json.loads(d.E("JSON.stringify(match.over && {t:match.over.type, w:match.over.winner, f:match.over.forfeit})") or "null") == {"t": "match", "w": w, "f": {"p": p, "why": why}}
     claim = lambda d: d.pg.locator('#presbar [data-pact="claim"]')
@@ -120,28 +126,92 @@ def run(br):
     B.click('#presbar [data-pact="claim"]'); B.click('.ov [data-act="doConfirm"]'); time.sleep(1.5)
     ok(G, "…the early claim is refused and the match carries on", P.admin("GET", f"games/{code}/ffclaim", NS) is None and B.E("!match.over"), (P.admin("GET", f"games/{code}/ffclaim", NS), ov(B)))
     B.E("PRES_WAIT=2500")
-    p0 = pres(ouid); P.admin("PUT", f"games/{code}/presence/p/{ouid}", NS, json.dumps({"st": "lost", "t": p0["t"] - 130000}).encode())
+    p0 = pres(ouid); P.admin("PUT", f"games/{code}/presence/p/{ouid}/{odev}", NS, json.dumps({"st": "lost", "t": p0["t"] - 130000}).encode())
     ok(G, "after 2 minutes of server time: Take the win", P.until(lambda: claim(B).is_visible(), 10), bar(B))
     B.click('#presbar [data-pact="claim"]'); B.click('.ov [data-act="doConfirm"]')
     ok(G, "guest takes the win (lost connection)", P.until(lambda: isff(B, 1, 0, "disconnect") and (P.admin("GET", f"games/{code}/ffclaim", NS) or {}).get("why") == "disconnect", 8), ov(B))
     O.E("firebase.database().goOnline()")
     ok(G, "the scoreboard reconnects and records it", P.until(lambda: isff(O, 1, 0, "disconnect") and P.admin("GET", f"games/{code}/ffclaim", NS) is None, 12), ov(O))
+    # --- the scoreboard's claim is cleared in the same write as the state that records it ---
+    ok(G, "no claim left behind after the scoreboard recorded it", P.admin("GET", f"games/{code}/ffclaim", NS) is None)
+    # --- a second device of the same account dropping never makes the seat 'lost' ---
+    rematch(O, B)
+    P.admin("PUT", f"games/{code}/presence/p/{buid}/otherphone", NS, json.dumps({"st": "lost", "t": int(time.time()*1000) - 999999}).encode()); time.sleep(1.5)
+    ok(G, "same account, other device 'lost': no notice (only the device holding the seat counts)", not bar(O), bar(O))
+    # --- confirmation, then the player comes back before the tap: nothing happens ---
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]')
+    P.until(lambda: claim(O).is_visible(), 8); O.E("PRES_WAIT=600000")
+    O.click('#presbar [data-pact="claim"]')
+    B.E(f"enterGame({code!r}, 'player')"); P.until(lambda: (pres() or {}).get("st") == "on", 10); time.sleep(1)
+    O.click('.ov [data-act="doConfirm"]'); time.sleep(1)
+    ok(G, "absence is checked again after the confirmation: player back, no forfeit", O.E("!match.over"), (ov(O), O.toasts()))
+    O.E("PRES_WAIT=2500")
+    # --- the owner leaving the game keeps its seat: the guest sees 'stepped away' ---
+    O.E(f"leaveNow({code!r}, 0)")
+    ok(G, "owner leaves the game: seat kept, marked away", P.until(lambda: (pres(ouid) or {}).get("st") == "away" and (P.admin("GET", f"games/{code}/claims/0", NS) or {}).get("uid") == ouid, 8), (pres(ouid), P.admin("GET", f"games/{code}/claims/0", NS)))
+    ok(G, "guest: stepped away, then the win is taken automatically", P.until(lambda: isff(B, 1, 0, "away"), 12), (ov(B), bar(B)))
+    ok(G, "the claimed win is saved to the guest's history under a fixed key", P.until(lambda: len([k for k in hist() if "-ff-" in k]) == 3, 10), list(hist()))
+    O.E(f"rejoinCode({code!r})"); P.until(lambda: O.E("!!online && online.host") and isff(O, 1, 0, "away"), 12)
+    # --- durable de-duplication: saving the session skips games already saved as claimed wins (any device) ---
+    B.E("localStorage.clear()")
+    ng = len(sg())
+    B.E(f"leaveSafe({code!r})")
+    sess = P.until(lambda: next((v for k, v in hist().items() if "-ff-" not in k), None), 12)
+    ok(G, "session save skips the 3 claimed wins (no double counting, kept in the database, not on the device)",
+       bool(sess) and len(sess.get("games", [])) == ng - 3, (ng, sess and len(sess.get("games", []))))
     # --- career keeps forfeits apart ---
     c = json.loads(O.E("JSON.stringify(mergeCareer(null,[{game:'501',won:true,forfeit:true},{game:'501',won:false,forfeit:true},{game:'501',won:true}]))"))
     ok(G, "career: forfeits counted apart from matches and wins", c.get("matches") == 1 and c.get("wins") == 1 and c.get("ffWins") == 1 and c.get("ffLosses") == 1 and c["games"]["501"].get("played") == 1, c)
     ok(G, "career rows show 'Forfeits 1 won · 1 lost'", O.E("JSON.stringify(careerRows(mergeCareer(null,[{game:'501',won:true,forfeit:true},{game:'501',won:false,forfeit:true}])))").count("Forfeits") == 1)
-    # --- a player never seen online (older app / older rules) triggers nothing ---
-    rematch(O, B)
-    O.E("seatWatch={}"); P.admin("DELETE", f"games/{code}/presence/p/{buid}", NS); time.sleep(1.5)
-    ok(G, "a seat never seen online gets no notice", not bar(O), bar(O))
-    B.E("stopMyPresence('remove'); startMyPresence()"); P.until(lambda: (pres() or {}).get("st") == "on", 8); time.sleep(1)
-    # --- full leave: 'left the match', automatic at 0 ---
-    B.E(f"leaveNow({code!r}, 0)")
+    O2, B2, code2, buid2 = setup(br, tag="2")
+    pres2 = lambda: P.admin("GET", f"games/{code2}/presence/p/{buid2}/{dev(B2)}", NS)
+    P.until(lambda: (pres2() or {}).get("st") == "on", 8)
+    O2.E("seatWatch={}"); P.admin("DELETE", f"games/{code2}/presence/p/{buid2}", NS); time.sleep(1.5)
+    ok(G, "a seat never seen online gets no notice", not bar(O2), bar(O2))
+    B2.E("stopMyPresence('remove'); startMyPresence()"); P.until(lambda: (pres2() or {}).get("st") == "on", 8); time.sleep(1)
+    B2.E(f"leaveNow({code2!r}, 0)")
     ok(G, "a guest who leaves the game: 'left the match · you win by forfeit in' with Take the win now",
-       P.until(lambda: "left the match · you win by forfeit in" in bar(O) and claim(O).is_visible(), 8), bar(O))
-    ok(G, "…and at 0 the win is taken automatically", P.until(lambda: isff(O, 0, 1, "left"), 10), ov(O))
-    errs = [e for d in (O, B) for e in d.errs]
+       P.until(lambda: "left the match · you win by forfeit in" in bar(O2) and claim(O2).is_visible(), 8), bar(O2))
+    ok(G, "…and at 0 the win is taken automatically", P.until(lambda: isff(O2, 0, 1, "left"), 10), ov(O2))
+    ok(G, "leaving removes the guest's presence entry", P.until(lambda: pres2() is None, 6), pres2())
+    old_rules(br)
+    mixed(br)
+    errs = [e for d in DEVS for e in d.errs]
     ok(G, "no JavaScript errors", not errs, errs[:3])
+
+OLD = "a4a47b2"   # SECURITY before this PR (live rules f10c7e3a…)
+def old_src(path): return subprocess.check_output(["git", "-C", P.ROOT, "show", f"{OLD}:{path}"])
+
+def old_rules(br):
+    """old rules (published now) + new app: no notices, nobody removed, forfeit from the menu still works"""
+    O, B, code, buid = setup(br, rules=old_src("rules/database.rules.final.json"), tag="3")
+    time.sleep(2)
+    ok(G, "old rules: presence writes refused quietly, no notice", not bar(O) and not bar(B) and not P.admin("GET", f"games/{code}/presence/p", NS))
+    O.click('[data-score="60"]'); P.until(lambda: B.E("isMyTurn()"), 8); B.click('[data-score="45"]'); time.sleep(1)
+    ok(G, "old rules: play carries on, both still in the game", O.E("!!online && screen==='game'") and B.E("!!online && screen==='game'") and P.admin("GET", f"games/{code}/state/rev", NS) >= 3)
+    ok(G, "old rules: refused reads are recorded in diagnostics (not fatal)", B.E("(window.dartsNetStats.errors||[]).some(e=>e.where==='ffclaim')"), B.E("JSON.stringify(window.dartsNetStats.errors||[])"))
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]'); time.sleep(2.5)
+    ok(G, "old rules: a guest stepping away shows nothing (never seen online)", not bar(O), bar(O))
+    B.E(f"enterGame({code!r}, 'player')"); P.until(lambda: B.E("screen") == "game", 10)
+    B.click('[data-act="quit"]'); B.click('[data-act="forfeitAsk"]'); B.click('.ov [data-act="doConfirm"]')
+    ok(G, "old rules: Forfeit this match still works", P.until(lambda: O.E("!!(match.over && match.over.forfeit && match.over.forfeit.why==='forfeit')"), 10))
+
+def mixed(br):
+    """new rules + the previous app (rollback of the app): plays normally next to the new one"""
+    old = "/tmp/ff-site/old"
+    if not os.path.exists(os.path.join(old, "index.html")): P.build_site(old, old_src, NS)
+    O, B, code, buid = setup(br, bpath="old", tag="4")
+    O.click('[data-score="100"]'); P.until(lambda: B.E("isMyTurn()"), 8); B.click('[data-score="81"]')
+    ok(G, "mixed: previous app as guest plays under the new rules", P.until(lambda: O.E("match.leg.p[1].score") == 420, 8), O.E("match.leg.p[1].score"))
+    time.sleep(2)
+    ok(G, "mixed: no notice for a player on the previous app (never seen online)", not bar(O), bar(O))
+    O.E("forfeitSide(1,'forfeit')")
+    ok(G, "mixed: the previous app shows the scoreboard's result", P.until(lambda: B.E("!!(match.over && match.over.type==='match')"), 10))
+    O2, B2, code2, _ = setup(br, opath="old", tag="5")
+    O2.click('[data-score="100"]'); P.until(lambda: B2.E("isMyTurn()"), 8); B2.click('[data-score="81"]')
+    ok(G, "mixed: previous app as scoreboard, new app as guest", P.until(lambda: O2.E("match.leg.p[1].score") == 420, 8))
+    time.sleep(1.5)
+    ok(G, "mixed: the new guest shows no notice for an old scoreboard that is present", not bar(B2), bar(B2))
 
 def main():
     site = "/tmp/ff-site"; os.makedirs(site, exist_ok=True)
