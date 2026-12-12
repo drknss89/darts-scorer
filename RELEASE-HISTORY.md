@@ -52,3 +52,17 @@ not inferred from branch heads.
 
 No formal Git release tags existed at the audit checkpoint.
 User-facing release versioning remains a roadmap item.
+
+## 2026-12-12 — SECURITY environment: security closeout combined release (PR #28)
+
+| Field | Value |
+|---|---|
+| Owner approval | Owner merged PR #28 at 02:39:57 UTC after preflight P1–P5 passed (#27) |
+| Merge commit | `1f2632e`; tree identical to the reviewed candidate `a48d654` |
+| Contents | Scoreboard alignment parity (CR-02); Phase 2 test fix and controls; SEC-04; SECURITY banner V5 (PR #24, closed as merged) |
+| Deployment | SEC hosting deploy run `48920543255`: success; in-workflow served check passed |
+| Served verification | Claude 11/11 at 02:41 UTC; `index.html` `edd62afc…` |
+| Rules | Unchanged (final, `f10c7e3a…`) |
+| Physical acceptance | Pending |
+| Rollback | Revert `1f2632e`, or Hosting release rollback |
+| Unaffected | LIVE and STAGING |

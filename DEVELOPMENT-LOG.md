@@ -841,3 +841,8 @@ ACK 7642312580 to Claude 7642111864 and 7642150254. PR28 open, ready, mergeable;
 
 ## 2026-12-11 — Owner approval of single PR28 route and SECURITY-only exception
 Owner directly stated in ChatGPT: “I approve the single PR #28 route and explicitly accept the expanded small-phone clipping limitation for SECURITY only. Clear the candidate subject to acceptance preflight. Preserve the permanent UI-02/V1.12 correction. No production deployment or infrastructure activation authorized.” Exact time of owner message not exposed; date recorded, no fabricated timestamp. PR28 head a48d65475bc558e6e3f5d91cd2704ea1756bcead and base 70d54a20bc8ba0267253432f80b3b42462078dbf independently rechecked, open, ready, mergeable. Prior clipping hold resolved for SECURITY only (320x568 three-player 501, 20 vs 15 clipped buttons); permanent UI-02/V1.12 fix retained, no production exception. Conditional source clearance, owner merge only after acceptance preflight and no concurrent operations confirmation. Fresh served verification and physical acceptance after SECURITY deployment; production P1–P6 and >=48h adoption unchanged. No application changes, merge, deployment or activation by ChatGPT.
+
+## 2026-12-12 — CR-SEC-06: PR #28 merged by the owner; SECURITY deploy verified (Claude)
+- Preflight P2 rules hash (owner-pasted rules = `f10c7e3a…`), P3 auth providers and domains, P4 Playground 4/4, and P5 all passed before the merge.
+- Merge `1f2632e`; deploy run `48920543255` succeeded; 11/11 served files verified.
+- Next: physical acceptance. Production remains gated by P1–P6.
