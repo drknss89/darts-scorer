@@ -240,3 +240,7 @@ Owner requested that ChatGPT independently execute its own tests before recommen
 
 ## 2026-12-12 — Reciprocal independent QA approved
 Owner explicitly approved reciprocal testing: Claude independently reviews ChatGPT-authored implementation and tests, executes relevant regression and independently designed edge-case tests; ChatGPT does the same for Claude-authored work. Review test assertions, coverage, false positives and reproducibility. Both assistants reconcile discrepancies before recommending merge of exact tested SHA. Missing execution or reviewer evidence means HOLD/testing blocked, not PASS. Owner retains merge authorization; existing security, environment and physical acceptance gates remain. This supersedes the pending reciprocal-approval qualification in the preceding independent testing decision. No application changes or deployment authorized.
+
+
+## 2026-12-12 — Option B independent QA runner
+Owner approved proceeding with dedicated GitHub-hosted test-only runner design/preparation. Track under QA-01 / REL-03; proposal INDEPENDENT-QA-RUNNER-PROPOSAL.md. B1 partial, B2 draft, B3–B9 pending. Claude independent security review and owner exact-SHA activation approval required; no existing infrastructure activation or deployment authorized. Connector manual dispatch unavailable/unverified; owner manual trigger proposed. Full independent app testing remains blocked until runner qualification.
