@@ -44,6 +44,7 @@ def profile_part(br, ns):
     C, shown_c, _ = denied_signup(br, "C", "locked2@example.com", "Cal Locked")
     C.click('[data-act="profileLogout"]')
     ok(G, "Log out from the real error screen returns to sign-in", shown_c and P.until(lambda: C.pg.locator("#authform").count() and C.E("user===null && profileErr===null"), 10))
+    globals()["_C"] = C
     # Try again after the rules allow the read -> home
     P.set_rules(ns, "final")
     A.click('[data-act="profileRetry"]')
@@ -56,18 +57,30 @@ def profile_part(br, ns):
     A.E("fb.ref=window.__ref; PROFILE_WAIT_MS=15000")
     A.click('[data-act="profileRetry"]')
     ok(G, "watchdog: Try again recovers (home screen)", P.until(lambda: A.pg.locator(".home-online").count() and A.E("profileErr===null && !!account"), 10))
-    # failed log out is reported
-    A.E("window.__so=firebase.auth().signOut; firebase.auth().signOut=()=>Promise.reject(new Error('offline')); profileErr='net'; screen='loading'; render()")
+    # same-user retry: callbacks of the replaced (earlier) profile listener never act
+    A.E("window.__ref=fb.ref.bind(fb); window.__cb=[]; fb.ref=p=>String(p).startsWith('users/') ? {on(ev,ok,err){ window.__cb.push([ok,err]) }, off(){}, child(){ return {set(){ return Promise.resolve() }} }} : window.__ref(p);"
+        "account=null; screen='loading'; listenProfile(user); listenProfile(user); render()")
+    A.E("window.__cb[0][1]({code:'PERMISSION_DENIED'}); window.__cb[0][0]({val:()=>({name:'Old'})})")
+    ok(G, "same-user retry: the earlier listener's error and data are ignored", A.E("profileErr===null && account===null && screen==='loading'"), A.E("JSON.stringify([profileErr, account, screen])"))
+    A.E("window.__cb[1][0]({val:()=>({name:'Ann Locked'})})")
+    ok(G, "same-user retry: the current listener's data is used", P.until(lambda: A.E("!!account && account.name==='Ann Locked' && screen==='home'"), 5))
+    A.E("fb.ref=window.__ref; account=null; listenProfile(user)"); P.until(lambda: A.E("!!account && screen==='home'"), 10); time.sleep(1)
+    # failed log out: reported, and the error screen stays usable (Try again recovers)
+    A.E("window.__so=firebase.auth().signOut; firebase.auth().signOut=()=>Promise.reject(new Error('offline')); account=null; profileErr='net'; screen='loading'; render()")
     A.click('[data-act="profileLogout"]')
     ok(G, "a failed log out is reported", P.until(lambda: "Couldn't log out" in A.pg.evaluate("()=>[...document.querySelectorAll('.toast')].map(t=>t.textContent).join(' / ')"), 5))
-    A.E("firebase.auth().signOut=window.__so; profileErr=null; screen='home'; render()")
+    ok(G, "after a failed log out the error screen stays (Try again and Log out still there, still signed in)",
+       A.pg.locator('[data-act="profileRetry"]').is_visible() and A.pg.locator('[data-act="profileLogout"]').is_visible() and A.E("profileErr==='net' && !!user"))
+    A.E("firebase.auth().signOut=window.__so")
+    A.click('[data-act="profileRetry"]')
+    ok(G, "after a failed log out, Try again recovers (home)", P.until(lambda: A.pg.locator(".home-online").count() and A.E("profileErr===null && !!account"), 10))
     # camera: refused link -> message AND listeners stopped AND recorded
     A.E("cam={code:'ZZZZ',v:2}; camListen()")
     ok(G, "refused camera link: message AND listeners stopped AND recorded",
        P.until(lambda: "camera link was refused" in A.pg.evaluate("()=>[...document.querySelectorAll('.toast')].map(t=>t.textContent).join(' / ')")
                and A.E("camRefs.length===0 && (window.dartsNetStats.errors||[]).some(e=>e.where==='cam' && /permission/i.test(e.code))"), 10))
     A.E("cam=null; camStop()")
-    return A
+    return A, globals().pop("_C")
 
 def membership_part(br, ns):
     G = "S4"
@@ -102,6 +115,10 @@ def membership_part(br, ns):
     # role-aware routing: a permission error of THIS game's listener ends it; one of another game never does
     F.E("gameListenErr('QQQQ','claims')({code:'PERMISSION_DENIED'})")
     ok(G, "a permission error from another game's listener is only recorded", F.E("!!online && online.code===%r" % code) and F.E("(window.dartsNetStats.errors||[]).some(e=>e.where==='claims')"))
+    # same-game re-attach: an error callback of the previous attachment (older generation) never acts
+    F.E("window.__old = gameListenErr(online.code,'claims',(()=>{ const g=listenGen; return ()=>g===listenGen })()); listen()")
+    F.E("window.__old({code:'PERMISSION_DENIED'})"); time.sleep(0.5)
+    ok(G, "same-game re-attach: an error from the previous attachment does not leave the game", F.E("!!online && online.code===%r && screen==='game'" % code))
     F.E("gameListenErr(online.code,'session/ended')({code:'PERMISSION_DENIED'})")
     ok(G, "a permission error from the current game's listener leaves it (error path, not only the members data path)", P.until(lambda: F.E("!online"), 5) and f"no longer in game {code}" in F.toasts())
     return O, B, F
@@ -114,7 +131,7 @@ def main():
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
         try:
-            devs.append(profile_part(br, "demo-darts-s4"))
+            devs += list(profile_part(br, "demo-darts-s4"))
             devs += list(membership_part(br, "demo-darts-s4"))
             P.set_rules("demo-darts-s4", "final")
             H = P.Dev(br, "H").open().auth("happy@example.com", "Hap Py"); devs.append(H)
