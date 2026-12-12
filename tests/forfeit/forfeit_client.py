@@ -254,8 +254,13 @@ def reliability(br):
     ok(G, "…and saved when that account signs in again", P.until(lambda: any("SWAP-ff-swapmatch" == x for x in hist()), 15) and B.E("!ffPending().length"), (list(hist()), B.E("JSON.stringify(ffPending())")))
     # pending queue: bounded, but the signed-in account's items are never evicted
     B.E(f"(()=>{{const a=[]; for(let i=0;i<55;i++) a.push({{uid:'other',code:'C'+i,rec:{{id:'r'+i}}}}); for(let i=0;i<5;i++) a.push({{uid:{buid!r},code:'M'+i,rec:{{id:'m'+i}}}}); ffPendingSet(a);}})()")
-    ok(G, "pending queue capped at 50 without dropping the signed-in account's items",
-       B.E("ffPending().length") == 50 and B.E(f"ffPending().filter(x=>x.uid==={buid!r}).length") == 5)
+    ok(G, "pending wins are never evicted, whichever account they belong to (60 kept)",
+       B.E("ffPending().length") == 60 and B.E(f"ffPending().filter(x=>x.uid==={buid!r}).length") == 5 and B.E("ffPending().filter(x=>x.uid==='other').length") == 55)
+    # account checked again after every await: a switch during the stats step stops before the sent flag / email / success
+    B.E("window.flagSet=false; window._cf=careerFor; careerFor=async k=>{ await firebase.auth().signInWithEmailAndPassword('owner6@example.com','test-pass-123'); return null; }")
+    res = B.pg.evaluate("rec=>T(`deliver([JSON.parse(${JSON.stringify(rec)})], {child:()=>({get:async()=>({exists:()=>false}), set:async()=>{window.flagSet=true}})}, 'acct-x', {email:false}).then(()=>'ok', e=>e.message)`)", rec)
+    ok(G, "account switched mid-save: stops with 'account changed' before the sent flag", res == "account changed" and B.E("window.flagSet") is False, (res, B.E("window.flagSet")))
+    B.E("careerFor=window._cf"); B.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('player6@example.com','test-pass-123')`)"); P.until(lambda: B.E("!!user && !!account"), 10)
     B.E("localStorage.removeItem('dartsScorer.ffPending')")
     # same room, new attachment: an old pending clear is not used
     ok(G, "a pending clear from an earlier attachment to the same room is not used",
@@ -273,6 +278,19 @@ def reliability(br):
     O2.E("window.ffDeny=false")
     ok(G, "…and once writes work again the forfeit is recorded and the claim cleared",
        P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS) is None and P.admin("GET", f"games/{code2}/state/phase", NS) == "over", 70), (O2.E("window.ffTries"), P.admin("GET", f"games/{code2}/ffclaim", NS)))
+    # a late failure from an earlier attachment changes nothing for the current one
+    rematch(O2, B2)
+    O2.click('[data-act="quit"]'); O2.click('[data-act="toSetup"]')
+    P.until(lambda: B2.pg.locator('#presbar [data-pact="claim"]').is_visible(), 8); B2.click('#presbar [data-pact="claim"]'); B2.click('.ov [data-act="doConfirm"]')
+    P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS), 8)
+    O2.E("window.ffSlowFail=1")
+    O2.E("(()=>{const R=firebase.database.Reference.prototype, o=R.update; R.update=function(v){ if(v && ('ffclaim' in v) && window.ffSlowFail>0){ window.ffSlowFail--; return new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('network'),{code:'network'})), 3000)); } return o.apply(this, arguments); };})()")
+    O2.E(f"rejoinCode({code2!r})"); P.until(lambda: O2.E("window.ffSlowFail===0"), 10)
+    O2.E(f"rejoinCode({code2!r})"); g_new = P.until(lambda: O2.E("!!online && online.host && listenGen"), 10); time.sleep(4)
+    ok(G, "stale failure from the earlier attachment: no backoff or pending clear for the current one",
+       not (O2.E("ffBack.gen===listenGen && ffBack.fails>0")) and O2.E("!ffClearPending || ffClearPending.gen===listenGen"), (O2.E("JSON.stringify(ffBack)"), O2.E("listenGen")))
+    ok(G, "…and the current attachment records the forfeit and clears the claim",
+       P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS) is None and P.admin("GET", f"games/{code2}/state/phase", NS) == "over", 30), P.admin("GET", f"games/{code2}/ffclaim", NS))
 
 OLD = "a4a47b2"   # SECURITY before this PR (live rules f10c7e3a…)
 def old_src(path): return subprocess.check_output(["git", "-C", P.ROOT, "show", f"{OLD}:{path}"])
