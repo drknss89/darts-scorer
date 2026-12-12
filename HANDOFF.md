@@ -366,3 +366,7 @@ Owner approved access/capability preparation while Claude works on PR35. Local t
 
 ## 2026-12-12 — QA capability continuation
 Owner approved continuation. Rechecked local tools and DNS: GitHub/npm resolution unavailable; no Firebase emulator cache found in inspected locations. Node assertion and offline Chromium click smoke independently executed 2/2 PASS (not app tests). Connector tool inventory exposes file reads and workflow evidence but no workflow dispatch or direct connector-to-container source bridge established. No Claude response after 7661539522 yet. Preferred immediate route: owner uploads sanitized exact-SHA source archive plus pinned offline dependencies/emulator assets from trusted environment, verify Git blob hashes and dependency integrity before execution; alternative reviewed test-only runner with no secrets/deploy permissions, separate authorization before activation. No production or workflow changes. Full application testing remains blocked.
+
+
+## 2026-12-12 — Option B independent QA runner
+Owner approved proceeding with dedicated GitHub-hosted test-only runner design/preparation. Track under QA-01 / REL-03; proposal INDEPENDENT-QA-RUNNER-PROPOSAL.md. B1 partial, B2 draft, B3–B9 pending. Claude independent security review and owner exact-SHA activation approval required; no existing infrastructure activation or deployment authorized. Connector manual dispatch unavailable/unverified; owner manual trigger proposed. Full independent app testing remains blocked until runner qualification.
