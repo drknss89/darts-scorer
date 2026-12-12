@@ -299,3 +299,7 @@ Owner explicitly reaffirmed Option S, security-first release, and approved pausi
 
 ## 2026-12-12 — Owner authorization: PR #34 SECURITY only
 Owner explicit chat approval: “A&P — Approve PR #34 at e0643d7 for SECURITY-only deployment, subject to the documented preflight, verification and rollback requirements. No production, staging or infrastructure activation authorized.” Exact head e0643d7b972de6dcfb18fbe1ca61e991a3d6736a and base a4a47b2a1cadd0ae0b0a69d1b1a1d22b6d674886 rechecked open mergeable=true. Claude authorized to execute documented preflight, merge, verify SECURITY hosting, publish reviewed final rules to SECURITY only and verify canonical hash, then owner physical acceptance. Confirm current rules baseline and rollback copy, no concurrent operations and target before changes; stop on mismatch. Rollback rules first then app if needed. Approval is not deployment evidence. Historical editing remains separate; production P1–P6 unchanged.
+
+
+## 2026-12-12 — Option B independent QA runner
+Owner approved proceeding with dedicated GitHub-hosted test-only runner design/preparation. Track under QA-01 / REL-03; proposal INDEPENDENT-QA-RUNNER-PROPOSAL.md. B1 partial, B2 draft, B3–B9 pending. Claude independent security review and owner exact-SHA activation approval required; no existing infrastructure activation or deployment authorized. Connector manual dispatch unavailable/unverified; owner manual trigger proposed. Full independent app testing remains blocked until runner qualification.
