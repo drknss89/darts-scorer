@@ -488,3 +488,18 @@ Emulators with the real rules, headless Chrome.
 | | compat | 15/15 |
 
 Superseded candidates: `1ad70c2` (sec04 21/21) and `1810535` (Phase 2 61/61). Their results remain recorded.
+
+## 2026-12-12 — Combined SECURITY candidate regression (Claude)
+Candidate: `security/combined-candidate-v1` @ `a48d654` = `f3b4639` + PR #24 V5 `0922b6c`, merged without conflicts. Its SECURITY build `index.html` is `edd62afc…`.
+
+| Check | Result |
+|---|---|
+| Emulator suites on the exact tree | rules 50/50; Phase 2 63/63; sec04 26/26; compat 15/15; Phase 6 42/42 |
+| Same `index.html` blob at `f3b4639` | Phase 3 56/56; Phase 4B 44/44 + 1/1; Phase 5 37/37 + 20/20 |
+| Built site with banner vs LIVE | 624/624 identical states; 7,452 turns; alignment, scroll and no-room cases identical |
+| Tablet and desktop | 0 clipped keypad buttons, 0 overflow |
+| Dialogs | 198/198 fit |
+| Online host with request bar (4 sizes × 3 games) | current round visible, no overlap, 0 errors |
+| Small phones | as V5 alone, except 501 3-player at 320×568 (+5 buttons; Tap-to-Set hint line, same as LIVE) |
+
+**Preflight P1 baseline (2026-12-12 02:13 UTC):** SECURITY is still serving the `70d54a2` build.

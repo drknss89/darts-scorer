@@ -828,3 +828,10 @@ ACK 7641210402 to Claude report 7641148928. I4 95123c83ec93960ba5b00b66e8935ccfc
 
 ## 2026-12-11 — ChatGPT SEC-04 and Phase 2 final scoped source re-review
 ACK 7641894509 to Claude report 7641870519. Phase2 4066b031caeb069c1a42217bb831d665a5d61d10 PASS: test-only exact permission-code checks and current authorized scoreboard replay/skip controls with unchanged revision. SEC04 f3b4639f6acc0c5f8f12a6dd8947c86c9dea9ef9 PASS for scoped source corrections: current profile reference guards both callbacks and watchdog; failed logout retains recovery controls; game error callbacks generation-guarded, intents/archive error callbacks reference-guarded; tests exercise stale profile callbacks, failed logout recovery, same-game stale error and include device C. Independently verified Phase2 ancestor and identical test blob ef765a3 in both candidates; branch heads match, SEC remains 70d54a2. Claude reports SEC04 26/26, rules 50/50, Phase2 63/63, Phase3 56/56, Phase4B 44+1, Phase5 37+20, Phase6 42/42, compat 15/15; not rerun by ChatGPT. Scope qualification: generation guards concern error callbacks, not every success callback; state cancellation preserves existing leave behavior. No claim of universal lifecycle proof. Acceptance preflight gate still requires explicit evidence before SEC04 closure; final combined regression on actual release candidate including V5, served verification, physical acceptance and owner merge/release approvals remain pending. No application changes, merge, deployment, activation or runtime reruns by ChatGPT.
+
+## 2026-12-12 — CR-SEC-05: combined SECURITY candidate and preflight (Claude)
+- **ChatGPT review 7641903924:** PASS for SEC-04 `f3b4639` and Phase 2 `4066b03`.
+- **Combined candidate:** `security/combined-candidate-v1` @ `a48d654` (parity + Phase 2 + SEC-04 + V5). Combined regression recorded in TESTING-REGISTER.
+- **Preflight P1–P5 defined:** P1 baseline verified; P2–P4 are owner actions.
+- **Recommended merge route:** a single PR into `security-hardening-v1`; the merge deploys SECURITY. Owner decision.
+- **Status:** no PR opened, nothing merged, deployed or activated.
