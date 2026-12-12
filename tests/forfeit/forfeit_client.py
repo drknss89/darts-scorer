@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""Online presence, leaving and forfeits (issue #33 part B). Emulators only.
+
+  cd tests && npx firebase emulators:exec --config firebase.json --project demo-darts \
+      --only database,auth "python3 forfeit/forfeit_client.py"
+
+Reuses the Phase 2 harness. Checks: a seated guest marks itself online / away / gone; the scoreboard is told
+(stepped away, lost connection, left) with a countdown, then can take the win in a 2-player game; a player can
+forfeit from the menu; the result is a forfeit everywhere (screen, session record, career kept apart);
+guests are told when the scoreboard is gone and can leave after the wait; nothing happens for players never seen online.
+"""
+import os, sys, json, time, subprocess
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "phase2"))
+import phase2_client as P
+from playwright.sync_api import sync_playwright
+
+ok = P.ok; NS = "demo-darts-ff"; G = "FF"; DEVS = []
+BAR = "#presbar:not([hidden])"
+
+def bar(d): return d.pg.evaluate("()=>{const b=document.getElementById('presbar'); return b && !b.hidden ? b.textContent : ''}")
+
+def setup(br, rules="final", opath="new", bpath="new", tag=""):
+    if rules == "final": P.set_rules(NS, "final")
+    else: P.admin("PUT", ".settings/rules", NS, rules); P.admin("PUT", "", NS, b"null")
+    O = P.Dev(br, "O" + tag, path=opath, perms=True).open().auth(f"owner{tag}@example.com", "Ola Owner")
+    B = P.Dev(br, "B" + tag, path=bpath).open().auth(f"player{tag}@example.com", "Ben Player")
+    DEVS.extend([O, B])
+    O.click(".home-online"); O.click('[data-act="onlineHostSetup"]')
+    O.E("settings.game='501'; settings.legs=1; settings.sets=1; settings.players=['Ola Owner','Ben Player']; settings.bot=0; settings.teams='0'; settings.firstThrow='0'; setupStep=3; render()")
+    O.click('[data-act="host"]'); code = P.until(lambda: O.E("online && !online.creating && online.code"), 15)
+    P.until(lambda: P.admin("GET", f"games/{code}/presence/host", NS), 8)
+    if O.pg.locator('.ov [data-act="closeDlg"]').count(): O.click('.ov [data-act="closeDlg"]')
+    B.click(".home-online"); B.pg.fill("#joincode", code); B.click('[data-act="join"]'); P.until(lambda: B.E("dialog") == "join", 8)
+    B.click('[data-act="confirmJoin"]'); P.until(lambda: O.pg.locator(".reqbar").count(), 8); O.click('.reqbar [data-req="allow"]')
+    P.until(lambda: B.pg.locator('.ov [data-claim="1"]').is_visible(), 10); B.click('[data-claim="1"]'); B.click('[data-act="confirmJoin"]')
+    buid = B.E("user.uid")
+    ok(G, f"setup{tag}: player joined seat 2", P.until(lambda: (P.admin("GET", f"games/{code}/claims/1", NS) or {}).get("uid") == buid, 8))
+    for d in (O, B):
+        try: d.E("PRES_WAIT=2500")
+        except Exception: pass
+    return O, B, code, buid
+
+def rematch(O, B):
+    O.click('[data-act="rematch"]')
+    if O.pg.locator('.ov [data-act="rematchGo"]').count(): O.click('.ov [data-act="rematchGo"]')
+    return P.until(lambda: O.E("!match.over") and B.E("!match.over && screen==='game'"), 12)
+
+def run(br):
+    O, B, code, buid = setup(br)
+    ouid = O.E("user.uid")
+    dev = lambda d: d.pg.evaluate("()=>localStorage.getItem('dartsScorer.device')")
+    bdev, odev = dev(B), dev(O)
+    pres = lambda u=None: P.admin("GET", f"games/{code}/presence/p/{u or buid}/{odev if u == ouid else bdev}", NS)
+    ov = lambda d: d.E("JSON.stringify(match.over && {t:match.over.type, w:match.over.winner, f:match.over.forfeit})")
+    isff = lambda d, w, p, why: json.loads(d.E("JSON.stringify(match.over && {t:match.over.type, w:match.over.winner, f:match.over.forfeit})") or "null") == {"t": "match", "w": w, "f": {"p": p, "why": why}}
+    claim = lambda d: d.pg.locator('#presbar [data-pact="claim"]')
+    ok(G, "a seated guest marks itself online", P.until(lambda: (pres() or {}).get("st") == "on", 8), pres())
+    ok(G, "the scoreboard's owner marks itself online too", P.until(lambda: (pres(ouid) or {}).get("st") == "on", 8), pres(ouid))
+    time.sleep(1)
+    ok(G, "all here: no notice on either device", not bar(O) and not bar(B), (bar(O), bar(B)))
+    # --- guest steps away: buttons straight away, then automatic ---
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]')
+    ok(G, "Leave (resume later) marks the guest 'away'", P.until(lambda: (pres() or {}).get("st") == "away", 8), pres())
+    ok(G, "stepped away: countdown to a forfeit win with Take the win now / Keep waiting straight away",
+       P.until(lambda: "stepped away · you win by forfeit in" in bar(O) and claim(O).is_visible() and O.pg.locator('#presbar [data-pact="wait"]').is_visible(), 6), bar(O))
+    O.axe("presence notice", "#presbar")
+    time.sleep(1.2); O.click('#presbar [data-pact="wait"]')
+    ok(G, "Keep waiting restarts the countdown (no win yet)", "0:03" in bar(O) or "0:02" in bar(O), bar(O))
+    B.E(f"enterGame({code!r}, 'player')")
+    ok(G, "rejoining: online again and the notice clears", P.until(lambda: (pres() or {}).get("st") == "on" and not bar(O), 10), (pres(), bar(O)))
+    ok(G, "the game carried on (no forfeit)", O.E("!match.over"))
+    # --- guest loses connection: no buttons until the wait is over, never automatic ---
+    B.E("firebase.database().goOffline()")
+    ok(G, "a dropped connection: the server marks the guest 'lost'", P.until(lambda: (pres() or {}).get("st") == "lost", 8), pres())
+    ok(G, "lost connection: countdown, no buttons yet", P.until(lambda: "lost connection · waiting" in bar(O), 6) and not claim(O).count(), bar(O))
+    ok(G, "after the wait: Take the win / Keep waiting", P.until(lambda: claim(O).is_visible(), 8), bar(O))
+    time.sleep(1.5)
+    ok(G, "lost connection is never taken automatically", O.E("!match.over"))
+    O.click('#presbar [data-pact="wait"]')
+    ok(G, "Keep waiting: buttons go until the next wait is over", not claim(O).count() and "lost connection · waiting" in bar(O), bar(O))
+    P.until(lambda: claim(O).is_visible(), 8); O.click('#presbar [data-pact="claim"]'); O.click('.ov [data-act="doConfirm"]')
+    ok(G, "Take the win: a win by forfeit (lost connection)", P.until(lambda: isff(O, 0, 1, "disconnect"), 8), ov(O))
+    ok(G, "the result screen says so", P.until(lambda: "wins by forfeit" in O.pg.locator(".ov").inner_text() and "lost connection" in O.pg.locator(".ov").inner_text(), 5))
+    sg = lambda: P.admin("GET", f"games/{code}/session/games", NS) or {}
+    rec = P.until(lambda: next((json.loads(v) if isinstance(v, str) else v for v in sg().values()), None), 8)
+    ok(G, "session record: result names the forfeit; every player's raw marked forfeit",
+       bool(rec) and rec.get("forfeit", {}).get("why") == "disconnect" and "won by forfeit" in rec.get("result", "") and all(p["raw"].get("forfeit") for p in rec["players"]),
+       rec and (rec.get("result"), rec.get("forfeit")))
+    B.E("firebase.database().goOnline()")
+    ok(G, "the guest, back online, sees the same result", P.until(lambda: ov(B) == ov(O), 10), (ov(B), ov(O)))
+    # --- stepped away and never came back: automatic win ---
+    rematch(O, B)
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]')
+    ok(G, "stepped away until 0: the win is taken automatically", P.until(lambda: isff(O, 0, 1, "away"), 10), (ov(O), bar(O)))
+    B.E(f"enterGame({code!r}, 'player')"); P.until(lambda: B.E("screen") == "game", 10)
+    # --- forfeit from the menu (guest) ---
+    rematch(O, B)
+    B.click('[data-act="quit"]')
+    ok(G, "menu offers 'Forfeit this match' to a seated player", B.pg.locator('.ov [data-act="forfeitAsk"]').is_visible())
+    B.click('[data-act="forfeitAsk"]'); B.click('.ov [data-act="doConfirm"]')
+    ok(G, "guest forfeit: the scoreboard ends the match, the other side wins", P.until(lambda: isff(O, 0, 1, "forfeit"), 10), ov(O))
+    ok(G, "guest forfeit: the guest sees the same", P.until(lambda: ov(B) == ov(O), 8))
+    rematch(O, B)
+    r0 = P.admin("GET", f"games/{code}/state/rev", NS)
+    B.E("gBuf=[{act:'forfeit', i:'0'}]; sendIntent(1)"); time.sleep(2)
+    ok(G, "a guest can't forfeit the other player's side (refused, nothing written)", O.E("!match.over") and P.admin("GET", f"games/{code}/state/rev", NS) == r0)
+    # --- the HOST steps away: the guest can take the win too ---
+    O.click('[data-act="quit"]'); O.click('[data-act="toSetup"]')
+    ok(G, "host steps away: marked 'away'", P.until(lambda: (pres(ouid) or {}).get("st") == "away", 8), pres(ouid))
+    ok(G, "guest: 'Ola stepped away · you win by forfeit in' with Take the win now", P.until(lambda: "stepped away · you win by forfeit in" in bar(B) and claim(B).is_visible(), 8), bar(B))
+    B.click('#presbar [data-pact="claim"]'); B.click('.ov [data-act="doConfirm"]')
+    ok(G, "guest takes the win: claim stored for the scoreboard", P.until(lambda: (P.admin("GET", f"games/{code}/ffclaim", NS) or {}).get("uid") == buid, 8), P.admin("GET", f"games/{code}/ffclaim", NS))
+    ok(G, "guest sees the win by forfeit at once", P.until(lambda: isff(B, 1, 0, "away"), 6), ov(B))
+    hist = lambda: P.admin("GET", f"users/{buid}/history", NS) or {}
+    ok(G, "the guest's own stats are saved now (the scoreboard may never come back)", P.until(lambda: any("-ff-" in k for k in hist()), 10), list(hist()))
+    O.E(f"rejoinCode({code!r})")
+    ok(G, "the scoreboard comes back and records the forfeit; the claim is cleared",
+       P.until(lambda: O.E("!!online && online.host") and isff(O, 1, 0, "away") and P.admin("GET", f"games/{code}/ffclaim", NS) is None, 12), (ov(O), P.admin("GET", f"games/{code}/ffclaim", NS)))
+    # --- the host loses connection: the guest waits 2 minutes (server time), then can take the win ---
+    rematch(O, B)
+    O.E("firebase.database().goOffline()")
+    ok(G, "host drops: marked 'lost' by the server", P.until(lambda: (pres(ouid) or {}).get("st") == "lost", 8), pres(ouid))
+    ok(G, "guest: 'lost connection · waiting', no buttons", P.until(lambda: "lost connection · waiting" in bar(B), 8) and not claim(B).count(), bar(B))
+    B.E("updateSeatWatch()"); time.sleep(4)
+    ok(G, "guest can't claim before 2 minutes of server time (rules)", B.E("PRES_WAIT=0, 1") and P.until(lambda: claim(B).is_visible(), 6) and True, bar(B))
+    B.click('#presbar [data-pact="claim"]'); B.click('.ov [data-act="doConfirm"]'); time.sleep(1.5)
+    ok(G, "…the early claim is refused and the match carries on", P.admin("GET", f"games/{code}/ffclaim", NS) is None and B.E("!match.over"), (P.admin("GET", f"games/{code}/ffclaim", NS), ov(B)))
+    B.E("PRES_WAIT=2500")
+    p0 = pres(ouid); P.admin("PUT", f"games/{code}/presence/p/{ouid}/{odev}", NS, json.dumps({"st": "lost", "t": p0["t"] - 130000}).encode())
+    ok(G, "after 2 minutes of server time: Take the win", P.until(lambda: claim(B).is_visible(), 10), bar(B))
+    B.click('#presbar [data-pact="claim"]'); B.click('.ov [data-act="doConfirm"]')
+    ok(G, "guest takes the win (lost connection)", P.until(lambda: isff(B, 1, 0, "disconnect") and (P.admin("GET", f"games/{code}/ffclaim", NS) or {}).get("why") == "disconnect", 8), ov(B))
+    O.E("firebase.database().goOnline()")
+    ok(G, "the scoreboard reconnects and records it", P.until(lambda: isff(O, 1, 0, "disconnect") and P.admin("GET", f"games/{code}/ffclaim", NS) is None, 12), ov(O))
+    # --- the scoreboard's claim is cleared in the same write as the state that records it ---
+    ok(G, "no claim left behind after the scoreboard recorded it", P.admin("GET", f"games/{code}/ffclaim", NS) is None)
+    # --- a second device of the same account dropping never makes the seat 'lost' ---
+    rematch(O, B)
+    P.admin("PUT", f"games/{code}/presence/p/{buid}/otherphone", NS, json.dumps({"st": "lost", "t": int(time.time()*1000) - 999999}).encode()); time.sleep(1.5)
+    ok(G, "same account, other device 'lost': no notice (only the device holding the seat counts)", not bar(O), bar(O))
+    # --- confirmation, then the player comes back before the tap: nothing happens ---
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]')
+    P.until(lambda: claim(O).is_visible(), 8); O.E("PRES_WAIT=600000")
+    O.click('#presbar [data-pact="claim"]')
+    B.E(f"enterGame({code!r}, 'player')"); P.until(lambda: (pres() or {}).get("st") == "on", 10); time.sleep(1)
+    O.click('.ov [data-act="doConfirm"]'); time.sleep(1)
+    ok(G, "absence is checked again after the confirmation: player back, no forfeit", O.E("!match.over"), (ov(O), O.toasts()))
+    O.E("PRES_WAIT=2500")
+    # --- the owner leaving the game keeps its seat: the guest sees 'stepped away' ---
+    O.E(f"leaveNow({code!r}, 0)")
+    ok(G, "owner leaves the game: seat kept, marked away", P.until(lambda: (pres(ouid) or {}).get("st") == "away" and (P.admin("GET", f"games/{code}/claims/0", NS) or {}).get("uid") == ouid, 8), (pres(ouid), P.admin("GET", f"games/{code}/claims/0", NS)))
+    ok(G, "guest: stepped away, then the win is taken automatically", P.until(lambda: isff(B, 1, 0, "away"), 12), (ov(B), bar(B)))
+    ok(G, "the claimed win is saved to the guest's history under a fixed key", P.until(lambda: len([k for k in hist() if "-ff-" in k]) == 3, 10), list(hist()))
+    O.E(f"rejoinCode({code!r})"); P.until(lambda: O.E("!!online && online.host") and isff(O, 1, 0, "away"), 12)
+    # --- canonical per-match key: the claimed save and the session save write the same place (no read, no race) ---
+    B.E("localStorage.clear()")
+    ng = len(sg()); nff = sum(1 for v in sg().values() if (json.loads(v) if isinstance(v, str) else v).get("forfeit"))
+    B.E(f"saveClaimedWin({code!r}, buildRecord(match), true); leaveSafe({code!r})")   # both at once
+    ff = lambda: {k: v for k, v in hist().items() if "-ff-" in k}
+    P.until(lambda: B.E("!online"), 15); time.sleep(2)
+    ok(G, "every forfeited match has exactly one history entry (one game each), the rest share the session entry",
+       len(ff()) == nff and all(len(v.get("games", [])) == 1 for v in ff().values())
+       and sum(len(v.get("games", [])) for k, v in hist().items() if "-ff-" not in k) == ng - nff, (ng, nff, len(ff()), list(hist())))
+    # --- career keeps forfeits apart ---
+    c = json.loads(O.E("JSON.stringify(mergeCareer(null,[{game:'501',won:true,forfeit:true},{game:'501',won:false,forfeit:true},{game:'501',won:true}]))"))
+    ok(G, "career: forfeits counted apart from matches and wins", c.get("matches") == 1 and c.get("wins") == 1 and c.get("ffWins") == 1 and c.get("ffLosses") == 1 and c["games"]["501"].get("played") == 1, c)
+    ok(G, "career rows show 'Forfeits 1 won · 1 lost'", O.E("JSON.stringify(careerRows(mergeCareer(null,[{game:'501',won:true,forfeit:true},{game:'501',won:false,forfeit:true}])))").count("Forfeits") == 1)
+    O2, B2, code2, buid2 = setup(br, tag="2")
+    pres2 = lambda: P.admin("GET", f"games/{code2}/presence/p/{buid2}/{dev(B2)}", NS)
+    P.until(lambda: (pres2() or {}).get("st") == "on", 8)
+    O2.E("seatWatch={}"); P.admin("DELETE", f"games/{code2}/presence/p/{buid2}", NS); time.sleep(1.5)
+    ok(G, "a seat never seen online gets no notice", not bar(O2), bar(O2))
+    B2.E("stopMyPresence('remove'); startMyPresence()"); P.until(lambda: (pres2() or {}).get("st") == "on", 8); time.sleep(1)
+    # presence: a late 'connected' callback after stopping never marks the device online again
+    B2.E("stopMyPresence('remove'); startMyPresence(); stopMyPresence('away')"); time.sleep(2)
+    ok(G, "stop right after start: stays 'away' (no late 'on')", (pres2() or {}).get("st") == "away", pres2())
+    B2.E("startMyPresence()"); P.until(lambda: (pres2() or {}).get("st") == "on", 8)
+    P.until(lambda: not bar(O2), 6)
+    # a pending clear for another room never travels with this room's state
+    ok(G, "a pending claim-clear for another room is not used here", O2.E("ffClearPending={code:'ZZZZ',mid:match.id,uid:'x'}; const r=ffPendingFor(); ffClearPending=null; r") is False)
+    # strict save: nothing to save for this account = an error, not a silent success
+    ok(G, "strict save with no profile of this account fails loudly",
+       B2.pg.evaluate("()=>T(`deliver([{id:'q',date:1,title:'t',forfeit:{p:0,why:'away'},players:[{pid:'nobody',raw:{won:true}}]}], null, 'x', {strict:true, code:'QQQQ', email:false}).then(()=>'ok', e=>e.message)`)") == "nothing saved")
+    # pending claimed wins belong to one account: another account never sends them
+    B2.E("localStorage.setItem('dartsScorer.ffPending', JSON.stringify([{uid:'someone-else', code:'QQQQ', rec:{id:'zz', date:1, title:'t', forfeit:{p:0}, players:[{pid:'nobody', raw:{won:true}}]}}])); ffRetried.clear(); retryClaimedWins()")
+    time.sleep(1.5)
+    ok(G, "another account's pending win is kept, not sent", B2.E("JSON.parse(localStorage.getItem('dartsScorer.ffPending')||'[]').length") == 1)
+    B2.E("localStorage.removeItem('dartsScorer.ffPending')")
+    # the scoreboard's first write after coming back fails: the claim stays and is applied/cleared by the next one
+    O2.click('[data-act="quit"]'); O2.click('[data-act="toSetup"]')
+    P.until(lambda: claim(B2).is_visible(), 8); B2.click('#presbar [data-pact="claim"]'); B2.click('.ov [data-act="doConfirm"]')
+    P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS), 8)
+    O2.E("(()=>{const R=firebase.database.Reference.prototype, o=R.update; let n=1; R.update=function(v){ if(n>0 && v && ('ffclaim' in v)){ n--; return Promise.reject(Object.assign(new Error('network'),{code:'network'})); } return o.apply(this, arguments); };})()")
+    O2.E(f"rejoinCode({code2!r})")
+    ok(G, "failed atomic write: the claim is still there afterwards, then the next write records the forfeit and clears it",
+       P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS) is None and P.admin("GET", f"games/{code2}/state/phase", NS) == "over", 20)
+       and O2.E("JSON.parse(T('JSON.stringify(match.over.forfeit)')).why") == "away", (P.admin("GET", f"games/{code2}/ffclaim", NS), P.admin("GET", f"games/{code2}/state/phase", NS)))
+    rematch(O2, B2)
+    # the same account moves its seat to another device: only the new device counts
+    B2b = P.Dev(br, "B2b").open().auth("player2@example.com"); DEVS.append(B2b)
+    B2b.E(f"rejoinCode({code2!r})")
+    ok(G, "rejoin on another device moves the seat there", P.until(lambda: (P.admin("GET", f"games/{code2}/claims/1", NS) or {}).get("dev") == dev(B2b), 10))
+    P.until(lambda: (P.admin("GET", f"games/{code2}/presence/p/{buid2}/{dev(B2b)}", NS) or {}).get("st") == "on", 10)
+    B2.E("firebase.database().goOffline()"); time.sleep(3)
+    ok(G, "the old device dropping afterwards: no notice (seat identity includes the device)", not bar(O2), bar(O2))
+    B2 = B2b; pres2 = lambda: P.admin("GET", f"games/{code2}/presence/p/{buid2}/{dev(B2b)}", NS)
+    B2.E(f"leaveNow({code2!r}, 0)")
+    ok(G, "a guest who leaves the game: 'left the match · you win by forfeit in' with Take the win now",
+       P.until(lambda: "left the match · you win by forfeit in" in bar(O2) and claim(O2).is_visible(), 8), bar(O2))
+    ok(G, "…and at 0 the win is taken automatically", P.until(lambda: isff(O2, 0, 1, "left"), 10), ov(O2))
+    ok(G, "leaving removes the guest's presence entry", P.until(lambda: pres2() is None, 6), pres2())
+    reliability(br)
+    old_rules(br)
+    mixed(br)
+    errs = [e for d in DEVS for e in d.errs]
+    ok(G, "no JavaScript errors", not errs, errs[:3])
+
+DELAY_FF = """(()=>{const R=firebase.database.Reference.prototype, o=R.set; window.ffDelay=%d;
+  R.set=function(v){ const r=this, a=arguments; if(window.ffDelay && /-ff-/.test(r.toString())) return new Promise(res=>setTimeout(res, window.ffDelay)).then(()=>o.apply(r, a)); return o.apply(r, a); };})()"""
+
+def reliability(br):
+    """session saves vs claimed saves, account switch, pending queue, reattach, permanent failure backoff"""
+    O, B, code, buid = setup(br, tag="6")
+    ouid = O.E("user.uid")
+    hist = lambda u=buid: P.admin("GET", f"users/{u}/history", NS) or {}
+    sg = lambda: P.admin("GET", f"games/{code}/session/games", NS) or {}
+    # an ordinary finished game in the session, plus a forfeit the guest claims (scoreboard away)
+    O.E("forfeitSide(1,'forfeit')"); P.until(lambda: len(sg()) == 1, 8)
+    k, v = next(iter(sg().items())); r = json.loads(v) if isinstance(v, str) else v
+    r.pop("forfeit", None); r["id"] = r["id"] + "n"; r["result"] = "Ola Owner won"
+    for p in r["players"]: p["raw"].pop("forfeit", None)
+    P.admin("PUT", f"games/{code}/session/games/{k}n", NS, json.dumps(json.dumps(r)).encode())
+    rematch(O, B)
+    O.click('[data-act="quit"]'); O.click('[data-act="toSetup"]')
+    P.until(lambda: B.pg.locator('#presbar [data-pact="claim"]').is_visible(), 8)
+    B.E(DELAY_FF % 4000)                                   # the claimed save is slow…
+    B.click('#presbar [data-pact="claim"]'); B.click('.ov [data-act="doConfirm"]')
+    P.until(lambda: B.E("!!(match.over && match.over.forfeit)"), 8)
+    O.E(f"rejoinCode({code!r})"); P.until(lambda: P.admin("GET", f"games/{code}/ffclaim", NS) is None and len(sg()) == 3, 12)
+    rec = B.E("JSON.stringify(Object.assign(JSON.parse(JSON.stringify(buildRecord(match))), {id:'swapmatch'}))")
+    t0 = time.time()
+    B.E(f"leaveSafe({code!r})")                            # …and the session save starts while it is still running
+    ok(G, "session save during a slow claimed save: waits for it (no empty success), then saves everything",
+       P.until(lambda: B.E("!online") and len([x for x in hist() if "-ff-" in x]) == 2 and any("-ff-" not in x for x in hist()), 20) and time.time() - t0 >= 3,
+       (list(hist()), round(time.time() - t0, 1), B.toasts()))
+    sess = next((v for x, v in hist().items() if "-ff-" not in x), {})
+    ok(G, "…the ordinary game is in the session entry, each forfeit in its own entry", len(sess.get("games", [])) == 1 and all(len(v["games"]) == 1 for x, v in hist().items() if "-ff-" in x), list(hist()))
+    # account switch while a claimed save is in flight: nothing goes to the other account; kept for the first and retried at its next sign-in
+    B.E(DELAY_FF % 2500); B.E(f"(saveClaimedWin('SWAP', JSON.parse({rec!r}), true), 1)"); time.sleep(0.5)
+    B.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('owner6@example.com','test-pass-123')`)"); time.sleep(6)
+    ok(G, "account switched mid-save: nothing written to the other account", not any("SWAP" in x for x in hist(ouid)), list(hist(ouid)))
+    ok(G, "…kept as pending for the account that claimed it", B.E(f"ffPending().some(x=>x.uid==={buid!r} && x.code==='SWAP')"), (B.E("user && user.uid"), buid, B.E("JSON.stringify(ffPending().map(x=>[x.uid,x.code]))"), list(hist())))
+    B.E("window.ffDelay=0"); B.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('player6@example.com','test-pass-123')`)")
+    ok(G, "…and saved when that account signs in again", P.until(lambda: any("SWAP-ff-swapmatch" == x for x in hist()), 15) and B.E("!ffPending().length"), (list(hist()), B.E("JSON.stringify(ffPending())")))
+    # pending queue: bounded, but the signed-in account's items are never evicted
+    B.E(f"(()=>{{const a=[]; for(let i=0;i<55;i++) a.push({{uid:'other',code:'C'+i,rec:{{id:'r'+i}}}}); for(let i=0;i<5;i++) a.push({{uid:{buid!r},code:'M'+i,rec:{{id:'m'+i}}}}); ffPendingSet(a);}})()")
+    ok(G, "pending wins are never evicted, whichever account they belong to (60 kept)",
+       B.E("ffPending().length") == 60 and B.E(f"ffPending().filter(x=>x.uid==={buid!r}).length") == 5 and B.E("ffPending().filter(x=>x.uid==='other').length") == 55)
+    # account checked again after every await: a switch during the stats step stops before the sent flag / email / success
+    B.E("window.flagSet=false; window._cf=careerFor; careerFor=async k=>{ await firebase.auth().signInWithEmailAndPassword('owner6@example.com','test-pass-123'); return null; }")
+    res = B.pg.evaluate("rec=>T(`deliver([JSON.parse(${JSON.stringify(rec)})], {child:()=>({get:async()=>({exists:()=>false}), set:async()=>{window.flagSet=true}})}, 'acct-x', {email:false}).then(()=>'ok', e=>e.message)`)", rec)
+    ok(G, "account switched mid-save: stops with 'account changed' before the sent flag", res == "account changed" and B.E("window.flagSet") is False, (res, B.E("window.flagSet")))
+    B.E("careerFor=window._cf"); B.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('player6@example.com','test-pass-123')`)"); P.until(lambda: B.E("!!user && !!account"), 10)
+    B.E("localStorage.removeItem('dartsScorer.ffPending')")
+    # same room, new attachment: an old pending clear is not used
+    ok(G, "a pending clear from an earlier attachment to the same room is not used",
+       O.E("ffClearPending={code:online.code, mid:match.id, uid:'x', gen:listenGen-1}; const r=ffPendingFor(); ffClearPending=null; r") is False)
+    # session end: the account is checked before anything is torn down or saved, and the way back stays for its account
+    O.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:{ouid!r}}}))")
+    before = set(hist().keys())
+    O.E("window._rf=recordFull; recordFull=async (c,g)=>{ if(!window._sw){ window._sw=1; await firebase.auth().signInWithEmailAndPassword('player6@example.com','test-pass-123'); } return window._rf(c,g); }")
+    O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)"); time.sleep(2)
+    ok(G, "session end with the account switched meanwhile: stops, nothing saved to the other account",
+       set(hist().keys()) == before and "Couldn't finish" in O.toasts(), (sorted(set(hist().keys()) - before), O.toasts()))
+    O.E("recordFull=window._rf")
+    O.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('owner6@example.com','test-pass-123')`)"); P.until(lambda: O.E("!!user && !!account && user.uid") == ouid, 10)
+    # a session ending for a room this device has left doesn't replace the room it is playing now
+    O.E("window._prev={online, screen}; online={code:'ZZZZ', host:false, v:2}; screen='game'")
+    O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)")
+    ok(G, "another room in play: no summary over it, its screen and connection kept", O.E("online && online.code") == "ZZZZ" and O.E("screen") == "game" and O.E("dialog") != "summary", (O.E("online && online.code"), O.E("screen"), O.E("dialog")))
+    O.E("online=null; screen='home'; dialog=null; render()")
+    O.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:'ZZZZ', v:2, uid:{ouid!r}}}))")
+    O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)")
+    ok(G, "session end leaves another room's way-back marker alone", O.E("JSON.parse(localStorage.getItem('dartsScorer.online')||'null')?.code") == "ZZZZ")
+    O.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:'someone-else'}}))")
+    O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)")
+    ok(G, "…and another account's marker for the same room", O.E("JSON.parse(localStorage.getItem('dartsScorer.online')||'null')?.uid") == "someone-else")
+    O.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:{ouid!r}}}))")
+    O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)")
+    ok(G, "…but clears its own once the session is saved", O.E("localStorage.getItem('dartsScorer.online')") is None)
+    # permanent refusal of the write that clears a claim: retried with a growing wait, not on every screen update
+    O2, B2, code2, buid2 = setup(br, tag="7")
+    O2.click('[data-act="quit"]'); O2.click('[data-act="toSetup"]')
+    P.until(lambda: B2.pg.locator('#presbar [data-pact="claim"]').is_visible(), 8); B2.click('#presbar [data-pact="claim"]'); B2.click('.ov [data-act="doConfirm"]')
+    P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS), 8)
+    O2.E("(()=>{const R=firebase.database.Reference.prototype, o=R.update; window.ffTries=0; window.ffDeny=true; R.update=function(v){ if(v && ('ffclaim' in v)){ window.ffTries++; if(window.ffDeny) return Promise.reject(Object.assign(new Error('PERMISSION_DENIED'),{code:'PERMISSION_DENIED'})); } return o.apply(this, arguments); };})()")
+    O2.E(f"rejoinCode({code2!r})"); P.until(lambda: O2.E("!!online && online.host"), 10)
+    for _ in range(40): O2.E("render()"); time.sleep(0.15)
+    tries = O2.E("window.ffTries")
+    ok(G, "refused clear: a handful of tries in 6 s, not one per screen update", 1 <= tries <= 3, tries)
+    O2.E("window.ffDeny=false")
+    ok(G, "…and once writes work again the forfeit is recorded and the claim cleared",
+       P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS) is None and P.admin("GET", f"games/{code2}/state/phase", NS) == "over", 70), (O2.E("window.ffTries"), P.admin("GET", f"games/{code2}/ffclaim", NS)))
+    # a late failure from an earlier attachment changes nothing for the current one
+    rematch(O2, B2)
+    O2.click('[data-act="quit"]'); O2.click('[data-act="toSetup"]')
+    P.until(lambda: B2.pg.locator('#presbar [data-pact="claim"]').is_visible(), 8); B2.click('#presbar [data-pact="claim"]'); B2.click('.ov [data-act="doConfirm"]')
+    P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS), 8)
+    O2.E("window.ffSlowFail=1")
+    O2.E("(()=>{const R=firebase.database.Reference.prototype, o=R.update; R.update=function(v){ if(v && ('ffclaim' in v) && window.ffSlowFail>0){ window.ffSlowFail--; return new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('network'),{code:'network'})), 3000)); } return o.apply(this, arguments); };})()")
+    O2.E(f"rejoinCode({code2!r})"); P.until(lambda: O2.E("window.ffSlowFail===0"), 10)
+    O2.E(f"rejoinCode({code2!r})"); g_new = P.until(lambda: O2.E("!!online && online.host && listenGen"), 10); time.sleep(4)
+    ok(G, "stale failure from the earlier attachment: no backoff or pending clear for the current one",
+       not (O2.E("ffBack.gen===listenGen && ffBack.fails>0")) and O2.E("!ffClearPending || ffClearPending.gen===listenGen"), (O2.E("JSON.stringify(ffBack)"), O2.E("listenGen")))
+    ok(G, "…and the current attachment records the forfeit and clears the claim",
+       P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS) is None and P.admin("GET", f"games/{code2}/state/phase", NS) == "over", 30), P.admin("GET", f"games/{code2}/ffclaim", NS))
+    # an older attachment's write finishing late doesn't touch the new attachment's write count
+    rematch(O2, B2)
+    O2.E("(()=>{const R=firebase.database.Reference.prototype, o=R.update; window.slow=[]; R.update=function(v){ const d=window.slow.shift(); if(d && v && ('state' in v)) return new Promise(r=>setTimeout(r,d)).then(()=>o.apply(this, arguments)); return o.apply(this, arguments); };})()")
+    O2.E("window.slow=[3000]"); O2.click('[data-score="60"]'); time.sleep(0.3)
+    ok(G, "a slow write is out", O2.E("commitsOut") == 1)
+    O2.E(f"rejoinCode({code2!r})"); P.until(lambda: O2.E("!!online && online.host && screen==='game'"), 10)
+    O2.E("window.slow=[4000]; pushState()"); time.sleep(0.2)
+    n_new = O2.E("commitsOut")
+    time.sleep(3.2)
+    ok(G, "the older write finishing late leaves the new write counted (and nothing reloaded)", n_new == 1 and O2.E("commitsOut") == 1 and O2.E("!commitFail"), (n_new, O2.E("commitsOut")))
+    P.until(lambda: O2.E("commitsOut") == 0, 8)
+    # a failed write's recovery waits 1.5 s: re-attaching to the same room meanwhile cancels it
+    O2.E("window.slow=[]; window.reloads=0; window._rs=reloadSaved; reloadSaved=(...a)=>{ window.reloads++; return window._rs(...a); }")
+    O2.E("(()=>{const R=firebase.database.Reference.prototype, o=R.update; let n=1; R.update=function(v){ if(n>0 && v && ('state' in v)){ n--; return Promise.reject(Object.assign(new Error('network'),{code:'network'})); } return o.apply(this, arguments); };})()")
+    O2.E("pushState()"); time.sleep(0.4)
+    O2.E(f"rejoinCode({code2!r})"); time.sleep(3)
+    ok(G, "failed write, then re-attaching to the same room within the wait: the old recovery doesn't run", O2.E("window.reloads") == 0 and O2.E("!!online && online.host"), O2.E("window.reloads"))
+    O2.E("reloadSaved=window._rs")
+    # out of storage and the claimed save failing: the win is still saved, through the scoreboard and the session
+    P.until(lambda: B2.E("isMyTurn()"), 8); B2.click('[data-score="45"]'); P.until(lambda: O2.E("isMyTurn()"), 8)
+    O2.click('[data-act="quit"]'); O2.click('[data-act="toSetup"]')
+    P.until(lambda: B2.pg.locator('#presbar [data-pact="claim"]').is_visible(), 8)
+    B2.E("(()=>{const ls=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ if(k==='dartsScorer.ffPending') throw new DOMException('full','QuotaExceededError'); return ls.apply(this, arguments); }; const R=firebase.database.Reference.prototype, o=R.set; window.ffFail=true; R.set=function(v){ if(window.ffFail && /-ff-/.test(this.toString())) return Promise.reject(new Error('network')); return o.apply(this, arguments); };})()")
+    mid = B2.E("match.id")
+    B2.click('#presbar [data-pact="claim"]'); B2.click('.ov [data-act="doConfirm"]')
+    ok(G, "storage full and the save failing: the player is told", P.until(lambda: "out of space" in B2.toasts() or "out of space" in B2.E("document.body.innerText"), 15), B2.toasts())
+    B2.E("window.ffFail=false")
+    O2.E("window.slow=[]"); O2.E(f"rejoinCode({code2!r})")
+    P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS) is None and P.admin("GET", f"games/{code2}/state/phase", NS) == "over", 20)
+    B2.E(f"leaveSafe({code2!r})")
+    ok(G, "…and the win reaches the player's stats with the session (scoreboard recovery)",
+       P.until(lambda: f"{code2}-ff-{mid}" in (P.admin("GET", f"users/{buid2}/history", NS) or {}), 20), list(P.admin("GET", f"users/{buid2}/history", NS) or {}))
+
+OLD = "a4a47b2"   # SECURITY before this PR (live rules f10c7e3a…)
+def old_src(path): return subprocess.check_output(["git", "-C", P.ROOT, "show", f"{OLD}:{path}"])
+
+def old_rules(br):
+    """old rules (published now) + new app: no notices, nobody removed, forfeit from the menu still works"""
+    O, B, code, buid = setup(br, rules=old_src("rules/database.rules.final.json"), tag="3")
+    time.sleep(2)
+    ok(G, "old rules: presence writes refused quietly, no notice", not bar(O) and not bar(B) and not P.admin("GET", f"games/{code}/presence/p", NS))
+    O.click('[data-score="60"]'); P.until(lambda: B.E("isMyTurn()"), 8); B.click('[data-score="45"]'); time.sleep(1)
+    ok(G, "old rules: play carries on, both still in the game", O.E("!!online && screen==='game'") and B.E("!!online && screen==='game'") and P.admin("GET", f"games/{code}/state/rev", NS) >= 3)
+    ok(G, "old rules: refused reads are recorded in diagnostics (not fatal)", B.E("(window.dartsNetStats.errors||[]).some(e=>e.where==='ffclaim')"), B.E("JSON.stringify(window.dartsNetStats.errors||[])"))
+    B.click('[data-act="quit"]'); B.click('[data-act="toSetup"]'); time.sleep(2.5)
+    ok(G, "old rules: a guest stepping away shows nothing (never seen online)", not bar(O), bar(O))
+    B.E(f"enterGame({code!r}, 'player')"); P.until(lambda: B.E("screen") == "game", 10)
+    B.click('[data-act="quit"]'); B.click('[data-act="forfeitAsk"]'); B.click('.ov [data-act="doConfirm"]')
+    ok(G, "old rules: Forfeit this match still works", P.until(lambda: O.E("!!(match.over && match.over.forfeit && match.over.forfeit.why==='forfeit')"), 10))
+
+def mixed(br):
+    """new rules + the previous app (rollback of the app): plays normally next to the new one"""
+    old = "/tmp/ff-site/old"
+    if not os.path.exists(os.path.join(old, "index.html")): P.build_site(old, old_src, NS)
+    O, B, code, buid = setup(br, bpath="old", tag="4")
+    O.click('[data-score="100"]'); P.until(lambda: B.E("isMyTurn()"), 8); B.click('[data-score="81"]')
+    ok(G, "mixed: previous app as guest plays under the new rules", P.until(lambda: O.E("match.leg.p[1].score") == 420, 8), O.E("match.leg.p[1].score"))
+    time.sleep(2)
+    ok(G, "mixed: no notice for a player on the previous app (never seen online)", not bar(O), bar(O))
+    O.E("forfeitSide(1,'forfeit')")
+    ok(G, "mixed: the previous app shows the scoreboard's result", P.until(lambda: B.E("!!(match.over && match.over.type==='match')"), 10))
+    O2, B2, code2, _ = setup(br, opath="old", tag="5")
+    O2.click('[data-score="100"]'); P.until(lambda: B2.E("isMyTurn()"), 8); B2.click('[data-score="81"]')
+    ok(G, "mixed: previous app as scoreboard, new app as guest", P.until(lambda: O2.E("match.leg.p[1].score") == 420, 8))
+    time.sleep(1.5)
+    ok(G, "mixed: the new guest shows no notice for an old scoreboard that is present", not bar(B2), bar(B2))
+
+def main():
+    site = "/tmp/ff-site"; os.makedirs(site, exist_ok=True)
+    P.build_site(os.path.join(site, "new"), P.wt_src, NS)
+    srv = P.serve(site)
+    with sync_playwright() as p:
+        br = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
+        try: run(br)
+        finally: br.close(); srv.shutdown()
+    fails = [r for r in P.R if r[1] != "PASS"]
+    print(f"TOTAL {len(P.R)-len(fails)}/{len(P.R)} PASS"); sys.exit(1 if fails else 0)
+
+if __name__ == "__main__":
+    main()

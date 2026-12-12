@@ -122,6 +122,10 @@ h1 .ring{width:38px;height:38px;flex:none;background:url(data:image/png;base64,i
 /* 01 history */
 .netbar{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;max-width:min(94vw,720px);display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:#1d1a24;color:#fff;border:2px solid var(--gold);font-size:15px;line-height:1.3;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 .netbar[hidden]{display:none}
+.presbar{position:fixed;left:50%;transform:translateX(-50%);z-index:59;max-width:min(94vw,720px);display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;padding:8px 12px;border-radius:12px;background:#1d1a24;color:#fff;border:2px solid #ffb300;font-size:15px;line-height:1.3;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+.presbar[hidden]{display:none}
+.presbar .pt{flex:1 1 auto;text-align:center}
+.presbar button{flex:none;color:#fff;border-color:#fff;min-height:40px;padding:6px 12px}
 .netbar.pending{border:2px dashed #ffb300;background:#2a1f05}
 .netbar button{flex:none;color:#fff;border-color:#fff}
 .hist{width:100%;border-collapse:collapse;font-family:var(--display);font-variant-numeric:tabular-nums;table-layout:fixed}
@@ -1227,7 +1231,7 @@ function isMyTurn(){
   if(isScoreboard()) return myClaims().includes(match.cur) || !claimOf(match.cur);
   return myRole!=="spectator" && myClaims().includes(match.cur);
 }
-function saveOnline(){ try{ if(online) localStorage.setItem(ONLINE_KEY, JSON.stringify({ code:online.code, v:2 })); else localStorage.removeItem(ONLINE_KEY); }catch(e){} }
+function saveOnline(){ try{ if(online) localStorage.setItem(ONLINE_KEY, JSON.stringify({ code:online.code, v:2, uid: user ? user.uid : undefined })); else localStorage.removeItem(ONLINE_KEY); }catch(e){} }
 function savedOnline(){ try{ return JSON.parse(localStorage.getItem(ONLINE_KEY) || "null"); }catch(e){ return null; } }
 const phaseOf = m => m && m.over && m.over.type==="match" ? "over" : "play";
 function stateWrites(rev){
@@ -1266,10 +1270,18 @@ function pushState(){
   if(!online || !online.host || online.creating || replaying || !fb || !match || !user) return;
   if(tooBigOnline()){ warnTooBig(); return; }
   const rev = (online.rev || 0) + 1; online.rev = rev; revAuthor[rev] = "host";
-  commitStart();
-  gref(online.code).update(Object.assign(stateWrites(rev), undoWrites(), promptWrites())).then(()=>commitEnd(null), e=>{
+  const ep = commitStart();
+  const ffTag = ffPendingFor() ? ffClearPending : null, ffc = ffTag ? { ffclaim:null } : {};
+  if(ffClearPending && !ffTag && !(online && match && ffClearPending.code===online.code && ffClearPending.mid===match.id && ffClearPending.gen===listenGen)) ffClearPending = null;   // another room / match / attachment: drop it
+  if(ffTag) ffClearPending = null;
+  gref(online.code).update(Object.assign(stateWrites(rev), undoWrites(), promptWrites(), ffc)).then(()=>{ if(ffTag && ffBack.code===ffTag.code && ffBack.gen===ffTag.gen) ffBack = { code:null, gen:-1, fails:0, next:0 }; commitEnd(null, false, ep); }, e=>{
+    if(ffTag && online && online.code===ffTag.code && listenGen===ffTag.gen){   // only for the attachment that sent it: a late failure of an earlier one changes nothing
+      const n = (ffBack.code===ffTag.code && ffBack.gen===ffTag.gen ? ffBack.fails : 0) + 1;
+      ffBack = { code:ffTag.code, gen:ffTag.gen, fails:n, next: Date.now() + Math.min(60000, 1000 * 2 ** n) };
+      if(!ffClearPending && match && match.id===ffTag.mid) ffClearPending = ffTag;   // not saved: a later write of this room, match and attachment clears it
+      const g = listenGen; setTimeout(()=>{ if(listenGen===g && online && online.host && ffClaim && screen==="game") render(); }, ffBack.next - Date.now() + 50); }
     if(isDenied(e) && hostPresence && hostPresence.dev!==deviceId) msg("This device isn't the scoreboard for this game any more.");
-    commitEnd(e);
+    commitEnd(e, undefined, ep);
   });
   syncLobby();
 }
@@ -1302,9 +1314,195 @@ function stopPresence(){
   if(connRef){ connRef.off(); connRef = null; }
   if(presenceRef){ presenceRef.onDisconnect().cancel().catch(()=>{}); presenceRef = null; }
 }
+/* ---- player presence (every seated player, the scoreboard's owner too) ----
+   presence/p/{uid} = { st:"on" } while in the game, { st:"away" } after leaving the game screen on purpose, and
+   { st:"lost" } written by the server when the connection drops (t = server time). The others see who stepped
+   away, lost connection or left, with a 2-minute countdown:
+   - stepped away / left: "Take the win now" and "Keep waiting" straight away; at 0 the win is taken automatically;
+   - lost connection: no buttons until 0 (they may just be reconnecting), then "Take the win" / "Keep waiting".
+   2-side games only. The scoreboard applies a win itself; a guest whose opponent is the scoreboard's owner writes
+   ffclaim (rules: only once the owner stepped away, or lost connection 2+ minutes ago by server time), saves its
+   own stats, and the scoreboard applies it when it comes back. */
+let PRES_WAIT = 120000;
+let myPresRef = null, myConnRef = null, playerPres = {}, seatWatch = {}, presTimer = null, srvOff = 0, srvOffRef = null, ffClaim = null, presBusy = false;
+const srvToLocal = t => (typeof t==="number" ? t - srvOff : Date.now());
+function startMyPresence(){
+  if(!online || !user || myPresRef || !(myRole==="player" || myRole==="owner")) return;
+  const ref = gref(online.code, `presence/p/${user.uid}/${deviceId}`); myPresRef = ref; myConnRef = fb.ref(".info/connected");
+  myConnRef.on("value", s=>{
+    if(s.val()!==true || myPresRef!==ref) return;
+    ref.onDisconnect().set({ st:"lost", t:TS() }).then(()=>{ if(myPresRef===ref) return ref.set({ st:"on", t:TS() }); }).catch(()=>{});   // older rules refuse: the feature stays off
+  });
+}
+function stopMyPresence(mode){        // "away": left on purpose (can come back); "remove": gone for good
+  if(myConnRef){ myConnRef.off(); myConnRef = null; }
+  const ref = myPresRef; myPresRef = null; if(!ref) return;
+  ref.onDisconnect().cancel().catch(()=>{});
+  (mode==="away" ? ref.set({ st:"away", t:TS() }) : ref.remove()).catch(()=>{});
+}
+function updateSeatWatch(){
+  if(!online || !match){ seatWatch = {}; return; }
+  match.players.forEach((p,i)=>{
+    const c = claimOf(i), w = seatWatch[i];
+    if(c){
+      if(!w || w.uid!==c.uid || w.dev!==c.dev) seatWatch[i] = { uid:c.uid, dev:c.dev, name:p.name, seen: !!(w && w.uid===c.uid && w.seen), kind:null, since:0, from:0, auto:false };
+      const x = seatWatch[i], pr = playerPres[c.uid] && typeof playerPres[c.uid]==="object" ? playerPres[c.uid][c.dev] : null;   // the device holding the seat
+      x.name = p.name;
+      let kind = null, since = 0;
+      if(pr && (pr.st==="on" || pr.st==="away" || pr.st==="lost")){ x.seen = true; if(pr.st!=="on"){ kind = pr.st; since = srvToLocal(pr.t); } }
+      else if(x.seen){ kind = "lost"; since = x.kind==="lost" ? x.since : Date.now(); }   // only once seen online: older apps never trigger it
+      if(kind!==x.kind || (kind && since!==x.since)){ x.kind = kind; x.since = since; x.from = since; x.auto = false; }
+    } else if(w && w.seen && !Object.keys(remoteClaims).some(k=>{ const o = claimOf(k); return o && o.uid===w.uid; })){
+      if(w.kind!=="left"){ w.kind = "left"; w.since = w.from = Date.now(); w.auto = false; }
+    } else delete seatWatch[i];
+  });
+}
+/* the side that isn't mine in a 2-side game, if this device holds the other one */
+function opponentSide(){ if(!match || match.players.length!==2) return null; const mine = myClaims(); return mine.length===1 ? 1 - mine[0] : null; }
+const ownerUid = () => online && (online.host ? user && user.uid : online.owner);
+function canTakeWin(i){
+  if(!online || !match || match.over || myRole==="spectator" || opponentSide()!==i) return false;
+  if(online.host) return true;
+  const c = claimOf(i), u = c ? c.uid : seatWatch[i] && seatWatch[i].uid;
+  return !!u && !!ownerUid() && u===ownerUid() && !ffClaim;   // a guest can only claim against the scoreboard's owner
+}
+function presBar(){
+  let el = document.getElementById("presbar");
+  const info = presInfo();
+  if(!info){ if(el) el.hidden = true; if(presTimer){ clearInterval(presTimer); presTimer = null; } return; }
+  if(!el){
+    el = document.createElement("div"); el.id = "presbar"; el.className = "presbar"; el.setAttribute("role", "status"); document.body.appendChild(el);
+    el.addEventListener("click", e=>{ const b = e.target.closest("[data-pact]"); if(!b) return;
+      const a = b.dataset.pact, i = +b.dataset.i, x = seatWatch[i];
+      if(a==="wait"){ if(x){ x.from = Date.now(); x.auto = false; } presBar(); }
+      else if(a==="claim"){ const nm = match.players[i].name;
+        askConfirm(`End the match now and take the win? ${nm} loses by forfeit.`, "Take the win", ()=>takeWin(i, b.dataset.why)); }
+      else if(a==="leave") leaveSafe();
+    });
+  }
+  const nb = document.getElementById("netbar");
+  el.style.top = `calc(max(6px, env(safe-area-inset-top)) + ${nb && !nb.hidden ? nb.offsetHeight + 8 : 0}px)`;
+  el.hidden = false;
+  if(el.dataset.key!==info.key){ el.innerHTML = info.html; el.dataset.key = info.key; }
+  else { const t = el.querySelector(".pt"); if(t && t.textContent!==info.text) t.textContent = info.text; }
+  if(info.auto) takeWin(info.i, info.why);
+  if(!presTimer) presTimer = setInterval(presBar, 1000);
+}
+function presInfo(){
+  if(!online || screen!=="game" || !match || (match.over && match.over.type==="match") || dialog) return null;
+  const now = Date.now(), mmss = ms => { const t = Math.max(0, Math.ceil(ms/1000)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`; };
+  // an older scoreboard app (no presence entry of its own): the earlier, simpler notice
+  const ou = ownerUid();
+  if(!online.host && myRole!=="spectator" && !hostPresence && !(ou && playerPres[ou])){   // (any device of the owner counts as a newer app)
+    const since = seatWatch.host || (seatWatch.host = now), left = PRES_WAIT - (now - since), ready = left<=0;
+    const text = ready ? "The scoreboard has been gone for 2 minutes." : `The scoreboard lost connection · waiting ${mmss(left)}`;
+    return { key:"host|"+ready, text, html:`<span class="pt">${esc(text)}</span>${ready ? `<button type="button" class="secondary" data-pact="leave">Leave game</button>` : ""}` };
+  }
+  if(hostPresence || (ou && playerPres[ou])) delete seatWatch.host;
+  for(let i=0;i<match.players.length;i++){
+    const x = seatWatch[i]; if(!x || !x.kind || !user || x.uid===user.uid) continue;
+    const claim = canTakeWin(i), margin = online.host ? 0 : 3000;   // a guest's claim is checked against server time
+    const left = PRES_WAIT + margin - (now - x.from), ready = left<=0, name = x.name;
+    const why = x.kind==="lost" ? "disconnect" : x.kind==="left" ? "left" : "away";
+    let text, btns = "";
+    if(x.kind==="lost"){
+      text = ready ? `${name} has been disconnected for 2 minutes.` : `${name} lost connection · waiting ${mmss(left)}`;
+      if(claim && ready) btns = `<button type="button" class="primary" data-pact="claim" data-i="${i}" data-why="${why}">Take the win</button><button type="button" class="secondary" data-pact="wait" data-i="${i}">Keep waiting</button>`;
+    } else {
+      const what = x.kind==="left" ? "left the match" : "stepped away";
+      text = claim ? `${name} ${what} · you win by forfeit in ${mmss(left)}` : `${name} ${what}`;
+      if(claim) btns = `<button type="button" class="primary" data-pact="claim" data-i="${i}" data-why="${why}">Take the win now</button><button type="button" class="secondary" data-pact="wait" data-i="${i}">Keep waiting</button>`;
+    }
+    const auto = claim && x.kind!=="lost" && ready && !x.auto;
+    if(auto) x.auto = true;
+    return { key:`${i}|${x.kind}|${x.from}|${claim}|${x.kind==="lost" && ready}`, i, why, auto, text, html:`<span class="pt">${esc(text)}</span>${btns}` };
+  }
+  return null;
+}
+/* is side i still away / lost long enough to take the win? (checked again after the confirmation) */
+function stillAbsent(i, why){
+  const x = seatWatch[i]; if(!x || !x.kind) return false;
+  if(why==="disconnect") return x.kind==="lost" && Date.now() - x.from >= PRES_WAIT + (online && online.host ? 0 : 3000);
+  return x.kind==="away" || x.kind==="left";
+}
+/* take the win against side i: the scoreboard ends the match itself; a guest claims it against the absent owner */
+async function takeWin(i, why){
+  if(!canTakeWin(i) || presBusy) return;
+  updateSeatWatch();
+  if(!stillAbsent(i, why)){ msg(`${match.players[i].name} is back. The match carries on.`); render(); return; }
+  if(online.host){ forfeitSide(i, why); return; }
+  const mine = 1 - i, code = online.code, mid = match.id, gen = listenGen;
+  presBusy = true;
+  try{ await gref(code, "ffclaim").set({ uid:user.uid, side:mine, mid, why: why==="disconnect" ? "disconnect" : "away", t:TS() }); }
+  catch(e){ presBusy = false; msg(isDenied(e) ? "The scoreboard is back (or hasn't been gone long enough), so the match carries on." : "Couldn't claim the win. Check your connection."); return; }
+  presBusy = false;
+  if(gen!==listenGen || !online || online.code!==code || !match || match.id!==mid) return;   // left or moved on meanwhile: the claim stands, the scoreboard applies it
+  forfeitSide(i, why);                       // shown here now; the scoreboard records it when it's back
+  saveClaimedWin(code, buildRecord(match));
+}
+/* a guest's claimed forfeit win is saved to its own history at once under the match's fixed key
+   (history/<code>-ff-<match id>, the same key the session save uses for a forfeited match: see deliver),
+   for the account that claimed it. If saving fails it is kept on this device, per account, and retried
+   while that account is signed in (now, then at its next start). */
+const FF_PENDING = "dartsScorer.ffPending";
+const ffPending = () => { try{ return JSON.parse(localStorage.getItem(FF_PENDING) || "[]"); }catch(e){ return []; } };
+/* nothing is ever dropped: an item leaves only once it is saved. If the device can't store it, that is reported
+   (the win is still recorded by the scoreboard when it comes back, and saved with the session then). */
+const ffPendingSet = a => {
+  try{ if(a.length) localStorage.setItem(FF_PENDING, JSON.stringify(a)); else localStorage.removeItem(FF_PENDING); return true; }
+  catch(e){ msg("This device is out of space, so a forfeit win waiting to be saved can't be kept here. It's saved with the session when the scoreboard comes back."); return false; }
+};
+const ffSame = (x, uid, code, id) => x.uid===uid && x.code===code && x.rec && x.rec.id===id;
+async function saveClaimedWin(code, rec, quiet){
+  if(!profilesOn() || !rec || !user) return false;
+  const uid = user.uid;
+  ffPendingSet(ffPending().filter(x=>!ffSame(x, uid, code, rec.id)).concat([{ uid, code, rec }]));
+  for(let n=0; n<3; n++){
+    if(!user || user.uid!==uid) return false;           // signed out / another account: kept for later
+    try{ await deliver([rec], null, `${code}-ff-${rec.id}`, { email:false, strict:true, code });
+      if(!user || user.uid!==uid) return false;
+      ffPendingSet(ffPending().filter(x=>!ffSame(x, uid, code, rec.id)));
+      if(!quiet) msg("You win by forfeit. Saved to your stats.");
+      return true; }
+    catch(e){ await sleep(1500 * (n+1)); }
+  }
+  if(!quiet) msg("You win by forfeit. It will be saved to your stats when you're back online.");
+  return false;
+}
+const ffRetried = new Set();
+async function retryClaimedWins(){
+  if(!user || ffRetried.has(user.uid)) return;
+  const uid = user.uid; ffRetried.add(uid);
+  for(const x of ffPending()) if(x.uid===uid){ if(!user || user.uid!==uid) break; await saveClaimedWin(x.code, x.rec, true); }
+}
+/* the scoreboard applies a guest's claim (now, or when it comes back). The claim is removed in the same
+   update as the state that records the forfeit (pushState), so it can't be lost; stale claims are removed. */
+let ffClearPending = null;   // { code, mid, uid, gen } of the claim to remove with the next state write of that room, match and attachment
+let ffBack = { code:null, gen:-1, fails:0, next:0 };   // per attachment: after a failed write that carried the clear, wait 2 s, 4 s … (max 60 s)
+const ffWaitOver = () => !(ffBack.code===(online && online.code) && ffBack.gen===listenGen) || Date.now()>=ffBack.next;
+const ffPendingFor = () => ffClearPending && online && online.host && match && ffClearPending.code===online.code && ffClearPending.mid===match.id
+  && ffClearPending.gen===listenGen && ffClaim && ffClaim.mid===ffClearPending.mid && ffClaim.uid===ffClearPending.uid;
+function applyFfClaim(){
+  if(!online || !online.host || !ffClaim || !match || commitsOut || !ffWaitOver()) return;   // never while a write is out or during the wait
+  const f = ffClaim, c = claimOf(f.side), tag = { code:online.code, mid:f.mid, uid:f.uid, gen:listenGen };
+  if(f.mid===match.id && !match.over && match.players.length===2 && c && c.uid===f.uid){
+    ffClearPending = tag; forfeitSide(1 - f.side, f.why); return; }
+  if(f.mid===match.id && match.over && match.over.forfeit){ ffClearPending = tag; pushState(); return; }   // recorded already: clear it with a state write (retried, with a growing wait, after a failed one)
+  if(f.mid!==match.id) gref(online.code, "ffclaim").remove().catch(()=>{});
+}
+/* end a 2-side match: side i forfeits (left, stepped away, lost connection or chose to forfeit), the other side wins */
+function forfeitSide(i, why){
+  if(!match || match.over || match.players.length!==2 || (i!==0 && i!==1)) return;
+  snapshot();
+  const w = 1 - i, P = match.leg && match.leg.p && match.leg.p[w];
+  match.over = { type:"match", winner:w, tie:null, legScore: match.players.map(p=>p.legs), darts: P ? P.darts : 0,
+    forfeit:{ p:i, why: ["forfeit","left","away","disconnect"].includes(why) ? why : "forfeit" } };
+  match.turn = []; match.turnMarks = 0; entry = ""; pending = null; ddAsk = null; coAsk = null;
+  if(!replaying){ save(); render(); }
+}
 function stopListening(keepArc){
   listenGen++;
-  if(gameRef){ ["state","claims","members","requests","presence/host","session/ended","lobby/joinOpen","blocked"].forEach(p=>gameRef.child(p).off()); gameRef = null; }
+  if(gameRef){ ["state","claims","members","requests","presence/host","presence/p","ffclaim","session/ended","lobby/joinOpen","blocked"].forEach(p=>gameRef.child(p).off()); gameRef = null; }
   if(!keepArc) arcUnfollow();
   if(resultRef){ resultRef.off(); resultRef = null; }
   stopPresence(); stopIntents();
@@ -1333,7 +1531,7 @@ function listen(){
     saveLocal();
     if(screen==="game") render();
   }, e=>{ noteListenErr("state", e); if(alive()) lostAccess(code); });
-  gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; applyClaimProfiles(); syncLobby(); if(screen==="game") render(); }, gameListenErr(code, "claims", alive));
+  gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; updateSeatWatch(); applyClaimProfiles(); syncLobby(); if(screen==="game") render(); }, gameListenErr(code, "claims", alive));
   gameRef.child("members").on("value", snap=>{
     gameMembers = snap.val() || {};
     if(user && myRole!=="owner" && !gameMembers[user.uid]) return lostAccess(code);
@@ -1348,15 +1546,21 @@ function listen(){
     }
     if(screen==="game") render();
   }, gameListenErr(code, "presence/host", alive));
+  gameRef.child("presence/p").on("value", snap=>{ if(!alive()) return; playerPres = snap.val() || {}; updateSeatWatch(); if(screen==="game") render(); }, e=>noteListenErr("presence/p", e));
   gameRef.child("session/ended").on("value", snap=>{ if(snap.val() && online && online.code===code) onlineSessionEnded(code); }, gameListenErr(code, "session/ended", alive));
   gameRef.child("lobby/joinOpen").on("value", snap=>{ if(online && online.code===code){ online.joinOpen = snap.val()!==false; if(dialog==="share") render(); } }, gameListenErr(code, "lobby/joinOpen", alive));
   if(myRole==="owner") gameRef.child("blocked").on("value", snap=>{ gameBlocked = snap.val() || {}; if(dialog==="share") render(); }, gameListenErr(code, "blocked", alive));
+  gameRef.child("ffclaim").on("value", snap=>{ if(!alive()) return; ffClaim = snap.val(); applyFfClaim(); if(screen==="game") render(); }, e=>noteListenErr("ffclaim", e));   // older rules refuse it: recorded, the game carries on
+  if(!srvOffRef){ srvOffRef = fb.ref(".info/serverTimeOffset"); srvOffRef.on("value", s=>{ srvOff = s.val() || 0; }); }
+  if(!online.host && !online.owner) gref(code, "meta/owner").get().then(s=>{ if(online && online.code===code){ online.owner = s.val(); updateSeatWatch(); } }).catch(()=>{});
   if(online.host){ startPresence(); startIntents(); }
+  startMyPresence();
 }
 function goOffline(keepArc){
+  stopMyPresence(myRole==="owner" ? "away" : "remove"); playerPres = {}; seatWatch = {}; ffClaim = null;
   stopListening(keepArc); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; hostPresence = null;
   myRole = null; inviteKeys = null; joinWait = null; gameBlocked = {}; sideUi = {}; revAuthor = {}; lastIntent = {};
-  gBuf = []; gOut = []; hostLatest = null; undoCache = {}; promptCache = {}; if(!keepArc) arcReset(null); commitsOut = 0; commitFail = null; gReset = false; saveOnline();
+  gBuf = []; gOut = []; hostLatest = null; undoCache = {}; promptCache = {}; if(!keepArc) arcReset(null); commitsOut = 0; commitFail = null; commitEpoch++; commitT = []; gReset = false; saveOnline();
 }
 const myName = () => String((account && account.name) || (user && user.displayName) || "Player").slice(0,20);
 async function hostOnline(){
@@ -1704,7 +1908,7 @@ function onlineOverlay(){
    state + result + intent removal in one atomic update. The scoreboard's state always wins. */
 const EV_KEYS = ["dd","rg","bobs","pick","kn","hm","hd","hmm","ch","cofin","digit","op","remainder","score","fin","n","m","i","g","fa","da"];
 const EV_MAIN = ["dd","rg","bobs","pick","kn","hm","hd","ch","cofin","digit","op","remainder","score","fin","n"];
-const EV_ACTS = ["prefs","uireset","reverseZero","undo","back","enter","crest","rand","reuse","cancelFin","cancelCo","coEndGo","nextLeg","corkWin","corkGame"];
+const EV_ACTS = ["prefs","uireset","reverseZero","undo","back","enter","crest","rand","reuse","cancelFin","cancelCo","coEndGo","nextLeg","corkWin","corkGame","forfeit"];
 const PROMPT_EV = e => e.dd!==undefined || e.fin!==undefined || e.cofin!==undefined || e.act==="cancelFin" || e.act==="cancelCo";
 function gameEvent(d){
   const e = {};
@@ -1746,6 +1950,7 @@ function applyEvent(e){
     case "nextLeg": nextLeg(); break;
     case "corkWin": corkWinner(+e.i); break;
     case "corkGame": corkGame(e.g); break;
+    case "forfeit": forfeitSide(+e.i, "forfeit"); break;
   }
 }
 const isUndoEv = e => e.act==="undo" || (e.act==="back" && !entry);
@@ -1865,6 +2070,7 @@ function eventProblem(e, side, dev, uid){
   if(e.cofin!==undefined || e.act==="cancelCo") return coAsk ? null : "There's no checkout question to answer";
   if(e.act==="nextLeg") return match.over && match.over.type!=="match" ? null : "The leg isn't over";
   if(e.act==="corkWin" || e.act==="corkGame") return match.cork ? null : "There's no bull-off to settle";
+  if(e.act==="forfeit") return match.over ? "The game is over" : match.players.length!==2 ? "Forfeit is for 2-player games" : +e.i!==side ? "You can only forfeit your own player" : null;
   if(match.over) return "The game is over";
   if(match.cork) return "Settle the bull-off first";
   if(match.cur!==side) return "It isn't your turn";
@@ -1919,12 +2125,12 @@ async function processIntent(code, id, it){
   }
   if(err){ try{ await gref(code).update(reply(false, err)); }catch(x){} return; }
   const rev = (online.rev || 0) + 1; online.rev = rev; revAuthor[rev] = it.side;
-  commitStart();
-  try{ await gref(code).update(Object.assign(stateWrites(rev), undoWrites(), promptWrites(), reply(true))); commitEnd(null); }
+  const ep = commitStart();
+  try{ await gref(code).update(Object.assign(stateWrites(rev), undoWrites(), promptWrites(), reply(true))); commitEnd(null, false, ep); }
   catch(x){
     let gone = false; try{ gone = !(await gref(code, `intents/${id}`).get()).exists(); }catch(y){}   // the player cancelled it meanwhile
     try{ await gref(code).update(reply(false, gone ? "Cancelled" : "That move couldn't be saved online")); }catch(y){}
-    commitEnd(x, gone);
+    commitEnd(x, gone, ep);
   }
   saveLocal();
   recordIfOver(); syncLobby();
@@ -2264,17 +2470,19 @@ let commitsOut = 0, commitFail = null;
 const netStats = { save:[], move:[] }; window.dartsNetStats = netStats;
 const netNote = (k, ms) => { const a = netStats[k]; a.push(Math.round(ms)); if(a.length>60) a.shift(); };
 let commitT = [];
-function commitStart(){ commitsOut++; commitT.push(performance.now()); netBar(); }
-async function commitEnd(e, quiet){
+let commitEpoch = 0;   // bumped whenever the counters are reset (leaving / re-attaching): an older write's completion is ignored
+function commitStart(){ commitsOut++; commitT.push(performance.now()); netBar(); return commitEpoch; }
+async function commitEnd(e, quiet, ep){
+  if(ep!==undefined && ep!==commitEpoch) return;   // finished after this device left or re-attached: not this attachment's write
   commitsOut = Math.max(0, commitsOut - 1); { const t = commitT.shift(); if(t!==undefined && !e && navigator.onLine!==false) netNote("save", performance.now() - t); } if(!commitsOut) commitT = []; netBar();
   if(e) commitFail = { e, quiet: (commitFail ? commitFail.quiet : true) && quiet, n: (commitFail ? commitFail.n : 0) + 1 };
   if(commitsOut || !commitFail) return;
   const err = commitFail; commitFail = null;
   if(!online || !online.host) return;                            // following already: the saved game was loaded
-  const code = online.code;
+  const code = online.code, ep0 = commitEpoch;
   // let the server's view of the game arrive first (after an outage, refusals come before the presence update)
   await new Promise(r=>setTimeout(r, 1500));
-  if(!online || online.code!==code || !online.host) return;
+  if(!online || online.code!==code || !online.host || commitEpoch!==ep0) return;   // left or re-attached (even to the same room) meanwhile: not this attachment's recovery
   const pres = hostPresence;
   if(pres && pres.dev!==deviceId){ followSaved(code, err.n); return; }   // another device became the scoreboard (e.g. while this one was offline)
   reloadSaved(code, err.quiet);
@@ -2382,7 +2590,7 @@ async function leaveSafe(code){
     if(!user || !netUp) throw new Error("offline");
     const s = (await timed(gref(code, "session/games").get(), 8000)).val() || {};
     const games = (await Promise.all(Object.values(s).map(async g=>{ try{ return await timed(recordFull(code, g), 15000); }catch(e){ return recordPartial(g); } }))).sort((a,b)=>a.date-b.date);
-    if(games.length){ const r = await timed(deliver(games, null, `${code}-${games[0].date}`, { email:false }), 20000); n = games.length; if(r && r.failed && r.failed.length) throw new Error("save"); }
+    if(games.length){ const r = await timed(deliver(games, null, `${code}-${games[0].date}`, { email:false, code }), 20000); n = games.length; if(r && r.failed && r.failed.length) throw new Error("save"); }
   }catch(e){
     askConfirm("Your finished games couldn't be saved right now (are you offline?). Leave anyway? You can rejoin this game later to save them.", "Leave anyway", ()=>leaveNow(code, 0));
     return;
@@ -2393,7 +2601,8 @@ async function leaveNow(code, saved){
   if(user){
     try{
       const cl = (await gref(code, "claims").get()).val() || {};
-      for(const k of Object.keys(cl)) if(cl[k] && cl[k].uid===user.uid && cl[k].dev===deviceId) await gref(code, `claims/${k}`).remove();
+      const owner = online && online.code===code && myRole==="owner";   // the owner keeps its seat: it shows as stepped away
+      if(!owner) for(const k of Object.keys(cl)) if(cl[k] && cl[k].uid===user.uid && cl[k].dev===deviceId) await gref(code, `claims/${k}`).remove();
     }catch(e){}
   }
   if(online && online.code===code){ goOffline(); match = null; hist = []; saveLocal(); }
@@ -2675,21 +2884,24 @@ function buildRecord(m){
   const order = placeOrder(m), done = m.over && m.over.type==="match", o = done ? m.over : {};
   const winners = !done ? [] : o.tie ? o.tie : [o.winner];
   const result = !done ? `Not finished` + (!oneGame(m.base||m.game) ? ` (${m.players.map(p=>p.legsTotal).join("–")} in legs)` : "") : o.tie ? `Tie: ${o.tie.map(i=>m.players[i].name).join(" & ")}`
+    : o.forfeit ? `${m.players[o.winner].name} won by forfeit (${m.players[o.forfeit.p].name} ${o.forfeit.why==="forfeit" ? "forfeited" : o.forfeit.why==="left" ? "left" : o.forfeit.why==="away" ? "stepped away" : "lost connection"})`
     : `${m.players[o.winner].name} won` + (!oneGame(m.base||m.game) ? (m.opts.sets>1 ? ` ${m.players.map(p=>p.sets).join("–")} in sets` : ` ${m.players.map(p=>p.legsTotal).join("–")} in legs`) : "");
   const stats = m.players.map((p,i)=>playerStats(m,i));
   stats.forEach((st,i)=>{ st.raw.won = winners.includes(i); st.raw.place = order.indexOf(i)+1; });
   const botP = m.players.find(p=>p.bot); if(botP) stats.forEach(st=>{ st.raw.bot = botP.bot; });
   stats.forEach((st,i)=>{ if(oneGame(m.game)) st.raw.darts = m.leg.p[i].darts; });
   if(!done) stats.forEach(st=>{ st.raw.unfinished = true; });
+  if(done && o.forfeit) stats.forEach(st=>{ st.raw.forfeit = true; });
   const rec = { id:m.id, game:m.base||m.game, opts:m.opts, title:gameName(m.base||m.game, m.opts) + (done ? "" : " (not finished)"), unfinished: !done || undefined, date:m.started||Date.now(), end:Date.now(), result, tlog:m.tlog||[],
     players: m.players.map((p,i)=>({ name:p.name, pid:p.pid||null, place: order.indexOf(i)+1, rows: stats[i].rows, raw: stats[i].raw })),
     breakdown: breakdown(m), bdg: m.game };
+  if(done && o.forfeit) rec.forfeit = { p:o.forfeit.p, why:o.forfeit.why };
   if(m.id && (arcPartialFor===m.id || localPartialFor===m.id)){ rec.partialLog = true; rec.partialStats = true; }   // earlier turns weren't available here
   if(m.teams){
     rec.teams = true;
     rec.members = m.players.flatMap((p,i)=>(p.members||[]).map((mb,w)=>{
       const st = memberStats(m, i, w, stats[i]);
-      st.raw.won = winners.includes(i); st.raw.place = order.indexOf(i)+1; st.raw.team = true; if(!done) st.raw.unfinished = true;
+      st.raw.won = winners.includes(i); st.raw.place = order.indexOf(i)+1; st.raw.team = true; if(!done) st.raw.unfinished = true; if(done && o.forfeit) st.raw.forfeit = true;
       return { name:mb.name, pid:mb.pid||null, side:i, w, team:p.name, place: order.indexOf(i)+1, rows: st.rows, raw: st.raw };
     }));
   }
@@ -2701,7 +2913,8 @@ function mergeCareer(c, raws, inner){
   c = c || {};
   if(!inner){ const vb = raws.filter(r=>r.bot); raws = raws.filter(r=>!r.bot); if(vb.length) c.vsBot = mergeCareer(c.vsBot, vb, true); }
   raws.forEach(r=>{ if(r.bot && r.won && !r.unfinished) c.botBeat = Math.max(c.botBeat||0, r.bot); });
-  const fin = raws.filter(r=>!r.unfinished);
+  const fin = raws.filter(r=>!r.unfinished && !r.forfeit), ff = raws.filter(r=>!r.unfinished && r.forfeit);
+  if(ff.length){ c.ffWins = (c.ffWins||0) + ff.filter(r=>r.won).length; c.ffLosses = (c.ffLosses||0) + ff.filter(r=>!r.won).length; }
   c.matches = (c.matches||0) + fin.length; c.wins = (c.wins||0) + fin.filter(r=>r.won).length;
   c.teamGames = (c.teamGames||0) + fin.filter(r=>r.team).length; c.teamWins = (c.teamWins||0) + raws.filter(r=>r.team && r.won).length;
   raws.forEach(r=>{
@@ -2711,7 +2924,7 @@ function mergeCareer(c, raws, inner){
       if(a.best) x.best = x.best ? Math.min(x.best, a.best) : a.best; }
     if(r.cr){ const x = c.cr = c.cr || {}; ["darts","marks","legsWon"].forEach(k=>x[k]=(x[k]||0)+(r.cr[k]||0)); }
     const gm = (c.games = c.games || {})[r.game] = (c.games||{})[r.game] || {};
-    if(!r.unfinished){ gm.played = (gm.played||0)+1; gm.won = (gm.won||0)+(r.won?1:0); }
+    if(!r.unfinished && !r.forfeit){ gm.played = (gm.played||0)+1; gm.won = (gm.won||0)+(r.won?1:0); }
     if(r.score!==undefined && r.score!==null) gm.best = gm.best===undefined ? r.score : (r.lower ? Math.min(gm.best, r.score) : Math.max(gm.best, r.score));
   });
   c.updated = Date.now();
@@ -2720,6 +2933,7 @@ function mergeCareer(c, raws, inner){
 function careerRows(c){
   if(!c) return [];
   const rows = [["Matches played", c.matches||0], ["Matches won", c.wins||0]];
+  if(c.ffWins || c.ffLosses) rows.push(["Forfeits", `${c.ffWins||0} won · ${c.ffLosses||0} lost`]);
   if(c.teamGames) rows.push(["Team games", `${c.teamWins||0} won of ${c.teamGames}`]);
   if(c.x01 && c.x01.darts){ const x = c.x01;
     rows.push(["X01 average", r1(x.pts/x.darts*3)], ["X01 legs won", x.legsWon||0], ["180s", x.c180||0], ["140+", x.c140||0], ["100+", x.c100||0], ["Highest score", x.hi||0], ["Highest checkout", x.hiCo||"–"], ["Best leg", x.best ? x.best+" darts" : "–"]);
@@ -3009,15 +3223,21 @@ async function endSession(){
   }
 }
 async function onlineSessionEnded(code){
+  const uid0 = user && user.uid, same = () => !!user && user.uid===uid0;
   try{
     const snap = await fb.ref(`games/${code}/session`).get(), s = snap.val() || {};
     // turn logs of long games are kept in the game's blocks (Phase 4B); stats never depend on them
     const games = (await Promise.all(Object.values(s.games||{}).map(async g=>{ try{ return await recordFull(code, g); }catch(e){ return recordPartial(g); } }))).sort((a,b)=>a.date-b.date);
-    summaryHtml = games.length ? reportHtml(games, null, null) : `<p>No finished games in this session.</p>`;
-    stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null;
-    dialog = "summary"; screen = "home"; render();
-    const r = await deliver(games, fb.ref(`games/${code}/session/sent`), games.length ? `${code}-${games[0].date}` : code);
-    try{ localStorage.removeItem(ONLINE_KEY); }catch(e){}
+    if(!same()) throw new Error("account changed");                    // signed out / switched meanwhile: nothing torn down or saved
+    if(!online || online.code===code){   // only this room's screen is replaced by its summary; another room in play is left alone
+      summaryHtml = games.length ? reportHtml(games, null, null) : `<p>No finished games in this session.</p>`;
+      stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null;
+      dialog = "summary"; screen = "home"; render();
+    }
+    if(!same()) throw new Error("account changed");
+    const r = await deliver(games, fb.ref(`games/${code}/session/sent`), games.length ? `${code}-${games[0].date}` : code, { code });
+    if(!same()) throw new Error("account changed");                    // keep the way back to this game for its account
+    { const sv = savedOnline(); if(sv && sv.code===code && (!sv.uid || sv.uid===uid0)) try{ localStorage.removeItem(ONLINE_KEY); }catch(e){} }
     if(r.sent.length || r.failed.length) msg(r.failed.length ? `Couldn't email ${r.failed.join(", ")}` : `Results emailed to ${r.sent.join(", ")}`);
   }catch(e){ msg("Couldn't finish sending results. Open the app again to retry."); }
 }
@@ -3095,6 +3315,7 @@ function noteListenErr(where, e){
   try{ const l = netStats.errors || (netStats.errors = []); l.push({ where, code: String(e && (e.code || e.message) || e).slice(0, 80), t: Date.now() }); if(l.length > 20) l.shift(); }catch(_){}
 }
 function listenProfile(u){
+  ffRetried.delete(u.uid);   // each sign-in retries that account's pending forfeit wins once
   if(accountRef){ accountRef.off(); accountRef = null; }
   clearTimeout(profileTimer); profileErr = null;
   const ref = fb.ref(`users/${u.uid}`); accountRef = ref;     // callbacks and the timer act only while this is the current listener
@@ -3108,6 +3329,7 @@ function listenProfile(u){
     if(screen==="loading" || screen==="auth") screen = "home";
     if(screen!=="game") render();
     if(!inviteChecked){ inviteChecked = true; acceptInvite(); }
+    retryClaimedWins();
   }, e=>{
     noteListenErr("users", e);
     if(accountRef!==ref || user!==u) return;               // an earlier listener (retry or earlier sign-in): record only
@@ -3159,7 +3381,7 @@ async function startAuth(){
   try{ await fbInit(); }catch(e){ screen = "auth"; authMsg = "Couldn't reach the online service. Check your connection."; render(); return; }
   firebase.auth().onAuthStateChanged(async u=>{
     user = u;
-    if(!u){ if(accountRef){ accountRef.off(); accountRef = null; } clearTimeout(profileTimer); profileErr = null; account = null; screen = "auth"; render(); return; }
+    if(!u){ ffRetried.clear(); if(accountRef){ accountRef.off(); accountRef = null; } clearTimeout(profileTimer); profileErr = null; account = null; screen = "auth"; render(); return; }
     listenProfile(u);
     const so = savedOnline();
     if(so) fb.ref(`games/${so.code}/session/ended`).get().then(s=>{ if(s && s.val()) onlineSessionEnded(so.code); }).catch(()=>{});
@@ -3284,24 +3506,42 @@ async function showCareer(key){
 function askConfirm(text, button, run){ confirmAct = { text, button, run }; dialog = "confirm"; render(); }
 
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
-let sending = false;
 /* save stats + send reports for every player this account owns (the account holder and their guests) */
-async function deliver(games, sentRef, sid, opts){
-  opts = opts || {};
-  if(sending || !games.length || !user) return { sent:[], failed:[] };
+/* saves run one after another (a second save waits for the first instead of returning an empty
+   "success"), each for the account signed in when it was asked for */
+let deliverQ = Promise.resolve(), sending = false;
+function deliver(games, sentRef, sid, opts){
+  const uid = user && user.uid;
+  const run = () => deliverNow(games, sentRef, sid, opts || {}, uid);
+  const p = deliverQ.then(run, run); deliverQ = p.catch(()=>{}); return p;
+}
+async function deliverNow(games, sentRef, sid, opts, uid0){
+  const same = () => !!user && user.uid===uid0;
+  if(opts.strict && !same()) throw new Error("signed out");   // a claimed win must really be saved (the caller retries)
+  if(!same()){ if(games.length && uid0) throw new Error("account changed"); return { sent:[], failed:[] }; }
+  if(!games.length) return { sent:[], failed:[] };
   sending = true;
-  const sent = [], failed = [];
+  const sent = [], failed = []; let wrote = 0;
   try{
     const who = g => g.members || g.players;
     const keys = [...new Set(games.flatMap(g=>who(g).map(p=>p.pid)).filter(k=>k && ownsKey(k)))];
     for(const key of keys){
+      if(!same()) throw new Error("account changed");
       const person = personByKey(key); if(!person) continue;
-      const mine = games.map(g=>({ g, p:who(g).find(p=>p.pid===key) })).filter(x=>x.p);
-      await fb.ref(`${basePath(key)}/history/${sid}`).set(JSON.parse(JSON.stringify({ date: games[0].date,
-        games: mine.map(x=>({ title:x.g.title, won:!!x.p.raw.won, place:x.p.place })), raws: mine.map(x=>x.p.raw) })));
+      let mine = games.map(g=>({ g, p:who(g).find(p=>p.pid===key) })).filter(x=>x.p);
+      const entry = (xs, date) => JSON.parse(JSON.stringify({ date,
+        games: xs.map(x=>({ title:x.g.title, won:!!x.p.raw.won, place:x.p.place })), raws: xs.map(x=>x.p.raw) }));
+      if(opts.code){   // an online forfeited match always has its own entry under a fixed key, so the guest's claimed save
+        const ff = mine.filter(x=>x.g.forfeit && x.g.id);   // and the later session save write the same place: no double counting, no read needed
+        mine = mine.filter(x=>!(x.g.forfeit && x.g.id));
+        for(const x of ff){ if(!same()) throw new Error("account changed"); await fb.ref(`${basePath(key)}/history/${opts.code}-ff-${x.g.id}`).set(entry([x], x.g.date)); wrote++; }
+      }
+      if(mine.length){ if(!same()) throw new Error("account changed"); await fb.ref(`${basePath(key)}/history/${sid}`).set(entry(mine, games[0].date)); wrote++; }
       let career = null; try{ career = await careerFor(key); }catch(e){}
+      if(!same()) throw new Error("account changed");
       const flag = key.replace(/[.#$\[\]\/:]/g,"_");
-      if(sentRef){ const s = await sentRef.child(flag).get(); if(s.exists()) continue; await sentRef.child(flag).set(true); }
+      if(sentRef){ const s = await sentRef.child(flag).get(); if(s.exists()) continue; if(!same()) throw new Error("account changed"); await sentRef.child(flag).set(true); }
+      if(!same()) throw new Error("account changed");
       if(opts.email!==false && canEmail() && person.email){
         try{ await sendEmail(person.email, `Darts results: ${games.length} game${games.length===1?"":"s"}`, reportHtml(games, key, career)); sent.push(person.name); }
         catch(e){ failed.push(person.name); }
@@ -3309,6 +3549,8 @@ async function deliver(games, sentRef, sid, opts){
       }
     }
   } finally { sending = false; }
+  if(!same()) throw new Error("account changed");
+  if(opts.strict && !wrote) throw new Error("nothing saved");   // a claimed win with no profile of this account in it
   return { sent, failed };
 }
 
@@ -3399,7 +3641,7 @@ function recData(){
   });
   const recs = [], best = (label, fmt, pick, lower) => {
     let top = null;
-    ppl.forEach(p=>p.raws.forEach(r=>{ const v = pick(r); if(v===null || v===undefined || !isFinite(v) || v<=0) return;
+    ppl.forEach(p=>p.raws.forEach(r=>{ if(r.forfeit) return; const v = pick(r); if(v===null || v===undefined || !isFinite(v) || v<=0) return;
       if(!top || (lower ? v<top.v : v>top.v)) top = { v, who:p.name, when:r.when }; }));
     if(top) recs.push({ label, val: fmt(top.v), who: top.who, when: top.when });
   };
@@ -3414,7 +3656,7 @@ function recData(){
   career("Most matches won", v=>v, c=>c.wins||0);
   // per-game bests (party + practice), top 3 people each
   const games = {};
-  ppl.forEach(p=>p.raws.forEach(r=>{ if(r.unfinished || is01(r.game||"") || isCricket(r.game||"") || r.game==="medley" || r.score===undefined || r.score===null) return;
+  ppl.forEach(p=>p.raws.forEach(r=>{ if(r.unfinished || r.forfeit || is01(r.game||"") || isCricket(r.game||"") || r.game==="medley" || r.score===undefined || r.score===null) return;
     const g = r.game, lo = lowerBetter(g), cur = (games[g] = games[g] || {})[p.key];
     if(!cur || (lo ? r.score<cur.v : r.score>cur.v)) games[g][p.key] = { v:r.score, who:p.name, when:r.when }; }));
   const gameRecs = Object.keys(games).map(g=>({ g, top: Object.values(games[g]).sort((a,b)=>lowerBetter(g) ? a.v-b.v : b.v-a.v).slice(0,3) }));
@@ -5484,6 +5726,7 @@ function renderOverlay(){
     <div class="btns"><button type="button" class="secondary" data-act="rules">How to play ${esc(shortName(match.game))}</button>
     ${profilesOn() && (!online || online.host) ? `<button type="button" class="secondary" data-act="endConfirm">End session &amp; email results</button>` : ""}
     <button type="button" class="primary" data-act="toSetup">Leave match (resume later)</button>
+    ${online && myRole!=="spectator" && match.players.length===2 && !match.over && myClaims().length===1 ? `<button type="button" class="secondary" data-act="forfeitAsk">Forfeit this match</button>` : ""}
     ${online && !online.host && myRole!=="owner" ? `<button type="button" class="secondary" data-act="leaveSafe">Save my finished games &amp; leave</button>` : ""}
     ${match.game==="c121" && !match.over ? `<button type="button" class="secondary" data-act="coEnd">End game now (keeps the result)</button>` : ""}
     ${!online && !(match.over && match.over.type==="match") ? `<button type="button" class="secondary" data-act="abandon">End match without finishing</button>` : ""}
@@ -5514,7 +5757,9 @@ function renderOverlay(){
   const o = match.over; if(!o) return "";
   const w = esc(match.players[o.winner].name), legScore = o.legScore.join("–"), setScore = o.setScore ? o.setScore.join("–") : "";
   let title, line;
-  if(o.type==="match" && isRG(match.game)){
+  const ffWhy = o.forfeit ? ({ left:"left the match", away:"stepped away and didn't come back", disconnect:"lost connection and didn't come back" })[o.forfeit.why] || "forfeited" : "";
+  if(o.type==="match" && o.forfeit){ title = `${w} wins by forfeit`; line = `${esc(match.players[o.forfeit.p].name)} ${ffWhy}`; }
+  else if(o.type==="match" && isRG(match.game)){
     const P = match.leg.p[o.winner], g = match.game;
     title = o.tie ? `Tie: ${o.tie.map(i=>esc(match.players[i].name)).join(" & ")}` : match.players.length===1 ? `${shortName(g)} complete` : `${w} wins ${esc(shortName(g))}`;
     line = g==="golf" ? `${P.total} strokes` : isATC(g) ? `Finished in ${P.darts} darts` : g==="bobs" && P.out ? "Everyone dropped below 0" : g==="baseball" ? `${P.total} runs` : `Final score ${P.total}`;
@@ -5534,7 +5779,7 @@ function renderOverlay(){
   else if(o.type==="match"){ title = `${w} wins the match`; line = match.opts.sets>1 ? `Sets ${setScore}` : `Legs ${legScore}`; }
   else if(o.type==="set"){ title = `${w} wins set ${match.setNo}`; line = `Legs ${legScore} · Sets ${setScore}`; }
   else { title = `${w} wins leg ${match.legNo}`; line = `Legs ${legScore}${match.opts.sets>1?` in set ${match.setNo}`:""}`; }
-  const extra = isCO(match.game) && o.type==="match" ? `${match.leg.p[o.winner].darts} darts thrown` : o.checkout ? `Checked out ${o.checkout} · ${o.darts}-dart leg` : match.game==="killer" ? `${o.darts} darts thrown` : match.game==="halveit" ? "After 12 rounds" : isRG(match.game) ? `${match.leg.p[o.winner].darts} darts thrown` : `Won in ${o.darts} darts`;
+  const extra = o.forfeit ? "Saved as a forfeit" : isCO(match.game) && o.type==="match" ? `${match.leg.p[o.winner].darts} darts thrown` : o.checkout ? `Checked out ${o.checkout} · ${o.darts}-dart leg` : match.game==="killer" ? `${o.darts} darts thrown` : match.game==="halveit" ? "After 12 rounds" : isRG(match.game) ? `${match.leg.p[o.winner].darts} darts thrown` : `Won in ${o.darts} darts`;
   const statLabel = match.game==="c121" ? "Highest" : match.game==="catch40" ? "Points" : is01(match.game) ? "3-dart avg" : match.game==="killer" ? "Lives taken" : match.game==="golf" ? "Strokes" : isATC(match.game) ? "Progress" : match.game==="baseball" ? "Runs" : oneGame(match.game) ? "Score" : "MPR";
   const kil = oneGame(match.game);
   const stats = o.type==="match" ? `<table class="stats"><thead><tr><th>Player</th>${match.opts.sets>1?"<th>Sets</th>":""}${kil?"":"<th>Legs</th>"}<th>${statLabel}</th></tr></thead><tbody>
@@ -5930,6 +6175,8 @@ function render(){
   if(replaying) return;
   if(online && online.host) persistUi();
   netBar();
+  if(online && online.host && ffClaim) applyFfClaim();   // a claim still there (e.g. after a failed write): apply / clear it, never more often than the wait allows
+  setTimeout(presBar, 0);   // after the screen is drawn (it reads the dialog / screen)
   if(cam) setTimeout(camInfo, 0);
   if(screen==="setup" && lastScreen!=="setup" && lastScreen!=="settings") setupStep = 1;
   lastScreen = screen;
@@ -6021,7 +6268,7 @@ app.addEventListener("click", e=>{
   if(d.delhist){ const key = careerView.key, sid = d.delhist; askConfirm("This removes that session's games from these stats.", "Remove session", async()=>{ await fb.ref(`${basePath(key)}/history/${sid}`).remove(); await showCareer(key); }); return; }
   if(online && screen==="game" && match && !online.host && ["rematch","rematchGo","nextGame"].includes(d.act)){ msg("The host's scoreboard does that"); return; }
   if(online && screen==="game" && match){
-    const free = ["quit","rules","closeRules","closeDlg","toSetup","leaveSafe","share","copyInvite","copyWatch","takeOver","resetInvites","closeJoin","openJoin","cancelJoin","nextLeg","rematch","undo","endConfirm","endSession","closeSummary","nextGame","doConfirm","cancelEdit","home","corkWin","corkGame","rematchGo"];
+    const free = ["quit","rules","closeRules","closeDlg","toSetup","leaveSafe","forfeitAsk","forfeit","share","copyInvite","copyWatch","takeOver","resetInvites","closeJoin","openJoin","cancelJoin","nextLeg","rematch","undo","endConfirm","endSession","closeSummary","nextGame","doConfirm","cancelEdit","home","corkWin","corkGame","rematchGo"];
     if(d.act==="undo" || (d.act==="back" && !entry)){
       if(!madeLastMove()){ msg("Only the player who entered the last score can undo it"); return; }
     } else if(!free.includes(d.act) && !match.over && !isMyTurn() && !PROMPT_EV(d)){ msg(`It's ${match.players[match.cur].name}'s turn`); return; }
@@ -6073,6 +6320,8 @@ app.addEventListener("click", e=>{
     case "endSessionKeep": endKeep = true; endSession(); break;
     case "endSessionDrop": endKeep = false; endSession(); break;
     case "abandon": dialog = "abandon"; render(); break;
+    case "forfeitAsk": { const mine = myClaims(); if(mine.length!==1 || !match || match.players.length!==2) break;
+      askConfirm(`Forfeit? ${match.players[1-mine[0]].name} wins the match, and it's saved as a forfeit.`, "Forfeit", ()=>gameTap({ act:"forfeit", i:String(mine[0]) })); break; }
     case "abandonKeep": case "abandonDrop": { const keep = d.act==="abandonKeep"; abandonMatch(keep); dialog = null; screen = profilesOn() ? "home" : "setup"; render(); msg(keep ? "Stats saved to tonight's session" : "Match ended"); break; }
     case "closeSummary": dialog = null; summaryHtml = null; screen = profilesOn() ? "home" : "setup"; render(); break;
     case "resume": goOffline(); screen = "game"; render(); break;
@@ -6126,7 +6375,7 @@ app.addEventListener("click", e=>{
     case "corkGame": corkGame(d.g); break;
     case "quit": dialog = "quit"; render(); break;
     case "closeDlg": dialog = null; render(); break;
-    case "toSetup": dialog = null; screen = profilesOn() ? "home" : "setup"; stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null; render(); break;
+    case "toSetup": dialog = null; screen = profilesOn() ? "home" : "setup"; stopMyPresence("away"); playerPres = {}; seatWatch = {}; stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null; render(); break;
     case "rematch": dialog = "rematch"; render(); break;
     case "rematchGo": {
       const pv = match;

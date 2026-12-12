@@ -404,6 +404,73 @@ export function rulesSuite(name, rulesFile, projectId, extra) {
       await assertSucceeds(read(as("own"), g("intents")));
     });
 
+    test("player presence (per device): own uid only, players only, fixed shape; members read it", async () => {
+      const P = (u, d = "dev" + u) => g(`presence/p/${u}/${d}`);
+      await assertSucceeds(as("ply").ref(P("ply")).set({ st: "on", t: TS }));
+      await assertSucceeds(as("ply").ref(P("ply")).set({ st: "away", t: TS }));
+      await assertSucceeds(as("ply").ref(P("ply")).set({ st: "lost", t: TS }));            // what onDisconnect writes
+      await assertSucceeds(as("ply").ref(P("ply", "phone2")).set({ st: "on", t: TS }));     // a second device of the same account
+      await assertSucceeds(as("own").ref(P("own")).set({ st: "on", t: TS }));
+      for (const u of ["own", "ply", "spc"]) await assertSucceeds(read(as(u), g("presence/p")));
+      await assertFails(read(as("out"), g("presence/p")));
+      await assertFails(as("ply").ref(P("own")).set({ st: "on", t: TS }));                 // someone else's entry
+      await assertFails(as("own").ref(P("ply")).remove());                                // not even the owner
+      await assertFails(as("spc").ref(P("spc")).set({ st: "on", t: TS }));                 // spectators aren't players
+      await assertFails(as("out").ref(P("out")).set({ st: "on", t: TS }));                 // outsiders
+      await assertFails(as("ply").ref(P("ply")).set({ st: "gone", t: TS }));               // only on / away / lost
+      await assertFails(as("ply").ref(P("ply")).set({ st: "on", t: 1 }));                  // server time only
+      await assertFails(as("ply").ref(P("ply")).set({ st: "on", t: TS, x: 1 }));           // nothing else stored
+      await assertFails(as("ply").ref(P("ply", "x".repeat(17))).set({ st: "on", t: TS }));
+      await assertFails(as("ply").ref(g("presence/p/ply")).set("on"));
+      await assertSucceeds(as("ply").ref(P("ply")).remove());                              // leaving
+    });
+
+    test("forfeit claim against an absent scoreboard owner: adversarial", async () => {
+      const claim = (o = {}) => Object.assign({ uid: "ply", side: 1, mid: "m1", why: "away", t: TS }, o);
+      const raw = (p, v) => env.withSecurityRulesDisabled(c => c.database().ref(g(p)).set(v));
+      const ownP = st => raw("presence/p/own/devown", st);
+      const ref = (u = "ply") => as(u).ref(g("ffclaim"));
+      await raw("state/arc", { m: "m1", n: 0, h: "h" });
+      await assertFails(ref().set(claim()));                                                   // owner has no presence entry
+      await ownP({ st: "on", t: Date.now() });
+      await assertFails(ref().set(claim()));                                                   // owner here
+      await ownP({ st: "away", t: Date.now() });
+      await raw("presence/p/own/othertab", { st: "away", t: Date.now() });
+      await assertFails(ref().set(claim({ mid: "m0" })));                                      // an older match
+      await assertFails(ref().set(claim({ why: "disconnect" })));                              // reason must match: away is not lost
+      await assertFails(ref().set(claim({ side: 0 })));                                        // the owner's side
+      await assertFails(ref("ply2").set(claim({ uid: "ply2" })));                              // not holding that side
+      await assertFails(ref("spc").set(claim({ uid: "spc" })));                                // spectator
+      await assertFails(ref().set(claim({ uid: "own" })));                                     // forged uid
+      await assertFails(ref("own").set(claim({ uid: "own", side: 0 })));                       // the owner can't claim
+      await assertFails(ref().set(claim({ x: 1 })));
+      await raw("lobby/names/2", "Third");
+      await assertFails(ref().set(claim()));                                                   // 3+ sides
+      await raw("lobby/names/2", null);
+      await raw("state/phase", "over");
+      await assertFails(ref().set(claim()));                                                   // match already over
+      await raw("state/phase", "play");
+      await ownP({ st: "on", t: Date.now() });
+      await raw("presence/p/own/othertab", { st: "lost", t: Date.now() - 999999 });
+      await assertFails(ref().set(claim({ why: "disconnect" })));                              // only the device holding the owner's seat counts
+      await ownP({ st: "lost", t: Date.now() });
+      await assertFails(ref().set(claim({ why: "disconnect" })));                              // lost just now
+      await ownP({ st: "lost", t: Date.now() - 130000 });
+      await assertFails(ref().set(claim({ why: "away" })));                                    // reason must match: lost is not away
+      await assertSucceeds(ref().set(claim({ why: "disconnect" })));                           // lost 2+ minutes ago
+      await assertFails(ref().set(claim({ why: "disconnect" })));                              // create-once
+      await assertFails(ref().remove());
+      await assertSucceeds(read(as("spc"), g("ffclaim")));
+      await assertFails(read(as("out"), g("ffclaim")));
+      // the scoreboard applies it and clears it in the same update as the new state (atomic)
+      await assertSucceeds(as("own").ref(g()).update({ ffclaim: null,
+        state: { match: '{"cur":0}', arc: { m: "m1", n: 0, h: "h" }, rev: 2, by: "own", cur: 0, phase: "over", updated: TS } }));
+      { let v = 1; await env.withSecurityRulesDisabled(async c => { v = (await c.database().ref(g("ffclaim")).get()).val(); }); assert.equal(v, null); }
+      await raw("state/phase", "play");
+      await ownP({ st: "away", t: Date.now() });
+      await assertSucceeds(ref().set(claim()));                                                // stepped away: straight away
+    });
+
     if (extra) extra({ env: () => env, as, anon, read, g, C, TS });
   });
 }

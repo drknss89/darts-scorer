@@ -18,6 +18,7 @@ KEY_RE = "/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{24}$/"      # invitation keys: 24 chars
 SIDE_RE = "/^[0-7]$/"                                # up to 8 sides
 ID_RE = "/^[A-Za-z0-9_-]{1,40}$/"                    # push ids, match ids
 REV_RE = "/^[0-9]{1,9}$/"
+DEV_RE = "/^[A-Za-z0-9_-]{1,16}$/"                   # device ids (presence per device)
 
 # Provisional caps (characters). Phase 4 re-measures the V1 shape on the longest
 # allowed formats and sets each cap to 2x the measured maximum (design §C, AC B3).
@@ -203,6 +204,20 @@ def build(transitional):
                 ".validate": v2(2, "newData.hasChildren(['dev','t'])"),
                 "dev": s(16, 3), "t": now(3), "$other": other(3),
             },
+            # Player presence, per device: presence/p/{uid}/{dev}. Each seated player's device (the owner's too) marks
+            # itself "on", "away" (left the game screen on purpose) or "lost" (set by the server when its connection
+            # drops; t = that server time). Own uid only, players only; anyone may delete its own entries.
+            # Per device, so a second device of the same account never looks "lost" for the device holding the seat.
+            "p": {
+                "$uid": {
+                    "$dev": {
+                        ".write": f"auth != null && auth.uid === $uid && (!newData.exists() || {G}.child('members/' + auth.uid + '/role').val() === 'player')",
+                        ".validate": v2(4, f"$dev.matches({DEV_RE}) && newData.hasChildren(['st','t'])"),
+                        "st": s(4, 5, "(newData.val() === 'on' || newData.val() === 'away' || newData.val() === 'lost')"),
+                        "t": now(5), "$other": other(5),
+                    },
+                },
+            },
             "$other": other(2),
         },
 
@@ -298,6 +313,40 @@ def build(transitional):
             "sent": {"$flag": {
                 ".write": f"({MEMBER}) && !data.exists() && ($flag === 'u_' + auth.uid || $flag.beginsWith('g_' + auth.uid + '_'))",
                 ".validate": v2(3, "newData.val() === true")}},
+            "$other": other(2),
+        },
+
+        # A player's claim of a forfeit win when the SCOREBOARD's owner is gone (only the scoreboard writes the score,
+        # so it applies the claim, in the same update as the state it writes, when it comes back). Allowed only:
+        # - for the current match (mid = state/arc/m) while it is being played, in a 2-side game (lobby names 0 and 1 only);
+        # - by a player holding one side while the owner holds the other (claims/(1-side));
+        # - when the owner's device holding that seat says so: why "away" = its presence is "away";
+        #   why "disconnect" = its presence is "lost" since at least 2 minutes (server time).
+        # Create-once; only the owner removes it.
+        "ffclaim": {
+            ".read": f"({MEMBER}) || ({OWNER_OLD})",
+            ".write": (
+                f"(({owner_new(1)}) && !newData.exists())"
+                f" || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid"
+                f" && {G}.child('members/' + auth.uid + '/role').val() === 'player'"
+                f" && root.child('games/' + $code).child('meta/owner').val() !== auth.uid"
+                f" && newData.child('mid').val() === {G}.child('state/arc/m').val()"
+                f" && {G}.child('state/phase').val() === 'play'"
+                f" && {G}.child('lobby/names/1').exists() && !{G}.child('lobby/names/2').exists()"
+                f" && (newData.child('side').val() === 0 || newData.child('side').val() === 1)"
+                f" && {G}.child('claims/' + newData.child('side').val() + '/uid').val() === auth.uid"
+                f" && {G}.child('claims/' + (1 - newData.child('side').val()) + '/uid').val() === root.child('games/' + $code).child('meta/owner').val()"
+                f" && ((newData.child('why').val() === 'away'"
+                f" && {G}.child('presence/p/' + root.child('games/' + $code).child('meta/owner').val() + '/' + {G}.child('claims/' + (1 - newData.child('side').val()) + '/dev').val() + '/st').val() === 'away')"
+                f" || (newData.child('why').val() === 'disconnect'"
+                f" && {G}.child('presence/p/' + root.child('games/' + $code).child('meta/owner').val() + '/' + {G}.child('claims/' + (1 - newData.child('side').val()) + '/dev').val() + '/st').val() === 'lost'"
+                f" && now - {G}.child('presence/p/' + root.child('games/' + $code).child('meta/owner').val() + '/' + {G}.child('claims/' + (1 - newData.child('side').val()) + '/dev').val() + '/t').val() >= 120000)))"),
+            ".validate": v2(1, "newData.hasChildren(['uid','side','mid','why','t'])"),
+            "uid": s(128, 2),
+            "side": intin(2, 0, 1),
+            "mid": s(40, 2, f"newData.val().matches({ID_RE})"),
+            "why": s(10, 2, "(newData.val() === 'away' || newData.val() === 'disconnect')"),
+            "t": now(2),
             "$other": other(2),
         },
 
