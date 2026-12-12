@@ -246,6 +246,8 @@ def run(br):
     again_seat(br)
     resume(br)
     lifecycle(br)
+    attach(br)
+    again_cap(br)
     reliability(br)
     old_rules(br)
     live_rules(br)
@@ -436,9 +438,10 @@ def again(br):
     ok(G, "…its seat, presence and way back are gone, no online card", P.admin("GET", f"games/{code}/claims/1", NS) is None and B.E("localStorage.getItem('dartsScorer.online')") is None and not B.pg.locator('[data-act="rejoin"]').count())
     ok(G, "…the host is told it left and the rematch doesn't start", P.until(lambda: "Ben Player left the game" in ovtext(O), 8) and O.E("!!match.over"), ovtext(O))
 
-def join_seat(br, O, code, label, email, name, seat):
+def join_seat(br, O, code, label, email, name, seat, pre=None):
     """another account joins the room and takes a free seat"""
     C = P.Dev(br, label).open().auth(email, name); DEVS.append(C)
+    if pre: C.E(pre)
     C.click(".home-online"); C.pg.fill("#joincode", code); C.click('[data-act="join"]'); P.until(lambda: C.E("dialog") == "join", 8)
     C.click('[data-act="confirmJoin"]'); P.until(lambda: O.pg.locator(".reqbar").count(), 8)
     O.E(f"answerRequest({C.E('user.uid')!r}, true, false)")    # (the end-of-match screen covers the request bar)
@@ -551,6 +554,95 @@ def lifecycle(br):
     P.set_rules(NS, "final") if False else P.admin("PUT", ".settings/rules", NS, open(os.path.join(P.ROOT, "rules", "database.rules.final.json"), "rb").read())
     B.click('[data-act="rejoin"]')
     ok(G, "…the next game tries the flag again (the fallback didn't stick)", P.until(lambda: (pres() or {}).get("st") == "on" and pres().get("hb") is True, 10), pres())
+
+SLOW = """(()=>{const R=firebase.database.Reference.prototype, F=%r; if(!window['_o'+F]) window['_o'+F]=R[F]; window['slow'+F]=new RegExp(%s); window['ms'+F]=%d; window['hits'+F]=0;
+  R[F]=function(){ const r=this, a=arguments, o=window['_o'+F]; if(window['slow'+F] && window['slow'+F].test(r.toString())){ window['hits'+F]++; return new Promise(res=>setTimeout(res, window['ms'+F])).then(()=>o.apply(r, a)); } return o.apply(r, a); };})()"""
+
+def attach(br):
+    """every wait inside a rejoin is checked against the exact attachment and account before anything changes"""
+    O, B, code, buid = setup(br, tag="16")
+    ouid = O.E("user.uid")
+    # 1. seat transfer (same account, new device) slow, account switched meanwhile: nothing changed for the new account
+    X = P.Dev(br, "X16").open().auth("player16@example.com"); DEVS.append(X)
+    X.E(SLOW % ("update", json.dumps(f"/{code}$"), 3000))
+    X.E(f"(rejoinCode({code!r}), 1)"); P.until(lambda: X.E("window.hitsupdate") == 1, 10)
+    X.pg.evaluate("()=>T(`firebase.auth().signOut().then(()=>firebase.auth().signInWithEmailAndPassword('owner16@example.com','test-pass-123'))`)")
+    time.sleep(4)
+    ok(G, "slow seat transfer, account switched meanwhile: not attached, no seats recorded for the new account",
+       X.E("!online") and X.E("JSON.stringify(remoteClaims)") == "{}" and X.E("user && user.uid") == ouid, (X.E("online && online.code"), X.E("JSON.stringify(remoteClaims)")))
+    X.E("window.slowupdate=null")
+    # 2. same room, new attachment while an older rejoin waits: the older one never detaches it
+    X.pg.evaluate("()=>T(`firebase.auth().signOut().then(()=>firebase.auth().signInWithEmailAndPassword('player16@example.com','test-pass-123'))`)"); P.until(lambda: X.E("!!user && !!account && user.uid") == buid, 10)
+    X.E(SLOW % ("get", json.dumps(f"/{code}/prompts/"), 3000))
+    X.E(f"(rejoinCode({code!r}), 1)"); P.until(lambda: X.E("window.hitsget") >= 1, 10)
+    X.E("window.slowget=null")
+    X.E(f"(()=>{{ const o=online; goOffline(); enterGame({code!r}, 'player'); }})()"); P.until(lambda: X.E("!!online && online.code") == code and X.E("screen") == "game", 10)
+    lg = X.E("listenGen"); att = X.E("window._att = online, 1")
+    time.sleep(4)
+    ok(G, "same room re-entered while an older rejoin waited: the new attachment stays (not detached, still listening)",
+       X.E("online===window._att") and X.E("listenGen") == lg and X.E("screen") == "game", (X.E("online && online.code"), X.E("listenGen"), lg))
+    # 3. slow scoreboard restore, account switched meanwhile: no undo history or questions restored, not attached
+    O.E("dialog='quit'; render()"); O.click('.ov [data-act="toSetup"]'); P.until(lambda: O.E("screen") == "home", 6)
+    O.E(SLOW % ("get", json.dumps(f"/{code}/undo"), 3000))
+    O.E(f"(rejoinCode({code!r}), 1)"); P.until(lambda: O.E("window.hitsget") >= 1, 10)
+    O.pg.evaluate("()=>T(`firebase.auth().signOut().then(()=>firebase.auth().signInWithEmailAndPassword('player16@example.com','test-pass-123'))`)")
+    time.sleep(4)
+    ok(G, "slow scoreboard restore, account switched meanwhile: nothing restored, not attached",
+       O.E("!online") and O.E("!hist || !hist.o") and O.E("user && user.uid") == buid, (O.E("online && online.code"), O.E("JSON.stringify(hist && hist.o ? 'restored' : null)")))
+    O.E("window.slowget=null")
+    # 4. slow guest prompt restore, then the attachment changes: no question reopened on the new one
+    X.E("dialog='quit'; render()"); X.click('.ov [data-act="toSetup"]'); P.until(lambda: X.E("screen") == "home", 6)
+    X.E(SLOW % ("get", json.dumps(f"/{code}/prompts/"), 3000))
+    X.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:{buid!r}}}))")
+    X.E(f"(rejoinCode({code!r}), 1)"); P.until(lambda: X.E("window.hitsget") >= 1, 10)
+    X.pg.evaluate("()=>T(`firebase.auth().signOut().then(()=>firebase.auth().signInWithEmailAndPassword('owner16@example.com','test-pass-123'))`)")
+    time.sleep(4)
+    ok(G, "slow prompt restore, account switched meanwhile: the attempt detaches only itself, nothing reopened",
+       X.E("!online") and X.E("!pending && !ddAsk && !coAsk"), (X.E("online && online.code"),))
+    X.E("window.slowget=null")
+    # 5. Resume online match while signing in as someone else: the tap is dropped
+    X.pg.evaluate("()=>T(`firebase.auth().signOut().then(()=>firebase.auth().signInWithEmailAndPassword('player16@example.com','test-pass-123'))`)"); P.until(lambda: X.E("!!user && !!account && user.uid") == buid, 10)
+    X.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:{code!r}, v:2, uid:{buid!r}}}))")
+    X.E("window._fi=fbInit; fbInit=()=>new Promise(r=>setTimeout(r, 2500)).then(()=>window._fi())")
+    X.E("(rejoinOnline(), 1)"); time.sleep(0.3)
+    X.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('owner16@example.com','test-pass-123')`)"); time.sleep(4)
+    ok(G, "account changed while connecting for Resume online match: nothing rejoined", X.E("!online"), X.E("online && online.code"))
+    X.E("fbInit=window._fi")
+    # 6. a stopped rejoin of another game leaves the room in play following its own blocks
+    ok(G, "the room in play still follows its own turn-log blocks", B.E("!arcRef || arcRef._code===online.code"))
+
+def again_cap(br):
+    """a newcomer whose first check-in hasn't arrived is waited for; a known older app isn't"""
+    O, B, code, buid = setup(br, tag="17")
+    O.E("forfeitSide(1,'forfeit')"); P.until(lambda: B.pg.locator('.ov [data-act="again"]').is_visible(), 10)
+    O.click('[data-act="rematch"]'); O.click('.ov [data-act="rematchGo"][data-ft="0"]')
+    P.until(lambda: "Ola Owner wants a rematch" in ovtext(B), 8)
+    B.E(f"gref({code!r},'claims/1').remove()"); P.until(lambda: P.admin("GET", f"games/{code}/claims/1", NS) is None, 8)
+    O.E("CAP_WAIT=600000")
+    # Dee's first check-in is held back 8 s
+    D = join_seat(br, O, code, "D17", "dee17@example.com", "Dee Fourth", 1, pre=SLOW % ("set", json.dumps("/presence/p/"), 8000))
+    duid = D.E("user.uid")
+    time.sleep(2)
+    ok(G, "replacement before its first check-in: still waiting (capability unknown), no rematch",
+       O.E("!!match.over") and "to say yes" in ovtext(O) and O.E(f"match.over.againNeed.some(x=>x.u==={duid!r})") and not P.admin("GET", f"games/{code}/presence/p/{duid}", NS), (ovtext(O), O.E("JSON.stringify(match.over.againNeed)")))
+    ok(G, "…once it checks in, it is asked", P.until(lambda: D.pg.locator('.ov [data-act="again"]').is_visible() and (P.admin("GET", f"games/{code}/presence/p/{duid}", NS) or {}), 15) and O.E("!!match.over"), ovtext(D))
+    D.click('.ov [data-act="again"]')
+    ok(G, "…says yes: the rematch starts", P.until(lambda: O.E("!match.over") and D.E("!match.over"), 10))
+    # a known older app (presence without hb) taking the seat: not waited for
+    O.E("forfeitSide(1,'forfeit')"); P.until(lambda: D.E("!!(match.over && match.over.type==='match')"), 10)
+    ddev = D.pg.evaluate("()=>localStorage.getItem('dartsScorer.device')")
+    D.E("stopMyPresence('remove'); window.slowset=null; myPresRef=null")
+    D.E("(()=>{const R=firebase.database.Reference.prototype, o=window._oset||R.set; R.set=function(v){ if(/presence\/p\//.test(this.toString())) return Promise.resolve(); return o.apply(this, arguments); };})()")   # behave like an older app from now on
+    P.admin("PUT", f"games/{code}/presence/p/{duid}/{ddev}", NS, json.dumps({"st": "on", "t": int(time.time()*1000)}).encode()); time.sleep(1)
+    O.click('[data-act="rematch"]'); O.click('.ov [data-act="rematchGo"][data-ft="0"]')
+    ok(G, "a known older app in the seat (presence without hb): the rematch starts at once", P.until(lambda: O.E("!match.over"), 8), ovtext(O))
+    # an app without presence at all: waited for only CAP_WAIT, then treated as older
+    O.E("forfeitSide(1,'forfeit')"); P.until(lambda: D.E("!!(match.over && match.over.type==='match')"), 10)
+    P.admin("DELETE", f"games/{code}/presence/p/{duid}", NS); O.E("for(const k in capSeen) delete capSeen[k]; CAP_WAIT=6000"); time.sleep(1)
+    O.click('[data-act="rematch"]'); O.click('.ov [data-act="rematchGo"][data-ft="0"]')
+    time.sleep(2)
+    ok(G, "no check-in at all: waits at first", O.E("!!match.over"), ovtext(O))
+    ok(G, "…then, after the wait, treats it as an older app and starts", P.until(lambda: O.E("!match.over"), 15), ovtext(O))
 
 def resume(br):
     """the way back into an online game belongs to one game and one account"""
