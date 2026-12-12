@@ -5,7 +5,7 @@
 > incident-1 correction P1-P5 on `proposal/infra-automation`. **The change to review for `main` is the
 > incremental `c1/C1.1-review.diff` (base `17943c7`, 12 files: 10 modified, 2 added).** `C1-review.diff` below is
 > kept as the cumulative full-file snapshot against the original base and is updated to the same content.
-> `c1/C1.1-review.diff` sha256 `0d45354f37e20540a0175282aea30772ec5edcec3fcd7a16e323821dcfc026d1`.
+> `c1/C1.1-review.diff` sha256 `2f7d2c4858bbfaed16c24335d69feb8b70d8e02c4cf408d7c5fd8816c38827fd`.
 
 **Purpose:** everything a reviewer needs to decide on C1, the PR that would add the credential-free emulator CI files to `main`.
 
@@ -21,14 +21,14 @@
 
 ## 1. What C1 would change
 - **Base:** `main` @ `9ce2bc5d71baef48bd255a8602c17cb8d9090172`. Re-checked 2026-12-08: still the head, and the diff applies cleanly (`git apply --check`).
-- **Diff:** `proposals/infra/c1/C1-review.diff`, sha256 `410c206804be98f070349f184af861bc562016ad93637d6cc4576a9dc788002a`.
+- **Diff:** `proposals/infra/c1/C1-review.diff`, sha256 `f7fb6f5367e7d5aec56f8e9f1d9365e3e29775d6bfba2fff5f60faa8709cb8cd`.
 - **Size:** 18 new files, 0 modified, 0 deleted (cumulative snapshot; C1 as merged had 16).
 - **Source:** the files come from `proposal/infra-automation` at the commit reported with this version (revision 30; the proposal files in this table).
 
 | Path on `main` | Proposal source (`proposals/infra/`) | sha256 |
 |---|---|---|
 | `.github/ci-tests/targets.json` | `ci-tests/targets.json` | `b61cfd654ec396ae2c4e69572769a311cba7c0fb1130dd0496a1a34ddab9378f` |
-| `.github/ci/ci_isolation_check.py` | `ci/ci_isolation_check.py` | `a86666f9bef63a2129c7300a92efba8f1aeca6d4e885c346e39eb6dd78414a00` |
+| `.github/ci/ci_isolation_check.py` | `ci/ci_isolation_check.py` | `05022eabcd30241d34846cd68e28da21d91acd1fd48e825264fde8a25d7bd8f3` |
 | `.github/ci/ci_lib.sh` | `ci/ci_lib.sh` | `1cd4a4b467e29bc43c3fd3125bd88f85ec3b20ce6a3eb8acb8b48c9f24017c51` |
 | `.github/ci/ci_run.sh` | `ci/ci_run.sh` | `e2eb9975f4b9c74d24de4d2957669eb88ae79c1247ea445187890c0eec7ebf16` |
 | `.github/ci/ci_sandbox.sh` | `ci/ci_sandbox.sh` | `e3d1c16ef16b53dcd418bbe60728a7f90a46fd7c65b71883ee3dba8f5ee0a71f` |
@@ -41,7 +41,7 @@
 | `.github/ci/fetch_binaries.py` | `ci/fetch_binaries.py` | `468b77a8ad0295484d00624b41467abc6fc3647edfed3c05273d3f482e982d09` |
 | `.github/ci/lockfile_review.py` | `inspect/lockfile_review.py` | `b3563443d39c48850c3f3c7990d82ae4fc3272ef7335416b8a6b9459529ffa97` |
 | `.github/ci/netns_lo_up.py` | `ci/netns_lo_up.py` | `0cac8ac7970875eac5c77dd94b332806d3eb7cc74cd6087db915bdf8253a3867` |
-| `.github/ci/sandbox_fs.py` | `ci/sandbox_fs.py` | `9c9cda32c23a49e9323c61441b760b88dd74703383c4b0e22754dcf28d8dc698` |
+| `.github/ci/sandbox_fs.py` | `ci/sandbox_fs.py` | `586c5405a0c2d0fb46fb911b9780e844342008af50dbf55a0514d52953b607cc` |
 | `.github/ci/trusted_path.py` | `ci/trusted_path.py` | `181d567dc98af472c0049b72522e16d498718af29758404c947c0e9ab61ab432` |
 | `.github/workflows/emulator-deps-prepare.yml` | `workflows/ci-tests/emulator-deps-prepare.yml` | `2b8a30772136e57d1814d27904fcc7ce642342b1da4766d1dba290cdbfb7ca20` |
 | `.github/workflows/emulator-tests.yml` | `workflows/ci-tests/emulator-tests.yml` | `30e2027a95d8aae450259b86dbe2f0c2bef12d0a897aa3b77edf9da78113685c` |

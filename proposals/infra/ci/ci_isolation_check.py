@@ -223,7 +223,11 @@ def _userns_child():
 
 def _userns(fork=os.fork, waitpid=os.waitpid):
     pid = fork()
-    if pid == 0: _userns_child()
+    if pid == 0:
+        # C1.1 R3 (D1): the child never returns into the parent's code. _userns_child() always ends in os._exit();
+        # any other exception (e.g. AttributeError without os.unshare, a ctypes error) ends here as inconclusive (2).
+        try: _userns_child()
+        finally: os._exit(2)
     _, st = waitpid(pid, 0)
     return os.waitstatus_to_exitcode(st)
 
@@ -234,10 +238,11 @@ def _alias():
     except OSError: return None
     return _create("/proc/1/root/tmp") is None
 
-def check_readonly(r, home, offline, mountinfo=None, create=_create, remount=_remount_root, userns=_userns, alias=_alias):
+def check_readonly(r, home, offline, mountinfo=None, create=_create, remount=_remount_root, userns=_userns, alias=_alias, visible=SF.visible_mounts):
     try: text = mountinfo if mountinfo is not None else open("/proc/self/mountinfo").read()
     except OSError: r.add("UNVERIFIED", "I15 mount table could not be read"); return
-    try: probs = SF.check(SF.parse_mountinfo(text), "offline" if offline else "online", home)
+    mode = "offline" if offline else "online"
+    try: probs = SF.check(SF.parse_mountinfo(text), mode, home, visible(sorted(SF.expected_writable(mode, home)) + ["/"]))
     except ValueError: r.add("UNVERIFIED", "I15 mount table malformed"); return
     if probs: r.add("FAIL", "I15 only the allowlisted mounts are writable (%d problem(s))" % len(probs))
     else: r.add("PASS", "I15 only the allowlisted mounts are writable")

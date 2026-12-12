@@ -630,15 +630,47 @@ MI_GOOD = """22 1 8:1 / / ro,relatime - ext4 /dev/root rw
 29 22 8:1 /home/darts-test /home/darts-test rw,nosuid,nodev - ext4 /dev/root rw
 30 22 0:11 / /opt\\040x ro - tmpfs tmpfs rw
 """
+def vis_last(text):
+    """Fixture helper: the visible mount id per path when no mount was moved (stacked mounts are created later)."""
+    v = {}
+    for r in SF.parse_mountinfo(text): v[r[0]] = r[5]
+    return v
 class SandboxFs(unittest.TestCase):
-    """C1.1 P4: the mount table must be read-only except exactly the allowlist; propagation private."""
+    """C1.1 P4 + R3 D2: every writable entry (visible or hidden) is allowlisted; the visible mount is identified by id."""
     def rows(self, t): return SF.parse_mountinfo(t)
+    def chk(self, t, mode="online", visible=None): return SF.check(self.rows(t), mode, "/home/darts-test", vis_last(t) if visible is None else visible)
     def test_good(self):
-        self.assertEqual(SF.check(self.rows(MI_GOOD), "online", "/home/darts-test"), [])
+        self.assertEqual(self.chk(MI_GOOD), [])
         self.assertIn("/opt x", [r[0] for r in self.rows(MI_GOOD)], "octal escapes in mount points decoded")
         off = MI_GOOD + "31 22 0:12 / /run rw,nosuid,nodev - tmpfs tmpfs rw\n"
-        self.assertEqual(SF.check(self.rows(off), "offline", "/home/darts-test"), [])
-        self.assertTrue(SF.check(self.rows(off), "online", "/home/darts-test"), "/run writable only offline")
+        self.assertEqual(self.chk(off, "offline"), [])
+        self.assertTrue(self.chk(off, "online"), "/run writable only offline")
+    def test_normal_construction_stacked_ro_under_allowlist(self):
+        """R3 regression (normal construction): the original /tmp made read-only, the fresh tmpfs stacked on top."""
+        t = MI_GOOD.replace("27 22 0:9 / /tmp rw,nosuid,nodev - tmpfs tmpfs rw\n", "27 22 8:1 /tmp /tmp ro,relatime - ext4 /dev/root rw\n50 27 0:9 / /tmp rw,nosuid,nodev - tmpfs tmpfs rw\n")
+        self.assertEqual(self.chk(t), [])
+    def test_hidden_or_moved_writable_mounts(self):
+        """R3 D2 regressions: a writable entry is a problem whether visible, stacked under another, or moved."""
+        hidden = MI_GOOD + "42 22 0:21 / /usr/local/bin rw - tmpfs tmpfs rw\n43 22 0:22 / /usr/local/bin ro - tmpfs tmpfs rw\n"
+        self.assertIn("writable mount outside the allowlist", self.chk(hidden), "hidden (stacked-under) writable mount outside the allowlist")
+        # mount --move: the writable mount keeps its OLDER id and is listed first, yet it is the one the kernel resolves
+        moved = MI_GOOD + "85 22 0:30 / /srv/x rw - ext4 /dev/sdb rw\n87 22 0:31 / /srv/x ro - tmpfs tmpfs rw\n"
+        self.assertIn("writable mount outside the allowlist", self.chk(moved, visible=dict(vis_last(moved), **{"/srv/x": "85"})))
+        # moved mount AT an allowlisted path: last entry is the good tmpfs, but the kernel resolves the older ext4 one
+        mt = MI_GOOD.replace("27 22 0:9 / /tmp rw,nosuid,nodev - tmpfs tmpfs rw\n", "60 22 8:1 /var/x /tmp rw - ext4 /dev/root rw\n27 22 0:9 / /tmp rw,nosuid,nodev - tmpfs tmpfs rw\n")
+        self.assertTrue(self.chk(mt, visible=dict(vis_last(mt), **{"/tmp": "60"})), "visible /tmp identified by id, not by order")
+        self.assertIn("unexpected writable mount at an allowlisted path", self.chk(mt), "a hidden non-tmpfs writable entry at /tmp is refused too")
+        # visibility unknown -> fail closed
+        self.assertIn("visible mount could not be identified", self.chk(MI_GOOD, visible={}))
+        v = vis_last(MI_GOOD); v["/tmp"] = "29"
+        self.assertIn("visible mount could not be identified", self.chk(MI_GOOD, visible=v), "an id that belongs to another path")
+        ro_root_hidden_rw = MI_GOOD + "70 1 8:1 / / rw - ext4 /dev/root rw\n"
+        self.assertIn("writable mount outside the allowlist", self.chk(ro_root_hidden_rw, visible=dict(vis_last(MI_GOOD))))
+    def test_visible_mounts_real(self):
+        v = SF.visible_mounts(["/", "/proc", "/nonexistent-path-for-test"])
+        ids = {r[0]: r[5] for r in SF.parse_mountinfo(open("/proc/self/mountinfo").read())}
+        self.assertIn("/", v); self.assertNotIn("/nonexistent-path-for-test", v)
+        self.assertIn(v["/proc"], [r[5] for r in SF.parse_mountinfo(open("/proc/self/mountinfo").read()) if r[0] == "/proc"])
     def test_bad(self):
         cases = {"nested writable mount": MI_GOOD + "40 22 0:20 / /usr/local/bin rw - tmpfs tmpfs rw\n",
                  "writable mount under the home bind's parent": MI_GOOD + "41 22 8:1 /home /home rw - ext4 /dev/root rw\n",
@@ -650,9 +682,7 @@ class SandboxFs(unittest.TestCase):
                  "home bound from elsewhere": MI_GOOD.replace("8:1 /home/darts-test /home/darts-test", "8:1 /usr/local /home/darts-test"),
                  "proc replaced": MI_GOOD.replace("- proc proc", "- tmpfs tmpfs")}
         for why, t in cases.items():
-            self.assertTrue(SF.check(self.rows(t), "online", "/home/darts-test"), why)
-        self.assertEqual(SF.check(self.rows(MI_GOOD + "42 22 0:21 / /usr/local/bin rw - tmpfs tmpfs rw\n42 22 0:22 / /usr/local/bin ro - tmpfs tmpfs rw\n"), "online", "/home/darts-test"),
-                         [], "only the visible (last) mount at a mount point counts")
+            self.assertTrue(self.chk(t), why)
         with self.assertRaises(ValueError): SF.parse_mountinfo("garbage line without separator")
     def test_refusals(self):
         self.assertFalse(SF.own_mount_ns(str(os.stat("/proc/self/ns/mnt").st_ino)), "same namespace as the caller: refused")
@@ -670,6 +700,7 @@ class ReadOnlyCheck(unittest.TestCase):
     def run_(self, **kw):
         r = IC.R(); a = dict(mountinfo=MI_GOOD, create=lambda d: errno.EROFS if d not in ("/tmp", "/var/tmp", "/dev/shm", "/home/darts-test") else None,
                              remount=lambda: errno.EPERM, userns=lambda: 0, alias=lambda: False); a.update(kw)
+        if "visible" not in a: a["visible"] = lambda paths, _t=a["mountinfo"]: (vis_last(_t) if "-" in _t else {})
         with mock.patch.object(IC.os.path, "isdir", return_value=True): IC.check_readonly(r, "/home/darts-test", False, **a)
         return r.rows
     def test_all_pass(self):
@@ -686,6 +717,19 @@ class ReadOnlyCheck(unittest.TestCase):
         self.assertTrue(has(self.run_(userns=lambda: 2), "UNVERIFIED", "locked against new user namespaces"))
         self.assertTrue(has(self.run_(alias=lambda: True), "FAIL", "writable alias")); self.assertTrue(has(self.run_(alias=lambda: None), "UNVERIFIED", "writable alias"))
         self.assertTrue(has(self.run_(mountinfo="garbage"), "UNVERIFIED", "mount table malformed"))
+    def test_userns_child_never_continues(self):
+        """R3 D1 regression: an unexpected exception in the forked child ends it as inconclusive (2); only the parent returns."""
+        if not hasattr(os, "fork"): self.skipTest("no fork")
+        rfd, wfd = os.pipe()
+        parent = os.getpid()
+        def boom(): raise RuntimeError("unexpected")
+        with mock.patch.object(IC, "_userns_child", boom):
+            rc = IC._userns()
+            os.write(wfd, b"%d\n" % os.getpid())
+            if os.getpid() != parent: os._exit(99)          # only reached if the child continued (the old defect)
+        os.close(wfd); seen = os.read(rfd, 4096).decode().split(); os.close(rfd)
+        self.assertEqual(rc, 2, "unexpected exception -> inconclusive")
+        self.assertEqual(seen, [str(parent)], "the child never continued into the parent's code")
     def test_required_in_both_modes(self):
         d = tempfile.mkdtemp(); p = os.path.join(d, "iso.json"); json.dump({"runner_uid": 1001, "deny": ["/x"], "trees": ["/y"]}, open(p, "w"))
         names = ["check_env", "check_identity", "check_processes", "check_denied", "check_docker", "check_cred_files", "check_trees", "check_trusted", "check_offline", "check_sinkhole", "check_metadata"]

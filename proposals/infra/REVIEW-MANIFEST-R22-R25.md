@@ -34,10 +34,10 @@
 | `ci/ci_run.sh` | `c57ecdaa9dd9935511782e6293407a162b56a698` | 104 | only path for sandbox commands: drop, offline namespace, in-namespace pre-check, limits, traps, cleanup markers (via ci_lib.sh, R26), public-output filter | 24-26 |
 | `ci/ci_lib.sh` | `dce112e70c985a536fc0815d65fb86a1972400c0` | 37 | three-way process state (pgrep 0/1/other), kill_and_verify, cleanup_marker | 26 |
 | `ci/ci_sandbox.sh` | `e7371fe95eb035f4d472b6860bcb515e6ab3041f` | 84 | root setup: sandbox user, runner home closed, sinkhole, metadata reject, /opt/darts-ci, isolation.json | 23-25 |
-| `ci/ci_isolation_check.py` | `92b1be6fcbee2e17fd47fc34120f584e50ef4cef` | 348 | isolation assertions I1-I14 (online/offline, --config) | 23-25 |
+| `ci/ci_isolation_check.py` | `4d47c3fce37d9e9da2446851fc155305f171c255` | 353 | isolation assertions I1-I14 (online/offline, --config) | 23-25 |
 | `ci/trusted_path.py` | `9ba47b412cbe3985fc19a87f9566424823d99cc6` | 67 | root-owned, non-writable, no-symlink verification of the tool tree and ancestors | 24 |
 | `ci/exec_trust.py` | `6fbb1b46337c07f414d3ecbc124822962a4e0559` | 197 | C1.1: root execution closure (symlink chains, loader, libraries, Python -I -S stdlib) | C1.1 |
-| `ci/sandbox_fs.py` | `a868470ca3fb7bcacb371b24425daab4f19c48ce` | 125 | C1.1: read-only system view for every sandbox step (mount_setattr AT_RECURSIVE, allowlist, mountinfo check) | C1.1 |
+| `ci/sandbox_fs.py` | `484274a9a279595ecb757086e241795530759f77` | 153 | C1.1: read-only system view for every sandbox step (mount_setattr AT_RECURSIVE, allowlist, mountinfo check) | C1.1 |
 | `ci/netns_lo_up.py` | `6e0cc61f29c3946dfe2266272fa37aeaa2ccd107` | 7 | loopback up inside the new network namespace | 24 |
 | `ci/cleanup_verify.py` | `5d207c2ed5b8683e49d32360c50e99ff190cd91b` | 78 | no sandbox process (positively observed; pgrep/pkill errors = NOT VERIFIED, R26) + every started step has a verified cleanup marker | 25-26 |
 | `ci/fetch_binaries.py` | `ba5699a5f863bee0e1900301db452ef7af19300f` | 330 | reviewed sha256/size + provenance before download; every redirect hop validated before connecting (R26); Chromium origin-vs-CDN comparison (R27); safe unzip | 24-27 |
@@ -52,9 +52,9 @@
 | `workflows/main/env-verify.yml` | `fc99e28873c6a097d3450488201a78ba786761b8` | 65 | dispatch-only verifier workflow (I4 content) | 22 |
 | `workflows/main/deploy-monitor.yml` | `1c98761d1acb5741916231403d5cc036d86e8501` | 34 | dispatch-only monitor (I4 content) | 22 |
 | `workflows/activation/schedules.diff` | `4652c0877ca5608fc80baa6a80be24fa6f3581c9` | 30 | two-key schedule activation (separate PR, not authorized) | 22 |
-| `c1/C1-REVIEW.md` | `93b2fbbdc4ed0df88987fd6d94830959def3131c` | 130 | C1 review materials: file table with sha256, gate, draft PR text, checklist, merge checks, E1/E2 conditions | 27 |
-| `c1/C1-review.diff` | `d87892316d6037db9b53c4c76845313fbddb9524` | 2559 | C1 placement diff against main 9ce2bc5 (review only) | 25 |
-| `tests/test_ci_tests.py` | `b12dd4b0af42585f6c2162dd0ac451f485478b8e` | 1516 | CI static + adversarial tests (113) | 23-25 |
+| `c1/C1-REVIEW.md` | `f03337acc5676ae2438f9d9dffb1caf08f72a60e` | 130 | C1 review materials: file table with sha256, gate, draft PR text, checklist, merge checks, E1/E2 conditions | 27 |
+| `c1/C1-review.diff` | `e6e3e3a4b4ed01c8fbc05fd2fe5052cd13f08d30` | 2592 | C1 placement diff against main 9ce2bc5 (review only) | 25 |
+| `tests/test_ci_tests.py` | `50913746b15d78d2ce95e5b9e51f737caf90d5f3` | 1560 | CI static + adversarial tests (117) | 23-25 |
 | `tests/integration_ci_run.sh` | `76938628c4d99078f6cb31c95c5549a3d00d8aef` | 194 | opt-in local integration (root, throwaway container): 11 scenarios | 25 |
 | `tests/test_owner_r22.py` | `b0ef992f8c6a12d4bf4ec1180b16db78e380ffe0` | 117 | option B runner tests (15) | 22-23 |
 | `tests/test_lockfile.py` | `eb8f21bb2f85bda872b680a984269111ea1f048d` | 76 | lockfile tests (8) | 21-23 |
