@@ -1751,7 +1751,8 @@ function applyEvent(e){
 const isUndoEv = e => e.act==="undo" || (e.act==="back" && !entry);
 /* a guest phone has no local history: the scoreboard undoes the last action this phone made */
 const madeLastMove = () => !!match && (match.by===deviceId || (!!user && !!match.byu && match.byu===user.uid));
-const canUndo = () => hist.length>0 || (!!online && !online.host && madeLastMove() && myRole!=="spectator");
+/* online, the undo button (host or guest) is live only for the device/account that made the last move, so it never offers an undo the scoreboard will refuse */
+const canUndo = () => !online ? hist.length>0 : (myRole!=="spectator" && madeLastMove() && (!online.host || hist.length>0));
 /* ---- guest side ---- */
 let gBuf = [], gOut = [], gSide = null, hostLatest = null, gWatch = null;
 /* gSent: this phone's typing/questions as the scoreboard holds them after our last move ({side:"*"} = any player: a new game).

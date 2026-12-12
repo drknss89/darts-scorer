@@ -190,6 +190,9 @@ def part_a(br, ns):
     for dev, sc in ((A, "100"), (B, "140"), (Ev, "60")):
         until(lambda: dev.E("isMyTurn()"), 8); dev.click(f'[data-score="{sc}"]'); until(lambda: rev() == r0 + len(revs) + 1, 8); revs.append(rev())
     ok(G, "each scoring visit = exactly one revision (no duplicates, no gaps)", revs == [r0 + 1, r0 + 2, r0 + 3], (r0, revs))
+    undo_on = lambda d: d.pg.locator('.ib[data-act="undo"]').first.is_enabled()
+    ok(G, "undo button live only on the device that made the last move (the scoreboard included)",
+       until(lambda: undo_on(Ev) and not undo_on(A) and not undo_on(B), 6), [undo_on(d) for d in (A, B, Ev)])
     same = until(lambda: all(d.E("JSON.stringify(match.leg.p.map(p=>p.score))") == A.E("JSON.stringify(match.leg.p.map(p=>p.score))") for d in (B, Ev, F)), 8)
     ok(G, "every phone shows the same scores as the scoreboard", same and A.E("JSON.stringify(match.leg.p.map(p=>p.score))") == "[401,361,441]", A.E("JSON.stringify(match.leg.p.map(p=>p.score))"))
     B.pg.click('[data-score="100"]', force=True); time.sleep(0.6)
@@ -212,6 +215,8 @@ def part_a(br, ns):
        until(lambda: (admin("GET", f"games/{code}/presence/host", ns) or {}).get("dev") == a2dev and A.E("online && online.host") is False, 10))
     r1 = rev(); A2.click('[data-score="45"]'); time.sleep(0.8)
     ok(G, "new scoreboard scores; guests follow", rev() == r1 + 1 and until(lambda: B.E("match.leg.p.map(p=>p.score).join()") == A2.E("match.leg.p.map(p=>p.score).join()"), 6))
+    ok(G, "the scoreboard's own last move: its undo button is live, the guest's is not",
+       until(lambda: undo_on(A2) and not undo_on(B), 6), [undo_on(d) for d in (A2, B)])
     cur = rev()
     # Phase 4B replaced stateDoc() with stateWrites(rev). A harness error (ReferenceError/TypeError) must FAIL this
     # check, never count as a rejection: only a permission error from the rules proves the stale write was refused.
