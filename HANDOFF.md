@@ -338,3 +338,7 @@ Owner defines c-log = check communication log. Claude #27 7655727330, PR34 exact
 
 ## 2026-12-12 — Owner authorization: PR #34 SECURITY only
 Owner explicit chat approval: “A&P — Approve PR #34 at e0643d7 for SECURITY-only deployment, subject to the documented preflight, verification and rollback requirements. No production, staging or infrastructure activation authorized.” Exact head e0643d7b972de6dcfb18fbe1ca61e991a3d6736a and base a4a47b2a1cadd0ae0b0a69d1b1a1d22b6d674886 rechecked open mergeable=true. Claude authorized to execute documented preflight, merge, verify SECURITY hosting, publish reviewed final rules to SECURITY only and verify canonical hash, then owner physical acceptance. Confirm current rules baseline and rollback copy, no concurrent operations and target before changes; stop on mismatch. Rollback rules first then app if needed. Approval is not deployment evidence. Historical editing remains separate; production P1–P6 unchanged.
+
+
+## 2026-12-12 — C-log reconciliation
+PR35 f31bf589926a502fa234c4799be6dd81f42119bb HOLD; Claude to correct mixed-version heartbeat capability and resume provenance, test actual leave/report/reconnect. SECURITY PR34 deployed 204f2f2; rules publication verified by Claude, physical partial pass. No production/staging/infra authorization. #27 7659223088.
