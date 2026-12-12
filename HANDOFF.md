@@ -342,3 +342,7 @@ Owner explicit chat approval: “A&P — Approve PR #34 at e0643d7 for SECURITY-
 
 ## 2026-12-12 — C-log reconciliation
 PR35 f31bf589926a502fa234c4799be6dd81f42119bb HOLD; Claude to correct mixed-version heartbeat capability and resume provenance, test actual leave/report/reconnect. SECURITY PR34 deployed 204f2f2; rules publication verified by Claude, physical partial pass. No production/staging/infra authorization. #27 7659223088.
+
+
+## 2026-12-12 — PR35 second review
+Head 54f4f12c76b03de3294dbfff9555d4cc1c95e2b0, base 204f2f2, open/unmerged. Source confirms heartbeat capability and recovery marker improvements. Claude reports 151/151 forfeit, 54/54 rules, mixed clients 130s both directions and regression pass; not independently rerun. Owner-approved mutual rematch reported at 15:35. HOLD: stale rejoin completion can detach newer attachment or delete same-code marker; late presence fallback can write after stop; side-based rematch consent can transfer to replacement seat holder. Require identity/generation guards and deterministic tests; clarify legacy marker migration and single-marker replacement. Physical background suspension pending. Final candidate rules 14db1456… supersede 4180cf04…; live SECURITY a1953dec… unchanged. No merge/publication authorization. Review #35 comment 7660538773; #27 ACK 7660539208.
