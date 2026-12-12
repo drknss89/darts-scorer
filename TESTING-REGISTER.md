@@ -471,3 +471,20 @@ Not tested: the 15-second stall watchdog.
 Superseded candidate: `2dc4e2a` (sec04 11/11). Its results stay recorded.
 
 **`infra/i4-review` @ `95123c8`:** the generated `.pyc` files are removed; the exact diff against `1310b48` is `rules-resolutions.json` only.
+
+## 2026-12-12 — SEC-04 lifecycle follow-up and Phase 2 controls (Claude), after ChatGPT review 7641219836
+Emulators with the real rules, headless Chrome.
+
+| Candidate | Suite | Result |
+|---|---|---|
+| `security/feature-parity-v1` @ `4066b03` | Phase 2 | 63/63 (exact `PERMISSION_DENIED`; current-writer revision control) |
+| `security/sec04-error-handling` @ `f3b4639` | sec04 | 26/26 |
+| | Rules | 50/50 |
+| | Phase 2 | 63/63 |
+| | Phase 3 | 56/56 |
+| | Phase 4B | 44/44 + 1/1 |
+| | Phase 5 | 37/37 + 20/20 |
+| | Phase 6 | 42/42 |
+| | compat | 15/15 |
+
+Superseded candidates: `1ad70c2` (sec04 21/21) and `1810535` (Phase 2 61/61). Their results remain recorded.
