@@ -220,10 +220,17 @@ def part_a(br, ns):
     ok(G, "harness: stateWrites() exists in the client under test", A.E(HAVE) == "ok")
     dup = A.pg.evaluate(STALE, f"gref(online.code,'state').set(stateWrites({cur}).state)")       # replayed revision
     ok(G, "a stale/duplicate revision from the old device is rejected by the rules",
-       re.search(r"permission", dup, re.I) is not None and rev() == r1 + 1, dup)
+       dup == "PERMISSION_DENIED" and rev() == r1 + 1, dup)
     skip = A.pg.evaluate(STALE, f"gref(online.code,'state').set(stateWrites({cur + 2}).state)")  # skipped revision
     ok(G, "a skipped revision from the old device is rejected by the rules",
-       re.search(r"permission", skip, re.I) is not None and rev() == r1 + 1, skip)
+       skip == "PERMISSION_DENIED" and rev() == r1 + 1, skip)
+    # control: the CURRENT authorized scoreboard (same account) is refused the same way, so the refusal comes from
+    # the revision rule (rev must be +1), not from which device wrote it
+    ok(G, "harness: stateWrites() exists on the current scoreboard", A2.E(HAVE) == "ok")
+    dup2 = A2.pg.evaluate(STALE, f"gref(online.code,'state').set(stateWrites({cur}).state)")
+    skip2 = A2.pg.evaluate(STALE, f"gref(online.code,'state').set(stateWrites({cur + 2}).state)")
+    ok(G, "control: the current scoreboard's replayed and skipped revisions are rejected too (revision rule)",
+       dup2 == "PERMISSION_DENIED" and skip2 == "PERMISSION_DENIED" and rev() == r1 + 1, (dup2, skip2))
     # --- scoreboard offline notice + guest reconnect on a new device ---
     A2.pg.close(); A2.pg = A2.ctx.new_page()
     ok(G, "guests see 'Scoreboard offline' when the scoreboard closes", until(lambda: "Scoreboard offline" in B.pg.inner_text(".dock"), 20), B.pg.inner_text(".dock")[:80] if B.pg.locator(".dock").count() else "")
