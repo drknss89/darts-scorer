@@ -516,3 +516,7 @@ Owner explicitly requests hold pending tests at home. Claude #27 comments 764239
 
 ## 2026-12-12 — C-log reconciliation
 Owner-reported Dec12 Tab S4 portrait online 501 no clipping; Fold cover/unfolded prior pass. PR34 two-account away notice, automatic win, offline opponent win, result screen pass. Resume offline, airplane mode notice, report omission, guest exit defects open PR35. Claude 103/103 forfeit,54/54 rules on PR35 not independently rerun.
+
+
+## 2026-12-12 — Owner-directed independent pre-merge testing gate
+Owner requested that ChatGPT independently execute its own tests before recommending any merge during communication-log review. Effective immediately: review exact candidate SHA, run relevant existing regression tests plus independently designed targeted/adversarial tests in isolated nonproduction environment; record commands, environment, SHA, actual pass/fail/blocked counts and evidence. Developer-reported results and static review alone do not clear merge. If execution capability, dependencies or required evidence are unavailable, report HOLD / testing blocked; arrange trusted isolated runner with owner as needed, distinguish owner-executed from independently executed tests. No unapproved deployment, workflow activation or production access. Re-run affected tests on changed candidate; physical acceptance remains separate. Reciprocal reviewer testing recommended for ChatGPT-authored changes, subject to owner confirmation. Applies to pending PR35. No merge authorization implied.
