@@ -1332,13 +1332,13 @@ function listen(){
     saveLocal();
     if(screen==="game") render();
   }, ()=>lostAccess(code));
-  gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; applyClaimProfiles(); syncLobby(); if(screen==="game") render(); }, ()=>{});
+  gameRef.child("claims").on("value", snap=>{ remoteClaims = snap.val() || {}; applyClaimProfiles(); syncLobby(); if(screen==="game") render(); }, e=>noteListenErr("claims", e));
   gameRef.child("members").on("value", snap=>{
     gameMembers = snap.val() || {};
     if(user && myRole!=="owner" && !gameMembers[user.uid]) return lostAccess(code);
     if(screen==="game") render();
-  }, ()=>{});
-  if(myRole==="owner") gameRef.child("requests").on("value", snap=>{ joinRequests = snap.val() || {}; if(screen==="game") render(); }, ()=>{});
+  }, e=>noteListenErr("members", e));
+  if(myRole==="owner") gameRef.child("requests").on("value", snap=>{ joinRequests = snap.val() || {}; if(screen==="game") render(); }, e=>noteListenErr("requests", e));
   gameRef.child("presence/host").on("value", snap=>{
     hostPresence = snap.val();
     if(online && online.code===code && online.host){
@@ -1346,10 +1346,10 @@ function listen(){
       else if(!hostPresence && presenceRef){ const pr = presenceRef; presenceAssert(pr, code).then(mine=>{ if(!mine) followSaved(code); }); }   // re-assert after a stale disconnect
     }
     if(screen==="game") render();
-  }, ()=>{});
-  gameRef.child("session/ended").on("value", snap=>{ if(snap.val() && online && online.code===code) onlineSessionEnded(code); }, ()=>{});
-  gameRef.child("lobby/joinOpen").on("value", snap=>{ if(online && online.code===code){ online.joinOpen = snap.val()!==false; if(dialog==="share") render(); } }, ()=>{});
-  if(myRole==="owner") gameRef.child("blocked").on("value", snap=>{ gameBlocked = snap.val() || {}; if(dialog==="share") render(); }, ()=>{});
+  }, e=>noteListenErr("presence/host", e));
+  gameRef.child("session/ended").on("value", snap=>{ if(snap.val() && online && online.code===code) onlineSessionEnded(code); }, e=>noteListenErr("session/ended", e));
+  gameRef.child("lobby/joinOpen").on("value", snap=>{ if(online && online.code===code){ online.joinOpen = snap.val()!==false; if(dialog==="share") render(); } }, e=>noteListenErr("lobby/joinOpen", e));
+  if(myRole==="owner") gameRef.child("blocked").on("value", snap=>{ gameBlocked = snap.val() || {}; if(dialog==="share") render(); }, e=>noteListenErr("blocked", e));
   if(online.host){ startPresence(); startIntents(); }
 }
 function goOffline(keepArc){
@@ -1844,7 +1844,7 @@ let replaying = null, sideUi = {}, intentsRef = null, intentQueue = Promise.reso
 function startIntents(){
   stopIntents(); if(!online || !online.host) return;
   const code = online.code; intentsRef = gref(code, "intents");
-  intentsRef.on("child_added", snap=>{ const id = snap.key, it = snap.val(); intentQueue = intentQueue.then(()=>processIntent(code, id, it)).catch(()=>{}); }, ()=>{});
+  intentsRef.on("child_added", snap=>{ const id = snap.key, it = snap.val(); intentQueue = intentQueue.then(()=>processIntent(code, id, it)).catch(()=>{}); }, e=>noteListenErr("intents", e));
 }
 function stopIntents(){ if(intentsRef){ intentsRef.off(); intentsRef = null; } }
 function eventProblem(e, side, dev, uid){
@@ -2070,7 +2070,7 @@ function arcFollow(code, mid){
   if(arcHave.m!==mid) arcReset(mid);
   const ref = gref(code, `arc/${mid}`); ref._mid = mid; ref._code = code; arcRef = ref;
   const on = snap=>{ if(arcRef!==ref) return; arcSet(+snap.key, snap.val()); arcRetry(); };
-  ref.on("child_added", on, ()=>{}); ref.on("child_changed", on, ()=>{});
+  ref.on("child_added", on, e=>noteListenErr("arc", e)); ref.on("child_changed", on, e=>noteListenErr("arc", e));
   ref.on("child_removed", snap=>{ if(arcRef!==ref) return; const i = +snap.key; arcHave.b[i] = undefined; arcDirty(i); arcRepairSoon(); }, ()=>{});
 }
 function arcUnfollow(){ if(arcRef){ arcRef.off(); arcRef = null; } clearTimeout(arcTimer); arcTimer = null; arcWait = null; }
@@ -3085,6 +3085,38 @@ let authTab = "login", authBusy = false, authMsg = "", authDraft = { email:"", n
 let editing = null;         // { key|null, name, email, forRow } guest/me editor
 let confirmAct = null;      // { text, run } generic confirm dialog
 let accountRef = null;
+/* SEC-04: the profile listener reports failures instead of leaving "Loading…" on screen forever.
+   profileErr: null | "denied" (rules refused the read) | "net" (listener cancelled) | "slow" (nothing after 15 s). */
+let profileErr = null, profileTimer = null;
+function noteListenErr(where, e){
+  try{ const l = netStats.errors || (netStats.errors = []); l.push({ where, code: String(e && (e.code || e.message) || e).slice(0, 80), t: Date.now() }); if(l.length > 20) l.shift(); }catch(_){}
+}
+function listenProfile(u){
+  if(accountRef){ accountRef.off(); accountRef = null; }
+  clearTimeout(profileTimer); profileErr = null;
+  accountRef = fb.ref(`users/${u.uid}`);
+  profileTimer = setTimeout(()=>{ if(user===u && !account && !profileErr){ profileErr = "slow"; if(screen==="loading") render(); } }, 15000);
+  accountRef.on("value", snap=>{
+    clearTimeout(profileTimer); profileErr = null;
+    const v = snap.val() || {};
+    account = { name: v.name || u.displayName || u.email.split("@")[0], guests: v.guests || {} };
+    if(!v.name) accountRef.child("name").set(account.name);
+    if(screen==="loading" || screen==="auth") screen = "home";
+    if(screen!=="game") render();
+    if(!inviteChecked){ inviteChecked = true; acceptInvite(); }
+  }, e=>{
+    clearTimeout(profileTimer); noteListenErr("users", e);
+    accountRef = null; profileErr = isDenied(e) ? "denied" : "net";
+    if(!account && (screen==="loading" || screen==="auth")){ screen = "loading"; render(); }
+  });
+}
+function profileErrHtml(){
+  const denied = profileErr==="denied";
+  return `<div class="wrap narrow"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1>
+    <div class="card" role="alert"><strong>${denied ? "Couldn't load your profile" : "Still loading your profile"}</strong>
+    <div class="hint">${denied ? "This server refused to read your profile, so nothing was loaded or changed. Try again, or log out and sign in again." : "This is taking longer than usual. Check your connection, then try again. Your saved games and stats are safe."}</div>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="primary" style="flex:2" data-act="profileRetry">Try again</button><button type="button" class="ghost" style="flex:1" data-act="profileLogout">Log out</button></div></div></div>`;
+}
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e).trim());
 const meKey = () => user ? `u:${user.uid}` : null;
 function people(){
@@ -3113,20 +3145,11 @@ async function startAuth(){
   try{ await fbInit(); }catch(e){ screen = "auth"; authMsg = "Couldn't reach the online service. Check your connection."; render(); return; }
   firebase.auth().onAuthStateChanged(async u=>{
     user = u;
-    if(accountRef){ accountRef.off(); accountRef = null; }
-    if(!u){ account = null; screen = "auth"; render(); return; }
-    accountRef = fb.ref(`users/${u.uid}`);
-    accountRef.on("value", snap=>{
-      const v = snap.val() || {};
-      account = { name: v.name || u.displayName || u.email.split("@")[0], guests: v.guests || {} };
-      if(!v.name) accountRef.child("name").set(account.name);
-      if(screen==="loading" || screen==="auth") screen = "home";
-      if(screen!=="game") render();
-      if(!inviteChecked){ inviteChecked = true; acceptInvite(); }
-    });
+    if(!u){ if(accountRef){ accountRef.off(); accountRef = null; } clearTimeout(profileTimer); profileErr = null; account = null; screen = "auth"; render(); return; }
+    listenProfile(u);
     const so = savedOnline();
     if(so) fb.ref(`games/${so.code}/session/ended`).get().then(s=>{ if(s && s.val()) onlineSessionEnded(so.code); }).catch(()=>{});
-  });
+  }, e=>{ noteListenErr("auth", e); authMsg = "Couldn't check your sign-in. Check your connection."; screen = "auth"; render(); });
 }
 async function doAuth(kind){
   const email = (document.getElementById("au-email")||{}).value || "", pass = (document.getElementById("au-pass")||{}).value || "";
@@ -4183,8 +4206,9 @@ async function camListen(){
   camStop(); if(!cam || !fb) return;
   const base = fb.ref(`cams/${cam.code}`), turns = base.child("turns"), live = base.child("visit");
   try{ await turns.remove(); }catch(e){}          // drop anything left over from before
-  live.on("value", s=>{ camVisit = s.val(); if(screen==="game") render(); });
-  turns.on("child_added", s=>{ const t = s.val(); s.ref.remove().catch(()=>{}); camVisit = null; if(t) camApply(Object.values(t.darts || {})); });
+  const camErr = e=>{ noteListenErr("cam", e); if(isDenied(e) && camRefs.length){ camStop(); camVisit = null; msg("The camera link was refused for this account. Link the camera again from Settings."); if(screen==="game") render(); } };
+  live.on("value", s=>{ camVisit = s.val(); if(screen==="game") render(); }, camErr);
+  turns.on("child_added", s=>{ const t = s.val(); s.ref.remove().catch(()=>{}); camVisit = null; if(t) camApply(Object.values(t.darts || {})); }, camErr);
   camRefs = [live, turns]; camInfoLast = "";
 }
 cam = camSaved();
@@ -5911,7 +5935,7 @@ function render(){
       if(dock){ dock.classList.add("locked"); dock.insertAdjacentHTML("beforeend", `<div class="lockmsg" role="status" aria-live="polite">${why}</div>`); }
     }
 
-  } else if(screen==="loading") app.innerHTML = `<div class="wrap narrow"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1><div class="hint">Loading…</div></div>`;
+  } else if(screen==="loading") app.innerHTML = profileErr ? profileErrHtml() : `<div class="wrap narrow"><h1><span class="ring" aria-hidden="true"></span>Darts Scorer</h1><div class="hint">Loading…</div></div>`;
   else if(screen==="auth") renderAuth();
   else if(screen==="home" && profilesOn()) renderHome();
   else if(screen==="onlineLobby" && profilesOn()) renderOnlineLobby();
@@ -6040,6 +6064,8 @@ app.addEventListener("click", e=>{
     case "resume": goOffline(); screen = "game"; render(); break;
     case "forgot": doAuth("forgot"); break;
     case "google": googleLogin(); break;
+    case "profileRetry": profileErr = null; render(); if(user && fb) listenProfile(user); break;
+    case "profileLogout": goOffline(); clearTimeout(profileTimer); profileErr = null; firebase.auth().signOut().catch(()=>{}); break;
     case "logout": askConfirm("You'll need your email and password to log back in.", "Log out", async()=>{ goOffline(); await firebase.auth().signOut(); }); break;
     case "home": dialog = null; screen = "home"; render(); break;
     case "modeLocal": mode = "local"; goOffline(); screen = "setup"; seedInitialPlayer(); render(); break;
