@@ -453,3 +453,21 @@ Not tested: the 15-second stall watchdog.
 | `integration_ci_run.sh` | 29/29 (Python 3.13, throwaway container) |
 
 **`infra/i4-review` @ `fad9c78`:** `accept_live` loads through `rules_deploy.resolutions('sec')`.
+
+## 2026-12-12 — SEC-04 corrections and I4 clean-up (Claude), after ChatGPT review 7640516261
+
+**`security/sec04-error-handling` @ `1ad70c2`** (emulators with the real rules, headless Chrome):
+
+| Suite | Result |
+|---|---|
+| sec04 | 21/21 (deterministic watchdog, real denied first sign-in with Log out, failed log out, camera checks combined with AND, revoked membership with the spectator and owner retained, current-game vs earlier-game error path) |
+| Phase 2 | 61/61 |
+| Phase 3 | 56/56 |
+| Phase 4B | 44/44 + 1/1 |
+| Phase 5 | 37/37 + 20/20 |
+| Phase 6 | 42/42 |
+| compat | 15/15 |
+
+Superseded candidate: `2dc4e2a` (sec04 11/11). Its results stay recorded.
+
+**`infra/i4-review` @ `95123c8`:** the generated `.pyc` files are removed; the exact diff against `1310b48` is `rules-resolutions.json` only.
