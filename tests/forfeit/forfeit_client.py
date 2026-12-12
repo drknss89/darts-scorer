@@ -152,13 +152,15 @@ def run(br):
     ok(G, "guest: stepped away, then the win is taken automatically", P.until(lambda: isff(B, 1, 0, "away"), 12), (ov(B), bar(B)))
     ok(G, "the claimed win is saved to the guest's history under a fixed key", P.until(lambda: len([k for k in hist() if "-ff-" in k]) == 3, 10), list(hist()))
     O.E(f"rejoinCode({code!r})"); P.until(lambda: O.E("!!online && online.host") and isff(O, 1, 0, "away"), 12)
-    # --- durable de-duplication: saving the session skips games already saved as claimed wins (any device) ---
+    # --- canonical per-match key: the claimed save and the session save write the same place (no read, no race) ---
     B.E("localStorage.clear()")
-    ng = len(sg())
-    B.E(f"leaveSafe({code!r})")
-    sess = P.until(lambda: next((v for k, v in hist().items() if "-ff-" not in k), None), 12)
-    ok(G, "session save skips the 3 claimed wins (no double counting, kept in the database, not on the device)",
-       bool(sess) and len(sess.get("games", [])) == ng - 3, (ng, sess and len(sess.get("games", []))))
+    ng = len(sg()); nff = sum(1 for v in sg().values() if (json.loads(v) if isinstance(v, str) else v).get("forfeit"))
+    B.E(f"saveClaimedWin({code!r}, buildRecord(match), true); leaveSafe({code!r})")   # both at once
+    ff = lambda: {k: v for k, v in hist().items() if "-ff-" in k}
+    P.until(lambda: B.E("!online"), 15); time.sleep(2)
+    ok(G, "every forfeited match has exactly one history entry (one game each), the rest share the session entry",
+       len(ff()) == nff and all(len(v.get("games", [])) == 1 for v in ff().values())
+       and sum(len(v.get("games", [])) for k, v in hist().items() if "-ff-" not in k) == ng - nff, (ng, nff, len(ff()), list(hist())))
     # --- career keeps forfeits apart ---
     c = json.loads(O.E("JSON.stringify(mergeCareer(null,[{game:'501',won:true,forfeit:true},{game:'501',won:false,forfeit:true},{game:'501',won:true}]))"))
     ok(G, "career: forfeits counted apart from matches and wins", c.get("matches") == 1 and c.get("wins") == 1 and c.get("ffWins") == 1 and c.get("ffLosses") == 1 and c["games"]["501"].get("played") == 1, c)
@@ -169,6 +171,39 @@ def run(br):
     O2.E("seatWatch={}"); P.admin("DELETE", f"games/{code2}/presence/p/{buid2}", NS); time.sleep(1.5)
     ok(G, "a seat never seen online gets no notice", not bar(O2), bar(O2))
     B2.E("stopMyPresence('remove'); startMyPresence()"); P.until(lambda: (pres2() or {}).get("st") == "on", 8); time.sleep(1)
+    # presence: a late 'connected' callback after stopping never marks the device online again
+    B2.E("stopMyPresence('remove'); startMyPresence(); stopMyPresence('away')"); time.sleep(2)
+    ok(G, "stop right after start: stays 'away' (no late 'on')", (pres2() or {}).get("st") == "away", pres2())
+    B2.E("startMyPresence()"); P.until(lambda: (pres2() or {}).get("st") == "on", 8)
+    P.until(lambda: not bar(O2), 6)
+    # a pending clear for another room never travels with this room's state
+    ok(G, "a pending claim-clear for another room is not used here", O2.E("ffClearPending={code:'ZZZZ',mid:match.id,uid:'x'}; const r=ffPendingFor(); ffClearPending=null; r") is False)
+    # strict save: nothing to save for this account = an error, not a silent success
+    ok(G, "strict save with no profile of this account fails loudly",
+       B2.pg.evaluate("()=>T(`deliver([{id:'q',date:1,title:'t',forfeit:{p:0,why:'away'},players:[{pid:'nobody',raw:{won:true}}]}], null, 'x', {strict:true, code:'QQQQ', email:false}).then(()=>'ok', e=>e.message)`)") == "nothing saved")
+    # pending claimed wins belong to one account: another account never sends them
+    B2.E("localStorage.setItem('dartsScorer.ffPending', JSON.stringify([{uid:'someone-else', code:'QQQQ', rec:{id:'zz', date:1, title:'t', forfeit:{p:0}, players:[{pid:'nobody', raw:{won:true}}]}}])); ffRetried.clear(); retryClaimedWins()")
+    time.sleep(1.5)
+    ok(G, "another account's pending win is kept, not sent", B2.E("JSON.parse(localStorage.getItem('dartsScorer.ffPending')||'[]').length") == 1)
+    B2.E("localStorage.removeItem('dartsScorer.ffPending')")
+    # the scoreboard's first write after coming back fails: the claim stays and is applied/cleared by the next one
+    O2.click('[data-act="quit"]'); O2.click('[data-act="toSetup"]')
+    P.until(lambda: claim(B2).is_visible(), 8); B2.click('#presbar [data-pact="claim"]'); B2.click('.ov [data-act="doConfirm"]')
+    P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS), 8)
+    O2.E("(()=>{const R=firebase.database.Reference.prototype, o=R.update; let n=1; R.update=function(v){ if(n>0 && v && ('ffclaim' in v)){ n--; return Promise.reject(Object.assign(new Error('network'),{code:'network'})); } return o.apply(this, arguments); };})()")
+    O2.E(f"rejoinCode({code2!r})")
+    ok(G, "failed atomic write: the claim is still there afterwards, then the next write records the forfeit and clears it",
+       P.until(lambda: P.admin("GET", f"games/{code2}/ffclaim", NS) is None and P.admin("GET", f"games/{code2}/state/phase", NS) == "over", 20)
+       and O2.E("JSON.parse(T('JSON.stringify(match.over.forfeit)')).why") == "away", (P.admin("GET", f"games/{code2}/ffclaim", NS), P.admin("GET", f"games/{code2}/state/phase", NS)))
+    rematch(O2, B2)
+    # the same account moves its seat to another device: only the new device counts
+    B2b = P.Dev(br, "B2b").open().auth("player2@example.com"); DEVS.append(B2b)
+    B2b.E(f"rejoinCode({code2!r})")
+    ok(G, "rejoin on another device moves the seat there", P.until(lambda: (P.admin("GET", f"games/{code2}/claims/1", NS) or {}).get("dev") == dev(B2b), 10))
+    P.until(lambda: (P.admin("GET", f"games/{code2}/presence/p/{buid2}/{dev(B2b)}", NS) or {}).get("st") == "on", 10)
+    B2.E("firebase.database().goOffline()"); time.sleep(3)
+    ok(G, "the old device dropping afterwards: no notice (seat identity includes the device)", not bar(O2), bar(O2))
+    B2 = B2b; pres2 = lambda: P.admin("GET", f"games/{code2}/presence/p/{buid2}/{dev(B2b)}", NS)
     B2.E(f"leaveNow({code2!r}, 0)")
     ok(G, "a guest who leaves the game: 'left the match · you win by forfeit in' with Take the win now",
        P.until(lambda: "left the match · you win by forfeit in" in bar(O2) and claim(O2).is_visible(), 8), bar(O2))
