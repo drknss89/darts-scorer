@@ -274,6 +274,11 @@ def reliability(br):
        set(hist().keys()) == before and "Couldn't finish" in O.toasts(), (sorted(set(hist().keys()) - before), O.toasts()))
     O.E("recordFull=window._rf")
     O.pg.evaluate("()=>T(`firebase.auth().signInWithEmailAndPassword('owner6@example.com','test-pass-123')`)"); P.until(lambda: O.E("!!user && !!account && user.uid") == ouid, 10)
+    # a session ending for a room this device has left doesn't replace the room it is playing now
+    O.E("window._prev={online, screen}; online={code:'ZZZZ', host:false, v:2}; screen='game'")
+    O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)")
+    ok(G, "another room in play: no summary over it, its screen and connection kept", O.E("online && online.code") == "ZZZZ" and O.E("screen") == "game" and O.E("dialog") != "summary", (O.E("online && online.code"), O.E("screen"), O.E("dialog")))
+    O.E("online=null; screen='home'; dialog=null; render()")
     O.E(f"localStorage.setItem('dartsScorer.online', JSON.stringify({{code:'ZZZZ', v:2, uid:{ouid!r}}}))")
     O.pg.evaluate(f"()=>T(`onlineSessionEnded({code!r})`)")
     ok(G, "session end leaves another room's way-back marker alone", O.E("JSON.parse(localStorage.getItem('dartsScorer.online')||'null')?.code") == "ZZZZ")
@@ -320,6 +325,13 @@ def reliability(br):
     time.sleep(3.2)
     ok(G, "the older write finishing late leaves the new write counted (and nothing reloaded)", n_new == 1 and O2.E("commitsOut") == 1 and O2.E("!commitFail"), (n_new, O2.E("commitsOut")))
     P.until(lambda: O2.E("commitsOut") == 0, 8)
+    # a failed write's recovery waits 1.5 s: re-attaching to the same room meanwhile cancels it
+    O2.E("window.slow=[]; window.reloads=0; window._rs=reloadSaved; reloadSaved=(...a)=>{ window.reloads++; return window._rs(...a); }")
+    O2.E("(()=>{const R=firebase.database.Reference.prototype, o=R.update; let n=1; R.update=function(v){ if(n>0 && v && ('state' in v)){ n--; return Promise.reject(Object.assign(new Error('network'),{code:'network'})); } return o.apply(this, arguments); };})()")
+    O2.E("pushState()"); time.sleep(0.4)
+    O2.E(f"rejoinCode({code2!r})"); time.sleep(3)
+    ok(G, "failed write, then re-attaching to the same room within the wait: the old recovery doesn't run", O2.E("window.reloads") == 0 and O2.E("!!online && online.host"), O2.E("window.reloads"))
+    O2.E("reloadSaved=window._rs")
     # out of storage and the claimed save failing: the win is still saved, through the scoreboard and the session
     P.until(lambda: B2.E("isMyTurn()"), 8); B2.click('[data-score="45"]'); P.until(lambda: O2.E("isMyTurn()"), 8)
     O2.click('[data-act="quit"]'); O2.click('[data-act="toSetup"]')

@@ -2479,10 +2479,10 @@ async function commitEnd(e, quiet, ep){
   if(commitsOut || !commitFail) return;
   const err = commitFail; commitFail = null;
   if(!online || !online.host) return;                            // following already: the saved game was loaded
-  const code = online.code;
+  const code = online.code, ep0 = commitEpoch;
   // let the server's view of the game arrive first (after an outage, refusals come before the presence update)
   await new Promise(r=>setTimeout(r, 1500));
-  if(!online || online.code!==code || !online.host) return;
+  if(!online || online.code!==code || !online.host || commitEpoch!==ep0) return;   // left or re-attached (even to the same room) meanwhile: not this attachment's recovery
   const pres = hostPresence;
   if(pres && pres.dev!==deviceId){ followSaved(code, err.n); return; }   // another device became the scoreboard (e.g. while this one was offline)
   reloadSaved(code, err.quiet);
@@ -3229,9 +3229,11 @@ async function onlineSessionEnded(code){
     // turn logs of long games are kept in the game's blocks (Phase 4B); stats never depend on them
     const games = (await Promise.all(Object.values(s.games||{}).map(async g=>{ try{ return await recordFull(code, g); }catch(e){ return recordPartial(g); } }))).sort((a,b)=>a.date-b.date);
     if(!same()) throw new Error("account changed");                    // signed out / switched meanwhile: nothing torn down or saved
-    summaryHtml = games.length ? reportHtml(games, null, null) : `<p>No finished games in this session.</p>`;
-    if(!online || online.code===code){ stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null; }
-    dialog = "summary"; screen = "home"; render();
+    if(!online || online.code===code){   // only this room's screen is replaced by its summary; another room in play is left alone
+      summaryHtml = games.length ? reportHtml(games, null, null) : `<p>No finished games in this session.</p>`;
+      stopListening(); online = null; remoteClaims = {}; gameMembers = {}; joinRequests = {}; myRole = null;
+      dialog = "summary"; screen = "home"; render();
+    }
     if(!same()) throw new Error("account changed");
     const r = await deliver(games, fb.ref(`games/${code}/session/sent`), games.length ? `${code}-${games[0].date}` : code, { code });
     if(!same()) throw new Error("account changed");                    // keep the way back to this game for its account
