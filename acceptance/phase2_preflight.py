@@ -9,10 +9,13 @@ Mount rule (review 7667900970): a mount is acceptable only if
     /boot* or /snap/* mount; or
   * it is HIDDEN: its mount point is beneath one of our covers (or the cover itself, stacked below it), and it is not
     in the cover's subtree (parent chain), and the path through the cover cannot reach it (the cover is empty).
-Mount ids are never compared for ordering. A mount whose visibility can't be established is rejected."""
+Mount ids are never compared for ordering. A mount whose visibility can't be established is rejected.
+rev 6 (first hosted run 49136262285 failed closed here): the hosted image has a WRITABLE /boot (ext4) + /boot/efi
+(vfat), now covered by an empty tmpfs like the other dirs; and the host /proc carried binfmt_misc (autofs +
+binfmt_misc) submounts, which run_phase2.sh now detaches with the old /proc before mounting a fresh one."""
 import os, socket, stat, sys
 
-HIDE = ("/home", "/mnt", "/run", "/root", "/tmp", "/srv", "/media", "/etc/sudoers.d")
+HIDE = ("/home", "/mnt", "/run", "/root", "/tmp", "/srv", "/media", "/etc/sudoers.d", "/boot")   # /boot: rev 6
 VIRT = {"proc", "sysfs", "cgroup", "cgroup2", "devtmpfs", "devpts", "mqueue", "securityfs", "debugfs", "tracefs", "bpf",
         "pstore", "hugetlbfs", "configfs", "fusectl", "binfmt_misc", "efivarfs", "autofs"}
 EXACT_CRED = {".runner", ".netrc", "hosts.yml", ".git-credentials", ".docker", "config.json.gh", ".credentials"}

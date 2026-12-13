@@ -38,6 +38,16 @@ class Mounts(unittest.TestCase):
         self.assertTrue(run(extra, covers={"/mnt": 6})[2])               # opened mnt_id isn't a tmpfs at /mnt
     def test_unexpected_visible_mount(self):
         self.assertEqual(run([m(5, 1, "/opt/tools", "ext4")])[2], ["ext4 on /opt"])
+    def test_writable_boot_hidden_by_cover(self):          # rev 6: hosted image (rw ext4 /boot + vfat /boot/efi)
+        extra = [m(30, 1, "/boot", "ext4"), m(31, 30, "/boot/efi", "vfat"), m(90, 1, "/boot", "tmpfs")]
+        ok, hidden, probs = run(extra, covers={"/boot": 90}, visible={"/boot": 90, "/boot/efi": None})
+        self.assertEqual((probs, hidden), ([], 2))
+        self.assertTrue(run([m(30, 1, "/boot", "ext4"), m(31, 30, "/boot/efi", "vfat")])[2])   # no cover: rejected
+    def test_old_proc_submounts_rejected(self):          # run 49136262285: binfmt_misc under an over-mounted host /proc
+        extra = [m(20, 2, "/proc/sys/fs/binfmt_misc", "autofs"), m(21, 20, "/proc/sys/fs/binfmt_misc", "binfmt_misc"),
+                 m(22, 1, "/proc", "proc")]
+        probs = run(extra, visible={"/proc": 22, "/proc/sys/fs/binfmt_misc": 22})[2]
+        self.assertEqual(sorted(set(probs)), ["ambiguous autofs mount at /proc", "ambiguous binfmt_misc mount at /proc"])
     def test_bind_mount_rejected(self):
         self.assertTrue(run([m(5, 1, "/etc/hosts", "ext4", root="/some/dir/hosts")])[2])
         self.assertTrue(run([m(5, 1, "/boot", "ext4", root="/x", opts="ro")])[2])

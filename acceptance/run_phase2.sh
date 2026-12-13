@@ -45,7 +45,7 @@ sha256sum -c --strict --quiet SHA256SUMS || abort "pinned digest mismatch"
   || abort ".github/ci file set differs from the pinned list"
 echo "pinned inputs verified: $(wc -l < SHA256SUMS) files"
 # the in-namespace preflight (pure Python, unit-tested by test_phase2_mounts.py), digest enforced before use
-PREFLIGHT_SHA256=c414a799daf41fd56a57159a72d3f24d0f0f3548dcc14c6fe5f9ef0ab86815bf
+PREFLIGHT_SHA256=224365ac38134a95b5d6568a4169ad11df2cb13ae70715e922e4d2b868e8c959
 install -m 644 "$(dirname "$(readlink -f "$0")")/phase2_preflight.py" "$W/phase2_preflight.py"
 echo "$PREFLIGHT_SHA256  $W/phase2_preflight.py" | sha256sum -c --strict --quiet || abort "phase2_preflight.py digest"
 chown -R root:root "$W"; chmod -R go-w "$W"
@@ -55,11 +55,14 @@ echo "credential-like environment variable names in this step: $(env | cut -d= -
 
 echo "== phase 2 (root; own net + mount + pid namespaces, /proc remounted; runner state hidden)"
 set +e
-unshare --net --mount --pid --fork --mount-proc --propagation private -- \
+unshare --net --mount --pid --fork --propagation private -- \
   env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LANG=C.UTF-8 DARTS_CI_INTEGRATION=1 W="$W" bash -uo pipefail -c '
+  # rev 6: detach the host /proc WITH its submounts (binfmt_misc autofs) and mount a fresh one for this PID namespace
+  umount -l /proc || { echo "ABORT: cannot detach host /proc"; exit 4; }
+  mount -t proc -o nosuid,nodev,noexec proc /proc || { echo "ABORT: cannot mount /proc"; exit 4; }
   # descriptors: keep only 0,1,2 (F8)
   for fd in $(ls /proc/$$/fd); do [ "$fd" -gt 2 ] && eval "exec $fd>&-" 2>/dev/null; done
-  for d in /home /mnt /run /root /tmp /srv /media /etc/sudoers.d /var/run; do
+  for d in /home /mnt /run /root /tmp /srv /media /etc/sudoers.d /var/run /boot; do
     [ -d "$d" ] && [ ! -L "$d" ] && { mount -t tmpfs -o mode=755,nosuid,nodev tmpfs "$d" || { echo "ABORT: cannot hide $d"; exit 4; }; }
   done
   chmod 1777 /tmp; chmod 700 /root

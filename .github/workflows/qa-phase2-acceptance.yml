@@ -29,7 +29,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          SCRIPT_SHA256=f00d9728c4883e976c95da17304591d8e0fb65f57574d223733d889838525898   # acceptance/run_phase2.sh (reviewed)
+          SCRIPT_SHA256=97e3883c14e3af6b70332c46b383aa4e280d778eccb3d640c2c308d2928ee615   # acceptance/run_phase2.sh (reviewed)
           D=$(mktemp -d)
           env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
             git clone -q --no-checkout --single-branch --branch qa/acceptance/pr40-phase2 https://github.com/drknss89/darts-scorer.git "$D/p2"
@@ -46,9 +46,9 @@ jobs:
           echo "approved reviewed commit: $P  trigger commit: $WSHA"
           # F7: digests enforced before sudo (run_phase2.sh in turn enforces phase2_preflight.py and all integration inputs)
           echo "$SCRIPT_SHA256  $D/p2/acceptance/run_phase2.sh" | sha256sum -c --strict --quiet || { echo "ABORT: run_phase2.sh digest"; exit 3; }
-          echo "4540b335412b6adab9bf40016f11f0a07a2eacb03280653ff104dbedfa423c3d  $D/p2/acceptance/test_phase2_mounts.py" | sha256sum -c --strict --quiet || { echo "ABORT: test_phase2_mounts.py digest"; exit 3; }
+          echo "77a2d2e33d3b8b4a2041109be76593434a46a5a084606618fa599b5aaf42bd1d  $D/p2/acceptance/test_phase2_mounts.py" | sha256sum -c --strict --quiet || { echo "ABORT: test_phase2_mounts.py digest"; exit 3; }
           # F9: the module the tests import is digest-checked BEFORE they import it (run_phase2.sh checks it again as root)
-          echo "c414a799daf41fd56a57159a72d3f24d0f0f3548dcc14c6fe5f9ef0ab86815bf  $D/p2/acceptance/phase2_preflight.py" | sha256sum -c --strict --quiet || { echo "ABORT: phase2_preflight.py digest"; exit 3; }
+          echo "224365ac38134a95b5d6568a4169ad11df2cb13ae70715e922e4d2b868e8c959  $D/p2/acceptance/phase2_preflight.py" | sha256sum -c --strict --quiet || { echo "ABORT: phase2_preflight.py digest"; exit 3; }
           # the mount classifier's synthetic topology tests, unprivileged, before anything runs as root
           (cd "$D/p2/acceptance" && env -i PATH=/usr/bin:/bin python3 -I test_phase2_mounts.py)
           sudo bash "$D/p2/acceptance/run_phase2.sh"
