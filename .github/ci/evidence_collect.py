@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Proposed location: .github/ci/evidence_collect.py, installed to /opt/darts-ci (revision 24, item 5). Runs AS THE
+"""Proposed location: .github/ci/evidence_collect.py, installed to /usr/lib/darts-ci (revision 24, item 5). Runs AS THE
 SANDBOX USER (ci_run.sh, offline), after every other sandbox process has been killed, so it can read only what that
 user can read and never needs a privileged read of attacker-controlled paths.
 
-  evidence_collect.py tests|prepare <work-dir>      -> one JSON bundle on stdout (ci_run.sh stores it root-only)
+  evidence_collect.py tests|prepare|qa <work-dir>     -> one JSON bundle on stdout (ci_run.sh stores it root-only)
 
 Only an ALLOWLIST of names is read. Each is opened component by component with O_NOFOLLOW from the work directory
 (symlinked or renamed ancestors are refused), must be a regular file with exactly one link, owned by the sandbox
@@ -13,6 +13,7 @@ else is reported as rejected (by name class only), never read.
 import base64, json, os, stat, sys
 
 ALLOW = {"tests": {"logs/summary.json": 256 * 1024},
+         "qa": {"logs/qa-summary.json": 512 * 1024},   # QA runner (design patch, NOT ACTIVE)
          "prepare": {"out/r0-package-lock.json": 8 * 1024 * 1024, "out/rules-tests-package-lock.json": 8 * 1024 * 1024,
                      "out/requirements.txt": 64 * 1024, "out/binaries-candidates.json": 64 * 1024,
                      "out/chromium-origin-comparison.json": 64 * 1024}}

@@ -1,4 +1,4 @@
-# Proposed location: .github/ci/ci_lib.sh, installed to /opt/darts-ci (revision 26). Sourced by ci_run.sh only.
+# Proposed location: .github/ci/ci_lib.sh, installed to /usr/lib/darts-ci (revision 26). Sourced by ci_run.sh only.
 # Process-state primitives with an explicit THREE-way result (ChatGPT review of ea91a5f, item 1):
 #   pgrep: exit 0 = processes found, 1 = none found, anything else (2 syntax, 3 fatal, 126/127 missing, signals)
 #   = the state could NOT be determined. pkill: 0 = signalled, 1 = none matched, anything else = not verifiable.

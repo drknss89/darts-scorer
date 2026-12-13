@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Proposed location: .github/ci/fetch_binaries.py, installed to /opt/darts-ci (revision 24, item 3). Trusted code;
+"""Proposed location: .github/ci/fetch_binaries.py, installed to /usr/lib/darts-ci (revision 24, item 3). Trusted code;
 runs as the sandbox user in ONLINE mode, before any third-party code executes.
 
-  fetch_binaries.py candidates <discovered.json> /opt/darts-ci/targets.json <out.json>  (prepare: download, hash; no install)
-  fetch_binaries.py install    /opt/darts-ci/targets.json --upstream <rules-tests dir>  (tests: VERIFY, download, install)
-  fetch_binaries.py compare    <candidates.json> /opt/darts-ci/targets.json <out.json>   (prepare, revision 27: Chromium
+  fetch_binaries.py candidates <discovered.json> /usr/lib/darts-ci/targets.json <out.json>  (prepare: download, hash; no install)
+  fetch_binaries.py install    /usr/lib/darts-ci/targets.json --upstream <rules-tests dir>  (tests: VERIFY, download, install)
+  fetch_binaries.py compare    <candidates.json> /usr/lib/darts-ci/targets.json <out.json>   (prepare, revision 27: Chromium
                                from Google's origin vs the Playwright CDN; hashes and sizes only, nothing executed)
 targets.json (root-owned copy of the reviewed file on main) holds `binary_hosts` and the reviewed `binaries`.
 

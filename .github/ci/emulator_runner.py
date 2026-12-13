@@ -343,18 +343,111 @@ def mode_tests(a):
                                "node --test run.test.mjs"], rt, judge_node, {"RULES_FILE": rules, "RULES_CLASS": cls})
     say("PASS R0 (rules, client suites) and P3 (final, transitional); audits: %s" % results[[r["step"] for r in results].index("r0-audits")]["verdict"])
 
+# ---------------------------------------------------------------- QA runner (Option B design patch; NOT ACTIVE)
+# `qa` runs the suites a reviewer's request names (validated earlier by the trusted qa_request.py) against a candidate
+# commit, OFFLINE, and judges every suite against the reviewer's manifest. Unlike `tests` it does not stop at the
+# first failure (the reviewer needs every failing name), but each suite has a hard timeout and any failure = FAIL.
+QA_FORBID = ("FF_ONLY", "FF_MIX_S", "P3_STEPS", "P4_ONLY", "P4E_ONLY", "P4E_GAMES", "P4M_ONLY", "P4B_ONLY", "P5_EXTREME_LEGS",
+             "COMPAT_BASE", "PLAYWRIGHT_BROWSERS_PATH", "NODE_OPTIONS", "PYTHONPATH")   # switches that shorten or skip tests
+QA_TOTALS = {"rules": None, "compat": 1, "phase2": 1, "phase3": 1, "phase4": 3, "phase4b": 2, "phase5": 2, "phase6": 1, "sec04": 1, "forfeit": 1}
+NEVER = re.compile(r"(?!x)x")
+PASS_LINE = re.compile(r"^(?:[A-Za-z0-9_.-]+ )?PASS (.+)$", re.M)
+FAIL_LINE = re.compile(r"^(?:[A-Za-z0-9_.-]+ )?FAIL (.+)$", re.M)
+NODE_OK = re.compile(r"^\s*ok \d+ - (.+)$", re.M)
+NODE_NOT_OK = re.compile(r"^\s*not ok \d+ - (.+)$", re.M)
+QA_SUITE_TIMEOUT = 3600
+
+def qa_judge(suite, rc, text, first, man):
+    """-> (why, passes, fails, missing). `suite` is a candidate suite name or qa:<name> (reviewer, one TOTAL line)."""
+    if suite == "rules":
+        why = judge_node(rc, text, first)
+        n = [int(x) for x in re.findall(r"^# skipped (\d+)$", text, re.M)]
+        if not n or n[0] != 0: why.append("skipped %d" % (n[0] if n else -1) if n else "no `# skipped` summary")
+        passes, fails = NODE_OK.findall(text), NODE_NOT_OK.findall(text)
+    else:
+        why = judge_totals(rc, text, first, QA_TOTALS.get(suite, 1))
+        passes, fails = PASS_LINE.findall(text), FAIL_LINE.findall(text)
+        if re.search(r"^Traceback \(most recent call last\)", text, re.M) and "a traceback" not in why: why.append("a traceback")
+    if fails and "a FAIL line" not in why: why.append("a FAIL line")
+    if len(passes) < man["min_pass"]: why.append("%d passing, manifest requires %d" % (len(passes), man["min_pass"]))
+    missing = [r for r in man["require"] if not any(p.strip().startswith(r) for p in passes)]
+    if missing: why.append("%d required test(s) missing" % len(missing))
+    return why, passes, fails, missing
+
+def tree_digest(root, rels):
+    """sha256 over (path, sha256) of every regular file under the given relative paths (node_modules excluded)."""
+    h, n = hashlib.sha256(), 0
+    for rel in rels:
+        base = os.path.join(root, rel)
+        items = [base] if os.path.isfile(base) else sorted(os.path.join(d, f) for d, ds, fs in os.walk(base) for f in fs
+                                                              if "node_modules" not in os.path.relpath(d, root).split(os.sep))
+        for p in sorted(items):
+            if os.path.islink(p) or not os.path.isfile(p): continue
+            h.update(os.path.relpath(p, root).encode() + b"\0" + sha256(p).encode() + b"\n"); n += 1
+    return h.hexdigest(), n
+
+def find_chrome(home):
+    """The pinned Chromium installed by fetch_binaries.py, never the image's own browser."""
+    base = os.path.join(home, ".cache", "ms-playwright")
+    found = []
+    if os.path.isdir(base):
+        for d in sorted(os.listdir(base)):
+            c = os.path.join(base, d, "chrome-linux64", "chrome")
+            if re.fullmatch(r"chromium-\d{1,6}", d) and os.path.isfile(c) and os.access(c, os.X_OK): found.append(c)
+    if len(found) != 1: raise Stop(EXIT_ERR, "expected exactly one pinned Chromium, found %d" % len(found))
+    return found[0]
+
+def mode_qa(a):
+    bad = [k for k in QA_FORBID if k in os.environ]
+    if bad: raise Stop(EXIT_ERR, "test-shortening switches set in the environment: " + ", ".join(bad))
+    check_toolchain()
+    with open(a.request) as f: req = json.load(f)
+    cand, rv = a.r0, a.rv
+    ct = os.path.join(cand, "tests")
+    os.makedirs(a.logs, exist_ok=True)
+    env = dict(os.environ, PATH=os.path.join(a.venv, "bin") + os.pathsep + os.environ.get("PATH", ""),
+               CHROME=find_chrome(os.path.expanduser("~")), QA_CANDIDATE=cand, QA_REVIEWER=rv)
+    cdig, cn = tree_digest(cand, ["index.html", "rules", "tests"])
+    rdig, rn = tree_digest(rv, ["qa-tests", "qa/requests/%s.json" % req["id"]])
+    out = {"request_id": req["id"], "request_sha": req["request_sha"], "candidate": req["candidate"]["sha"], "pr": req["candidate"]["pr"],
+           "suites": req["suites"], "candidate_files": {"sha256": cdig, "count": cn}, "reviewer_files": {"sha256": rdig, "count": rn},
+           "env_clean": True, "steps": []}
+    def write():
+        with open(os.path.join(a.logs, "qa-summary.json"), "w") as f: json.dump(out, f, indent=1)
+    write()
+    failed = 0
+    for suite in req["suites"]:
+        man = req["manifest"][suite]
+        log = os.path.join(a.logs, "qa-" + suite.replace(":", "-") + ".log"); say("== " + suite)
+        if suite.startswith("qa:"):
+            path = os.path.join(rv, "qa-tests", suite[3:] + ".py")
+            cmd = ["npx", "--no-install", "firebase", "emulators:exec", "--config", "firebase.json", "--project", "demo-qa",
+                   "--only", "database,auth", "python3 -I " + path]
+        else:
+            cmd = ["npm", "run", suite]
+        rc, first = stream(cmd, ct, log, env=env, fail_re=NEVER, timeout=QA_SUITE_TIMEOUT)
+        text = read(log)
+        why, passes, fails, missing = qa_judge(suite, rc, text, first, man)
+        out["steps"].append({"suite": suite, "exit": max(-255, min(255, rc)), "verdict": "FAIL" if why else "PASS", "why": why[:10],
+                             "passed": min(len(passes), 10**6), "failed": min(len(fails), 10**6),
+                             "fails": [safe_name(x) for x in fails[:20]], "missing": [safe_name(x) for x in missing[:50]]})
+        write()
+        failed += bool(why)
+    if failed: raise Stop(EXIT_FAIL, "%d suite(s) failed" % failed)
+    say("PASS all %d requested suites" % len(req["suites"]))
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="credential-free emulator tests (revision 23)")
-    ap.add_argument("mode", choices=["locks", "deps", "discover", "tests"])
-    for k in ("--r0", "--i4", "--out", "--locks", "--venv", "--logs", "--playwright"): ap.add_argument(k)
+    ap.add_argument("mode", choices=["locks", "deps", "discover", "tests", "qa"])
+    for k in ("--r0", "--i4", "--out", "--locks", "--venv", "--logs", "--playwright", "--rv", "--request"): ap.add_argument(k)
     ap.add_argument("--prepare", action="store_true")
     a = ap.parse_args(argv)
     need = {"locks": ("r0", "i4", "out", "playwright"), "deps": ("r0", "i4", "venv", "logs", "playwright") + (("out",) if a.prepare else ("locks",)),
-            "discover": ("i4", "venv", "logs", "out"), "tests": ("r0", "i4", "venv", "logs")}[a.mode]
+            "discover": ("i4", "venv", "logs", "out"), "tests": ("r0", "i4", "venv", "logs"), "qa": ("r0", "rv", "request", "venv", "logs")}[a.mode]
     miss = [k for k in need if not getattr(a, k)]
     if miss: say("RESULT: NOT VERIFIED - missing " + ", ".join("--" + k for k in miss)); return EXIT_ERR
     try:
-        {"locks": mode_locks, "deps": mode_deps, "discover": mode_discover, "tests": mode_tests}[a.mode](a); say("RESULT: PASS"); return EXIT_PASS
+        {"locks": mode_locks, "deps": mode_deps, "discover": mode_discover, "tests": mode_tests, "qa": mode_qa}[a.mode](a); say("RESULT: PASS"); return EXIT_PASS
     except Stop as e:
         say("RESULT: %s - %s" % ("FAIL" if e.code == EXIT_FAIL else "NOT VERIFIED", e)); return e.code
     except Exception as e:   # never a raw traceback: this output is private anyway (ci_run.sh), but keep it bounded
