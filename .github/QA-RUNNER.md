@@ -186,10 +186,11 @@ Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.p
    - Normalised internally as `pr: 0`. A PR summary can't pass as a baseline, or the reverse.
    - Reports say `RE: QA request <id> (BASELINE)` and `Candidate: … (BASELINE: current head of security-hardening-v1, not a pull request)`. They are never a result for any PR.
    - Dry run against the real branch: `204f2f2` resolves as baseline.
-5. **Deferred:** per-suite raw logs in the evidence (to recompute `text_sha256`). That needs evidence-bundle size limits and an `evidence_collect.py` (C1.1) change, so it is a separate decision.
+5. **Acceptance F-1** (review 7667333572): the harness `tests/package.json` check now uses `git ls-tree`. A missing file gives the specific refusal "harness commit has no tests/package.json" rather than a generic git error, and the entry must still be a regular-file blob (mode 100644/100755). A symlink, directory or submodule is refused. It still fails closed.
+6. **Deferred:** per-suite raw logs in the evidence (to recompute `text_sha256`). That needs evidence-bundle size limits and an `evidence_collect.py` (C1.1) change, so it is a separate decision.
 
 **Evidence:**
-- `test_qa_tools.py`: 120 run, 119 passed, 1 skipped (root).
+- `test_qa_tools.py`: 123 run, 122 passed, 1 skipped (root).
 - `integration_qa.sh`: 9/9. Q-A now also checks that `tools/` in the QA tree holds only the harness helper and that the candidate's helper never ran.
 
 ## Not covered here (later revisions or physical tests)

@@ -116,7 +116,10 @@ def resolve(repo, rsha, rid):
     elif pr_head(repo, req["candidate"]["pr"]) != cand: raise Refuse("candidate SHA is not the current head of PR #%d" % req["candidate"]["pr"])
     hs = req["harness"]["sha"]
     if git(repo, "cat-file", "-t", hs).strip() != "commit" or not branches_containing(repo, hs): raise Refuse("harness commit is not on a branch of this repository")
-    if git(repo, "cat-file", "-t", "%s:tests/package.json" % hs).strip() != "blob": raise Refuse("harness commit has no tests/package.json")
+    # acceptance F-1: ls-tree lists nothing (exit 0) for a missing path, so the specific reason is reported; the entry
+    # must still be a regular-file blob (mode 100644/100755: no symlink, no tree, no submodule), otherwise refused
+    ent = git(repo, "ls-tree", hs, "--", "tests/package.json").split("\t")[0].split()
+    if not (len(ent) == 3 and ent[0] in ("100644", "100755") and ent[1] == "blob"): raise Refuse("harness commit has no tests/package.json")
     req["request_sha"] = rsha
     return req
 

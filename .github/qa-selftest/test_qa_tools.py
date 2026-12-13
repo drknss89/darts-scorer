@@ -121,6 +121,21 @@ class Git(unittest.TestCase):
         self.assertIn("not the current head of security-hardening-v1", str(e.exception))
     def test_baseline_branch_missing(self): self.refused(self._push_baseline(self.cand))
     def test_harness_without_tests(self): self.refused(self._push_request(self.cand, harness=self.notests))
+    def _harness_commit(self, setup):
+        git(self.w, "checkout", "-q", "--orphan", "h%d" % len(setup.__name__)); git(self.w, "rm", "-rqf", ".")
+        setup(self.w); git(self.w, "add", "-A"); git(self.w, "commit", "-qm", "harness variant")
+        sha = git(self.w, "rev-parse", "HEAD"); git(self.w, "push", "-q", "origin", "HEAD:refs/heads/hv-%s" % sha[:8]); return sha
+    def _refused_reason(self, harness):
+        with self.assertRaises(QR.Refuse) as e: QR.resolve(self.clone, self._push_request(self.cand, harness=harness), "pr35-q5")
+        return str(e.exception)
+    def test_harness_reason_missing(self):          # acceptance F-1: the specific reason, still fail-closed
+        self.assertEqual(self._refused_reason(self.notests), "harness commit has no tests/package.json")
+    def test_harness_package_json_symlink(self):
+        def sym(w): os.makedirs(os.path.join(w, "tests")); os.symlink("/etc/passwd", os.path.join(w, "tests", "package.json"))
+        self.assertEqual(self._refused_reason(self._harness_commit(sym)), "harness commit has no tests/package.json")
+    def test_harness_package_json_directory(self):
+        def dirp(w): os.makedirs(os.path.join(w, "tests", "package.json")); open(os.path.join(w, "tests", "package.json", "x"), "w").write("x")
+        self.assertEqual(self._refused_reason(self._harness_commit(dirp)), "harness commit has no tests/package.json")
 
 class Judge(unittest.TestCase):
     M = {"min_pass": 2, "require": ["alpha"]}
