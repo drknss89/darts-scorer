@@ -18,6 +18,9 @@ import os, re, socket, stat, sys
 
 HIDE = ("/home", "/mnt", "/run", "/root", "/tmp", "/srv", "/media", "/etc/sudoers.d", "/boot",   # /boot: rev 6
         "/usr/share/miniconda/pkgs")   # rev 11: conda package cache (diagnostic area), unused by the integration
+# rev 12 (F14): covers that must be READ-ONLY, with these options present on the visible mount
+RO_COVERS = {"/usr/share/miniconda/pkgs"}
+RO_OPTS = {"ro", "nosuid", "nodev", "noexec"}
 VIRT = {"proc", "sysfs", "cgroup", "cgroup2", "devtmpfs", "devpts", "mqueue", "securityfs", "debugfs", "tracefs", "bpf",
         "pstore", "hugetlbfs", "configfs", "fusectl", "binfmt_misc", "efivarfs", "autofs"}
 EXACT_CRED = {".runner", ".netrc", "hosts.yml", ".git-credentials", ".docker", "config.json.gh", ".credentials"}
@@ -104,6 +107,7 @@ def classify(ms, visible, covers, cover_empty):
         c = by_id.get(covers[d])
         if not (c and c["mp"] == d and c["type"] == "tmpfs" and c["root"] == "/"): problems.append("cover %s is not our tmpfs" % d); continue
         if not cover_empty.get(d): problems.append("cover %s not empty" % d)
+        if d in RO_COVERS and not RO_OPTS <= set(c["opts"]): problems.append("cover %s lacks %s" % (d, ",".join(sorted(RO_OPTS - set(c["opts"])))))
     for m in ms:
         mp, t, vis = m["mp"], m["type"], visible.get(m["mp"])
         cov = [d for d in covers if under(mp, d)]
@@ -188,6 +192,9 @@ def main():
     for h in ("140.82.112.3", "1.1.1.1", "2606:4700:4700::1111"):
         try: socket.create_connection((h, 443), 3); fail("network reachable")
         except OSError: pass
+    roc = sorted(d for d in covers if d in RO_COVERS)
+    oid = {x["id"]: x["opts"] for x in ms}      # the visible cover's ACTUAL mount options (kernel vocabulary only)
+    print("PREFLIGHT EVIDENCE read-only covers=%d (%s)" % (len(roc), ";".join("%s:%s" % (d, ",".join(o for o in oid[covers[d]] if re.fullmatch(r"[a-z0-9_=]{1,24}", o))) for d in roc) or "none present"), flush=True)
     print("PREFLIGHT OK phase2: root; own net+mount+pid ns; ifaces=lo routes=0 env=allowlisted fds=0,1,2 pids=%d "
           "runner-agent=absent mounts=%d visible-allowlisted +%d hidden credential-files=0 sockets=0 network=unreachable "
           "no-prior-state" % (len(pids), ok, hidden), flush=True)

@@ -47,7 +47,7 @@ sha256sum -c --strict --quiet SHA256SUMS || abort "pinned digest mismatch"
   || abort ".github/ci file set differs from the pinned list"
 echo "pinned inputs verified: $(wc -l < SHA256SUMS) files"
 # the in-namespace preflight (pure Python, unit-tested by test_phase2_mounts.py), digest enforced before use
-PREFLIGHT_SHA256=d3645fde8ba1ecb7a76ccbec9096f2d377507cce0ae9265876a34eb1756e6308
+PREFLIGHT_SHA256=00fd1df9abdefd1587e8886ce05fec8307f4047bf42dbd2cecaa9f5c3c1a393c
 install -m 644 "$(dirname "$(readlink -f "$0")")/phase2_preflight.py" "$W/phase2_preflight.py"
 echo "$PREFLIGHT_SHA256  $W/phase2_preflight.py" | sha256sum -c --strict --quiet || abort "phase2_preflight.py digest"
 chown -R root:root "$W"; chmod -R go-w "$W"

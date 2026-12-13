@@ -54,6 +54,16 @@ class Mounts(unittest.TestCase):
         self.assertEqual(probs, [])
         self.assertTrue(run(extra, covers={"/usr/share/miniconda/pkgs": 40}, empty={"/usr/share/miniconda/pkgs": False})[2])
         self.assertIn("/usr/share/miniconda/pkgs", P.HIDE)
+    def test_conda_cover_requires_each_readonly_option(self):   # rev 12, F14
+        full = ["ro", "nosuid", "nodev", "noexec", "relatime"]
+        for missing in ("ro", "nosuid", "nodev", "noexec"):
+            opts = ",".join(["rw"] if missing == "ro" else []) + ("," if missing == "ro" else "") + ",".join(o for o in full if o != missing)
+            probs = run([m(40, 1, "/usr/share/miniconda/pkgs", "tmpfs", opts=opts)], covers={"/usr/share/miniconda/pkgs": 40})[2]
+            self.assertEqual(probs, ["cover /usr/share/miniconda/pkgs lacks %s" % missing], missing)
+        self.assertEqual(run([m(40, 1, "/usr/share/miniconda/pkgs", "tmpfs", opts=",".join(full))],
+                             covers={"/usr/share/miniconda/pkgs": 40})[2], [])
+        self.assertTrue(run([m(40, 1, "/usr/share/miniconda/pkgs", "tmpfs", opts="rw")], covers={"/usr/share/miniconda/pkgs": 40})[2])
+        self.assertEqual(run([m(5, 1, "/mnt", "tmpfs", opts="rw")], covers={"/mnt": 5})[2], [])   # other covers unchanged
     def test_bind_mount_rejected(self):
         self.assertTrue(run([m(5, 1, "/etc/hosts", "ext4", root="/some/dir/hosts")])[2])
         self.assertTrue(run([m(5, 1, "/boot", "ext4", root="/x", opts="ro")])[2])
