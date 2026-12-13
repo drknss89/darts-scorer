@@ -1,0 +1,95 @@
+== environment
+6.18.44-fc-v1607
+Python 3.13.18
+git version 2.43.0
+== exact checkout
+harness.py: OK
+cand/.github/ci/qa_request.py: OK
+cand/.github/ci/qa_report.py: OK
+== self-test dependency manifest (F11)
+manifest: 28 files, digests and file set match
+67b75790db6332224705f47ea8c740462b255f8a96c4b7bcfd69fc4733b30f42  preflight.py
+== phase 1 (allowlisted root; accrun; own net + mount + pid namespaces)
+PREFLIGHT OK phase1 allowlisted root: top=bin,dev,etc,lib,lib64,opt,proc,sbin,tmp,usr,work mounts=13 (all script-made; /usr /opt/node22 /work read-only) uid=30033 NoNewPrivs=1 caps=0 env=HOME,LANG,PATH,TMPDIR home=clean fds=0,1,2 stdin=/dev/null pids=2 ifaces=lo routes=0 unix_sockets=0 credential-names=0 sockets=0 candidate=read-only network=unreachable
+harness exit=0
+resolver sha256 200a411ad35991d2a891cd6b8e728b08ff5ea740a26ee66b3160c55803fcaac5
+report sha256 20773f588f362c131091c105cbd7a33305244bc73c49ffa49992be62971481f8
+PASS C01 baseline current head: exit 0
+PASS C01 baseline current head: normalised candidate
+PASS C01 baseline current head: accepted request fields
+PASS C01 baseline current head: step outputs exactly the 7 expected lines, in order
+PASS C02 PR exact head: exit 0
+PASS C02 PR exact head: normalised candidate
+PASS C02 PR exact head: accepted request fields
+PASS C02 PR exact head: step outputs exactly the 7 expected lines, in order
+PASS C03 other baseline branch: exit 2
+PASS C03 other baseline branch: no accepted request written
+PASS C03 other baseline branch: exactly one sanitised refusal line, nothing else
+PASS C03 other baseline branch: reason: candidate must be
+PASS C04 both pr and baseline: exit 2
+PASS C04 both pr and baseline: no accepted request written
+PASS C04 both pr and baseline: exactly one sanitised refusal line, nothing else
+PASS C04 both pr and baseline: reason: candidate must be
+PASS C05 explicit pr 0: exit 2
+PASS C05 explicit pr 0: no accepted request written
+PASS C05 explicit pr 0: exactly one sanitised refusal line, nothing else
+PASS C05 explicit pr 0: reason: candidate must be
+PASS C06 stale reachable candidate: exit 2
+PASS C06 stale reachable candidate: no accepted request written
+PASS C06 stale reachable candidate: exactly one sanitised refusal line, nothing else
+PASS C06 stale reachable candidate: reason: not the current head of security-hardening-v1
+PASS C07a before the branch moves: exit 0
+PASS C07a before the branch moves: normalised candidate
+PASS C07a before the branch moves: accepted request fields
+PASS C07a before the branch moves: step outputs exactly the 7 expected lines, in order
+PASS C07b after the branch moved: exit 2
+PASS C07b after the branch moved: no accepted request written
+PASS C07b after the branch moved: exactly one sanitised refusal line, nothing else
+PASS C07b after the branch moved: reason: not the current head of security-hardening-v1
+PASS C08 baseline branch missing: exit 2
+PASS C08 baseline branch missing: no accepted request written
+PASS C08 baseline branch missing: exactly one sanitised refusal line, nothing else
+PASS C08 baseline branch missing: reason: baseline branch head not found
+PASS C09 wrong PR head: exit 2
+PASS C09 wrong PR head: no accepted request written
+PASS C09 wrong PR head: exactly one sanitised refusal line, nothing else
+PASS C09 wrong PR head: reason: not the current head of PR #35
+PASS C10 request outside qa/reviewer: exit 2
+PASS C10 request outside qa/reviewer: no accepted request written
+PASS C10 request outside qa/reviewer: exactly one sanitised refusal line, nothing else
+PASS C10 request outside qa/reviewer: reason: not on a qa/reviewer/** branch
+PASS C11a harness without tests/package.json: exit 2
+PASS C11a harness without tests/package.json: no accepted request written
+PASS C11a harness without tests/package.json: exactly one sanitised refusal line, nothing else
+PASS C11a harness without tests/package.json: reason: harness commit has no tests/package.json
+PASS C11b harness not adopted: exit 2
+PASS C11b harness not adopted: no accepted request written
+PASS C11b harness not adopted: exactly one sanitised refusal line, nothing else
+PASS C11b harness not adopted: reason: harness must be
+PASS C12 hostile suite name: exit 2
+PASS C12 hostile suite name: no accepted request written
+PASS C12 hostile suite name: exactly one sanitised refusal line, nothing else
+PASS C12 hostile suite name: reason: suite not allowed
+PASS C12 hostile suite name: one bounded line without backtick, @, brackets, and no leading ::
+PASS C12 hostile suite name: stdout refusal line keeps the hostile text on one line (repr)
+PASS R1 baseline report: PASS judged
+PASS R1 baseline report: labelled BASELINE, no PR number
+PASS R2 PR report: PASS judged
+PASS R2 PR report: labelled with the PR, no BASELINE
+PASS R3 PR summary against a baseline request: rejected
+PASS R4 baseline summary against a PR request: rejected
+TOTAL 64/64 PASS
+selftests exit=0
+test_node_skipped_is_fail (__main__.Judge.test_node_skipped_is_fail) ... ok
+test_node_without_skipped_summary (__main__.Judge.test_node_without_skipped_summary) ... ok
+test_real_logs_shape (__main__.Judge.test_real_logs_shape) ... skipped 'no recorded rules log here'
+Ran 123 tests in 17.792s
+OK (skipped=1)
+selftests: 123 run, 122 passed, 1 NOT RUN (test_real_logs_shape: no recorded rules log in the clean root; not counted as a pass)
+selftests verdict=0
+== workdir /var/tmp/acc-AhcJM1
+PHASE 1: harness and self-tests exit 0
+evidence phase1.txt sha256 d83dbeef5ed78dbe97192a46b00ca31b90b2efe94fd722019f392af04f8bcc32
+evidence SHA256SUMS sha256 2635ed6dd0447cc26c5e00bad01274a9ac82457018edfab9eb81a814e3271c8a
+evidence MANIFEST sha256 9dfad72708c6c8bb435683ed28e0798c7ae43c3ddcfac0da8048a7dac26cad8a
+CLEANUP OK: work and root dirs removed; account removed (created by this run); evidence in /var/tmp/acc-evidence-9PN4u3
