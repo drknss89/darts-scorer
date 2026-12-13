@@ -135,7 +135,8 @@ def report(cls, req, steps=None, result=None, why=None):
         L += ["", "Scope: no evidence was produced for this request, so this report makes no claim about the candidate, the harness "
                   "or the reviewer suites. Check the run log for how far it got."]
     else:
-        L += ["", "Scope: no candidate-authored script ran; the candidate's app ran only inside the browser. The verdict is the runner's own "
+        L += ["", "Scope: no candidate-authored script ran. The candidate's app files were available only for browser execution; this report "
+                  "does not show that the app ran in a browser unless a requested suite demonstrates it. The verdict is the runner's own "
                   "record (non-dumpable process, root-only output file); it trusts the harness and reviewer suites named above as reviewed, "
                   "not hostile code in them. A browser exploit, or an app written to deceive its tests, is outside what a test run can rule "
                   "out (code review covers that)."]

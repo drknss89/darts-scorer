@@ -520,14 +520,16 @@ class Report(unittest.TestCase):
     def test_status_names_refusal_reason(self):        # follow-up: the INCOMPLETE report names why
         t = self.status("--refused", "request commit is not on a qa/reviewer/** branch of this repository")
         self.assertIn("- Reason: `request refused: request commit is not on a qa/reviewer/** branch of this repository`", t)
-        self.assertIn("makes no claim about the candidate", t); self.assertNotIn("ran only inside the browser", t)
+        self.assertIn("makes no claim about the candidate", t); self.assertNotIn("available only for browser execution", t)
     def test_status_bad_refusal_text_omitted(self):
         for bad in ("x`@owner", "a\nb", "y" * 121, "[link](http://e)"):
             t = self.status("--refused", bad); self.assertNotIn("Reason:", t); self.assertNotIn("@owner", t)
     def test_status_without_refusal(self):
         t = self.status(); self.assertNotIn("Reason:", t); self.assertIn("INCOMPLETE", t)
     def test_pass_and_fail_keep_full_scope(self):
-        t = QP.report("pass", self.req, self_steps(self.req)); self.assertIn("ran only inside the browser", t); self.assertNotIn("makes no claim", t)
+        t = QP.report("pass", self.req, self_steps(self.req)); self.assertNotIn("makes no claim", t)
+        self.assertIn("available only for browser execution; this report does not show that the app ran in a browser unless a requested suite demonstrates it", t)
+        self.assertNotIn("ran only inside the browser", t)                 # review 7666788291: no unqualified browser claim
     def test_status_bad_inputs_not_echoed(self):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d); gh = os.path.join(d, "gh")
         QP.main(["status", "--request-id", "x`@y", "--request-sha", "zz", "--result", "success", "--github-output", gh])

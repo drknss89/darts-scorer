@@ -25,7 +25,7 @@ The three pinned-hash checks in the C1.1 suite (`C1Diff`, `C1Review`, `Manifest`
 | `.github/ci/fetch_binaries.py` | `468b77a8ad0295484d00624b41467abc6fc3647edfed3c05273d3f482e982d09` | `proposals/infra/ci/fetch_binaries.py` `468b77a8ad0295484d00624b41467abc6fc3647edfed3c05273d3f482e982d09` | unchanged from C1.1 R3 |
 | `.github/ci/lockfile_review.py` | `b3563443d39c48850c3f3c7990d82ae4fc3272ef7335416b8a6b9459529ffa97` | `proposals/infra/inspect/lockfile_review.py` `b3563443d39c48850c3f3c7990d82ae4fc3272ef7335416b8a6b9459529ffa97` | unchanged from C1.1 R3 |
 | `.github/ci/netns_lo_up.py` | `0cac8ac7970875eac5c77dd94b332806d3eb7cc74cd6087db915bdf8253a3867` | `proposals/infra/ci/netns_lo_up.py` `0cac8ac7970875eac5c77dd94b332806d3eb7cc74cd6087db915bdf8253a3867` | unchanged from C1.1 R3 |
-| `.github/ci/qa_report.py` | `00549691d9fb41fdada43c2c56c4c95e512f7bdd81becf7c8ca93b7b3dbc46ee` | - | new for the QA runner |
+| `.github/ci/qa_report.py` | `459b2d74fd7f38ce9489e1bf05674d769e20e47db6ffacce6679e298a84cb861` | - | new for the QA runner |
 | `.github/ci/qa_request.py` | `7dfbb90038a41c0cad1cde5002683170c5d9e53e1129f2f3ed97db4f55a7b46c` | - | new for the QA runner |
 | `.github/ci/sandbox_fs.py` | `586c5405a0c2d0fb46fb911b9780e844342008af50dbf55a0514d52953b607cc` | `proposals/infra/ci/sandbox_fs.py` `586c5405a0c2d0fb46fb911b9780e844342008af50dbf55a0514d52953b607cc` | unchanged from C1.1 R3 |
 | `.github/ci/trusted_path.py` | `181d567dc98af472c0049b72522e16d498718af29758404c947c0e9ab61ab432` | `proposals/infra/ci/trusted_path.py` `181d567dc98af472c0049b72522e16d498718af29758404c947c0e9ab61ab432` | unchanged from C1.1 R3 |

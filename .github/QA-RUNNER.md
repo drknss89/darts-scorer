@@ -178,7 +178,9 @@ Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.p
    - It is a regular file only, part of the harness digest, and symlink-checked on every path component, so a symlinked `tools/` is refused too. If the harness lacks it, it simply isn't provided.
 2. **INCOMPLETE reports name the refusal.**
    - `qa_request.py` writes the reason to the step output `refused` (allowlisted characters, one line, ≤120). The tests job exports it; the report job passes `--refused`; `qa_report.py status` re-validates it and prints `Reason: request refused: …`, or omits it if it's invalid.
-3. **Scope wording.** INCOMPLETE reports now say that no evidence was produced and that the report makes no claim about the candidate, harness or reviewer suites. PASS, FAIL and DIAGNOSTIC keep the full scope paragraph.
+3. **Scope wording.**
+   - INCOMPLETE reports now say that no evidence was produced and that the report makes no claim about the candidate, harness or reviewer suites.
+   - PASS, FAIL and DIAGNOSTIC reports (review 7666788291) now say the candidate's app files were available only for browser execution, and that the report doesn't show the app ran in a browser unless a requested suite demonstrates it. This replaces the earlier unqualified "ran only inside the browser".
 4. **Deferred:** per-suite raw logs in the evidence (to recompute `text_sha256`). That needs evidence-bundle size limits and an `evidence_collect.py` (C1.1) change, so it is a separate decision.
 
 **Evidence:**
