@@ -29,7 +29,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          SCRIPT_SHA256=018c2b1e3c9d1308a37f188965ef371efdf7fee95a64cf147d01c4a82e79e899   # acceptance/run_phase2.sh (reviewed)
+          SCRIPT_SHA256=f00d9728c4883e976c95da17304591d8e0fb65f57574d223733d889838525898   # acceptance/run_phase2.sh (reviewed)
           D=$(mktemp -d)
           env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
             git clone -q --no-checkout --single-branch --branch qa/acceptance/pr40-phase2 https://github.com/drknss89/darts-scorer.git "$D/p2"
@@ -44,6 +44,9 @@ jobs:
           [ "$(git -C "$D/p2" diff --name-only "$P" "$WSHA")" = "acceptance/RUN.txt" ] || { echo "ABORT: trigger changes more than acceptance/RUN.txt"; exit 3; }
           [ "$(git -C "$D/p2" show "$WSHA:acceptance/RUN.txt" | tr -d '[:space:]')" = "$P" ] || { echo "ABORT: RUN.txt must contain the reviewed commit SHA ($P)"; exit 3; }
           echo "approved reviewed commit: $P  trigger commit: $WSHA"
-          # F7: the script digest is enforced before sudo
+          # F7: digests enforced before sudo (run_phase2.sh in turn enforces phase2_preflight.py and all integration inputs)
           echo "$SCRIPT_SHA256  $D/p2/acceptance/run_phase2.sh" | sha256sum -c --strict --quiet || { echo "ABORT: run_phase2.sh digest"; exit 3; }
+          echo "4540b335412b6adab9bf40016f11f0a07a2eacb03280653ff104dbedfa423c3d  $D/p2/acceptance/test_phase2_mounts.py" | sha256sum -c --strict --quiet || { echo "ABORT: test_phase2_mounts.py digest"; exit 3; }
+          # the mount classifier's synthetic topology tests, unprivileged, before anything runs as root
+          (cd "$D/p2/acceptance" && env -i PATH=/usr/bin:/bin python3 -I test_phase2_mounts.py)
           sudo bash "$D/p2/acceptance/run_phase2.sh"

@@ -44,6 +44,10 @@ sha256sum -c --strict --quiet SHA256SUMS || abort "pinned digest mismatch"
 [ "$(ls cand/.github/ci | sort | tr '\n' ' ')" = "$(grep -o 'cand/.github/ci/[^ ]*' SHA256SUMS | sed 's#cand/.github/ci/##' | sort | tr '\n' ' ')" ] \
   || abort ".github/ci file set differs from the pinned list"
 echo "pinned inputs verified: $(wc -l < SHA256SUMS) files"
+# the in-namespace preflight (pure Python, unit-tested by test_phase2_mounts.py), digest enforced before use
+PREFLIGHT_SHA256=c414a799daf41fd56a57159a72d3f24d0f0f3548dcc14c6fe5f9ef0ab86815bf
+install -m 644 "$(dirname "$(readlink -f "$0")")/phase2_preflight.py" "$W/phase2_preflight.py"
+echo "$PREFLIGHT_SHA256  $W/phase2_preflight.py" | sha256sum -c --strict --quiet || abort "phase2_preflight.py digest"
 chown -R root:root "$W"; chmod -R go-w "$W"
 
 echo "== boundary evidence before isolation (counts only)"
@@ -59,77 +63,7 @@ unshare --net --mount --pid --fork --mount-proc --propagation private -- \
     [ -d "$d" ] && [ ! -L "$d" ] && { mount -t tmpfs -o mode=755,nosuid,nodev tmpfs "$d" || { echo "ABORT: cannot hide $d"; exit 4; }; }
   done
   chmod 1777 /tmp; chmod 700 /root
-  /usr/bin/python3 -I - <<"PY" || { echo "ABORT: preflight"; exit 4; }
-import os, socket, sys
-fail = lambda m: sys.exit("PREFLIGHT FAIL: " + m)
-ifs = [l.split(":")[0].strip() for l in open("/proc/self/net/dev").read().splitlines()[2:]]
-if ifs != ["lo"]: fail("interfaces %d" % len(ifs))
-if open("/proc/self/net/route").read().splitlines()[1:]: fail("IPv4 routes")
-if os.path.exists("/proc/self/net/ipv6_route") and [l for l in open("/proc/self/net/ipv6_route") if not l.rstrip().endswith(" lo")]: fail("IPv6 routes")
-if sorted(os.environ) != ["DARTS_CI_INTEGRATION", "LANG", "PATH", "PWD", "SHLVL", "W", "_"]: fail("environment keys %s" % sorted(os.environ))
-fds = sorted(int(x) for x in os.listdir("/proc/self/fd") if os.path.exists("/proc/self/fd/" + x))
-if fds != [0, 1, 2]: fail("descriptors %s" % fds)
-pids = [p for p in os.listdir("/proc") if p.isdigit()]
-if len(pids) > 6: fail("PID namespace: %d processes visible" % len(pids))
-for p in pids:
-    try: c = open("/proc/%s/comm" % p).read().strip()      # process names, not command lines (which hold this text)
-    except OSError: continue
-    if c.startswith(("Runner.", "hosted-compute", "provjobd", "dockerd", "containerd")): fail("runner agent process visible")
-if [l for l in open("/proc/self/net/unix").read().splitlines()[1:]]: fail("unix sockets in this network namespace")
-# mount inventory (review 7667835608): every mount in this namespace must be allowlisted, one of the fresh tmpfs we
-# mounted, or shadowed by one of those (mounted earlier beneath it, so unreachable). Only counts/types are printed.
-HIDE = ("/home", "/mnt", "/run", "/root", "/tmp", "/srv", "/media", "/etc/sudoers.d")
-VIRT = {"proc", "sysfs", "cgroup", "cgroup2", "devtmpfs", "devpts", "mqueue", "securityfs", "debugfs", "tracefs", "bpf",
-        "pstore", "hugetlbfs", "configfs", "fusectl", "binfmt_misc", "efivarfs", "autofs"}
-ms = []
-for line in open("/proc/self/mountinfo"):
-    f = line.split(); i = f.index("-")
-    ms.append({"id": int(f[0]), "root": f[3], "mp": f[4].replace("\\040", " "), "type": f[i + 1]})
-under = lambda mp, d: mp == d or mp.startswith(d.rstrip("/") + "/")
-ours = {}
-for m in ms:
-    if m["mp"] in HIDE and m["type"] == "tmpfs" and m["root"] == "/": ours[m["mp"]] = max(ours.get(m["mp"], 0), m["id"])
-if set(ours) != {d for d in HIDE if os.path.isdir(d)}: fail("fresh tmpfs mounts missing")
-bad, shadowed = [], 0
-for m in ms:
-    mp, t = m["mp"], m["type"]
-    if any(under(mp, d) and m["id"] < ours.get(d, 0) for d in HIDE): shadowed += 1; continue      # beneath our tmpfs
-    if mp in ours and m["id"] == ours[mp]: continue
-    if mp == "/" and m["root"] == "/": continue
-    if any(under(mp, d) for d in ("/proc", "/sys", "/dev")) and (t in VIRT or (t == "tmpfs" and (under(mp, "/dev") or under(mp, "/sys/fs/cgroup")))): continue
-    if t in VIRT and under(mp, "/proc"): continue
-    if (under(mp, "/boot") and t in ("ext4", "vfat", "xfs") and m["root"] == "/") or (under(mp, "/snap") and t == "squashfs"): continue
-    bad.append("%s on /%s" % (t, mp.strip("/").split("/")[0]))
-if bad: fail("%d unexpected mount(s): %s" % (len(bad), ", ".join(sorted(set(bad)))[:200]))
-# no pre-existing integration state (the run must start from a clean VM)
-import pwd
-for u in ("darts-test", "runnerx"):
-    try: pwd.getpwnam(u); fail("user %s already exists" % u)
-    except KeyError: pass
-for pth in ("/usr/lib/darts-ci", "/var/lib/darts-ci", "/usr/lib/jvm/temurin-21-jdk-qa"):
-    if os.path.lexists(pth): fail("pre-existing integration state")
-# fail-closed filesystem scan: any walk error aborts; only counts are printed (F8)
-EXACT = {".runner", ".netrc", "hosts.yml", ".git-credentials", ".docker", "config.json.gh", ".credentials"}   # exact names
-PREFIX = (".credentials",)                                                                                  # .credentials*
-def err(e): fail("filesystem scan error (%s)" % e.__class__.__name__)
-dev = os.stat("/").st_dev; creds = socks = 0
-for d, ds, fs in os.walk("/", onerror=err):
-    ds[:] = [x for x in ds if os.path.join(d, x) not in ("/proc", "/sys", "/dev") and os.lstat(os.path.join(d, x)).st_dev == dev]
-    for n in fs + ds:
-        if n in EXACT or n.startswith(PREFIX): creds += 1
-    for n in fs:
-        try:
-            import stat as S
-            if S.S_ISSOCK(os.lstat(os.path.join(d, n)).st_mode): socks += 1
-        except FileNotFoundError: pass
-if creds: fail("%d credential-named file(s) visible" % creds)
-if socks: fail("%d unix socket file(s) visible" % socks)
-for h in ("140.82.112.3", "1.1.1.1", "2606:4700:4700::1111"):
-    try: socket.create_connection((h, 443), 3); fail("network reachable")
-    except OSError: pass
-print("PREFLIGHT OK phase2: root; own net+mount+pid ns; ifaces=lo routes=0 env=allowlisted fds=0,1,2 pids=%d runner-agent=absent "
-      "mounts=%d allowlisted (+%d shadowed) credential-files=0 sockets=0 network=unreachable no-prior-state" % (len(pids), len(ms) - shadowed, shadowed), flush=True)
-PY
+  /usr/bin/python3 -I "$W/phase2_preflight.py" </dev/null || { echo "ABORT: preflight"; exit 4; }
   cd "$W/cand" && bash .github/qa-selftest/integration_qa.sh
 ' </dev/null > "$W/integration.log" 2>&1
 p2=$?
