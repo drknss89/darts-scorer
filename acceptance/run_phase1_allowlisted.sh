@@ -10,9 +10,11 @@
 #   /work (read-only: the exact candidate checkout, the harness, the preflight) and /work/home (empty, accrun's HOME).
 # Own net + mount + PID namespaces: no network route, no host processes, the old root is detached.
 # rev 2 (review 7668170114): F10 every setup step fails closed (inner shell errexit; test exits captured explicitly);
-# F11 the complete self-test dependency set (.github/ci, .github/qa-selftest, .github/ci-tests: 24 files) is pinned by
+# F11 the complete self-test dependency set (.github/ci, .github/qa-selftest, .github/ci-tests, .github/workflows and
+# .github/QA-REFERENCE.md: 28 files; rev 3 adds the reference + 3 workflows the reference test reads) is pinned by
 # sha256 with file-set equality before anything runs; F12 an EXIT trap preserves the evidence, removes the work and
-# root directories and the accrun account only if this run created it, and verifies they are gone.
+# root directories and the accrun account only if this run created it, and verifies they are gone. rev 3: the work dir
+# is deleted only after every evidence copy is verified against the sanitized source (else kept, exit 5).
 # The self-test test_real_logs_shape needs a recorded rules log that does not exist in the clean root: it must be the
 # only skip, and it is reported as NOT RUN, never counted as a pass.
 set -euo pipefail
@@ -26,10 +28,17 @@ W=$(mktemp -d /var/tmp/acc-XXXXXX); chmod 755 "$W"; R="$W.root"; mkdir -m 700 "$
 EVID=$(mktemp -d /var/tmp/acc-evidence-XXXXXX); MADE_USER=0
 cleanup() {
   rc=$?; set +e; cd /
-  for f in phase1.txt SHA256SUMS MANIFEST; do [ -f "$W/$f" ] && sed "s#$W#<work>#g" "$W/$f" > "$EVID/$f"; done
-  rm -rf "$W"; rmdir "$R" 2>/dev/null
+  ev=1
+  for f in phase1.txt SHA256SUMS MANIFEST; do
+    [ -f "$W/$f" ] || continue
+    sed "s#$W#<work>#g" "$W/$f" > "$EVID/$f"
+    a=$(sed "s#$W#<work>#g" "$W/$f" | sha256sum | cut -d" " -f1); b=$(sha256sum < "$EVID/$f" | cut -d" " -f1)
+    if [ -s "$EVID/$f" ] && [ "$a" = "$b" ]; then echo "evidence $f sha256 $b"; else ev=0; echo "EVIDENCE COPY FAILED: $f"; fi
+  done
+  if [ "$ev" = 1 ]; then rm -rf "$W"; else echo "work dir kept: $W"; fi
+  rmdir "$R" 2>/dev/null
   [ "$MADE_USER" = 1 ] && userdel accrun
-  ok=1; [ -e "$W" ] && ok=0; [ -e "$R" ] && ok=0; [ "$MADE_USER" = 1 ] && id accrun >/dev/null 2>&1 && ok=0
+  ok=$ev; [ -e "$W" ] && ok=0; [ -e "$R" ] && ok=0; [ "$MADE_USER" = 1 ] && id accrun >/dev/null 2>&1 && ok=0
   if [ "$ok" = 1 ]; then echo "CLEANUP OK: work and root dirs removed; account $(if [ "$MADE_USER" = 1 ]; then echo "removed (created by this run)"; elif id accrun >/dev/null 2>&1; then echo "pre-existing, kept"; else echo "none created"; fi); evidence in $EVID"
   else echo "CLEANUP FAILED"; [ "$rc" = 0 ] && rc=5; fi
   exit "$rc"
@@ -53,6 +62,10 @@ EOF
 sha256sum -c --strict SHA256SUMS || abort "sha256 mismatch"
 echo "== self-test dependency manifest (F11)"
 cat > MANIFEST <<'EOF'
+d7b2eb9de0206b863d1fb54ad589937e9266fe0883a63917e74b78dbfc52b841  cand/.github/QA-REFERENCE.md
+2b8a30772136e57d1814d27904fcc7ce642342b1da4766d1dba290cdbfb7ca20  cand/.github/workflows/emulator-deps-prepare.yml
+30e2027a95d8aae450259b86dbe2f0c2bef12d0a897aa3b77edf9da78113685c  cand/.github/workflows/emulator-tests.yml
+081c09a6e400ed0cfbe0778163f8b206b0d096ce9f335499e3ca6d0a61d941d9  cand/.github/workflows/qa-tests.yml
 2fc29e9a43adc26886e596b378c420cdc96f9b098405e626e20103ddf7a8b8b5  cand/.github/ci-tests/BINARIES-PROPOSED.md
 8abfa6db372ab0e623e0db97dbb61d3fe13d0b9d33a98eb7dcbe484b3f07ee59  cand/.github/ci-tests/r0/package-lock.json
 8e97e0ca57b03e409e146d5a9ba78c8e8616f8386430ec3c7ec00cc6d8f84c87  cand/.github/ci-tests/requirements.txt
@@ -79,9 +92,10 @@ a84b230e750822d60bdaaa56ff2ae440030c5a889755181f5ea6095293c014d4  cand/.github/q
 0759ebf074e6b96ec7e5c6b1f495ef071766a48defea156610583bdcec9c42e8  cand/.github/qa-selftest/test_qa_tools.py
 EOF
 sha256sum -c --strict --quiet MANIFEST || abort "self-test dependency digest mismatch"
-[ "$(git -C cand ls-tree -r "$CAND" -- .github/ci .github/qa-selftest .github/ci-tests | awk '$1 != "100644" || $2 != "blob"' | wc -l)" = 0 ] || abort "non-regular entry in the self-test dependency set"
-diff <(git -C cand ls-tree -r --name-only "$CAND" -- .github/ci .github/qa-selftest .github/ci-tests | sed 's#^#cand/#' | LC_ALL=C sort) \
+[ "$(git -C cand ls-tree -r "$CAND" -- .github/ci .github/qa-selftest .github/ci-tests .github/workflows .github/QA-REFERENCE.md | awk '$1 != "100644" || $2 != "blob"' | wc -l)" = 0 ] || abort "non-regular entry in the self-test dependency set"
+diff <(git -C cand ls-tree -r --name-only "$CAND" -- .github/ci .github/qa-selftest .github/ci-tests .github/workflows .github/QA-REFERENCE.md | sed 's#^#cand/#' | LC_ALL=C sort) \
      <(awk '{print $2}' MANIFEST | LC_ALL=C sort) >/dev/null || abort "self-test dependency set differs from the manifest"
+[ ! -e cand/.github/inspect ] || abort "unexpected .github/inspect (emulator_runner would import from it)"
 echo "manifest: $(wc -l < MANIFEST) files, digests and file set match"
 if ! id accrun >/dev/null 2>&1; then useradd -M -d /nonexistent -s /usr/sbin/nologin accrun; MADE_USER=1; fi
 AU=$(id -u accrun); AG=$(id -g accrun)
