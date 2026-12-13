@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "p40-baseline",
+  "candidate": {
+    "sha": "204f2f295c541596930346ac2e1341ba4300b55b",
+    "baseline": "security-hardening-v1"
+  },
+  "harness": {
+    "sha": "80e2741fd6a4052146b7a704810d7a5ccbae1902",
+    "reviewed": true
+  },
+  "suites": [
+    "qa:smoke_pass"
+  ],
+  "manifest": {
+    "qa:smoke_pass": {
+      "min_pass": 1,
+      "require": [
+        "synthetic arithmetic control"
+      ]
+    }
+  },
+  "note": "Post-merge P3: baseline mechanism (current head of security-hardening-v1), synthetic control only"
+}
