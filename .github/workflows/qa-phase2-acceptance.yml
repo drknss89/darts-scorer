@@ -1,0 +1,41 @@
+# PR #40 acceptance PHASE 2 (owner decision 2026-12-13, option 1): the root sandbox integration on a fresh,
+# free GitHub-hosted VM. Lives ONLY on branch qa/acceptance/pr40-phase2 (never merged). Unprivileged by
+# construction: permissions {} (the token can do nothing), no secrets, no environment, no id-token, no actions
+# (not even checkout: files are fetched anonymously by exact SHA). It runs only when the OWNER (drknss89) pushes a
+# commit to this branch whose message starts with "RUN PHASE2" and which changes ONLY acceptance/RUN.txt directly on
+# top of the reviewed commit; Claude's own pushes are skipped.
+name: QA acceptance phase 2 (PR 40, root integration, credential-free)
+
+on:
+  push:
+    branches: [qa/acceptance/pr40-phase2]
+
+permissions: {}
+
+concurrency:
+  group: qa-phase2-acceptance
+  cancel-in-progress: false
+
+jobs:
+  phase2:
+    if: ${{ github.repository_id == 1447799420 && github.actor == 'drknss89' && github.triggering_actor == 'drknss89' && startsWith(github.event.head_commit.message, 'RUN PHASE2') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Fetch this exact workflow commit's script (anonymous HTTPS, no credentials) and run it as root
+        env:
+          WSHA: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          D=$(mktemp -d)
+          env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
+            git clone -q --no-checkout --single-branch --branch qa/acceptance/pr40-phase2 https://github.com/drknss89/darts-scorer.git "$D/p2"
+          git -C "$D/p2" -c advice.detachedHead=false checkout -q --detach "$WSHA"
+          [ "$(git -C "$D/p2" rev-parse HEAD)" = "$WSHA" ]
+          # the owner's trigger commit may touch ONLY acceptance/RUN.txt on top of the reviewed commit (BEFORE)
+          echo "reviewed commit (before): $BEFORE  trigger commit: $WSHA"
+          [ "$(git -C "$D/p2" rev-parse "$WSHA^")" = "$BEFORE" ]
+          [ "$(git -C "$D/p2" diff --name-only "$BEFORE" "$WSHA")" = "acceptance/RUN.txt" ]
+          sha256sum "$D/p2/acceptance/run_phase2.sh"
+          sudo bash "$D/p2/acceptance/run_phase2.sh"
