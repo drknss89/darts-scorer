@@ -29,12 +29,12 @@ The three pinned-hash checks in the C1.1 suite (`C1Diff`, `C1Review`, `Manifest`
 | `.github/ci/qa_request.py` | `e8104b2900326a8ca5f61dd214bf07a560cb7eca4ff53658b884a755aadf1f2a` | - | new for the QA runner |
 | `.github/ci/sandbox_fs.py` | `586c5405a0c2d0fb46fb911b9780e844342008af50dbf55a0514d52953b607cc` | `proposals/infra/ci/sandbox_fs.py` `586c5405a0c2d0fb46fb911b9780e844342008af50dbf55a0514d52953b607cc` | unchanged from C1.1 R3 |
 | `.github/ci/trusted_path.py` | `181d567dc98af472c0049b72522e16d498718af29758404c947c0e9ab61ab432` | `proposals/infra/ci/trusted_path.py` `181d567dc98af472c0049b72522e16d498718af29758404c947c0e9ab61ab432` | unchanged from C1.1 R3 |
-| `.github/ci-tests/BINARIES-PROPOSED.md` | `202b81a85096a038963a97f6ecdf3bfce2d00b0d2dd372583c741021a0c56459` | - | new for the QA runner |
+| `.github/ci-tests/BINARIES-PROPOSED.md` | `2fc29e9a43adc26886e596b378c420cdc96f9b098405e626e20103ddf7a8b8b5` | - | new for the QA runner |
 | `.github/ci-tests/requirements.txt` | `8e97e0ca57b03e409e146d5a9ba78c8e8616f8386430ec3c7ec00cc6d8f84c87` | - | new for the QA runner |
-| `.github/ci-tests/targets.json` | `e7745088dddf6bf1cf06880ae8ddb5d8cef572ed1c4f85aa62ab94a1817cc9b1` | `proposals/infra/ci-tests/targets.json` `b61cfd654ec396ae2c4e69572769a311cba7c0fb1130dd0496a1a34ddab9378f` | changed for the QA runner |
+| `.github/ci-tests/targets.json` | `36fdb590b32a84da9a104adb911f07e7b178f2a7b7c93b66b401736f9d5ff0f3` | `proposals/infra/ci-tests/targets.json` `b61cfd654ec396ae2c4e69572769a311cba7c0fb1130dd0496a1a34ddab9378f` | changed for the QA runner |
 | `.github/ci-tests/r0/package-lock.json` | `8abfa6db372ab0e623e0db97dbb61d3fe13d0b9d33a98eb7dcbe484b3f07ee59` | - | new for the QA runner |
 | `.github/workflows/emulator-deps-prepare.yml` | `2b8a30772136e57d1814d27904fcc7ce642342b1da4766d1dba290cdbfb7ca20` | `proposals/infra/workflows/ci-tests/emulator-deps-prepare.yml` `2b8a30772136e57d1814d27904fcc7ce642342b1da4766d1dba290cdbfb7ca20` | unchanged from C1.1 R3 |
 | `.github/workflows/emulator-tests.yml` | `30e2027a95d8aae450259b86dbe2f0c2bef12d0a897aa3b77edf9da78113685c` | `proposals/infra/workflows/ci-tests/emulator-tests.yml` `30e2027a95d8aae450259b86dbe2f0c2bef12d0a897aa3b77edf9da78113685c` | unchanged from C1.1 R3 |
 | `.github/workflows/qa-tests.yml` | `5a5440e327e48ee43ca216b0ea43fd9164fdc95ced18edc1126236fd1e101d54` | - | new for the QA runner |
 
-Delta diff `.github/qa-selftest/C1.1-R3-to-QA.diff` sha256: `5d24eb867aa329d67b69b09126d6f229fb2e1d5af159637ce345927b05d50988`
+Delta diff `.github/qa-selftest/C1.1-R3-to-QA.diff` sha256: `15277bdc55146517b9a1cab8aeed3aa408e93b88e48ee5e732b8d96250194a5c`

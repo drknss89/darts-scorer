@@ -1,6 +1,6 @@
 # Pinned dependencies: proposed values for review (QA runner design patch)
 
-These are inputs, not activation. In `targets.json`, `binaries` is still `null`, so `ci_targets.py tests` still refuses to run ("no trust on first use"). `i4_test_sha` is now proposed (see below). The values below were produced in Claude's workspace on 2026-12-12 with the same commands C1's prepare mode uses. Each needs independent confirmation by the reviewer, or by a separately approved prepare run, before it goes into `targets.json`.
+These are inputs, not activation. **Update 2026-12-12 22:24 ET:** all three binaries are now written into `targets.json` (see the decision below), so `ci_targets.py tests` resolves. The runner still can't start without the owner's repository variable and an approved, merged PR. The values below were produced in Claude's workspace on 2026-12-12 with the same commands C1's prepare mode uses. Each needs independent confirmation by the reviewer, or by a separately approved prepare run, before it goes into `targets.json`.
 
 ## Committed in this PR (inert until `targets.json` is complete)
 
@@ -11,7 +11,7 @@ These are inputs, not activation. In `targets.json`, `binaries` is still `null`,
 
 `npm ci` refuses if the adopted harness's `tests/package.json` doesn't match this lockfile. A harness that changes its dependencies therefore needs a new reviewed lockfile; nothing is resolved on the fly.
 
-## Binaries: observed, NOT entered into targets.json
+## Binaries: entered into targets.json (owner decision recorded)
 
 | Binary | URL | size | sha256 | Provenance |
 |---|---|---|---|---|
@@ -37,3 +37,14 @@ That branch's workflows are `workflow_dispatch` / `workflow_call` only, so pushi
 **Still needed before activation:**
 - the Chromium provenance decision;
 - an owner-approved, reviewed PR that writes these entries into `targets.json`.
+
+## Chromium provenance decision (blocker b, resolved)
+
+- **The comparison:** the owner chose "compare two sources". In the owner's Cloud Shell (22:23 ET), both Chrome for Testing files were byte-identical to Claude's values. However, `cdn.playwright.dev/builds/cft/…` turned out to **redirect to the same Google bucket**, so it isn't an independent source (#27 comment 7665099565).
+- **The decision:** the owner accepted the residual risk (a compromise of Google's bucket) for exactly these two sha256 values: "Yes", 22:24 ET. It is recorded on issue #10, comment **7665117502**.
+- **In `targets.json`:**
+  - both Chromium entries use provenance `{"type": "none", "risk_acceptance": "issue-10#7665117502"}`;
+  - their URL is Playwright's own download path. Every hop is allow-listed: `cdn.playwright.dev/builds/`, then `storage.googleapis.com/chrome-for-testing-public/`;
+  - the emulator jar keeps **upstream-package** provenance (`firebase-tools@15.37.0`, `database.expectedChecksumSHA256`).
+- **Checks:** `ci_targets.py tests` now resolves, and `fetch_binaries.check_entry` accepts all three entries.
+- **Still to confirm in qualification:** the destination folder names (`chromium-1217`, `chromium_headless_shell-1217`), against Playwright 1.59.0's `browsers.json` revision 1217, in the first hosted run.

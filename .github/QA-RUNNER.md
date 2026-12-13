@@ -166,7 +166,7 @@ Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.p
 
 **Remaining blockers before activation:**
 - **(a) `i4_test_sha`: proposed.** It's `d47f54f` on `infra/i4-rules-lock` (rules-tests lockfile, 0 review problems) and is written into `targets.json`. It needs reviewer confirmation.
-- **(b) The Chromium provenance decision (owner).** Until then, `binaries` stays `null` in `targets.json` and the runner refuses to start.
+- **(b) Chromium provenance: resolved.** The owner accepted the risk at 22:24 ET (issue #10 comment 7665117502), and all three binaries are now pinned in `targets.json` (see `BINARIES-PROPOSED.md`).
 - **(c) Reference: done.** `.github/QA-REFERENCE.md` lists the sha256 of every workflow, tool and dependency file and ties each one to C1.1 R3 (unchanged, changed or new), with the delta as `.github/qa-selftest/C1.1-R3-to-QA.diff`. A self-test keeps it current.
 - The owner checks (`QA-OWNER-CHECKS.md`).
 - Owner activation approval for an exact SHA.
