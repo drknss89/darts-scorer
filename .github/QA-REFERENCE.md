@@ -29,7 +29,6 @@ The three pinned-hash checks in the C1.1 suite (`C1Diff`, `C1Review`, `Manifest`
 | `.github/ci/qa_request.py` | `200a411ad35991d2a891cd6b8e728b08ff5ea740a26ee66b3160c55803fcaac5` | - | new for the QA runner |
 | `.github/ci/sandbox_fs.py` | `586c5405a0c2d0fb46fb911b9780e844342008af50dbf55a0514d52953b607cc` | `proposals/infra/ci/sandbox_fs.py` `586c5405a0c2d0fb46fb911b9780e844342008af50dbf55a0514d52953b607cc` | unchanged from C1.1 R3 |
 | `.github/ci/trusted_path.py` | `181d567dc98af472c0049b72522e16d498718af29758404c947c0e9ab61ab432` | `proposals/infra/ci/trusted_path.py` `181d567dc98af472c0049b72522e16d498718af29758404c947c0e9ab61ab432` | unchanged from C1.1 R3 |
-| `.github/ci/__pycache__/qa_report.cpython-313.pyc` | `3b399934a1f00d58d3a35617346a8a63ab90f12f4d8a7cda1eec6efb53db829f` | - | new for the QA runner |
 | `.github/ci-tests/BINARIES-PROPOSED.md` | `2fc29e9a43adc26886e596b378c420cdc96f9b098405e626e20103ddf7a8b8b5` | - | new for the QA runner |
 | `.github/ci-tests/requirements.txt` | `8e97e0ca57b03e409e146d5a9ba78c8e8616f8386430ec3c7ec00cc6d8f84c87` | - | new for the QA runner |
 | `.github/ci-tests/targets.json` | `36fdb590b32a84da9a104adb911f07e7b178f2a7b7c93b66b401736f9d5ff0f3` | `proposals/infra/ci-tests/targets.json` `b61cfd654ec396ae2c4e69572769a311cba7c0fb1130dd0496a1a34ddab9378f` | changed for the QA runner |
