@@ -2,8 +2,10 @@
 import importlib.util, os, shutil, subprocess, sys, tempfile, threading
 spec = importlib.util.spec_from_file_location("hc", os.path.join(os.path.dirname(os.path.abspath(__file__)), "helper_check.py")); hc = importlib.util.module_from_spec(spec); spec.loader.exec_module(hc)
 good = subprocess.run(["git", "-C", os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "show", "80e2741:tools/cleanup_dryrun.py"], capture_output=True, check=True).stdout
+TMP = []
+import atexit; atexit.register(lambda: [shutil.rmtree(d, ignore_errors=True) for d in TMP])
 def tree(helper="good"):
-    t = tempfile.mkdtemp(); os.makedirs(t + "/tools"); os.makedirs(t + "/tests/phase5"); open(t + "/tests/phase5/cleanup_test.py", "w").close()
+    t = tempfile.mkdtemp(); TMP.append(t); os.makedirs(t + "/tools"); os.makedirs(t + "/tests/phase5"); open(t + "/tests/phase5/cleanup_test.py", "w").close()
     p = t + "/tools/cleanup_dryrun.py"
     if helper == "good": open(p, "wb").write(good)
     elif helper == "symlink": open(t + "/real.py", "wb").write(good); os.symlink(t + "/real.py", p)

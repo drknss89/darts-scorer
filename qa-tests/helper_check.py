@@ -4,6 +4,7 @@ import hashlib, os, stat, sys
 # is the only entry under tools/, is a regular file, and none of the candidate's other tools/ files are present.
 # Reads only the QA tree (never follows a symlink, never opens a special file); imports nothing from the candidate or
 # the harness. rev 2 (review 7678586478): no-follow open + fstat, context managers, absolute QA_ROOT required first.
+# rev 3 (review 7679586541): read/fstat errors after open are a named FAIL; the self-test cleans up its temp dirs.
 EXPECT = "230784adf978bfdcee768d9972d9279d613c24236e9cde1f3ae14d59067a3e62"   # tools/cleanup_dryrun.py at 80e2741
 NAMES = ("helper is the only file under tools", "helper is a regular file", "helper matches the adopted harness copy",
          "candidate tools are absent", "phase5 test that imports the helper is present")
@@ -15,11 +16,13 @@ def regular_sha256(path):
         if not stat.S_ISREG(st.st_mode): return None
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
     except OSError: return None
-    with os.fdopen(fd, "rb") as f:
-        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode): return None
-        h = hashlib.sha256()
-        for chunk in iter(lambda: f.read(1 << 16), b""): h.update(chunk)
-        return h.hexdigest()
+    try:
+        with os.fdopen(fd, "rb") as f:
+            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode): return None
+            h = hashlib.sha256()
+            for chunk in iter(lambda: f.read(1 << 16), b""): h.update(chunk)
+            return h.hexdigest()
+    except OSError: return None          # rev 3: a read/fstat error is a named FAIL, never an exception
 
 def is_regular(path):
     try: return stat.S_ISREG(os.lstat(path).st_mode)
