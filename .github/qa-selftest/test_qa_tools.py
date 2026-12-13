@@ -40,6 +40,13 @@ class Schema(unittest.TestCase):
     def test_duplicate_suite(self): self.bad(lambda r: r["suites"].append("rules"))
     def test_harness_required(self): self.bad(lambda r: r.pop("harness"))
     def test_harness_not_adopted(self): self.bad(lambda r: r["harness"].update(reviewed=False))
+    def test_baseline_ok(self):                    # owner decision option B
+        r = good_req(); r["candidate"] = {"sha": "a" * 40, "baseline": "security-hardening-v1"}
+        v = QR.validate(r, "pr35-q5", self.F); self.assertEqual(v["candidate"], {"sha": "a" * 40, "pr": 0, "baseline": "security-hardening-v1"})
+    def test_pr_request_has_no_baseline(self): self.assertEqual(QR.validate(good_req(), "pr35-q5", self.F)["candidate"]["baseline"], None)
+    def test_baseline_other_branch(self): self.bad(lambda r: r.update(candidate={"sha": "a" * 40, "baseline": "main"}))
+    def test_baseline_and_pr(self): self.bad(lambda r: r["candidate"].update(baseline="security-hardening-v1"))
+    def test_baseline_pr_zero_not_accepted(self): self.bad(lambda r: r["candidate"].update(pr=0))
 
 class Git(unittest.TestCase):
     """origin = bare repo; clone = what the workflow checks out (all branches)."""
@@ -75,6 +82,20 @@ class Git(unittest.TestCase):
     def test_bad_inputs(self):
         self.refused("main"); self.refused(self.req.upper()); self.refused(self.req, "../x"); self.refused(self.req, "PR35")
     def test_request_not_on_reviewer_branch(self): self.refused(self.other)
+    def test_refusal_reason_to_step_output(self):     # follow-up: sanitized, one line, <= 120 chars
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d); gh = os.path.join(d, "gh")
+        import io, contextlib
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = QR.main(["resolve", "--repo-dir", self.clone, "--request-sha", self.other, "--request-id", "pr35-q5", "--out", os.path.join(d, "o"), "--github-output", gh])
+        self.assertEqual(rc, 2)
+        self.assertEqual(open(gh).read(), "refused=request commit is not on a qa/reviewer/** branch of this repository\n")
+    def test_refusal_text_sanitised(self):
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d); gh = os.path.join(d, "gh")
+        class A: github_output = gh
+        import io, contextlib
+        with contextlib.redirect_stdout(io.StringIO()): QR.refused(A, "suite not allowed: '`::set-output name=x::@owner`\nnext'" + "z" * 200)
+        line = open(gh).read()
+        self.assertEqual(line.count("\n"), 1); self.assertNotIn("`", line); self.assertNotIn("@", line); self.assertLessEqual(len(line), len("refused=") + 121)
     def test_request_file_missing(self): self.refused(self.req, "nope-id")
     def _push_request(self, cand, pr=35, harness=None):
         git(self.w, "checkout", "-q", "qa/reviewer/pr35")
@@ -85,7 +106,36 @@ class Git(unittest.TestCase):
     def test_candidate_fork_only(self): self.refused(self._push_request(self.fork, pr=99))
     def test_pr_missing(self): self.refused(self._push_request(self.cand, pr=7))
     def test_harness_fork_only(self): self.refused(self._push_request(self.cand, harness=self.fork))
+    def _push_baseline(self, cand):
+        git(self.w, "checkout", "-q", "qa/reviewer/pr35")
+        r = good_req(harness=self.base); r["candidate"] = {"sha": cand, "baseline": "security-hardening-v1"}
+        json.dump(r, open(os.path.join(self.w, "qa", "requests", "pr35-q5.json"), "w"))
+        git(self.w, "commit", "-qam", "baseline"); sha = git(self.w, "rev-parse", "HEAD"); git(self.w, "push", "-q", "origin", "qa/reviewer/pr35")
+        git(self.clone, "fetch", "-q", "origin"); return sha
+    def test_baseline_current_head(self):
+        subprocess.run(["git", "--git-dir", self.origin, "update-ref", "refs/heads/security-hardening-v1", self.cand], check=True)
+        sha = self._push_baseline(self.cand); git(self.clone, "fetch", "-q", "origin")
+        r = QR.resolve(self.clone, sha, "pr35-q5"); self.assertEqual(r["candidate"], {"sha": self.cand, "pr": 0, "baseline": "security-hardening-v1"})
+        subprocess.run(["git", "--git-dir", self.origin, "update-ref", "refs/heads/security-hardening-v1", self.other], check=True)
+        with self.assertRaises(QR.Refuse) as e: QR.resolve(self.clone, sha, "pr35-q5")   # branch moved on: no longer its head
+        self.assertIn("not the current head of security-hardening-v1", str(e.exception))
+    def test_baseline_branch_missing(self): self.refused(self._push_baseline(self.cand))
     def test_harness_without_tests(self): self.refused(self._push_request(self.cand, harness=self.notests))
+    def _harness_commit(self, setup):
+        git(self.w, "checkout", "-q", "--orphan", "h%d" % len(setup.__name__)); git(self.w, "rm", "-rqf", ".")
+        setup(self.w); git(self.w, "add", "-A"); git(self.w, "commit", "-qm", "harness variant")
+        sha = git(self.w, "rev-parse", "HEAD"); git(self.w, "push", "-q", "origin", "HEAD:refs/heads/hv-%s" % sha[:8]); return sha
+    def _refused_reason(self, harness):
+        with self.assertRaises(QR.Refuse) as e: QR.resolve(self.clone, self._push_request(self.cand, harness=harness), "pr35-q5")
+        return str(e.exception)
+    def test_harness_reason_missing(self):          # acceptance F-1: the specific reason, still fail-closed
+        self.assertEqual(self._refused_reason(self.notests), "harness commit has no tests/package.json")
+    def test_harness_package_json_symlink(self):
+        def sym(w): os.makedirs(os.path.join(w, "tests")); os.symlink("/etc/passwd", os.path.join(w, "tests", "package.json"))
+        self.assertEqual(self._refused_reason(self._harness_commit(sym)), "harness commit has no tests/package.json")
+    def test_harness_package_json_directory(self):
+        def dirp(w): os.makedirs(os.path.join(w, "tests", "package.json")); open(os.path.join(w, "tests", "package.json", "x"), "w").write("x")
+        self.assertEqual(self._refused_reason(self._harness_commit(dirp)), "harness commit has no tests/package.json")
 
 class Judge(unittest.TestCase):
     M = {"min_pass": 2, "require": ["alpha"]}
@@ -330,6 +380,29 @@ class Adversarial(unittest.TestCase):
         rc, s = self.run_qa()
         self.assertEqual(rc, 0); self.assertFalse(os.path.exists(self.marker)); self.assertFalse(os.path.exists(self.tree + "/.git"))
         self.assertEqual(open(self.tree + "/tests/top.txt").read().strip(), os.path.realpath(self.tree))
+    def test_harness_tool_from_harness_only(self):   # follow-up: phase5's helper comes from the adopted harness, never the candidate
+        os.makedirs(self.cand + "/tools", exist_ok=True); open(self.cand + "/tools/cleanup_dryrun.py", "w").write("CANDIDATE COPY\n")
+        os.makedirs(self.hx + "/tools"); open(self.hx + "/tools/cleanup_dryrun.py", "w").write("HARNESS COPY\n")
+        self.harness("grep -q 'HARNESS COPY' ../tools/cleanup_dryrun.py && echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        rc, s = self.run_qa()
+        self.assertEqual(rc, 0); self.assertEqual(open(self.tree + "/tools/cleanup_dryrun.py").read(), "HARNESS COPY\n")
+        self.assertFalse(os.path.exists(self.tree + "/tools/x.sh"))
+        rc2, s2 = self.rerun_without_tool()
+        self.assertNotEqual(s["harness_files"], s2["harness_files"])     # the helper is part of the harness digest
+    def rerun_without_tool(self):
+        """Second run with the helper removed from the harness: the adopted tests/ go back to hx, the tree is rebuilt."""
+        os.unlink(self.hx + "/tools/cleanup_dryrun.py")
+        shutil.move(self.tree + "/tests", self.hx + "/tests"); shutil.rmtree(self.tree)
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        rc, s = self.run_qa(); self.assertEqual(rc, 0); self.assertFalse(os.path.exists(self.tree + "/tools")); return rc, s
+    def test_harness_tool_symlinks_refused(self):
+        os.makedirs(self.hx + "/tools"); os.symlink("/etc/passwd", self.hx + "/tools/cleanup_dryrun.py")
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        self.assertEqual(self.run_qa()[0], 2)
+    def test_harness_tool_symlinked_parent_refused(self):
+        d = tempfile.mkdtemp(dir=self.d); open(d + "/cleanup_dryrun.py", "w").write("x"); os.symlink(d, self.hx + "/tools")
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        self.assertEqual(self.run_qa()[0], 2)
     def test_forged_total_without_required_names_fails(self):
         self.harness("echo 'TOTAL 999/999 PASS'")      # even a harness that only prints a TOTAL cannot pass the manifest
         rc, s = self.run_qa()
@@ -427,6 +500,14 @@ class Report(unittest.TestCase):
         with self.assertRaises(QP.Reject): QP.judge(self.sum, self.req)
     def test_report_refuses_pass_without_all_steps(self):
         with self.assertRaises(QP.Reject): QP.report("pass", self.req, [step("rules")])
+    def test_baseline_report_labelled(self):
+        req = json.loads(json.dumps(self.req)); req["candidate"] = {"sha": "a" * 40, "pr": 0, "baseline": "security-hardening-v1"}
+        s = json.loads(json.dumps(self.sum)); s["pr"] = 0
+        cls, steps = QP.judge(s, req); t = QP.report(cls, req, steps)
+        self.assertIn("RE: QA request pr35-q5 (BASELINE)", t); self.assertIn("BASELINE: current head of `security-hardening-v1`, not a pull request", t)
+        self.assertNotIn("PR #", t)
+        s["pr"] = 35
+        with self.assertRaises(QP.Reject): QP.judge(s, req)               # a PR summary can't pass as the baseline
     def test_report_template(self):
         cls, steps = QP.judge(self.sum, self.req); t = QP.report(cls, self.req, steps)
         self.assertTrue(t.startswith("```\nFROM: QA runner")); self.assertIn("STATUS: PASS", t); self.assertNotIn("@", t)
@@ -476,6 +557,23 @@ class Report(unittest.TestCase):
         out = dict(l.split("=", 1) for l in open(gh).read().splitlines())
         t = base64.b64decode(out["report_b64"]).decode()
         self.assertEqual(out["class"], "incomplete"); self.assertIn("INCOMPLETE", t); self.assertNotIn("STATUS: PASS", t)
+    def status(self, *extra):
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d); gh = os.path.join(d, "gh")
+        QP.main(["status", "--request-id", "pr35-q5", "--request-sha", "b" * 40, "--result", "failure", "--github-output", gh] + list(extra))
+        return base64.b64decode(dict(l.split("=", 1) for l in open(gh).read().splitlines())["report_b64"]).decode()
+    def test_status_names_refusal_reason(self):        # follow-up: the INCOMPLETE report names why
+        t = self.status("--refused", "request commit is not on a qa/reviewer/** branch of this repository")
+        self.assertIn("- Reason: `request refused: request commit is not on a qa/reviewer/** branch of this repository`", t)
+        self.assertIn("makes no claim about the candidate", t); self.assertNotIn("available only for browser execution", t)
+    def test_status_bad_refusal_text_omitted(self):
+        for bad in ("x`@owner", "a\nb", "y" * 121, "[link](http://e)"):
+            t = self.status("--refused", bad); self.assertNotIn("Reason:", t); self.assertNotIn("@owner", t)
+    def test_status_without_refusal(self):
+        t = self.status(); self.assertNotIn("Reason:", t); self.assertIn("INCOMPLETE", t)
+    def test_pass_and_fail_keep_full_scope(self):
+        t = QP.report("pass", self.req, self_steps(self.req)); self.assertNotIn("makes no claim", t)
+        self.assertIn("available only for browser execution; this report does not show that the app ran in a browser unless a requested suite demonstrates it", t)
+        self.assertNotIn("ran only inside the browser", t)                 # review 7666788291: no unqualified browser claim
     def test_status_bad_inputs_not_echoed(self):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d); gh = os.path.join(d, "gh")
         QP.main(["status", "--request-id", "x`@y", "--request-sha", "zz", "--result", "success", "--github-output", gh])
@@ -565,6 +663,10 @@ class Workflow(unittest.TestCase):
     def test_git_mirror_not_candidate(self):          # rev 3 finding 6
         self.assertIn('git clone -q --mirror --no-hardlinks repo "$GITHUB_WORKSPACE/qagit"', self.t)
         self.assertIn('rm -rf "$GITHUB_WORKSPACE/qagit/hooks"', self.t); self.assertIn("--git /home/darts-test/w/qagit", self.t)
+    def test_harness_helper_and_refusal_wiring(self):   # follow-up
+        self.assertIn("sparse-checkout: |\n            /tests/\n            /tools/cleanup_dryrun.py\n          sparse-checkout-cone-mode: false", self.t)
+        self.assertIn("refused: ${{ steps.req.outputs.refused }}", self.t); self.assertIn('--refused "$REFUSED"', self.t)
+        self.assertIn("REFUSED: ${{ needs.tests.outputs.refused }}", self.t)
     def test_inputs_never_in_shell_text(self):
         for block in re.findall(r"run: (\|\n(?:          .*\n)+|.*\n)", self.t): self.assertNotIn("inputs.", block)
 

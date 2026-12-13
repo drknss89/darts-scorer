@@ -1,5 +1,14 @@
 # QA runner: owner preflight (prepared, nothing approved by this file)
 
+> **Status 2026-12-13:**
+> - **Gate 1 done:** PR #36 merged by the owner at 23:19 ET, 2026-12-12, as `main` `403f635`. Its `.github` tree equals the approved `880580f`, and the Pages build succeeded.
+> - **Gate 2 done:** `DARTS_QA_RUNNER=enabled`, 23:23 ET.
+> - **Gate 3:**
+>   - Q1a/Q1b refused as intended (runs 49067320087, 49067750126);
+>   - Q3a PASS and Q3b FAIL as intended (runs 49068621142, 49068899247);
+>   - Q4 evidence round trip verified by ChatGPT.
+>   - Still open: browser smoke, Q2 reconciliation, then Q5 = PR #35.
+
 There are three **separate** owner decisions, in this order. Each needs its own approval naming an exact SHA or setting. None follows from another.
 
 ## Gate 1: merge PR #36 (inert)

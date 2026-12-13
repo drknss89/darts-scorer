@@ -28,6 +28,9 @@ CANDIDATE_SUITES = {"rules": None, "compat": 1, "phase2": 1, "phase3": 1, "phase
                     "phase6": 1, "sec04": 1, "forfeit": 1}
 REVIEWER_SUITE = re.compile(r"\Aqa:[a-z0-9_]{1,40}\Z")
 MAX_REQUEST = 64 * 1024
+# Baseline runs (owner decision 2026-12-13, option B): instead of a PR, a request may name one of these protected
+# branches; the candidate must then be that branch's CURRENT head (git ls-remote at run time), like a PR head.
+BASELINE_BRANCHES = ("security-hardening-v1",)
 KEYS = {"schema", "id", "candidate", "harness", "suites", "manifest", "note"}
 MKEYS = {"min_pass", "require"}
 
@@ -48,6 +51,13 @@ def pr_head(repo, pr):
     if len(heads) != 1 or not SHA.match(heads[0]): raise Refuse("pull request %d head not found" % pr)
     return heads[0]
 
+def branch_head(repo, branch):
+    if branch not in BASELINE_BRANCHES: raise Refuse("not a baseline branch")
+    out = git(repo, "ls-remote", "origin", "refs/heads/%s" % branch)
+    heads = [l.split("\t")[0] for l in out.splitlines() if l.endswith("\trefs/heads/%s" % branch)]
+    if len(heads) != 1 or not SHA.match(heads[0]): raise Refuse("baseline branch head not found")
+    return heads[0]
+
 def validate(req, rid, reviewer_files):
     """Schema only (no git): returns the normalised request."""
     if not isinstance(req, dict) or set(req) - KEYS or not {"schema", "id", "candidate", "harness", "suites", "manifest"} <= set(req):
@@ -55,9 +65,10 @@ def validate(req, rid, reviewer_files):
     if req["schema"] != 1: raise Refuse("unknown schema")
     if req["id"] != rid: raise Refuse("request id does not match its file name")
     c = req["candidate"]
-    if not (isinstance(c, dict) and set(c) == {"sha", "pr"} and isinstance(c["sha"], str) and SHA.match(c["sha"])
-            and type(c["pr"]) is int and 1 <= c["pr"] <= 10**6):
-        raise Refuse("candidate must be {sha: 40-hex, pr: number}")
+    if not (isinstance(c, dict) and isinstance(c.get("sha"), str) and SHA.match(c["sha"]) and (
+            (set(c) == {"sha", "pr"} and type(c["pr"]) is int and 1 <= c["pr"] <= 10**6) or
+            (set(c) == {"sha", "baseline"} and c["baseline"] in BASELINE_BRANCHES))):
+        raise Refuse("candidate must be {sha: 40-hex, pr: number} or {sha: 40-hex, baseline: %s}" % "|".join(BASELINE_BRANCHES))
     h = req["harness"]
     # R1: the test code that runs is the reviewer's own (qa-tests/) plus the harness the reviewer ADOPTED after reading
     # it: tests/ at harness.sha. The candidate contributes only app files (served to the browser) and committed rules
@@ -79,7 +90,8 @@ def validate(req, rid, reviewer_files):
             raise Refuse("manifest %s: require must be distinct names (allowlisted characters, <=100 each)" % k)
     note = req.get("note", "")
     if not (isinstance(note, str) and len(note) <= 200 and NAME.match(note or "x")): raise Refuse("note: up to 200 allowlisted characters")
-    return {"schema": 1, "id": rid, "candidate": {"sha": c["sha"], "pr": c["pr"]}, "harness": {"sha": h["sha"], "reviewed": True}, "suites": list(s),
+    cand = {"sha": c["sha"], "pr": c.get("pr", 0), "baseline": c.get("baseline")}     # pr 0 = a baseline run
+    return {"schema": 1, "id": rid, "candidate": cand, "harness": {"sha": h["sha"], "reviewed": True}, "suites": list(s),
             "manifest": {k: {"min_pass": m[k]["min_pass"], "require": list(m[k]["require"])} for k in s}, "note": note}
 
 def resolve(repo, rsha, rid):
@@ -98,12 +110,28 @@ def resolve(repo, rsha, rid):
     cand = req["candidate"]["sha"]
     if git(repo, "cat-file", "-t", cand).strip() != "commit": raise Refuse("candidate SHA is not a commit here")
     if not branches_containing(repo, cand): raise Refuse("candidate commit is not on a branch of this repository")
-    if pr_head(repo, req["candidate"]["pr"]) != cand: raise Refuse("candidate SHA is not the current head of PR #%d" % req["candidate"]["pr"])
+    if req["candidate"]["baseline"]:
+        if branch_head(repo, req["candidate"]["baseline"]) != cand:
+            raise Refuse("candidate SHA is not the current head of %s" % req["candidate"]["baseline"])
+    elif pr_head(repo, req["candidate"]["pr"]) != cand: raise Refuse("candidate SHA is not the current head of PR #%d" % req["candidate"]["pr"])
     hs = req["harness"]["sha"]
     if git(repo, "cat-file", "-t", hs).strip() != "commit" or not branches_containing(repo, hs): raise Refuse("harness commit is not on a branch of this repository")
-    if git(repo, "cat-file", "-t", "%s:tests/package.json" % hs).strip() != "blob": raise Refuse("harness commit has no tests/package.json")
+    # acceptance F-1: ls-tree lists nothing (exit 0) for a missing path, so the specific reason is reported; the entry
+    # must still be a regular-file blob (mode 100644/100755: no symlink, no tree, no submodule), otherwise refused
+    ent = git(repo, "ls-tree", hs, "--", "tests/package.json").split("\t")[0].split()
+    if not (len(ent) == 3 and ent[0] in ("100644", "100755") and ent[1] == "blob"): raise Refuse("harness commit has no tests/package.json")
     req["request_sha"] = rsha
     return req
+
+REFUSAL_SAFE = re.compile(r"[^A-Za-z0-9 _.:/()#,+=%*-]")
+
+def refused(a, why):
+    """Rev 2 (QA follow-up): the refusal reason also goes to the step output `refused`, so the report job can name it.
+    Only allowlisted characters, one line, <= 120 characters (anything else becomes `_`); never a workflow command."""
+    print("QA REQUEST REFUSED: %s" % why)
+    if a.github_output:
+        with open(a.github_output, "a") as f: f.write("refused=%s\n" % REFUSAL_SAFE.sub("_", why)[:120])
+    return 2
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
@@ -112,12 +140,10 @@ def main(argv=None):
     ap.add_argument("--github-output")
     a = ap.parse_args(argv)
     try: req = resolve(a.repo_dir, a.request_sha, a.request_id)
-    except Refuse as e:
-        print("QA REQUEST REFUSED: %s" % e); return 2
-    except Exception as e:
-        print("QA REQUEST REFUSED: internal error %s" % e.__class__.__name__); return 2
+    except Refuse as e: return refused(a, str(e))
+    except Exception as e: return refused(a, "internal error %s" % e.__class__.__name__)
     with open(a.out, "w") as f: json.dump(req, f, sort_keys=True)
-    lines = ["candidate=%s" % req["candidate"]["sha"], "pr=%d" % req["candidate"]["pr"], "harness=%s" % req["harness"]["sha"], "request_sha=%s" % req["request_sha"],
+    lines = ["candidate=%s" % req["candidate"]["sha"], "pr=%d" % req["candidate"]["pr"], "baseline=%s" % (req["candidate"]["baseline"] or ""), "harness=%s" % req["harness"]["sha"], "request_sha=%s" % req["request_sha"],
              "request_id=%s" % req["id"], "suites=%s" % ",".join(req["suites"])]
     if a.github_output:
         with open(a.github_output, "a") as f: f.write("\n".join(lines) + "\n")
