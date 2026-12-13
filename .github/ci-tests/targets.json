@@ -2,7 +2,7 @@
   "_comment": "Revisions 24-25 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: null = the tests workflow refuses to run (no trust on first use). Each entry needs sha256 + size and provenance: upstream-package (checksum published inside the pinned firebase-tools package) or none + a recorded owner risk acceptance (issue-10#<comment id>); two matching downloads are NOT treated as authenticity. binary_hosts: every hop of every download (first URL and each redirect) must match one entry BEFORE it is contacted; [hosts and prefixes to confirm against the prepare run].",
   "r0_sha": "e034d14d018d59546967451f1174e14528f357d8",
   "i4_base_sha": "1310b48e38b06633e71a4e92acbedf600c51e6a2",
-  "i4_test_sha": null,
+  "i4_test_sha": "d47f54fe145fa6d680b2fec6592db81e73eb5e62",
   "playwright": "1.59.0",
   "binary_hosts": [
     {
@@ -26,5 +26,43 @@
       "path_prefix": "/firebase-preview-drop/emulator/"
     }
   ],
-  "binaries": null
+  "binaries": [
+    {
+      "name": "chromium",
+      "kind": "zip",
+      "url": "https://cdn.playwright.dev/builds/cft/147.0.7727.15/linux64/chrome-linux64.zip",
+      "dest": ".cache/ms-playwright/chromium-1217",
+      "sha256": "04883e331b31448d6255fa058f0e1c7e8657c004da1f8a1c04eb28855a37ec6c",
+      "size": 178629879,
+      "provenance": {
+        "type": "none",
+        "risk_acceptance": "issue-10#7665117502"
+      }
+    },
+    {
+      "name": "chromium-headless-shell",
+      "kind": "zip",
+      "url": "https://cdn.playwright.dev/builds/cft/147.0.7727.15/linux64/chrome-headless-shell-linux64.zip",
+      "dest": ".cache/ms-playwright/chromium_headless_shell-1217",
+      "sha256": "cf779cd5486f3fc5a18bea4ac606026a1667ae16efaee15af51bd3ad3ae01092",
+      "size": 117394312,
+      "provenance": {
+        "type": "none",
+        "risk_acceptance": "issue-10#7665117502"
+      }
+    },
+    {
+      "name": "database-emulator",
+      "kind": "file",
+      "url": "https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar",
+      "dest": ".cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar",
+      "sha256": "b70d99344caf17c98b6f910fa8f6edf32a7c016cb1035e8915f70d38901eb97f",
+      "size": 34495935,
+      "provenance": {
+        "type": "upstream-package",
+        "package": "firebase-tools@15.37.0",
+        "field": "database.expectedChecksumSHA256"
+      }
+    }
+  ]
 }

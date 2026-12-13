@@ -1,0 +1,449 @@
+--- a/.github/ci/emulator_runner.py (C1.1 R3 58ab2098e315d78f142003cc1b6e24503c5ecc97:proposals/infra/ci/emulator_runner.py)
++++ b/.github/ci/emulator_runner.py
+@@ -24,7 +24,7 @@
+ to the public log; the public summary is summary.json (fixed vocabulary, integers, a strictly filtered test name).
+ Exit: 0 PASS, 1 FAIL, 2 NOT VERIFIED.
+ """
+-import argparse, hashlib, json, os, re, shutil, signal, subprocess, sys, time
++import argparse, base64, ctypes, hashlib, json, os, re, secrets, selectors, shutil, signal, stat, subprocess, sys, time
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ EXIT_PASS, EXIT_FAIL, EXIT_ERR = 0, 1, 2
+@@ -43,27 +43,71 @@
+ def say(*a): print(*a, flush=True)
+ 
+ # ---------------------------------------------------------------- running commands
+-def stream(cmd, cwd, log, env=None, fail_re=FAIL_RE, grace=15, timeout=3600):
++STREAM_LOG_CAP = 64 * 1024 * 1024     # per command; more output = stopped, fail-closed
++STREAM_LINE_CAP = 1024 * 1024         # a partial line longer than this is written out as it is (never buffered without bound)
++
++def stream(cmd, cwd, log, env=None, fail_re=FAIL_RE, grace=15, timeout=3600, keep=None, drain=10):
+     """Copy every output line to `log`, echo summary lines, stop the WHOLE process group at the first failure line.
+-    Returns (exit status, first failure line or None)."""
+-    first = None
++    Returns (exit status, first failure line or None).
++    QA rev 4/5 (reviews 7664702483, 7664891182): the time limit is enforced by the clock, not by output. One monotonic
++    deadline covers reading AND waiting: a silent or hung command, or one that closed its output and kept running, is
++    stopped at `timeout` (never earlier). Once the command itself has exited, output is read for at most `drain` more
++    seconds; if the end of the output was not seen (a process that left the group still holds the pipe) the result is
++    marked incomplete, which every caller treats as a failure. Output over STREAM_LOG_CAP is a failure too. Every wait
++    is bounded; a process that survives SIGKILL is reported, never waited on forever."""
++    first, stopped, size = None, False, 0
+     try:
+-        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+-                             errors="replace", start_new_session=True)
++        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+     except FileNotFoundError: raise Stop(EXIT_ERR, "%s is not installed" % cmd[0])
+-    t0 = time.time()
++    fd = p.stdout.fileno(); os.set_blocking(fd, False)
++    sel = selectors.DefaultSelector(); sel.register(fd, selectors.EVENT_READ)
++    deadline = time.monotonic() + timeout
++    def halt(why):
++        nonlocal first, stopped
++        if first is None: first = why; say("   " + why[:200])
++        if not stopped: stopped = True; _stop(p, grace)
+     with open(log, "w") as f:
+-        for line in p.stdout:
+-            f.write(line); f.flush()
++        def put(line, check=True):
++            nonlocal size
++            if size >= STREAM_LOG_CAP: return
++            size += len(line); f.write(line); f.flush()
++            if keep is not None:      # QA rev 3: the verdict is judged from THIS copy (runner memory), never from the log file
++                if keep[0] + len(line) <= QA_TEXT_CAP: keep[1].append(line); keep[0] += len(line)
++                else: keep[2] = True
++            if size >= STREAM_LOG_CAP: halt("OUTPUT over %d MB" % (STREAM_LOG_CAP >> 20)); return
++            if not check: return
+             if SHOW_RE.search(line): say("   " + line.rstrip())
+             if first is None and fail_re.search(line):
+-                first = line.rstrip(); say("   STOPPED at the first failed test: " + first[:200]); _stop(p, grace); break
+-            if time.time() - t0 > timeout:
+-                first = "TIMEOUT after %ds" % timeout; say("   " + first); _stop(p, grace); break
+-        try: rest = p.stdout.read()
+-        except (OSError, ValueError): rest = ""
+-        if rest: f.write(rest)
+-    return p.wait(), first
++                say("   STOPPED at the first failed test: " + line.rstrip()[:200]); halt(line.rstrip())
++        def pump(until, check):
++            """Read until EOF, `until` (monotonic) or a stop; returns True at EOF."""
++            buf = b""
++            while time.monotonic() < until and not (check and stopped):
++                for _ in sel.select(timeout=max(0.0, min(1.0, until - time.monotonic()))):
++                    try: chunk = os.read(fd, 65536)
++                    except BlockingIOError: continue
++                    if not chunk:
++                        if buf: put(buf.decode("utf-8", "replace"), check)
++                        return True
++                    buf += chunk
++                    while b"\n" in buf and not (check and stopped):
++                        line, buf = buf.split(b"\n", 1); put(line.decode("utf-8", "replace") + "\n", check)
++                    if len(buf) > STREAM_LINE_CAP: put(buf.decode("utf-8", "replace"), check); buf = b""
++                if check and p.poll() is not None and until > time.monotonic() + drain:
++                    until = time.monotonic() + drain          # the command exited: drain briefly, never wait on escaped holders
++            if buf: put(buf.decode("utf-8", "replace"), False)
++            return False
++        eof = pump(deadline, True)
++        if not eof and not stopped:
++            if p.poll() is None: halt("TIMEOUT after %ds" % timeout)
++            else: halt("OUTPUT INCOMPLETE: end of output not seen %ds after exit (pipe still held)" % drain)
++        if not eof: pump(time.monotonic() + drain, False)     # what is left after a stop, briefly, unjudged
++    sel.close(); p.stdout.close()
++    if not stopped:                                           # EOF seen: the command may still run; same deadline
++        try: return p.wait(timeout=max(0.0, deadline - time.monotonic())), first
++        except subprocess.TimeoutExpired: halt("TIMEOUT after %ds" % timeout)
++    try: return p.wait(timeout=grace + 5), first
++    except subprocess.TimeoutExpired: return -9, first or "did not exit after SIGKILL"
+ 
+ def _stop(p, grace):
+     for sig in (signal.SIGTERM, signal.SIGKILL):
+@@ -343,18 +387,271 @@
+                                "node --test run.test.mjs"], rt, judge_node, {"RULES_FILE": rules, "RULES_CLASS": cls})
+     say("PASS R0 (rules, client suites) and P3 (final, transitional); audits: %s" % results[[r["step"] for r in results].index("r0-audits")]["verdict"])
+ 
++# ---------------------------------------------------------------- QA runner (Option B design patch; NOT ACTIVE)
++# `qa` runs the suites a reviewer's request names (validated earlier by the trusted qa_request.py) against a candidate
++# commit, OFFLINE, and judges every suite against the reviewer's manifest. Unlike `tests` it does not stop at the
++# first failure (the reviewer needs every failing name), but each suite has a hard timeout and any failure = FAIL.
++QA_FORBID = ("FF_ONLY", "FF_MIX_S", "P3_STEPS", "P4_ONLY", "P4E_ONLY", "P4E_GAMES", "P4M_ONLY", "P4B_ONLY", "P5_EXTREME_LEGS",
++             "COMPAT_BASE", "PLAYWRIGHT_BROWSERS_PATH", "NODE_OPTIONS", "PYTHONPATH")   # switches that shorten or skip tests
++QA_TOTALS = {"rules": None, "compat": 1, "phase2": 1, "phase3": 1, "phase4": 3, "phase4b": 2, "phase5": 2, "phase6": 1, "sec04": 1, "forfeit": 1}
++NEVER = re.compile(r"(?!x)x")
++PASS_LINE = re.compile(r"^(?:[A-Za-z0-9_.-]+ )?PASS (.+)$", re.M)
++FAIL_LINE = re.compile(r"^(?:[A-Za-z0-9_.-]+ )?FAIL (.+)$", re.M)
++NODE_OK = re.compile(r"^\s*ok \d+ - (.+)$", re.M)
++NODE_NOT_OK = re.compile(r"^\s*not ok \d+ - (.+)$", re.M)
++QA_SUITE_TIMEOUT = 3600
++QA_TEXT_CAP = 16 * 1024 * 1024          # per suite, in runner memory; more output = FAIL (never judged on a partial copy)
++QA_WS = re.compile(r"\s+")
++QA_SKIP_LINE = re.compile(r"^(?:[A-Za-z0-9_.-]+ )?(?:SKIP|SKIPPED|TODO)\b", re.M)
++NODE_DIRECTIVE = re.compile(r"^\s*(?:not )?ok \d+ - .*#\s*(?:SKIP|TODO)\b", re.M | re.I)
++
++def qa_norm(name): return QA_WS.sub(" ", name).strip()
++
++def qa_names(raw):
++    """QA rev 3 (finding 3): exact names. Whitespace-normalised; the k-th repeat of a name (k >= 2) is '<name> #k', so every
++    name is unique and a required name matches exactly one test (real suites repeat checks such as `no JavaScript errors`).
++    Rev 4: if that ever collides with a test literally named '<name> #k', the names are ambiguous (caller fails the suite)."""
++    seen, out = {}, []
++    for r in raw:
++        n = qa_norm(r); seen[n] = seen.get(n, 0) + 1
++        out.append(n if seen[n] == 1 else "%s #%d" % (n, seen[n]))
++    return out
++
++NODE_RESULT = re.compile(r"^(\s*)(not )?ok \d+ - (.*)$")
++def node_results(text):
++    """Rev 4 (review 7664702483): node TAP results split into tests and suite wrappers. Each result's YAML block names its
++    type ('test' or 'suite'); a result without exactly one type is unclassified. -> (tests, suites, unclassified, failed)"""
++    lines, tests, suites, unknown, failed = text.split("\n"), [], [], 0, []
++    for i, l in enumerate(lines):
++        m = NODE_RESULT.match(l)
++        if not m: continue
++        ind, kind = len(m.group(1)), []
++        if i + 1 < len(lines) and lines[i + 1].strip() == "---" and len(lines[i + 1]) - len(lines[i + 1].lstrip()) == ind + 2:
++            for y in lines[i + 2:]:
++                if y.strip() == "...": break
++                t = re.fullmatch(r"\s*type: '(test|suite)'", y)
++                if t: kind.append(t.group(1))
++        if m.group(2): failed.append(m.group(3))
++        if kind == ["test"]: tests.append(m.group(3))
++        elif kind == ["suite"]: suites.append(m.group(3))
++        else: unknown += 1
++    return tests, suites, unknown, failed
++
++def _one(text, rx):
++    v = [int(x) for x in re.findall(rx, text, re.M)]
++    return v[0] if len(v) == 1 else None
++
++def qa_judge(suite, rc, text, first, man):
++    """-> (why, names, fails, missing). `suite` is a candidate suite name or qa:<name> (reviewer, one TOTAL line).
++    Counts must reconcile exactly with the suite's own summary; any skip/todo, duplicate summary or prefix match fails."""
++    if suite == "rules":
++        why = judge_node(rc, text, first)
++        k = {x: _one(text, r"^# %s (\d+)$" % x) for x in ("tests", "suites", "pass", "skipped", "todo")}
++        for x in ("tests", "suites", "pass", "skipped", "todo"):
++            if k[x] is None: why.append("not exactly one `# %s` summary" % x)
++        if k["skipped"] not in (0, None) or k["todo"] not in (0, None): why.append("skipped %s, todo %s" % (k["skipped"], k["todo"]))
++        passes, suites, unknown, fails = node_results(text)          # names come from TESTS only, never suite wrappers
++        if NODE_DIRECTIVE.search(text): why.append("a SKIP or TODO directive")
++        if unknown: why.append("%d result(s) without a test/suite type" % unknown)
++        if None not in (k["tests"], k["suites"], k["pass"]):
++            if k["pass"] != k["tests"]: why.append("`# pass` %d != `# tests` %d" % (k["pass"], k["tests"]))
++            if len(passes) != k["tests"] or len(suites) != k["suites"]:
++                why.append("%d tests + %d suites, summary says %d + %d" % (len(passes), len(suites), k["tests"], k["suites"]))
++    else:
++        why = judge_totals(rc, text, first, QA_TOTALS.get(suite, 1))
++        passes, fails = PASS_LINE.findall(text), FAIL_LINE.findall(text)
++        total = sum(int(b) for _, b in re.findall(r"^TOTAL (\d+)/(\d+) PASS$", text, re.M))
++        if len(passes) != total: why.append("%d PASS lines, TOTAL lines say %d" % (len(passes), total))
++        if QA_SKIP_LINE.search(text): why.append("a SKIP or TODO line")
++        if re.search(r"^Traceback \(most recent call last\)", text, re.M) and "a traceback" not in why: why.append("a traceback")
++    if fails and "a FAIL line" not in why: why.append("a FAIL line")
++    names = qa_names(passes)
++    if len(set(names)) != len(names): why.append("ambiguous test names")
++    if len(names) < man["min_pass"]: why.append("%d passing, manifest requires %d" % (len(names), man["min_pass"]))
++    have = set(names)
++    missing = [r for r in man["require"] if qa_norm(r) not in have]
++    if missing: why.append("%d required test(s) missing" % len(missing))
++    return why, names, fails, missing
++
++def tree_digest(root, rels):
++    """sha256 over (path, sha256) of every regular file under the given relative paths (node_modules excluded)."""
++    h, n = hashlib.sha256(), 0
++    for rel in rels:
++        base = os.path.join(root, rel)
++        items = [base] if os.path.isfile(base) else sorted(os.path.join(d, f) for d, ds, fs in os.walk(base) for f in fs
++                                                              if "node_modules" not in os.path.relpath(d, root).split(os.sep))
++        for p in sorted(items):
++            if os.path.islink(p) or not os.path.isfile(p): continue
++            h.update(os.path.relpath(p, root).encode() + b"\0" + sha256(p).encode() + b"\n"); n += 1
++    return h.hexdigest(), n
++
++def find_chrome(home):
++    """The pinned Chromium installed by fetch_binaries.py, never the image's own browser."""
++    base = os.path.join(home, ".cache", "ms-playwright")
++    found = []
++    if os.path.isdir(base):
++        for d in sorted(os.listdir(base)):
++            c = os.path.join(base, d, "chrome-linux64", "chrome")
++            if re.fullmatch(r"chromium-\d{1,6}", d) and os.path.isfile(c) and os.access(c, os.X_OK): found.append(c)
++    if len(found) != 1: raise Stop(EXIT_ERR, "expected exactly one pinned Chromium, found %d" % len(found))
++    return found[0]
++
++# R1 (review 7662554450) + QA rev 3 finding 6: candidate-authored CODE never runs here, and the candidate contributes
++# by POSITIVE allowlist only. The tree the suites run in = the candidate's app files (data: served to the browser,
++# rules JSON loaded into the emulator) + the harness the reviewer adopted (tests/ at harness.sha, with its reviewed
++# node_modules) + the reviewer's qa-tests/. From the candidate: top-level app files (QA_TOP_FILE), rules/ only its
++# database.rules.*.json, and the served data directory sec/ (QA_DATA_FILE, any depth). Nothing else: no .git, no
++# dotfile or hidden directory, no package.json or script, no tests/, tools/, .github/, docs or Markdown. A symlink in
++# anything that would be copied is refused. The harness's git commands (old-version comparisons) read a TRUSTED mirror
++# of this repository (--git), never the candidate's .git; hooks are disabled and no system/global config is read.
++QA_TOP_FILE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*\.(?:html|js|mjs|css|webmanifest|png|webp|svg|ico|jpg|jpeg|gif|woff2)\Z")
++QA_DATA_FILE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*\.(?:json|png|webp|svg|ico|jpg|jpeg|gif|woff2)\Z")
++QA_DATA_DIRS = ("sec",)
++QA_RULES_DATA = re.compile(r"\Adatabase\.rules\.[a-z]+\.json\Z")
++
++def _qa_copy(src, dst):
++    st = os.lstat(src)
++    if stat.S_ISLNK(st.st_mode): raise Stop(EXIT_ERR, "symlink in the candidate tree")
++    if not stat.S_ISREG(st.st_mode): raise Stop(EXIT_ERR, "not a regular file in the candidate tree")
++    os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst, follow_symlinks=False)
++
++def assemble(cand, harness_tests, dest):
++    """dest = allowlisted candidate app files + the adopted tests/. Returns the sorted list of copied relative paths."""
++    if os.path.lexists(dest): raise Stop(EXIT_ERR, "QA tree exists")
++    os.makedirs(dest); copied = []
++    for name in sorted(os.listdir(cand)):
++        if name.startswith("."): continue                      # .git, .github, .gitattributes, any dotfile: never copied
++        p = os.path.join(cand, name)
++        if os.path.islink(p):
++            if QA_TOP_FILE.match(name) or name in QA_DATA_DIRS or name == "rules": raise Stop(EXIT_ERR, "symlink in the candidate tree")
++            continue
++        if os.path.isfile(p) and QA_TOP_FILE.match(name):
++            _qa_copy(p, os.path.join(dest, name)); copied.append(name)
++        elif os.path.isdir(p) and name == "rules":
++            for n in sorted(os.listdir(p)):
++                if QA_RULES_DATA.match(n) and not os.path.isdir(os.path.join(p, n)):
++                    _qa_copy(os.path.join(p, n), os.path.join(dest, "rules", n)); copied.append("rules/" + n)
++        elif os.path.isdir(p) and name in QA_DATA_DIRS:
++            for d, ds, fs in os.walk(p):
++                ds[:] = sorted(x for x in ds if not x.startswith("."))
++                for x in ds:
++                    if os.path.islink(os.path.join(d, x)): raise Stop(EXIT_ERR, "symlink in the candidate tree")
++                for f in sorted(fs):
++                    if f.startswith(".") or not QA_DATA_FILE.match(f): continue
++                    rel = os.path.relpath(os.path.join(d, f), cand)
++                    _qa_copy(os.path.join(d, f), os.path.join(dest, rel)); copied.append(rel)
++    if "index.html" not in copied: raise Stop(EXIT_ERR, "candidate has no index.html")
++    shutil.move(harness_tests, os.path.join(dest, "tests"))
++    return copied
++
++def no_symlinks(root, rels, skip=("node_modules",)):
++    """Harness and reviewer trees (finding 6): refuse any symlink (node_modules comes from the reviewed lockfile)."""
++    for rel in rels:
++        base = os.path.join(root, rel)
++        if os.path.islink(base): raise Stop(EXIT_ERR, "symlink in " + rel)
++        if not os.path.isdir(base): continue
++        for d, ds, fs in os.walk(base):
++            ds[:] = [x for x in ds if x not in skip]
++            for n in ds + fs:
++                if os.path.islink(os.path.join(d, n)): raise Stop(EXIT_ERR, "symlink in " + rel)
++
++def git_env(gitdir, tree):
++    """The harness's `git rev-parse` / `git show <old>:<path>` read the trusted mirror only. No hooks, no system or
++    global config, no prompts; safe.directory names exactly this mirror (command-line level config via env)."""
++    if not os.path.isfile(os.path.join(gitdir, "HEAD")): raise Stop(EXIT_ERR, "trusted git mirror missing")
++    return {"GIT_DIR": gitdir, "GIT_WORK_TREE": tree, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
++            "GIT_ATTR_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_COUNT": "2",
++            "GIT_CONFIG_KEY_0": "core.hooksPath", "GIT_CONFIG_VALUE_0": os.devnull,
++            "GIT_CONFIG_KEY_1": "safe.directory", "GIT_CONFIG_VALUE_1": gitdir}
++
++# QA rev 3 finding 1: the trusted observation boundary. Suite output reaches the runner through a pipe and is judged
++# from the runner's own in-memory copy (never re-read from a file a test could rewrite). The runner then writes one
++# record line per suite to ITS stdout, which ci_run.sh holds as a root-only file (/var/lib/darts-ci/qa.out) opened
++# before the workload started; suite processes get only the pipe (close_fds), and the file is 0600 root, so they can
++# neither re-open, truncate nor append to it. The trusted report step extracts these lines (with the run's random
++# nonce) and judges them; logs/qa-summary.json (sandbox-writable) must agree exactly, or the run is a FAIL.
++QA_REC = "QAREC"
++
++def no_dump():
++    """Rev 4 (review 7664702483): the runner makes itself non-dumpable before any suite starts. Processes of the same
++    user then cannot ptrace it, read or write its memory (/proc/<pid>/mem, process_vm_writev) or open its descriptors
++    (/proc/<pid>/fd becomes root-owned), whatever the kernel's Yama setting. Suites inherit no descriptor of the record
++    file (Popen close_fds; stdout is a pipe). Children are dumpable again after exec, which does not affect the runner."""
++    libc = ctypes.CDLL(None, use_errno=True)
++    if libc.prctl(4, 0, 0, 0, 0) != 0: raise Stop(EXIT_ERR, "could not make the runner non-dumpable")    # PR_SET_DUMPABLE
++    if libc.prctl(3, 0, 0, 0, 0) != 0: raise Stop(EXIT_ERR, "runner is still dumpable")                    # PR_GET_DUMPABLE
++
++def qa_emit(kind, nonce, body):
++    sys.stdout.write("%s %s %s\n" % (QA_REC, kind, base64.b64encode(json.dumps(dict(body, nonce=nonce), sort_keys=True,
++                     separators=(",", ":")).encode()).decode())); sys.stdout.flush()
++
++def mode_qa(a):
++    bad = [k for k in QA_FORBID if k in os.environ]
++    if bad: raise Stop(EXIT_ERR, "test-shortening switches set in the environment: " + ", ".join(bad))
++    check_toolchain()
++    no_dump()
++    nonce = secrets.token_hex(16)
++    with open(a.request) as f: req = json.load(f)
++    rv = a.rv
++    os.makedirs(a.logs, exist_ok=True)
++    no_symlinks(a.hx, ["tests"]); no_symlinks(rv, ["qa-tests", "qa/requests"])
++    hdig, hn = tree_digest(a.hx, ["tests"])
++    tree = os.path.join(os.path.dirname(a.logs.rstrip("/")), "qa-tree")
++    copied = assemble(a.r0, os.path.join(a.hx, "tests"), tree)
++    ct = os.path.join(tree, "tests")
++    env = dict(os.environ, PATH=os.path.join(a.venv, "bin") + os.pathsep + os.environ.get("PATH", ""),
++               CHROME=find_chrome(os.path.expanduser("~")), QA_ROOT=tree, QA_REVIEWER=rv, **git_env(a.git, tree))
++    cdig, cn = tree_digest(tree, copied)
++    rdig, rn = tree_digest(rv, ["qa-tests", "qa/requests/%s.json" % req["id"]])
++    out = {"request_id": req["id"], "request_sha": req["request_sha"], "candidate": req["candidate"]["sha"], "pr": req["candidate"]["pr"],
++           "harness": req["harness"]["sha"], "suites": req["suites"], "candidate_files": {"sha256": cdig, "count": cn},
++           "harness_files": {"sha256": hdig, "count": hn}, "reviewer_files": {"sha256": rdig, "count": rn}, "env_clean": True, "steps": []}
++    qa_emit("head", nonce, {k: v for k, v in out.items() if k != "steps"})
++    def write():
++        with open(os.path.join(a.logs, "qa-summary.json"), "w") as f: json.dump(out, f, indent=1)
++    write()
++    failed = 0
++    for i, suite in enumerate(req["suites"]):
++        man = req["manifest"][suite]
++        log = os.path.join(a.logs, "qa-" + suite.replace(":", "-") + ".log"); say("== " + suite)
++        if suite.startswith("qa:"):
++            path = os.path.join(rv, "qa-tests", suite[3:] + ".py")
++            cmd = ["npx", "--no-install", "firebase", "emulators:exec", "--config", "firebase.json", "--project", "demo-qa",
++                   "--only", "database,auth", "python3 -I " + path]
++        elif suite == "rules":    # the adopted node rules tests on the candidate's committed rules JSON (no build step)
++            cmd = ["npx", "--no-install", "firebase", "emulators:exec", "--config", "firebase.json", "--project", "demo-darts",
++                   "--only", "database", "node --test --test-concurrency=1 rules/final.test.mjs rules/transitional.test.mjs"]
++        else:
++            cmd = ["npm", "run", suite]      # the script text comes from the ADOPTED tests/package.json
++        keep = [0, [], False]
++        rc, first = stream(cmd, ct, log, env=env, fail_re=NEVER, timeout=QA_SUITE_TIMEOUT, keep=keep)
++        text = "".join(keep[1])
++        why, names, fails, missing = qa_judge(suite, rc, text, first, man)
++        if keep[2]: why.append("output over %d MB" % (QA_TEXT_CAP >> 20))
++        step = {"suite": suite, "exit": max(-255, min(255, rc)), "verdict": "FAIL" if why else "PASS", "why": why[:10],
++                "passed": min(len(names), 10**6), "failed": min(len(fails), 10**6),
++                "fails": [safe_name(x) for x in fails[:20]], "missing": [safe_name(x) for x in missing[:50]]}
++        out["steps"].append(step)
++        qa_emit("step", nonce, {"i": i, "step": step, "text_sha256": hashlib.sha256(text.encode("utf-8", "replace")).hexdigest(),
++                                "bytes": keep[0]})
++        write()
++        failed += bool(why)
++    qa_emit("end", nonce, {"n": len(req["suites"])})
++    if failed: raise Stop(EXIT_FAIL, "%d suite(s) failed" % failed)
++    say("PASS all %d requested suites" % len(req["suites"]))
++
+ def main(argv=None):
+     ap = argparse.ArgumentParser(description="credential-free emulator tests (revision 23)")
+-    ap.add_argument("mode", choices=["locks", "deps", "discover", "tests"])
+-    for k in ("--r0", "--i4", "--out", "--locks", "--venv", "--logs", "--playwright"): ap.add_argument(k)
++    ap.add_argument("mode", choices=["locks", "deps", "discover", "tests", "qa"])
++    for k in ("--r0", "--i4", "--out", "--locks", "--venv", "--logs", "--playwright", "--rv", "--request", "--hx", "--git"): ap.add_argument(k)
+     ap.add_argument("--prepare", action="store_true")
+     a = ap.parse_args(argv)
+     need = {"locks": ("r0", "i4", "out", "playwright"), "deps": ("r0", "i4", "venv", "logs", "playwright") + (("out",) if a.prepare else ("locks",)),
+-            "discover": ("i4", "venv", "logs", "out"), "tests": ("r0", "i4", "venv", "logs")}[a.mode]
++            "discover": ("i4", "venv", "logs", "out"), "tests": ("r0", "i4", "venv", "logs"), "qa": ("r0", "hx", "rv", "request", "venv", "logs", "git")}[a.mode]
+     miss = [k for k in need if not getattr(a, k)]
+     if miss: say("RESULT: NOT VERIFIED - missing " + ", ".join("--" + k for k in miss)); return EXIT_ERR
+     try:
+-        {"locks": mode_locks, "deps": mode_deps, "discover": mode_discover, "tests": mode_tests}[a.mode](a); say("RESULT: PASS"); return EXIT_PASS
++        {"locks": mode_locks, "deps": mode_deps, "discover": mode_discover, "tests": mode_tests, "qa": mode_qa}[a.mode](a); say("RESULT: PASS"); return EXIT_PASS
+     except Stop as e:
+         say("RESULT: %s - %s" % ("FAIL" if e.code == EXIT_FAIL else "NOT VERIFIED", e)); return e.code
+     except Exception as e:   # never a raw traceback: this output is private anyway (ci_run.sh), but keep it bounded
+--- a/.github/ci/evidence_collect.py (C1.1 R3 58ab2098e315d78f142003cc1b6e24503c5ecc97:proposals/infra/ci/evidence_collect.py)
++++ b/.github/ci/evidence_collect.py
+@@ -3,7 +3,7 @@
+ SANDBOX USER (ci_run.sh, offline), after every other sandbox process has been killed, so it can read only what that
+ user can read and never needs a privileged read of attacker-controlled paths.
+ 
+-  evidence_collect.py tests|prepare <work-dir>      -> one JSON bundle on stdout (ci_run.sh stores it root-only)
++  evidence_collect.py tests|prepare|qa <work-dir>     -> one JSON bundle on stdout (ci_run.sh stores it root-only)
+ 
+ Only an ALLOWLIST of names is read. Each is opened component by component with O_NOFOLLOW from the work directory
+ (symlinked or renamed ancestors are refused), must be a regular file with exactly one link, owned by the sandbox
+@@ -13,6 +13,7 @@
+ import base64, json, os, stat, sys
+ 
+ ALLOW = {"tests": {"logs/summary.json": 256 * 1024},
++         "qa": {"logs/qa-summary.json": 512 * 1024},   # QA runner (design patch, NOT ACTIVE)
+          "prepare": {"out/r0-package-lock.json": 8 * 1024 * 1024, "out/rules-tests-package-lock.json": 8 * 1024 * 1024,
+                      "out/requirements.txt": 64 * 1024, "out/binaries-candidates.json": 64 * 1024,
+                      "out/chromium-origin-comparison.json": 64 * 1024}}
+--- a/.github/ci-tests/targets.json (C1.1 R3 58ab2098e315d78f142003cc1b6e24503c5ecc97:proposals/infra/ci-tests/targets.json)
++++ b/.github/ci-tests/targets.json
+@@ -2,7 +2,7 @@
+   "_comment": "Revisions 24-25 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: null = the tests workflow refuses to run (no trust on first use). Each entry needs sha256 + size and provenance: upstream-package (checksum published inside the pinned firebase-tools package) or none + a recorded owner risk acceptance (issue-10#<comment id>); two matching downloads are NOT treated as authenticity. binary_hosts: every hop of every download (first URL and each redirect) must match one entry BEFORE it is contacted; [hosts and prefixes to confirm against the prepare run].",
+   "r0_sha": "e034d14d018d59546967451f1174e14528f357d8",
+   "i4_base_sha": "1310b48e38b06633e71a4e92acbedf600c51e6a2",
+-  "i4_test_sha": null,
++  "i4_test_sha": "d47f54fe145fa6d680b2fec6592db81e73eb5e62",
+   "playwright": "1.59.0",
+   "binary_hosts": [
+     {
+@@ -26,5 +26,43 @@
+       "path_prefix": "/firebase-preview-drop/emulator/"
+     }
+   ],
+-  "binaries": null
++  "binaries": [
++    {
++      "name": "chromium",
++      "kind": "zip",
++      "url": "https://cdn.playwright.dev/builds/cft/147.0.7727.15/linux64/chrome-linux64.zip",
++      "dest": ".cache/ms-playwright/chromium-1217",
++      "sha256": "04883e331b31448d6255fa058f0e1c7e8657c004da1f8a1c04eb28855a37ec6c",
++      "size": 178629879,
++      "provenance": {
++        "type": "none",
++        "risk_acceptance": "issue-10#7665117502"
++      }
++    },
++    {
++      "name": "chromium-headless-shell",
++      "kind": "zip",
++      "url": "https://cdn.playwright.dev/builds/cft/147.0.7727.15/linux64/chrome-headless-shell-linux64.zip",
++      "dest": ".cache/ms-playwright/chromium_headless_shell-1217",
++      "sha256": "cf779cd5486f3fc5a18bea4ac606026a1667ae16efaee15af51bd3ad3ae01092",
++      "size": 117394312,
++      "provenance": {
++        "type": "none",
++        "risk_acceptance": "issue-10#7665117502"
++      }
++    },
++    {
++      "name": "database-emulator",
++      "kind": "file",
++      "url": "https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar",
++      "dest": ".cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar",
++      "sha256": "b70d99344caf17c98b6f910fa8f6edf32a7c016cb1035e8915f70d38901eb97f",
++      "size": 34495935,
++      "provenance": {
++        "type": "upstream-package",
++        "package": "firebase-tools@15.37.0",
++        "field": "database.expectedChecksumSHA256"
++      }
++    }
++  ]
+ }
