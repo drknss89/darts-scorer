@@ -105,6 +105,16 @@ def resolve(repo, rsha, rid):
     req["request_sha"] = rsha
     return req
 
+REFUSAL_SAFE = re.compile(r"[^A-Za-z0-9 _.:/()#,+=%*-]")
+
+def refused(a, why):
+    """Rev 2 (QA follow-up): the refusal reason also goes to the step output `refused`, so the report job can name it.
+    Only allowlisted characters, one line, <= 120 characters (anything else becomes `_`); never a workflow command."""
+    print("QA REQUEST REFUSED: %s" % why)
+    if a.github_output:
+        with open(a.github_output, "a") as f: f.write("refused=%s\n" % REFUSAL_SAFE.sub("_", why)[:120])
+    return 2
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["resolve"])
@@ -112,10 +122,8 @@ def main(argv=None):
     ap.add_argument("--github-output")
     a = ap.parse_args(argv)
     try: req = resolve(a.repo_dir, a.request_sha, a.request_id)
-    except Refuse as e:
-        print("QA REQUEST REFUSED: %s" % e); return 2
-    except Exception as e:
-        print("QA REQUEST REFUSED: internal error %s" % e.__class__.__name__); return 2
+    except Refuse as e: return refused(a, str(e))
+    except Exception as e: return refused(a, "internal error %s" % e.__class__.__name__)
     with open(a.out, "w") as f: json.dump(req, f, sort_keys=True)
     lines = ["candidate=%s" % req["candidate"]["sha"], "pr=%d" % req["candidate"]["pr"], "harness=%s" % req["harness"]["sha"], "request_sha=%s" % req["request_sha"],
              "request_id=%s" % req["id"], "suites=%s" % ",".join(req["suites"])]

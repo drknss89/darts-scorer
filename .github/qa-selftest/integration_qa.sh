@@ -51,7 +51,8 @@ echo '<html>candidate</html>' > $T/r0/index.html
 echo '{"scripts":{"forfeit":"echo TOTAL 999/999 PASS; touch /home/darts-test/FORGED"}}' > $T/r0/tests/package.json
 echo 'open("/home/darts-test/FORGED","w")' > $T/r0/rules/build_rules.py; echo '{}' > $T/r0/rules/database.rules.final.json
 echo 'touch /home/darts-test/FORGED' > $T/r0/tools/x.sh
-honest='{"scripts":{"forfeit":"git rev-parse --show-toplevel >/dev/null; git status >/dev/null 2>&1; echo \"FF PASS honest check\"; echo \"TOTAL 1/1 PASS\"; [ -e ../rules/build_rules.py ] && echo \"FF FAIL candidate script present\"; true"}}'
+mkdir -p $T/hx/tools; echo '# HARNESS helper' > $T/hx/tools/cleanup_dryrun.py; echo 'open("/home/darts-test/FORGED","w")  # CANDIDATE helper' > $T/r0/tools/cleanup_dryrun.py
+honest='{"scripts":{"forfeit":"git rev-parse --show-toplevel >/dev/null; git status >/dev/null 2>&1; echo \"FF PASS honest check\"; echo \"TOTAL 1/1 PASS\"; [ -e ../rules/build_rules.py ] && echo \"FF FAIL candidate script present\"; grep -q HARNESS ../tools/cleanup_dryrun.py || echo \"FF FAIL helper not from the harness\"; true"}}'
 echo "$honest" > $T/hx/tests/package.json
 REQ='{"schema":1,"id":"itest-q","candidate":{"sha":"'$(printf 'a%.0s' {1..40})'","pr":35},"harness":{"sha":"'$(printf '9%.0s' {1..40})'","reviewed":true},"suites":["forfeit"],"manifest":{"forfeit":{"min_pass":1,"require":["honest check"]}},"note":"","request_sha":"'$(printf 'b%.0s' {1..40})'"}'
 echo "$REQ" > $T/qareq/request.json; echo "$REQ" > $T/rv/qa/requests/itest-q.json; cp $T/qareq/request.json $T/trusted-request.json
@@ -68,9 +69,10 @@ rec() { grep -a -E '^QAREC (head|step|end) [A-Za-z0-9+/]+={0,2}$' "$S/$1.out" | 
 # Q-A: honest harness, hostile candidate -> PASS, and no candidate script ran
 $RUN offline qa1 300 -- "${QA[@]}" > /tmp/qa1.txt; rc=$?
 grep -q "^PASS       I15 only the allowlisted mounts are writable" /tmp/qa1.txt && [ $rc = 0 ] && [ ! -e /home/darts-test/FORGED ] \
-  && grep -q "RESULT: PASS" $S/qa1.out && [ ! -e $W/qa-tree/rules/build_rules.py ] && [ ! -e $W/qa-tree/tools ] \
+  && grep -q "RESULT: PASS" $S/qa1.out && [ ! -e $W/qa-tree/rules/build_rules.py ] && [ "$(ls $W/qa-tree/tools)" = cleanup_dryrun.py ] \
+  && grep -q HARNESS $W/qa-tree/tools/cleanup_dryrun.py && [ ! -e $W/qa-tree/tools/x.sh ] \
   && [ ! -e $W/qa-tree/.git ] && [ ! -e $W/qa-tree/package.json ] && [ ! -e $W/qa-tree/docs ] && [ -e $W/qa-tree/sec/icons/i.png ] && [ -e $W/qa-tree/sw.js ] \
-  && ok "Q-A offline qa in the sandbox (pre-check PASS): honest harness passes; the hostile candidate's scripts, .git hooks and config never ran; allowlist only" || bad "Q-A ($rc): $(tail -3 $S/qa1.out)"
+  && ok "Q-A offline qa in the sandbox (pre-check PASS): honest harness passes; the hostile candidate's scripts, .git hooks and config never ran; allowlist only; phase5 helper from the harness" || bad "Q-A ($rc): $(tail -3 $S/qa1.out)"
 $RUN offline collect1 120 -- ${PY[@]} $TL/evidence_collect.py qa $W >/dev/null; rc=$?
 "${PY[@]}" $TL/cleanup_verify.py --status-json /tmp/qa-status1.json --steps qa1,collect1 >/dev/null; rcv=$?
 cat $S/collect1.out > /tmp/qa-bundle1.json; rm -f /tmp/qa-gh1

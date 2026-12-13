@@ -131,10 +131,14 @@ def report(cls, req, steps=None, result=None, why=None):
             for x in s["why"]: L.append("- `%s`: `%s`" % (s["suite"], x.replace("`", "'")))
             for x in s["fails"]: L.append("- `%s` failed: `%s`" % (s["suite"], x))
             for x in s["missing"]: L.append("- `%s` missing required: `%s`" % (s["suite"], x))
-    L += ["", "Scope: no candidate-authored script ran; the candidate's app ran only inside the browser. The verdict is the runner's own "
-              "record (non-dumpable process, root-only output file); it trusts the harness and reviewer suites named above as reviewed, "
-              "not hostile code in them. A browser exploit, or an app written to deceive its tests, is outside what a test run can rule "
-              "out (code review covers that)."]
+    if cls == "incomplete":
+        L += ["", "Scope: no evidence was produced for this request, so this report makes no claim about the candidate, the harness "
+                  "or the reviewer suites. Check the run log for how far it got."]
+    else:
+        L += ["", "Scope: no candidate-authored script ran; the candidate's app ran only inside the browser. The verdict is the runner's own "
+                  "record (non-dumpable process, root-only output file); it trusts the harness and reviewer suites named above as reviewed, "
+                  "not hostile code in them. A browser exploit, or an app written to deceive its tests, is outside what a test run can rule "
+                  "out (code review covers that)."]
     L += ["", "A green workflow alone is not approval: the reviewer checks this report against the evidence artifact."]
     text = "\n".join(L) + "\n"
     if len(text) > MAX_REPORT: text = text[:MAX_REPORT - 40] + "\n(report truncated)\n"
@@ -185,12 +189,16 @@ def cmd_build(a):
     print("QA evidence class: %s" % cls)
     return 0          # the class (pass/fail/diagnostic) is the result; a rejected bundle is reported, never a pass
 
+REFUSAL = re.compile(r"\A[A-Za-z0-9 _.:/()#,+=%*-]{1,120}\Z")
+
 def cmd_status(a):
     ok = RID.match(a.request_id or "") and SHA.match(a.request_sha or "") and a.result in RESULTS
     # malformed dispatch inputs are not echoed: the report says so instead (still INCOMPLETE, never a pass)
     req = {"id": a.request_id if ok else "invalid-input", "request_sha": a.request_sha if ok else "0" * 40, "suites": []}
     if not ok: a.result = "failure"
-    text = report("incomplete", req, result=a.result)
+    # rev 2 follow-up: name the trusted resolver's refusal reason (validated again here; otherwise omitted)
+    why = ("request refused: " + a.refused) if (a.refused and REFUSAL.match(a.refused)) else None
+    text = report("incomplete", req, result=a.result, why=why)
     out(a.github_output, **{"class": "incomplete", "report_b64": base64.b64encode(text.encode()).decode()})
     return 0
 
@@ -234,6 +242,7 @@ def main(argv=None):
     sp = ap.add_subparsers(dest="cmd", required=True)
     b = sp.add_parser("build"); [b.add_argument(k, required=True) for k in ("--bundle", "--trusted", "--request", "--out-dir", "--github-output")]
     s = sp.add_parser("status"); [s.add_argument(k, required=True) for k in ("--request-id", "--request-sha", "--result", "--github-output")]
+    s.add_argument("--refused", default="")
     p = sp.add_parser("post"); p.add_argument("--report-b64", required=True); p.add_argument("--issue", type=int, required=True)
     p.add_argument("--repo", required=True); p.add_argument("--dry-run", action="store_true")
     for k in ("--tests-result", "--run-id", "--run-attempt", "--workflow-sha", "--artifact-digest", "--request-id", "--request-sha"):

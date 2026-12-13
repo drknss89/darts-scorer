@@ -96,7 +96,7 @@
  
  def _stop(p, grace):
      for sig in (signal.SIGTERM, signal.SIGKILL):
-@@ -343,18 +387,271 @@
+@@ -343,18 +387,281 @@
                                 "node --test run.test.mjs"], rt, judge_node, {"RULES_FILE": rules, "RULES_CLASS": cls})
      say("PASS R0 (rules, client suites) and P3 (final, transitional); audits: %s" % results[[r["step"] for r in results].index("r0-audits")]["verdict"])
  
@@ -220,6 +220,10 @@
 +QA_TOP_FILE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*\.(?:html|js|mjs|css|webmanifest|png|webp|svg|ico|jpg|jpeg|gif|woff2)\Z")
 +QA_DATA_FILE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*\.(?:json|png|webp|svg|ico|jpg|jpeg|gif|woff2)\Z")
 +QA_DATA_DIRS = ("sec",)
++# QA follow-up (review 7666184280): helper modules some suites import from the repository's tools/ (phase5 imports
++# tools/cleanup_dryrun.py) come from the ADOPTED HARNESS commit (same trust as its tests/), never from the candidate.
++# Each is a regular file, included in the harness digest and the symlink check; a missing one is simply not provided.
++QA_HARNESS_TOOLS = ("tools/cleanup_dryrun.py",)
 +QA_RULES_DATA = re.compile(r"\Adatabase\.rules\.[a-z]+\.json\Z")
 +
 +def _qa_copy(src, dst):
@@ -255,13 +259,18 @@
 +                    _qa_copy(os.path.join(d, f), os.path.join(dest, rel)); copied.append(rel)
 +    if "index.html" not in copied: raise Stop(EXIT_ERR, "candidate has no index.html")
 +    shutil.move(harness_tests, os.path.join(dest, "tests"))
++    hroot = os.path.dirname(harness_tests)
++    for rel in QA_HARNESS_TOOLS:                       # from the harness checkout only (see QA_HARNESS_TOOLS)
++        if os.path.lexists(os.path.join(hroot, rel)): _qa_copy(os.path.join(hroot, rel), os.path.join(dest, rel))
 +    return copied
 +
 +def no_symlinks(root, rels, skip=("node_modules",)):
 +    """Harness and reviewer trees (finding 6): refuse any symlink (node_modules comes from the reviewed lockfile)."""
 +    for rel in rels:
 +        base = os.path.join(root, rel)
-+        if os.path.islink(base): raise Stop(EXIT_ERR, "symlink in " + rel)
++        parts = rel.split("/")
++        for i in range(1, len(parts) + 1):            # every component, so a symlinked parent (tools -> /etc) is refused too
++            if os.path.islink(os.path.join(root, *parts[:i])): raise Stop(EXIT_ERR, "symlink in " + rel)
 +        if not os.path.isdir(base): continue
 +        for d, ds, fs in os.walk(base):
 +            ds[:] = [x for x in ds if x not in skip]
@@ -307,8 +316,9 @@
 +    with open(a.request) as f: req = json.load(f)
 +    rv = a.rv
 +    os.makedirs(a.logs, exist_ok=True)
-+    no_symlinks(a.hx, ["tests"]); no_symlinks(rv, ["qa-tests", "qa/requests"])
-+    hdig, hn = tree_digest(a.hx, ["tests"])
++    hrels = ["tests"] + [t for t in QA_HARNESS_TOOLS if os.path.lexists(os.path.join(a.hx, t))]
++    no_symlinks(a.hx, hrels); no_symlinks(rv, ["qa-tests", "qa/requests"])
++    hdig, hn = tree_digest(a.hx, hrels)
 +    tree = os.path.join(os.path.dirname(a.logs.rstrip("/")), "qa-tree")
 +    copied = assemble(a.r0, os.path.join(a.hx, "tests"), tree)
 +    ct = os.path.join(tree, "tests")

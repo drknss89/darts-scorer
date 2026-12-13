@@ -46,6 +46,7 @@ jobs:
     outputs:
       class: ${{ steps.rep.outputs.class }}
       report_b64: ${{ steps.rep.outputs.report_b64 }}
+      refused: ${{ steps.req.outputs.refused }}
       artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
     steps:
       - name: Trusted tools (this commit of main)
@@ -88,12 +89,15 @@ jobs:
           path: r0
           fetch-depth: 0
           persist-credentials: false
-      - name: Harness the reviewer adopted (tests/ at harness.sha; candidate scripts never run)
+      - name: Harness the reviewer adopted (tests/ + helper tools/cleanup_dryrun.py at harness.sha; candidate scripts never run)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.req.outputs.harness }}
           path: hx
-          sparse-checkout: tests
+          sparse-checkout: |
+            /tests/
+            /tools/cleanup_dryrun.py
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Reviewer suite (the request commit itself)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -186,7 +190,10 @@ jobs:
           REQ_SHA: ${{ inputs.request_sha }}
           REQ_ID: ${{ inputs.request_id }}
           RESULT: ${{ needs.tests.result }}
-        run: /usr/bin/python3 -I -S trusted/.github/ci/qa_report.py status --request-id "$REQ_ID" --request-sha "$REQ_SHA" --result "$RESULT" --github-output "$GITHUB_OUTPUT"
+          REFUSED: ${{ needs.tests.outputs.refused }}
+        run: >-
+          /usr/bin/python3 -I -S trusted/.github/ci/qa_report.py status --request-id "$REQ_ID" --request-sha "$REQ_SHA" --result "$RESULT"
+          --refused "$REFUSED" --github-output "$GITHUB_OUTPUT"
       - name: Post the report on issue #27
         env:
           GITHUB_TOKEN: ${{ github.token }}

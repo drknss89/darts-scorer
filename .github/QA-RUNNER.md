@@ -171,6 +171,20 @@ Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.p
 - The owner checks (`QA-OWNER-CHECKS.md`).
 - Owner activation approval for an exact SHA.
 
+## Follow-up after qualification runs Q1–Q4 (2026-12-13)
+
+1. **Phase 5 helper from the harness.**
+   - `tests/phase5/cleanup_test.py` imports `tools/cleanup_dryrun.py`. That file now comes from the **adopted harness commit**: the `hx` checkout is non-cone sparse `/tests/` + `/tools/cleanup_dryrun.py`, listed in `QA_HARNESS_TOOLS`. It is never taken from the candidate, whose `tools/` stays excluded.
+   - It is a regular file only, part of the harness digest, and symlink-checked on every path component, so a symlinked `tools/` is refused too. If the harness lacks it, it simply isn't provided.
+2. **INCOMPLETE reports name the refusal.**
+   - `qa_request.py` writes the reason to the step output `refused` (allowlisted characters, one line, ≤120). The tests job exports it; the report job passes `--refused`; `qa_report.py status` re-validates it and prints `Reason: request refused: …`, or omits it if it's invalid.
+3. **Scope wording.** INCOMPLETE reports now say that no evidence was produced and that the report makes no claim about the candidate, harness or reviewer suites. PASS, FAIL and DIAGNOSTIC keep the full scope paragraph.
+4. **Deferred:** per-suite raw logs in the evidence (to recompute `text_sha256`). That needs evidence-bundle size limits and an `evidence_collect.py` (C1.1) change, so it is a separate decision.
+
+**Evidence:**
+- `test_qa_tools.py`: 112 run, 111 passed, 1 skipped (root).
+- `integration_qa.sh`: 9/9. Q-A now also checks that `tools/` in the QA tree holds only the harness helper and that the candidate's helper never ran.
+
 ## Not covered here (later revisions or physical tests)
 
 - A viewport matrix (360×780, 412×915, 800×1280, 1280×800, 1920×1080), via a reviewer harness option or a config file (the sandbox environment is emptied).
