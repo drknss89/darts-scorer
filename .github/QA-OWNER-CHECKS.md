@@ -1,5 +1,11 @@
 # Owner read-only checks: F1, F2, F4 (QA runner assessment)
 
+> **Status 2026-12-12 (owner-attested, recorded in #27):** the checks below were done, and the remediation was applied with separate owner approvals.
+> - **F1:** the provider condition now also requires `workflow_ref == …/sec-hosting-deploy.yml@refs/heads/security-hardening-v1`. Applied 21:28 ET; `describe` was verified (#27 7664412238). The negative test is still a separate approval. The "expected finding" under F1 below describes the state **before** that change.
+> - **F2:** ruleset 29390711 makes `security-hardening-v1` and `staging/**` owner-only (#27 2b). `main` (28885379) requires a PR but does not restrict updates. Collaborator ref deletion is untested and kept as a known gap.
+> - **F4:** fork approval is required for all external contributors (F4a). Actions are limited to GitHub-created ones plus `google-github-actions/auth@7c6bc770…` (F4b, 21:32 ET). The default token is read-only, and Actions can't create or approve PRs.
+> - **Still open (QA preflight, see `QA-PREFLIGHT.md`):** the names-only check of **Variables** and **Secrets**.
+
 **Look only. Don't change, save or toggle anything on these pages.** Each check says what to look for and what to send back. The values asked for are already public (the repository id and project number are in workflow files), or they're yes/no answers. **Don't send keys, tokens, secret values or email addresses.**
 
 ## F1: is the SECURITY deploy identity tied to the deploy workflow?
