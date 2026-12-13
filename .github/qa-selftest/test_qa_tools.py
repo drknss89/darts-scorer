@@ -40,6 +40,13 @@ class Schema(unittest.TestCase):
     def test_duplicate_suite(self): self.bad(lambda r: r["suites"].append("rules"))
     def test_harness_required(self): self.bad(lambda r: r.pop("harness"))
     def test_harness_not_adopted(self): self.bad(lambda r: r["harness"].update(reviewed=False))
+    def test_baseline_ok(self):                    # owner decision option B
+        r = good_req(); r["candidate"] = {"sha": "a" * 40, "baseline": "security-hardening-v1"}
+        v = QR.validate(r, "pr35-q5", self.F); self.assertEqual(v["candidate"], {"sha": "a" * 40, "pr": 0, "baseline": "security-hardening-v1"})
+    def test_pr_request_has_no_baseline(self): self.assertEqual(QR.validate(good_req(), "pr35-q5", self.F)["candidate"]["baseline"], None)
+    def test_baseline_other_branch(self): self.bad(lambda r: r.update(candidate={"sha": "a" * 40, "baseline": "main"}))
+    def test_baseline_and_pr(self): self.bad(lambda r: r["candidate"].update(baseline="security-hardening-v1"))
+    def test_baseline_pr_zero_not_accepted(self): self.bad(lambda r: r["candidate"].update(pr=0))
 
 class Git(unittest.TestCase):
     """origin = bare repo; clone = what the workflow checks out (all branches)."""
@@ -99,6 +106,20 @@ class Git(unittest.TestCase):
     def test_candidate_fork_only(self): self.refused(self._push_request(self.fork, pr=99))
     def test_pr_missing(self): self.refused(self._push_request(self.cand, pr=7))
     def test_harness_fork_only(self): self.refused(self._push_request(self.cand, harness=self.fork))
+    def _push_baseline(self, cand):
+        git(self.w, "checkout", "-q", "qa/reviewer/pr35")
+        r = good_req(harness=self.base); r["candidate"] = {"sha": cand, "baseline": "security-hardening-v1"}
+        json.dump(r, open(os.path.join(self.w, "qa", "requests", "pr35-q5.json"), "w"))
+        git(self.w, "commit", "-qam", "baseline"); sha = git(self.w, "rev-parse", "HEAD"); git(self.w, "push", "-q", "origin", "qa/reviewer/pr35")
+        git(self.clone, "fetch", "-q", "origin"); return sha
+    def test_baseline_current_head(self):
+        subprocess.run(["git", "--git-dir", self.origin, "update-ref", "refs/heads/security-hardening-v1", self.cand], check=True)
+        sha = self._push_baseline(self.cand); git(self.clone, "fetch", "-q", "origin")
+        r = QR.resolve(self.clone, sha, "pr35-q5"); self.assertEqual(r["candidate"], {"sha": self.cand, "pr": 0, "baseline": "security-hardening-v1"})
+        subprocess.run(["git", "--git-dir", self.origin, "update-ref", "refs/heads/security-hardening-v1", self.other], check=True)
+        with self.assertRaises(QR.Refuse) as e: QR.resolve(self.clone, sha, "pr35-q5")   # branch moved on: no longer its head
+        self.assertIn("not the current head of security-hardening-v1", str(e.exception))
+    def test_baseline_branch_missing(self): self.refused(self._push_baseline(self.cand))
     def test_harness_without_tests(self): self.refused(self._push_request(self.cand, harness=self.notests))
 
 class Judge(unittest.TestCase):
@@ -464,6 +485,14 @@ class Report(unittest.TestCase):
         with self.assertRaises(QP.Reject): QP.judge(self.sum, self.req)
     def test_report_refuses_pass_without_all_steps(self):
         with self.assertRaises(QP.Reject): QP.report("pass", self.req, [step("rules")])
+    def test_baseline_report_labelled(self):
+        req = json.loads(json.dumps(self.req)); req["candidate"] = {"sha": "a" * 40, "pr": 0, "baseline": "security-hardening-v1"}
+        s = json.loads(json.dumps(self.sum)); s["pr"] = 0
+        cls, steps = QP.judge(s, req); t = QP.report(cls, req, steps)
+        self.assertIn("RE: QA request pr35-q5 (BASELINE)", t); self.assertIn("BASELINE: current head of `security-hardening-v1`, not a pull request", t)
+        self.assertNotIn("PR #", t)
+        s["pr"] = 35
+        with self.assertRaises(QP.Reject): QP.judge(s, req)               # a PR summary can't pass as the baseline
     def test_report_template(self):
         cls, steps = QP.judge(self.sum, self.req); t = QP.report(cls, self.req, steps)
         self.assertTrue(t.startswith("```\nFROM: QA runner")); self.assertIn("STATUS: PASS", t); self.assertNotIn("@", t)

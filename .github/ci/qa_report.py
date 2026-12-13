@@ -113,10 +113,13 @@ def report(cls, req, steps=None, result=None, why=None):
     head = {"pass": "PASS", "fail": "FAIL", "diagnostic": "DIAGNOSTIC (evidence rejected; not a pass)",
             "incomplete": "INCOMPLETE (no evidence; not a pass)"}[cls]
     L = ["```", "FROM: QA runner (workflow on main)", "TO: ChatGPT | Claude | Owner",
-         "RE: QA request %s" % req["id"], "STATUS: %s" % head, "```",
+         "RE: QA request %s%s" % (req["id"], " (BASELINE)" if (req.get("candidate") or {}).get("baseline") else ""), "STATUS: %s" % head, "```",
          "- Request commit: `%s`" % req["request_sha"]]
     if req.get("candidate"):
-        L.append("- Candidate: `%s` (PR #%d), app files only" % (req["candidate"]["sha"], req["candidate"]["pr"]))
+        if req["candidate"].get("baseline"):    # a baseline run: never to be read as a result for any PR
+            L.append("- Candidate: `%s` (BASELINE: current head of `%s`, not a pull request), app files only" % (req["candidate"]["sha"], req["candidate"]["baseline"]))
+        else:
+            L.append("- Candidate: `%s` (PR #%d), app files only" % (req["candidate"]["sha"], req["candidate"]["pr"]))
     if req.get("harness"):
         L.append("- Harness adopted by the reviewer: `%s` (tests/)" % req["harness"]["sha"])
     if result: L.append("- Tests job result: `%s`" % result)

@@ -181,10 +181,15 @@ Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.p
 3. **Scope wording.**
    - INCOMPLETE reports now say that no evidence was produced and that the report makes no claim about the candidate, harness or reviewer suites.
    - PASS, FAIL and DIAGNOSTIC reports (review 7666788291) now say the candidate's app files were available only for browser execution, and that the report doesn't show the app ran in a browser unless a requested suite demonstrates it. This replaces the earlier unqualified "ran only inside the browser".
-4. **Deferred:** per-suite raw logs in the evidence (to recompute `text_sha256`). That needs evidence-bundle size limits and an `evidence_collect.py` (C1.1) change, so it is a separate decision.
+4. **Baseline runs** (owner decision 2026-12-13, option B):
+   - Instead of `"pr"`, a request may set `"candidate": {"sha": …, "baseline": "security-hardening-v1"}` (the only allowed branch, `BASELINE_BRANCHES`). The candidate must be that branch's **current** head (`git ls-remote` at run time), the same rule as for a PR head. If the branch has moved on, the run is refused.
+   - Normalised internally as `pr: 0`. A PR summary can't pass as a baseline, or the reverse.
+   - Reports say `RE: QA request <id> (BASELINE)` and `Candidate: … (BASELINE: current head of security-hardening-v1, not a pull request)`. They are never a result for any PR.
+   - Dry run against the real branch: `204f2f2` resolves as baseline.
+5. **Deferred:** per-suite raw logs in the evidence (to recompute `text_sha256`). That needs evidence-bundle size limits and an `evidence_collect.py` (C1.1) change, so it is a separate decision.
 
 **Evidence:**
-- `test_qa_tools.py`: 112 run, 111 passed, 1 skipped (root).
+- `test_qa_tools.py`: 120 run, 119 passed, 1 skipped (root).
 - `integration_qa.sh`: 9/9. Q-A now also checks that `tools/` in the QA tree holds only the harness helper and that the candidate's helper never ran.
 
 ## Not covered here (later revisions or physical tests)
