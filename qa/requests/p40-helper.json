@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "p40-helper",
+  "candidate": {
+    "sha": "80e2741fd6a4052146b7a704810d7a5ccbae1902",
+    "pr": 35
+  },
+  "harness": {
+    "sha": "80e2741fd6a4052146b7a704810d7a5ccbae1902",
+    "reviewed": true
+  },
+  "suites": [
+    "qa:smoke_pass",
+    "qa:helper_check"
+  ],
+  "manifest": {
+    "qa:smoke_pass": {
+      "min_pass": 1,
+      "require": [
+        "synthetic arithmetic control"
+      ]
+    },
+    "qa:helper_check": {
+      "min_pass": 5,
+      "require": [
+        "helper is the only file under tools",
+        "helper is a regular file",
+        "helper matches the adopted harness copy",
+        "candidate tools are absent",
+        "phase5 test that imports the helper is present"
+      ]
+    }
+  },
+  "note": "Post-merge P2: Q3a control plus the phase-5 helper check (helper from the adopted harness only)"
+}
