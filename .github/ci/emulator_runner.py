@@ -43,30 +43,42 @@ class Stop(Exception):
 def say(*a): print(*a, flush=True)
 
 # ---------------------------------------------------------------- running commands
+STREAM_LOG_CAP = 64 * 1024 * 1024     # per command; more output = stopped, fail-closed
+STREAM_LINE_CAP = 1024 * 1024         # a partial line longer than this is written out as it is (never buffered without bound)
+
 def stream(cmd, cwd, log, env=None, fail_re=FAIL_RE, grace=15, timeout=3600, keep=None, drain=10):
     """Copy every output line to `log`, echo summary lines, stop the WHOLE process group at the first failure line.
     Returns (exit status, first failure line or None).
-    QA rev 4 (review 7664702483): the time limit is enforced by the clock, not by output arriving. A silent or hung
-    command is stopped at `timeout`. A process that left the group but still holds the pipe cannot keep the step open:
-    once the command itself has exited, output is read for at most `drain` more seconds."""
-    first, stopped = None, False
+    QA rev 4/5 (reviews 7664702483, 7664891182): the time limit is enforced by the clock, not by output. One monotonic
+    deadline covers reading AND waiting: a silent or hung command, or one that closed its output and kept running, is
+    stopped at `timeout` (never earlier). Once the command itself has exited, output is read for at most `drain` more
+    seconds; if the end of the output was not seen (a process that left the group still holds the pipe) the result is
+    marked incomplete, which every caller treats as a failure. Output over STREAM_LOG_CAP is a failure too. Every wait
+    is bounded; a process that survives SIGKILL is reported, never waited on forever."""
+    first, stopped, size = None, False, 0
     try:
         p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
     except FileNotFoundError: raise Stop(EXIT_ERR, "%s is not installed" % cmd[0])
     fd = p.stdout.fileno(); os.set_blocking(fd, False)
     sel = selectors.DefaultSelector(); sel.register(fd, selectors.EVENT_READ)
     deadline = time.monotonic() + timeout
+    def halt(why):
+        nonlocal first, stopped
+        if first is None: first = why; say("   " + why[:200])
+        if not stopped: stopped = True; _stop(p, grace)
     with open(log, "w") as f:
         def put(line, check=True):
-            nonlocal first, stopped
-            f.write(line); f.flush()
+            nonlocal size
+            if size >= STREAM_LOG_CAP: return
+            size += len(line); f.write(line); f.flush()
             if keep is not None:      # QA rev 3: the verdict is judged from THIS copy (runner memory), never from the log file
                 if keep[0] + len(line) <= QA_TEXT_CAP: keep[1].append(line); keep[0] += len(line)
                 else: keep[2] = True
+            if size >= STREAM_LOG_CAP: halt("OUTPUT over %d MB" % (STREAM_LOG_CAP >> 20)); return
             if not check: return
             if SHOW_RE.search(line): say("   " + line.rstrip())
             if first is None and fail_re.search(line):
-                first = line.rstrip(); say("   STOPPED at the first failed test: " + first[:200]); _stop(p, grace); stopped = True
+                say("   STOPPED at the first failed test: " + line.rstrip()[:200]); halt(line.rstrip())
         def pump(until, check):
             """Read until EOF, `until` (monotonic) or a stop; returns True at EOF."""
             buf = b""
@@ -80,18 +92,22 @@ def stream(cmd, cwd, log, env=None, fail_re=FAIL_RE, grace=15, timeout=3600, kee
                     buf += chunk
                     while b"\n" in buf and not (check and stopped):
                         line, buf = buf.split(b"\n", 1); put(line.decode("utf-8", "replace") + "\n", check)
+                    if len(buf) > STREAM_LINE_CAP: put(buf.decode("utf-8", "replace"), check); buf = b""
                 if check and p.poll() is not None and until > time.monotonic() + drain:
                     until = time.monotonic() + drain          # the command exited: drain briefly, never wait on escaped holders
             if buf: put(buf.decode("utf-8", "replace"), False)
             return False
         eof = pump(deadline, True)
-        if not eof and not stopped and p.poll() is None:
-            first = "TIMEOUT after %ds" % timeout; say("   " + first); _stop(p, grace)
+        if not eof and not stopped:
+            if p.poll() is None: halt("TIMEOUT after %ds" % timeout)
+            else: halt("OUTPUT INCOMPLETE: end of output not seen %ds after exit (pipe still held)" % drain)
         if not eof: pump(time.monotonic() + drain, False)     # what is left after a stop, briefly, unjudged
     sel.close(); p.stdout.close()
+    if not stopped:                                           # EOF seen: the command may still run; same deadline
+        try: return p.wait(timeout=max(0.0, deadline - time.monotonic())), first
+        except subprocess.TimeoutExpired: halt("TIMEOUT after %ds" % timeout)
     try: return p.wait(timeout=grace + 5), first
-    except subprocess.TimeoutExpired:
-        _stop(p, grace); return p.wait(), first or "TIMEOUT (did not exit)"
+    except subprocess.TimeoutExpired: return -9, first or "did not exit after SIGKILL"
 
 def _stop(p, grace):
     for sig in (signal.SIGTERM, signal.SIGKILL):

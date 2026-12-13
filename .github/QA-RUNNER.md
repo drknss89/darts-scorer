@@ -139,9 +139,30 @@ Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.p
 6. **Accepted:** the kill switch's zero writes is an explicit deviation. Cancelled-run reports are best effort.
 
 **Evidence (revision 4):**
-- `test_qa_tools.py`: **97/97**. One is skipped as root (the dumpable check is bypassed by root); Q-H covers it as the sandbox user.
+- `test_qa_tools.py`: 97 run, **96 passed and 1 skipped**. The skipped one is root-bypassable, so Q-H covers it as the sandbox user. (The count was first posted as "97/97"; corrected in revision 5.)
 - `integration_qa.sh`: **9/9**, with Q-H extended.
 - C1.1: `integration_ci_run.sh` 28 PASS plus the environment-only L; `run_all.sh` functional OK, with the same three pinned-hash checks.
+
+## Revision 5 (after review 7664891182): bounded `stream()` corrections
+
+- **One deadline for reading and waiting.** A command that closed its output and kept running is waited on only until the original deadline. It is never killed early; past the deadline it gets TIMEOUT.
+- **Every wait is bounded,** including after SIGKILL. A survivor is reported as "did not exit after SIGKILL", never waited on forever.
+- **End of output not seen** 10 s after the command exited (an escaped process still holds the pipe) gives `OUTPUT INCOMPLETE`. That is fail-closed in every caller, even with exit code 0.
+- **Caps:**
+  - a partial line over 1 MB is written out rather than buffered;
+  - over 64 MB of output per command stops it with `OUTPUT over …`, which also fails.
+- **Tests:**
+  - closed stdout + quiet child (not killed early);
+  - closed stdout + hung child (TIMEOUT at the deadline);
+  - escaped holder (fail-closed, judged FAIL);
+  - a 3 MB line without a newline;
+  - the output cap.
+
+**Evidence (revision 5):**
+- `test_qa_tools.py`: 101 run, **100 passed and 1 skipped** (as root).
+- `integration_qa.sh`: **9/9**.
+- C1.1 `integration_ci_run.sh`: 28 PASS plus the environment-only L.
+- C1.1 `run_all.sh`: functional OK, with the same three pinned-hash checks.
 
 **Remaining blockers before activation:**
 - `targets.json` `i4_test_sha` and `binaries`. Proposed values are in `.github/ci-tests/BINARIES-PROPOSED.md`: the emulator jar matches the upstream checksum, while Chromium needs a provenance decision.

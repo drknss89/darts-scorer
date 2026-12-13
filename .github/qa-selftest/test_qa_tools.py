@@ -189,9 +189,25 @@ class Stream(unittest.TestCase):
     def test_partial_line_then_hang_stopped(self):
         rc, first, dt = self.run_("printf 'no newline'; sleep 60", fail_re=ER.NEVER, timeout=2, grace=2)
         self.assertEqual(first, "TIMEOUT after 2s"); self.assertLess(dt, 15); self.assertIn("no newline", open(self.log).read())
-    def test_escaped_pipe_holder_does_not_hold_the_step(self):
-        rc, first, dt = self.run_("setsid sleep 60 & echo done", fail_re=ER.NEVER, timeout=120, drain=2)
-        self.assertEqual((rc, first), (0, None)); self.assertLess(dt, 15); self.assertEqual(open(self.log).read(), "done\n")
+    def test_escaped_pipe_holder_is_fail_closed(self):     # rev 5: not waited on, and not a clean result either
+        rc, first, dt = self.run_("setsid sleep 60 & echo done", fail_re=ER.NEVER, timeout=120, drain=2, grace=2)
+        self.assertEqual(rc, 0); self.assertTrue(first.startswith("OUTPUT INCOMPLETE")); self.assertLess(dt, 20)
+        self.assertEqual(open(self.log).read(), "done\n")
+        self.assertIn("stopped at a failed test", ER.qa_judge("forfeit", rc, "FF PASS a\nTOTAL 1/1 PASS\n", first, {"min_pass": 1, "require": []})[0])
+    def test_closed_stdout_quiet_child_not_killed_early(self):
+        rc, first, dt = self.run_("echo hi; exec >&- 2>&-; sleep 3; exit 0", fail_re=ER.NEVER, timeout=30, grace=2)
+        self.assertEqual((rc, first), (0, None)); self.assertGreaterEqual(dt, 2.9)
+    def test_closed_stdout_hung_child_stopped_at_deadline(self):
+        rc, first, dt = self.run_("exec >&- 2>&-; sleep 60", fail_re=ER.NEVER, timeout=3, grace=2)
+        self.assertEqual(first, "TIMEOUT after 3s"); self.assertLess(dt, 15); self.assertGreaterEqual(dt, 2.9); self.assertNotEqual(rc, 0)
+    def test_long_partial_line_is_bounded(self):
+        rc, first, dt = self.run_("head -c 3000000 /dev/zero | tr '\\0' x", fail_re=ER.NEVER, timeout=30)
+        self.assertEqual((rc, first), (0, None)); self.assertEqual(os.path.getsize(self.log), 3000000)
+    def test_output_over_cap_fails(self):
+        old = ER.STREAM_LOG_CAP; ER.STREAM_LOG_CAP = 4096
+        try: rc, first, dt = self.run_("yes line | head -n 5000; sleep 30", fail_re=ER.NEVER, timeout=60, grace=2)
+        finally: ER.STREAM_LOG_CAP = old
+        self.assertTrue(first.startswith("OUTPUT over")); self.assertLess(dt, 15); self.assertLessEqual(os.path.getsize(self.log), 4096 + 16)
     def test_fast_command_keeps_all_output(self):
         keep = [0, [], False]
         import io, contextlib
