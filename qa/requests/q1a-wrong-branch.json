@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "q1a-wrong-branch",
+  "candidate": {
+    "sha": "80e2741fd6a4052146b7a704810d7a5ccbae1902",
+    "pr": 35
+  },
+  "harness": {
+    "sha": "80e2741fd6a4052146b7a704810d7a5ccbae1902",
+    "reviewed": true
+  },
+  "suites": [
+    "rules"
+  ],
+  "manifest": {
+    "rules": {
+      "min_pass": 1,
+      "require": []
+    }
+  },
+  "note": "Q1a refusal only - wrong request branch"
+}
