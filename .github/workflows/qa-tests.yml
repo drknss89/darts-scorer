@@ -70,12 +70,19 @@ jobs:
           /usr/bin/python3 -I -S trusted/.github/ci/qa_request.py resolve --repo-dir repo --request-sha "$REQ_SHA" --request-id "$REQ_ID" \
             --out "$RUNNER_TEMP/request.json" --github-output "$GITHUB_OUTPUT"
           cp "$RUNNER_TEMP/request.json" "$GITHUB_WORKSPACE/qareq/request.json"
-      - name: Candidate (the PR head named by the request)
+      - name: Candidate (the PR head named by the request; its app files are tested, none of its scripts run)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.req.outputs.candidate }}
           path: r0
           fetch-depth: 0
+          persist-credentials: false
+      - name: Harness the reviewer adopted (tests/ at harness.sha; candidate scripts never run)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.req.outputs.harness }}
+          path: hx
+          sparse-checkout: tests
           persist-credentials: false
       - name: Reviewer suite (the request commit itself)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -99,19 +106,19 @@ jobs:
         run: >-
           /usr/bin/sudo /usr/bin/bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
           --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH"
-          --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4" --src "$GITHUB_WORKSPACE/rv" --src "$GITHUB_WORKSPACE/qareq"
+          --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4" --src "$GITHUB_WORKSPACE/hx" --src "$GITHUB_WORKSPACE/rv" --src "$GITHUB_WORKSPACE/qareq"
       - name: Demonstrate credential isolation (online phase; fail closed)
         timeout-minutes: 5
         run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online iso-online 120 --show isolation -- /usr/bin/python3 -I -S /usr/lib/darts-ci/ci_isolation_check.py --config /usr/lib/darts-ci/isolation.json
       - name: Dependencies from reviewed lockfiles (online, lifecycle scripts never run, no package code)
         timeout-minutes: 23
-        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online deps 1200 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py deps --locks /usr/lib/darts-ci --r0 /home/darts-test/w/r0 --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
+        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online deps 1200 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py deps --locks /usr/lib/darts-ci --r0 /home/darts-test/w/hx --i4 /home/darts-test/w/i4 --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --playwright "${{ steps.t.outputs.playwright }}"
       - name: Chromium and Database emulator, reviewed sha256 + provenance verified before download (online, trusted code)
         timeout-minutes: 18
         run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online binaries 900 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/fetch_binaries.py install /usr/lib/darts-ci/targets.json --upstream /home/darts-test/w/i4/.github/rules-tests
       - name: Requested suites (OFFLINE, isolation proved in the same namespace first; every suite judged against the manifest)
         timeout-minutes: 180
-        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh offline qa 10500 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py qa --r0 /home/darts-test/w/r0 --rv /home/darts-test/w/rv --request /home/darts-test/w/qareq/request.json --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs
+        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh offline qa 10500 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py qa --r0 /home/darts-test/w/r0 --hx /home/darts-test/w/hx --rv /home/darts-test/w/rv --request /home/darts-test/w/qareq/request.json --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs
       - name: Collect evidence (sandbox user, offline, allowlisted files only)
         id: collect
         if: ${{ always() && steps.sandbox.outcome == 'success' }}

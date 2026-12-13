@@ -28,7 +28,7 @@ CANDIDATE_SUITES = {"rules": None, "compat": 1, "phase2": 1, "phase3": 1, "phase
                     "phase6": 1, "sec04": 1, "forfeit": 1}
 REVIEWER_SUITE = re.compile(r"\Aqa:[a-z0-9_]{1,40}\Z")
 MAX_REQUEST = 64 * 1024
-KEYS = {"schema", "id", "candidate", "suites", "manifest", "note"}
+KEYS = {"schema", "id", "candidate", "harness", "suites", "manifest", "note"}
 MKEYS = {"min_pass", "require"}
 
 class Refuse(Exception): pass
@@ -50,7 +50,7 @@ def pr_head(repo, pr):
 
 def validate(req, rid, reviewer_files):
     """Schema only (no git): returns the normalised request."""
-    if not isinstance(req, dict) or set(req) - KEYS or not {"schema", "id", "candidate", "suites", "manifest"} <= set(req):
+    if not isinstance(req, dict) or set(req) - KEYS or not {"schema", "id", "candidate", "harness", "suites", "manifest"} <= set(req):
         raise Refuse("unexpected or missing keys")
     if req["schema"] != 1: raise Refuse("unknown schema")
     if req["id"] != rid: raise Refuse("request id does not match its file name")
@@ -58,6 +58,12 @@ def validate(req, rid, reviewer_files):
     if not (isinstance(c, dict) and set(c) == {"sha", "pr"} and isinstance(c["sha"], str) and SHA.match(c["sha"])
             and type(c["pr"]) is int and 1 <= c["pr"] <= 10**6):
         raise Refuse("candidate must be {sha: 40-hex, pr: number}")
+    h = req["harness"]
+    # R1: the test code that runs is the reviewer's own (qa-tests/) plus the harness the reviewer ADOPTED after reading
+    # it: tests/ at harness.sha. The candidate contributes only app files (served to the browser) and committed rules
+    # JSON (loaded into the emulator as data); none of its scripts run.
+    if not (isinstance(h, dict) and set(h) == {"sha", "reviewed"} and isinstance(h["sha"], str) and SHA.match(h["sha"]) and h["reviewed"] is True):
+        raise Refuse("harness must be {sha: 40-hex, reviewed: true}")
     s = req["suites"]
     if not (isinstance(s, list) and 1 <= len(s) <= 20 and len(set(s)) == len(s)): raise Refuse("suites must be 1-20 distinct names")
     for x in s:
@@ -73,7 +79,7 @@ def validate(req, rid, reviewer_files):
             raise Refuse("manifest %s: require must be distinct names (allowlisted characters, <=100 each)" % k)
     note = req.get("note", "")
     if not (isinstance(note, str) and len(note) <= 200 and NAME.match(note or "x")): raise Refuse("note: up to 200 allowlisted characters")
-    return {"schema": 1, "id": rid, "candidate": {"sha": c["sha"], "pr": c["pr"]}, "suites": list(s),
+    return {"schema": 1, "id": rid, "candidate": {"sha": c["sha"], "pr": c["pr"]}, "harness": {"sha": h["sha"], "reviewed": True}, "suites": list(s),
             "manifest": {k: {"min_pass": m[k]["min_pass"], "require": list(m[k]["require"])} for k in s}, "note": note}
 
 def resolve(repo, rsha, rid):
@@ -93,6 +99,9 @@ def resolve(repo, rsha, rid):
     if git(repo, "cat-file", "-t", cand).strip() != "commit": raise Refuse("candidate SHA is not a commit here")
     if not branches_containing(repo, cand): raise Refuse("candidate commit is not on a branch of this repository")
     if pr_head(repo, req["candidate"]["pr"]) != cand: raise Refuse("candidate SHA is not the current head of PR #%d" % req["candidate"]["pr"])
+    hs = req["harness"]["sha"]
+    if git(repo, "cat-file", "-t", hs).strip() != "commit" or not branches_containing(repo, hs): raise Refuse("harness commit is not on a branch of this repository")
+    if git(repo, "cat-file", "-t", "%s:tests/package.json" % hs).strip() != "blob": raise Refuse("harness commit has no tests/package.json")
     req["request_sha"] = rsha
     return req
 
@@ -108,7 +117,7 @@ def main(argv=None):
     except Exception as e:
         print("QA REQUEST REFUSED: internal error %s" % e.__class__.__name__); return 2
     with open(a.out, "w") as f: json.dump(req, f, sort_keys=True)
-    lines = ["candidate=%s" % req["candidate"]["sha"], "pr=%d" % req["candidate"]["pr"], "request_sha=%s" % req["request_sha"],
+    lines = ["candidate=%s" % req["candidate"]["sha"], "pr=%d" % req["candidate"]["pr"], "harness=%s" % req["harness"]["sha"], "request_sha=%s" % req["request_sha"],
              "request_id=%s" % req["id"], "suites=%s" % ",".join(req["suites"])]
     if a.github_output:
         with open(a.github_output, "a") as f: f.write("\n".join(lines) + "\n")

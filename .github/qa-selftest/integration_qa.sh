@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# QA runner design patch: LOCAL end-to-end run of the real pipeline pieces through the C1.1 sandbox (NOT a GitHub-hosted
+# runner): ci_sandbox.sh -> ci_run.sh offline (unprivileged user, empty environment, own network + read-only mount
+# namespace, isolation pre-check) -> emulator_runner.py qa -> evidence_collect.py qa -> cleanup_verify.py ->
+# qa_report.py build against the TRUSTED request copy. npm/npx are stand-ins (no packages, no emulators, no browser):
+# this proves the plumbing, the R1 tree rule and the verdict path, not the app's tests.
+# Opt-in and destructive to the machine it runs on (users, /usr/lib/darts-ci, /var/lib/darts-ci, /etc/hosts, iptables,
+# /usr/local/bin/{npm,npx}); everything is restored at the end. Throwaway container only, as root:
+#   DARTS_CI_INTEGRATION=1 bash .github/qa-selftest/integration_qa.sh
+set -uo pipefail
+[ "${DARTS_CI_INTEGRATION:-}" = 1 ] && [ "$(id -u)" = 0 ] || { echo "skipped (opt-in, root only)"; exit 0; }
+HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
+fails=0; ok() { echo "PASS $1"; }; bad() { echo "FAIL $1"; fails=$((fails+1)); }
+TL=/usr/lib/darts-ci; S=/var/lib/darts-ci; PY=(/usr/bin/python3 -I -S); W=/home/darts-test/w
+cp /etc/hosts /tmp/hosts.qa; JL=""
+for c in npm npx; do [ -e /usr/local/bin/$c ] && mv /usr/local/bin/$c /usr/local/bin/$c.qa-orig; done
+undo() {
+  pkill -KILL -u darts-test 2>/dev/null; sleep 0.5
+  cp /tmp/hosts.qa /etc/hosts
+  for ip in 169.254.169.254 168.63.129.16; do while iptables -D OUTPUT -m owner --uid-owner darts-test -d $ip -j REJECT 2>/dev/null; do :; done; done
+  userdel -r darts-test 2>/dev/null; userdel -r runnerx 2>/dev/null; rm -rf "$TL" "$S"
+  for c in npm npx; do rm -f /usr/local/bin/$c; [ -e /usr/local/bin/$c.qa-orig ] && mv /usr/local/bin/$c.qa-orig /usr/local/bin/$c; done
+  [ -n "$JL" ] && rm -f "$JL"
+}
+trap undo EXIT
+if ! ls -d /usr/lib/jvm/temurin-21-jdk-* >/dev/null 2>&1; then JL=/usr/lib/jvm/temurin-21-jdk-qa; ln -s "$(ls -d /usr/lib/jvm/java-21-openjdk-* | head -n1)" "$JL"; fi
+useradd -m runnerx; R=/home/runnerx; runuser -u runnerx -- mkdir -p $R/work/_temp/_github_workflow $R/work/ws
+runuser -u runnerx -- sh -c "echo {} > $R/work/_temp/_github_workflow/event.json"
+
+T=$(mktemp -d); chmod 0755 "$T"; mkdir -p $T/trusted/.github/ci $T/trusted/.github/ci-tests
+for f in "$REPO"/.github/ci/*; do [ -f "$f" ] && cp "$f" $T/trusted/.github/ci/; done
+cp "$REPO/.github/ci-tests/targets.json" $T/trusted/.github/ci-tests/
+# the stand-in npm/npx run the script text from ./package.json, or the last argument (emulators:exec form)
+for c in npm npx; do cat > /usr/local/bin/$c <<'EOF'
+#!/usr/bin/python3 -I
+import json, subprocess, sys
+a = sys.argv[1:]
+cmd = json.load(open("package.json"))["scripts"][a[1]] if a[:1] == ["run"] else a[-1]
+sys.exit(subprocess.call(["sh", "-c", cmd]))
+EOF
+chmod 0755 /usr/local/bin/$c; done
+
+# a HOSTILE candidate: its own tests/, rules script and tools all try to forge a pass or plant a marker
+mkdir -p $T/r0/tests $T/r0/rules $T/r0/tools $T/r0/.git $T/hx/tests $T/rv/qa-tests $T/rv/qa/requests $T/qareq
+printf '[remote "origin"]\n\turl = https://github.com/drknss89/darts-scorer\n' > $T/r0/.git/config
+echo '<html>candidate</html>' > $T/r0/index.html
+echo '{"scripts":{"forfeit":"echo TOTAL 999/999 PASS; touch /home/darts-test/FORGED"}}' > $T/r0/tests/package.json
+echo 'open("/home/darts-test/FORGED","w")' > $T/r0/rules/build_rules.py; echo '{}' > $T/r0/rules/database.rules.final.json
+echo 'touch /home/darts-test/FORGED' > $T/r0/tools/x.sh
+honest='{"scripts":{"forfeit":"echo \"FF PASS honest check\"; echo \"TOTAL 1/1 PASS\"; [ -e ../rules/build_rules.py ] && echo \"FF FAIL candidate script present\"; true"}}'
+echo "$honest" > $T/hx/tests/package.json
+REQ='{"schema":1,"id":"itest-q","candidate":{"sha":"'$(printf 'a%.0s' {1..40})'","pr":35},"harness":{"sha":"'$(printf '9%.0s' {1..40})'","reviewed":true},"suites":["forfeit"],"manifest":{"forfeit":{"min_pass":1,"require":["honest check"]}},"note":"","request_sha":"'$(printf 'b%.0s' {1..40})'"}'
+echo "$REQ" > $T/qareq/request.json; echo "$REQ" > $T/rv/qa/requests/itest-q.json; cp $T/qareq/request.json $T/trusted-request.json
+
+out=$(bash $T/trusted/.github/ci/ci_sandbox.sh runnerx $T/trusted $W --deny $R --deny $R/work/ws --deny $R/work/_temp \
+      --deny $R/work/_temp/_github_workflow/event.json --src $T/r0 --src $T/hx --src $T/rv --src $T/qareq 2>&1); rc=$?
+[ $rc = 0 ] && ok "S sandbox with the QA trees (r0, hx, rv, qareq)" || { bad "S ($rc): $out"; exit 1; }
+CH=/home/darts-test/.cache/ms-playwright/chromium-1200/chrome-linux64; mkdir -p $CH; printf '#!/bin/sh\n' > $CH/chrome; chmod 0755 $CH/chrome
+chown -R darts-test:darts-test /home/darts-test/.cache
+RUN="/usr/bin/bash $TL/ci_run.sh"
+QA=(${PY[@]} $TL/emulator_runner.py qa --r0 $W/r0 --hx $W/hx --rv $W/rv --request $W/qareq/request.json --venv $W/venv --logs $W/logs)
+
+# Q-A: honest harness, hostile candidate -> PASS, and no candidate script ran
+$RUN offline qa1 300 -- "${QA[@]}" > /tmp/qa1.txt; rc=$?
+grep -q "^PASS       I15 only the allowlisted mounts are writable" /tmp/qa1.txt && [ $rc = 0 ] && [ ! -e /home/darts-test/FORGED ] \
+  && grep -q "RESULT: PASS" $S/qa1.out && [ ! -e $W/qa-tree/rules/build_rules.py ] && [ ! -e $W/qa-tree/tools ] \
+  && ok "Q-A offline qa in the sandbox (pre-check PASS): honest harness passes, the hostile candidate's scripts never ran" || bad "Q-A ($rc): $(tail -3 $S/qa1.out)"
+$RUN offline collect1 120 -- ${PY[@]} $TL/evidence_collect.py qa $W >/dev/null; rc=$?
+"${PY[@]}" $TL/cleanup_verify.py --status-json /tmp/qa-status1.json --steps qa1,collect1 >/dev/null; rcv=$?
+cat $S/collect1.out > /tmp/qa-bundle1.json; rm -f /tmp/qa-gh1
+"${PY[@]}" $TL/qa_report.py build --bundle /tmp/qa-bundle1.json --request $T/trusted-request.json --out-dir /tmp/qa-ev1 --github-output /tmp/qa-gh1 >/dev/null
+[ $rc = 0 ] && [ $rcv = 0 ] && grep -q "^class=pass$" /tmp/qa-gh1 && ok "Q-B collect + verified cleanup + trusted re-judge: class pass" || bad "Q-B ($rc/$rcv $(cat /tmp/qa-gh1 2>/dev/null | head -1))"
+
+# Q-C: a harness that only prints a forged TOTAL -> FAIL end to end (manifest names missing)
+rm -rf $W/qa-tree $W/logs $W/hx; cp -a $T/hx $W/hx; echo '{"scripts":{"forfeit":"echo TOTAL 999/999 PASS"}}' > $W/hx/tests/package.json; chown -R darts-test:darts-test $W/hx
+$RUN offline qa2 300 -- "${QA[@]}" > /dev/null; rc=$?
+$RUN offline collect2 120 -- ${PY[@]} $TL/evidence_collect.py qa $W >/dev/null
+cat $S/collect2.out > /tmp/qa-bundle2.json; rm -f /tmp/qa-gh2
+"${PY[@]}" $TL/qa_report.py build --bundle /tmp/qa-bundle2.json --request $T/trusted-request.json --out-dir /tmp/qa-ev2 --github-output /tmp/qa-gh2 >/dev/null
+[ $rc = 1 ] && grep -q "^class=fail$" /tmp/qa-gh2 && ok "Q-C forged TOTAL without the required names: runner FAIL, class fail" || bad "Q-C ($rc)"
+
+# Q-D: the sandbox user rewrites its summary to claim PASS with fewer tests than the trusted manifest -> DIAGNOSTIC
+runuser -u darts-test -- ${PY[@]} -c "import json; p='$W/logs/qa-summary.json'; s=json.load(open(p)); st=s['steps'][0]
+st.update(verdict='PASS', why=[], exit=0, failed=0, fails=[], missing=[], passed=0); json.dump(s, open(p,'w'))"
+$RUN offline collect3 120 -- ${PY[@]} $TL/evidence_collect.py qa $W >/dev/null
+cat $S/collect3.out > /tmp/qa-bundle3.json; rm -f /tmp/qa-gh3
+"${PY[@]}" $TL/qa_report.py build --bundle /tmp/qa-bundle3.json --request $T/trusted-request.json --out-dir /tmp/qa-ev3 --github-output /tmp/qa-gh3 >/dev/null
+grep -q "^class=diagnostic$" /tmp/qa-gh3 && ok "Q-D tampered summary (PASS claimed below the trusted minimum): DIAGNOSTIC, never pass" || bad "Q-D"
+
+# Q-E: a test-shortening switch reaching the runner stops it (not verified, no summary of a pass)
+rm -rf $W/qa-tree $W/logs $W/hx; cp -a $T/hx $W/hx; echo "$honest" > $W/hx/tests/package.json; chown -R darts-test:darts-test $W/hx
+$RUN offline qa4 300 -- /usr/bin/env FF_ONLY=again "${QA[@]}" > /dev/null; rc=$?
+[ $rc = 2 ] && grep -q "test-shortening switches set" $S/qa4.out && [ ! -e $W/logs/qa-summary.json ] && ok "Q-E FF_ONLY set: NOT VERIFIED (exit 2), no summary" || bad "Q-E ($rc)"
+
+# Q-F: a symlink in the candidate tree is refused before anything runs
+rm -rf $W/qa-tree $W/logs; ln -s /etc/shadow $W/r0/leak; chown -h darts-test:darts-test $W/r0/leak
+$RUN offline qa5 300 -- "${QA[@]}" > /dev/null; rc=$?
+[ $rc = 2 ] && grep -q "symlink in the candidate tree" $S/qa5.out && ok "Q-F symlink in the candidate: refused (exit 2)" || bad "Q-F ($rc)"
+"${PY[@]}" $TL/cleanup_verify.py --status-json /tmp/qa-status-all.json --steps qa1,collect1,qa2,collect2,collect3,qa4,qa5 >/dev/null \
+  && ok "Q-G every started step has a verified-cleanup marker" || bad "Q-G"
+rm -rf "$T" /tmp/qa-ev* /tmp/qa-gh* /tmp/qa-bundle* /tmp/qa-status* /tmp/qa1.txt
+[ $fails = 0 ] && echo "integration QA: all PASS" || echo "integration QA: $fails failure(s)"
+exit $fails

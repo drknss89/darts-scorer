@@ -24,9 +24,7 @@ WHY = re.compile(r"\A[A-Za-z0-9 _.:/()#,+=`%-]{1,80}\Z")
 REPORT_OK = re.compile(r"\A[\x09\x0a\x20-\x7e]*\Z")             # printable ASCII + tab/newline only
 RESULTS = {"success", "failure", "cancelled", "skipped"}
 SKEYS = {"suite", "exit", "verdict", "why", "passed", "failed", "fails", "missing"}
-TKEYS = {"request_id", "request_sha", "candidate", "pr", "suites", "candidate_files", "reviewer_files", "env_clean", "steps"}
-
-R1_OPEN = True    # set to False only in the revision that runs candidate code under its own identity (QA-RUNNER.md R1)
+TKEYS = {"request_id", "request_sha", "candidate", "pr", "harness", "suites", "candidate_files", "harness_files", "reviewer_files", "env_clean", "steps"}
 
 class Reject(Exception): pass
 
@@ -37,10 +35,10 @@ def _digest(d):
 def judge(summary, req):
     """-> (class, steps) where class is 'pass' or 'fail'. Raises Reject on anything malformed or inconsistent."""
     if not isinstance(summary, dict) or set(summary) != TKEYS: raise Reject("bad summary keys")
-    for k, v in (("request_id", req["id"]), ("request_sha", req["request_sha"]), ("candidate", req["candidate"]["sha"]), ("pr", req["candidate"]["pr"])):
+    for k, v in (("request_id", req["id"]), ("request_sha", req["request_sha"]), ("candidate", req["candidate"]["sha"]), ("pr", req["candidate"]["pr"]), ("harness", req["harness"]["sha"])):
         if summary[k] != v: raise Reject("summary %s does not match the trusted request" % k)
     if summary["suites"] != req["suites"]: raise Reject("summary suites differ from the trusted request")
-    _digest(summary["candidate_files"]); _digest(summary["reviewer_files"])
+    _digest(summary["candidate_files"]); _digest(summary["harness_files"]); _digest(summary["reviewer_files"])
     if summary["env_clean"] is not True: raise Reject("environment not clean")
     steps = summary["steps"]
     if not isinstance(steps, list) or len(steps) > len(req["suites"]): raise Reject("bad steps")
@@ -71,7 +69,9 @@ def report(cls, req, steps=None, result=None, why=None):
          "RE: QA request %s" % req["id"], "STATUS: %s" % head, "```",
          "- Request commit: `%s`" % req["request_sha"]]
     if req.get("candidate"):
-        L.append("- Candidate: `%s` (PR #%d)" % (req["candidate"]["sha"], req["candidate"]["pr"]))
+        L.append("- Candidate: `%s` (PR #%d), app files only" % (req["candidate"]["sha"], req["candidate"]["pr"]))
+    if req.get("harness"):
+        L.append("- Harness adopted by the reviewer: `%s` (tests/)" % req["harness"]["sha"])
     if result: L.append("- Tests job result: `%s`" % result)
     if why: L.append("- Reason: `%s`" % why.replace("`", "'"))
     if steps is not None:
@@ -84,8 +84,8 @@ def report(cls, req, steps=None, result=None, why=None):
             for x in s["why"]: L.append("- `%s`: `%s`" % (s["suite"], x.replace("`", "'")))
             for x in s["fails"]: L.append("- `%s` failed: `%s`" % (s["suite"], x))
             for x in s["missing"]: L.append("- `%s` missing required: `%s`" % (s["suite"], x))
-    if R1_OPEN: L += ["", "Trust note: candidate code still shares the sandbox identity with the verdict writer (QA-RUNNER.md R1 open), "
-                          "so this result is valid for non-adversarial candidates only."]
+    L += ["", "Scope: no candidate-authored script ran; the candidate's app ran only inside the browser. A browser exploit, or an app "
+              "written to deceive its tests, is outside what a test run can rule out (code review covers that)."]
     L += ["", "A green workflow alone is not approval: the reviewer checks this report against the evidence artifact."]
     text = "\n".join(L) + "\n"
     if len(text) > MAX_REPORT: text = text[:MAX_REPORT - 40] + "\n(report truncated)\n"

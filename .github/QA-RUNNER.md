@@ -32,7 +32,7 @@
      - `build` (runner user, after cleanup) **re-judges every suite against the trusted request copy made outside the sandbox**. The sandbox's own verdict can only make a result worse. Anything malformed becomes DIAGNOSTIC.
      - `status` produces INCOMPLETE for cancelled, timed-out or refused runs.
      - `post` validates the fixed template (printable ASCII, no mentions or links built from test output) and posts one comment on #27.
-   - `qa-selftest/test_qa_tools.py`: 51 self-tests (stdlib, no network). They cover the schema, git checks against a throwaway origin (fork-only SHA, other branch, wrong PR head, missing PR), judging, forbidden environment, re-judging, the report template and static workflow checks (permissions, pins, no inputs in shell text, gates).
+   - `qa-selftest/test_qa_tools.py`: 60 self-tests (stdlib, no network; revision 2 adds adversarial end-to-end runner tests). They cover the schema, git checks against a throwaway origin (fork-only SHA, other branch, wrong PR head, missing PR, unadopted or fork-only harness), judging, forbidden environment, re-judging, the report template and static workflow checks (permissions, pins, no inputs in shell text, gates).
 
 ## The flow
 
@@ -45,6 +45,7 @@
 Example request (the `require` names are prefixes of PASS lines):
 ```json
 {"schema": 1, "id": "pr35-q5", "candidate": {"sha": "<40-hex PR head>", "pr": 35},
+ "harness": {"sha": "<40-hex commit whose tests/ the reviewer read>", "reviewed": true},
  "suites": ["rules", "forfeit", "phase2", "qa:spectator"],
  "manifest": {"rules": {"min_pass": 54, "require": []},
               "forfeit": {"min_pass": 186, "require": ["a seated guest marks itself online"]},
@@ -52,20 +53,33 @@ Example request (the `require` names are prefixes of PASS lines):
               "qa:spectator": {"min_pass": 3, "require": ["spectator sees the Play again result"]}},
  "note": "PR 35 acceptance"}
 ```
-Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.py` from the candidate's `tests/` directory, with `QA_CANDIDATE` and `QA_REVIEWER` set. They can import the candidate's harness read-only, and they must print one `TOTAL a/a PASS` line.
+Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.py` from the assembled tree's `tests/` (the adopted harness), with `QA_ROOT` (the tree: candidate app files plus the adopted harness) and `QA_REVIEWER` set. They may import the adopted harness, and they must print one `TOTAL a/a PASS` line.
 
-## Must be done before any result can clear a merge (blocking)
+## R1: what runs, and who can influence the verdict (revision 2, after review 7662554450)
 
-- **R1, separate identity for candidate code.**
-  - The verdict file is written inside the sandbox, by the same user that runs the candidate's code. Hostile candidate code could overwrite it or write into the runner's output.
-  - `qa_report.py` re-judges against the trusted request, so a forged summary must still be **consistent** with the manifest. It can't skip a required name or report fewer tests than the minimum, but a deliberately malicious candidate could fake the whole thing.
-  - **Fix (next revision):** run the candidate and reviewer suites as a second unprivileged user (`darts-cand`) from a root-launched wrapper. The runner (`darts-test`) only reads their output through a pipe, and the summary directory is not writable by `darts-cand`.
-  - Until then, results are only valid for non-adversarial candidates, and every report carries that trust note (`qa_report.py` `R1_OPEN`).
-- **Prerequisites C1 already requires** (the run refuses without them):
-  - reviewed `tests/` lockfile (`.github/ci-tests/r0/package-lock.json`; there is no lockfile in `tests/` today) and hashed `requirements.txt`;
-  - `targets.json` `i4_test_sha` and `binaries` (sha256 plus provenance), from a prepare run;
-  - the Playwright version agreed: `targets.json` says 1.59.0, Claude's local runs use 1.63.0.
-- **C1.1's pinned-hash self-tests** (`C1Diff`, `C1Review`, `Manifest`) fail on the two modified C1 files, as expected; they need their reference hashes updated after review. Every functional C1.1 test still passes (run_all.sh: all suites OK except those three pin checks).
+**Rule:** no candidate-authored script runs. ChatGPT's point was that a separate user plus a pipe can't authenticate output that candidate code produces. So candidate code no longer produces any output that's judged.
+- **Candidate (PR head):** contributes **app files only**, plus its **committed rules JSON**:
+  - the app files are served to the browser;
+  - the rules JSON is loaded into the emulator as data. It's also exactly what gets published to Firebase.
+- `emulator_runner.assemble` copies the candidate **without** `tests/`, `tools/`, `.github/`, `qa-tests/`, `qa/` or any file under `rules/` except `database.rules.*.json`. It refuses any symlink.
+- **Harness:** `tests/` at `harness.sha`, a commit the reviewer **read and adopted** (`"harness": {"sha": …, "reviewed": true}`; it must be on a branch of this repository). Its dependencies come only from the reviewed lockfile; `npm ci` refuses a mismatch. The `rules` suite runs the adopted node tests directly, with no build script.
+- **Reviewer suites:** `qa-tests/` at the request commit.
+- **Verdict:** the runner judges output from the harness and reviewer code against the reviewer's manifest. `qa_report.py` then re-judges it outside the sandbox against the trusted request copy (harness, candidate, request SHAs and suite order must match), so the sandbox's verdict can only make a result worse.
+
+**Residual, stated in every report:**
+- A browser exploit by the app: the renderer runs as the sandbox user.
+- An app written to deceive its tests. Behavioural tests can't rule that out; code review covers it.
+
+**Evidence (this revision):**
+- `qa-selftest/test_qa_tools.py`: **60/60**.
+- `qa-selftest/integration_qa.sh` in the **real C1.1 sandbox** (root container, not hosted): **8/8**. A hostile candidate whose own tests, rules script and tools all try to forge a pass or plant a marker gets PASS only from the honest harness, and none of its scripts run. A forged TOTAL without the required names fails. A tampered summary (PASS below the trusted minimum) is DIAGNOSTIC. `FF_ONLY` gives NOT VERIFIED. A symlink is refused. Every step has a verified-cleanup marker.
+- C1.1 `integration_ci_run.sh` with these tools installed: 28 PASS, plus 1 environment-only miss (L needs the merged C1 commit in the clone), the same as baseline. C1.1 `run_all.sh`: functional suites OK; three pinned-hash self-checks need new reference hashes.
+
+**Remaining blockers before activation:**
+- `targets.json` `i4_test_sha` and `binaries`. Proposed values are in `.github/ci-tests/BINARIES-PROPOSED.md`: the emulator jar matches the upstream checksum, while Chromium needs a provenance decision.
+- The three C1.1 reference hashes.
+- The owner checks (`QA-OWNER-CHECKS.md`).
+- Owner activation approval for an exact SHA.
 
 ## Not covered here (later revisions or physical tests)
 

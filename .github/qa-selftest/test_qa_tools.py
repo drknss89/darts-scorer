@@ -15,8 +15,8 @@ def git(cwd, *a, env=None):
     e = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t", **(env or {}))
     return subprocess.run(["git", "-C", cwd] + list(a), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=e).stdout.strip()
 
-def good_req(rid="pr35-q5", sha="a" * 40, pr=35):
-    return {"schema": 1, "id": rid, "candidate": {"sha": sha, "pr": pr}, "suites": ["rules", "forfeit", "qa:spectator"],
+def good_req(rid="pr35-q5", sha="a" * 40, pr=35, harness="9" * 40):
+    return {"schema": 1, "id": rid, "candidate": {"sha": sha, "pr": pr}, "harness": {"sha": harness, "reviewed": True}, "suites": ["rules", "forfeit", "qa:spectator"],
             "manifest": {"rules": {"min_pass": 50, "require": []}, "forfeit": {"min_pass": 186, "require": ["a seated guest marks itself online"]},
                          "qa:spectator": {"min_pass": 3, "require": ["spectator sees Play again result"]}}, "note": "first acceptance"}
 
@@ -38,6 +38,8 @@ class Schema(unittest.TestCase):
     def test_reviewer_file_missing(self): self.bad(lambda r: None, files=set())
     def test_mention_in_name(self): self.bad(lambda r: r["manifest"]["forfeit"]["require"].append("ping @someone"))
     def test_duplicate_suite(self): self.bad(lambda r: r["suites"].append("rules"))
+    def test_harness_required(self): self.bad(lambda r: r.pop("harness"))
+    def test_harness_not_adopted(self): self.bad(lambda r: r["harness"].update(reviewed=False))
 
 class Git(unittest.TestCase):
     """origin = bare repo; clone = what the workflow checks out (all branches)."""
@@ -45,20 +47,23 @@ class Git(unittest.TestCase):
         self.d = tempfile.mkdtemp(); self.origin = os.path.join(self.d, "origin.git"); w = os.path.join(self.d, "w")
         subprocess.run(["git", "init", "-q", "--bare", self.origin], check=True)
         subprocess.run(["git", "init", "-q", "-b", "main", w], check=True); git(w, "remote", "add", "origin", self.origin)
-        open(os.path.join(w, "a"), "w").write("1"); git(w, "add", "."); git(w, "commit", "-qm", "base"); git(w, "push", "-q", "origin", "main")
+        open(os.path.join(w, "a"), "w").write("1"); os.makedirs(os.path.join(w, "tests")); open(os.path.join(w, "tests", "package.json"), "w").write("{}")
+        git(w, "add", "."); git(w, "commit", "-qm", "base"); git(w, "push", "-q", "origin", "main"); self.base = git(w, "rev-parse", "HEAD")
         git(w, "checkout", "-qb", "feature"); open(os.path.join(w, "a"), "w").write("2"); git(w, "commit", "-qam", "cand")
         self.cand = git(w, "rev-parse", "HEAD"); git(w, "push", "-q", "origin", "feature")
         subprocess.run(["git", "--git-dir", self.origin, "update-ref", "refs/pull/35/head", self.cand], check=True)
         git(w, "checkout", "-q", "main"); git(w, "checkout", "-qb", "qa/reviewer/pr35")
         os.makedirs(os.path.join(w, "qa", "requests")); os.makedirs(os.path.join(w, "qa-tests"))
         open(os.path.join(w, "qa-tests", "spectator.py"), "w").write("print('TOTAL 1/1 PASS')\n")
-        json.dump(good_req(sha=self.cand), open(os.path.join(w, "qa", "requests", "pr35-q5.json"), "w"))
+        json.dump(good_req(sha=self.cand, harness=self.base), open(os.path.join(w, "qa", "requests", "pr35-q5.json"), "w"))
         git(w, "add", "."); git(w, "commit", "-qm", "request"); self.req = git(w, "rev-parse", "HEAD"); git(w, "push", "-q", "origin", "qa/reviewer/pr35")
         # a commit only on some other branch, and one only in a "fork" (pushed to refs/pull, no branch)
         git(w, "checkout", "-qb", "other"); open(os.path.join(w, "b"), "w").write("x"); git(w, "add", "."); git(w, "commit", "-qm", "other")
         self.other = git(w, "rev-parse", "HEAD"); git(w, "push", "-q", "origin", "other")
         git(w, "checkout", "-q", "--detach", "main"); open(os.path.join(w, "c"), "w").write("f"); git(w, "add", "."); git(w, "commit", "-qm", "fork")
         self.fork = git(w, "rev-parse", "HEAD"); git(w, "push", "-q", "origin", "HEAD:refs/pull/99/head")
+        git(w, "checkout", "-q", "--orphan", "notests"); git(w, "rm", "-rqf", "."); open(os.path.join(w, "z"), "w").write("z")
+        git(w, "add", "z"); git(w, "commit", "-qm", "no tests"); self.notests = git(w, "rev-parse", "HEAD"); git(w, "push", "-q", "origin", "notests")
         self.clone = os.path.join(self.d, "clone"); subprocess.run(["git", "clone", "-q", self.origin, self.clone], check=True)
         self.w = w
     def tearDown(self): shutil.rmtree(self.d)
@@ -71,14 +76,16 @@ class Git(unittest.TestCase):
         self.refused("main"); self.refused(self.req.upper()); self.refused(self.req, "../x"); self.refused(self.req, "PR35")
     def test_request_not_on_reviewer_branch(self): self.refused(self.other)
     def test_request_file_missing(self): self.refused(self.req, "nope-id")
-    def _push_request(self, cand, pr=35):
+    def _push_request(self, cand, pr=35, harness=None):
         git(self.w, "checkout", "-q", "qa/reviewer/pr35")
-        json.dump(good_req(sha=cand, pr=pr), open(os.path.join(self.w, "qa", "requests", "pr35-q5.json"), "w"))
+        json.dump(good_req(sha=cand, pr=pr, harness=harness or self.base), open(os.path.join(self.w, "qa", "requests", "pr35-q5.json"), "w"))
         git(self.w, "commit", "-qam", "req2"); sha = git(self.w, "rev-parse", "HEAD"); git(self.w, "push", "-q", "origin", "qa/reviewer/pr35")
         git(self.clone, "fetch", "-q", "origin"); return sha
     def test_candidate_not_pr_head(self): self.refused(self._push_request(self.other))
     def test_candidate_fork_only(self): self.refused(self._push_request(self.fork, pr=99))
     def test_pr_missing(self): self.refused(self._push_request(self.cand, pr=7))
+    def test_harness_fork_only(self): self.refused(self._push_request(self.cand, harness=self.fork))
+    def test_harness_without_tests(self): self.refused(self._push_request(self.cand, harness=self.notests))
 
 class Judge(unittest.TestCase):
     M = {"min_pass": 2, "require": ["alpha"]}
@@ -114,6 +121,83 @@ class Judge(unittest.TestCase):
             with self.assertRaises(ER.Stop): ER.mode_qa(A())
         finally: del os.environ["FF_ONLY"]
 
+FAKE_NPM = r"""#!/usr/bin/env python3
+# stand-in for `npm run <script>` / `npx --no-install firebase emulators:exec ... "<cmd>"`: runs the text from ./package.json
+import json, subprocess, sys
+a = sys.argv[1:]
+if a[:1] == ["run"]: cmd = json.load(open("package.json"))["scripts"][a[1]]
+else: cmd = a[-1]
+sys.exit(subprocess.call(["sh", "-c", cmd]))
+"""
+
+class Adversarial(unittest.TestCase):
+    """R1: a candidate's own scripts never run; forged output, injection, symlinks and tampering never produce a PASS."""
+    def setUp(self):
+        self.d = d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
+        self.marker = os.path.join(d, "FORGED-RAN")
+        c = self.cand = os.path.join(d, "w", "r0"); h = self.hx = os.path.join(d, "w", "hx"); rv = self.rv = os.path.join(d, "w", "rv")
+        for p in (c + "/tests", c + "/rules", c + "/tools", c + "/.github/ci", h + "/tests", rv + "/qa-tests", rv + "/qa/requests"): os.makedirs(p)
+        open(c + "/index.html", "w").write("<html>candidate app</html>")
+        json.dump({"scripts": {"forfeit": "echo 'TOTAL 999/999 PASS'; touch %s" % self.marker}}, open(c + "/tests/package.json", "w"))
+        open(c + "/rules/build_rules.py", "w").write("open(%r,'w')\n" % self.marker)
+        open(c + "/rules/database.rules.final.json", "w").write("{}")
+        open(c + "/tools/x.sh", "w").write("touch %s" % self.marker)
+        bin_ = os.path.join(d, "bin"); os.makedirs(bin_)
+        for n in ("npm", "npx"):
+            open(os.path.join(bin_, n), "w").write(FAKE_NPM); os.chmod(os.path.join(bin_, n), 0o755)
+        home = os.path.join(d, "home"); ch = os.path.join(home, ".cache", "ms-playwright", "chromium-1200", "chrome-linux64"); os.makedirs(ch)
+        open(os.path.join(ch, "chrome"), "w").write("#!/bin/sh\n"); os.chmod(os.path.join(ch, "chrome"), 0o755)
+        self.env = {"PATH": bin_ + os.pathsep + os.environ["PATH"], "HOME": home}
+        self.req = good_req(sha="a" * 40, harness="9" * 40); self.req["request_sha"] = "b" * 40
+        self.req["suites"] = ["forfeit"]; self.req["manifest"] = {"forfeit": {"min_pass": 1, "require": ["honest check"]}}
+        self.rq = os.path.join(d, "req.json"); json.dump(self.req, open(self.rq, "w"))
+        json.dump(self.req, open(rv + "/qa/requests/pr35-q5.json", "w"))
+    def harness(self, script):
+        json.dump({"scripts": {"forfeit": script}}, open(self.hx + "/tests/package.json", "w"))
+    def run_qa(self):
+        old = dict(os.environ); os.environ.clear(); os.environ.update(self.env, LANG="C.UTF-8")   # empty environment, as in ci_run.sh
+        try:
+            rc = ER.main(["qa", "--r0", self.cand, "--hx", self.hx, "--rv", self.rv, "--request", self.rq,
+                          "--venv", os.path.join(self.d, "venv"), "--logs", os.path.join(self.d, "w", "logs")])
+        finally: os.environ.clear(); os.environ.update(old)
+        p = os.path.join(self.d, "w", "logs", "qa-summary.json")
+        return rc, (json.load(open(p)) if os.path.exists(p) else None)
+    def test_candidate_scripts_never_run(self):
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        rc, s = self.run_qa()
+        self.assertEqual(rc, 0); self.assertFalse(os.path.exists(self.marker))
+        self.assertEqual((s["steps"][0]["verdict"], s["steps"][0]["passed"]), ("PASS", 1))
+        t = os.path.join(self.d, "w", "qa-tree")
+        self.assertFalse(os.path.exists(t + "/rules/build_rules.py")); self.assertFalse(os.path.exists(t + "/tools"))
+        self.assertFalse(os.path.exists(t + "/.github")); self.assertTrue(os.path.exists(t + "/rules/database.rules.final.json"))
+        self.assertEqual(json.load(open(t + "/tests/package.json"))["scripts"]["forfeit"], "echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        # and the result is accepted by the trusted re-judge
+        s2 = dict(s); self.assertEqual(QP.judge(s2, self.req)[0], "pass")
+    def test_forged_total_without_required_names_fails(self):
+        self.harness("echo 'TOTAL 999/999 PASS'")      # even a harness that only prints a TOTAL cannot pass the manifest
+        rc, s = self.run_qa()
+        self.assertEqual(rc, 1); self.assertEqual(s["steps"][0]["verdict"], "FAIL")
+        self.assertIn("1 required test(s) missing", s["steps"][0]["why"])
+    def test_output_injection_is_neutralised(self):
+        self.harness("echo 'FF PASS honest check'; echo 'FF FAIL ::error::@owner [x](http://e) `rm -rf`'; echo 'TOTAL 1/2 PASS'")
+        rc, s = self.run_qa()
+        self.assertEqual(rc, 1)
+        cls, steps = QP.judge(s, self.req); t = QP.report(cls, self.req, steps)
+        self.assertEqual(cls, "fail"); self.assertNotIn("@", t); self.assertNotIn("](", t); self.assertNotRegex(t, r"(?m)^::")
+    def test_symlink_in_candidate_refused(self):
+        os.symlink("/etc/passwd", self.cand + "/leak")
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        rc, s = self.run_qa()
+        self.assertEqual(rc, 2); self.assertFalse(os.path.exists(self.marker))
+    def test_tampered_summary_rejected(self):
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        rc, s = self.run_qa()
+        for k, v in (("harness", "8" * 40), ("candidate", "7" * 40)):
+            t = json.loads(json.dumps(s)); t[k] = v
+            with self.assertRaises(QP.Reject): QP.judge(t, self.req)
+        t = json.loads(json.dumps(s)); t["steps"][0]["passed"] = 0
+        with self.assertRaises(QP.Reject): QP.judge(t, self.req)
+
 def step(suite, verdict="PASS", passed=200, failed=0, why=None, fails=None, missing=None, ex=0):
     return {"suite": suite, "exit": ex, "verdict": verdict, "why": why or [], "passed": passed, "failed": failed, "fails": fails or [], "missing": missing or []}
 
@@ -122,8 +206,9 @@ def self_steps(req): return [step(s, passed=req["manifest"][s]["min_pass"]) for 
 class Report(unittest.TestCase):
     def setUp(self):
         self.req = QR.validate(good_req(), "pr35-q5", {"qa-tests/spectator.py"}); self.req["request_sha"] = "b" * 40
-        self.sum = {"request_id": "pr35-q5", "request_sha": "b" * 40, "candidate": "a" * 40, "pr": 35, "suites": self.req["suites"],
-                    "candidate_files": {"sha256": "c" * 64, "count": 40}, "reviewer_files": {"sha256": "d" * 64, "count": 2}, "env_clean": True,
+        self.sum = {"request_id": "pr35-q5", "request_sha": "b" * 40, "candidate": "a" * 40, "pr": 35, "harness": "9" * 40, "suites": self.req["suites"],
+                    "candidate_files": {"sha256": "c" * 64, "count": 40}, "harness_files": {"sha256": "e" * 64, "count": 30},
+                    "reviewer_files": {"sha256": "d" * 64, "count": 2}, "env_clean": True,
                     "steps": [step("rules", passed=54), step("forfeit", passed=186), step("qa:spectator", passed=3)]}
     def test_pass(self): self.assertEqual(QP.judge(self.sum, self.req)[0], "pass")
     def test_pass_claim_below_trusted_min(self):
@@ -139,7 +224,7 @@ class Report(unittest.TestCase):
         self.sum["steps"] = self.sum["steps"][:2]
         self.assertEqual(QP.judge(self.sum, self.req)[0], "fail")
     def test_mismatched_request(self):
-        for k, v in (("candidate", "e" * 40), ("request_sha", "f" * 40), ("pr", 36), ("request_id", "other-id")):
+        for k, v in (("candidate", "e" * 40), ("request_sha", "f" * 40), ("pr", 36), ("request_id", "other-id"), ("harness", "8" * 40)):
             s = json.loads(json.dumps(self.sum)); s[k] = v
             with self.assertRaises(QP.Reject): QP.judge(s, self.req)
     def test_reordered(self):

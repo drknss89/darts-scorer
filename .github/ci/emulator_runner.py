@@ -397,21 +397,46 @@ def find_chrome(home):
     if len(found) != 1: raise Stop(EXIT_ERR, "expected exactly one pinned Chromium, found %d" % len(found))
     return found[0]
 
+# R1 (review 7662554450): candidate-authored CODE never runs here. The tree the suites run in is the candidate's app
+# files (data: served to the browser, rules JSON loaded into the emulator) plus the harness the reviewer adopted
+# (tests/ at harness.sha, with its reviewed node_modules) and the reviewer's qa-tests/. Excluded from the candidate:
+# its tests/, every script under rules/ (the committed rules JSON is what is tested, as it is what gets published),
+# tools/, .github/ and any qa-tests/. The rules suite runs the adopted node tests directly (no build_rules.py).
+QA_EXCLUDE = ("tests", "tools", ".github", "qa-tests", "qa")
+QA_RULES_DATA = re.compile(r"\Adatabase\.rules\.[a-z]+\.json\Z")
+
+def assemble(cand, harness_tests, dest):
+    """dest = candidate app files (minus QA_EXCLUDE; rules/ only its database.rules.*.json) + the adopted tests/."""
+    if os.path.lexists(dest): raise Stop(EXIT_ERR, "QA tree exists")
+    def ignore(d, names):
+        rel = os.path.relpath(d, cand)
+        if rel == ".": return [n for n in names if n in QA_EXCLUDE]
+        if rel == "rules": return [n for n in names if not QA_RULES_DATA.match(n)]
+        return []
+    shutil.copytree(cand, dest, symlinks=True, ignore=ignore)
+    for d, ds, fs in os.walk(dest):            # no symlink may lead out of the tree (or anywhere)
+        for n in ds + fs:
+            if os.path.islink(os.path.join(d, n)): raise Stop(EXIT_ERR, "symlink in the candidate tree")
+    shutil.move(harness_tests, os.path.join(dest, "tests"))
+    return dest
+
 def mode_qa(a):
     bad = [k for k in QA_FORBID if k in os.environ]
     if bad: raise Stop(EXIT_ERR, "test-shortening switches set in the environment: " + ", ".join(bad))
     check_toolchain()
     with open(a.request) as f: req = json.load(f)
-    cand, rv = a.r0, a.rv
-    ct = os.path.join(cand, "tests")
+    rv = a.rv
     os.makedirs(a.logs, exist_ok=True)
+    hdig, hn = tree_digest(a.hx, ["tests"])
+    tree = assemble(a.r0, os.path.join(a.hx, "tests"), os.path.join(os.path.dirname(a.logs.rstrip("/")), "qa-tree"))
+    ct = os.path.join(tree, "tests")
     env = dict(os.environ, PATH=os.path.join(a.venv, "bin") + os.pathsep + os.environ.get("PATH", ""),
-               CHROME=find_chrome(os.path.expanduser("~")), QA_CANDIDATE=cand, QA_REVIEWER=rv)
-    cdig, cn = tree_digest(cand, ["index.html", "rules", "tests"])
+               CHROME=find_chrome(os.path.expanduser("~")), QA_ROOT=tree, QA_REVIEWER=rv)
+    cdig, cn = tree_digest(tree, [n for n in sorted(os.listdir(tree)) if n not in (".git", "tests")])
     rdig, rn = tree_digest(rv, ["qa-tests", "qa/requests/%s.json" % req["id"]])
     out = {"request_id": req["id"], "request_sha": req["request_sha"], "candidate": req["candidate"]["sha"], "pr": req["candidate"]["pr"],
-           "suites": req["suites"], "candidate_files": {"sha256": cdig, "count": cn}, "reviewer_files": {"sha256": rdig, "count": rn},
-           "env_clean": True, "steps": []}
+           "harness": req["harness"]["sha"], "suites": req["suites"], "candidate_files": {"sha256": cdig, "count": cn},
+           "harness_files": {"sha256": hdig, "count": hn}, "reviewer_files": {"sha256": rdig, "count": rn}, "env_clean": True, "steps": []}
     def write():
         with open(os.path.join(a.logs, "qa-summary.json"), "w") as f: json.dump(out, f, indent=1)
     write()
@@ -423,8 +448,11 @@ def mode_qa(a):
             path = os.path.join(rv, "qa-tests", suite[3:] + ".py")
             cmd = ["npx", "--no-install", "firebase", "emulators:exec", "--config", "firebase.json", "--project", "demo-qa",
                    "--only", "database,auth", "python3 -I " + path]
+        elif suite == "rules":    # the adopted node rules tests on the candidate's committed rules JSON (no build step)
+            cmd = ["npx", "--no-install", "firebase", "emulators:exec", "--config", "firebase.json", "--project", "demo-darts",
+                   "--only", "database", "node --test --test-concurrency=1 rules/final.test.mjs rules/transitional.test.mjs"]
         else:
-            cmd = ["npm", "run", suite]
+            cmd = ["npm", "run", suite]      # the script text comes from the ADOPTED tests/package.json
         rc, first = stream(cmd, ct, log, env=env, fail_re=NEVER, timeout=QA_SUITE_TIMEOUT)
         text = read(log)
         why, passes, fails, missing = qa_judge(suite, rc, text, first, man)
@@ -439,11 +467,11 @@ def mode_qa(a):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="credential-free emulator tests (revision 23)")
     ap.add_argument("mode", choices=["locks", "deps", "discover", "tests", "qa"])
-    for k in ("--r0", "--i4", "--out", "--locks", "--venv", "--logs", "--playwright", "--rv", "--request"): ap.add_argument(k)
+    for k in ("--r0", "--i4", "--out", "--locks", "--venv", "--logs", "--playwright", "--rv", "--request", "--hx"): ap.add_argument(k)
     ap.add_argument("--prepare", action="store_true")
     a = ap.parse_args(argv)
     need = {"locks": ("r0", "i4", "out", "playwright"), "deps": ("r0", "i4", "venv", "logs", "playwright") + (("out",) if a.prepare else ("locks",)),
-            "discover": ("i4", "venv", "logs", "out"), "tests": ("r0", "i4", "venv", "logs"), "qa": ("r0", "rv", "request", "venv", "logs")}[a.mode]
+            "discover": ("i4", "venv", "logs", "out"), "tests": ("r0", "i4", "venv", "logs"), "qa": ("r0", "hx", "rv", "request", "venv", "logs")}[a.mode]
     miss = [k for k in need if not getattr(a, k)]
     if miss: say("RESULT: NOT VERIFIED - missing " + ", ".join("--" + k for k in miss)); return EXIT_ERR
     try:
