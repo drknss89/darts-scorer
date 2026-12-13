@@ -5,6 +5,7 @@ Covers qa_request.py (schema and git checks against a throwaway local 'origin'),
 forbidden-environment stop, qa_report.py (re-judging against the trusted request, report template, post validation)
 and static checks of .github/workflows/qa-tests.yml."""
 import base64, json, os, re, shutil, subprocess, sys, tempfile, unittest
+sys.dont_write_bytecode = True   # never leave __pycache__ in .github/ci (ci_sandbox.sh installs every entry there and refuses directories)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, ".github", "ci"))
