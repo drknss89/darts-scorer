@@ -10,6 +10,12 @@
 # Everything third-party runs through the C1.1 sandbox (ci_run.sh): unprivileged user, empty environment, offline
 # network + read-only mount namespace with isolation proved in that namespace first, output root-only.
 # Inputs are passed to scripts through env (never interpolated into shell text).
+# QA rev 3 (review 7664496832): both jobs require github.actor AND github.triggering_actor to be drknss89, so a re-run
+# by anyone else is refused. Approval = the owner's own dispatch of an exact request_sha (the report echoes request,
+# candidate and harness commits); `reviewed: true` in a request is a label, not approval. Variable off = nothing runs
+# and nothing is posted (the kill switch makes zero writes; the run page shows both jobs skipped). A cancelled or
+# timed-out run still posts INCOMPLETE. A PASS is posted only when the tests job result is success (artifact upload
+# included) and the artifact digest is known, with run id/attempt, workflow commit and digest in the report.
 name: QA runner - independent tests (credential-free)
 
 on:
@@ -32,7 +38,7 @@ concurrency:
 
 jobs:
   tests:
-    if: ${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'drknss89' && vars.DARTS_QA_RUNNER == 'enabled' }}
+    if: ${{ github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.actor == 'drknss89' && github.triggering_actor == 'drknss89' && vars.DARTS_QA_RUNNER == 'enabled' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     permissions:
@@ -40,6 +46,7 @@ jobs:
     outputs:
       class: ${{ steps.rep.outputs.class }}
       report_b64: ${{ steps.rep.outputs.report_b64 }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
     steps:
       - name: Trusted tools (this commit of main)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,6 +77,10 @@ jobs:
           /usr/bin/python3 -I -S trusted/.github/ci/qa_request.py resolve --repo-dir repo --request-sha "$REQ_SHA" --request-id "$REQ_ID" \
             --out "$RUNNER_TEMP/request.json" --github-output "$GITHUB_OUTPUT"
           cp "$RUNNER_TEMP/request.json" "$GITHUB_WORKSPACE/qareq/request.json"
+      - name: Trusted git mirror for the harness's old-version comparisons (never the candidate's .git; no hooks)
+        run: |
+          /usr/bin/git clone -q --mirror --no-hardlinks repo "$GITHUB_WORKSPACE/qagit"
+          /usr/bin/rm -rf "$GITHUB_WORKSPACE/qagit/hooks"
       - name: Candidate (the PR head named by the request; its app files are tested, none of its scripts run)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -106,7 +117,7 @@ jobs:
         run: >-
           /usr/bin/sudo /usr/bin/bash trusted/.github/ci/ci_sandbox.sh "$(id -un)" trusted /home/darts-test/w
           --deny "$HOME" --deny "$GITHUB_WORKSPACE" --deny "$RUNNER_TEMP" --deny "$GITHUB_EVENT_PATH"
-          --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4" --src "$GITHUB_WORKSPACE/hx" --src "$GITHUB_WORKSPACE/rv" --src "$GITHUB_WORKSPACE/qareq"
+          --src "$GITHUB_WORKSPACE/r0" --src "$GITHUB_WORKSPACE/i4" --src "$GITHUB_WORKSPACE/hx" --src "$GITHUB_WORKSPACE/rv" --src "$GITHUB_WORKSPACE/qareq" --src "$GITHUB_WORKSPACE/qagit"
       - name: Demonstrate credential isolation (online phase; fail closed)
         timeout-minutes: 5
         run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online iso-online 120 --show isolation -- /usr/bin/python3 -I -S /usr/lib/darts-ci/ci_isolation_check.py --config /usr/lib/darts-ci/isolation.json
@@ -118,7 +129,7 @@ jobs:
         run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh online binaries 900 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/fetch_binaries.py install /usr/lib/darts-ci/targets.json --upstream /home/darts-test/w/i4/.github/rules-tests
       - name: Requested suites (OFFLINE, isolation proved in the same namespace first; every suite judged against the manifest)
         timeout-minutes: 180
-        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh offline qa 10500 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py qa --r0 /home/darts-test/w/r0 --hx /home/darts-test/w/hx --rv /home/darts-test/w/rv --request /home/darts-test/w/qareq/request.json --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs
+        run: /usr/bin/sudo /usr/bin/bash /usr/lib/darts-ci/ci_run.sh offline qa 10500 -- /usr/bin/python3 -I -S /usr/lib/darts-ci/emulator_runner.py qa --r0 /home/darts-test/w/r0 --hx /home/darts-test/w/hx --rv /home/darts-test/w/rv --request /home/darts-test/w/qareq/request.json --venv /home/darts-test/w/venv --logs /home/darts-test/w/logs --git /home/darts-test/w/qagit
       - name: Collect evidence (sandbox user, offline, allowlisted files only)
         id: collect
         if: ${{ always() && steps.sandbox.outcome == 'success' }}
@@ -135,9 +146,13 @@ jobs:
         timeout-minutes: 2
         run: |
           /usr/bin/sudo /usr/bin/cat /var/lib/darts-ci/collect.out > "$RUNNER_TEMP/bundle.json"
-          /usr/bin/python3 -I -S /usr/lib/darts-ci/qa_report.py build --bundle "$RUNNER_TEMP/bundle.json" --request "$RUNNER_TEMP/request.json" \
-            --out-dir "$RUNNER_TEMP/evidence" --github-output "$GITHUB_OUTPUT"
+          # finding 1: the runner's own record lines, from its root-only stdout file (no test process can open it)
+          { /usr/bin/sudo /usr/bin/grep -a -E '^QAREC (head|step|end) [A-Za-z0-9+/]+={0,2}$' /var/lib/darts-ci/qa.out || true; } \
+            | /usr/bin/head -c 2200000 > "$RUNNER_TEMP/qa-record.txt"
+          /usr/bin/python3 -I -S /usr/lib/darts-ci/qa_report.py build --bundle "$RUNNER_TEMP/bundle.json" --trusted "$RUNNER_TEMP/qa-record.txt" \
+            --request "$RUNNER_TEMP/request.json" --out-dir "$RUNNER_TEMP/evidence" --github-output "$GITHUB_OUTPUT"
       - name: Keep the evidence (14 days; PASS, FAIL or DIAGNOSTIC in the name)
+        id: upload
         if: ${{ always() && !cancelled() && steps.rep.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -151,7 +166,7 @@ jobs:
     # or refused ones (then INCOMPLETE, never a pass). Trusted code from this commit of main only; no candidate code,
     # no artifact content is executed; the only token permission is issues: write.
     needs: tests
-    if: ${{ always() && github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'drknss89' && vars.DARTS_QA_RUNNER == 'enabled' }}
+    if: ${{ always() && github.repository_id == 1447799420 && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.actor == 'drknss89' && github.triggering_actor == 'drknss89' && vars.DARTS_QA_RUNNER == 'enabled' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -176,4 +191,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           REPORT: ${{ needs.tests.outputs.report_b64 || steps.st.outputs.report_b64 }}
-        run: /usr/bin/python3 -I -S trusted/.github/ci/qa_report.py post --report-b64 "$REPORT" --issue 27 --repo "$GITHUB_REPOSITORY"
+          TESTS_RESULT: ${{ needs.tests.result }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          WSHA: ${{ github.workflow_sha }}
+          DIGEST: ${{ needs.tests.outputs.artifact_digest }}
+          REQ_SHA: ${{ inputs.request_sha }}
+          REQ_ID: ${{ inputs.request_id }}
+        run: >-
+          /usr/bin/python3 -I -S trusted/.github/ci/qa_report.py post --report-b64 "$REPORT" --issue 27 --repo "$GITHUB_REPOSITORY"
+          --tests-result "$TESTS_RESULT" --run-id "$RUN_ID" --run-attempt "$RUN_ATTEMPT" --workflow-sha "$WSHA"
+          --artifact-digest "$DIGEST" --request-id "$REQ_ID" --request-sha "$REQ_SHA"

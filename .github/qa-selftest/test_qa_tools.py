@@ -90,8 +90,26 @@ class Git(unittest.TestCase):
 class Judge(unittest.TestCase):
     M = {"min_pass": 2, "require": ["alpha"]}
     def test_totals_pass(self):
-        t = "FF PASS alpha one\nFF PASS beta\nTOTAL 2/2 PASS\n"
+        t = "FF PASS alpha\nFF PASS beta\nTOTAL 2/2 PASS\n"
         self.assertEqual(ER.qa_judge("forfeit", 0, t, None, self.M)[0], [])
+    def test_prefix_is_not_a_match(self):          # rev 3 finding 3: exact names only
+        why = ER.qa_judge("forfeit", 0, "FF PASS alpha one\nFF PASS beta\nTOTAL 2/2 PASS\n", None, self.M)[0]
+        self.assertIn("1 required test(s) missing", why)
+    def test_whitespace_normalised(self):
+        self.assertEqual(ER.qa_judge("forfeit", 0, "FF PASS alpha  \nFF PASS b\nTOTAL 2/2 PASS\n", None,
+                                     {"min_pass": 2, "require": [" alpha "]})[0], [])
+    def test_duplicates_get_occurrence_names(self):
+        t = "FF PASS no errors\nFF PASS no errors\nFF PASS no errors\nTOTAL 3/3 PASS\n"
+        why, names, _, _ = ER.qa_judge("forfeit", 0, t, None, {"min_pass": 3, "require": ["no errors #3"]})
+        self.assertEqual((why, names), ([], ["no errors", "no errors #2", "no errors #3"]))
+        self.assertIn("1 required test(s) missing", ER.qa_judge("forfeit", 0, t, None, {"min_pass": 1, "require": ["no errors #4"]})[0])
+    def test_injected_pass_line_does_not_reconcile(self):
+        t = "FF PASS beta\nFF PASS alpha\nTOTAL 1/1 PASS\n"      # one extra PASS line (e.g. app text printed by a test)
+        self.assertIn("2 PASS lines, TOTAL lines say 1", ER.qa_judge("forfeit", 0, t, None, self.M)[0])
+    def test_skip_and_todo_lines_fail(self):
+        for w in ("SKIP", "FF SKIP", "TODO", "FF SKIPPED"):
+            t = "FF PASS alpha\nFF PASS b\n%s something\nTOTAL 2/2 PASS\n" % w
+            self.assertIn("a SKIP or TODO line", ER.qa_judge("forfeit", 0, t, None, self.M)[0])
     def test_fail_line_kept_and_named(self):
         t = "FF PASS alpha\nFF FAIL beta broke\nFF PASS gamma\nTOTAL 2/3 PASS\n"
         why, p, f, m = ER.qa_judge("forfeit", 1, t, None, self.M)
@@ -104,14 +122,24 @@ class Judge(unittest.TestCase):
         self.assertIn("1 passing, manifest requires 2", why)
     def test_crash_no_total(self):
         self.assertTrue(ER.qa_judge("forfeit", 1, "FF PASS alpha\nFF PASS b\nTraceback (most recent call last):\n", None, self.M)[0])
-    def test_node_skipped_is_fail(self):
-        t = "ok 1 - alpha\nok 2 - b\n# tests 3\n# pass 2\n# fail 0\n# skipped 1\n"
-        self.assertIn("skipped 1", ER.qa_judge("rules", 0, t, None, self.M)[0])
+    NODE = "ok 1 - alpha\nok 2 - b\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n"
     def test_node_pass(self):
-        t = "ok 1 - alpha\nok 2 - b\n# tests 2\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n"
+        self.assertEqual(ER.qa_judge("rules", 0, self.NODE, None, self.M)[0], [])
+    def test_node_nested_reconciles(self):         # real shape: suites print their own `ok` after their tests
+        t = "    ok 1 - alpha\n    ok 2 - b\nok 1 - rules: final\n# tests 2\n# suites 1\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n"
         self.assertEqual(ER.qa_judge("rules", 0, t, None, self.M)[0], [])
+    def test_node_skipped_is_fail(self):
+        self.assertTrue(any("skipped 1" in w for w in ER.qa_judge("rules", 0, self.NODE.replace("# skipped 0", "# skipped 1"), None, self.M)[0]))
+    def test_node_todo_directive_is_fail(self):
+        t = self.NODE.replace("ok 2 - b", "ok 2 - b # TODO later")
+        self.assertIn("a SKIP or TODO directive", ER.qa_judge("rules", 0, t, None, self.M)[0])
     def test_node_without_skipped_summary(self):
-        self.assertIn("no `# skipped` summary", ER.qa_judge("rules", 0, "ok 1 - alpha\nok 2 - b\n# pass 2\n# fail 0\n", None, self.M)[0])
+        self.assertIn("not exactly one `# skipped` summary", ER.qa_judge("rules", 0, self.NODE.replace("# skipped 0\n", ""), None, self.M)[0])
+    def test_node_duplicate_summary(self):
+        self.assertIn("not exactly one `# tests` summary", ER.qa_judge("rules", 0, self.NODE + "# tests 2\n", None, self.M)[0])
+    def test_node_ok_lines_must_reconcile(self):
+        t = self.NODE.replace("ok 2 - b\n", "ok 2 - b\nok 3 - injected\n")
+        self.assertIn("3 ok lines, summary says 2", ER.qa_judge("rules", 0, t, None, self.M)[0])
     def test_timeout(self):
         self.assertTrue(ER.qa_judge("forfeit", -15, "FF PASS alpha\nFF PASS b\n", "TIMEOUT after 3600s", self.M)[0])
     def test_forbidden_env_stops(self):
@@ -130,18 +158,35 @@ else: cmd = a[-1]
 sys.exit(subprocess.call(["sh", "-c", cmd]))
 """
 
+def records(stdout):
+    """What the workflow's trusted step extracts from the runner's root-only stdout (same pattern as qa-tests.yml)."""
+    return "".join(l + "\n" for l in stdout.splitlines() if re.fullmatch(r"QAREC (head|step|end) [A-Za-z0-9+/]+={0,2}", l))
+
 class Adversarial(unittest.TestCase):
-    """R1: a candidate's own scripts never run; forged output, injection, symlinks and tampering never produce a PASS."""
+    """R1 + rev 3: a candidate's own scripts and git data never run; forged output, injection, symlinks and tampering
+    never produce a PASS; the verdict comes from the runner's own record."""
     def setUp(self):
         self.d = d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
         self.marker = os.path.join(d, "FORGED-RAN")
         c = self.cand = os.path.join(d, "w", "r0"); h = self.hx = os.path.join(d, "w", "hx"); rv = self.rv = os.path.join(d, "w", "rv")
-        for p in (c + "/tests", c + "/rules", c + "/tools", c + "/.github/ci", h + "/tests", rv + "/qa-tests", rv + "/qa/requests"): os.makedirs(p)
+        for p in (c + "/tests", c + "/rules", c + "/tools", c + "/.github/ci", c + "/sec/icons", c + "/docs", h + "/tests", rv + "/qa-tests", rv + "/qa/requests"): os.makedirs(p)
         open(c + "/index.html", "w").write("<html>candidate app</html>")
+        for n in ("sw.js", "animation-engine.js", "icon-192.png", "manifest.webmanifest", "camera.html"): open(c + "/" + n, "w").write("x")
+        for n in ("package.json", "firebase.json", "README.md", "run.sh", "Makefile", ".npmrc", ".gitattributes", "conftest.py"): open(c + "/" + n, "w").write("x")
+        open(c + "/sec/firebase-web-config.json", "w").write("{}"); open(c + "/sec/icons/icon-192.png", "w").write("x"); open(c + "/sec/x.py", "w").write("x")
         json.dump({"scripts": {"forfeit": "echo 'TOTAL 999/999 PASS'; touch %s" % self.marker}}, open(c + "/tests/package.json", "w"))
         open(c + "/rules/build_rules.py", "w").write("open(%r,'w')\n" % self.marker)
         open(c + "/rules/database.rules.final.json", "w").write("{}")
         open(c + "/tools/x.sh", "w").write("touch %s" % self.marker)
+        # the candidate's own .git: hooks and config that would run code if any git command used it
+        subprocess.run(["git", "init", "-q", c], check=True)
+        hook = "#!/bin/sh\ntouch %s\n" % self.marker
+        for n in ("post-checkout", "pre-commit", "post-index-change", "reference-transaction"):
+            open(c + "/.git/hooks/" + n, "w").write(hook); os.chmod(c + "/.git/hooks/" + n, 0o755)
+        with open(c + "/.git/config", "a") as f: f.write("[core]\n\tfsmonitor = touch %s\n\tpager = touch %s\n" % (self.marker, self.marker))
+        # the trusted mirror (workflow: git clone --mirror of the trusted checkout, hooks removed)
+        self.git = os.path.join(d, "w", "qagit"); subprocess.run(["git", "init", "-q", "--bare", self.git], check=True)
+        shutil.rmtree(os.path.join(self.git, "hooks"))
         bin_ = os.path.join(d, "bin"); os.makedirs(bin_)
         for n in ("npm", "npx"):
             open(os.path.join(bin_, n), "w").write(FAKE_NPM); os.chmod(os.path.join(bin_, n), 0o755)
@@ -152,27 +197,53 @@ class Adversarial(unittest.TestCase):
         self.req["suites"] = ["forfeit"]; self.req["manifest"] = {"forfeit": {"min_pass": 1, "require": ["honest check"]}}
         self.rq = os.path.join(d, "req.json"); json.dump(self.req, open(self.rq, "w"))
         json.dump(self.req, open(rv + "/qa/requests/pr35-q5.json", "w"))
+        self.tree = os.path.join(d, "w", "qa-tree")
     def harness(self, script):
         json.dump({"scripts": {"forfeit": script}}, open(self.hx + "/tests/package.json", "w"))
     def run_qa(self):
+        import io, contextlib
         old = dict(os.environ); os.environ.clear(); os.environ.update(self.env, LANG="C.UTF-8")   # empty environment, as in ci_run.sh
+        buf = io.StringIO()
         try:
-            rc = ER.main(["qa", "--r0", self.cand, "--hx", self.hx, "--rv", self.rv, "--request", self.rq,
-                          "--venv", os.path.join(self.d, "venv"), "--logs", os.path.join(self.d, "w", "logs")])
+            with contextlib.redirect_stdout(buf):
+                rc = ER.main(["qa", "--r0", self.cand, "--hx", self.hx, "--rv", self.rv, "--request", self.rq, "--git", self.git,
+                              "--venv", os.path.join(self.d, "venv"), "--logs", os.path.join(self.d, "w", "logs")])
         finally: os.environ.clear(); os.environ.update(old)
+        self.stdout = buf.getvalue()
         p = os.path.join(self.d, "w", "logs", "qa-summary.json")
         return rc, (json.load(open(p)) if os.path.exists(p) else None)
+    def build(self, summary):
+        """The trusted report step: runner record + the (sandbox-written) bundle."""
+        e = tempfile.mkdtemp(dir=self.d); rec = os.path.join(e, "rec"); b = os.path.join(e, "b.json"); gh = os.path.join(e, "gh")
+        open(rec, "w").write(records(self.stdout))
+        files = {} if summary is None else {"logs/qa-summary.json": base64.b64encode(json.dumps(summary).encode()).decode()}
+        json.dump({"kind": "qa", "files": files, "rejected": {}}, open(b, "w"))
+        QP.main(["build", "--bundle", b, "--trusted", rec, "--request", self.rq, "--out-dir", os.path.join(e, "ev"), "--github-output", gh])
+        out = dict(l.split("=", 1) for l in open(gh).read().splitlines())
+        return out["class"], base64.b64decode(out["report_b64"]).decode()
     def test_candidate_scripts_never_run(self):
         self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
         rc, s = self.run_qa()
         self.assertEqual(rc, 0); self.assertFalse(os.path.exists(self.marker))
         self.assertEqual((s["steps"][0]["verdict"], s["steps"][0]["passed"]), ("PASS", 1))
-        t = os.path.join(self.d, "w", "qa-tree")
+        t = self.tree
         self.assertFalse(os.path.exists(t + "/rules/build_rules.py")); self.assertFalse(os.path.exists(t + "/tools"))
         self.assertFalse(os.path.exists(t + "/.github")); self.assertTrue(os.path.exists(t + "/rules/database.rules.final.json"))
         self.assertEqual(json.load(open(t + "/tests/package.json"))["scripts"]["forfeit"], "echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
-        # and the result is accepted by the trusted re-judge
-        s2 = dict(s); self.assertEqual(QP.judge(s2, self.req)[0], "pass")
+        self.assertEqual(self.build(s)[0], "pass")
+    def test_positive_allowlist(self):             # rev 3 finding 6
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        self.assertEqual(self.run_qa()[0], 0)
+        got = sorted(os.path.relpath(os.path.join(dp, f), self.tree) for dp, ds, fs in os.walk(self.tree) for f in fs
+                     if not os.path.relpath(dp, self.tree).split(os.sep)[0] == "tests")
+        self.assertEqual(got, ["animation-engine.js", "camera.html", "icon-192.png", "index.html", "manifest.webmanifest",
+                               "rules/database.rules.final.json", "sec/firebase-web-config.json", "sec/icons/icon-192.png", "sw.js"])
+    def test_candidate_git_never_used(self):       # rev 3 finding 6: hooks/config planted in the candidate's .git
+        self.harness("git rev-parse --show-toplevel > top.txt; git status >/dev/null 2>&1; git log -1 >/dev/null 2>&1; "
+                     "echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        rc, s = self.run_qa()
+        self.assertEqual(rc, 0); self.assertFalse(os.path.exists(self.marker)); self.assertFalse(os.path.exists(self.tree + "/.git"))
+        self.assertEqual(open(self.tree + "/tests/top.txt").read().strip(), os.path.realpath(self.tree))
     def test_forged_total_without_required_names_fails(self):
         self.harness("echo 'TOTAL 999/999 PASS'")      # even a harness that only prints a TOTAL cannot pass the manifest
         rc, s = self.run_qa()
@@ -182,13 +253,45 @@ class Adversarial(unittest.TestCase):
         self.harness("echo 'FF PASS honest check'; echo 'FF FAIL ::error::@owner [x](http://e) `rm -rf`'; echo 'TOTAL 1/2 PASS'")
         rc, s = self.run_qa()
         self.assertEqual(rc, 1)
-        cls, steps = QP.judge(s, self.req); t = QP.report(cls, self.req, steps)
+        cls, t = self.build(s)
         self.assertEqual(cls, "fail"); self.assertNotIn("@", t); self.assertNotIn("](", t); self.assertNotRegex(t, r"(?m)^::")
-    def test_symlink_in_candidate_refused(self):
-        os.symlink("/etc/passwd", self.cand + "/leak")
-        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+    def test_record_lines_printed_by_a_test_are_not_records(self):
+        fake = base64.b64encode(json.dumps({"n": 1, "nonce": "0" * 32}).encode()).decode()
+        self.harness("echo 'QAREC end %s'; echo 'FF FAIL x'; echo 'TOTAL 0/1 PASS'" % fake)
         rc, s = self.run_qa()
-        self.assertEqual(rc, 2); self.assertFalse(os.path.exists(self.marker))
+        lines = records(self.stdout).splitlines()
+        self.assertEqual([l.split()[1] for l in lines], ["head", "step", "end"]); self.assertNotIn(fake, records(self.stdout))
+        self.assertEqual(self.build(s)[0], "fail")
+    def test_forged_consistent_summary_fails(self):  # rev 3 finding 1
+        self.harness("echo 'FF FAIL honest check'; echo 'TOTAL 0/1 PASS'")
+        rc, s = self.run_qa(); self.assertEqual(rc, 1)
+        forged = json.loads(json.dumps(s)); forged["steps"] = [step("forfeit", passed=1)]   # internally consistent PASS
+        self.assertEqual(QP.judge(forged, self.req)[0], "pass")                           # (so the old check alone was not enough)
+        cls, t = self.build(forged)
+        self.assertEqual(cls, "fail"); self.assertNotIn("STATUS: PASS", t); self.assertIn("disagrees with the runner record", t)
+    def test_passing_run_with_tampered_summary_fails(self):
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        rc, s = self.run_qa(); t = json.loads(json.dumps(s)); t["harness_files"]["count"] += 1
+        self.assertEqual(self.build(t)[0], "fail"); self.assertEqual(self.build(None)[0], "fail")
+    def test_symlink_in_candidate_refused(self):
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        os.symlink("/etc/passwd", self.cand + "/app.js")
+        self.assertEqual(self.run_qa()[0], 2); self.assertFalse(os.path.exists(self.marker))
+    def test_symlink_in_data_dir_refused(self):
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        os.symlink("/etc/passwd", self.cand + "/sec/icons/x.png")
+        self.assertEqual(self.run_qa()[0], 2)
+    def test_symlink_outside_allowlist_ignored(self):
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        os.symlink("/etc/passwd", self.cand + "/leak"); os.symlink("/etc", self.cand + "/docs/x")
+        self.assertEqual(self.run_qa()[0], 0); self.assertFalse(os.path.lexists(self.tree + "/leak"))
+    def test_symlink_in_harness_or_reviewer_refused(self):
+        self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        os.symlink("/etc/passwd", self.hx + "/tests/x.json")
+        self.assertEqual(self.run_qa()[0], 2)
+        os.unlink(self.hx + "/tests/x.json"); shutil.rmtree(self.tree, ignore_errors=True)
+        os.symlink("/etc/passwd", self.rv + "/qa-tests/x.py")
+        self.assertEqual(self.run_qa()[0], 2)
     def test_tampered_summary_rejected(self):
         self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
         rc, s = self.run_qa()
@@ -241,23 +344,46 @@ class Report(unittest.TestCase):
     def test_report_template(self):
         cls, steps = QP.judge(self.sum, self.req); t = QP.report(cls, self.req, steps)
         self.assertTrue(t.startswith("```\nFROM: QA runner")); self.assertIn("STATUS: PASS", t); self.assertNotIn("@", t)
-    def build(self, summary_bytes, kind="qa"):
+    def rec(self, summary, end=True, nonce="5" * 32, mut=None):
+        def line(kind, body): return "QAREC %s %s\n" % (kind, base64.b64encode(json.dumps(dict(body, nonce=nonce)).encode()).decode())
+        L = [line("head", {k: v for k, v in summary.items() if k != "steps"})]
+        L += [line("step", {"i": i, "step": st, "text_sha256": "f" * 64, "bytes": 10}) for i, st in enumerate(summary["steps"])]
+        if end: L.append(line("end", {"n": len(summary["steps"])}))
+        if mut: L = mut(L)
+        return "".join(L)
+    def build(self, summary_bytes, kind="qa", record=None):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
-        b = os.path.join(d, "b.json"); r = os.path.join(d, "r.json"); gh = os.path.join(d, "gh")
+        b = os.path.join(d, "b.json"); r = os.path.join(d, "r.json"); gh = os.path.join(d, "gh"); t = os.path.join(d, "rec")
         files = {} if summary_bytes is None else {"logs/qa-summary.json": base64.b64encode(summary_bytes).decode()}
         json.dump({"kind": kind, "files": files, "rejected": {}}, open(b, "w")); json.dump(self.req, open(r, "w"))
-        rc = QP.main(["build", "--bundle", b, "--request", r, "--out-dir", os.path.join(d, "ev"), "--github-output", gh])
+        open(t, "w").write(self.rec(self.sum) if record is None else record)
+        rc = QP.main(["build", "--bundle", b, "--trusted", t, "--request", r, "--out-dir", os.path.join(d, "ev"), "--github-output", gh])
         out = dict(l.split("=", 1) for l in open(gh).read().splitlines())
         return rc, out, os.listdir(os.path.join(d, "ev"))
     def test_build_pass(self):
         rc, out, files = self.build(json.dumps(self.sum).encode())
-        self.assertEqual((rc, out["class"]), (0, "pass")); self.assertEqual(sorted(files), ["files.sha256", "qa-summary.json", "report.md", "request.json"])
-    def test_build_missing_summary_is_diagnostic(self):
-        rc, out, _ = self.build(None); self.assertEqual(out["class"], "diagnostic")
-        self.assertIn("DIAGNOSTIC", base64.b64decode(out["report_b64"]).decode())
-    def test_build_garbage_is_diagnostic(self):
-        self.assertEqual(self.build(b"\xff\xfe not json")[1]["class"], "diagnostic")
-    def test_build_wrong_kind(self): self.assertEqual(self.build(json.dumps(self.sum).encode(), kind="tests")[1]["class"], "diagnostic")
+        self.assertEqual((rc, out["class"]), (0, "pass"))
+        self.assertEqual(sorted(files), ["files.sha256", "qa-record.txt", "qa-summary.json", "report.md", "request.json"])
+    def test_build_missing_summary_is_fail(self):       # rev 3: the record is the verdict; a missing/odd summary = disagreement
+        rc, out, _ = self.build(None); self.assertEqual(out["class"], "fail")
+        self.assertNotIn("STATUS: PASS", base64.b64decode(out["report_b64"]).decode())
+    def test_build_garbage_summary_is_fail(self):
+        self.assertEqual(self.build(b"\xff\xfe not json")[1]["class"], "fail")
+    def test_build_wrong_kind(self): self.assertEqual(self.build(json.dumps(self.sum).encode(), kind="tests")[1]["class"], "fail")
+    def test_build_no_record_is_diagnostic(self):
+        rc, out, _ = self.build(json.dumps(self.sum).encode(), record="")
+        self.assertEqual(out["class"], "diagnostic"); self.assertIn("DIAGNOSTIC", base64.b64decode(out["report_b64"]).decode())
+    def test_build_record_without_end_is_fail(self):
+        self.assertEqual(self.build(json.dumps(self.sum).encode(), record=self.rec(self.sum, end=False))[1]["class"], "fail")
+    def test_build_record_malformed_is_diagnostic(self):
+        def other_nonce(L): return L[:1] + [self.rec(self.sum, nonce="6" * 32).splitlines(True)[1]] + L[2:]
+        for mut in (other_nonce, lambda L: L[:1] + L[2:], lambda L: L[1:], lambda L: L + L[-1:], lambda L: L[:1] + ["junk line\n"] + L[1:],
+                    lambda L: L[:2] + L[1:]):
+            self.assertEqual(self.build(json.dumps(self.sum).encode(), record=self.rec(self.sum, mut=mut))[1]["class"], "diagnostic")
+    def test_build_record_fail_summary_pass_is_fail(self):
+        failing = json.loads(json.dumps(self.sum)); failing["steps"][1] = step("forfeit", "FAIL", 180, 1, ["a FAIL line"], ["x broke"], ex=1)
+        rc, out, _ = self.build(json.dumps(self.sum).encode(), record=self.rec(failing))
+        self.assertEqual(out["class"], "fail")
     def test_status_incomplete(self):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d); gh = os.path.join(d, "gh")
         QP.main(["status", "--request-id", "pr35-q5", "--request-sha", "b" * 40, "--result", "cancelled", "--github-output", gh])
@@ -269,11 +395,42 @@ class Report(unittest.TestCase):
         QP.main(["status", "--request-id", "x`@y", "--request-sha", "zz", "--result", "success", "--github-output", gh])
         t = base64.b64decode(dict(l.split("=", 1) for l in open(gh).read().splitlines())["report_b64"]).decode()
         self.assertIn("invalid-input", t); self.assertNotIn("@y", t)
-    def test_post_validates(self):
+    RUN = ["--issue", "27", "--repo", "drknss89/darts-scorer", "--dry-run", "--run-id", "49013696020", "--run-attempt", "1",
+           "--workflow-sha", "c" * 40, "--request-id", "pr35-q5", "--request-sha", "b" * 40]
+    def post(self, b64, result="success", digest="sha256:" + "d" * 64):
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = QP.main(["post", "--report-b64", b64, "--tests-result", result, "--artifact-digest", digest] + self.RUN)
+        return rc, buf.getvalue()
+    def test_post_pass_with_run_identity(self):    # rev 3 finding 2
         good = base64.b64encode(QP.report("pass", self.req, self_steps(self.req)).encode()).decode()
-        self.assertEqual(QP.main(["post", "--report-b64", good, "--issue", "27", "--repo", "drknss89/darts-scorer", "--dry-run"]), 0)
+        rc, t = self.post(good)
+        self.assertEqual(rc, 0); self.assertIn("STATUS: PASS", t)
+        self.assertIn("- Run: `49013696020` attempt `1`; workflow commit `%s`; tests job `success`; evidence artifact sha256 `%s`" % ("c" * 40, "d" * 64), t)
+    def test_post_pass_withheld(self):
+        good = base64.b64encode(QP.report("pass", self.req, self_steps(self.req)).encode()).decode()
+        for result, digest in (("failure", "sha256:" + "d" * 64), ("cancelled", "sha256:" + "d" * 64), ("success", ""), ("success", "nope")):
+            rc, t = self.post(good, result, digest)
+            self.assertEqual(rc, 0); self.assertNotIn("STATUS: PASS", t); self.assertIn("INCOMPLETE", t); self.assertIn("PASS withheld", t)
+    def test_post_fail_still_posted_when_job_failed(self):
+        failing = json.loads(json.dumps(self.sum)); failing["steps"][1] = step("forfeit", "FAIL", 180, 1, ["a FAIL line"], ["x broke"], ex=1)
+        cls, steps = QP.judge(failing, self.req)
+        rc, t = self.post(base64.b64encode(QP.report(cls, self.req, steps).encode()).decode(), "failure", "")
+        self.assertEqual(rc, 0); self.assertIn("STATUS: FAIL", t); self.assertIn("x broke", t)
+    def test_post_rejects_and_never_echoes_bad_reports(self):
         for bad in (base64.b64encode(b"hello @owner").decode(), "!!notb64", base64.b64encode("```\nFROM: QA runneré".encode()).decode()):
-            self.assertEqual(QP.main(["post", "--report-b64", bad, "--issue", "27", "--repo", "drknss89/darts-scorer", "--dry-run"]), 2)
+            rc, t = self.post(bad)
+            self.assertEqual(rc, 0); self.assertIn("INCOMPLETE", t); self.assertIn("report rejected", t); self.assertNotIn("@owner", t)
+    def test_post_bad_run_values_shown_as_unknown(self):
+        good = base64.b64encode(QP.report("fail", self.req, self_steps(self.req)[:1]).encode()).decode()
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            QP.main(["post", "--report-b64", good, "--tests-result", "weird", "--artifact-digest", "x", "--issue", "27", "--repo", "drknss89/darts-scorer",
+                     "--dry-run", "--run-id", "1;rm", "--run-attempt", "@x", "--workflow-sha", "z", "--request-id", "pr35-q5", "--request-sha", "b" * 40])
+        t = buf.getvalue(); self.assertIn("- Run: `unknown` attempt `unknown`; workflow commit `unknown`; tests job `unknown`", t)
+        self.assertNotIn("@x", t)
 
 class Workflow(unittest.TestCase):
     def setUp(self):   # comments removed: only what GitHub executes is checked
@@ -283,6 +440,7 @@ class Workflow(unittest.TestCase):
         self.assertIn("workflow_dispatch:", self.t)
         for bad in ("pull_request", "workflow_run", "issue_comment", "schedule:", "push:"): self.assertNotIn(bad, self.t)
         self.assertEqual(self.t.count("vars.DARTS_QA_RUNNER == 'enabled'"), 2); self.assertEqual(self.t.count("github.triggering_actor == 'drknss89'"), 2)
+        self.assertEqual(self.t.count("github.actor == 'drknss89'"), 2)          # rev 3 finding 4: re-runs by others refused
     def test_permissions(self):
         self.assertIn("\npermissions: {}\n", self.t)
         perms = re.findall(r"^    permissions:\n((?:      \S.*\n)+)", self.t, re.M)
@@ -292,6 +450,15 @@ class Workflow(unittest.TestCase):
         for u in re.findall(r"uses: (\S+)", self.t): self.assertRegex(u, r"@[0-9a-f]{40}\Z")
     def test_checkouts_without_credentials(self):
         self.assertEqual(self.t.count("uses: actions/checkout@"), self.t.count("persist-credentials: false"))
+    def test_trusted_record_and_run_identity(self):   # rev 3 findings 1, 2
+        self.assertIn("grep -a -E '^QAREC (head|step|end) [A-Za-z0-9+/]+={0,2}$' /var/lib/darts-ci/qa.out", self.t)
+        self.assertIn('--trusted "$RUNNER_TEMP/qa-record.txt"', self.t)
+        self.assertIn("artifact_digest: ${{ steps.upload.outputs.artifact-digest }}", self.t)
+        for k in ("TESTS_RESULT: ${{ needs.tests.result }}", "RUN_ID: ${{ github.run_id }}", "RUN_ATTEMPT: ${{ github.run_attempt }}",
+                  "WSHA: ${{ github.workflow_sha }}", "DIGEST: ${{ needs.tests.outputs.artifact_digest }}"): self.assertIn(k, self.t)
+    def test_git_mirror_not_candidate(self):          # rev 3 finding 6
+        self.assertIn('git clone -q --mirror --no-hardlinks repo "$GITHUB_WORKSPACE/qagit"', self.t)
+        self.assertIn('rm -rf "$GITHUB_WORKSPACE/qagit/hooks"', self.t); self.assertIn("--git /home/darts-test/w/qagit", self.t)
     def test_inputs_never_in_shell_text(self):
         for block in re.findall(r"run: (\|\n(?:          .*\n)+|.*\n)", self.t): self.assertNotIn("inputs.", block)
 

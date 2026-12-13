@@ -61,7 +61,7 @@ Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.p
 - **Candidate (PR head):** contributes **app files only**, plus its **committed rules JSON**:
   - the app files are served to the browser;
   - the rules JSON is loaded into the emulator as data. It's also exactly what gets published to Firebase.
-- `emulator_runner.assemble` copies the candidate **without** `tests/`, `tools/`, `.github/`, `qa-tests/`, `qa/` or any file under `rules/` except `database.rules.*.json`. It refuses any symlink.
+- (Superseded by revision 3, finding 6: positive allowlist.) `emulator_runner.assemble` copied the candidate **without** `tests/`, `tools/`, `.github/`, `qa-tests/`, `qa/` or any file under `rules/` except `database.rules.*.json`. It refuses any symlink.
 - **Harness:** `tests/` at `harness.sha`, a commit the reviewer **read and adopted** (`"harness": {"sha": …, "reviewed": true}`; it must be on a branch of this repository). Its dependencies come only from the reviewed lockfile; `npm ci` refuses a mismatch. The `rules` suite runs the adopted node tests directly, with no build script.
 - **Reviewer suites:** `qa-tests/` at the request commit.
 - **Verdict:** the runner judges output from the harness and reviewer code against the reviewer's manifest. `qa_report.py` then re-judges it outside the sandbox against the trusted request copy (harness, candidate, request SHAs and suite order must match), so the sandbox's verdict can only make a result worse.
@@ -74,6 +74,46 @@ Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.p
 - `qa-selftest/test_qa_tools.py`: **60/60**.
 - `qa-selftest/integration_qa.sh` in the **real C1.1 sandbox** (root container, not hosted): **8/8**. A hostile candidate whose own tests, rules script and tools all try to forge a pass or plant a marker gets PASS only from the honest harness, and none of its scripts run. A forged TOTAL without the required names fails. A tampered summary (PASS below the trusted minimum) is DIAGNOSTIC. `FF_ONLY` gives NOT VERIFIED. A symlink is refused. Every step has a verified-cleanup marker.
 - C1.1 `integration_ci_run.sh` with these tools installed: 28 PASS, plus 1 environment-only miss (L needs the merged C1 commit in the clone), the same as baseline. C1.1 `run_all.sh`: functional suites OK; three pinned-hash self-checks need new reference hashes.
+
+## Revision 3 (after review 7664496832): six findings, all accepted
+
+1. **Trusted observation boundary.**
+   - Suite output reaches the runner through a pipe and is judged from the runner's **in-memory copy** (16 MB cap per suite; more is a FAIL), never re-read from a file.
+   - The runner writes one `QAREC head|step|end` line per stage, carrying a random nonce, to **its own stdout**. `ci_run.sh` holds that as `/var/lib/darts-ci/qa.out` (root 0600, opened before the workload starts).
+   - Suite processes only get the pipe. Re-opening the file through `/proc/<pid>/fd/1` is denied, which integration Q-H proves.
+   - The trusted report step extracts those lines with `grep` as root, and `qa_report.py build --trusted` judges them.
+   - The sandbox-written `qa-summary.json` must equal the record exactly; anything else is FAIL. A record without `end` can't pass. A malformed record (nonce change, order, extra lines) is DIAGNOSTIC.
+   - **Scope, stated in every report:** the harness is trusted as reviewed. A malicious harness is out of scope, because it runs as the same user as the runner's children.
+2. **PASS tied to a complete run.**
+   - The report job posts a PASS only when `needs.tests.result == 'success'` (artifact upload included) and the artifact's sha256 digest is known. Otherwise the report becomes INCOMPLETE ("PASS withheld"); FAIL and DIAGNOSTIC reports are still posted.
+   - Every report ends with the run id and attempt, `github.workflow_sha`, the tests job result and the artifact digest. Values that don't match their strict pattern show as `unknown`.
+3. **Exact names.**
+   - Names are compared after whitespace normalisation, and the k-th repeat of a name is `<name> #k`. Real suites repeat names such as "no JavaScript errors" up to 8×, so the rule is "every name unique and exact" rather than "no repeats".
+   - Counts must reconcile:
+     - PASS lines = the sum of TOTAL denominators;
+     - node: `ok` lines = `# tests` + `# suites`, and `# pass` = `# tests`, with exactly one of each summary.
+   - Any SKIP/TODO line or directive, or a non-zero `# skipped`/`# todo`, is a FAIL. Prefix matching is gone.
+4. **Actor.**
+   - Both jobs require `github.actor == 'drknss89'` **and** `github.triggering_actor == 'drknss89'`, so a re-run by anyone else is refused.
+   - With the variable off, nothing runs and nothing is posted (the kill switch makes zero writes; both jobs show as skipped).
+   - A cancelled or timed-out run posts INCOMPLETE.
+5. **Approval.**
+   - `reviewed: true` and reviewer-branch ancestry are labels, not approval.
+   - Approval is the owner's own dispatch of an exact `request_sha`. Before each Q run, the owner confirms in chat the request, candidate and harness SHAs that the report echoes, and that is recorded in #27.
+6. **Positive allowlist and no candidate git.**
+   - The candidate contributes only:
+     - top-level app files (`html js mjs css webmanifest png webp svg ico jpg jpeg gif woff2`);
+     - `rules/database.rules.*.json`;
+     - the served data directory `sec/` (`json` + images, any depth).
+   - Nothing hidden (no `.git`, `.github`, `.gitattributes` or `.npmrc`), and no `package.json`, scripts, docs or Markdown.
+   - A symlink among those files, or anywhere in the harness `tests/` (outside `node_modules`) or the reviewer `qa-tests/`/`qa/requests`, is refused.
+   - The harness's own `git rev-parse` / `git show <old>:<path>` (compat, phase2, forfeit) read a **trusted mirror** (`git clone --mirror` of the trusted checkout, hooks removed) via `GIT_DIR`. Hooks go to `/dev/null`, no system or global config is read, and `safe.directory` names only that mirror.
+   - The candidate's `.git` is never copied or read. Planted hooks, `core.fsmonitor` and `core.pager` never ran (self-test + integration Q-A).
+
+**Evidence (revision 3):**
+- `test_qa_tools.py`: **87/87**.
+- `integration_qa.sh` in the real C1.1 sandbox: **9/9**. That includes Q-D (an internally consistent forged PASS summary against a FAIL record gives FAIL) and Q-H (a test process can't append to or truncate the runner record).
+- C1.1 `integration_ci_run.sh`: 28 PASS plus the same environment-only L. C1.1 `run_all.sh`: functional suites OK, with the same three pinned-hash checks (blocker c).
 
 **Remaining blockers before activation:**
 - `targets.json` `i4_test_sha` and `binaries`. Proposed values are in `.github/ci-tests/BINARIES-PROPOSED.md`: the emulator jar matches the upstream checksum, while Chromium needs a provenance decision.

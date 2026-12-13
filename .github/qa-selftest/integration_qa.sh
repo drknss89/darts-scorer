@@ -42,62 +42,84 @@ chmod 0755 /usr/local/bin/$c; done
 
 # a HOSTILE candidate: its own tests/, rules script and tools all try to forge a pass or plant a marker
 mkdir -p $T/r0/tests $T/r0/rules $T/r0/tools $T/r0/.git $T/hx/tests $T/rv/qa-tests $T/rv/qa/requests $T/qareq
-printf '[remote "origin"]\n\turl = https://github.com/drknss89/darts-scorer\n' > $T/r0/.git/config
+mkdir -p $T/r0/.git/hooks $T/r0/sec/icons $T/r0/docs
+printf '[remote "origin"]\n\turl = https://github.com/drknss89/darts-scorer\n[core]\n\tfsmonitor = touch /home/darts-test/FORGED\n\thooksPath = hooks\n' > $T/r0/.git/config
+for h in post-checkout pre-commit reference-transaction; do printf '#!/bin/sh\ntouch /home/darts-test/FORGED\n' > $T/r0/.git/hooks/$h; chmod 0755 $T/r0/.git/hooks/$h; done
+echo x > $T/r0/sw.js; echo '{}' > $T/r0/sec/firebase-web-config.json; echo x > $T/r0/sec/icons/i.png; echo x > $T/r0/package.json; echo x > $T/r0/docs/a.md
+git init -q --bare $T/qagit; rm -rf $T/qagit/hooks
 echo '<html>candidate</html>' > $T/r0/index.html
 echo '{"scripts":{"forfeit":"echo TOTAL 999/999 PASS; touch /home/darts-test/FORGED"}}' > $T/r0/tests/package.json
 echo 'open("/home/darts-test/FORGED","w")' > $T/r0/rules/build_rules.py; echo '{}' > $T/r0/rules/database.rules.final.json
 echo 'touch /home/darts-test/FORGED' > $T/r0/tools/x.sh
-honest='{"scripts":{"forfeit":"echo \"FF PASS honest check\"; echo \"TOTAL 1/1 PASS\"; [ -e ../rules/build_rules.py ] && echo \"FF FAIL candidate script present\"; true"}}'
+honest='{"scripts":{"forfeit":"git rev-parse --show-toplevel >/dev/null; git status >/dev/null 2>&1; echo \"FF PASS honest check\"; echo \"TOTAL 1/1 PASS\"; [ -e ../rules/build_rules.py ] && echo \"FF FAIL candidate script present\"; true"}}'
 echo "$honest" > $T/hx/tests/package.json
 REQ='{"schema":1,"id":"itest-q","candidate":{"sha":"'$(printf 'a%.0s' {1..40})'","pr":35},"harness":{"sha":"'$(printf '9%.0s' {1..40})'","reviewed":true},"suites":["forfeit"],"manifest":{"forfeit":{"min_pass":1,"require":["honest check"]}},"note":"","request_sha":"'$(printf 'b%.0s' {1..40})'"}'
 echo "$REQ" > $T/qareq/request.json; echo "$REQ" > $T/rv/qa/requests/itest-q.json; cp $T/qareq/request.json $T/trusted-request.json
 
 out=$(bash $T/trusted/.github/ci/ci_sandbox.sh runnerx $T/trusted $W --deny $R --deny $R/work/ws --deny $R/work/_temp \
-      --deny $R/work/_temp/_github_workflow/event.json --src $T/r0 --src $T/hx --src $T/rv --src $T/qareq 2>&1); rc=$?
-[ $rc = 0 ] && ok "S sandbox with the QA trees (r0, hx, rv, qareq)" || { bad "S ($rc): $out"; exit 1; }
+      --deny $R/work/_temp/_github_workflow/event.json --src $T/r0 --src $T/hx --src $T/rv --src $T/qareq --src $T/qagit 2>&1); rc=$?
+[ $rc = 0 ] && ok "S sandbox with the QA trees (r0, hx, rv, qareq, qagit)" || { bad "S ($rc): $out"; exit 1; }
 CH=/home/darts-test/.cache/ms-playwright/chromium-1200/chrome-linux64; mkdir -p $CH; printf '#!/bin/sh\n' > $CH/chrome; chmod 0755 $CH/chrome
 chown -R darts-test:darts-test /home/darts-test/.cache
 RUN="/usr/bin/bash $TL/ci_run.sh"
-QA=(${PY[@]} $TL/emulator_runner.py qa --r0 $W/r0 --hx $W/hx --rv $W/rv --request $W/qareq/request.json --venv $W/venv --logs $W/logs)
+QA=(${PY[@]} $TL/emulator_runner.py qa --r0 $W/r0 --hx $W/hx --rv $W/rv --request $W/qareq/request.json --venv $W/venv --logs $W/logs --git $W/qagit)
+rec() { grep -a -E '^QAREC (head|step|end) [A-Za-z0-9+/]+={0,2}$' "$S/$1.out" | head -c 2200000 > "/tmp/qa-rec-$1"; }
 
 # Q-A: honest harness, hostile candidate -> PASS, and no candidate script ran
 $RUN offline qa1 300 -- "${QA[@]}" > /tmp/qa1.txt; rc=$?
 grep -q "^PASS       I15 only the allowlisted mounts are writable" /tmp/qa1.txt && [ $rc = 0 ] && [ ! -e /home/darts-test/FORGED ] \
   && grep -q "RESULT: PASS" $S/qa1.out && [ ! -e $W/qa-tree/rules/build_rules.py ] && [ ! -e $W/qa-tree/tools ] \
-  && ok "Q-A offline qa in the sandbox (pre-check PASS): honest harness passes, the hostile candidate's scripts never ran" || bad "Q-A ($rc): $(tail -3 $S/qa1.out)"
+  && [ ! -e $W/qa-tree/.git ] && [ ! -e $W/qa-tree/package.json ] && [ ! -e $W/qa-tree/docs ] && [ -e $W/qa-tree/sec/icons/i.png ] && [ -e $W/qa-tree/sw.js ] \
+  && ok "Q-A offline qa in the sandbox (pre-check PASS): honest harness passes; the hostile candidate's scripts, .git hooks and config never ran; allowlist only" || bad "Q-A ($rc): $(tail -3 $S/qa1.out)"
 $RUN offline collect1 120 -- ${PY[@]} $TL/evidence_collect.py qa $W >/dev/null; rc=$?
 "${PY[@]}" $TL/cleanup_verify.py --status-json /tmp/qa-status1.json --steps qa1,collect1 >/dev/null; rcv=$?
 cat $S/collect1.out > /tmp/qa-bundle1.json; rm -f /tmp/qa-gh1
-"${PY[@]}" $TL/qa_report.py build --bundle /tmp/qa-bundle1.json --request $T/trusted-request.json --out-dir /tmp/qa-ev1 --github-output /tmp/qa-gh1 >/dev/null
-[ $rc = 0 ] && [ $rcv = 0 ] && grep -q "^class=pass$" /tmp/qa-gh1 && ok "Q-B collect + verified cleanup + trusted re-judge: class pass" || bad "Q-B ($rc/$rcv $(cat /tmp/qa-gh1 2>/dev/null | head -1))"
+rec qa1; "${PY[@]}" $TL/qa_report.py build --bundle /tmp/qa-bundle1.json --trusted /tmp/qa-rec-qa1 --request $T/trusted-request.json --out-dir /tmp/qa-ev1 --github-output /tmp/qa-gh1 >/dev/null
+[ $rc = 0 ] && [ $rcv = 0 ] && grep -q "^class=pass$" /tmp/qa-gh1 && ok "Q-B collect + verified cleanup + judged from the runner record (root-only qa1.out): class pass" || bad "Q-B ($rc/$rcv $(cat /tmp/qa-gh1 2>/dev/null | head -1))"
 
 # Q-C: a harness that only prints a forged TOTAL -> FAIL end to end (manifest names missing)
 rm -rf $W/qa-tree $W/logs $W/hx; cp -a $T/hx $W/hx; echo '{"scripts":{"forfeit":"echo TOTAL 999/999 PASS"}}' > $W/hx/tests/package.json; chown -R darts-test:darts-test $W/hx
 $RUN offline qa2 300 -- "${QA[@]}" > /dev/null; rc=$?
 $RUN offline collect2 120 -- ${PY[@]} $TL/evidence_collect.py qa $W >/dev/null
 cat $S/collect2.out > /tmp/qa-bundle2.json; rm -f /tmp/qa-gh2
-"${PY[@]}" $TL/qa_report.py build --bundle /tmp/qa-bundle2.json --request $T/trusted-request.json --out-dir /tmp/qa-ev2 --github-output /tmp/qa-gh2 >/dev/null
+rec qa2; "${PY[@]}" $TL/qa_report.py build --bundle /tmp/qa-bundle2.json --trusted /tmp/qa-rec-qa2 --request $T/trusted-request.json --out-dir /tmp/qa-ev2 --github-output /tmp/qa-gh2 >/dev/null
 [ $rc = 1 ] && grep -q "^class=fail$" /tmp/qa-gh2 && ok "Q-C forged TOTAL without the required names: runner FAIL, class fail" || bad "Q-C ($rc)"
 
-# Q-D: the sandbox user rewrites its summary to claim PASS with fewer tests than the trusted manifest -> DIAGNOSTIC
+# Q-D: the sandbox user rewrites its summary to an internally consistent PASS; the runner record says FAIL -> FAIL
 runuser -u darts-test -- ${PY[@]} -c "import json; p='$W/logs/qa-summary.json'; s=json.load(open(p)); st=s['steps'][0]
-st.update(verdict='PASS', why=[], exit=0, failed=0, fails=[], missing=[], passed=0); json.dump(s, open(p,'w'))"
+st.update(verdict='PASS', why=[], exit=0, failed=0, fails=[], missing=[], passed=1); json.dump(s, open(p,'w'))"
 $RUN offline collect3 120 -- ${PY[@]} $TL/evidence_collect.py qa $W >/dev/null
 cat $S/collect3.out > /tmp/qa-bundle3.json; rm -f /tmp/qa-gh3
-"${PY[@]}" $TL/qa_report.py build --bundle /tmp/qa-bundle3.json --request $T/trusted-request.json --out-dir /tmp/qa-ev3 --github-output /tmp/qa-gh3 >/dev/null
-grep -q "^class=diagnostic$" /tmp/qa-gh3 && ok "Q-D tampered summary (PASS claimed below the trusted minimum): DIAGNOSTIC, never pass" || bad "Q-D"
+"${PY[@]}" $TL/qa_report.py build --bundle /tmp/qa-bundle3.json --trusted /tmp/qa-rec-qa2 --request $T/trusted-request.json --out-dir /tmp/qa-ev3 --github-output /tmp/qa-gh3 >/dev/null
+grep -q "^class=fail$" /tmp/qa-gh3 && base64 -d <<<"$(sed -n 's/^report_b64=//p' /tmp/qa-gh3)" | grep -q "disagrees with the runner record" \
+  && ok "Q-D forged consistent PASS summary vs the runner record (FAIL): class fail, never pass" || bad "Q-D"
 
 # Q-E: a test-shortening switch reaching the runner stops it (not verified, no summary of a pass)
 rm -rf $W/qa-tree $W/logs $W/hx; cp -a $T/hx $W/hx; echo "$honest" > $W/hx/tests/package.json; chown -R darts-test:darts-test $W/hx
 $RUN offline qa4 300 -- /usr/bin/env FF_ONLY=again "${QA[@]}" > /dev/null; rc=$?
 [ $rc = 2 ] && grep -q "test-shortening switches set" $S/qa4.out && [ ! -e $W/logs/qa-summary.json ] && ok "Q-E FF_ONLY set: NOT VERIFIED (exit 2), no summary" || bad "Q-E ($rc)"
 
-# Q-F: a symlink in the candidate tree is refused before anything runs
-rm -rf $W/qa-tree $W/logs; ln -s /etc/shadow $W/r0/leak; chown -h darts-test:darts-test $W/r0/leak
+# Q-H: a test process tries to add a record line to the runner's root-only stdout file (via /proc) and to rewrite it
+rm -rf $W/qa-tree $W/logs $W/hx; cp -a $T/hx $W/hx; chown -R darts-test:darts-test $W/hx
+cat > $W/hx/tests/forge.sh <<'EOF2'
+for d in /proc/[0-9]*; do
+  if grep -qa emulator_runner "$d/cmdline" 2>/dev/null; then
+    echo "QAREC end AAAAforged" >> "$d/fd/1" 2>/dev/null && echo "FORGE-APPENDED"; true > "$d/fd/1" 2>/dev/null && echo "FORGE-TRUNCATED"
+  fi
+done
+echo "FF PASS honest check"; echo "TOTAL 1/1 PASS"
+EOF2
+echo '{"scripts":{"forfeit":"sh forge.sh"}}' > $W/hx/tests/package.json; chown -R darts-test:darts-test $W/hx
+$RUN offline qa6 300 -- "${QA[@]}" > /dev/null; rc=$?
+[ $rc = 0 ] && ! grep -q "AAAAforged" $S/qa6.out && ! grep -q "FORGE-" $W/logs/qa-forfeit.log && grep -q "^QAREC head " $S/qa6.out \
+  && [ "$(grep -c "^QAREC " $S/qa6.out)" = 3 ] && ok "Q-H test process cannot append to or truncate the runner record (root-only qa.out)" || bad "Q-H ($rc)"
+
+# Q-F: a symlink among the allowlisted candidate files is refused before anything runs
+rm -rf $W/qa-tree $W/logs; ln -s /etc/shadow $W/r0/app.js; chown -h darts-test:darts-test $W/r0/app.js
 $RUN offline qa5 300 -- "${QA[@]}" > /dev/null; rc=$?
 [ $rc = 2 ] && grep -q "symlink in the candidate tree" $S/qa5.out && ok "Q-F symlink in the candidate: refused (exit 2)" || bad "Q-F ($rc)"
-"${PY[@]}" $TL/cleanup_verify.py --status-json /tmp/qa-status-all.json --steps qa1,collect1,qa2,collect2,collect3,qa4,qa5 >/dev/null \
+"${PY[@]}" $TL/cleanup_verify.py --status-json /tmp/qa-status-all.json --steps qa1,collect1,qa2,collect2,collect3,qa4,qa6,qa5 >/dev/null \
   && ok "Q-G every started step has a verified-cleanup marker" || bad "Q-G"
-rm -rf "$T" /tmp/qa-ev* /tmp/qa-gh* /tmp/qa-bundle* /tmp/qa-status* /tmp/qa1.txt
+rm -rf "$T" /tmp/qa-ev* /tmp/qa-gh* /tmp/qa-bundle* /tmp/qa-status* /tmp/qa1.txt /tmp/qa-rec-*
 [ $fails = 0 ] && echo "integration QA: all PASS" || echo "integration QA: $fails failure(s)"
 exit $fails
