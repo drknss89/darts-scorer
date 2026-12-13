@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """PR #40 resolver acceptance (ChatGPT handoff 7667236519). Standalone, standard library + git only.
 
-  python3 -I accept_pr40_resolver.py --candidate-dir DIR [--expect-request-sha256 HEX] [--expect-report-sha256 HEX]
+  python3 -I accept_pr40_resolver.py --candidate-dir DIR --expect-request-sha256 HEX --expect-report-sha256 HEX
 
-DIR is a checkout of the exact candidate commit (PR #40 head). Before anything runs, the sha256 of
-DIR/.github/ci/qa_request.py (and, if given, qa_report.py) must equal the expected values, or the run stops.
+DIR is a checkout of the exact candidate commit (PR #40 head). Before anything runs, the sha256 of both
+DIR/.github/ci/qa_request.py and DIR/.github/ci/qa_report.py must equal the expected values (both mandatory, F-2),
+or the run stops. No bytecode is written into DIR.
 
 Everything happens in a fresh temporary directory: a bare git "origin", a work tree that pushes branches and
 refs/pull/<n>/head to it, and a clone of it ("the repository the workflow sees"). The resolver CLI is run as a
 subprocess (python3 -I -S qa_request.py resolve ...) with fresh --out / --github-output paths per case and an
-environment holding only PATH, HOME, LANG. No network, no credentials, no GitHub: `git ls-remote origin` reads the
+environment holding only PATH, LANG, a temporary HOME and fixture git identity; every git process (fixture and
+resolver) runs with GIT_CONFIG_NOSYSTEM=1 and GIT_CONFIG_GLOBAL=/dev/null (F-3). No network, no credentials, no GitHub: `git ls-remote origin` reads the
 local bare repository. Report-label checks import the candidate's qa_report.py from DIR by explicit path.
 
 Prints one line per assertion ("PASS <case>: <assertion>" / "FAIL ..."), then "TOTAL <passed>/<all> PASS".
 Exit 0 only if every assertion passed."""
 import argparse, hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tempfile
+sys.dont_write_bytecode = True        # never leave __pycache__ in the candidate checkout
 
 RESULTS = []
 
@@ -25,7 +28,7 @@ def check(case, what, ok, detail=""):
 def sha256(path):
     with open(path, "rb") as f: return hashlib.sha256(f.read()).hexdigest()
 
-ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8", "GIT_CONFIG_NOSYSTEM": "1",
+ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
        "GIT_AUTHOR_NAME": "fixture", "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
        "GIT_COMMITTER_NAME": "fixture", "GIT_COMMITTER_EMAIL": "fixture@example.invalid"}
 
@@ -98,17 +101,20 @@ class Fixture:
         out, gh = os.path.join(d, "request.json"), os.path.join(d, "github_output")
         r = subprocess.run([sys.executable, "-I", "-S", resolver, "resolve", "--repo-dir", self.clone, "--request-sha", rsha,
                             "--request-id", "acc-case", "--out", out, "--github-output", gh],
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=dict(ENV, HOME=self.root))
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=dict(ENV))
         j = json.load(open(out)) if os.path.exists(out) else None
         lines = open(gh).read().splitlines() if os.path.exists(gh) else []
         return r.returncode, j, lines, r.stdout
 
-def accepted(case, res, *, sha, pr, baseline):
+def accepted(case, res, *, sha, pr, baseline, harness, rsha, suites=("rules",)):
     rc, j, lines, out = res
     check(case, "exit 0", rc == 0, out)
     check(case, "normalised candidate", j is not None and j["candidate"] == {"sha": sha, "pr": pr, "baseline": baseline}, json.dumps(j and j.get("candidate")))
-    check(case, "step outputs", "candidate=%s" % sha in lines and "pr=%d" % pr in lines and "baseline=%s" % (baseline or "") in lines, " | ".join(lines))
-    check(case, "no refusal output", not any(l.startswith("refused=") for l in lines))
+    check(case, "accepted request fields", j is not None and j.get("request_sha") == rsha and j.get("id") == "acc-case" and j.get("harness") == {"sha": harness, "reviewed": True}
+          and j.get("suites") == list(suites), json.dumps(j)[:200] if j else "none")
+    want = ["candidate=%s" % sha, "pr=%d" % pr, "baseline=%s" % (baseline or ""), "harness=%s" % harness, "request_sha=%s" % rsha,
+            "request_id=acc-case", "suites=%s" % ",".join(suites)]
+    check(case, "step outputs exactly the 7 expected lines, in order", lines == want, " | ".join(lines))
 
 SAFE_LINE = re.compile(r"\Arefused=[A-Za-z0-9 _.:/()#,+=%*-]{1,120}\Z")
 
@@ -126,24 +132,26 @@ def load(path, name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--candidate-dir", required=True)
-    ap.add_argument("--expect-request-sha256", default="ae5710df151ba408778a3a1fecf058becfd619c7915b9735ad354c7c6e61090b")
-    ap.add_argument("--expect-report-sha256", default="")
+    ap.add_argument("--expect-request-sha256", required=True)
+    ap.add_argument("--expect-report-sha256", required=True)
     a = ap.parse_args()
     resolver = os.path.join(os.path.abspath(a.candidate_dir), ".github", "ci", "qa_request.py")
     reporter = os.path.join(os.path.abspath(a.candidate_dir), ".github", "ci", "qa_report.py")
     got = sha256(resolver)
     print("resolver sha256 %s" % got, flush=True)
     if got != a.expect_request_sha256: print("STOP: resolver sha256 differs from the expected candidate"); return 2
-    if a.expect_report_sha256 and sha256(reporter) != a.expect_report_sha256: print("STOP: qa_report.py sha256 differs"); return 2
+    if sha256(reporter) != a.expect_report_sha256: print("STOP: qa_report.py sha256 differs from the expected candidate"); return 2
     print("report sha256 %s" % sha256(reporter), flush=True)
     root = tempfile.mkdtemp(prefix="acc-pr40-")
+    ENV["HOME"] = root                      # F-3: every subprocess (fixture git and the resolver) gets this HOME
     try:
         F = Fixture(root); H = F.base
         # 1 allowed baseline, current head
-        accepted("C01 baseline current head", F.resolve(resolver, F.commit_request(request(F.sec, baseline="security-hardening-v1", harness=H))),
-                 sha=F.sec, pr=0, baseline="security-hardening-v1")
+        rsha = F.commit_request(request(F.sec, baseline="security-hardening-v1", harness=H))
+        accepted("C01 baseline current head", F.resolve(resolver, rsha), sha=F.sec, pr=0, baseline="security-hardening-v1", harness=H, rsha=rsha)
         # 2 ordinary PR, exact head
-        accepted("C02 PR exact head", F.resolve(resolver, F.commit_request(request(F.pr35, pr=35, harness=H))), sha=F.pr35, pr=35, baseline=None)
+        rsha = F.commit_request(request(F.pr35, pr=35, harness=H))
+        accepted("C02 PR exact head", F.resolve(resolver, rsha), sha=F.pr35, pr=35, baseline=None, harness=H, rsha=rsha)
         # 3 other baseline branch
         refused("C03 other baseline branch", F.resolve(resolver, F.commit_request(request(F.base, baseline="main", harness=H))), "candidate must be")
         # 4 both PR and baseline
@@ -155,7 +163,7 @@ def main():
                 "not the current head of security-hardening-v1")
         # 7 request made at the current head, then the branch moves on
         rsha = F.commit_request(request(F.sec, baseline="security-hardening-v1", harness=H))
-        accepted("C07a before the branch moves", F.resolve(resolver, rsha), sha=F.sec, pr=0, baseline="security-hardening-v1")
+        accepted("C07a before the branch moves", F.resolve(resolver, rsha), sha=F.sec, pr=0, baseline="security-hardening-v1", harness=H, rsha=rsha)
         git(F.w, "checkout", "-q", "security-hardening-v1"); F.write("index.html", "<html>sec 3</html>"); git(F.w, "commit", "-qam", "sec3")
         git(F.w, "push", "-q", "origin", "security-hardening-v1"); F.fetch()
         refused("C07b after the branch moved", F.resolve(resolver, rsha), "not the current head of security-hardening-v1")
@@ -199,6 +207,7 @@ def main():
         check("R1 baseline report", "labelled BASELINE, no PR number", "RE: QA request acc-case (BASELINE)" in t and
               "BASELINE: current head of `security-hardening-v1`, not a pull request" in t and "PR #" not in t)
         cls, st = QP.judge(summary(pr_req, 35), pr_req); t = QP.report(cls, pr_req, st)
+        check("R2 PR report", "PASS judged", cls == "pass")
         check("R2 PR report", "labelled with the PR, no BASELINE", "(PR #35)" in t and "BASELINE" not in t)
         for name, s_pr, req in (("R3 PR summary against a baseline request", 35, base_req), ("R4 baseline summary against a PR request", 0, pr_req)):
             try: QP.judge(summary(req, s_pr), req); check(name, "rejected", False, "accepted")
