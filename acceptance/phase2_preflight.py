@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """PR #40 acceptance phase 2: preflight INSIDE the test namespaces (root; own net + mount + pid namespaces).
 Run by run_phase2.sh after it verified this file's sha256. Exit 0 only if every check passes; prints counts and mount
-types, and (rev 7) the path + metadata of any credential-named entry or socket it refuses (never file contents). `classify` is pure and unit-tested (test_phase2_mounts.py).
+types, and (rev 8) a fixed-vocabulary description of any refused entry: top-level dir class, name class, depth, type,
+uid, size and a sha256 chain of its ancestors; never raw path text or file contents. `classify` is pure and unit-tested (test_phase2_mounts.py).
 
 Mount rule (review 7667900970): a mount is acceptable only if
   * it is VISIBLE at its mount point (the kernel's mnt_id of the opened path, from /proc/self/fdinfo) and allowlisted:
@@ -13,7 +14,7 @@ Mount ids are never compared for ordering. A mount whose visibility can't be est
 rev 6 (first hosted run 49136262285 failed closed here): the hosted image has a WRITABLE /boot (ext4) + /boot/efi
 (vfat), now covered by an empty tmpfs like the other dirs; and the host /proc carried binfmt_misc (autofs +
 binfmt_misc) submounts, which run_phase2.sh now detaches with the old /proc before mounting a fresh one."""
-import os, socket, stat, sys
+import hashlib, os, re, socket, stat, sys
 
 HIDE = ("/home", "/mnt", "/run", "/root", "/tmp", "/srv", "/media", "/etc/sudoers.d", "/boot")   # /boot: rev 6
 VIRT = {"proc", "sysfs", "cgroup", "cgroup2", "devtmpfs", "devpts", "mqueue", "securityfs", "debugfs", "tracefs", "bpf",
@@ -21,6 +22,32 @@ VIRT = {"proc", "sysfs", "cgroup", "cgroup2", "devtmpfs", "devpts", "mqueue", "s
 EXACT_CRED = {".runner", ".netrc", "hosts.yml", ".git-credentials", ".docker", "config.json.gh", ".credentials"}
 
 def fail(m): sys.exit("PREFLIGHT FAIL: " + m)
+
+# rev 8 (F13): a refused entry is described with a fixed vocabulary only, never with raw path text, so nothing from
+# the file system can reach the public log (no secret-like names, no newlines/workflow commands). The path is shown as
+# a chain of 16-hex sha256 prefixes of every ancestor (/a, /a/b, ...), so a candidate path can be confirmed offline.
+TOPS = {"bin", "boot", "etc", "home", "imagegeneration", "lib", "lib64", "media", "mnt", "opt", "root", "run", "sbin",
+        "snap", "srv", "tmp", "usr", "var"}
+TYPES = {stat.S_IFDIR: "dir", stat.S_IFREG: "file", stat.S_IFLNK: "link", stat.S_IFSOCK: "socket"}
+MATCH_LINE = re.compile(r"\APREFLIGHT MATCH (name|socket) top=[a-z0-9]+ class=[a-z0-9.*-]+ depth=\d+ type=[a-z]+ "
+                        r"uid=\d+ size=\d+ chain=[0-9a-f]{16}(,[0-9a-f]{16})*\Z")
+
+def describe(kind, path, mode, uid, size):
+    """One line from a fixed vocabulary + integers + hex only."""
+    parts = [x for x in path.split("/") if x]
+    top = parts[0] if parts and parts[0] in TOPS else "other"
+    name = parts[-1] if parts else ""
+    if kind == "socket": cls = "socket"
+    elif name in EXACT_CRED: cls = name
+    elif name.startswith(".credentials"): cls = ".credentials*"
+    else: cls = "other"
+    chain = ",".join(hashlib.sha256(("/" + "/".join(parts[:i])).encode("utf-8", "surrogateescape")).hexdigest()[:16]
+                     for i in range(1, len(parts) + 1))
+    line = "PREFLIGHT MATCH %s top=%s class=%s depth=%d type=%s uid=%d size=%d chain=%s" % (
+        "socket" if kind == "socket" else "name", top, cls, len(parts), TYPES.get(stat.S_IFMT(mode), "other"),
+        int(uid), int(size), chain or "0" * 16)
+    if not MATCH_LINE.match(line): return "PREFLIGHT MATCH unrepresentable"
+    return line
 
 def under(mp, d): return mp == d or mp.startswith(d.rstrip("/") + "/")
 
@@ -117,13 +144,11 @@ def main():
             try:
                 if stat.S_ISSOCK(os.lstat(os.path.join(d, n)).st_mode): socks += 1; hits.append(("socket", os.path.join(d, n)))
             except FileNotFoundError: pass
-    # rev 7 (run 49137261163 failed closed: "1 credential-named file(s) visible"): name the match so it can be reviewed.
-    # Only metadata is printed (kind, path, file type, owner uid, size); contents are never read.
+    # rev 7/8 (run 49137261163 failed closed: "1 credential-named file(s) visible"): describe each refused entry with
+    # metadata only (lstat; contents are never opened), through describe() (F13: no raw path text).
     for kind, pth in hits[:20]:
-        try:
-            st = os.lstat(pth); typ = "dir" if stat.S_ISDIR(st.st_mode) else "link" if stat.S_ISLNK(st.st_mode) else "socket" if stat.S_ISSOCK(st.st_mode) else "file"
-            print("PREFLIGHT MATCH %s: %s (%s, uid %d, %d bytes)" % (kind, pth, typ, st.st_uid, st.st_size), flush=True)
-        except OSError: print("PREFLIGHT MATCH %s: %s (gone)" % (kind, pth), flush=True)
+        try: st = os.lstat(pth); print(describe(kind, pth, st.st_mode, st.st_uid, st.st_size), flush=True)
+        except OSError: print(describe(kind, pth, 0, 0, 0), flush=True)
     if creds: fail("%d credential-named file(s) visible" % creds)
     if socks: fail("%d unix socket file(s) visible" % socks)
     import pwd

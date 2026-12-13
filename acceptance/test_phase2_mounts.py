@@ -63,5 +63,32 @@ class Mounts(unittest.TestCase):
     def test_fuse_and_network_rejected(self):
         self.assertTrue(run([m(5, 1, "/data", "fuse.rclone")])[2]); self.assertTrue(run([m(5, 1, "/net", "nfs4")])[2])
 
+class Describe(unittest.TestCase):          # rev 8, F13: no raw path text reaches the log
+    REG = 0o100644
+    def check(self, line, *absent):
+        self.assertRegex(line, P.MATCH_LINE); self.assertNotIn("\n", line); self.assertNotIn("\r", line)
+        for x in absent: self.assertNotIn(x, line)
+    def test_known_class(self):
+        line = P.describe("name", "/opt/x/.docker", 0o040755, 0, 4096)
+        self.check(line); self.assertIn("top=opt class=.docker depth=3 type=dir uid=0 size=4096 chain=", line)
+        import hashlib
+        self.assertTrue(line.endswith(hashlib.sha256(b"/opt/x/.docker").hexdigest()[:16]))
+        self.assertTrue(line.split("chain=")[1].startswith(hashlib.sha256(b"/opt").hexdigest()[:16]))
+    def test_hostile_newline_and_workflow_command(self):
+        p = "/var/tmp/a\n::add-mask::x\n::set-env name=X::y\r\x1b[31m/.netrc"
+        self.check(P.describe("name", p, self.REG, 0, 1), "::", "add-mask", "set-env", "\x1b", "tmp/a")
+    def test_secret_like_components(self):
+        p = "/home/runner/ghp_AAAABBBBCCCCDDDDEEEE/.credentials-ghp_FFFF"
+        line = P.describe("name", p, self.REG, 1001, 9)
+        self.check(line, "ghp_", "runner"); self.assertIn("class=.credentials* ", line)
+    def test_unknown_top_and_socket_name(self):
+        line = P.describe("socket", "/weird dir/evil\nname.sock", 0o140777, 0, 0)
+        self.check(line, "weird", "evil", "sock "); self.assertIn("top=other class=socket", line)
+    def test_non_utf8_path(self):
+        self.check(P.describe("name", "/usr/\udcff\udcfe/.netrc", self.REG, 0, 0), "\udcff")
+    def test_refusal_kept(self):          # describing never replaces the refusal: main() still calls fail() afterwards
+        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "phase2_preflight.py")).read()
+        self.assertLess(src.index("print(describe(kind, pth, st.st_mode"), src.index('if creds: fail("%d credential-named'))
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
