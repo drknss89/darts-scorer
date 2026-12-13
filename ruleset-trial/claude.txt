@@ -1,0 +1,1 @@
+ruleset trial: Claude test change (disposable, never merged into a real branch)
