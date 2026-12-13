@@ -23,7 +23,7 @@ EXACT_CRED = {".runner", ".netrc", "hosts.yml", ".git-credentials", ".docker", "
 
 def fail(m): sys.exit("PREFLIGHT FAIL: " + m)
 
-# rev 9 (F13 follow-up, review 7676582838): a refused entry is described ONLY with predeclared strings and integers.
+# rev 9/10 (F13 follow-up, review 7676582838): a refused entry is described ONLY with predeclared strings and integers.
 # No raw path text and no hashes of path components (unsalted hashes allow dictionary guesses). `area` is the longest
 # predeclared public runner-image directory that contains the entry (else the top-level class), `known` is the ID of
 # a predeclared candidate path (else none). Contents are never opened; the refusal that follows is unchanged.
@@ -32,12 +32,25 @@ AREAS = ("/bin", "/boot", "/etc", "/etc/docker", "/etc/skel", "/imagegeneration"
          "/opt/pipx", "/opt/pipx_bin", "/opt/post-generation", "/opt/R", "/opt/runner", "/opt/runner-cache", "/opt/vcpkg",
          "/sbin", "/snap", "/srv", "/usr", "/usr/include", "/usr/lib", "/usr/lib/python3", "/usr/libexec", "/usr/local",
          "/usr/local/bin", "/usr/local/lib", "/usr/local/share", "/usr/share", "/usr/share/doc", "/usr/src", "/var",
-         "/var/cache", "/var/lib", "/var/lib/docker", "/var/log", "/var/tmp")
+         "/var/cache", "/var/lib", "/var/lib/docker", "/var/log", "/var/tmp",
+         # rev 10: run 49139681568 reported area=/usr/share class=.netrc depth=10; the image's /usr/share subtrees
+         "/usr/share/ant", "/usr/share/ca-certificates", "/usr/share/doc", "/usr/share/dotnet", "/usr/share/dotnet/packs",
+         "/usr/share/dotnet/sdk", "/usr/share/dotnet/shared", "/usr/share/git-core", "/usr/share/java",
+         "/usr/share/keyrings", "/usr/share/miniconda", "/usr/share/miniconda/lib", "/usr/share/miniconda/pkgs",
+         "/usr/share/perl", "/usr/share/perl5", "/usr/share/python3", "/usr/share/ruby", "/usr/share/sbt",
+         "/usr/share/swift", "/usr/share/zoneinfo")
+# versioned image directories: a whole component matching the pattern is shown by its fixed label only
+AREA_PATTERNS = ((re.compile(r"\A/usr/share/az_[0-9][0-9.]*\Z"), "/usr/share/az_*"),
+                 (re.compile(r"\A/usr/share/gradle-[0-9][0-9.]*\Z"), "/usr/share/gradle-*"),
+                 (re.compile(r"\A/usr/share/apache-maven-[0-9][0-9.]*\Z"), "/usr/share/apache-maven-*"),
+                 (re.compile(r"\A/usr/share/miniconda/lib/python3\.[0-9]{1,2}\Z"), "/usr/share/miniconda/lib/python3.*"),
+                 (re.compile(r"\A/usr/share/miniconda/lib/python3\.[0-9]{1,2}/site-packages\Z"),
+                  "/usr/share/miniconda/lib/python3.*/site-packages"))
 KNOWN = {"/etc/skel/.docker": "skel-docker", "/etc/skel/.netrc": "skel-netrc", "/opt/runner/.runner": "opt-runner",
          "/opt/runner-cache/.runner": "runner-cache"}
 TYPES = {stat.S_IFDIR: "dir", stat.S_IFREG: "file", stat.S_IFLNK: "link", stat.S_IFSOCK: "socket"}
 DEPTH_CAP = 32
-MATCH_LINE = re.compile(r"\APREFLIGHT MATCH (name|socket) area=(other|/[A-Za-z0-9_/-]+) class=[a-z0-9.*-]+ "
+MATCH_LINE = re.compile(r"\APREFLIGHT MATCH (name|socket) area=(other|/[A-Za-z0-9_/.*-]+) class=[a-z0-9.*-]+ "
                         r"depth=\d{1,2}\+? type=[a-z]+ uid=\d{1,10} size=\d{1,20} known=[a-z-]+\Z")
 MAX_LINE = 200
 
@@ -46,6 +59,11 @@ def describe(kind, path, mode, uid, size):
     parts = [x for x in path.split("/") if x]
     norm = "/" + "/".join(parts)
     area = max((a for a in AREAS if norm == a or norm.startswith(a + "/")), key=len, default="other")
+    for i in range(len(parts), 0, -1):          # a deeper versioned image directory wins over a shallower fixed area
+        pre = "/" + "/".join(parts[:i]); lab = next((l for r, l in AREA_PATTERNS if r.match(pre)), None)
+        if lab:
+            if i > (len([x for x in area.split("/") if x]) if area != "other" else 0): area = lab
+            break
     name = parts[-1] if parts else ""
     if kind == "socket": cls = "socket"
     elif name in EXACT_CRED: cls = name

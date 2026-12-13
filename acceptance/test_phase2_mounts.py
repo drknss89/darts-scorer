@@ -95,8 +95,18 @@ class Describe(unittest.TestCase):          # rev 9, F13: predeclared strings + 
     def test_area_is_whole_component(self):            # /optx is not /opt; /usr/local-evil is not /usr/local
         self.assertIn("area=other ", P.describe("name", "/optx/.netrc", self.REG, 0, 0))
         self.assertIn("area=/usr ", P.describe("name", "/usr/local-evil/.netrc", self.REG, 0, 0))
+    def test_usr_share_subtrees(self):                # rev 10
+        d = lambda p: P.describe("name", p, self.REG, 0, 73)
+        self.assertIn("area=/usr/share/dotnet/sdk ", d("/usr/share/dotnet/sdk/8.0.1/a/b/c/d/.netrc"))
+        line = d("/usr/share/az_12.0.0/lib/python3.12/site-packages/x/y/.netrc"); self.check(line, "12.0.0", "x/y")
+        self.assertIn("area=/usr/share/az_* ", line)
+        line = d("/usr/share/miniconda/lib/python3.12/site-packages/pkgname/tests/.netrc")
+        self.check(line, "pkgname", "tests", "3.12"); self.assertIn("area=/usr/share/miniconda/lib/python3.*/site-packages ", line)
+        self.assertIn("area=/usr/share ", d("/usr/share/az_evil/.netrc"))        # pattern needs a version
+        self.assertIn("area=/usr/share ", d("/usr/share/gradle-8.1x/.netrc"))
+        self.check(d("/usr/share/gradle-8.14.3/lib/.netrc")); self.assertIn("area=/usr/share/gradle-* ", d("/usr/share/gradle-8.14.3/lib/.netrc"))
     def test_refusal_kept(self):          # describing never replaces the refusal: main() still calls fail() afterwards
-        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "phase2_preflight.py")).read()
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "phase2_preflight.py")) as f: src = f.read()
         self.assertLess(src.index("print(describe(kind, pth, st.st_mode"), src.index('if creds: fail("%d credential-named'))
         self.assertNotIn("hashlib", src)
 

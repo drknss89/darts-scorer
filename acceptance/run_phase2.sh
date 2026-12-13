@@ -47,7 +47,7 @@ sha256sum -c --strict --quiet SHA256SUMS || abort "pinned digest mismatch"
   || abort ".github/ci file set differs from the pinned list"
 echo "pinned inputs verified: $(wc -l < SHA256SUMS) files"
 # the in-namespace preflight (pure Python, unit-tested by test_phase2_mounts.py), digest enforced before use
-PREFLIGHT_SHA256=ffccc49c77073ae4bfe25a91d344faa95fd232be33bf0f014c1ca3141a4d7a14
+PREFLIGHT_SHA256=e19bea979165dc8b03e5b5018becde56d5b0fe866f605f8df0139857577c7be0
 install -m 644 "$(dirname "$(readlink -f "$0")")/phase2_preflight.py" "$W/phase2_preflight.py"
 echo "$PREFLIGHT_SHA256  $W/phase2_preflight.py" | sha256sum -c --strict --quiet || abort "phase2_preflight.py digest"
 chown -R root:root "$W"; chmod -R go-w "$W"
@@ -78,6 +78,8 @@ set -e
 cat "$W/integration.log"
 grep -q "^PREFLIGHT OK phase2" "$W/integration.log" || abort "phase 2 preflight (exit $p2)"
 if [ "$MODE" = --diagnostic ]; then
+  [ "$p2" = 0 ] || abort "diagnostic scope: namespace exit $p2"
+  grep -qx "diagnostic scope: preflight only, integration not started" "$W/integration.log" || abort "diagnostic stop marker missing"
   grep -q "integration QA" "$W/integration.log" && abort "diagnostic scope but integration output present"
   echo "PHASE 2 DIAGNOSTIC: preflight OK; integration NOT run (diagnostic scope, never a pass)"; exit 2
 fi

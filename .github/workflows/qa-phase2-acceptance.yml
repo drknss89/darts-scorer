@@ -5,7 +5,8 @@
 # commit to this branch whose message starts with "RUN PHASE2", which has exactly one parent (the reviewed commit),
 # changes ONLY acceptance/RUN.txt, and whose RUN.txt contains that reviewed commit's full SHA. Claude's own pushes
 # are skipped. The workflow pins run_phase2.sh by sha256; the script pins every integration input by sha256.
-# rev 9: a message starting "RUN PHASE2 DIAGNOSTIC" runs the preflight ONLY (integration never starts; exit 2 = never a pass).
+# rev 10: the message's first line must be EXACTLY "RUN PHASE2 DIAGNOSTIC b5f9291" (preflight only; exit 2 = never a pass)
+# or "RUN PHASE2 FULL b5f9291" (preflight, then integration); anything else is refused before any code runs.
 name: QA acceptance phase 2 (PR 40, root integration, credential-free)
 
 on:
@@ -31,7 +32,12 @@ jobs:
           MSG: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
-          SCRIPT_SHA256=9766e990a4c81c426e6cdcf1aa1495a59a7baa12347e9e3de9861fb65eb58d4f   # acceptance/run_phase2.sh (reviewed)
+          case "${MSG%%$'\n'*}" in
+            "RUN PHASE2 DIAGNOSTIC b5f9291") MODE=--diagnostic; echo "scope: DIAGNOSTIC (preflight only)";;
+            "RUN PHASE2 FULL b5f9291") MODE=--full; echo "scope: FULL (preflight, then integration)";;
+            *) echo "ABORT: first line of the commit message must be exactly 'RUN PHASE2 DIAGNOSTIC b5f9291' or 'RUN PHASE2 FULL b5f9291'"; exit 3;;
+          esac
+          SCRIPT_SHA256=11184dd054ac7ca0f535bb9706fa3f985100d48a2d29efe3cc6d57c423d54791   # acceptance/run_phase2.sh (reviewed)
           D=$(mktemp -d)
           env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
             git clone -q --no-checkout --single-branch --branch qa/acceptance/pr40-phase2 https://github.com/drknss89/darts-scorer.git "$D/p2"
@@ -48,10 +54,9 @@ jobs:
           echo "approved reviewed commit: $P  trigger commit: $WSHA"
           # F7: digests enforced before sudo (run_phase2.sh in turn enforces phase2_preflight.py and all integration inputs)
           echo "$SCRIPT_SHA256  $D/p2/acceptance/run_phase2.sh" | sha256sum -c --strict --quiet || { echo "ABORT: run_phase2.sh digest"; exit 3; }
-          echo "89173d6cbfbeef13ea98c5b5caf6790de7281b2f2540be79adc1ae2a290fbc5b  $D/p2/acceptance/test_phase2_mounts.py" | sha256sum -c --strict --quiet || { echo "ABORT: test_phase2_mounts.py digest"; exit 3; }
+          echo "4897263fd06d9f41630d5d817a3efa26ac3b0a4f700f36a330ff42bde1065bf8  $D/p2/acceptance/test_phase2_mounts.py" | sha256sum -c --strict --quiet || { echo "ABORT: test_phase2_mounts.py digest"; exit 3; }
           # F9: the module the tests import is digest-checked BEFORE they import it (run_phase2.sh checks it again as root)
-          echo "ffccc49c77073ae4bfe25a91d344faa95fd232be33bf0f014c1ca3141a4d7a14  $D/p2/acceptance/phase2_preflight.py" | sha256sum -c --strict --quiet || { echo "ABORT: phase2_preflight.py digest"; exit 3; }
+          echo "e19bea979165dc8b03e5b5018becde56d5b0fe866f605f8df0139857577c7be0  $D/p2/acceptance/phase2_preflight.py" | sha256sum -c --strict --quiet || { echo "ABORT: phase2_preflight.py digest"; exit 3; }
           # the mount classifier's synthetic topology tests, unprivileged, before anything runs as root
           (cd "$D/p2/acceptance" && env -i PATH=/usr/bin:/bin python3 -I test_phase2_mounts.py)
-          case "$MSG" in "RUN PHASE2 DIAGNOSTIC"*) MODE=--diagnostic; echo "scope: DIAGNOSTIC (preflight only)";; *) MODE=--full; echo "scope: FULL (preflight, then integration)";; esac
           sudo bash "$D/p2/acceptance/run_phase2.sh" "$MODE"
