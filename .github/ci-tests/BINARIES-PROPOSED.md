@@ -1,6 +1,6 @@
 # Pinned dependencies: proposed values for review (QA runner design patch)
 
-These are inputs, not activation. `targets.json` is **unchanged**: `binaries` is still `null` and `i4_test_sha` is still `null`, so `ci_targets.py tests` still refuses to run. The values below were produced in Claude's workspace on 2026-12-12 with the same commands C1's prepare mode uses. Each needs independent confirmation by the reviewer, or by a separately approved prepare run, before it goes into `targets.json`.
+These are inputs, not activation. In `targets.json`, `binaries` is still `null`, so `ci_targets.py tests` still refuses to run ("no trust on first use"). `i4_test_sha` is now proposed (see below). The values below were produced in Claude's workspace on 2026-12-12 with the same commands C1's prepare mode uses. Each needs independent confirmation by the reviewer, or by a separately approved prepare run, before it goes into `targets.json`.
 
 ## Committed in this PR (inert until `targets.json` is complete)
 
@@ -23,7 +23,17 @@ Chromium 147.0.7727.15 is the version Playwright 1.59.0 expects: `browsers.json`
 
 **Not confirmable from Claude's workspace:** `cdn.playwright.dev` is not reachable from it, so the CDN comparison has to come from the reviewer or a prepare run.
 
+## `i4_test_sha` (blocker a, proposed)
+
+`d47f54fe145fa6d680b2fec6592db81e73eb5e62` on the new branch `infra/i4-rules-lock`. It is `infra/i4-review` @ `95123c8` (unchanged) plus one file, `.github/rules-tests/package-lock.json`:
+- produced with `npm install --package-lock-only --ignore-scripts` (C1's prepare command);
+- 687 packages;
+- `lockfile_review.py` against `RT_PINNED` (`@firebase/rules-unit-testing` 5.0.2, `firebase` 12.19.0, `firebase-tools` 15.37.0): 0 problems;
+- 3 packages declare install scripts, which are never run (`npm ci --ignore-scripts`);
+- sha256 `d0e2f07c1880401b9a9da5d12dd437ca775e00171406ed3e37cbe12d4d27aea9`.
+
+That branch's workflows are `workflow_dispatch` / `workflow_call` only, so pushing it started no run (checked).
+
 **Still needed before activation:**
-- `i4_test_sha`: the reviewed rules-tests lockfile commit on `infra/i4-review`;
 - the Chromium provenance decision;
 - an owner-approved, reviewed PR that writes these entries into `targets.json`.

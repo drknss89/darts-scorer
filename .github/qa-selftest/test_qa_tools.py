@@ -518,6 +518,26 @@ class Report(unittest.TestCase):
         t = buf.getvalue(); self.assertIn("- Run: `unknown` attempt `unknown`; workflow commit `unknown`; tests job `unknown`", t)
         self.assertNotIn("@x", t)
 
+class Reference(unittest.TestCase):
+    """Blocker c: .github/QA-REFERENCE.md is current for every workflow/tool file (sha256), complete, and consistent."""
+    def test_reference_current(self):
+        import hashlib
+        t = open(os.path.join(ROOT, ".github", "QA-REFERENCE.md")).read()
+        rows = re.findall(r"^\| `([^`]+)` \| `([0-9a-f]{64})` \| (?:`([^`]+)` `([0-9a-f]{64})`|-) \| ([A-Za-z0-9. ]+) \|$", t, re.M)
+        listed = {r[0] for r in rows}
+        have = {os.path.relpath(os.path.join(dp, f), ROOT) for d in (".github/ci", ".github/ci-tests", ".github/workflows")
+                for dp, ds, fs in os.walk(os.path.join(ROOT, d)) for f in fs if "__pycache__" not in dp}
+        self.assertEqual(listed, have)
+        for path, h, src, ref, st in rows:
+            self.assertEqual(hashlib.sha256(open(os.path.join(ROOT, path), "rb").read()).hexdigest(), h, path)
+            self.assertEqual(st == "unchanged from C1.1 R3", ref == h, path)
+            self.assertEqual(st == "new for the QA runner", not src, path)
+        d = hashlib.sha256(open(os.path.join(ROOT, ".github", "qa-selftest", "C1.1-R3-to-QA.diff"), "rb").read()).hexdigest()
+        self.assertIn("C1.1-R3-to-QA.diff` sha256: `%s`" % d, t)
+        changed = {r[0] for r in rows if r[4] == "changed for the QA runner"}
+        diffed = set(re.findall(r"^\+\+\+ b/(\S+)", open(os.path.join(ROOT, ".github", "qa-selftest", "C1.1-R3-to-QA.diff")).read(), re.M))
+        self.assertEqual(changed, diffed)
+
 class Workflow(unittest.TestCase):
     def setUp(self):   # comments removed: only what GitHub executes is checked
         raw = open(os.path.join(ROOT, ".github", "workflows", "qa-tests.yml")).read()
