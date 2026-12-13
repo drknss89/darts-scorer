@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PR #40 acceptance phase 2: preflight INSIDE the test namespaces (root; own net + mount + pid namespaces).
 Run by run_phase2.sh after it verified this file's sha256. Exit 0 only if every check passes; prints counts and mount
-types only (never contents or full paths). `classify` is pure and unit-tested (test_phase2_mounts.py).
+types, and (rev 7) the path + metadata of any credential-named entry or socket it refuses (never file contents). `classify` is pure and unit-tested (test_phase2_mounts.py).
 
 Mount rule (review 7667900970): a mount is acceptable only if
   * it is VISIBLE at its mount point (the kernel's mnt_id of the opened path, from /proc/self/fdinfo) and allowlisted:
@@ -106,17 +106,24 @@ def main():
     ok, hidden, problems = classify(ms, visible, covers, empty)
     if problems: fail("%d mount problem(s): %s" % (len(problems), ", ".join(sorted(set(problems)))[:300]))
     # fail-closed scan of every reachable non-virtual, non-cover file system: credential-named entries and sockets
-    creds = socks = 0
+    creds = socks = 0; hits = []
     skip = {"/proc", "/sys", "/dev"} | set(covers)
     def err(e): fail("filesystem scan error (%s)" % e.__class__.__name__)
     for d, ds, fs in os.walk("/", onerror=err):
         ds[:] = [x for x in ds if os.path.join(d, x) not in skip]
         for n in fs + ds:
-            if n in EXACT_CRED or n.startswith(".credentials"): creds += 1
+            if n in EXACT_CRED or n.startswith(".credentials"): creds += 1; hits.append(("name", os.path.join(d, n)))
         for n in fs:
             try:
-                if stat.S_ISSOCK(os.lstat(os.path.join(d, n)).st_mode): socks += 1
+                if stat.S_ISSOCK(os.lstat(os.path.join(d, n)).st_mode): socks += 1; hits.append(("socket", os.path.join(d, n)))
             except FileNotFoundError: pass
+    # rev 7 (run 49137261163 failed closed: "1 credential-named file(s) visible"): name the match so it can be reviewed.
+    # Only metadata is printed (kind, path, file type, owner uid, size); contents are never read.
+    for kind, pth in hits[:20]:
+        try:
+            st = os.lstat(pth); typ = "dir" if stat.S_ISDIR(st.st_mode) else "link" if stat.S_ISLNK(st.st_mode) else "socket" if stat.S_ISSOCK(st.st_mode) else "file"
+            print("PREFLIGHT MATCH %s: %s (%s, uid %d, %d bytes)" % (kind, pth, typ, st.st_uid, st.st_size), flush=True)
+        except OSError: print("PREFLIGHT MATCH %s: %s (gone)" % (kind, pth), flush=True)
     if creds: fail("%d credential-named file(s) visible" % creds)
     if socks: fail("%d unix socket file(s) visible" % socks)
     import pwd
