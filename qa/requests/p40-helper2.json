@@ -31,5 +31,5 @@
       ]
     }
   },
-  "note": "Post-merge P2 rev 2: Q3a control plus the hardened phase-5 helper check, no-follow and regular files only"
+  "note": "Post-merge P2 rev 2: Q3a control plus hardened helper check"
 }
