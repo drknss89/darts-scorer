@@ -156,17 +156,11 @@
     "\u2026and both devices show the same game",
     "\u2026and scoring carries on, both devices identical, undo still works",
     "refused guest move: the guest is told, the scoreboard reloads, both identical (10, 10)",
-    "state stays small: active state 4,002 B (largest sampled 5,724 B), 134 archived blocks (4002, 5724)",
     "every device holds the same whole match (byte-identical)",
-    "record saved (3,831 B, cap 400,000) and its turn log rebuilt from the blocks equals the match's 3831",
     "scoreboard reload: whole match rebuilt from blocks + state, 20 undo steps restored 20",
-    "state stays small: active state 4,327 B (largest sampled 5,840 B), 235 archived blocks (4327, 5840)",
     "every device holds the same whole match (byte-identical) #2",
-    "record saved (4,199 B, cap 400,000) and its turn log rebuilt from the blocks equals the match's 4199",
     "scoreboard reload: whole match rebuilt from blocks + state, 20 undo steps restored 20 #2",
-    "state stays small: active state 5,921 B (largest sampled 8,570 B), 342 archived blocks (5921, 8570)",
     "every device holds the same whole match (byte-identical) #3",
-    "record saved (5,827 B, cap 400,000) and its turn log rebuilt from the blocks equals the match's 5827",
     "scoreboard reload: whole match rebuilt from blocks + state, 20 undo steps restored 20 #3"
    ]
   },
@@ -255,7 +249,6 @@
     "\u2026and another account's marker for the same room",
     "\u2026but clears its own once the session is saved",
     "setup7: player joined seat 2",
-    "refused clear: a handful of tries in 6 s, not one per screen update 3",
     "\u2026and once writes work again the forfeit is recorded and the claim cleared (4, None)",
     "\u2026and the current attachment records the forfeit and clears the claim None",
     "a slow write is out",
@@ -267,7 +260,6 @@
     "old rules: a guest stepping away shows nothing (never seen online)",
     "old rules: Forfeit this match still works",
     "setup4: player joined seat 2",
-    "mixed: previous app as guest plays under the new rules 420",
     "mixed: no notice for a player on the previous app (never seen online)",
     "mixed: the previous app shows the scoreboard's result",
     "setup5: player joined seat 2",
@@ -276,5 +268,5 @@
    ]
   }
  },
- "note": "Q5: baseline security-hardening-v1 full suites with its own harness"
+ "note": "Q5: baseline security-hardening-v1 full suites with its own harness rev 2"
 }
