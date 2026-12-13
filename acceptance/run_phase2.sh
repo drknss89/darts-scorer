@@ -47,7 +47,7 @@ sha256sum -c --strict --quiet SHA256SUMS || abort "pinned digest mismatch"
   || abort ".github/ci file set differs from the pinned list"
 echo "pinned inputs verified: $(wc -l < SHA256SUMS) files"
 # the in-namespace preflight (pure Python, unit-tested by test_phase2_mounts.py), digest enforced before use
-PREFLIGHT_SHA256=e19bea979165dc8b03e5b5018becde56d5b0fe866f605f8df0139857577c7be0
+PREFLIGHT_SHA256=d3645fde8ba1ecb7a76ccbec9096f2d377507cce0ae9265876a34eb1756e6308
 install -m 644 "$(dirname "$(readlink -f "$0")")/phase2_preflight.py" "$W/phase2_preflight.py"
 echo "$PREFLIGHT_SHA256  $W/phase2_preflight.py" | sha256sum -c --strict --quiet || abort "phase2_preflight.py digest"
 chown -R root:root "$W"; chmod -R go-w "$W"
@@ -69,6 +69,11 @@ unshare --net --mount --pid --fork --propagation private -- \
     [ -d "$d" ] && [ ! -L "$d" ] && { mount -t tmpfs -o mode=755,nosuid,nodev tmpfs "$d" || { echo "ABORT: cannot hide $d"; exit 4; }; }
   done
   chmod 1777 /tmp; chmod 700 /root
+  # rev 11: diagnostic runs 49139681568/49140912700 found a credential-named file in the image conda package cache
+  # (area=/usr/share/miniconda/pkgs). The integration never uses conda: cover that one subtree, empty and READ-ONLY.
+  if [ -d /usr/share/miniconda/pkgs ] && [ ! -L /usr/share/miniconda/pkgs ]; then
+    mount -t tmpfs -o ro,mode=755,nosuid,nodev,noexec,size=64k tmpfs /usr/share/miniconda/pkgs || { echo "ABORT: cannot hide the conda package cache"; exit 4; }
+  fi
   /usr/bin/python3 -I "$W/phase2_preflight.py" </dev/null || { echo "ABORT: preflight"; exit 4; }
   if [ -e "$W/DIAGNOSTIC" ]; then echo "diagnostic scope: preflight only, integration not started"; exit 0; fi
   cd "$W/cand" && bash .github/qa-selftest/integration_qa.sh

@@ -37,7 +37,7 @@ jobs:
             "RUN PHASE2 FULL b5f9291") MODE=--full; echo "scope: FULL (preflight, then integration)";;
             *) echo "ABORT: first line of the commit message must be exactly 'RUN PHASE2 DIAGNOSTIC b5f9291' or 'RUN PHASE2 FULL b5f9291'"; exit 3;;
           esac
-          SCRIPT_SHA256=11184dd054ac7ca0f535bb9706fa3f985100d48a2d29efe3cc6d57c423d54791   # acceptance/run_phase2.sh (reviewed)
+          SCRIPT_SHA256=2cd4b4351d57d756a0089329f547e0ce8988df99fb6b4e16430026925c100fdf   # acceptance/run_phase2.sh (reviewed)
           D=$(mktemp -d)
           env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
             git clone -q --no-checkout --single-branch --branch qa/acceptance/pr40-phase2 https://github.com/drknss89/darts-scorer.git "$D/p2"
@@ -54,9 +54,10 @@ jobs:
           echo "approved reviewed commit: $P  trigger commit: $WSHA"
           # F7: digests enforced before sudo (run_phase2.sh in turn enforces phase2_preflight.py and all integration inputs)
           echo "$SCRIPT_SHA256  $D/p2/acceptance/run_phase2.sh" | sha256sum -c --strict --quiet || { echo "ABORT: run_phase2.sh digest"; exit 3; }
-          echo "4897263fd06d9f41630d5d817a3efa26ac3b0a4f700f36a330ff42bde1065bf8  $D/p2/acceptance/test_phase2_mounts.py" | sha256sum -c --strict --quiet || { echo "ABORT: test_phase2_mounts.py digest"; exit 3; }
+          echo "539ff0a4eddc9889888840467cd3d8b1311f0cf442455c43bc8d53890f40bbfc  $D/p2/acceptance/test_phase2_mounts.py" | sha256sum -c --strict --quiet || { echo "ABORT: test_phase2_mounts.py digest"; exit 3; }
           # F9: the module the tests import is digest-checked BEFORE they import it (run_phase2.sh checks it again as root)
-          echo "e19bea979165dc8b03e5b5018becde56d5b0fe866f605f8df0139857577c7be0  $D/p2/acceptance/phase2_preflight.py" | sha256sum -c --strict --quiet || { echo "ABORT: phase2_preflight.py digest"; exit 3; }
+          echo "d3645fde8ba1ecb7a76ccbec9096f2d377507cce0ae9265876a34eb1756e6308  $D/p2/acceptance/phase2_preflight.py" | sha256sum -c --strict --quiet || { echo "ABORT: phase2_preflight.py digest"; exit 3; }
           # the mount classifier's synthetic topology tests, unprivileged, before anything runs as root
           (cd "$D/p2/acceptance" && env -i PATH=/usr/bin:/bin python3 -I test_phase2_mounts.py)
+          bash -n "$D/p2/acceptance/run_phase2.sh" || { echo "ABORT: run_phase2.sh does not parse"; exit 3; }   # rev 11
           sudo bash "$D/p2/acceptance/run_phase2.sh" "$MODE"

@@ -48,6 +48,12 @@ class Mounts(unittest.TestCase):
                  m(22, 1, "/proc", "proc")]
         probs = run(extra, visible={"/proc": 22, "/proc/sys/fs/binfmt_misc": 22})[2]
         self.assertEqual(sorted(set(probs)), ["ambiguous autofs mount at /proc", "ambiguous binfmt_misc mount at /proc"])
+    def test_conda_pkgs_hidden_by_readonly_cover(self):   # rev 11
+        extra = [m(40, 1, "/usr/share/miniconda/pkgs", "tmpfs", opts="ro,nosuid,nodev,noexec")]
+        ok, hidden, probs = run(extra, covers={"/usr/share/miniconda/pkgs": 40})
+        self.assertEqual(probs, [])
+        self.assertTrue(run(extra, covers={"/usr/share/miniconda/pkgs": 40}, empty={"/usr/share/miniconda/pkgs": False})[2])
+        self.assertIn("/usr/share/miniconda/pkgs", P.HIDE)
     def test_bind_mount_rejected(self):
         self.assertTrue(run([m(5, 1, "/etc/hosts", "ext4", root="/some/dir/hosts")])[2])
         self.assertTrue(run([m(5, 1, "/boot", "ext4", root="/x", opts="ro")])[2])

@@ -16,7 +16,8 @@ rev 6 (first hosted run 49136262285 failed closed here): the hosted image has a 
 binfmt_misc) submounts, which run_phase2.sh now detaches with the old /proc before mounting a fresh one."""
 import os, re, socket, stat, sys
 
-HIDE = ("/home", "/mnt", "/run", "/root", "/tmp", "/srv", "/media", "/etc/sudoers.d", "/boot")   # /boot: rev 6
+HIDE = ("/home", "/mnt", "/run", "/root", "/tmp", "/srv", "/media", "/etc/sudoers.d", "/boot",   # /boot: rev 6
+        "/usr/share/miniconda/pkgs")   # rev 11: conda package cache (diagnostic area), unused by the integration
 VIRT = {"proc", "sysfs", "cgroup", "cgroup2", "devtmpfs", "devpts", "mqueue", "securityfs", "debugfs", "tracefs", "bpf",
         "pstore", "hugetlbfs", "configfs", "fusectl", "binfmt_misc", "efivarfs", "autofs"}
 EXACT_CRED = {".runner", ".netrc", "hosts.yml", ".git-credentials", ".docker", "config.json.gh", ".credentials"}
