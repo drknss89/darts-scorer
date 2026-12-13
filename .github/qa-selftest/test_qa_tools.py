@@ -4,7 +4,7 @@
 Covers qa_request.py (schema and git checks against a throwaway local 'origin'), emulator_runner.py qa judging and the
 forbidden-environment stop, qa_report.py (re-judging against the trusted request, report template, post validation)
 and static checks of .github/workflows/qa-tests.yml."""
-import base64, json, os, re, shutil, subprocess, sys, tempfile, unittest
+import base64, json, os, re, shutil, subprocess, sys, tempfile, time, unittest
 sys.dont_write_bytecode = True   # never leave __pycache__ in .github/ci (ci_sandbox.sh installs every entry there and refuses directories)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -122,24 +122,50 @@ class Judge(unittest.TestCase):
         self.assertIn("1 passing, manifest requires 2", why)
     def test_crash_no_total(self):
         self.assertTrue(ER.qa_judge("forfeit", 1, "FF PASS alpha\nFF PASS b\nTraceback (most recent call last):\n", None, self.M)[0])
-    NODE = "ok 1 - alpha\nok 2 - b\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n"
+    @staticmethod
+    def tap(*items, ind=0):
+        """items: (name, type) -> node TAP result lines with their YAML block."""
+        sp = " " * ind
+        return "".join("%sok %d - %s\n%s  ---\n%s  duration_ms: 1\n%s  type: '%s'\n%s  ...\n" % (sp, i + 1, n, sp, sp, sp, t, sp)
+                       for i, (n, t) in enumerate(items))
+    def node(self, body, tests, suites, extra=""):
+        return body + "# tests %d\n# suites %d\n# pass %d\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n%s" % (tests, suites, tests, extra)
     def test_node_pass(self):
-        self.assertEqual(ER.qa_judge("rules", 0, self.NODE, None, self.M)[0], [])
+        self.assertEqual(ER.qa_judge("rules", 0, self.node(self.tap(("alpha", "test"), ("b", "test")), 2, 0), None, self.M)[0], [])
     def test_node_nested_reconciles(self):         # real shape: suites print their own `ok` after their tests
-        t = "    ok 1 - alpha\n    ok 2 - b\nok 1 - rules: final\n# tests 2\n# suites 1\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n"
-        self.assertEqual(ER.qa_judge("rules", 0, t, None, self.M)[0], [])
+        t = self.node(self.tap(("alpha", "test"), ("b", "test"), ind=4) + self.tap(("rules: final", "suite")), 2, 1)
+        why, names, _, _ = ER.qa_judge("rules", 0, t, None, self.M)
+        self.assertEqual((why, names), ([], ["alpha", "b"]))
+    def test_suite_wrapper_never_satisfies_a_name(self):   # rev 4
+        t = self.node(self.tap(("alpha", "test"), ("b", "test"), ind=4) + self.tap(("rules: final", "suite")), 2, 1)
+        self.assertIn("1 required test(s) missing", ER.qa_judge("rules", 0, t, None, {"min_pass": 2, "require": ["rules: final"]})[0])
+        self.assertIn("2 passing, manifest requires 3", ER.qa_judge("rules", 0, t, None, {"min_pass": 3, "require": []})[0])
+    def test_node_unclassified_result_fails(self):
+        t = self.node(self.tap(("alpha", "test")) + "ok 2 - b\n", 2, 0)
+        self.assertIn("1 result(s) without a test/suite type", ER.qa_judge("rules", 0, t, None, self.M)[0])
     def test_node_skipped_is_fail(self):
-        self.assertTrue(any("skipped 1" in w for w in ER.qa_judge("rules", 0, self.NODE.replace("# skipped 0", "# skipped 1"), None, self.M)[0]))
+        t = self.node(self.tap(("alpha", "test"), ("b", "test")), 2, 0).replace("# skipped 0", "# skipped 1")
+        self.assertTrue(any("skipped 1" in w for w in ER.qa_judge("rules", 0, t, None, self.M)[0]))
     def test_node_todo_directive_is_fail(self):
-        t = self.NODE.replace("ok 2 - b", "ok 2 - b # TODO later")
+        t = self.node(self.tap(("alpha", "test"), ("b # TODO later", "test")), 2, 0)
         self.assertIn("a SKIP or TODO directive", ER.qa_judge("rules", 0, t, None, self.M)[0])
     def test_node_without_skipped_summary(self):
-        self.assertIn("not exactly one `# skipped` summary", ER.qa_judge("rules", 0, self.NODE.replace("# skipped 0\n", ""), None, self.M)[0])
+        t = self.node(self.tap(("alpha", "test"), ("b", "test")), 2, 0).replace("# skipped 0\n", "")
+        self.assertIn("not exactly one `# skipped` summary", ER.qa_judge("rules", 0, t, None, self.M)[0])
     def test_node_duplicate_summary(self):
-        self.assertIn("not exactly one `# tests` summary", ER.qa_judge("rules", 0, self.NODE + "# tests 2\n", None, self.M)[0])
-    def test_node_ok_lines_must_reconcile(self):
-        t = self.NODE.replace("ok 2 - b\n", "ok 2 - b\nok 3 - injected\n")
-        self.assertIn("3 ok lines, summary says 2", ER.qa_judge("rules", 0, t, None, self.M)[0])
+        t = self.node(self.tap(("alpha", "test"), ("b", "test")), 2, 0, extra="# tests 2\n")
+        self.assertIn("not exactly one `# tests` summary", ER.qa_judge("rules", 0, t, None, self.M)[0])
+    def test_node_counts_must_reconcile(self):
+        t = self.node(self.tap(("alpha", "test"), ("b", "test"), ("injected", "test")), 2, 0)
+        self.assertIn("3 tests + 0 suites, summary says 2 + 0", ER.qa_judge("rules", 0, t, None, self.M)[0])
+    def test_repeat_suffix_collision_is_ambiguous(self):    # rev 4
+        t = "FF PASS x\nFF PASS x #2\nFF PASS x\nTOTAL 3/3 PASS\n"
+        self.assertIn("ambiguous test names", ER.qa_judge("forfeit", 0, t, None, {"min_pass": 1, "require": []})[0])
+    def test_real_logs_shape(self):                # the real node rules output (50 tests in 2 suites) as recorded
+        p = "/tmp/rules.log"
+        if not os.path.exists(p): self.skipTest("no recorded rules log here")
+        why, names, _, _ = ER.qa_judge("rules", 0, open(p).read(), None, {"min_pass": 50, "require": []})
+        self.assertEqual((why, len(names)), ([], 50))
     def test_timeout(self):
         self.assertTrue(ER.qa_judge("forfeit", -15, "FF PASS alpha\nFF PASS b\n", "TIMEOUT after 3600s", self.M)[0])
     def test_forbidden_env_stops(self):
@@ -148,6 +174,50 @@ class Judge(unittest.TestCase):
         try:
             with self.assertRaises(ER.Stop): ER.mode_qa(A())
         finally: del os.environ["FF_ONLY"]
+
+class Stream(unittest.TestCase):
+    """Rev 4: the per-suite limit is enforced by the clock (silent/hung child, escaped pipe holder)."""
+    def setUp(self): self.d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.d); self.log = os.path.join(self.d, "l")
+    def run_(self, sh, **kw):
+        import io, contextlib, time
+        t = time.monotonic()
+        with contextlib.redirect_stdout(io.StringIO()): rc, first = ER.stream(["sh", "-c", sh], self.d, self.log, env=dict(os.environ), **kw)
+        return rc, first, time.monotonic() - t
+    def test_silent_hung_child_stopped_at_deadline(self):
+        rc, first, dt = self.run_("sleep 60", fail_re=ER.NEVER, timeout=2, grace=2)
+        self.assertEqual(first, "TIMEOUT after 2s"); self.assertLess(dt, 15); self.assertNotEqual(rc, 0)
+    def test_partial_line_then_hang_stopped(self):
+        rc, first, dt = self.run_("printf 'no newline'; sleep 60", fail_re=ER.NEVER, timeout=2, grace=2)
+        self.assertEqual(first, "TIMEOUT after 2s"); self.assertLess(dt, 15); self.assertIn("no newline", open(self.log).read())
+    def test_escaped_pipe_holder_does_not_hold_the_step(self):
+        rc, first, dt = self.run_("setsid sleep 60 & echo done", fail_re=ER.NEVER, timeout=120, drain=2)
+        self.assertEqual((rc, first), (0, None)); self.assertLess(dt, 15); self.assertEqual(open(self.log).read(), "done\n")
+    def test_fast_command_keeps_all_output(self):
+        keep = [0, [], False]
+        import io, contextlib
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc, first = ER.stream(["sh", "-c", "seq 1 20000; printf tail"], self.d, self.log, env=dict(os.environ), fail_re=ER.NEVER, keep=keep)
+        txt = "".join(keep[1]); self.assertEqual((rc, first), (0, None)); self.assertTrue(txt.startswith("1\n2\n")); self.assertTrue(txt.endswith("20000\ntail"))
+    def test_fail_line_stops(self):
+        rc, first, dt = self.run_("echo ok; echo 'FAIL x'; sleep 60", fail_re=re.compile(r"^FAIL"), timeout=120, grace=2)
+        self.assertEqual(first, "FAIL x"); self.assertLess(dt, 15)
+
+class NoDump(unittest.TestCase):
+    def test_runner_becomes_non_dumpable_and_children_cannot_attach(self):
+        """In a child process (so this test runner stays dumpable): no_dump(), then a same-user process can neither open
+        /proc/<pid>/mem nor list /proc/<pid>/fd nor PTRACE_ATTACH."""
+        r, w = os.pipe(); pid = os.fork()
+        if pid == 0:
+            try: ER.no_dump(); os.write(w, b"1")
+            except BaseException: os.write(w, b"0")
+            time.sleep(10); os._exit(0)
+        import time as _t
+        try:
+            self.assertEqual(os.read(r, 1), b"1")
+            if os.getuid() == 0: self.skipTest("root bypasses the dumpable check; covered as the sandbox user by integration Q-H")
+            with self.assertRaises(PermissionError): open("/proc/%d/mem" % pid, "rb")
+            with self.assertRaises(PermissionError): os.listdir("/proc/%d/fd" % pid)
+        finally: os.kill(pid, 9); os.waitpid(pid, 0)
 
 FAKE_NPM = r"""#!/usr/bin/env python3
 # stand-in for `npm run <script>` / `npx --no-install firebase emulators:exec ... "<cmd>"`: runs the text from ./package.json

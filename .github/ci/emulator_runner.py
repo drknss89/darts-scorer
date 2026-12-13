@@ -24,7 +24,7 @@ verifying independently reviewed sha256 values. All output of this tool goes to 
 to the public log; the public summary is summary.json (fixed vocabulary, integers, a strictly filtered test name).
 Exit: 0 PASS, 1 FAIL, 2 NOT VERIFIED.
 """
-import argparse, base64, hashlib, json, os, re, secrets, shutil, signal, stat, subprocess, sys, time
+import argparse, base64, ctypes, hashlib, json, os, re, secrets, selectors, shutil, signal, stat, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXIT_PASS, EXIT_FAIL, EXIT_ERR = 0, 1, 2
@@ -43,34 +43,55 @@ class Stop(Exception):
 def say(*a): print(*a, flush=True)
 
 # ---------------------------------------------------------------- running commands
-def stream(cmd, cwd, log, env=None, fail_re=FAIL_RE, grace=15, timeout=3600, keep=None):
+def stream(cmd, cwd, log, env=None, fail_re=FAIL_RE, grace=15, timeout=3600, keep=None, drain=10):
     """Copy every output line to `log`, echo summary lines, stop the WHOLE process group at the first failure line.
-    Returns (exit status, first failure line or None)."""
-    first = None
+    Returns (exit status, first failure line or None).
+    QA rev 4 (review 7664702483): the time limit is enforced by the clock, not by output arriving. A silent or hung
+    command is stopped at `timeout`. A process that left the group but still holds the pipe cannot keep the step open:
+    once the command itself has exited, output is read for at most `drain` more seconds."""
+    first, stopped = None, False
     try:
-        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                             errors="replace", start_new_session=True)
+        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
     except FileNotFoundError: raise Stop(EXIT_ERR, "%s is not installed" % cmd[0])
-    t0 = time.time()
+    fd = p.stdout.fileno(); os.set_blocking(fd, False)
+    sel = selectors.DefaultSelector(); sel.register(fd, selectors.EVENT_READ)
+    deadline = time.monotonic() + timeout
     with open(log, "w") as f:
-        for line in p.stdout:
+        def put(line, check=True):
+            nonlocal first, stopped
             f.write(line); f.flush()
             if keep is not None:      # QA rev 3: the verdict is judged from THIS copy (runner memory), never from the log file
                 if keep[0] + len(line) <= QA_TEXT_CAP: keep[1].append(line); keep[0] += len(line)
                 else: keep[2] = True
+            if not check: return
             if SHOW_RE.search(line): say("   " + line.rstrip())
             if first is None and fail_re.search(line):
-                first = line.rstrip(); say("   STOPPED at the first failed test: " + first[:200]); _stop(p, grace); break
-            if time.time() - t0 > timeout:
-                first = "TIMEOUT after %ds" % timeout; say("   " + first); _stop(p, grace); break
-        try: rest = p.stdout.read()
-        except (OSError, ValueError): rest = ""
-        if rest:
-            f.write(rest)
-            if keep is not None:
-                if keep[0] + len(rest) <= QA_TEXT_CAP: keep[1].append(rest); keep[0] += len(rest)
-                else: keep[2] = True
-    return p.wait(), first
+                first = line.rstrip(); say("   STOPPED at the first failed test: " + first[:200]); _stop(p, grace); stopped = True
+        def pump(until, check):
+            """Read until EOF, `until` (monotonic) or a stop; returns True at EOF."""
+            buf = b""
+            while time.monotonic() < until and not (check and stopped):
+                for _ in sel.select(timeout=max(0.0, min(1.0, until - time.monotonic()))):
+                    try: chunk = os.read(fd, 65536)
+                    except BlockingIOError: continue
+                    if not chunk:
+                        if buf: put(buf.decode("utf-8", "replace"), check)
+                        return True
+                    buf += chunk
+                    while b"\n" in buf and not (check and stopped):
+                        line, buf = buf.split(b"\n", 1); put(line.decode("utf-8", "replace") + "\n", check)
+                if check and p.poll() is not None and until > time.monotonic() + drain:
+                    until = time.monotonic() + drain          # the command exited: drain briefly, never wait on escaped holders
+            if buf: put(buf.decode("utf-8", "replace"), False)
+            return False
+        eof = pump(deadline, True)
+        if not eof and not stopped and p.poll() is None:
+            first = "TIMEOUT after %ds" % timeout; say("   " + first); _stop(p, grace)
+        if not eof: pump(time.monotonic() + drain, False)     # what is left after a stop, briefly, unjudged
+    sel.close(); p.stdout.close()
+    try: return p.wait(timeout=grace + 5), first
+    except subprocess.TimeoutExpired:
+        _stop(p, grace); return p.wait(), first or "TIMEOUT (did not exit)"
 
 def _stop(p, grace):
     for sig in (signal.SIGTERM, signal.SIGKILL):
@@ -372,12 +393,33 @@ def qa_norm(name): return QA_WS.sub(" ", name).strip()
 
 def qa_names(raw):
     """QA rev 3 (finding 3): exact names. Whitespace-normalised; the k-th repeat of a name (k >= 2) is '<name> #k', so every
-    name is unique and a required name matches exactly one test (real suites repeat checks such as `no JavaScript errors`)."""
+    name is unique and a required name matches exactly one test (real suites repeat checks such as `no JavaScript errors`).
+    Rev 4: if that ever collides with a test literally named '<name> #k', the names are ambiguous (caller fails the suite)."""
     seen, out = {}, []
     for r in raw:
         n = qa_norm(r); seen[n] = seen.get(n, 0) + 1
         out.append(n if seen[n] == 1 else "%s #%d" % (n, seen[n]))
     return out
+
+NODE_RESULT = re.compile(r"^(\s*)(not )?ok \d+ - (.*)$")
+def node_results(text):
+    """Rev 4 (review 7664702483): node TAP results split into tests and suite wrappers. Each result's YAML block names its
+    type ('test' or 'suite'); a result without exactly one type is unclassified. -> (tests, suites, unclassified, failed)"""
+    lines, tests, suites, unknown, failed = text.split("\n"), [], [], 0, []
+    for i, l in enumerate(lines):
+        m = NODE_RESULT.match(l)
+        if not m: continue
+        ind, kind = len(m.group(1)), []
+        if i + 1 < len(lines) and lines[i + 1].strip() == "---" and len(lines[i + 1]) - len(lines[i + 1].lstrip()) == ind + 2:
+            for y in lines[i + 2:]:
+                if y.strip() == "...": break
+                t = re.fullmatch(r"\s*type: '(test|suite)'", y)
+                if t: kind.append(t.group(1))
+        if m.group(2): failed.append(m.group(3))
+        if kind == ["test"]: tests.append(m.group(3))
+        elif kind == ["suite"]: suites.append(m.group(3))
+        else: unknown += 1
+    return tests, suites, unknown, failed
 
 def _one(text, rx):
     v = [int(x) for x in re.findall(rx, text, re.M)]
@@ -392,11 +434,13 @@ def qa_judge(suite, rc, text, first, man):
         for x in ("tests", "suites", "pass", "skipped", "todo"):
             if k[x] is None: why.append("not exactly one `# %s` summary" % x)
         if k["skipped"] not in (0, None) or k["todo"] not in (0, None): why.append("skipped %s, todo %s" % (k["skipped"], k["todo"]))
-        passes, fails = NODE_OK.findall(text), NODE_NOT_OK.findall(text)
+        passes, suites, unknown, fails = node_results(text)          # names come from TESTS only, never suite wrappers
         if NODE_DIRECTIVE.search(text): why.append("a SKIP or TODO directive")
+        if unknown: why.append("%d result(s) without a test/suite type" % unknown)
         if None not in (k["tests"], k["suites"], k["pass"]):
             if k["pass"] != k["tests"]: why.append("`# pass` %d != `# tests` %d" % (k["pass"], k["tests"]))
-            if len(passes) != k["tests"] + k["suites"]: why.append("%d ok lines, summary says %d" % (len(passes), k["tests"] + k["suites"]))
+            if len(passes) != k["tests"] or len(suites) != k["suites"]:
+                why.append("%d tests + %d suites, summary says %d + %d" % (len(passes), len(suites), k["tests"], k["suites"]))
     else:
         why = judge_totals(rc, text, first, QA_TOTALS.get(suite, 1))
         passes, fails = PASS_LINE.findall(text), FAIL_LINE.findall(text)
@@ -406,6 +450,7 @@ def qa_judge(suite, rc, text, first, man):
         if re.search(r"^Traceback \(most recent call last\)", text, re.M) and "a traceback" not in why: why.append("a traceback")
     if fails and "a FAIL line" not in why: why.append("a FAIL line")
     names = qa_names(passes)
+    if len(set(names)) != len(names): why.append("ambiguous test names")
     if len(names) < man["min_pass"]: why.append("%d passing, manifest requires %d" % (len(names), man["min_pass"]))
     have = set(names)
     missing = [r for r in man["require"] if qa_norm(r) not in have]
@@ -511,6 +556,15 @@ def git_env(gitdir, tree):
 # nonce) and judges them; logs/qa-summary.json (sandbox-writable) must agree exactly, or the run is a FAIL.
 QA_REC = "QAREC"
 
+def no_dump():
+    """Rev 4 (review 7664702483): the runner makes itself non-dumpable before any suite starts. Processes of the same
+    user then cannot ptrace it, read or write its memory (/proc/<pid>/mem, process_vm_writev) or open its descriptors
+    (/proc/<pid>/fd becomes root-owned), whatever the kernel's Yama setting. Suites inherit no descriptor of the record
+    file (Popen close_fds; stdout is a pipe). Children are dumpable again after exec, which does not affect the runner."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.prctl(4, 0, 0, 0, 0) != 0: raise Stop(EXIT_ERR, "could not make the runner non-dumpable")    # PR_SET_DUMPABLE
+    if libc.prctl(3, 0, 0, 0, 0) != 0: raise Stop(EXIT_ERR, "runner is still dumpable")                    # PR_GET_DUMPABLE
+
 def qa_emit(kind, nonce, body):
     sys.stdout.write("%s %s %s\n" % (QA_REC, kind, base64.b64encode(json.dumps(dict(body, nonce=nonce), sort_keys=True,
                      separators=(",", ":")).encode()).decode())); sys.stdout.flush()
@@ -519,6 +573,7 @@ def mode_qa(a):
     bad = [k for k in QA_FORBID if k in os.environ]
     if bad: raise Stop(EXIT_ERR, "test-shortening switches set in the environment: " + ", ".join(bad))
     check_toolchain()
+    no_dump()
     nonce = secrets.token_hex(16)
     with open(a.request) as f: req = json.load(f)
     rv = a.rv

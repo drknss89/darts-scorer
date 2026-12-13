@@ -115,6 +115,34 @@ Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.p
 - `integration_qa.sh` in the real C1.1 sandbox: **9/9**. That includes Q-D (an internally consistent forged PASS summary against a FAIL record gives FAIL) and Q-H (a test process can't append to or truncate the runner record).
 - C1.1 `integration_ci_run.sh`: 28 PASS plus the same environment-only L. C1.1 `run_all.sh`: functional suites OK, with the same three pinned-hash checks (blocker c).
 
+## Revision 4 (after review 7664702483)
+
+1. **Process and descriptor isolation, not just the file path.**
+   - `no_dump()`: before any suite starts, the runner calls `prctl(PR_SET_DUMPABLE, 0)` and checks it took effect. Same-user processes then cannot `ptrace` it, use `process_vm_readv`/`writev` on it, or open `/proc/<pid>/mem`, `/environ` or `/fd/*`, whatever the kernel's Yama setting.
+   - Suites inherit no descriptor of the record file: Popen closes other fds, and stdout is a pipe.
+   - Integration Q-H runs a hostile Python test as the sandbox user. It finds the runner, then tries to append to and truncate the record via `/proc/<pid>/fd/1`, list its fds, open `mem` and `environ`, `PTRACE_ATTACH` and `process_vm_writev`, and looks for an inherited fd. All are refused, and the record has exactly head/step/end.
+   - **Control run:** with `no_dump()` disabled, the same test listed the runner's fds and opened its memory, and `PTRACE_ATTACH` froze the run. So the protection is real, not vacuous.
+   - **Trust scope, printed in every report:** the runner's record plus the harness and reviewer suites as reviewed. Hostile code *in* the harness is out of scope.
+2. **Git mirror.**
+   - Verified on a full clone: `git clone --mirror` keeps `refs/remotes/origin/*`. Both old commits the suites read (`0d1af8f` for compat/phase2 and `a4a47b2` for forfeit) resolve, and `git show <c>:index.html` works.
+   - The mirror's `HEAD` is trusted `main`, not the candidate. No harness test reads `HEAD` (checked: only `rev-parse --show-toplevel`, which returns the QA tree, and `git show <fixed sha>:<path>`).
+   - If either commit ever became unreachable (branch deleted), those suites fail loudly. They never fall back to the candidate.
+3. **Node tests vs suite wrappers.**
+   - Each TAP result is classified by its YAML `type: 'test'|'suite'`. Names, `min_pass` and required names come from **tests only**, so a suite wrapper can never satisfy a manifest name.
+   - Results without exactly one type fail. Counts must equal `# tests` and `# suites`.
+   - Checked on the recorded real run: 50 tests in 2 suites, no reasons. All 9 recorded PASS-line suites still judge clean.
+4. **Repeat-suffix collision.** If a generated `<name> #k` collides with a test literally named that, the suite fails as "ambiguous test names".
+5. **Per-suite limit enforced by the clock.**
+   - `stream()` now reads with `select` against a monotonic deadline, so a silent or hung command (including one stuck mid-line) is stopped at the limit.
+   - Once the command itself has exited, output is drained for at most 10 s. A process that escaped the group and still holds the pipe cannot keep the step open.
+   - Tests cover a silent child, a partial line then a hang, an escaped `setsid` holder, a fail-line stop and full output retention.
+6. **Accepted:** the kill switch's zero writes is an explicit deviation. Cancelled-run reports are best effort.
+
+**Evidence (revision 4):**
+- `test_qa_tools.py`: **97/97**. One is skipped as root (the dumpable check is bypassed by root); Q-H covers it as the sandbox user.
+- `integration_qa.sh`: **9/9**, with Q-H extended.
+- C1.1: `integration_ci_run.sh` 28 PASS plus the environment-only L; `run_all.sh` functional OK, with the same three pinned-hash checks.
+
 **Remaining blockers before activation:**
 - `targets.json` `i4_test_sha` and `binaries`. Proposed values are in `.github/ci-tests/BINARIES-PROPOSED.md`: the emulator jar matches the upstream checksum, while Chromium needs a provenance decision.
 - The three C1.1 reference hashes.

@@ -131,8 +131,10 @@ def report(cls, req, steps=None, result=None, why=None):
             for x in s["why"]: L.append("- `%s`: `%s`" % (s["suite"], x.replace("`", "'")))
             for x in s["fails"]: L.append("- `%s` failed: `%s`" % (s["suite"], x))
             for x in s["missing"]: L.append("- `%s` missing required: `%s`" % (s["suite"], x))
-    L += ["", "Scope: no candidate-authored script ran; the candidate's app ran only inside the browser. A browser exploit, or an app "
-              "written to deceive its tests, is outside what a test run can rule out (code review covers that)."]
+    L += ["", "Scope: no candidate-authored script ran; the candidate's app ran only inside the browser. The verdict is the runner's own "
+              "record (non-dumpable process, root-only output file); it trusts the harness and reviewer suites named above as reviewed, "
+              "not hostile code in them. A browser exploit, or an app written to deceive its tests, is outside what a test run can rule "
+              "out (code review covers that)."]
     L += ["", "A green workflow alone is not approval: the reviewer checks this report against the evidence artifact."]
     text = "\n".join(L) + "\n"
     if len(text) > MAX_REPORT: text = text[:MAX_REPORT - 40] + "\n(report truncated)\n"

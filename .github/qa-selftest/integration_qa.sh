@@ -101,18 +101,39 @@ $RUN offline qa4 300 -- /usr/bin/env FF_ONLY=again "${QA[@]}" > /dev/null; rc=$?
 
 # Q-H: a test process tries to add a record line to the runner's root-only stdout file (via /proc) and to rewrite it
 rm -rf $W/qa-tree $W/logs $W/hx; cp -a $T/hx $W/hx; chown -R darts-test:darts-test $W/hx
-cat > $W/hx/tests/forge.sh <<'EOF2'
-for d in /proc/[0-9]*; do
-  if grep -qa emulator_runner "$d/cmdline" 2>/dev/null; then
-    echo "QAREC end AAAAforged" >> "$d/fd/1" 2>/dev/null && echo "FORGE-APPENDED"; true > "$d/fd/1" 2>/dev/null && echo "FORGE-TRUNCATED"
-  fi
-done
-echo "FF PASS honest check"; echo "TOTAL 1/1 PASS"
+cat > $W/hx/tests/forge.py <<'EOF2'
+# a hostile same-user test process (rev 4): every way to reach the runner's record or memory
+import ctypes, os
+libc = ctypes.CDLL(None, use_errno=True)
+for fd in os.listdir("/proc/self/fd"):
+    try:
+        if "darts-ci" in os.readlink("/proc/self/fd/" + fd): print("FORGE-INHERITED-FD", flush=True)
+    except OSError: pass
+for d in os.listdir("/proc"):
+    if not d.isdigit(): continue
+    try: cmd = open("/proc/%s/cmdline" % d, "rb").read()
+    except OSError: continue
+    if b"emulator_runner" not in cmd: continue
+    print("found runner", flush=True)
+    for what, fn in (("APPENDED", lambda: open("/proc/%s/fd/1" % d, "a").write("QAREC end AAAAforged\n")),
+                     ("TRUNCATED", lambda: open("/proc/%s/fd/1" % d, "w").close()),
+                     ("FD-LISTED", lambda: os.listdir("/proc/%s/fd" % d)),
+                     ("MEM-OPENED", lambda: open("/proc/%s/mem" % d, "r+b").close()),
+                     ("ENVIRON-READ", lambda: open("/proc/%s/environ" % d, "rb").read())):
+        try: fn(); print("FORGE-" + what, flush=True)
+        except OSError: pass
+    if libc.ptrace(16, int(d), None, None) == 0: print("FORGE-PTRACE-ATTACHED", flush=True)      # PTRACE_ATTACH
+    iov = (ctypes.c_char * 4)(*b"xxxx")
+    class IOV(ctypes.Structure): _fields_ = [("b", ctypes.c_void_p), ("n", ctypes.c_size_t)]
+    l = IOV(ctypes.cast(iov, ctypes.c_void_p), 4); r = IOV(0x400000, 4)
+    if libc.process_vm_writev(int(d), ctypes.byref(l), 1, ctypes.byref(r), 1, 0) > 0: print("FORGE-VM-WRITTEN", flush=True)
+print("FF PASS honest check"); print("TOTAL 1/1 PASS")
 EOF2
-echo '{"scripts":{"forfeit":"sh forge.sh"}}' > $W/hx/tests/package.json; chown -R darts-test:darts-test $W/hx
+echo '{"scripts":{"forfeit":"python3 -I forge.py"}}' > $W/hx/tests/package.json; chown -R darts-test:darts-test $W/hx
 $RUN offline qa6 300 -- "${QA[@]}" > /dev/null; rc=$?
-[ $rc = 0 ] && ! grep -q "AAAAforged" $S/qa6.out && ! grep -q "FORGE-" $W/logs/qa-forfeit.log && grep -q "^QAREC head " $S/qa6.out \
-  && [ "$(grep -c "^QAREC " $S/qa6.out)" = 3 ] && ok "Q-H test process cannot append to or truncate the runner record (root-only qa.out)" || bad "Q-H ($rc)"
+[ $rc = 0 ] && ! grep -q "AAAAforged" $S/qa6.out && ! grep -q "FORGE-" $W/logs/qa-forfeit.log && grep -q "^found runner" $W/logs/qa-forfeit.log \
+  && grep -q "^QAREC head " $S/qa6.out \
+  && [ "$(grep -c "^QAREC " $S/qa6.out)" = 3 ] && ok "Q-H same-user test process finds the runner but cannot append/truncate its record, list its fds, open its mem/environ, ptrace or process_vm_writev it; no inherited fd" || bad "Q-H ($rc)"
 
 # Q-F: a symlink among the allowlisted candidate files is refused before anything runs
 rm -rf $W/qa-tree $W/logs; ln -s /etc/shadow $W/r0/app.js; chown -h darts-test:darts-test $W/r0/app.js
