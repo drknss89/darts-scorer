@@ -6,8 +6,10 @@
 # the candidate is fetched by exact SHA and every file the integration executes or copies is sha256-pinned below.
 set -euo pipefail
 CAND=b5f92918beab186b27648e1c48a59b220d9574f5        # PR #40 head under acceptance
+MODE=${1:-}                                          # rev 9: --full or --diagnostic (preflight only), nothing else
 abort() { echo "ABORT: $*"; exit 3; }
 [ "$(id -u)" = 0 ] || abort "must run as root (sudo)"
+case "$MODE" in --full|--diagnostic) ;; *) abort "mode must be --full or --diagnostic";; esac
 GITENV=(env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0)
 
 W=/opt/acc-p2; rm -rf "$W"; mkdir -p "$W"; cd "$W"
@@ -45,7 +47,7 @@ sha256sum -c --strict --quiet SHA256SUMS || abort "pinned digest mismatch"
   || abort ".github/ci file set differs from the pinned list"
 echo "pinned inputs verified: $(wc -l < SHA256SUMS) files"
 # the in-namespace preflight (pure Python, unit-tested by test_phase2_mounts.py), digest enforced before use
-PREFLIGHT_SHA256=b9f2c4bc3931a2a78dfaa2345383ce211225c641dad31361f81251d9ecb32506
+PREFLIGHT_SHA256=ffccc49c77073ae4bfe25a91d344faa95fd232be33bf0f014c1ca3141a4d7a14
 install -m 644 "$(dirname "$(readlink -f "$0")")/phase2_preflight.py" "$W/phase2_preflight.py"
 echo "$PREFLIGHT_SHA256  $W/phase2_preflight.py" | sha256sum -c --strict --quiet || abort "phase2_preflight.py digest"
 chown -R root:root "$W"; chmod -R go-w "$W"
@@ -53,6 +55,7 @@ chown -R root:root "$W"; chmod -R go-w "$W"
 echo "== boundary evidence before isolation (counts only)"
 echo "credential-like environment variable names in this step: $(env | cut -d= -f1 | grep -ciE 'token|secret|key|pass|cred' || true) (none are passed on)"
 
+if [ "$MODE" = --diagnostic ]; then touch "$W/DIAGNOSTIC"; echo "== scope: DIAGNOSTIC (preflight only)"; else echo "== scope: FULL"; fi
 echo "== phase 2 (root; own net + mount + pid namespaces, /proc remounted; runner state hidden)"
 set +e
 unshare --net --mount --pid --fork --propagation private -- \
@@ -67,12 +70,17 @@ unshare --net --mount --pid --fork --propagation private -- \
   done
   chmod 1777 /tmp; chmod 700 /root
   /usr/bin/python3 -I "$W/phase2_preflight.py" </dev/null || { echo "ABORT: preflight"; exit 4; }
+  if [ -e "$W/DIAGNOSTIC" ]; then echo "diagnostic scope: preflight only, integration not started"; exit 0; fi
   cd "$W/cand" && bash .github/qa-selftest/integration_qa.sh
 ' </dev/null > "$W/integration.log" 2>&1
 p2=$?
 set -e
 cat "$W/integration.log"
 grep -q "^PREFLIGHT OK phase2" "$W/integration.log" || abort "phase 2 preflight (exit $p2)"
+if [ "$MODE" = --diagnostic ]; then
+  grep -q "integration QA" "$W/integration.log" && abort "diagnostic scope but integration output present"
+  echo "PHASE 2 DIAGNOSTIC: preflight OK; integration NOT run (diagnostic scope, never a pass)"; exit 2
+fi
 echo "== result: integration exit=$p2"
 [ "$p2" = 0 ] && grep -q "^integration QA: all PASS" "$W/integration.log" && { echo "PHASE 2: integration exit 0, all PASS"; exit 0; }
 echo "PHASE 2: integration exit $p2"; exit 1

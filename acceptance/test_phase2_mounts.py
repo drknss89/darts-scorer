@@ -63,32 +63,42 @@ class Mounts(unittest.TestCase):
     def test_fuse_and_network_rejected(self):
         self.assertTrue(run([m(5, 1, "/data", "fuse.rclone")])[2]); self.assertTrue(run([m(5, 1, "/net", "nfs4")])[2])
 
-class Describe(unittest.TestCase):          # rev 8, F13: no raw path text reaches the log
+class Describe(unittest.TestCase):          # rev 9, F13: predeclared strings + integers only, bounded
     REG = 0o100644
     def check(self, line, *absent):
-        self.assertRegex(line, P.MATCH_LINE); self.assertNotIn("\n", line); self.assertNotIn("\r", line)
+        self.assertRegex(line, P.MATCH_LINE); self.assertLessEqual(len(line), P.MAX_LINE)
+        self.assertNotIn("\n", line); self.assertNotIn("\r", line); self.assertNotIn("chain", line)
         for x in absent: self.assertNotIn(x, line)
-    def test_known_class(self):
-        line = P.describe("name", "/opt/x/.docker", 0o040755, 0, 4096)
-        self.check(line); self.assertIn("top=opt class=.docker depth=3 type=dir uid=0 size=4096 chain=", line)
-        import hashlib
-        self.assertTrue(line.endswith(hashlib.sha256(b"/opt/x/.docker").hexdigest()[:16]))
-        self.assertTrue(line.split("chain=")[1].startswith(hashlib.sha256(b"/opt").hexdigest()[:16]))
+    def test_known_area_and_class(self):
+        line = P.describe("name", "/opt/hostedtoolcache/x/y/.docker", 0o040755, 0, 4096)
+        self.check(line, "/x", "y/"); self.assertTrue(line.endswith(
+            "area=/opt/hostedtoolcache class=.docker depth=5 type=dir uid=0 size=4096 known=none"))
+    def test_known_candidate_id(self):
+        self.check(P.describe("name", "/etc/skel/.docker", 0o040755, 0, 4096)); self.assertIn("known=skel-docker",
+                   P.describe("name", "/etc/skel/.docker", 0o040755, 0, 4096))
+    def test_unlisted_component_never_printed(self):   # /opt/<anything> not predeclared -> area=/opt, never its name
+        self.check(P.describe("name", "/opt/acme-secret-tool/.netrc", self.REG, 0, 1), "acme", "secret")
     def test_hostile_newline_and_workflow_command(self):
         p = "/var/tmp/a\n::add-mask::x\n::set-env name=X::y\r\x1b[31m/.netrc"
-        self.check(P.describe("name", p, self.REG, 0, 1), "::", "add-mask", "set-env", "\x1b", "tmp/a")
+        self.check(P.describe("name", p, self.REG, 0, 1), "::", "add-mask", "set-env", "\x1b", "/a")
     def test_secret_like_components(self):
-        p = "/home/runner/ghp_AAAABBBBCCCCDDDDEEEE/.credentials-ghp_FFFF"
-        line = P.describe("name", p, self.REG, 1001, 9)
-        self.check(line, "ghp_", "runner"); self.assertIn("class=.credentials* ", line)
+        line = P.describe("name", "/home/runner/ghp_AAAABBBBCCCCDDDDEEEE/.credentials-ghp_FFFF", self.REG, 1001, 9)
+        self.check(line, "ghp_", "runner"); self.assertIn("area=other class=.credentials* ", line)
     def test_unknown_top_and_socket_name(self):
         line = P.describe("socket", "/weird dir/evil\nname.sock", 0o140777, 0, 0)
-        self.check(line, "weird", "evil", "sock "); self.assertIn("top=other class=socket", line)
+        self.check(line, "weird", "evil", "sock "); self.assertIn("area=other class=socket", line)
     def test_non_utf8_path(self):
         self.check(P.describe("name", "/usr/\udcff\udcfe/.netrc", self.REG, 0, 0), "\udcff")
+    def test_deep_path_capped(self):
+        line = P.describe("name", "/usr/share/" + "d/" * 500 + ".netrc", self.REG, 4294967295, 10 ** 15)
+        self.check(line); self.assertIn("depth=32+ ", line); self.assertIn("area=/usr/share ", line)
+    def test_area_is_whole_component(self):            # /optx is not /opt; /usr/local-evil is not /usr/local
+        self.assertIn("area=other ", P.describe("name", "/optx/.netrc", self.REG, 0, 0))
+        self.assertIn("area=/usr ", P.describe("name", "/usr/local-evil/.netrc", self.REG, 0, 0))
     def test_refusal_kept(self):          # describing never replaces the refusal: main() still calls fail() afterwards
         src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "phase2_preflight.py")).read()
         self.assertLess(src.index("print(describe(kind, pth, st.st_mode"), src.index('if creds: fail("%d credential-named'))
+        self.assertNotIn("hashlib", src)
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

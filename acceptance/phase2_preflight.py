@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """PR #40 acceptance phase 2: preflight INSIDE the test namespaces (root; own net + mount + pid namespaces).
 Run by run_phase2.sh after it verified this file's sha256. Exit 0 only if every check passes; prints counts and mount
-types, and (rev 8) a fixed-vocabulary description of any refused entry: top-level dir class, name class, depth, type,
-uid, size and a sha256 chain of its ancestors; never raw path text or file contents. `classify` is pure and unit-tested (test_phase2_mounts.py).
+types, and (rev 9) a description of any refused entry from predeclared strings and integers only (area, name class,
+capped depth, type, uid, size, known-candidate ID); never raw path text, path hashes or file contents. `classify` is pure and unit-tested (test_phase2_mounts.py).
 
 Mount rule (review 7667900970): a mount is acceptable only if
   * it is VISIBLE at its mount point (the kernel's mnt_id of the opened path, from /proc/self/fdinfo) and allowlisted:
@@ -14,7 +14,7 @@ Mount ids are never compared for ordering. A mount whose visibility can't be est
 rev 6 (first hosted run 49136262285 failed closed here): the hosted image has a WRITABLE /boot (ext4) + /boot/efi
 (vfat), now covered by an empty tmpfs like the other dirs; and the host /proc carried binfmt_misc (autofs +
 binfmt_misc) submounts, which run_phase2.sh now detaches with the old /proc before mounting a fresh one."""
-import hashlib, os, re, socket, stat, sys
+import os, re, socket, stat, sys
 
 HIDE = ("/home", "/mnt", "/run", "/root", "/tmp", "/srv", "/media", "/etc/sudoers.d", "/boot")   # /boot: rev 6
 VIRT = {"proc", "sysfs", "cgroup", "cgroup2", "devtmpfs", "devpts", "mqueue", "securityfs", "debugfs", "tracefs", "bpf",
@@ -23,30 +23,39 @@ EXACT_CRED = {".runner", ".netrc", "hosts.yml", ".git-credentials", ".docker", "
 
 def fail(m): sys.exit("PREFLIGHT FAIL: " + m)
 
-# rev 8 (F13): a refused entry is described with a fixed vocabulary only, never with raw path text, so nothing from
-# the file system can reach the public log (no secret-like names, no newlines/workflow commands). The path is shown as
-# a chain of 16-hex sha256 prefixes of every ancestor (/a, /a/b, ...), so a candidate path can be confirmed offline.
-TOPS = {"bin", "boot", "etc", "home", "imagegeneration", "lib", "lib64", "media", "mnt", "opt", "root", "run", "sbin",
-        "snap", "srv", "tmp", "usr", "var"}
+# rev 9 (F13 follow-up, review 7676582838): a refused entry is described ONLY with predeclared strings and integers.
+# No raw path text and no hashes of path components (unsalted hashes allow dictionary guesses). `area` is the longest
+# predeclared public runner-image directory that contains the entry (else the top-level class), `known` is the ID of
+# a predeclared candidate path (else none). Contents are never opened; the refusal that follows is unchanged.
+AREAS = ("/bin", "/boot", "/etc", "/etc/docker", "/etc/skel", "/imagegeneration", "/lib", "/opt", "/opt/acc-p2",
+         "/opt/actionarchivecache", "/opt/az", "/opt/google", "/opt/hostedtoolcache", "/opt/microsoft", "/opt/mssql-tools",
+         "/opt/pipx", "/opt/pipx_bin", "/opt/post-generation", "/opt/R", "/opt/runner", "/opt/runner-cache", "/opt/vcpkg",
+         "/sbin", "/snap", "/srv", "/usr", "/usr/include", "/usr/lib", "/usr/lib/python3", "/usr/libexec", "/usr/local",
+         "/usr/local/bin", "/usr/local/lib", "/usr/local/share", "/usr/share", "/usr/share/doc", "/usr/src", "/var",
+         "/var/cache", "/var/lib", "/var/lib/docker", "/var/log", "/var/tmp")
+KNOWN = {"/etc/skel/.docker": "skel-docker", "/etc/skel/.netrc": "skel-netrc", "/opt/runner/.runner": "opt-runner",
+         "/opt/runner-cache/.runner": "runner-cache"}
 TYPES = {stat.S_IFDIR: "dir", stat.S_IFREG: "file", stat.S_IFLNK: "link", stat.S_IFSOCK: "socket"}
-MATCH_LINE = re.compile(r"\APREFLIGHT MATCH (name|socket) top=[a-z0-9]+ class=[a-z0-9.*-]+ depth=\d+ type=[a-z]+ "
-                        r"uid=\d+ size=\d+ chain=[0-9a-f]{16}(,[0-9a-f]{16})*\Z")
+DEPTH_CAP = 32
+MATCH_LINE = re.compile(r"\APREFLIGHT MATCH (name|socket) area=(other|/[A-Za-z0-9_/-]+) class=[a-z0-9.*-]+ "
+                        r"depth=\d{1,2}\+? type=[a-z]+ uid=\d{1,10} size=\d{1,20} known=[a-z-]+\Z")
+MAX_LINE = 200
 
 def describe(kind, path, mode, uid, size):
-    """One line from a fixed vocabulary + integers + hex only."""
+    """One bounded line from predeclared strings + integers only."""
     parts = [x for x in path.split("/") if x]
-    top = parts[0] if parts and parts[0] in TOPS else "other"
+    norm = "/" + "/".join(parts)
+    area = max((a for a in AREAS if norm == a or norm.startswith(a + "/")), key=len, default="other")
     name = parts[-1] if parts else ""
     if kind == "socket": cls = "socket"
     elif name in EXACT_CRED: cls = name
     elif name.startswith(".credentials"): cls = ".credentials*"
     else: cls = "other"
-    chain = ",".join(hashlib.sha256(("/" + "/".join(parts[:i])).encode("utf-8", "surrogateescape")).hexdigest()[:16]
-                     for i in range(1, len(parts) + 1))
-    line = "PREFLIGHT MATCH %s top=%s class=%s depth=%d type=%s uid=%d size=%d chain=%s" % (
-        "socket" if kind == "socket" else "name", top, cls, len(parts), TYPES.get(stat.S_IFMT(mode), "other"),
-        int(uid), int(size), chain or "0" * 16)
-    if not MATCH_LINE.match(line): return "PREFLIGHT MATCH unrepresentable"
+    depth = "%d" % len(parts) if len(parts) <= DEPTH_CAP else "%d+" % DEPTH_CAP
+    line = "PREFLIGHT MATCH %s area=%s class=%s depth=%s type=%s uid=%d size=%d known=%s" % (
+        "socket" if kind == "socket" else "name", area, cls, depth, TYPES.get(stat.S_IFMT(mode), "other"),
+        int(uid), int(size), KNOWN.get(norm, "none"))
+    if len(line) > MAX_LINE or not MATCH_LINE.match(line): return "PREFLIGHT MATCH unrepresentable"
     return line
 
 def under(mp, d): return mp == d or mp.startswith(d.rstrip("/") + "/")
@@ -145,7 +154,7 @@ def main():
                 if stat.S_ISSOCK(os.lstat(os.path.join(d, n)).st_mode): socks += 1; hits.append(("socket", os.path.join(d, n)))
             except FileNotFoundError: pass
     # rev 7/8 (run 49137261163 failed closed: "1 credential-named file(s) visible"): describe each refused entry with
-    # metadata only (lstat; contents are never opened), through describe() (F13: no raw path text).
+    # metadata only (lstat; contents are never opened), through describe() (F13: predeclared strings and integers only).
     for kind, pth in hits[:20]:
         try: st = os.lstat(pth); print(describe(kind, pth, st.st_mode, st.st_uid, st.st_size), flush=True)
         except OSError: print(describe(kind, pth, 0, 0, 0), flush=True)
