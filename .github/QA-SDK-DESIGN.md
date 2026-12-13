@@ -1,10 +1,11 @@
-# QA runner r3: browser suites offline (design rev 2 for review; NOT implemented)
+# QA runner r3: browser suites offline (design rev 3 for review; NOT implemented)
 
 Status: design only. Nothing here is built or merged. Implementation starts only after ChatGPT's review and the
 owner's explicit approval; the merge, the activation and every run keep their separate owner gates.
 
 - rev 1: `f572eea`.
 - rev 2: answers review 7682555047, items (1) to (7). Each answer is marked **[Rn]**.
+- rev 3: answers review 7682680293. Each answer is marked **[C]**.
 
 ## 1. Problem (evidence)
 Q5a run `49172837148` (main `a4772e9`, request `31c7514`): `rules` 54/54 PASS, all nine browser suites FAIL.
@@ -52,47 +53,71 @@ Q5a run `49172837148` (main `a4772e9`, request `31c7514`): `rules` 54/54 PASS, a
   through two environment variables that the wrapper validates (section 5). The candidate never runs code outside
   the browser, so it can't influence either.
 
-## 4. SDK server [R1]
-- **Bytes:** served from memory, loaded once at start from the verified files (section 6) and re-hashed against the
-  pins at that moment. Requests cause no file system access at all.
-- **Accepted:** exactly `GET` or `HEAD` with:
-  - a request target that byte-for-byte equals one of the three paths (no query, no fragment, no percent-encoding,
-    no `..`, no `//`, case-sensitive);
-  - exactly one `Host` header equal to `www.gstatic.com` or `www.gstatic.com:443`.
-- **Everything else is refused:** other methods (405), other targets (404), missing, duplicate or other Host (400),
-  absolute-form or CONNECT targets (400), `Transfer-Encoding` or a request body (400). Every refusal is counted.
-- **Bounds:**
-  - request line ≤ 4096 bytes, ≤ 32 headers, header block ≤ 16 KiB;
-  - socket timeout 10 s; at most 16 concurrent connections (a semaphore; extra connections are closed);
-  - TLS 1.2+ only.
-- **Bind:** `127.0.0.1` only, on an ephemeral port.
-- **Evidence:** the served and refused counts are added to the runner record and the summary. They are diagnostic
-  only; the verdict still comes from the suites and manifests.
+## 4. SDK server [R1] [C]
+- **Bytes:** served from a trusted **in-memory snapshot** (section 6): loaded once at start and re-hashed against the
+  pins **before any harness process starts**. Requests cause no file system access at all.
+- **No generic HTTP library parses the request:**
+  - The accept loop acquires a semaphore of 16 **before** the TLS handshake; a 17th connection is closed at once and
+    counted.
+  - Each connection gets **one total deadline of 10 s from accept**, covering the TLS handshake (done explicitly with
+    `do_handshake_on_connect=False`) and the whole request head. Remaining time is re-checked before every read.
+- **The raw request head is read first**, before any normalization:
+  - It is at most 16 KiB up to the first `CRLFCRLF`, and the request line is at most 4096 bytes.
+  - It is split on `CRLF` only (a bare `LF` or `CR` gives `malformed`), with at most 32 header lines.
+- **The checks then work on those raw bytes:**
+  - The request line must be exactly `METHOD SP TARGET SP HTTP/1.1`, with `METHOD` one of `GET` or `HEAD`.
+  - `TARGET` must byte-for-byte equal one of the three paths. Nothing is decoded or normalized, so `//`, `%2e`, `..`,
+    `?`, `#`, case differences and absolute form all fail the exact match.
+  - Exactly one `Host:` header, after case-insensitive name matching and ASCII whitespace trimming of the value, must be
+    `www.gstatic.com` or `www.gstatic.com:443`.
+  - There must be no `Content-Length` other than `0`, no `Transfer-Encoding`, and no `Expect`.
+- **Responses:** fixed headers only, and the connection is closed after one response (no keep-alive or pipelining).
+- **Counters, all diagnostic and never part of the verdict:**
+  - `served`;
+  - `refused`, by reason: `method`, `target`, `host`, `framing` (body, TE or Expect), `oversize`, `timeout`,
+    `tls_failed`, `malformed` (bad line endings, a bad request line, too many headers, a non-ASCII head) and
+    `over_capacity`.
+- **Bind:** `127.0.0.1` only, on an ephemeral port; TLS 1.2+.
 
-## 5. Browser wrapper [R2]
+## 5. Browser wrapper [R2] [C]
 - `/usr/lib/darts-ci/chrome-offline` is installed with the other trusted tools and covered by `trusted_path.py` and
   the root execution closure. `CHROME` points to it.
-- It execs **one fixed absolute path**: the pinned Chromium already installed by the `binaries` step, which checks
-  the Chromium sha256 pins in `targets.json`.
-- **It refuses to start (exit 64, with a message) if:**
-  - any harness argument begins with one of `--proxy`, `--no-proxy-server`, `--host-resolver-rules`, `--host-rules`,
-    `--ignore-certificate-errors`, `--ignore-ssl-errors`, `--allow-insecure-localhost`, `--disable-web-security`,
-    `--user-agent` or `--remote-debugging-port`, or is `--load-extension` / `--disable-extensions-except`;
-  - `QA_SDK_PORT` is not a canonical decimal 1024-65535 (no sign, no leading zero);
-  - `QA_SDK_SPKI` is not exactly 44 characters of standard base64 that decode to 32 bytes.
+- It execs **one fixed absolute path**: the pinned Chromium already installed and sha256-checked by the `binaries`
+  step.
+- **Argument check:**
+  - Every argument is examined. Chromium on POSIX accepts the switch prefixes `--` and `-`, and a value only as
+    `name=value`. So each argument that starts with `-` is normalized by removing one or two leading `-` and cutting at
+    the first `=`.
+  - The wrapper refuses (exit 64) if the normalized name is one of `proxy-server`, `proxy-pac-url`,
+    `proxy-auto-detect`, `proxy-bypass-list`, `no-proxy-server`, `host-resolver-rules`, `host-rules`,
+    `ignore-certificate-errors`, `ignore-certificate-errors-spki-list`, `ignore-ssl-errors`, `allow-insecure-localhost`,
+    `disable-web-security`, `user-agent`, `remote-debugging-port`, `remote-debugging-address`, `load-extension` or
+    `disable-extensions-except`, with or without a value (so a split form is refused by its name).
+  - It also refuses a bare `--` (end-of-switches marker) and any argument containing a newline or NUL.
+- **Allowed:** everything else Playwright passes. Recorded locally with Playwright 1.63, these are the `--disable-*`
+  and `--enable-features=…` sets, `--headless`, `--no-sandbox`, `--user-data-dir=…`, `--remote-debugging-pipe` and
+  `--no-startup-window`. The hosted run records the **actual argument list** it received (pinned Playwright 1.59) in
+  the runner record, so the reviewer sees exactly what Chromium got.
+- **Strict values:**
+  - `QA_SDK_PORT` must match `^[1-9][0-9]{3,4}$` and be ≤ 65535.
+  - `QA_SDK_SPKI` must be exactly 44 characters and must **round-trip canonically**:
+    `base64.b64encode(base64.b64decode(v, validate=True)) == v`, with 32 decoded bytes.
 - **Environment:** it removes `http_proxy`, `https_proxy`, `all_proxy`, `no_proxy` (any case), `SSLKEYLOGFILE` and
-  `CHROME_*`/`GOOGLE_*` variables.
-- It then adds exactly:
-  - `--no-proxy-server`
-  - `--host-resolver-rules=MAP www.gstatic.com 127.0.0.1:<port>, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost`
-  - `--ignore-certificate-errors-spki-list=<SPKI>`
-- **Caveat:** the SPKI exception is **key-based, not hostname-based**: Chromium accepts this one key for any host.
-  It is contained because:
-  - the key exists only for this run, in the non-dumpable runner's memory;
-  - the only names that resolve are `www.gstatic.com` (to the runner's server) and loopback;
-  - no other loopback service presents that key.
-  - Qualification proves both directions: the wrong key at the mapped host is refused, and the right key on another
-    loopback port is reachable only through a name we don't map.
+  every `CHROME_*`/`GOOGLE_*` variable.
+- **It adds exactly:** `--no-proxy-server`,
+  `--host-resolver-rules=MAP www.gstatic.com 127.0.0.1:<port>, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost`
+  and `--ignore-certificate-errors-spki-list=<SPKI>`.
+- **What the certificate exception does and doesn't guarantee:**
+  - The SPKI exception is **key-based**: Chromium accepts this one key for any host, including an IP literal (IP
+    literals bypass the resolver rules). For example, `https://127.0.0.1:<port>/` reaches the server, which then
+    refuses it on `Host`.
+  - **Containment rests on two things only:** the key stays secret (per run, only in non-dumpable memory) and the
+    namespace is offline.
+  - The resolver rules are defence in depth for names. They are **not** a security boundary against IP literals.
+- **Qualification tests both:**
+  - the wrong key at the mapped host is refused;
+  - a direct loopback connection `https://127.0.0.1:<port>/…` is refused by the server (`host`), and the counter shows
+    it.
 
 ## 6. Pinned SDK bytes and how to obtain them reproducibly [R3]
 **Two independent sources, identical bytes (2026-12-13):**
@@ -123,9 +148,19 @@ protects the tarball with sha512 integrity:
 - The fetch is done by `fetch_binaries.py` in the existing online `binaries` step:
   - https only; **redirects refused**; ≤ 32 MiB; 120 s; written to a temp file;
   - then the sha512 integrity, the sha256 and the size are verified.
-- Only the three exact member names are extracted, from the verified tarball, with a member-type check (regular
-  files only, no links). Each one's size and sha256 are verified.
-- The files are then written atomically (`os.replace`) into the step's output directory, with mode 0444.
+- **[C] Tarball handling:**
+  - The tarball has about 2,466 legitimate members (about 24.6 MB unpacked). It is read as a stream through a reader
+    that **stops at 64 MiB of decompressed data**.
+  - Every member is examined, but **only** the three exact names `package/firebase-{app,database,auth}-compat.js` are
+    read.
+  - Each must occur **exactly once** (a duplicate gives INCOMPLETE). It must be a regular file (`REGTYPE`) of at most
+    1 MiB, with size and sha256 equal to the pins.
+  - All other members are skipped without extraction. No path from the tarball is ever used as a file system path.
+- The three files are then written atomically (`os.replace`) into the step's output directory, with mode 0444.
+- **[C] Immutability:** mode 0444 doesn't stop the owning user from changing a file, and `darts-test` owns that
+  directory. So the files on disk are **not trusted** after the fetch. The QA runner reads them once, checks
+  size and sha256 again, and keeps the bytes **in memory**. That snapshot is what gets served. It is taken before
+  any harness process exists (`ci_run.sh` also refuses to start while any sandbox process is alive).
 - Any mismatch stops the run (INCOMPLETE). The runner re-hashes them again when loading them into memory (section 4).
 - **No candidate input:** URLs, pins and names all come from main's `targets.json`.
 
@@ -153,8 +188,15 @@ protects the tarball with sha512 integrity:
     `__pycache__`.
   - No requested suite imports `helper_check`. Only the local self-test does, and the runner never runs it.
   - The file is tagged `cpython-313`, so a 3.12 interpreter could never load it even through an import.
-  - Before closing the disclosure, ChatGPT asked for the interpreter version actually used on the hosted runner; it
-    will be added to the runner record in r3 (item 9.4).
+  - **[C] Interpreter evidence from the actual runs:**
+    - The QA venv is created by `emulator_runner.py deps` with `sys.executable -m venv` (line 306). That step is
+      launched as `/usr/bin/python3 -I -S …` (job log of run `49172837148`, line 1027; P2 used the same workflow
+      commit `a4772e9`).
+    - The runner image was `ubuntu-24.04` 20261129.29.1 / Ubuntu 24.04.5, whose `/usr/bin/python3` is 3.12.
+    - The venv then installs, with `--require-hashes --only-binary=:all:`, wheels pinned for **CPython 3.12**
+      (`requirements.txt`, generated with `--python-version 3.12`; its only greenlet hash `45fcea7b…` is `greenlet-3.2.5-cp312-cp312-manylinux…whl`, a CPython 3.12-only wheel). That install
+      succeeded in every run, which a 3.13 interpreter couldn't do.
+    - r3 also writes the version into the runner record (item 9.4).
 
 ## 9. Qualification [R5]
 **9.1 Unit tests (offline, in CI):**
@@ -207,6 +249,9 @@ protects the tarball with sha512 integrity:
 ## 11. Rollback [R7]
 1. **First**, the owner turns off the QA runner variable `DARTS_QA_RUNNER` (any value but `enabled`). No QA run can
    start after that.
+   **[C]** The gate stops new runs, not ones already running. The owner cancels any QA job still running (Actions →
+   the run → Cancel). Cancelling ends the job's processes, and its `ci_run.sh` cleanup and `cleanup_verify.py` result
+   are checked in that job's log; a job without a verified cleanup marker uploads nothing.
 2. Then a reviewed revert PR, merged by the owner only.
 3. After the revert merge, check that the Pages deployment it triggers serves the same app. This change touches no
    app files (only `.github/`), so `index.html`, `camera.html` and the other app files must keep identical blob
