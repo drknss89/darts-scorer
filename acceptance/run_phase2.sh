@@ -76,6 +76,38 @@ for p in pids:
     except OSError: continue
     if c.startswith(("Runner.", "hosted-compute", "provjobd", "dockerd", "containerd")): fail("runner agent process visible")
 if [l for l in open("/proc/self/net/unix").read().splitlines()[1:]]: fail("unix sockets in this network namespace")
+# mount inventory (review 7667835608): every mount in this namespace must be allowlisted, one of the fresh tmpfs we
+# mounted, or shadowed by one of those (mounted earlier beneath it, so unreachable). Only counts/types are printed.
+HIDE = ("/home", "/mnt", "/run", "/root", "/tmp", "/srv", "/media", "/etc/sudoers.d")
+VIRT = {"proc", "sysfs", "cgroup", "cgroup2", "devtmpfs", "devpts", "mqueue", "securityfs", "debugfs", "tracefs", "bpf",
+        "pstore", "hugetlbfs", "configfs", "fusectl", "binfmt_misc", "efivarfs", "autofs"}
+ms = []
+for line in open("/proc/self/mountinfo"):
+    f = line.split(); i = f.index("-")
+    ms.append({"id": int(f[0]), "root": f[3], "mp": f[4].replace("\\040", " "), "type": f[i + 1]})
+under = lambda mp, d: mp == d or mp.startswith(d.rstrip("/") + "/")
+ours = {}
+for m in ms:
+    if m["mp"] in HIDE and m["type"] == "tmpfs" and m["root"] == "/": ours[m["mp"]] = max(ours.get(m["mp"], 0), m["id"])
+if set(ours) != {d for d in HIDE if os.path.isdir(d)}: fail("fresh tmpfs mounts missing")
+bad, shadowed = [], 0
+for m in ms:
+    mp, t = m["mp"], m["type"]
+    if any(under(mp, d) and m["id"] < ours.get(d, 0) for d in HIDE): shadowed += 1; continue      # beneath our tmpfs
+    if mp in ours and m["id"] == ours[mp]: continue
+    if mp == "/" and m["root"] == "/": continue
+    if any(under(mp, d) for d in ("/proc", "/sys", "/dev")) and (t in VIRT or (t == "tmpfs" and (under(mp, "/dev") or under(mp, "/sys/fs/cgroup")))): continue
+    if t in VIRT and under(mp, "/proc"): continue
+    if (under(mp, "/boot") and t in ("ext4", "vfat", "xfs") and m["root"] == "/") or (under(mp, "/snap") and t == "squashfs"): continue
+    bad.append("%s on /%s" % (t, mp.strip("/").split("/")[0]))
+if bad: fail("%d unexpected mount(s): %s" % (len(bad), ", ".join(sorted(set(bad)))[:200]))
+# no pre-existing integration state (the run must start from a clean VM)
+import pwd
+for u in ("darts-test", "runnerx"):
+    try: pwd.getpwnam(u); fail("user %s already exists" % u)
+    except KeyError: pass
+for pth in ("/usr/lib/darts-ci", "/var/lib/darts-ci", "/usr/lib/jvm/temurin-21-jdk-qa"):
+    if os.path.lexists(pth): fail("pre-existing integration state")
 # fail-closed filesystem scan: any walk error aborts; only counts are printed (F8)
 EXACT = {".runner", ".netrc", "hosts.yml", ".git-credentials", ".docker", "config.json.gh", ".credentials"}   # exact names
 PREFIX = (".credentials",)                                                                                  # .credentials*
@@ -96,7 +128,7 @@ for h in ("140.82.112.3", "1.1.1.1", "2606:4700:4700::1111"):
     try: socket.create_connection((h, 443), 3); fail("network reachable")
     except OSError: pass
 print("PREFLIGHT OK phase2: root; own net+mount+pid ns; ifaces=lo routes=0 env=allowlisted fds=0,1,2 pids=%d runner-agent=absent "
-      "credential-files=0 sockets=0 network=unreachable" % len(pids), flush=True)
+      "mounts=%d allowlisted (+%d shadowed) credential-files=0 sockets=0 network=unreachable no-prior-state" % (len(pids), len(ms) - shadowed, shadowed), flush=True)
 PY
   cd "$W/cand" && bash .github/qa-selftest/integration_qa.sh
 ' </dev/null > "$W/integration.log" 2>&1

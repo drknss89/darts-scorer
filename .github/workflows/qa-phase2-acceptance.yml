@@ -29,7 +29,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          SCRIPT_SHA256=ef9edb1d244427edd08f4856a2b4b976952380100d57ac49c8151938f6b74e8c   # acceptance/run_phase2.sh (reviewed)
+          SCRIPT_SHA256=018c2b1e3c9d1308a37f188965ef371efdf7fee95a64cf147d01c4a82e79e899   # acceptance/run_phase2.sh (reviewed)
           D=$(mktemp -d)
           env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
             git clone -q --no-checkout --single-branch --branch qa/acceptance/pr40-phase2 https://github.com/drknss89/darts-scorer.git "$D/p2"
