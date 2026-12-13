@@ -2,8 +2,9 @@
 # free GitHub-hosted VM. Lives ONLY on branch qa/acceptance/pr40-phase2 (never merged). Unprivileged by
 # construction: permissions {} (the token can do nothing), no secrets, no environment, no id-token, no actions
 # (not even checkout: files are fetched anonymously by exact SHA). It runs only when the OWNER (drknss89) pushes a
-# commit to this branch whose message starts with "RUN PHASE2" and which changes ONLY acceptance/RUN.txt directly on
-# top of the reviewed commit; Claude's own pushes are skipped.
+# commit to this branch whose message starts with "RUN PHASE2", which has exactly one parent (the reviewed commit),
+# changes ONLY acceptance/RUN.txt, and whose RUN.txt contains that reviewed commit's full SHA. Claude's own pushes
+# are skipped. The workflow pins run_phase2.sh by sha256; the script pins every integration input by sha256.
 name: QA acceptance phase 2 (PR 40, root integration, credential-free)
 
 on:
@@ -22,20 +23,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Fetch this exact workflow commit's script (anonymous HTTPS, no credentials) and run it as root
+      - name: Verify the owner's trigger is bound to the exact reviewed commit, verify the script digest, run it as root
         env:
           WSHA: ${{ github.sha }}
           BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
+          SCRIPT_SHA256=ef9edb1d244427edd08f4856a2b4b976952380100d57ac49c8151938f6b74e8c   # acceptance/run_phase2.sh (reviewed)
           D=$(mktemp -d)
           env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
             git clone -q --no-checkout --single-branch --branch qa/acceptance/pr40-phase2 https://github.com/drknss89/darts-scorer.git "$D/p2"
           git -C "$D/p2" -c advice.detachedHead=false checkout -q --detach "$WSHA"
-          [ "$(git -C "$D/p2" rev-parse HEAD)" = "$WSHA" ]
-          # the owner's trigger commit may touch ONLY acceptance/RUN.txt on top of the reviewed commit (BEFORE)
-          echo "reviewed commit (before): $BEFORE  trigger commit: $WSHA"
-          [ "$(git -C "$D/p2" rev-parse "$WSHA^")" = "$BEFORE" ]
-          [ "$(git -C "$D/p2" diff --name-only "$BEFORE" "$WSHA")" = "acceptance/RUN.txt" ]
-          sha256sum "$D/p2/acceptance/run_phase2.sh"
+          [ "$(git -C "$D/p2" rev-parse HEAD)" = "$WSHA" ] || { echo "ABORT: checkout"; exit 3; }
+          # F6: exactly one parent, equal to the push's "before", changing only acceptance/RUN.txt, whose content names
+          # that same parent: the owner's commit states which reviewed commit it approves, and nothing else changed.
+          parents=$(git -C "$D/p2" rev-list --parents -n 1 "$WSHA")
+          [ "$(echo "$parents" | wc -w)" = 2 ] || { echo "ABORT: trigger commit must have exactly one parent"; exit 3; }
+          P=$(echo "$parents" | cut -d' ' -f2)
+          [ "$P" = "$BEFORE" ] || { echo "ABORT: parent is not the push's previous head"; exit 3; }
+          [ "$(git -C "$D/p2" diff --name-only "$P" "$WSHA")" = "acceptance/RUN.txt" ] || { echo "ABORT: trigger changes more than acceptance/RUN.txt"; exit 3; }
+          [ "$(git -C "$D/p2" show "$WSHA:acceptance/RUN.txt" | tr -d '[:space:]')" = "$P" ] || { echo "ABORT: RUN.txt must contain the reviewed commit SHA ($P)"; exit 3; }
+          echo "approved reviewed commit: $P  trigger commit: $WSHA"
+          # F7: the script digest is enforced before sudo
+          echo "$SCRIPT_SHA256  $D/p2/acceptance/run_phase2.sh" | sha256sum -c --strict --quiet || { echo "ABORT: run_phase2.sh digest"; exit 3; }
           sudo bash "$D/p2/acceptance/run_phase2.sh"
