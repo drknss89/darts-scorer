@@ -47,6 +47,8 @@ jobs:
           # F7: digests enforced before sudo (run_phase2.sh in turn enforces phase2_preflight.py and all integration inputs)
           echo "$SCRIPT_SHA256  $D/p2/acceptance/run_phase2.sh" | sha256sum -c --strict --quiet || { echo "ABORT: run_phase2.sh digest"; exit 3; }
           echo "4540b335412b6adab9bf40016f11f0a07a2eacb03280653ff104dbedfa423c3d  $D/p2/acceptance/test_phase2_mounts.py" | sha256sum -c --strict --quiet || { echo "ABORT: test_phase2_mounts.py digest"; exit 3; }
+          # F9: the module the tests import is digest-checked BEFORE they import it (run_phase2.sh checks it again as root)
+          echo "c414a799daf41fd56a57159a72d3f24d0f0f3548dcc14c6fe5f9ef0ab86815bf  $D/p2/acceptance/phase2_preflight.py" | sha256sum -c --strict --quiet || { echo "ABORT: phase2_preflight.py digest"; exit 3; }
           # the mount classifier's synthetic topology tests, unprivileged, before anything runs as root
           (cd "$D/p2/acceptance" && env -i PATH=/usr/bin:/bin python3 -I test_phase2_mounts.py)
           sudo bash "$D/p2/acceptance/run_phase2.sh"
