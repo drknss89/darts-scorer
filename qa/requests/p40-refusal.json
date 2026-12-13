@@ -20,5 +20,5 @@
       ]
     }
   },
-  "note": "Post-merge P1: deliberately wrong PR head; must be refused and the report must name the reason"
+  "note": "Post-merge P1: deliberately wrong PR head, must be refused and the report must name the reason"
 }
