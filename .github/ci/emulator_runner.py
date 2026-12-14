@@ -589,8 +589,10 @@ def wrapper_switches(log):
         try: d = json.loads(line)
         except ValueError: continue
         if not isinstance(d, dict): continue
+        sw = d.get("switches")
+        if not isinstance(sw, list): continue               # round 2: a malformed line is skipped, never an exception
         calls += 1; refused += d.get("ok") is not True
-        for n in d.get("switches") or []:
+        for n in sw[:200]:
             if isinstance(n, str) and SWITCH_NAME.match(n): names.add(n)
     return {"calls": calls, "refused": refused, "switches": sorted(names)[:200]}
 

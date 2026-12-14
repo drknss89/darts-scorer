@@ -24,7 +24,7 @@ his own environment). There is no trust on first use: a missing or malformed exp
 Archives are extracted only as regular files and directories (no symlinks, hardlinks, devices, absolute paths, `..`,
 duplicate names), within size and count bounds. Exit 0 ok; 1 mismatch or unsafe content; 2 cannot verify.
 """
-import base64, errno, gzip, hashlib, http.client, io, json, os, re, shutil, ssl, stat, sys, tarfile, tempfile, urllib.parse, zipfile
+import base64, errno, functools, gzip, hashlib, http.client, io, json, os, re, shutil, ssl, stat, sys, tarfile, tempfile, time, urllib.parse, zipfile
 
 MAX_DOWNLOAD = 600 * 1024 * 1024
 MAX_UNZIPPED, MAX_FILES = 2 * 1024 * 1024 * 1024, 20000
@@ -39,6 +39,8 @@ DEST = {"zip": re.compile(r"\A\.cache/ms-playwright/[a-z0-9_-]{1,40}-\d{1,6}\Z")
 NPM_MAX_DOWNLOAD = 32 * 1024 * 1024
 NPM_MAX_UNPACKED = 64 * 1024 * 1024
 NPM_MAX_MEMBER = 1024 * 1024
+NPM_DEADLINE = 120.0          # round 2: total seconds for the tarball download, checked between reads
+NPM_READ_TIMEOUT = 30         # each connect/read; so the worst case is NPM_DEADLINE + NPM_READ_TIMEOUT
 NPM_PKG = re.compile(r"\Afirebase@\d+\.\d+\.\d+\Z")
 INTEGRITY = re.compile(r"\Asha512-[A-Za-z0-9+/]{86}==\Z")
 MEMBER_NAME = re.compile(r"\Apackage/[a-z0-9][a-z0-9-]{0,60}\.js\Z")
@@ -191,8 +193,9 @@ def download(url, hosts, requester=None, stage_dir=None):
 
 def download_once(url, hosts, requester=None, stage_dir=None, limit=NPM_MAX_DOWNLOAD):
     """kind npm-members: exactly ONE request to a validated URL; any redirect or non-200 status is refused."""
-    requester = requester or https_request
+    requester = requester or functools.partial(https_request, timeout=NPM_READ_TIMEOUT)
     check_url(url, hosts)
+    deadline = time.monotonic() + NPM_DEADLINE
     r = requester(url)
     try:
         if r.status != 200: raise Bad(1, "HTTP status %s (redirects are refused for this entry)" % r.status)
@@ -200,6 +203,7 @@ def download_once(url, hosts, requester=None, stage_dir=None, limit=NPM_MAX_DOWN
         try:
             with os.fdopen(fd, "wb") as f:
                 while True:
+                    if time.monotonic() > deadline: raise Bad(1, "download took too long")
                     b = r.read(1 << 20)
                     if not b: break
                     n += len(b)
@@ -238,7 +242,7 @@ def npm_members(tgz, members):
             for ti in tf:
                 if ti.name not in want: continue                      # unrelated member: skipped, never extracted
                 if ti.name in got: raise Bad(1, "duplicate archive member %s" % ti.name)
-                if not ti.isreg() or ti.size > NPM_MAX_MEMBER: raise Bad(1, "unsafe archive member %s" % ti.name)
+                if ti.type != tarfile.REGTYPE or ti.size > NPM_MAX_MEMBER: raise Bad(1, "unsafe archive member %s" % ti.name)   # exact REGTYPE only
                 f = tf.extractfile(ti); b = f.read(NPM_MAX_MEMBER + 1)
                 m = want[ti.name]
                 if len(b) != m["size"] or hashlib.sha256(b).hexdigest() != m["sha256"]: raise Bad(1, "%s: sha256/size MISMATCH" % ti.name)

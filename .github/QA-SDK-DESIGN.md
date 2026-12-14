@@ -307,3 +307,19 @@ No Firebase project, secret, rules deployment or production data is involved.
 - **Counters:** `stop()` joins the accept thread **and every worker** (each ends within its own deadline) before the
   counters are read. The number still alive is recorded as `workers_alive` (0 expected). The counters stay
   diagnostics only.
+
+## 15. PR #41 review 7685061425 (round 2)
+- **Chromium hash:** the binary is opened `O_NONBLOCK|O_NOFOLLOW`, must `fstat` regular, and is read at most 1 GiB, so a
+  FIFO swapped in after the lstat can't hang the runner or the launcher (`test_hash_never_blocks_and_is_bounded`).
+- **Launcher record:** a line whose `switches` is not a list (or isn't JSON, or isn't an object) is skipped. It is
+  never an exception, so an untrusted diagnostic can't abort a verdict (`test_runner_reader_skips_malformed_lines`).
+- **Launcher log scope:** the log must be a normalized absolute path named `qa-wrapper.jsonl` **inside the sandbox
+  user's own home**, with every directory from the home down a real directory owned by that user. The worst a
+  misdirected path can do is append one names-only line to a file the sandbox user already owns (tests: outside the
+  home, a non-normalized path, a symlinked ancestor).
+- **Tar members:** each target must be exactly `REGTYPE`; `AREGTYPE`, `CONTTYPE` and GNU sparse are refused
+  (`test_target_not_plain_regtype`). The real `firebase@10.12.2` tarball still installs.
+- **Download bound:** 120 s total for the tarball, checked between reads, with each connect or read limited to 30 s.
+  The worst case is therefore 150 s, inside the 900 s limit of the `binaries` step (`test_download_deadline`).
+- **Historical rules:** optional presence is accepted on the reviewer's condition that a phase6 failure is never
+  waived.

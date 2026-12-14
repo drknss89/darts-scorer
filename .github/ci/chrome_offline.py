@@ -30,6 +30,7 @@ STRIP_ENV = re.compile(r"\A(?:(?:http|https|all|no)_proxy|sslkeylogfile|chrome_.
 PORT = re.compile(r"\A[1-9][0-9]{3,4}\Z")
 SWITCH = re.compile(r"\A[a-z0-9][a-z0-9-]{0,80}\Z")
 EXIT_REFUSED = 64
+MAX_CHROME = 1 << 30                    # round 2: the binary is read bounded (the pinned build is about 250 MB)
 TARGETS = "/usr/lib/darts-ci/targets.json"
 LOG_NAME = "qa-wrapper.jsonl"
 HEX64 = re.compile(r"\A[0-9a-f]{64}\Z")
@@ -84,12 +85,18 @@ def real_path(base, rel):
             return None
     return p
 
-def file_sha256(path):
-    h = hashlib.sha256()
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+def file_sha256(path, limit=MAX_CHROME):
+    """sha256 of a regular file opened without following a link and WITHOUT blocking (a FIFO swapped in after the
+    lstat check cannot hang), read at most `limit` bytes; None if it is not a regular file or is larger."""
+    h, n = hashlib.sha256(), 0
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
     with os.fdopen(fd, "rb") as f:
-        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode): return None
-        for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
+        st = os.fstat(f.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_size > limit: return None
+        for b in iter(lambda: f.read(1 << 20), b""):
+            n += len(b)
+            if n > limit: return None
+            h.update(b)
     return h.hexdigest()
 
 def chrome_path(expect_sha256):
@@ -101,11 +108,21 @@ def chrome_path(expect_sha256):
     except OSError: return None
 
 def append_log(log, line):
-    """Untrusted diagnostics: only <real dir owned by me>/qa-wrapper.jsonl, never following a link, never blocking."""
+    """Untrusted diagnostics (round 2 scope): only a file named qa-wrapper.jsonl INSIDE the sandbox user's own home, every
+    directory from the home down a real directory owned by that user (lstat), never following a link, never blocking.
+    The worst a misdirected path can do is append one names-only line to a file the sandbox user already owns."""
     if not (isinstance(log, str) and os.path.isabs(log) and os.path.basename(log) == LOG_NAME): return
+    home = pwd.getpwuid(os.getuid()).pw_dir.rstrip("/")
+    rel = os.path.normpath(log)
+    if rel != log or not rel.startswith(home + "/"): return
     try:
-        d = os.lstat(os.path.dirname(log))
-        if not stat.S_ISDIR(d.st_mode) or d.st_uid != os.getuid(): return
+        p = home
+        for part in os.path.dirname(rel)[len(home) + 1:].split("/") if os.path.dirname(rel) != home else []:
+            p = os.path.join(p, part)
+            d = os.lstat(p)
+            if not stat.S_ISDIR(d.st_mode) or d.st_uid != os.getuid(): return
+        d = os.lstat(home)
+        if not stat.S_ISDIR(d.st_mode): return
         fd = os.open(log, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, 0o600)
         try:
             if stat.S_ISREG(os.fstat(fd).st_mode): os.write(fd, line.encode("ascii", "replace")[:65536])

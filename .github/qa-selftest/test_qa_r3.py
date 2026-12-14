@@ -198,6 +198,11 @@ class LauncherFiles(unittest.TestCase):
         os.unlink(p); os.rename(p + "2", p)
         os.rename(self.c, self.c + ".real"); os.symlink(self.c + ".real", self.c)
         self.assertIsNone(CO.real_path(self.d, self.rel))
+    def test_hash_never_blocks_and_is_bounded(self):
+        fifo = os.path.join(self.d, "fifo"); os.mkfifo(fifo); done = []
+        th = threading.Thread(target=lambda: done.append(CO.file_sha256(fifo)), daemon=True); th.start(); th.join(3)
+        self.assertEqual(done, [None])
+        self.assertIsNone(CO.file_sha256(self.c, limit=4))                   # larger than the bound
     def test_not_executable(self):
         os.chmod(self.c, 0o644); self.assertIsNone(CO.real_path(self.d, self.rel))
     def test_hash_mismatch_refused(self):
@@ -213,6 +218,21 @@ class LauncherFiles(unittest.TestCase):
         finally: CO.pinned_rel, CO.pwd.getpwuid = old_rel, old_pw
     def test_log_restrictions(self):
         line = json.dumps({"ok": True, "switches": ["headless"]}) + "\n"
+        old_pw = CO.pwd.getpwuid; d = self.d
+        class P: pw_dir = d
+        CO.pwd.getpwuid = lambda uid: P
+        self.addCleanup(setattr, CO.pwd, "getpwuid", old_pw)
+        outside = tempfile.mkdtemp(); self.addCleanup(__import__("shutil").rmtree, outside)
+        CO.append_log(os.path.join(outside, "qa-wrapper.jsonl"), line)          # outside the sandbox user's home
+        self.assertFalse(os.path.exists(os.path.join(outside, "qa-wrapper.jsonl")))
+        os.makedirs(os.path.join(self.d, "w", "logs"))
+        CO.append_log(os.path.join(self.d, "w", "..", "w", "logs", "qa-wrapper.jsonl"), line)   # not normalized
+        self.assertFalse(os.path.exists(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl")))
+        os.symlink(os.path.join(self.d, "w"), os.path.join(self.d, "wl"))
+        CO.append_log(os.path.join(self.d, "wl", "logs", "qa-wrapper.jsonl"), line)           # symlinked ancestor
+        self.assertFalse(os.path.exists(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl")))
+        CO.append_log(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl"), line)            # the real place: written
+        self.assertEqual(open(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl")).read(), line)
         CO.append_log(os.path.join(self.d, "other.jsonl"), line); self.assertFalse(os.path.exists(os.path.join(self.d, "other.jsonl")))
         CO.append_log("relative/qa-wrapper.jsonl", line)
         tgt = os.path.join(self.d, "target.txt"); open(tgt, "w").write("keep")
@@ -222,6 +242,11 @@ class LauncherFiles(unittest.TestCase):
         done = []
         th = threading.Thread(target=lambda: (CO.append_log(os.path.join(self.d, "qa-wrapper.jsonl"), line), done.append(1)), daemon=True)
         th.start(); th.join(3); self.assertEqual(done, [1])                # a FIFO never blocks
+    def test_runner_reader_skips_malformed_lines(self):
+        log = os.path.join(self.d, "m.jsonl")
+        open(log, "w").write("\n".join([json.dumps({"ok": True, "switches": 1}), "not json", json.dumps([1, 2]),
+                                        json.dumps({"ok": True, "switches": ["headless", 5, "--x=1"]}), json.dumps({"switches": None})]) + "\n")
+        self.assertEqual(ER.wrapper_switches(log), {"calls": 1, "refused": 0, "switches": ["headless"]})
     def test_runner_reader_is_safe(self):
         fifo = os.path.join(self.d, "fifo.jsonl"); os.mkfifo(fifo)
         done = []
@@ -235,7 +260,12 @@ class Launcher(unittest.TestCase):
     SPKI = base64.b64encode(b"\x01" * 32).decode()
     def setUp(self):
         self.old = CO.chrome_path; CO.chrome_path = lambda *a: "/pinned/chrome"
-    def tearDown(self): CO.chrome_path = self.old
+        self.home = tempfile.mkdtemp(); self.old_pw = CO.pwd.getpwuid
+        home = self.home
+        class P: pw_dir = home
+        CO.pwd.getpwuid = lambda uid: P
+    def tearDown(self):
+        CO.chrome_path = self.old; CO.pwd.getpwuid = self.old_pw; __import__("shutil").rmtree(self.home)
     def env(self, **k): return dict({"QA_SDK_PORT": "18443", "QA_SDK_SPKI": self.SPKI, "PATH": "/usr/bin"}, **k)
     def refused(self, args, env=None):
         with self.assertRaises(SystemExit) as c: CO.build(args, env or self.env())
@@ -271,7 +301,7 @@ class Launcher(unittest.TestCase):
             self.refused(["--headless"], self.env(QA_SDK_SPKI=v))
         self.assertFalse(CO.valid_spki("AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQF="))    # non-canonical padding bits
     def test_log_has_names_never_values(self):
-        d = tempfile.mkdtemp(); log = os.path.join(d, "qa-wrapper.jsonl")
+        d = os.path.join(self.home, "w", "logs"); os.makedirs(d); log = os.path.join(d, "qa-wrapper.jsonl")
         CO.build(["--user-data-dir=/secret/path", "--headless"], self.env(QA_WRAPPER_LOG=log))
         with self.assertRaises(SystemExit): CO.build(["--proxy-server=10.0.0.1:3128"], self.env(QA_WRAPPER_LOG=log))
         t = open(log).read()
@@ -322,6 +352,22 @@ class NpmMembers(unittest.TestCase):
         with self.assertRaises(F.Bad): self.install(blob, e, resp)
     def test_duplicate_target(self): self.bad(tgz(self.good_members() + [self.good_members()[0]]))
     def test_target_is_symlink(self): self.bad(tgz([("package/firebase-app-compat.js", None, "sym")] + self.good_members()[1:]))
+    def test_target_not_plain_regtype(self):
+        for t in (tarfile.AREGTYPE, tarfile.CONTTYPE, tarfile.GNUTYPE_SPARSE):
+            raw = io.BytesIO()
+            with tarfile.open(fileobj=raw, mode="w", format=tarfile.GNU_FORMAT) as tf:
+                for name, data, _ in self.good_members():
+                    ti = tarfile.TarInfo(name); ti.size = len(data)
+                    if name.endswith("app-compat.js"): ti.type = t
+                    tf.addfile(ti, io.BytesIO(data))
+            self.bad(gzip.compress(raw.getvalue()))
+    def test_download_deadline(self):
+        blob = tgz(self.good_members())
+        class Slow(FakeResp):
+            def read(s, n): time.sleep(0.3); return s.body.read(64)
+        old = F.NPM_DEADLINE; F.NPM_DEADLINE = 0.5
+        try: self.bad(blob, resp=Slow(200, blob))
+        finally: F.NPM_DEADLINE = old
     def test_target_changed(self): self.bad(tgz([("package/firebase-app-compat.js", b"// evil\n", "reg")] + self.good_members()[1:]))
     def test_target_missing(self): self.bad(tgz(self.good_members()[1:]))
     def test_integrity_mismatch(self):

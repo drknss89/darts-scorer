@@ -117,7 +117,7 @@
  
  def _stop(p, grace):
      for sig in (signal.SIGTERM, signal.SIGKILL):
-@@ -343,18 +387,388 @@
+@@ -343,18 +387,390 @@
                                 "node --test run.test.mjs"], rt, judge_node, {"RULES_FILE": rules, "RULES_CLASS": cls})
      say("PASS R0 (rules, client suites) and P3 (final, transitional); audits: %s" % results[[r["step"] for r in results].index("r0-audits")]["verdict"])
  
@@ -323,8 +323,10 @@
 +        try: d = json.loads(line)
 +        except ValueError: continue
 +        if not isinstance(d, dict): continue
++        sw = d.get("switches")
++        if not isinstance(sw, list): continue               # round 2: a malformed line is skipped, never an exception
 +        calls += 1; refused += d.get("ok") is not True
-+        for n in d.get("switches") or []:
++        for n in sw[:200]:
 +            if isinstance(n, str) and SWITCH_NAME.match(n): names.add(n)
 +    return {"calls": calls, "refused": refused, "switches": sorted(names)[:200]}
 +
@@ -531,12 +533,12 @@
                       "out/chromium-origin-comparison.json": 64 * 1024}}
 --- a/.github/ci/fetch_binaries.py (C1.1 R3 58ab2098e315d78f142003cc1b6e24503c5ecc97:proposals/infra/ci/fetch_binaries.py)
 +++ b/.github/ci/fetch_binaries.py
-@@ -24,12 +24,25 @@
+@@ -24,12 +24,27 @@
  Archives are extracted only as regular files and directories (no symlinks, hardlinks, devices, absolute paths, `..`,
  duplicate names), within size and count bounds. Exit 0 ok; 1 mismatch or unsafe content; 2 cannot verify.
  """
 -import errno, hashlib, http.client, json, os, re, shutil, ssl, stat, sys, tempfile, urllib.parse, zipfile
-+import base64, errno, gzip, hashlib, http.client, io, json, os, re, shutil, ssl, stat, sys, tarfile, tempfile, urllib.parse, zipfile
++import base64, errno, functools, gzip, hashlib, http.client, io, json, os, re, shutil, ssl, stat, sys, tarfile, tempfile, time, urllib.parse, zipfile
  
  MAX_DOWNLOAD = 600 * 1024 * 1024
  MAX_UNZIPPED, MAX_FILES = 2 * 1024 * 1024 * 1024, 20000
@@ -552,6 +554,8 @@
 +NPM_MAX_DOWNLOAD = 32 * 1024 * 1024
 +NPM_MAX_UNPACKED = 64 * 1024 * 1024
 +NPM_MAX_MEMBER = 1024 * 1024
++NPM_DEADLINE = 120.0          # round 2: total seconds for the tarball download, checked between reads
++NPM_READ_TIMEOUT = 30         # each connect/read; so the worst case is NPM_DEADLINE + NPM_READ_TIMEOUT
 +NPM_PKG = re.compile(r"\Afirebase@\d+\.\d+\.\d+\Z")
 +INTEGRITY = re.compile(r"\Asha512-[A-Za-z0-9+/]{86}==\Z")
 +MEMBER_NAME = re.compile(r"\Apackage/[a-z0-9][a-z0-9-]{0,60}\.js\Z")
@@ -559,7 +563,7 @@
  NAME = re.compile(r"\A[a-z0-9-]{1,40}\Z")
  HEX64 = re.compile(r"\A[0-9a-f]{64}\Z")
  MARKER = "INSTALLATION_COMPLETE"
-@@ -59,7 +72,10 @@
+@@ -59,7 +74,10 @@
  UFIELD = re.compile(r"\Adatabase\.[A-Za-z0-9]{1,40}\Z")
  
  def check_provenance(p, need_acceptance=True):
@@ -571,7 +575,7 @@
      if p["type"] == "upstream-package":
          if set(p) != {"type", "package", "field"} or not UPKG.match(str(p["package"])) or not UFIELD.match(str(p["field"])):
              raise Bad(2, "malformed upstream provenance")
-@@ -79,9 +95,26 @@
+@@ -79,9 +97,26 @@
      if not (isinstance(v, str) and HEX64.match(v.lower())): raise Bad(2, "upstream checksum not found")
      return v.lower()
  
@@ -599,14 +603,15 @@
      check_provenance(e["provenance"], need_acceptance=need_hash)
      if not NAME.match(str(e["name"])) or e["kind"] not in DEST or not DEST[e["kind"]].match(str(e["dest"])): raise Bad(1, "bad name/kind/dest")
      check_url(e["url"], hosts)
-@@ -156,6 +189,88 @@
+@@ -156,6 +191,90 @@
          finally: r.close()
      raise Bad(1, "too many redirects")
  
 +def download_once(url, hosts, requester=None, stage_dir=None, limit=NPM_MAX_DOWNLOAD):
 +    """kind npm-members: exactly ONE request to a validated URL; any redirect or non-200 status is refused."""
-+    requester = requester or https_request
++    requester = requester or functools.partial(https_request, timeout=NPM_READ_TIMEOUT)
 +    check_url(url, hosts)
++    deadline = time.monotonic() + NPM_DEADLINE
 +    r = requester(url)
 +    try:
 +        if r.status != 200: raise Bad(1, "HTTP status %s (redirects are refused for this entry)" % r.status)
@@ -614,6 +619,7 @@
 +        try:
 +            with os.fdopen(fd, "wb") as f:
 +                while True:
++                    if time.monotonic() > deadline: raise Bad(1, "download took too long")
 +                    b = r.read(1 << 20)
 +                    if not b: break
 +                    n += len(b)
@@ -652,7 +658,7 @@
 +            for ti in tf:
 +                if ti.name not in want: continue                      # unrelated member: skipped, never extracted
 +                if ti.name in got: raise Bad(1, "duplicate archive member %s" % ti.name)
-+                if not ti.isreg() or ti.size > NPM_MAX_MEMBER: raise Bad(1, "unsafe archive member %s" % ti.name)
++                if ti.type != tarfile.REGTYPE or ti.size > NPM_MAX_MEMBER: raise Bad(1, "unsafe archive member %s" % ti.name)   # exact REGTYPE only
 +                f = tf.extractfile(ti); b = f.read(NPM_MAX_MEMBER + 1)
 +                m = want[ti.name]
 +                if len(b) != m["size"] or hashlib.sha256(b).hexdigest() != m["sha256"]: raise Bad(1, "%s: sha256/size MISMATCH" % ti.name)
@@ -688,7 +694,7 @@
  def safe_unzip(zpath, dest):
      if os.path.lexists(dest): raise Bad(2, "destination exists")
      with zipfile.ZipFile(zpath) as z:
-@@ -246,7 +361,9 @@
+@@ -246,7 +365,9 @@
          if e["provenance"]["type"] == "upstream-package":
              if not upstream_dir: raise Bad(2, "upstream provenance needs --upstream")
              if upstream_value(upstream_dir, e["provenance"]) != e["sha256"]: raise Bad(1, "%s: reviewed sha256 differs from the upstream package's" % e["name"])
@@ -699,7 +705,7 @@
  
  def candidates(found, hosts, requester=None, upstream_dir=None):
      out = []
-@@ -323,7 +440,7 @@
+@@ -323,7 +444,7 @@
              install(ents, load_hosts(t), upstream_dir=a[3])
          else: print("usage error"); return 2
      except Bad as e: print("RESULT: %s - %s" % ("FAIL" if e.code == 1 else "NOT VERIFIED", e)); return e.code
