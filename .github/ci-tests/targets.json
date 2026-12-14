@@ -1,5 +1,5 @@
 {
-  "_comment": "Revisions 24-25 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: null = the tests workflow refuses to run (no trust on first use). Each entry needs sha256 + size and provenance: upstream-package (checksum published inside the pinned firebase-tools package) or none + a recorded owner risk acceptance (issue-10#<comment id>); two matching downloads are NOT treated as authenticity. binary_hosts: every hop of every download (first URL and each redirect) must match one entry BEFORE it is contacted; [hosts and prefixes to confirm against the prepare run].",
+  "_comment": "Revisions 24-25 proposal. Placement: .github/ci-tests/targets.json on main. Every change is a reviewed PR (code owner). Commits are full SHAs of drknss89/darts-scorer. binaries: null = the tests workflow refuses to run (no trust on first use). Each entry needs sha256 + size and provenance: upstream-package (checksum published inside the pinned firebase-tools package) or none + a recorded owner risk acceptance (issue-10#<comment id>); two matching downloads are NOT treated as authenticity. binary_hosts: every hop of every download (first URL and each redirect) must match one entry BEFORE it is contacted; [hosts and prefixes to confirm against the prepare run]. r3: kind npm-members = named files from ONE npm registry tarball pinned by its npm sha512 integrity + sha256 + size (provenance npm-integrity; owner-side verification issue-27#7683443218); redirects refused.",
   "r0_sha": "e034d14d018d59546967451f1174e14528f357d8",
   "i4_base_sha": "1310b48e38b06633e71a4e92acbedf600c51e6a2",
   "i4_test_sha": "d47f54fe145fa6d680b2fec6592db81e73eb5e62",
@@ -24,6 +24,10 @@
     {
       "host": "storage.googleapis.com",
       "path_prefix": "/firebase-preview-drop/emulator/"
+    },
+    {
+      "host": "registry.npmjs.org",
+      "path_prefix": "/firebase/-/"
     }
   ],
   "binaries": [
@@ -62,6 +66,39 @@
         "type": "upstream-package",
         "package": "firebase-tools@15.37.0",
         "field": "database.expectedChecksumSHA256"
+      }
+    },
+    {
+      "name": "firebase-sdk-compat",
+      "kind": "npm-members",
+      "url": "https://registry.npmjs.org/firebase/-/firebase-10.12.2.tgz",
+      "dest": ".cache/darts-sdk/firebase-10.12.2",
+      "sha256": "8ca6d960d276884c4fc9c0efc7847ed164fa78fd7f83ebfdccb895d1c3a74ba8",
+      "size": 5653300,
+      "integrity": "sha512-ZxEdtSvP1I9su1yf32D8TIdgxtPgxwr6z3jYAR1TXS/t+fVfpoPc/N1/N2bxOco9mNjUoc+od34v5Fn4GeKs6Q==",
+      "members": [
+        {
+          "name": "package/firebase-app-compat.js",
+          "serve": "/firebasejs/10.12.2/firebase-app-compat.js",
+          "sha256": "24a1fd90a9424647636669f59013201ba385eff82a58f88c76a7d400d4d71139",
+          "size": 31444
+        },
+        {
+          "name": "package/firebase-database-compat.js",
+          "serve": "/firebasejs/10.12.2/firebase-database-compat.js",
+          "sha256": "274e3b01a7b86dc52441f9d0980ba765b7df6e5eff6e2d05a5ae62980140eca8",
+          "size": 166145
+        },
+        {
+          "name": "package/firebase-auth-compat.js",
+          "serve": "/firebasejs/10.12.2/firebase-auth-compat.js",
+          "sha256": "277f6ef70525168247921e7a51fe995ecc66f9c3cf56c97f0d2bc262f74b5906",
+          "size": 139582
+        }
+      ],
+      "provenance": {
+        "type": "npm-integrity",
+        "package": "firebase@10.12.2"
       }
     }
   ]

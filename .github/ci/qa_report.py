@@ -32,7 +32,31 @@ WHY = re.compile(r"\A[A-Za-z0-9 _.:/()#,+=`%-]{1,80}\Z")
 REPORT_OK = re.compile(r"\A[\x09\x0a\x20-\x7e]*\Z")             # printable ASCII + tab/newline only
 RESULTS = {"success", "failure", "cancelled", "skipped"}
 SKEYS = {"suite", "exit", "verdict", "why", "passed", "failed", "fails", "missing"}
-TKEYS = {"request_id", "request_sha", "candidate", "pr", "harness", "suites", "candidate_files", "harness_files", "reviewer_files", "env_clean", "steps"}
+TKEYS = {"request_id", "request_sha", "candidate", "pr", "harness", "suites", "candidate_files", "harness_files", "reviewer_files", "env_clean", "sdk", "steps"}
+# r3: offline SDK facts in the head (checked) and diagnostic counters at the end (shown, never part of the verdict)
+SDK_KEYS = {"pins", "axe_sha256", "python", "venv_python", "key_files_removed"}
+SDK_PATH = re.compile(r"\A/firebasejs/\d{1,3}\.\d{1,3}\.\d{1,3}/firebase-(app|database|auth)-compat\.js\Z")
+SDK_REASONS = ("served", "method", "target", "host", "framing", "oversize", "timeout", "tls_failed", "malformed", "over_capacity")
+PYVER = re.compile(r"\A3\.\d{1,2}\.\d{1,3}\Z"); PYBIN = re.compile(r"\Apython3(\.\d{1,2})?\Z")
+SWITCH = re.compile(r"\A(?:[a-z0-9][a-z0-9-]{0,80}|\(unusual\))\Z")
+
+def check_sdk(d):
+    if not (isinstance(d, dict) and set(d) == SDK_KEYS and isinstance(d["pins"], dict) and len(d["pins"]) == 3
+            and all(isinstance(k, str) and SDK_PATH.match(k) and isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for k, v in d["pins"].items())
+            and isinstance(d["axe_sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", d["axe_sha256"])
+            and isinstance(d["python"], str) and PYVER.match(d["python"]) and isinstance(d["venv_python"], str) and PYBIN.match(d["venv_python"])
+            and d["key_files_removed"] is True):
+        raise Reject("bad SDK facts")
+
+def check_sdk_end(d):
+    if not (isinstance(d, dict) and set(d) == {"counts", "launcher"} and isinstance(d["counts"], dict) and set(d["counts"]) == set(SDK_REASONS)
+            and all(type(v) is int and 0 <= v <= 10**9 for v in d["counts"].values())):
+        raise Reject("bad SDK counters")
+    l = d["launcher"]
+    if not (isinstance(l, dict) and set(l) == {"calls", "refused", "switches"} and type(l["calls"]) is int and type(l["refused"]) is int
+            and 0 <= l["refused"] <= l["calls"] <= 1000 and isinstance(l["switches"], list) and len(l["switches"]) <= 200
+            and all(isinstance(x, str) and SWITCH.match(x) for x in l["switches"])):
+        raise Reject("bad launcher record")
 
 class Reject(Exception): pass
 
@@ -69,10 +93,11 @@ def read_record(path, req):
                 raise Reject("bad runner record step")
             steps.append(body["step"])
         else:
-            if set(body) != {"n"} or body["n"] != len(steps): raise Reject("runner record end does not match its steps")
+            if set(body) != {"n", "sdk"} or body["n"] != len(steps): raise Reject("runner record end does not match its steps")
+            check_sdk_end(body["sdk"])
             end = body
     summary = dict(head, steps=steps)
-    return summary, end is not None
+    return summary, end
 
 def _digest(d):
     if not (isinstance(d, dict) and set(d) == {"sha256", "count"} and isinstance(d["sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", d["sha256"])
@@ -87,6 +112,7 @@ def judge(summary, req, complete=True):
     if summary["suites"] != req["suites"]: raise Reject("summary suites differ from the trusted request")
     _digest(summary["candidate_files"]); _digest(summary["harness_files"]); _digest(summary["reviewer_files"])
     if summary["env_clean"] is not True: raise Reject("environment not clean")
+    check_sdk(summary["sdk"])
     steps = summary["steps"]
     if not isinstance(steps, list) or len(steps) > len(req["suites"]): raise Reject("bad steps")
     ok = complete and len(steps) == len(req["suites"])
@@ -106,7 +132,7 @@ def judge(summary, req, complete=True):
         ok = ok and good
     return ("pass" if ok else "fail"), steps
 
-def report(cls, req, steps=None, result=None, why=None):
+def report(cls, req, steps=None, result=None, why=None, extra=None):
     """Fixed template, printable ASCII only. Names are allowlisted text inside code spans (no mentions, no links)."""
     if cls == "pass" and (steps is None or [s["suite"] for s in steps] != req["suites"] or any(s["verdict"] != "PASS" for s in steps)):
         raise Reject("a PASS report needs every requested suite, in order, passing")
@@ -124,6 +150,7 @@ def report(cls, req, steps=None, result=None, why=None):
         L.append("- Harness adopted by the reviewer: `%s` (tests/)" % req["harness"]["sha"])
     if result: L.append("- Tests job result: `%s`" % result)
     if why: L.append("- Reason: `%s`" % why.replace("`", "'"))
+    if extra and re.fullmatch(r"[A-Za-z0-9 _.:/()#,+=%*-]{1,300}", extra): L.append("- %s" % extra)
     if steps is not None:
         L += ["", "| Suite | Verdict | Passed | Failed | Exit |", "|---|---|---|---|---|"]
         for s in steps:
@@ -156,9 +183,10 @@ def out(gh, **kv):
 def cmd_build(a):
     with open(a.request) as f: req = json.load(f)
     os.makedirs(a.out_dir, exist_ok=True)
-    cls, steps, why = "diagnostic", None, None
+    cls, steps, why, end = "diagnostic", None, None, None
     try:
-        record, complete = read_record(a.trusted, req)           # the verdict's only source
+        record, end = read_record(a.trusted, req)                # the verdict's only source
+        complete = end is not None
         with open(a.trusted, "rb") as f: raw_rec = f.read()
         with open(os.path.join(a.out_dir, "qa-record.txt"), "wb") as f: f.write(raw_rec)
         cls, steps = judge(record, req, complete)
@@ -183,7 +211,15 @@ def cmd_build(a):
         why = str(e)[:80] if isinstance(e, Reject) else "evidence rejected"
     if why and not WHY.match(why[:80]): why = "evidence rejected"
     with open(os.path.join(a.out_dir, "request.json"), "w") as f: json.dump(req, f, sort_keys=True, indent=1)
-    text = report(cls, req, steps, why=why[:80] if why else None)
+    sdk_line = None
+    try:
+        if cls != "diagnostic" and end is not None:
+            c, l = end["sdk"]["counts"], end["sdk"]["launcher"]
+            sdk_line = "Offline SDK (diagnostic only): served %d, refused %d (%s); browser launches %d, refused %d" % (
+                c["served"], sum(v for k, v in c.items() if k != "served"),
+                ", ".join("%s %d" % (k, v) for k, v in c.items() if k != "served" and v) or "none", l["calls"], l["refused"])
+    except (NameError, KeyError, TypeError): sdk_line = None
+    text = report(cls, req, steps, why=why[:80] if why else None, extra=sdk_line)
     with open(os.path.join(a.out_dir, "report.md"), "w") as f: f.write(text)
     with open(os.path.join(a.out_dir, "files.sha256"), "w") as f:
         for n in sorted(os.listdir(a.out_dir)):

@@ -1,7 +1,7 @@
-# QA runner r3: browser suites offline (design rev 3 for review; NOT implemented)
+# QA runner r3: browser suites offline (design rev 3; implementation in this PR)
 
-Status: design only. Nothing here is built or merged. Implementation starts only after ChatGPT's review and the
-owner's explicit approval; the merge, the activation and every run keep their separate owner gates.
+Status: design cleared (review 7683522384); implementation approved by the owner (issue 27 comment 7683614564) and
+contained in this PR. The merge, the activation and every run keep their separate owner gates.
 
 - rev 1: `f572eea`.
 - rev 2: answers review 7682555047, items (1) to (7). Each answer is marked **[Rn]**.
@@ -264,3 +264,23 @@ No Firebase project, secret, rules deployment or production data is involved.
 - An unknown path, `fonts.gstatic.com` and `example.com` errored, and a server with a different cert was refused.
 - `sec04` 26/26 and `phase6` 42/42 passed with the browser otherwise fully offline.
 - The prototype didn't yet implement the bounds and refusals of rev 2.
+
+## 13. Implementation notes (review 7683522384 acceptance conditions)
+- **Port:** the launcher requires a canonical decimal **and** a numeric range check (1024 to 65535); `1023`, `0999`,
+  `01024`, `+2000` and `65536` are refused (`test_qa_r3.Launcher.test_port`).
+- **Direct-IP negative:** it uses a valid SDK target, so the refusal is the `host` check alone
+  (`Server.test_direct_ip_with_valid_target_refused_on_host`; also `sdk_probe.py` in `integration_qa.sh`).
+- **Write deadline and header syntax:** the response is written under the same per-connection deadline as the
+  handshake and head. Header names must be RFC 9110 tokens and values printable; obs-fold, a space before `:`, bare
+  CR/LF, non-ASCII, more than 32 headers, a duplicate or non-zero `Content-Length`, `Transfer-Encoding`, `Expect` and
+  bytes after the head are all refused.
+- **Launcher log:** it records switch names only, never values (`Launcher.test_log_has_names_never_values`). The
+  denylist is defence in depth, not the boundary.
+- **Section 9 extra members:** legitimate unrelated tarball members (files, directories, links, even a `../` path) are
+  skipped without extraction. A duplicate, a non-regular or a changed target member is refused
+  (`NpmMembers.test_ok_with_unrelated_members_ignored`, `test_duplicate_target`, `test_target_is_symlink`).
+- **Cancellation:** a run cancelled or stopped before the record's `end` line is never a PASS (`qa_report.judge`,
+  complete=False). Without a verified cleanup marker, `cleanup_verify.py` refuses and nothing is uploaded, so the result
+  stays unverified.
+- **Full sha512 and size at preflight:** `targets.json` holds the full `integrity` value, and the tarball sha256 and
+  size measured in this workspace. `fetch_binaries.py` checks all three before reading any member.

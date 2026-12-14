@@ -24,12 +24,25 @@ his own environment). There is no trust on first use: a missing or malformed exp
 Archives are extracted only as regular files and directories (no symlinks, hardlinks, devices, absolute paths, `..`,
 duplicate names), within size and count bounds. Exit 0 ok; 1 mismatch or unsafe content; 2 cannot verify.
 """
-import errno, hashlib, http.client, json, os, re, shutil, ssl, stat, sys, tempfile, urllib.parse, zipfile
+import base64, errno, gzip, hashlib, http.client, io, json, os, re, shutil, ssl, stat, sys, tarfile, tempfile, urllib.parse, zipfile
 
 MAX_DOWNLOAD = 600 * 1024 * 1024
 MAX_UNZIPPED, MAX_FILES = 2 * 1024 * 1024 * 1024, 20000
 DEST = {"zip": re.compile(r"\A\.cache/ms-playwright/[a-z0-9_-]{1,40}-\d{1,6}\Z"),
-        "file": re.compile(r"\A\.cache/firebase/emulators/[A-Za-z0-9._-]{1,80}\.jar\Z")}
+        "file": re.compile(r"\A\.cache/firebase/emulators/[A-Za-z0-9._-]{1,80}\.jar\Z"),
+        "npm-members": re.compile(r"\A\.cache/darts-sdk/[a-z0-9][a-z0-9.-]{0,39}\Z")}
+# QA runner r3 (design .github/QA-SDK-DESIGN.md rev 3, section 6): kind "npm-members" = named regular files taken from
+# ONE npm registry tarball, which is pinned by its npm sha512 integrity AND sha256 AND size. Redirects are refused.
+# The tarball is read as a stream with at most NPM_MAX_UNPACKED decompressed bytes; only the listed member names are
+# read, each must occur exactly once as a regular file of at most NPM_MAX_MEMBER bytes with its pinned sha256 and size;
+# every other member is skipped without extraction and no member path is ever used on the file system.
+NPM_MAX_DOWNLOAD = 32 * 1024 * 1024
+NPM_MAX_UNPACKED = 64 * 1024 * 1024
+NPM_MAX_MEMBER = 1024 * 1024
+NPM_PKG = re.compile(r"\Afirebase@\d+\.\d+\.\d+\Z")
+INTEGRITY = re.compile(r"\Asha512-[A-Za-z0-9+/]{86}==\Z")
+MEMBER_NAME = re.compile(r"\Apackage/[a-z0-9][a-z0-9-]{0,60}\.js\Z")
+SERVE_PATH = re.compile(r"\A/firebasejs/\d{1,3}\.\d{1,3}\.\d{1,3}/[a-z0-9][a-z0-9-]{0,60}\.js\Z")
 NAME = re.compile(r"\A[a-z0-9-]{1,40}\Z")
 HEX64 = re.compile(r"\A[0-9a-f]{64}\Z")
 MARKER = "INSTALLATION_COMPLETE"
@@ -59,7 +72,10 @@ UPKG = re.compile(r"\Afirebase-tools@\d+\.\d+\.\d+\Z")
 UFIELD = re.compile(r"\Adatabase\.[A-Za-z0-9]{1,40}\Z")
 
 def check_provenance(p, need_acceptance=True):
-    if not isinstance(p, dict) or p.get("type") not in ("upstream-package", "none"): raise Bad(2, "provenance missing or malformed")
+    if not isinstance(p, dict) or p.get("type") not in ("upstream-package", "none", "npm-integrity"): raise Bad(2, "provenance missing or malformed")
+    if p["type"] == "npm-integrity":
+        if set(p) != {"type", "package"} or not NPM_PKG.match(str(p["package"])): raise Bad(2, "malformed npm provenance")
+        return
     if p["type"] == "upstream-package":
         if set(p) != {"type", "package", "field"} or not UPKG.match(str(p["package"])) or not UFIELD.match(str(p["field"])):
             raise Bad(2, "malformed upstream provenance")
@@ -79,9 +95,26 @@ def upstream_value(rt_dir, prov):
     if not (isinstance(v, str) and HEX64.match(v.lower())): raise Bad(2, "upstream checksum not found")
     return v.lower()
 
+def check_members(mem):
+    if not (isinstance(mem, list) and 1 <= len(mem) <= 8): raise Bad(2, "malformed member list")
+    names, serves = set(), set()
+    for m in mem:
+        if not (isinstance(m, dict) and set(m) == {"name", "serve", "sha256", "size"} and MEMBER_NAME.match(str(m["name"]))
+                and SERVE_PATH.match(str(m["serve"])) and isinstance(m["sha256"], str) and HEX64.match(m["sha256"])
+                and type(m["size"]) is int and 0 < m["size"] <= NPM_MAX_MEMBER
+                and m["name"].rsplit("/", 1)[1] == m["serve"].rsplit("/", 1)[1]):
+            raise Bad(2, "malformed member entry")
+        names.add(m["name"]); serves.add(m["serve"])
+    if len(names) != len(mem) or len(serves) != len(mem): raise Bad(2, "duplicate member entry")
+
 def check_entry(e, hosts, need_hash=True):
     keys = {"name", "kind", "url", "dest", "sha256", "size", "provenance"}
-    if not isinstance(e, dict) or set(e) != keys: raise Bad(2, "malformed binary entry")
+    if isinstance(e, dict) and e.get("kind") == "npm-members":
+        if set(e) != keys | {"integrity", "members"}: raise Bad(2, "malformed binary entry")
+        if not (isinstance(e.get("provenance"), dict) and e["provenance"].get("type") == "npm-integrity"): raise Bad(2, "npm entry needs npm provenance")
+        if not (isinstance(e["integrity"], str) and INTEGRITY.match(e["integrity"])): raise Bad(2, "malformed npm integrity")
+        check_members(e["members"])
+    elif not isinstance(e, dict) or set(e) != keys: raise Bad(2, "malformed binary entry")
     check_provenance(e["provenance"], need_acceptance=need_hash)
     if not NAME.match(str(e["name"])) or e["kind"] not in DEST or not DEST[e["kind"]].match(str(e["dest"])): raise Bad(1, "bad name/kind/dest")
     check_url(e["url"], hosts)
@@ -155,6 +188,88 @@ def download(url, hosts, requester=None, stage_dir=None):
             return path, h.hexdigest(), n, url
         finally: r.close()
     raise Bad(1, "too many redirects")
+
+def download_once(url, hosts, requester=None, stage_dir=None, limit=NPM_MAX_DOWNLOAD):
+    """kind npm-members: exactly ONE request to a validated URL; any redirect or non-200 status is refused."""
+    requester = requester or https_request
+    check_url(url, hosts)
+    r = requester(url)
+    try:
+        if r.status != 200: raise Bad(1, "HTTP status %s (redirects are refused for this entry)" % r.status)
+        fd, path = tempfile.mkstemp(prefix="dl-", dir=stage_dir); n = 0
+        try:
+            with os.fdopen(fd, "wb") as f:
+                while True:
+                    b = r.read(1 << 20)
+                    if not b: break
+                    n += len(b)
+                    if n > limit: raise Bad(1, "download too large")
+                    f.write(b)
+                f.flush(); os.fsync(f.fileno())
+        except BaseException:
+            if os.path.lexists(path): os.unlink(path)
+            raise
+        return path
+    finally: r.close()
+
+class _Capped(io.RawIOBase):
+    """Decompressed-bytes cap for the tar stream."""
+    def __init__(self, f, limit): self.f, self.left = f, limit
+    def readable(self): return True
+    def readinto(self, b):
+        n = self.f.readinto(b)
+        if n:
+            self.left -= n
+            if self.left < 0: raise Bad(1, "archive expands too much")
+        return n
+
+def sha512_b64(path):
+    h = hashlib.sha512()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
+    return "sha512-" + base64.b64encode(h.digest()).decode("ascii")
+
+def npm_members(tgz, members):
+    """-> {member name: bytes}. Streamed, capped; only listed names read; each exactly once, regular, size+sha256 pinned."""
+    want = {m["name"]: m for m in members}
+    got = {}
+    with open(tgz, "rb") as raw, gzip.GzipFile(fileobj=raw) as gz:
+        with tarfile.open(fileobj=io.BufferedReader(_Capped(gz, NPM_MAX_UNPACKED)), mode="r|") as tf:
+            for ti in tf:
+                if ti.name not in want: continue                      # unrelated member: skipped, never extracted
+                if ti.name in got: raise Bad(1, "duplicate archive member %s" % ti.name)
+                if not ti.isreg() or ti.size > NPM_MAX_MEMBER: raise Bad(1, "unsafe archive member %s" % ti.name)
+                f = tf.extractfile(ti); b = f.read(NPM_MAX_MEMBER + 1)
+                m = want[ti.name]
+                if len(b) != m["size"] or hashlib.sha256(b).hexdigest() != m["sha256"]: raise Bad(1, "%s: sha256/size MISMATCH" % ti.name)
+                got[ti.name] = b
+    missing = sorted(set(want) - set(got))
+    if missing: raise Bad(1, "archive members missing: %d" % len(missing))
+    return got
+
+def install_npm_members(e, hosts, home, requester=None):
+    dest = os.path.join(home, e["dest"])
+    if os.path.lexists(dest): raise Bad(2, "destination exists")
+    parent = os.path.dirname(dest); os.makedirs(parent, mode=0o755, exist_ok=True)
+    stage = tempfile.mkdtemp(prefix=".darts-stage-", dir=parent)
+    try:
+        path = download_once(e["url"], hosts, requester, stage_dir=stage)
+        if sha256_file(path) != (e["sha256"], e["size"]): raise Bad(1, "%s: tarball sha256/size MISMATCH, not installed" % e["name"])
+        if sha512_b64(path) != e["integrity"]: raise Bad(1, "%s: tarball npm integrity MISMATCH, not installed" % e["name"])
+        got = npm_members(path, e["members"])
+        tree = os.path.join(stage, "tree"); os.mkdir(tree, 0o755)
+        for m in e["members"]:
+            out = os.path.join(tree, os.path.basename(m["serve"]))
+            fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o444)
+            with os.fdopen(fd, "wb") as f: f.write(got[m["name"]])
+        with open(os.path.join(tree, MARKER), "x"): pass
+        _publish_dir(tree, dest)
+    except BaseException:
+        try: _remove_stage(stage)
+        except (OSError, Bad): pass
+        raise
+    _remove_stage(stage)
+    print("installed %s sha256 %s + %d members (verified against the reviewed values)" % (e["name"], e["sha256"], len(e["members"])))
 
 def safe_unzip(zpath, dest):
     if os.path.lexists(dest): raise Bad(2, "destination exists")
@@ -246,7 +361,9 @@ def install(entries, hosts, home=None, requester=None, upstream_dir=None):
         if e["provenance"]["type"] == "upstream-package":
             if not upstream_dir: raise Bad(2, "upstream provenance needs --upstream")
             if upstream_value(upstream_dir, e["provenance"]) != e["sha256"]: raise Bad(1, "%s: reviewed sha256 differs from the upstream package's" % e["name"])
-    for e in entries: install_one(e, hosts, home, requester)
+    for e in entries:
+        if e["kind"] == "npm-members": install_npm_members(e, hosts, home, requester)
+        else: install_one(e, hosts, home, requester)
 
 def candidates(found, hosts, requester=None, upstream_dir=None):
     out = []
@@ -323,7 +440,7 @@ def main(argv=None):
             install(ents, load_hosts(t), upstream_dir=a[3])
         else: print("usage error"); return 2
     except Bad as e: print("RESULT: %s - %s" % ("FAIL" if e.code == 1 else "NOT VERIFIED", e)); return e.code
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as e: print("RESULT: NOT VERIFIED - %s" % e.__class__.__name__); return 2
+    except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile, tarfile.TarError) as e: print("RESULT: NOT VERIFIED - %s" % e.__class__.__name__); return 2
     print("RESULT: PASS"); return 0
 
 if __name__ == "__main__":

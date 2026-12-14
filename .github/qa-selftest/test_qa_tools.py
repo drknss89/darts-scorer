@@ -11,6 +11,26 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, os.path.join(ROOT, ".github", "ci"))
 import qa_request as QR, qa_report as QP, emulator_runner as ER
 
+# r3: offline-SDK facts (head) and diagnostic counters (end) as the runner records them
+SDK_FACTS = {"pins": {"/firebasejs/10.12.2/firebase-%s-compat.js" % n: c * 64 for n, c in (("app", "1"), ("database", "2"), ("auth", "3"))},
+             "axe_sha256": "4" * 64, "python": "3.12.3", "venv_python": "python3.12", "key_files_removed": True}
+SDK_END = {"counts": dict({"served": 3}, **{r: 0 for r in ("method", "target", "host", "framing", "oversize", "timeout", "tls_failed", "malformed", "over_capacity")}),
+           "launcher": {"calls": 1, "refused": 0, "switches": ["headless", "remote-debugging-pipe"]}}
+FAKE_SDK = {n: ("// fake %s sdk\n" % n).encode() for n in ("app", "database", "auth")}
+
+def fake_sdk(home, d):
+    """A reviewed-looking npm-members entry for FAKE_SDK, installed in home; -> targets.json path (tests only)."""
+    import hashlib
+    dest = ".cache/darts-sdk/firebase-10.12.2"; os.makedirs(os.path.join(home, dest))
+    mem = []
+    for n, b in FAKE_SDK.items():
+        open(os.path.join(home, dest, "firebase-%s-compat.js" % n), "wb").write(b)
+        mem.append({"name": "package/firebase-%s-compat.js" % n, "serve": "/firebasejs/10.12.2/firebase-%s-compat.js" % n,
+                    "sha256": hashlib.sha256(b).hexdigest(), "size": len(b)})
+    t = os.path.join(d, "targets.json")
+    json.dump({"binaries": [{"name": "firebase-sdk-compat", "kind": "npm-members", "dest": dest, "members": mem}]}, open(t, "w"))
+    return t
+
 def git(cwd, *a, env=None):
     e = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t", **(env or {}))
     return subprocess.run(["git", "-C", cwd] + list(a), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=e).stdout.strip()
@@ -329,6 +349,10 @@ class Adversarial(unittest.TestCase):
         home = os.path.join(d, "home"); ch = os.path.join(home, ".cache", "ms-playwright", "chromium-1200", "chrome-linux64"); os.makedirs(ch)
         open(os.path.join(ch, "chrome"), "w").write("#!/bin/sh\n"); os.chmod(os.path.join(ch, "chrome"), 0o755)
         self.env = {"PATH": bin_ + os.pathsep + os.environ["PATH"], "HOME": home}
+        self.targets = fake_sdk(home, d)                                   # r3: the offline SDK the runner serves
+        ax = os.path.join(h, "tests", "node_modules", "axe-core"); os.makedirs(ax)
+        json.dump({"name": "axe-core", "version": "4.11.0"}, open(os.path.join(ax, "package.json"), "w")); open(os.path.join(ax, "axe.min.js"), "w").write("/*axe*/")
+        os.makedirs(os.path.join(d, "venv", "bin")); os.symlink(os.path.realpath(sys.executable), os.path.join(d, "venv", "bin", "python"))
         self.req = good_req(sha="a" * 40, harness="9" * 40); self.req["request_sha"] = "b" * 40
         self.req["suites"] = ["forfeit"]; self.req["manifest"] = {"forfeit": {"min_pass": 1, "require": ["honest check"]}}
         self.rq = os.path.join(d, "req.json"); json.dump(self.req, open(self.rq, "w"))
@@ -339,12 +363,12 @@ class Adversarial(unittest.TestCase):
     def run_qa(self):
         import io, contextlib
         old = dict(os.environ); os.environ.clear(); os.environ.update(self.env, LANG="C.UTF-8")   # empty environment, as in ci_run.sh
-        buf = io.StringIO()
+        buf = io.StringIO(); old_t = ER.TRUSTED_TARGETS; ER.TRUSTED_TARGETS = self.targets
         try:
             with contextlib.redirect_stdout(buf):
                 rc = ER.main(["qa", "--r0", self.cand, "--hx", self.hx, "--rv", self.rv, "--request", self.rq, "--git", self.git,
                               "--venv", os.path.join(self.d, "venv"), "--logs", os.path.join(self.d, "w", "logs")])
-        finally: os.environ.clear(); os.environ.update(old)
+        finally: os.environ.clear(); os.environ.update(old); ER.TRUSTED_TARGETS = old_t
         self.stdout = buf.getvalue()
         p = os.path.join(self.d, "w", "logs", "qa-summary.json")
         return rc, (json.load(open(p)) if os.path.exists(p) else None)
@@ -470,7 +494,7 @@ class Report(unittest.TestCase):
         self.req = QR.validate(good_req(), "pr35-q5", {"qa-tests/spectator.py"}); self.req["request_sha"] = "b" * 40
         self.sum = {"request_id": "pr35-q5", "request_sha": "b" * 40, "candidate": "a" * 40, "pr": 35, "harness": "9" * 40, "suites": self.req["suites"],
                     "candidate_files": {"sha256": "c" * 64, "count": 40}, "harness_files": {"sha256": "e" * 64, "count": 30},
-                    "reviewer_files": {"sha256": "d" * 64, "count": 2}, "env_clean": True,
+                    "reviewer_files": {"sha256": "d" * 64, "count": 2}, "env_clean": True, "sdk": json.loads(json.dumps(SDK_FACTS)),
                     "steps": [step("rules", passed=54), step("forfeit", passed=186), step("qa:spectator", passed=3)]}
     def test_pass(self): self.assertEqual(QP.judge(self.sum, self.req)[0], "pass")
     def test_pass_claim_below_trusted_min(self):
@@ -515,7 +539,7 @@ class Report(unittest.TestCase):
         def line(kind, body): return "QAREC %s %s\n" % (kind, base64.b64encode(json.dumps(dict(body, nonce=nonce)).encode()).decode())
         L = [line("head", {k: v for k, v in summary.items() if k != "steps"})]
         L += [line("step", {"i": i, "step": st, "text_sha256": "f" * 64, "bytes": 10}) for i, st in enumerate(summary["steps"])]
-        if end: L.append(line("end", {"n": len(summary["steps"])}))
+        if end: L.append(line("end", {"n": len(summary["steps"]), "sdk": SDK_END}))
         if mut: L = mut(L)
         return "".join(L)
     def build(self, summary_bytes, kind="qa", record=None):

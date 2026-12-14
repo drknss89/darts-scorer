@@ -27,6 +27,7 @@ REVIEWER_REF = re.compile(r"\Aorigin/qa/reviewer/[A-Za-z0-9._/-]{1,80}\Z")
 CANDIDATE_SUITES = {"rules": None, "compat": 1, "phase2": 1, "phase3": 1, "phase4": 3, "phase4b": 2, "phase5": 2,
                     "phase6": 1, "sec04": 1, "forfeit": 1}
 REVIEWER_SUITE = re.compile(r"\Aqa:[a-z0-9_]{1,40}\Z")
+REVIEWER_FILE = re.compile(r"\Aqa-tests/(?:[a-z0-9_]+/)*[a-z0-9_]{1,60}\.(?:py|json)\Z")
 MAX_REQUEST = 64 * 1024
 # Baseline runs (owner decision 2026-12-13, option B): instead of a PR, a request may name one of these protected
 # branches; the candidate must then be that branch's CURRENT head (git ls-remote at run time), like a PR head.
@@ -106,6 +107,12 @@ def resolve(repo, rsha, rid):
     try: req = json.loads(git(repo, "show", "%s:%s" % (rsha, path)))
     except ValueError: raise Refuse("request file is not JSON")
     files = set(git(repo, "ls-tree", "-r", "--name-only", rsha, "--", "qa-tests").split())
+    # r3 (design rev 3 section 8): the reviewer tree holds only reviewed sources and fixtures: *.py and *.json under
+    # qa-tests/, regular blobs, no __pycache__ or compiled bytecode or anything else
+    bad = [f for f in files if not REVIEWER_FILE.match(f)]
+    if bad: raise Refuse("reviewer tree has %d file(s) other than qa-tests/*.py or *.json (e.g. bytecode)" % len(bad))
+    modes = git(repo, "ls-tree", "-r", rsha, "--", "qa-tests").splitlines()
+    if any(not l.startswith("100644 blob ") for l in modes): raise Refuse("reviewer tree has an entry that is not a regular file")
     req = validate(req, rid, files)
     cand = req["candidate"]["sha"]
     if git(repo, "cat-file", "-t", cand).strip() != "commit": raise Refuse("candidate SHA is not a commit here")
