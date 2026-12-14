@@ -92,7 +92,8 @@ echo "$REQ" > $T/qareq/request.json; echo "$REQ" > $T/rv/qa/requests/itest-q.jso
 out=$(bash $T/trusted/.github/ci/ci_sandbox.sh runnerx $T/trusted $W --deny $R --deny $R/work/ws --deny $R/work/_temp \
       --deny $R/work/_temp/_github_workflow/event.json --src $T/r0 --src $T/hx --src $T/rv --src $T/qareq --src $T/qagit 2>&1); rc=$?
 [ $rc = 0 ] && ok "S sandbox with the QA trees (r0, hx, rv, qareq, qagit)" || { bad "S ($rc): $out"; exit 1; }
-CH=/home/darts-test/.cache/ms-playwright/chromium-1200/chrome-linux64; mkdir -p $CH; printf '#!/bin/sh\n' > $CH/chrome; chmod 0755 $CH/chrome
+CH=/home/darts-test/.cache/ms-playwright/chromium-1217/chrome-linux64;   # r3: the reviewed targets.json dest
+ mkdir -p $CH; printf '#!/bin/sh\n' > $CH/chrome; chmod 0755 $CH/chrome
 mkdir -p $SDKD; for n in app database auth; do printf '// test %s sdk\n' $n > $SDKD/firebase-$n-compat.js; done
 mkdir -p $W/venv/bin; ln -sf "$(readlink -f /usr/bin/python3)" $W/venv/bin/python; chown -R darts-test:darts-test $W/venv
 chown -R darts-test:darts-test /home/darts-test/.cache

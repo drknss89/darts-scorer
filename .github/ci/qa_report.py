@@ -34,7 +34,7 @@ RESULTS = {"success", "failure", "cancelled", "skipped"}
 SKEYS = {"suite", "exit", "verdict", "why", "passed", "failed", "fails", "missing"}
 TKEYS = {"request_id", "request_sha", "candidate", "pr", "harness", "suites", "candidate_files", "harness_files", "reviewer_files", "env_clean", "sdk", "steps"}
 # r3: offline SDK facts in the head (checked) and diagnostic counters at the end (shown, never part of the verdict)
-SDK_KEYS = {"pins", "axe_sha256", "python", "venv_python", "key_files_removed"}
+SDK_KEYS = {"pins", "axe_sha256", "python", "venv_python", "key_files_removed", "chrome_sha256", "previous_rules"}
 SDK_PATH = re.compile(r"\A/firebasejs/\d{1,3}\.\d{1,3}\.\d{1,3}/firebase-(app|database|auth)-compat\.js\Z")
 SDK_REASONS = ("served", "method", "target", "host", "framing", "oversize", "timeout", "tls_failed", "malformed", "over_capacity")
 PYVER = re.compile(r"\A3\.\d{1,2}\.\d{1,3}\Z"); PYBIN = re.compile(r"\Apython3(\.\d{1,2})?\Z")
@@ -45,11 +45,14 @@ def check_sdk(d):
             and all(isinstance(k, str) and SDK_PATH.match(k) and isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for k, v in d["pins"].items())
             and isinstance(d["axe_sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", d["axe_sha256"])
             and isinstance(d["python"], str) and PYVER.match(d["python"]) and isinstance(d["venv_python"], str) and PYBIN.match(d["venv_python"])
-            and d["key_files_removed"] is True):
+            and d["key_files_removed"] is True and isinstance(d["chrome_sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", d["chrome_sha256"])
+            and isinstance(d["previous_rules"], list) and len(set(d["previous_rules"])) == len(d["previous_rules"])
+            and all(x in ("production.observed.json", "staging.observed.json") for x in d["previous_rules"])):
         raise Reject("bad SDK facts")
 
 def check_sdk_end(d):
-    if not (isinstance(d, dict) and set(d) == {"counts", "launcher"} and isinstance(d["counts"], dict) and set(d["counts"]) == set(SDK_REASONS)
+    if not (isinstance(d, dict) and set(d) == {"counts", "workers_alive", "launcher"} and type(d["workers_alive"]) is int and 0 <= d["workers_alive"] <= 64
+            and isinstance(d["counts"], dict) and set(d["counts"]) == set(SDK_REASONS)
             and all(type(v) is int and 0 <= v <= 10**9 for v in d["counts"].values())):
         raise Reject("bad SDK counters")
     l = d["launcher"]
@@ -215,9 +218,10 @@ def cmd_build(a):
     try:
         if cls != "diagnostic" and end is not None:
             c, l = end["sdk"]["counts"], end["sdk"]["launcher"]
-            sdk_line = "Offline SDK (diagnostic only): served %d, refused %d (%s); browser launches %d, refused %d" % (
+            sdk_line = ("Offline SDK (diagnostic only): served %d, refused %d (%s); browser launches %d, refused %d "
+                        "(launcher lines are untrusted)" % (
                 c["served"], sum(v for k, v in c.items() if k != "served"),
-                ", ".join("%s %d" % (k, v) for k, v in c.items() if k != "served" and v) or "none", l["calls"], l["refused"])
+                ", ".join("%s %d" % (k, v) for k, v in c.items() if k != "served" and v) or "none", l["calls"], l["refused"]))
     except (NameError, KeyError, TypeError): sdk_line = None
     text = report(cls, req, steps, why=why[:80] if why else None, extra=sdk_line)
     with open(os.path.join(a.out_dir, "report.md"), "w") as f: f.write(text)

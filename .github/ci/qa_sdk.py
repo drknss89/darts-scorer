@@ -148,6 +148,7 @@ class SdkServer:
         self.port = self.sock.getsockname()[1]
         self.stop_ev = threading.Event()
         self.thread = threading.Thread(target=self._accept_loop, daemon=True)
+        self.workers = set()                    # PR #41 review: joined on stop, so the counters are final
 
     def _count(self, k):
         with self.lock: self.counts[k] += 1
@@ -156,10 +157,16 @@ class SdkServer:
         self.thread.start(); return self
 
     def stop(self):
+        """Close the listener, then join the accept thread and EVERY worker (each ends within its own DEADLINE), so the
+        counters read afterwards are final. Returns the number of workers still alive (0 expected)."""
         self.stop_ev.set()
         try: self.sock.close()
         except OSError: pass
         self.thread.join(5)
+        end = time.monotonic() + DEADLINE + 2
+        with self.lock: ws = list(self.workers)
+        for w in ws: w.join(max(0.0, end - time.monotonic()))
+        return sum(w.is_alive() for w in ws)
 
     def snapshot(self):
         with self.lock: return dict(self.counts)
@@ -176,7 +183,9 @@ class SdkServer:
                 try: conn.close()
                 except OSError: pass
                 continue
-            threading.Thread(target=self._handle, args=(conn, time.monotonic() + DEADLINE), daemon=True).start()
+            w = threading.Thread(target=self._handle, args=(conn, time.monotonic() + DEADLINE), daemon=True)
+            with self.lock: self.workers.add(w)
+            w.start()
 
     def _left(self, deadline):
         t = deadline - time.monotonic()
@@ -205,6 +214,9 @@ class SdkServer:
                     buf += b
             except socket.timeout: self._count("timeout"); return
             except (ssl.SSLError, OSError): self._count("malformed"); return
+            # One request per connection: the head is read up to CRLFCRLF. Bytes that arrived in the same read are a
+            # body or pipelining and refuse the request. Bytes sent LATER are never read: the server answers once and
+            # closes, so a delayed body can never become a second request (test: Server.test_split_body_never_read).
             end = buf.index(b"\r\n\r\n") + 4
             if end > MAX_HEAD: self._count("oversize"); return
             head, rest = buf[:end], buf[end:]
@@ -224,6 +236,7 @@ class SdkServer:
             try: (tls or raw).close()
             except OSError: pass
             self.sem.release()
+            with self.lock: self.workers.discard(threading.current_thread())
 
     def _send(self, tls, deadline, data):
         """Write under the same total deadline; a slow reader is cut off and counted as a timeout."""

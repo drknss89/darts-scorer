@@ -284,3 +284,26 @@ No Firebase project, secret, rules deployment or production data is involved.
   stays unverified.
 - **Full sha512 and size at preflight:** `targets.json` holds the full `integrity` value, and the tarball sha256 and
   size measured in this workspace. `fetch_binaries.py` checks all three before reading any member.
+
+## 14. PR #41 review 7684607135 (implementation findings)
+- **Chromium:** the launcher no longer discovers "any sole chromium-N". It uses the exact `dest` of the reviewed
+  `chromium` entry in the root-owned `targets.json`. Every component is checked with lstat (no symlinked parent), and
+  the binary must be a regular executable file. The trusted runner hashes it **before any harness process exists**
+  and passes `QA_CHROME_SHA256`; the launcher re-hashes it before every exec and refuses on a mismatch.
+  Residual, stated: a same-user process could swap the file between the launcher's hash and `execve`. The harness is
+  trusted as reviewed and the candidate runs no code outside the browser. The value is in the runner record (`chrome_sha256`).
+- **Launcher log:** only `<real directory owned by the sandbox user>/qa-wrapper.jsonl` is written, opened
+  `O_APPEND|O_NOFOLLOW|O_NONBLOCK`, and only if it is a regular file. The runner reads it the same way (no link
+  followed, a FIFO never blocks, at most 1 MiB). The report labels it **untrusted**; it is never part of a verdict.
+- **Historical rules:** the length actually read is checked too (not only the lstat size), with fstat regular on the
+  opened descriptor and no blocking. Presence is optional by design (a baseline may lack them). The names actually
+  copied are recorded as `previous_rules` in the runner record, and phase6 fails visibly on its own if it needs one
+  that is absent.
+- **axe-core:** `tests/`, `node_modules/` and `axe-core/` must be real directories. `package.json` (≤ 64 KiB) and
+  `axe.min.js` (≤ 8 MiB) must be regular files, read bounded and without blocking.
+- **One request per connection:** bytes that arrive in the same read as the head refuse the request (`framing`).
+  Bytes sent later are **never read**: the server answers once and closes, so a delayed body can never become a second
+  request (`Server.test_split_body_never_read`).
+- **Counters:** `stop()` joins the accept thread **and every worker** (each ends within its own deadline) before the
+  counters are read. The number still alive is recorded as `workers_alive` (0 expected). The counters stay
+  diagnostics only.

@@ -13,8 +13,9 @@ import qa_request as QR, qa_report as QP, emulator_runner as ER
 
 # r3: offline-SDK facts (head) and diagnostic counters (end) as the runner records them
 SDK_FACTS = {"pins": {"/firebasejs/10.12.2/firebase-%s-compat.js" % n: c * 64 for n, c in (("app", "1"), ("database", "2"), ("auth", "3"))},
-             "axe_sha256": "4" * 64, "python": "3.12.3", "venv_python": "python3.12", "key_files_removed": True}
-SDK_END = {"counts": dict({"served": 3}, **{r: 0 for r in ("method", "target", "host", "framing", "oversize", "timeout", "tls_failed", "malformed", "over_capacity")}),
+             "axe_sha256": "4" * 64, "python": "3.12.3", "venv_python": "python3.12", "key_files_removed": True,
+             "chrome_sha256": "5" * 64, "previous_rules": ["production.observed.json"]}
+SDK_END = {"workers_alive": 0, "counts": dict({"served": 3}, **{r: 0 for r in ("method", "target", "host", "framing", "oversize", "timeout", "tls_failed", "malformed", "over_capacity")}),
            "launcher": {"calls": 1, "refused": 0, "switches": ["headless", "remote-debugging-pipe"]}}
 FAKE_SDK = {n: ("// fake %s sdk\n" % n).encode() for n in ("app", "database", "auth")}
 
@@ -28,7 +29,8 @@ def fake_sdk(home, d):
         mem.append({"name": "package/firebase-%s-compat.js" % n, "serve": "/firebasejs/10.12.2/firebase-%s-compat.js" % n,
                     "sha256": hashlib.sha256(b).hexdigest(), "size": len(b)})
     t = os.path.join(d, "targets.json")
-    json.dump({"binaries": [{"name": "firebase-sdk-compat", "kind": "npm-members", "dest": dest, "members": mem}]}, open(t, "w"))
+    json.dump({"binaries": [{"name": "chromium", "kind": "zip", "dest": ".cache/ms-playwright/chromium-1200"},
+                            {"name": "firebase-sdk-compat", "kind": "npm-members", "dest": dest, "members": mem}]}, open(t, "w"))
     return t
 
 def git(cwd, *a, env=None):

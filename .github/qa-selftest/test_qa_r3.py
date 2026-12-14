@@ -116,6 +116,24 @@ class Server(unittest.TestCase):
         extra = socket.create_connection(("127.0.0.1", self.srv.port))
         self.assertEqual(self.wait_count("over_capacity", 1), 1)
         for s in idle + [extra]: s.close()
+    def test_split_body_never_read(self):
+        t, _ = self.client(); t.sendall(head("GET %s HTTP/1.1" % APP.decode(), "Host: www.gstatic.com")); time.sleep(0.3)
+        data = b""
+        try:
+            t.sendall(b"GET /x.js HTTP/1.1\r\nHost: www.gstatic.com\r\n\r\n")       # a delayed "second request"
+            while True:
+                b = t.recv(65536)
+                if not b: break
+                data += b
+        except (OSError, ssl.SSLError): pass
+        t.close()
+        self.assertEqual(data.count(b"HTTP/1.1 "), 1)                      # answered once, then closed; never read
+        self.assertEqual(self.wait_count("served", 1), 1); self.assertEqual(self.srv.snapshot()["target"], 0)
+    def test_stop_joins_workers_and_counts_are_final(self):
+        s = socket.create_connection(("127.0.0.1", self.srv.port)); time.sleep(0.2)      # a worker waiting for a handshake
+        self.assertEqual(self.srv.stop(), 0); s.close()
+        before = self.srv.snapshot(); time.sleep(0.3); self.assertEqual(self.srv.snapshot(), before)
+        self.assertEqual(before["timeout"] + before["tls_failed"], 1)
     def test_wrong_key_refused_by_pinning_client(self):
         other_ctx, other_spki = S.make_tls()
         self.assertNotEqual(other_spki, self.spki)                         # a different key = a different pin
@@ -157,10 +175,66 @@ class Snapshot(unittest.TestCase):
         with self.assertRaises(S.SdkError): S.load_snapshot({"binaries": []}, self.home)
         with self.assertRaises(S.SdkError): S.load_snapshot({"binaries": self.t["binaries"] * 2}, self.home)
 
+class LauncherFiles(unittest.TestCase):
+    """The exact pinned Chromium (targets.json dest), lstat on every component, sha256 against the runner's value;
+    the untrusted log is only ever <own real dir>/qa-wrapper.jsonl, appended without following links or blocking."""
+    def setUp(self):
+        self.d = tempfile.mkdtemp(); self.addCleanup(__import__("shutil").rmtree, self.d)
+        self.t = os.path.join(self.d, "targets.json")
+        json.dump({"binaries": [{"name": "chromium", "kind": "zip", "dest": ".cache/ms-playwright/chromium-1217"}]}, open(self.t, "w"))
+        self.rel = CO.pinned_rel(self.t)
+        c = os.path.join(self.d, self.rel); os.makedirs(os.path.dirname(c)); open(c, "wb").write(b"#!/bin/sh\n"); os.chmod(c, 0o755)
+        self.c = c
+    def test_pinned_rel(self):
+        self.assertEqual(self.rel, ".cache/ms-playwright/chromium-1217/chrome-linux64/chrome")
+        for bad in ([], [{"name": "chromium", "kind": "zip", "dest": "../x"}], [{"name": "chromium", "kind": "zip", "dest": ".cache/ms-playwright/chromium-1"}] * 2):
+            json.dump({"binaries": bad}, open(self.t, "w")); self.assertIsNone(CO.pinned_rel(self.t))
+    def test_real_path_and_hash(self):
+        self.assertEqual(CO.real_path(self.d, self.rel), self.c)
+        self.assertEqual(CO.file_sha256(self.c), hashlib.sha256(b"#!/bin/sh\n").hexdigest())
+    def test_symlinked_parent_or_binary(self):
+        p = os.path.join(self.d, ".cache", "ms-playwright"); os.rename(p, p + "2"); os.symlink(p + "2", p)
+        self.assertIsNone(CO.real_path(self.d, self.rel))
+        os.unlink(p); os.rename(p + "2", p)
+        os.rename(self.c, self.c + ".real"); os.symlink(self.c + ".real", self.c)
+        self.assertIsNone(CO.real_path(self.d, self.rel))
+    def test_not_executable(self):
+        os.chmod(self.c, 0o644); self.assertIsNone(CO.real_path(self.d, self.rel))
+    def test_hash_mismatch_refused(self):
+        old_rel, old_pw = CO.pinned_rel, CO.pwd.getpwuid
+        CO.pinned_rel = lambda *a: self.rel
+        class P: pw_dir = self.d
+        CO.pwd.getpwuid = lambda uid: P
+        try:
+            self.assertEqual(CO.chrome_path(CO.file_sha256(self.c)), self.c)
+            self.assertIsNone(CO.chrome_path("0" * 64)); self.assertIsNone(CO.chrome_path(None)); self.assertIsNone(CO.chrome_path("x"))
+            env = {"QA_SDK_PORT": "18443", "QA_SDK_SPKI": base64.b64encode(b"\x01" * 32).decode(), "QA_CHROME_SHA256": "0" * 64}
+            with self.assertRaises(SystemExit): CO.build(["--headless"], env)
+        finally: CO.pinned_rel, CO.pwd.getpwuid = old_rel, old_pw
+    def test_log_restrictions(self):
+        line = json.dumps({"ok": True, "switches": ["headless"]}) + "\n"
+        CO.append_log(os.path.join(self.d, "other.jsonl"), line); self.assertFalse(os.path.exists(os.path.join(self.d, "other.jsonl")))
+        CO.append_log("relative/qa-wrapper.jsonl", line)
+        tgt = os.path.join(self.d, "target.txt"); open(tgt, "w").write("keep")
+        os.symlink(tgt, os.path.join(self.d, "qa-wrapper.jsonl")); CO.append_log(os.path.join(self.d, "qa-wrapper.jsonl"), line)
+        self.assertEqual(open(tgt).read(), "keep")                         # a link is never followed
+        os.unlink(os.path.join(self.d, "qa-wrapper.jsonl")); os.mkfifo(os.path.join(self.d, "qa-wrapper.jsonl"))
+        done = []
+        th = threading.Thread(target=lambda: (CO.append_log(os.path.join(self.d, "qa-wrapper.jsonl"), line), done.append(1)), daemon=True)
+        th.start(); th.join(3); self.assertEqual(done, [1])                # a FIFO never blocks
+    def test_runner_reader_is_safe(self):
+        fifo = os.path.join(self.d, "fifo.jsonl"); os.mkfifo(fifo)
+        done = []
+        th = threading.Thread(target=lambda: done.append(ER.wrapper_switches(fifo)), daemon=True); th.start(); th.join(3)
+        self.assertEqual(done, [{"calls": 0, "refused": 0, "switches": []}])
+        tgt = os.path.join(self.d, "real.jsonl"); open(tgt, "w").write(json.dumps({"ok": True, "switches": ["x"]}) + "\n")
+        ln = os.path.join(self.d, "link.jsonl"); os.symlink(tgt, ln)
+        self.assertEqual(ER.wrapper_switches(ln)["calls"], 0)
+
 class Launcher(unittest.TestCase):
     SPKI = base64.b64encode(b"\x01" * 32).decode()
     def setUp(self):
-        self.old = CO.chrome_path; CO.chrome_path = lambda: "/pinned/chrome"
+        self.old = CO.chrome_path; CO.chrome_path = lambda *a: "/pinned/chrome"
     def tearDown(self): CO.chrome_path = self.old
     def env(self, **k): return dict({"QA_SDK_PORT": "18443", "QA_SDK_SPKI": self.SPKI, "PATH": "/usr/bin"}, **k)
     def refused(self, args, env=None):
@@ -197,7 +271,7 @@ class Launcher(unittest.TestCase):
             self.refused(["--headless"], self.env(QA_SDK_SPKI=v))
         self.assertFalse(CO.valid_spki("AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQF="))    # non-canonical padding bits
     def test_log_has_names_never_values(self):
-        d = tempfile.mkdtemp(); log = os.path.join(d, "w.jsonl")
+        d = tempfile.mkdtemp(); log = os.path.join(d, "qa-wrapper.jsonl")
         CO.build(["--user-data-dir=/secret/path", "--headless"], self.env(QA_WRAPPER_LOG=log))
         with self.assertRaises(SystemExit): CO.build(["--proxy-server=10.0.0.1:3128"], self.env(QA_WRAPPER_LOG=log))
         t = open(log).read()
@@ -283,6 +357,18 @@ class PreviousRules(unittest.TestCase):
         self.put("production.observed.json", "nope"); self.stop()
         self.put("production.observed.json", "[1]"); self.stop()
     def test_too_large(self): self.put("production.observed.json", '{"a": "%s"}' % ("x" * (ER.QA_PREV_MAX + 1))); self.stop()
+    def test_grows_after_lstat(self):
+        self.put("production.observed.json", "{}")
+        real = ER.os.lstat; p = os.path.join(self.c, "rules", "previous", "production.observed.json")
+        def lying(path, *a, **k):
+            st = real(path, *a, **k)
+            if path == p: self.put("production.observed.json", '{"a": "%s"}' % ("x" * (ER.QA_PREV_MAX + 10)))
+            return st
+        ER.os.lstat = lying
+        try: self.stop()                                                    # the length actually read is checked too
+        finally: ER.os.lstat = real
+    def test_fifo(self):
+        os.mkfifo(os.path.join(self.c, "rules", "previous", "production.observed.json")); self.stop()
     def test_symlinked_file(self):
         self.put("x.json", "{}"); os.symlink(os.path.join(self.c, "rules", "previous", "x.json"), os.path.join(self.c, "rules", "previous", "production.observed.json"))
         self.stop()
@@ -309,6 +395,16 @@ class Axe(unittest.TestCase):
     def test_symlinked_package(self):
         self.ver("4.11.0"); os.rename(self.ax, self.ax + "2"); os.symlink(self.ax + "2", self.ax)
         with self.assertRaises(ER.Stop): ER.axe_check(self.t)
+    def test_symlinked_tests_dir_or_node_modules(self):
+        self.ver("4.11.0"); ln = self.t + "-link"; os.symlink(self.t, ln)
+        with self.assertRaises(ER.Stop): ER.axe_check(ln)
+        nm = os.path.join(self.t, "node_modules"); os.rename(nm, nm + "2"); os.symlink(nm + "2", nm)
+        with self.assertRaises(ER.Stop): ER.axe_check(self.t)
+    def test_package_json_not_regular_or_too_big(self):
+        os.mkfifo(os.path.join(self.ax, "package.json"))
+        with self.assertRaises(ER.Stop): ER.axe_check(self.t)
+        os.unlink(os.path.join(self.ax, "package.json")); open(os.path.join(self.ax, "package.json"), "w").write(" " * 70000 + "{}")
+        with self.assertRaises(ER.Stop): ER.axe_check(self.t)
 
 class ReviewerHygiene(unittest.TestCase):
     def test_names(self):
@@ -320,18 +416,22 @@ class ReviewerHygiene(unittest.TestCase):
 
 class RecordSchema(unittest.TestCase):
     FACTS = {"pins": {"/firebasejs/10.12.2/firebase-%s-compat.js" % n: "a" * 64 for n in ("app", "database", "auth")},
-             "axe_sha256": "b" * 64, "python": "3.12.3", "venv_python": "python3.12", "key_files_removed": True}
+             "axe_sha256": "b" * 64, "python": "3.12.3", "venv_python": "python3.12", "key_files_removed": True,
+             "chrome_sha256": "c" * 64, "previous_rules": ["production.observed.json", "staging.observed.json"]}
     def test_facts(self):
         QP.check_sdk(json.loads(json.dumps(self.FACTS)))
         for mut in (lambda d: d.update(key_files_removed=False), lambda d: d["pins"].pop(next(iter(d["pins"]))), lambda d: d.update(python="3.12"),
-                    lambda d: d.update(venv_python="node"), lambda d: d.update(extra=1), lambda d: d["pins"].update({"/x.js": "a" * 64})):
+                    lambda d: d.update(venv_python="node"), lambda d: d.update(extra=1), lambda d: d["pins"].update({"/x.js": "a" * 64}),
+                    lambda d: d.update(chrome_sha256="x"), lambda d: d.update(previous_rules=["other.json"]),
+                    lambda d: d.update(previous_rules=["staging.observed.json"] * 2)):
             d = json.loads(json.dumps(self.FACTS)); mut(d)
             with self.assertRaises(QP.Reject): QP.check_sdk(d)
     def test_end(self):
-        good = {"counts": {k: 0 for k in QP.SDK_REASONS}, "launcher": {"calls": 2, "refused": 0, "switches": ["headless"]}}
+        good = {"counts": {k: 0 for k in QP.SDK_REASONS}, "workers_alive": 0, "launcher": {"calls": 2, "refused": 0, "switches": ["headless"]}}
         QP.check_sdk_end(good)
         for mut in (lambda d: d["counts"].pop("host"), lambda d: d["counts"].update(host=-1), lambda d: d["launcher"].update(refused=3),
-                    lambda d: d["launcher"]["switches"].append("--proxy=1.2.3.4"), lambda d: d.update(x=1)):
+                    lambda d: d["launcher"]["switches"].append("--proxy=1.2.3.4"), lambda d: d.update(x=1), lambda d: d.pop("workers_alive"),
+                    lambda d: d.update(workers_alive=-1)):
             d = json.loads(json.dumps(good)); mut(d)
             with self.assertRaises(QP.Reject): QP.check_sdk_end(d)
 
