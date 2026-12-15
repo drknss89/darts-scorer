@@ -14,20 +14,21 @@
  ],
  "manifest": {
   "qa:sdk_offline": {
-   "min_pass": 10,
+   "min_pass": 11,
    "require": [
     "runner environment: CHROME, QA_SDK_PORT and QA_SDK_SPKI are set and canonical",
     "real app reaches sign-in with Firebase SDK 10.12.2 loaded offline",
     "all three SDK scripts served over HTTPS with status 200 and bytes matching the npm pins",
-    "only the local app, the emulators and the three pinned SDK URLs answered any request",
+    "only the local app, the emulators and the pinned SDK URLs responded, and the web-font request failed",
     "sign-up through the auth emulator reaches the home screen",
     "the new profile is stored in the database emulator",
     "negative: an unpinned path on the SDK host gets 404",
-    "negative: plain HTTP to the SDK host is refused",
-    "negative: other hosts are unreachable (fonts.gstatic.com, example.com)",
+    "negative: loopback probe, TLS gets the pinned bytes but plain HTTP gets no HTTP response",
+    "negative (browser): plain http to the SDK host gives no response in the page",
+    "negative (browser): fonts.gstatic.com and example.com give no response in the page",
     "no JavaScript errors on the device"
    ]
   }
  },
- "note": "R3 hosted qualification: real app loads the pinned Firebase SDK offline, plus negatives"
+ "note": "R3 hosted qualification rev 2: real app loads the pinned Firebase SDK offline, plus negatives"
 }

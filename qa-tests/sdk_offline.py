@@ -45,7 +45,7 @@ NAMES = [
     "runner environment: CHROME, QA_SDK_PORT and QA_SDK_SPKI are set and canonical",
     "real app reaches sign-in with Firebase SDK 10.12.2 loaded offline",
     "all three SDK scripts served over HTTPS with status 200 and bytes matching the npm pins",
-    "only the local app, the emulators and the pinned SDK URLs responded; the web-font request failed",
+    "only the local app, the emulators and the pinned SDK URLs responded, and the web-font request failed",
     "sign-up through the auth emulator reaches the home screen",
     "the new profile is stored in the database emulator",
     "negative: an unpinned path on the SDK host gets 404",
