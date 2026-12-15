@@ -353,3 +353,15 @@ No Firebase project, secret, rules deployment or production data is involved.
   --kill-after=20 900`, with INT/TERM/HUP traps). Afterwards `cleanup_verify.py --steps deps,binaries,qa` refuses the
   upload unless every started step left a verified-cleanup marker. That is a separate, coarser layer; the 120 s bound
   doesn't depend on it.
+
+## 18. Round 5 checkpoint 7720989475
+- **Existing timer:** `fetch_binaries.py install` owns the process's real-time timer. If one is already armed,
+  `download_once` refuses (`Bad(2)`) **before** touching it. Nothing is overwritten or restored
+  (`test_existing_timer_refused_not_overwritten`: a 30 s timer is still above 25 s afterwards).
+- **Async-exception windows:**
+  - (a) The deadline can fire between `mkstemp` and the protected block. The temp file is created **inside the stage
+    directory**, which `install_npm_members` removes on any exception, so nothing is left
+    (`test_deadline_mid_stream_leaves_no_temp_file`).
+  - (b) It can also fire after the requester returns but before `r` is stored. The response then has no other
+    reference, so CPython frees it at once and its socket is closed. The run stops (INCOMPLETE) either way.
+- **Comment fixed:** `NPM_READ_TIMEOUT` is documented as **not** a wall-clock bound; `NPM_DEADLINE` is the bound.

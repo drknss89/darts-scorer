@@ -40,8 +40,9 @@ NPM_MAX_DOWNLOAD = 32 * 1024 * 1024
 NPM_MAX_UNPACKED = 64 * 1024 * 1024
 NPM_MAX_MEMBER = 1024 * 1024
 NPM_DEADLINE = 120.0          # round 4: a GENUINE wall-clock bound for the whole request (connect, TLS, headers, body):
-NPM_READ_TIMEOUT = 30         # a real-time interval timer (SIGALRM) interrupts any blocking call when it expires;
-                              # the per-socket-operation timeout is only an extra, smaller bound
+NPM_READ_TIMEOUT = 30         # a real-time interval timer (SIGALRM) interrupts any blocking call when it expires.
+                              # This socket-operation timeout is NOT a wall-clock bound (a trickle can keep one read
+                              # alive); it only makes a silent connection fail sooner. The bound is NPM_DEADLINE.
 NPM_PKG = re.compile(r"\Afirebase@\d+\.\d+\.\d+\Z")
 INTEGRITY = re.compile(r"\Asha512-[A-Za-z0-9+/]{86}==\Z")
 MEMBER_NAME = re.compile(r"\Apackage/[a-z0-9][a-z0-9-]{0,60}\.js\Z")
@@ -203,6 +204,12 @@ def download_once(url, hosts, requester=None, stage_dir=None, limit=NPM_MAX_DOWN
     The whole request is bounded by NPM_DEADLINE seconds of wall-clock time (round 4): an ITIMER_REAL timer raises
     inside whatever call is blocking (connect, handshake, a slow trickle inside one read). Main thread only."""
     if threading.current_thread() is not threading.main_thread(): raise Bad(2, "the download deadline needs the main thread")
+    # round 5: this CLI owns the process's real-time timer; an already armed timer is refused, never overwritten
+    if signal.getitimer(signal.ITIMER_REAL) != (0.0, 0.0): raise Bad(2, "a real-time timer is already active")
+    # Async-exception windows (round 5 review): the deadline can fire between any two bytecodes. (a) Between mkstemp
+    # and its try block: the file lives in the stage directory, which install_npm_members removes on ANY exception.
+    # (b) Between the requester returning and `r` being stored: the response has no other reference, so CPython frees
+    # it at once and its socket is closed; and the run stops (INCOMPLETE) anyway.
     old = signal.signal(signal.SIGALRM, _alarm)
     signal.setitimer(signal.ITIMER_REAL, NPM_DEADLINE)
     try: return _download_once(url, hosts, requester, stage_dir, limit)

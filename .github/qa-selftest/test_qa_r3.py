@@ -415,6 +415,23 @@ class NpmMembers(unittest.TestCase):
         finally: F.NPM_DEADLINE = old; stop.set(); lsock.close()
         self.assertLess(time.monotonic() - t0, 1.2)
         self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0.0, 0.0))     # timer cleared, handler restored
+    def test_existing_timer_refused_not_overwritten(self):
+        blob = tgz(self.good_members())
+        signal.setitimer(signal.ITIMER_REAL, 30.0)
+        try:
+            with self.assertRaises(F.Bad): F.download_once(self.URL, self.HOSTS, lambda url: FakeResp(200, blob), stage_dir=tempfile.mkdtemp())
+            left = signal.getitimer(signal.ITIMER_REAL)[0]
+        finally: signal.setitimer(signal.ITIMER_REAL, 0)
+        self.assertGreater(left, 25.0)                                       # the existing timer is untouched
+    def test_deadline_mid_stream_leaves_no_temp_file(self):
+        blob = tgz(self.good_members())
+        class Slow(FakeResp):
+            def read(s, n): time.sleep(0.2); return s.body.read(32)
+        d = tempfile.mkdtemp(); old = F.NPM_DEADLINE; F.NPM_DEADLINE = 0.5
+        try:
+            with self.assertRaises(F.Bad): F.download_once(self.URL, self.HOSTS, lambda url: Slow(200, blob), stage_dir=d)
+        finally: F.NPM_DEADLINE = old
+        self.assertEqual(os.listdir(d), [])
     def test_target_changed(self): self.bad(tgz([("package/firebase-app-compat.js", b"// evil\n", "reg")] + self.good_members()[1:]))
     def test_target_missing(self): self.bad(tgz(self.good_members()[1:]))
     def test_integrity_mismatch(self):
