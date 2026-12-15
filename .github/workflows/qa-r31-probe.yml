@@ -1,0 +1,81 @@
+# QA runner r3.1 HOSTED PROBE (design rev 3 §6 step 2, branch infra/qa-runner-r3.1-design @ c625b1f): record-only
+# discovery on a fresh, disposable GitHub-hosted VM. Lives ONLY on branch qa/acceptance/r31-probe (never merged).
+# Unprivileged by construction: permissions {} (the token can do nothing), no secrets, no environment, no id-token, no
+# actions (not even checkout: files are fetched anonymously by exact SHA). Trigger binding copied from the reviewed PR #41
+# integration workflow: it runs only when the OWNER (drknss89) pushes a commit to this branch whose message's first line
+# is EXACTLY "RUN R31 PROBE ddf4f8f", which has exactly one parent (the reviewed commit), changes ONLY
+# acceptance/RUN.txt, and whose RUN.txt contains that reviewed commit's full SHA. Claude's own pushes are skipped.
+# ddf4f8f = main (the PR #41 merge), from which the REVIEWED downloader fetch_binaries.py and targets.json are taken,
+# both pinned by sha256 below; every acceptance file is pinned by sha256 below as well.
+# Outcome: exit 0 PROBE OK, 1 PROBE FAIL, 2 NOT VERIFIED / no-go. It certifies nothing: the printed record is input to
+# a later reviewed allowlist.
+name: QA runner r3.1 hosted probe (record-only, credential-free)
+
+on:
+  push:
+    branches: [qa/acceptance/r31-probe]
+
+permissions: {}
+
+concurrency:
+  group: qa-r31-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: ${{ github.repository_id == 1447799420 && github.actor == 'drknss89' && github.triggering_actor == 'drknss89' && startsWith(github.event.head_commit.message, 'RUN R31 PROBE') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Verify the owner's trigger, pin every input, install the pinned Chromium unprivileged, run the probe as root
+        env:
+          WSHA: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          [ "${MSG%%$'\n'*}" = "RUN R31 PROBE ddf4f8f" ] || { echo "ABORT: first line of the commit message must be exactly 'RUN R31 PROBE ddf4f8f'"; exit 3; }
+          MAIN=ddf4f8f25136ffce5a8b5922bf92cb500cdb2766
+          D=$(mktemp -d)
+          G=(env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 git)
+          "${G[@]}" clone -q --no-checkout --single-branch --branch qa/acceptance/r31-probe https://github.com/drknss89/darts-scorer.git "$D/p"
+          git -C "$D/p" -c advice.detachedHead=false checkout -q --detach "$WSHA"
+          [ "$(git -C "$D/p" rev-parse HEAD)" = "$WSHA" ] || { echo "ABORT: checkout"; exit 3; }
+          parents=$(git -C "$D/p" rev-list --parents -n 1 "$WSHA")
+          [ "$(echo "$parents" | wc -w)" = 2 ] || { echo "ABORT: trigger commit must have exactly one parent"; exit 3; }
+          P=$(echo "$parents" | cut -d' ' -f2)
+          [ "$P" = "$BEFORE" ] || { echo "ABORT: parent is not the push's previous head"; exit 3; }
+          [ "$(git -C "$D/p" diff --name-only "$P" "$WSHA")" = "acceptance/RUN.txt" ] || { echo "ABORT: trigger changes more than acceptance/RUN.txt"; exit 3; }
+          [ "$(git -C "$D/p" show "$WSHA:acceptance/RUN.txt" | tr -d '[:space:]')" = "$P" ] || { echo "ABORT: RUN.txt must contain the reviewed commit SHA ($P)"; exit 3; }
+          echo "approved reviewed commit: $P  trigger commit: $WSHA"
+          A="$D/p/acceptance"
+          cat > "$D/SUMS" <<'SUMS'
+          10d0e5b33b648c29c0befb065a82457756626cd9adb6c3175a0783d2b201bead  r31_fetch.py
+          5e639e9735b82ee3878288fa595908d8c7df8610fac124500c94e608d3878ee4  r31_netlink.py
+          d05998a996f3a5b6603543d11ed26d82eb041d2aa6f2ae60ffe4c10cbd1c0ebc  r31_probe.py
+          6267313c3c3684b4084c22f8da2b8494970c060c41c2ea7ee7101b490edfa867  test_r31.py
+          SUMS
+          sed -i 's/^ *//' "$D/SUMS"
+          (cd "$A" && sha256sum -c --strict --quiet "$D/SUMS") || { echo "ABORT: acceptance file digest"; exit 3; }
+          [ "$(cd "$A" && ls | sort | tr '\n' ' ')" = "RUN.txt r31_fetch.py r31_netlink.py r31_probe.py test_r31.py " ] || { echo "ABORT: unexpected acceptance files"; exit 3; }
+          echo "acceptance files verified"
+          (cd "$A" && env -i PATH=/usr/bin:/bin python3 -I test_r31.py)
+          # main's reviewed downloader and targets, fetched anonymously by exact SHA, pinned by sha256
+          "${G[@]}" clone -q --no-checkout --single-branch --branch main https://github.com/drknss89/darts-scorer.git "$D/main"
+          git -C "$D/main" -c advice.detachedHead=false checkout -q --detach "$MAIN"
+          [ "$(git -C "$D/main" rev-parse HEAD)" = "$MAIN" ] || { echo "ABORT: main checkout"; exit 3; }
+          mkdir "$D/fb"; cp "$D/main/.github/ci/fetch_binaries.py" "$D/fb/"; cp "$D/main/.github/ci-tests/targets.json" "$D/"
+          echo "2ca6dd2fa0282400e512e9ab77a408ce82b9eb1416e348ab3a61ddf3ba6c3801  $D/fb/fetch_binaries.py" | sha256sum -c --strict --quiet || { echo "ABORT: fetch_binaries.py digest"; exit 3; }
+          echo "52a7d3ca3938f5404f83b24b937083b2c05179d69704fa01885570b33782589b  $D/targets.json" | sha256sum -c --strict --quiet || { echo "ABORT: targets.json digest"; exit 3; }
+          env -i PATH=/usr/bin:/bin python3 -I -S "$A/r31_fetch.py" "$D/fb" "$D/targets.json" "$D/home"
+          # hand everything to root: root-owned, not writable by others (the hosted image's /opt is world-writable)
+          sudo install -d -o root -g root -m 0755 /var/lib/r31 /var/lib/r31/probe /var/lib/r31/home
+          sudo cp -r "$D/home/.cache" /var/lib/r31/home/
+          sudo chown -R root:root /var/lib/r31/home && sudo chmod -R go-w /var/lib/r31/home
+          for f in r31_netlink.py r31_probe.py; do sudo install -o root -g root -m 0644 "$A/$f" /var/lib/r31/probe/$f; done
+          (cd /var/lib/r31/probe && grep -E ' (r31_netlink|r31_probe)\.py$' "$D/SUMS" | sha256sum -c --strict --quiet) || { echo "ABORT: installed probe digest"; exit 3; }
+          set +e
+          sudo /usr/bin/python3 -I -S /var/lib/r31/probe/r31_probe.py outer --chrome /var/lib/r31/home/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome
+          rc=$?
+          echo "probe exit=$rc"
+          exit $rc
