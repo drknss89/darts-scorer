@@ -365,3 +365,20 @@ No Firebase project, secret, rules deployment or production data is involved.
   - (b) It can also fire after the requester returns but before `r` is stored. The response then has no other
     reference, so CPython frees it at once and its socket is closed. The run stops (INCOMPLETE) either way.
 - **Comment fixed:** `NPM_READ_TIMEOUT` is documented as **not** a wall-clock bound; `NPM_DEADLINE` is the bound.
+
+## 19. Round 6 checkpoint 7721104195: what the outer cleanup does and does not cover
+- **`cleanup_verify.py` verifies processes, not files.** Its markers (`<step>.started` → `<step>.clean`, plus "no
+  `darts-test` process") prove that every sandbox step's processes are gone. They **don't** prove that a stage
+  directory was removed, and nothing in the outer teardown deletes files in the sandbox home.
+- **So a stage-cleanup failure has this effect.** If `_remove_stage` itself fails after a failed download, as in the
+  reviewer's injected `OSError`, a `.darts-stage-*` directory can remain under `/home/darts-test/.cache/darts-sdk/`.
+  The original error still propagates: `fetch_binaries.py` exits non-zero and the `binaries` step fails. The
+  requested-suites step has no `if:`, so after a failed step it **does not run**. With no runner record, the report is
+  INCOMPLETE (no evidence, never a PASS).
+- **The leftover can't reach a later run.** No later step in that job reads the stage, and `qa_sdk.load_snapshot`
+  only ever reads the exact `dest`. The GitHub-hosted `ubuntu-24.04` VM is discarded at the end of the job, so nothing
+  carries over to another run.
+- **Limitation, stated:** residual files are bounded by the job's lifetime on an ephemeral VM, not by a file-level
+  verification. The same holds for the `zip`/`file` kinds, which existed before r3.
+- **HTTPS response acquisition:** as in §18 (b), a response object returned in the window before it is stored has no
+  other reference, so CPython frees it at once and closes its socket. The run has already failed by then.
