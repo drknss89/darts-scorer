@@ -193,6 +193,34 @@ Reviewer suites run as `firebase emulators:exec … python3 -I qa-tests/<name>.p
 - `test_qa_tools.py`: 123 run, 122 passed, 1 skipped (root).
 - `integration_qa.sh`: 9/9. Q-A now also checks that `tools/` in the QA tree holds only the harness helper and that the candidate's helper never ran.
 
+## Runner r3: browser suites offline (after Q5a run 49172837148)
+Design: `.github/QA-SDK-DESIGN.md` (rev 3, cleared in review 7683522384; implementation approved by the owner in issue 27
+comment 7683614564). The app loads the Firebase JS SDK from `www.gstatic.com` at runtime, so in the offline QA step every
+browser suite stalled on "Loading". r3 lets the unchanged suites run offline:
+- `targets.json` pins `firebase@10.12.2` from the npm registry (sha512 integrity + sha256 + size; three members with
+  sha256 + size), verified in the owner's own Cloud Shell (issue 27 comment 7683443218). `fetch_binaries.py` (kind
+  `npm-members`) fetches it in the online `binaries` step: one request, redirects refused, streamed with a 64 MiB
+  decompression cap, only the three named members read (each exactly once, regular, pinned), others skipped.
+- `qa_sdk.py` (inside the non-dumpable runner, as the sandbox user): re-hashes the files into an in-memory snapshot,
+  makes a per-run P-256 key and certificate with `/usr/bin/openssl` and deletes the key files before any harness
+  process starts, and serves exactly the three paths for `Host: www.gstatic.com` on 127.0.0.1 with raw-byte checks,
+  one total deadline per connection (handshake, head and response write), a capacity limit taken before the handshake,
+  and counters by refusal reason (diagnostic only).
+- `chrome-offline` / `chrome_offline.py` (CHROME): execs the pinned Chromium with `--no-proxy-server`, host-resolver
+  rules mapping only `www.gstatic.com` to the server, and the one-key SPKI exception; refuses conflicting switches in any
+  form, a bare `--`, control characters, a bad port (canonical, 1024-65535) or SPKI (canonical base64, 32 bytes); strips
+  proxy, keylog and CHROME_*/GOOGLE_* variables; logs switch NAMES only. The denylist is defence in depth: containment
+  rests on the per-run key's secrecy and the offline namespace.
+- `AXE_JS` = the harness's own `node_modules/axe-core/axe.min.js` (version 4.11.0 checked, no symlinks, sha256 recorded).
+- The candidate data allowlist gains exactly `rules/previous/{production,staging}.observed.json` (real directories and
+  regular files only, at most 256 KiB, a JSON object).
+- The runner record's head carries `sdk` (pins, axe sha256, Python versions, key files removed); its end carries the
+  server counters and the launcher's switch names. `qa_report.py` validates both; neither affects a verdict, and a
+  run without an end line (stopped or cancelled, cleanup unverified) is never a PASS.
+- `qa_request.py` refuses a reviewer tree with anything under `qa-tests/` other than regular `*.py` / `*.json` files.
+- Tests: `.github/qa-selftest/test_qa_r3.py` (server, launcher, fetch, inputs, hygiene, record schema) and the r3
+  additions to `integration_qa.sh` (SDK server probe inside the real offline sandbox).
+
 ## Not covered here (later revisions or physical tests)
 
 - A viewport matrix (360×780, 412×915, 800×1280, 1280×800, 1920×1080), via a reviewer harness option or a config file (the sandbox environment is emptied).

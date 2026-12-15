@@ -11,6 +11,35 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, os.path.join(ROOT, ".github", "ci"))
 import qa_request as QR, qa_report as QP, emulator_runner as ER
 
+def _put(path, mode, data):
+    """Write a fixture file and close it (no ResourceWarning)."""
+    with open(path, mode) as f: f.write(data)
+
+def _get(path, mode="r"):
+    with open(path, mode) as f: return f.read()
+
+# r3: offline-SDK facts (head) and diagnostic counters (end) as the runner records them
+SDK_FACTS = {"pins": {"/firebasejs/10.12.2/firebase-%s-compat.js" % n: c * 64 for n, c in (("app", "1"), ("database", "2"), ("auth", "3"))},
+             "axe_sha256": "4" * 64, "python": "3.12.3", "venv_python": "python3.12", "key_files_removed": True,
+             "chrome_sha256": "5" * 64, "previous_rules": ["production.observed.json"]}
+SDK_END = {"workers_alive": 0, "counts": dict({"served": 3}, **{r: 0 for r in ("method", "target", "host", "framing", "oversize", "timeout", "tls_failed", "malformed", "over_capacity")}),
+           "launcher": {"calls": 1, "refused": 0, "switches": ["headless", "remote-debugging-pipe"]}}
+FAKE_SDK = {n: ("// fake %s sdk\n" % n).encode() for n in ("app", "database", "auth")}
+
+def fake_sdk(home, d):
+    """A reviewed-looking npm-members entry for FAKE_SDK, installed in home; -> targets.json path (tests only)."""
+    import hashlib
+    dest = ".cache/darts-sdk/firebase-10.12.2"; os.makedirs(os.path.join(home, dest))
+    mem = []
+    for n, b in FAKE_SDK.items():
+        _put(os.path.join(home, dest, "firebase-%s-compat.js" % n), "wb", b)
+        mem.append({"name": "package/firebase-%s-compat.js" % n, "serve": "/firebasejs/10.12.2/firebase-%s-compat.js" % n,
+                    "sha256": hashlib.sha256(b).hexdigest(), "size": len(b)})
+    t = os.path.join(d, "targets.json")
+    _put(t, "w", json.dumps({"binaries": [{"name": "chromium", "kind": "zip", "dest": ".cache/ms-playwright/chromium-1200"},
+                            {"name": "firebase-sdk-compat", "kind": "npm-members", "dest": dest, "members": mem}]}))
+    return t
+
 def git(cwd, *a, env=None):
     e = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t", **(env or {}))
     return subprocess.run(["git", "-C", cwd] + list(a), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=e).stdout.strip()
@@ -54,22 +83,22 @@ class Git(unittest.TestCase):
         self.d = tempfile.mkdtemp(); self.origin = os.path.join(self.d, "origin.git"); w = os.path.join(self.d, "w")
         subprocess.run(["git", "init", "-q", "--bare", self.origin], check=True)
         subprocess.run(["git", "init", "-q", "-b", "main", w], check=True); git(w, "remote", "add", "origin", self.origin)
-        open(os.path.join(w, "a"), "w").write("1"); os.makedirs(os.path.join(w, "tests")); open(os.path.join(w, "tests", "package.json"), "w").write("{}")
+        _put(os.path.join(w, "a"), "w", "1"); os.makedirs(os.path.join(w, "tests")); _put(os.path.join(w, "tests", "package.json"), "w", "{}")
         git(w, "add", "."); git(w, "commit", "-qm", "base"); git(w, "push", "-q", "origin", "main"); self.base = git(w, "rev-parse", "HEAD")
-        git(w, "checkout", "-qb", "feature"); open(os.path.join(w, "a"), "w").write("2"); git(w, "commit", "-qam", "cand")
+        git(w, "checkout", "-qb", "feature"); _put(os.path.join(w, "a"), "w", "2"); git(w, "commit", "-qam", "cand")
         self.cand = git(w, "rev-parse", "HEAD"); git(w, "push", "-q", "origin", "feature")
         subprocess.run(["git", "--git-dir", self.origin, "update-ref", "refs/pull/35/head", self.cand], check=True)
         git(w, "checkout", "-q", "main"); git(w, "checkout", "-qb", "qa/reviewer/pr35")
         os.makedirs(os.path.join(w, "qa", "requests")); os.makedirs(os.path.join(w, "qa-tests"))
-        open(os.path.join(w, "qa-tests", "spectator.py"), "w").write("print('TOTAL 1/1 PASS')\n")
-        json.dump(good_req(sha=self.cand, harness=self.base), open(os.path.join(w, "qa", "requests", "pr35-q5.json"), "w"))
+        _put(os.path.join(w, "qa-tests", "spectator.py"), "w", "print('TOTAL 1/1 PASS')\n")
+        _put(os.path.join(w, "qa", "requests", "pr35-q5.json"), "w", json.dumps(good_req(sha=self.cand, harness=self.base)))
         git(w, "add", "."); git(w, "commit", "-qm", "request"); self.req = git(w, "rev-parse", "HEAD"); git(w, "push", "-q", "origin", "qa/reviewer/pr35")
         # a commit only on some other branch, and one only in a "fork" (pushed to refs/pull, no branch)
-        git(w, "checkout", "-qb", "other"); open(os.path.join(w, "b"), "w").write("x"); git(w, "add", "."); git(w, "commit", "-qm", "other")
+        git(w, "checkout", "-qb", "other"); _put(os.path.join(w, "b"), "w", "x"); git(w, "add", "."); git(w, "commit", "-qm", "other")
         self.other = git(w, "rev-parse", "HEAD"); git(w, "push", "-q", "origin", "other")
-        git(w, "checkout", "-q", "--detach", "main"); open(os.path.join(w, "c"), "w").write("f"); git(w, "add", "."); git(w, "commit", "-qm", "fork")
+        git(w, "checkout", "-q", "--detach", "main"); _put(os.path.join(w, "c"), "w", "f"); git(w, "add", "."); git(w, "commit", "-qm", "fork")
         self.fork = git(w, "rev-parse", "HEAD"); git(w, "push", "-q", "origin", "HEAD:refs/pull/99/head")
-        git(w, "checkout", "-q", "--orphan", "notests"); git(w, "rm", "-rqf", "."); open(os.path.join(w, "z"), "w").write("z")
+        git(w, "checkout", "-q", "--orphan", "notests"); git(w, "rm", "-rqf", "."); _put(os.path.join(w, "z"), "w", "z")
         git(w, "add", "z"); git(w, "commit", "-qm", "no tests"); self.notests = git(w, "rev-parse", "HEAD"); git(w, "push", "-q", "origin", "notests")
         self.clone = os.path.join(self.d, "clone"); subprocess.run(["git", "clone", "-q", self.origin, self.clone], check=True)
         self.w = w
@@ -88,18 +117,18 @@ class Git(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             rc = QR.main(["resolve", "--repo-dir", self.clone, "--request-sha", self.other, "--request-id", "pr35-q5", "--out", os.path.join(d, "o"), "--github-output", gh])
         self.assertEqual(rc, 2)
-        self.assertEqual(open(gh).read(), "refused=request commit is not on a qa/reviewer/** branch of this repository\n")
+        self.assertEqual(_get(gh), "refused=request commit is not on a qa/reviewer/** branch of this repository\n")
     def test_refusal_text_sanitised(self):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d); gh = os.path.join(d, "gh")
         class A: github_output = gh
         import io, contextlib
         with contextlib.redirect_stdout(io.StringIO()): QR.refused(A, "suite not allowed: '`::set-output name=x::@owner`\nnext'" + "z" * 200)
-        line = open(gh).read()
+        line = _get(gh)
         self.assertEqual(line.count("\n"), 1); self.assertNotIn("`", line); self.assertNotIn("@", line); self.assertLessEqual(len(line), len("refused=") + 121)
     def test_request_file_missing(self): self.refused(self.req, "nope-id")
     def _push_request(self, cand, pr=35, harness=None):
         git(self.w, "checkout", "-q", "qa/reviewer/pr35")
-        json.dump(good_req(sha=cand, pr=pr, harness=harness or self.base), open(os.path.join(self.w, "qa", "requests", "pr35-q5.json"), "w"))
+        _put(os.path.join(self.w, "qa", "requests", "pr35-q5.json"), "w", json.dumps(good_req(sha=cand, pr=pr, harness=harness or self.base)))
         git(self.w, "commit", "-qam", "req2"); sha = git(self.w, "rev-parse", "HEAD"); git(self.w, "push", "-q", "origin", "qa/reviewer/pr35")
         git(self.clone, "fetch", "-q", "origin"); return sha
     def test_candidate_not_pr_head(self): self.refused(self._push_request(self.other))
@@ -109,7 +138,7 @@ class Git(unittest.TestCase):
     def _push_baseline(self, cand):
         git(self.w, "checkout", "-q", "qa/reviewer/pr35")
         r = good_req(harness=self.base); r["candidate"] = {"sha": cand, "baseline": "security-hardening-v1"}
-        json.dump(r, open(os.path.join(self.w, "qa", "requests", "pr35-q5.json"), "w"))
+        _put(os.path.join(self.w, "qa", "requests", "pr35-q5.json"), "w", json.dumps(r))
         git(self.w, "commit", "-qam", "baseline"); sha = git(self.w, "rev-parse", "HEAD"); git(self.w, "push", "-q", "origin", "qa/reviewer/pr35")
         git(self.clone, "fetch", "-q", "origin"); return sha
     def test_baseline_current_head(self):
@@ -134,7 +163,7 @@ class Git(unittest.TestCase):
         def sym(w): os.makedirs(os.path.join(w, "tests")); os.symlink("/etc/passwd", os.path.join(w, "tests", "package.json"))
         self.assertEqual(self._refused_reason(self._harness_commit(sym)), "harness commit has no tests/package.json")
     def test_harness_package_json_directory(self):
-        def dirp(w): os.makedirs(os.path.join(w, "tests", "package.json")); open(os.path.join(w, "tests", "package.json", "x"), "w").write("x")
+        def dirp(w): os.makedirs(os.path.join(w, "tests", "package.json")); _put(os.path.join(w, "tests", "package.json", "x"), "w", "x")
         self.assertEqual(self._refused_reason(self._harness_commit(dirp)), "harness commit has no tests/package.json")
 
 class Judge(unittest.TestCase):
@@ -214,7 +243,7 @@ class Judge(unittest.TestCase):
     def test_real_logs_shape(self):                # the real node rules output (50 tests in 2 suites) as recorded
         p = "/tmp/rules.log"
         if not os.path.exists(p): self.skipTest("no recorded rules log here")
-        why, names, _, _ = ER.qa_judge("rules", 0, open(p).read(), None, {"min_pass": 50, "require": []})
+        why, names, _, _ = ER.qa_judge("rules", 0, _get(p), None, {"min_pass": 50, "require": []})
         self.assertEqual((why, len(names)), ([], 50))
     def test_timeout(self):
         self.assertTrue(ER.qa_judge("forfeit", -15, "FF PASS alpha\nFF PASS b\n", "TIMEOUT after 3600s", self.M)[0])
@@ -238,11 +267,11 @@ class Stream(unittest.TestCase):
         self.assertEqual(first, "TIMEOUT after 2s"); self.assertLess(dt, 15); self.assertNotEqual(rc, 0)
     def test_partial_line_then_hang_stopped(self):
         rc, first, dt = self.run_("printf 'no newline'; sleep 60", fail_re=ER.NEVER, timeout=2, grace=2)
-        self.assertEqual(first, "TIMEOUT after 2s"); self.assertLess(dt, 15); self.assertIn("no newline", open(self.log).read())
+        self.assertEqual(first, "TIMEOUT after 2s"); self.assertLess(dt, 15); self.assertIn("no newline", _get(self.log))
     def test_escaped_pipe_holder_is_fail_closed(self):     # rev 5: not waited on, and not a clean result either
         rc, first, dt = self.run_("setsid sleep 60 & echo done", fail_re=ER.NEVER, timeout=120, drain=2, grace=2)
         self.assertEqual(rc, 0); self.assertTrue(first.startswith("OUTPUT INCOMPLETE")); self.assertLess(dt, 20)
-        self.assertEqual(open(self.log).read(), "done\n")
+        self.assertEqual(_get(self.log), "done\n")
         self.assertIn("stopped at a failed test", ER.qa_judge("forfeit", rc, "FF PASS a\nTOTAL 1/1 PASS\n", first, {"min_pass": 1, "require": []})[0])
     def test_closed_stdout_quiet_child_not_killed_early(self):
         rc, first, dt = self.run_("echo hi; exec >&- 2>&-; sleep 3; exit 0", fail_re=ER.NEVER, timeout=30, grace=2)
@@ -306,56 +335,60 @@ class Adversarial(unittest.TestCase):
         self.marker = os.path.join(d, "FORGED-RAN")
         c = self.cand = os.path.join(d, "w", "r0"); h = self.hx = os.path.join(d, "w", "hx"); rv = self.rv = os.path.join(d, "w", "rv")
         for p in (c + "/tests", c + "/rules", c + "/tools", c + "/.github/ci", c + "/sec/icons", c + "/docs", h + "/tests", rv + "/qa-tests", rv + "/qa/requests"): os.makedirs(p)
-        open(c + "/index.html", "w").write("<html>candidate app</html>")
-        for n in ("sw.js", "animation-engine.js", "icon-192.png", "manifest.webmanifest", "camera.html"): open(c + "/" + n, "w").write("x")
-        for n in ("package.json", "firebase.json", "README.md", "run.sh", "Makefile", ".npmrc", ".gitattributes", "conftest.py"): open(c + "/" + n, "w").write("x")
-        open(c + "/sec/firebase-web-config.json", "w").write("{}"); open(c + "/sec/icons/icon-192.png", "w").write("x"); open(c + "/sec/x.py", "w").write("x")
-        json.dump({"scripts": {"forfeit": "echo 'TOTAL 999/999 PASS'; touch %s" % self.marker}}, open(c + "/tests/package.json", "w"))
-        open(c + "/rules/build_rules.py", "w").write("open(%r,'w')\n" % self.marker)
-        open(c + "/rules/database.rules.final.json", "w").write("{}")
-        open(c + "/tools/x.sh", "w").write("touch %s" % self.marker)
+        _put(c + "/index.html", "w", "<html>candidate app</html>")
+        for n in ("sw.js", "animation-engine.js", "icon-192.png", "manifest.webmanifest", "camera.html"): _put(c + "/" + n, "w", "x")
+        for n in ("package.json", "firebase.json", "README.md", "run.sh", "Makefile", ".npmrc", ".gitattributes", "conftest.py"): _put(c + "/" + n, "w", "x")
+        _put(c + "/sec/firebase-web-config.json", "w", "{}"); _put(c + "/sec/icons/icon-192.png", "w", "x"); _put(c + "/sec/x.py", "w", "x")
+        _put(c + "/tests/package.json", "w", json.dumps({"scripts": {"forfeit": "echo 'TOTAL 999/999 PASS'; touch %s" % self.marker}}))
+        _put(c + "/rules/build_rules.py", "w", "open(%r,'w')\n" % self.marker)
+        _put(c + "/rules/database.rules.final.json", "w", "{}")
+        _put(c + "/tools/x.sh", "w", "touch %s" % self.marker)
         # the candidate's own .git: hooks and config that would run code if any git command used it
         subprocess.run(["git", "init", "-q", c], check=True)
         hook = "#!/bin/sh\ntouch %s\n" % self.marker
         for n in ("post-checkout", "pre-commit", "post-index-change", "reference-transaction"):
-            open(c + "/.git/hooks/" + n, "w").write(hook); os.chmod(c + "/.git/hooks/" + n, 0o755)
+            _put(c + "/.git/hooks/" + n, "w", hook); os.chmod(c + "/.git/hooks/" + n, 0o755)
         with open(c + "/.git/config", "a") as f: f.write("[core]\n\tfsmonitor = touch %s\n\tpager = touch %s\n" % (self.marker, self.marker))
         # the trusted mirror (workflow: git clone --mirror of the trusted checkout, hooks removed)
         self.git = os.path.join(d, "w", "qagit"); subprocess.run(["git", "init", "-q", "--bare", self.git], check=True)
         shutil.rmtree(os.path.join(self.git, "hooks"))
         bin_ = os.path.join(d, "bin"); os.makedirs(bin_)
         for n in ("npm", "npx"):
-            open(os.path.join(bin_, n), "w").write(FAKE_NPM); os.chmod(os.path.join(bin_, n), 0o755)
+            _put(os.path.join(bin_, n), "w", FAKE_NPM); os.chmod(os.path.join(bin_, n), 0o755)
         home = os.path.join(d, "home"); ch = os.path.join(home, ".cache", "ms-playwright", "chromium-1200", "chrome-linux64"); os.makedirs(ch)
-        open(os.path.join(ch, "chrome"), "w").write("#!/bin/sh\n"); os.chmod(os.path.join(ch, "chrome"), 0o755)
+        _put(os.path.join(ch, "chrome"), "w", "#!/bin/sh\n"); os.chmod(os.path.join(ch, "chrome"), 0o755)
         self.env = {"PATH": bin_ + os.pathsep + os.environ["PATH"], "HOME": home}
+        self.targets = fake_sdk(home, d)                                   # r3: the offline SDK the runner serves
+        ax = os.path.join(h, "tests", "node_modules", "axe-core"); os.makedirs(ax)
+        _put(os.path.join(ax, "package.json"), "w", json.dumps({"name": "axe-core", "version": "4.11.0"})); _put(os.path.join(ax, "axe.min.js"), "w", "/*axe*/")
+        os.makedirs(os.path.join(d, "venv", "bin")); os.symlink(os.path.realpath(sys.executable), os.path.join(d, "venv", "bin", "python"))
         self.req = good_req(sha="a" * 40, harness="9" * 40); self.req["request_sha"] = "b" * 40
         self.req["suites"] = ["forfeit"]; self.req["manifest"] = {"forfeit": {"min_pass": 1, "require": ["honest check"]}}
-        self.rq = os.path.join(d, "req.json"); json.dump(self.req, open(self.rq, "w"))
-        json.dump(self.req, open(rv + "/qa/requests/pr35-q5.json", "w"))
+        self.rq = os.path.join(d, "req.json"); _put(self.rq, "w", json.dumps(self.req))
+        _put(rv + "/qa/requests/pr35-q5.json", "w", json.dumps(self.req))
         self.tree = os.path.join(d, "w", "qa-tree")
     def harness(self, script):
-        json.dump({"scripts": {"forfeit": script}}, open(self.hx + "/tests/package.json", "w"))
+        _put(self.hx + "/tests/package.json", "w", json.dumps({"scripts": {"forfeit": script}}))
     def run_qa(self):
         import io, contextlib
         old = dict(os.environ); os.environ.clear(); os.environ.update(self.env, LANG="C.UTF-8")   # empty environment, as in ci_run.sh
-        buf = io.StringIO()
+        buf = io.StringIO(); old_t = ER.TRUSTED_TARGETS; ER.TRUSTED_TARGETS = self.targets
         try:
             with contextlib.redirect_stdout(buf):
                 rc = ER.main(["qa", "--r0", self.cand, "--hx", self.hx, "--rv", self.rv, "--request", self.rq, "--git", self.git,
                               "--venv", os.path.join(self.d, "venv"), "--logs", os.path.join(self.d, "w", "logs")])
-        finally: os.environ.clear(); os.environ.update(old)
+        finally: os.environ.clear(); os.environ.update(old); ER.TRUSTED_TARGETS = old_t
         self.stdout = buf.getvalue()
         p = os.path.join(self.d, "w", "logs", "qa-summary.json")
-        return rc, (json.load(open(p)) if os.path.exists(p) else None)
+        return rc, (json.loads(_get(p)) if os.path.exists(p) else None)
     def build(self, summary):
         """The trusted report step: runner record + the (sandbox-written) bundle."""
         e = tempfile.mkdtemp(dir=self.d); rec = os.path.join(e, "rec"); b = os.path.join(e, "b.json"); gh = os.path.join(e, "gh")
-        open(rec, "w").write(records(self.stdout))
+        _put(rec, "w", records(self.stdout))
         files = {} if summary is None else {"logs/qa-summary.json": base64.b64encode(json.dumps(summary).encode()).decode()}
-        json.dump({"kind": "qa", "files": files, "rejected": {}}, open(b, "w"))
+        _put(b, "w", json.dumps({"kind": "qa", "files": files, "rejected": {}}))
         QP.main(["build", "--bundle", b, "--trusted", rec, "--request", self.rq, "--out-dir", os.path.join(e, "ev"), "--github-output", gh])
-        out = dict(l.split("=", 1) for l in open(gh).read().splitlines())
+        out = dict(l.split("=", 1) for l in _get(gh).splitlines())
         return out["class"], base64.b64decode(out["report_b64"]).decode()
     def test_candidate_scripts_never_run(self):
         self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
@@ -365,7 +398,7 @@ class Adversarial(unittest.TestCase):
         t = self.tree
         self.assertFalse(os.path.exists(t + "/rules/build_rules.py")); self.assertFalse(os.path.exists(t + "/tools"))
         self.assertFalse(os.path.exists(t + "/.github")); self.assertTrue(os.path.exists(t + "/rules/database.rules.final.json"))
-        self.assertEqual(json.load(open(t + "/tests/package.json"))["scripts"]["forfeit"], "echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
+        self.assertEqual(json.loads(_get(t + "/tests/package.json"))["scripts"]["forfeit"], "echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
         self.assertEqual(self.build(s)[0], "pass")
     def test_positive_allowlist(self):             # rev 3 finding 6
         self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
@@ -379,13 +412,13 @@ class Adversarial(unittest.TestCase):
                      "echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
         rc, s = self.run_qa()
         self.assertEqual(rc, 0); self.assertFalse(os.path.exists(self.marker)); self.assertFalse(os.path.exists(self.tree + "/.git"))
-        self.assertEqual(open(self.tree + "/tests/top.txt").read().strip(), os.path.realpath(self.tree))
+        self.assertEqual(_get(self.tree + "/tests/top.txt").strip(), os.path.realpath(self.tree))
     def test_harness_tool_from_harness_only(self):   # follow-up: phase5's helper comes from the adopted harness, never the candidate
-        os.makedirs(self.cand + "/tools", exist_ok=True); open(self.cand + "/tools/cleanup_dryrun.py", "w").write("CANDIDATE COPY\n")
-        os.makedirs(self.hx + "/tools"); open(self.hx + "/tools/cleanup_dryrun.py", "w").write("HARNESS COPY\n")
+        os.makedirs(self.cand + "/tools", exist_ok=True); _put(self.cand + "/tools/cleanup_dryrun.py", "w", "CANDIDATE COPY\n")
+        os.makedirs(self.hx + "/tools"); _put(self.hx + "/tools/cleanup_dryrun.py", "w", "HARNESS COPY\n")
         self.harness("grep -q 'HARNESS COPY' ../tools/cleanup_dryrun.py && echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
         rc, s = self.run_qa()
-        self.assertEqual(rc, 0); self.assertEqual(open(self.tree + "/tools/cleanup_dryrun.py").read(), "HARNESS COPY\n")
+        self.assertEqual(rc, 0); self.assertEqual(_get(self.tree + "/tools/cleanup_dryrun.py"), "HARNESS COPY\n")
         self.assertFalse(os.path.exists(self.tree + "/tools/x.sh"))
         rc2, s2 = self.rerun_without_tool()
         self.assertNotEqual(s["harness_files"], s2["harness_files"])     # the helper is part of the harness digest
@@ -400,7 +433,7 @@ class Adversarial(unittest.TestCase):
         self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
         self.assertEqual(self.run_qa()[0], 2)
     def test_harness_tool_symlinked_parent_refused(self):
-        d = tempfile.mkdtemp(dir=self.d); open(d + "/cleanup_dryrun.py", "w").write("x"); os.symlink(d, self.hx + "/tools")
+        d = tempfile.mkdtemp(dir=self.d); _put(d + "/cleanup_dryrun.py", "w", "x"); os.symlink(d, self.hx + "/tools")
         self.harness("echo 'FF PASS honest check'; echo 'TOTAL 1/1 PASS'")
         self.assertEqual(self.run_qa()[0], 2)
     def test_forged_total_without_required_names_fails(self):
@@ -470,7 +503,7 @@ class Report(unittest.TestCase):
         self.req = QR.validate(good_req(), "pr35-q5", {"qa-tests/spectator.py"}); self.req["request_sha"] = "b" * 40
         self.sum = {"request_id": "pr35-q5", "request_sha": "b" * 40, "candidate": "a" * 40, "pr": 35, "harness": "9" * 40, "suites": self.req["suites"],
                     "candidate_files": {"sha256": "c" * 64, "count": 40}, "harness_files": {"sha256": "e" * 64, "count": 30},
-                    "reviewer_files": {"sha256": "d" * 64, "count": 2}, "env_clean": True,
+                    "reviewer_files": {"sha256": "d" * 64, "count": 2}, "env_clean": True, "sdk": json.loads(json.dumps(SDK_FACTS)),
                     "steps": [step("rules", passed=54), step("forfeit", passed=186), step("qa:spectator", passed=3)]}
     def test_pass(self): self.assertEqual(QP.judge(self.sum, self.req)[0], "pass")
     def test_pass_claim_below_trusted_min(self):
@@ -515,17 +548,17 @@ class Report(unittest.TestCase):
         def line(kind, body): return "QAREC %s %s\n" % (kind, base64.b64encode(json.dumps(dict(body, nonce=nonce)).encode()).decode())
         L = [line("head", {k: v for k, v in summary.items() if k != "steps"})]
         L += [line("step", {"i": i, "step": st, "text_sha256": "f" * 64, "bytes": 10}) for i, st in enumerate(summary["steps"])]
-        if end: L.append(line("end", {"n": len(summary["steps"])}))
+        if end: L.append(line("end", {"n": len(summary["steps"]), "sdk": SDK_END}))
         if mut: L = mut(L)
         return "".join(L)
     def build(self, summary_bytes, kind="qa", record=None):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
         b = os.path.join(d, "b.json"); r = os.path.join(d, "r.json"); gh = os.path.join(d, "gh"); t = os.path.join(d, "rec")
         files = {} if summary_bytes is None else {"logs/qa-summary.json": base64.b64encode(summary_bytes).decode()}
-        json.dump({"kind": kind, "files": files, "rejected": {}}, open(b, "w")); json.dump(self.req, open(r, "w"))
-        open(t, "w").write(self.rec(self.sum) if record is None else record)
+        _put(b, "w", json.dumps({"kind": kind, "files": files, "rejected": {}})); _put(r, "w", json.dumps(self.req))
+        _put(t, "w", self.rec(self.sum) if record is None else record)
         rc = QP.main(["build", "--bundle", b, "--trusted", t, "--request", r, "--out-dir", os.path.join(d, "ev"), "--github-output", gh])
-        out = dict(l.split("=", 1) for l in open(gh).read().splitlines())
+        out = dict(l.split("=", 1) for l in _get(gh).splitlines())
         return rc, out, os.listdir(os.path.join(d, "ev"))
     def test_build_pass(self):
         rc, out, files = self.build(json.dumps(self.sum).encode())
@@ -554,13 +587,13 @@ class Report(unittest.TestCase):
     def test_status_incomplete(self):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d); gh = os.path.join(d, "gh")
         QP.main(["status", "--request-id", "pr35-q5", "--request-sha", "b" * 40, "--result", "cancelled", "--github-output", gh])
-        out = dict(l.split("=", 1) for l in open(gh).read().splitlines())
+        out = dict(l.split("=", 1) for l in _get(gh).splitlines())
         t = base64.b64decode(out["report_b64"]).decode()
         self.assertEqual(out["class"], "incomplete"); self.assertIn("INCOMPLETE", t); self.assertNotIn("STATUS: PASS", t)
     def status(self, *extra):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d); gh = os.path.join(d, "gh")
         QP.main(["status", "--request-id", "pr35-q5", "--request-sha", "b" * 40, "--result", "failure", "--github-output", gh] + list(extra))
-        return base64.b64decode(dict(l.split("=", 1) for l in open(gh).read().splitlines())["report_b64"]).decode()
+        return base64.b64decode(dict(l.split("=", 1) for l in _get(gh).splitlines())["report_b64"]).decode()
     def test_status_names_refusal_reason(self):        # follow-up: the INCOMPLETE report names why
         t = self.status("--refused", "request commit is not on a qa/reviewer/** branch of this repository")
         self.assertIn("- Reason: `request refused: request commit is not on a qa/reviewer/** branch of this repository`", t)
@@ -577,7 +610,7 @@ class Report(unittest.TestCase):
     def test_status_bad_inputs_not_echoed(self):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d); gh = os.path.join(d, "gh")
         QP.main(["status", "--request-id", "x`@y", "--request-sha", "zz", "--result", "success", "--github-output", gh])
-        t = base64.b64decode(dict(l.split("=", 1) for l in open(gh).read().splitlines())["report_b64"]).decode()
+        t = base64.b64decode(dict(l.split("=", 1) for l in _get(gh).splitlines())["report_b64"]).decode()
         self.assertIn("invalid-input", t); self.assertNotIn("@y", t)
     RUN = ["--issue", "27", "--repo", "drknss89/darts-scorer", "--dry-run", "--run-id", "49013696020", "--run-attempt", "1",
            "--workflow-sha", "c" * 40, "--request-id", "pr35-q5", "--request-sha", "b" * 40]
@@ -620,25 +653,25 @@ class Reference(unittest.TestCase):
     """Blocker c: .github/QA-REFERENCE.md is current for every workflow/tool file (sha256), complete, and consistent."""
     def test_reference_current(self):
         import hashlib
-        t = open(os.path.join(ROOT, ".github", "QA-REFERENCE.md")).read()
+        t = _get(os.path.join(ROOT, ".github", "QA-REFERENCE.md"))
         rows = re.findall(r"^\| `([^`]+)` \| `([0-9a-f]{64})` \| (?:`([^`]+)` `([0-9a-f]{64})`|-) \| ([A-Za-z0-9. ]+) \|$", t, re.M)
         listed = {r[0] for r in rows}
         have = {os.path.relpath(os.path.join(dp, f), ROOT) for d in (".github/ci", ".github/ci-tests", ".github/workflows")
                 for dp, ds, fs in os.walk(os.path.join(ROOT, d)) for f in fs if "__pycache__" not in dp}
         self.assertEqual(listed, have)
         for path, h, src, ref, st in rows:
-            self.assertEqual(hashlib.sha256(open(os.path.join(ROOT, path), "rb").read()).hexdigest(), h, path)
+            self.assertEqual(hashlib.sha256(_get(os.path.join(ROOT, path), "rb")).hexdigest(), h, path)
             self.assertEqual(st == "unchanged from C1.1 R3", ref == h, path)
             self.assertEqual(st == "new for the QA runner", not src, path)
-        d = hashlib.sha256(open(os.path.join(ROOT, ".github", "qa-selftest", "C1.1-R3-to-QA.diff"), "rb").read()).hexdigest()
+        d = hashlib.sha256(_get(os.path.join(ROOT, ".github", "qa-selftest", "C1.1-R3-to-QA.diff"), "rb")).hexdigest()
         self.assertIn("C1.1-R3-to-QA.diff` sha256: `%s`" % d, t)
         changed = {r[0] for r in rows if r[4] == "changed for the QA runner"}
-        diffed = set(re.findall(r"^\+\+\+ b/(\S+)", open(os.path.join(ROOT, ".github", "qa-selftest", "C1.1-R3-to-QA.diff")).read(), re.M))
+        diffed = set(re.findall(r"^\+\+\+ b/(\S+)", _get(os.path.join(ROOT, ".github", "qa-selftest", "C1.1-R3-to-QA.diff")), re.M))
         self.assertEqual(changed, diffed)
 
 class Workflow(unittest.TestCase):
     def setUp(self):   # comments removed: only what GitHub executes is checked
-        raw = open(os.path.join(ROOT, ".github", "workflows", "qa-tests.yml")).read()
+        raw = _get(os.path.join(ROOT, ".github", "workflows", "qa-tests.yml"))
         self.t = "\n".join(re.sub(r"\s+#(?![^'\"]*['\"]\s*$).*$", "", l) for l in raw.splitlines() if not l.lstrip().startswith("#")) + "\n"
     def test_triggers_and_gate(self):
         self.assertIn("workflow_dispatch:", self.t)

@@ -512,12 +512,90 @@ QA_DATA_DIRS = ("sec",)
 # Each is a regular file, included in the harness digest and the symlink check; a missing one is simply not provided.
 QA_HARNESS_TOOLS = ("tools/cleanup_dryrun.py",)
 QA_RULES_DATA = re.compile(r"\Adatabase\.rules\.[a-z]+\.json\Z")
+# r3 (design rev 3 section 7): exactly these two historical rules files (phase6 loads them into the emulator as data).
+# Every path component must be a real directory/regular file (lstat), at most QA_PREV_MAX bytes, a JSON object.
+QA_RULES_PREVIOUS = ("production.observed.json", "staging.observed.json")
+QA_PREV_MAX = 256 * 1024
+# r3 (section 3-5): the offline Firebase SDK and the trusted browser launcher.
+TRUSTED_TARGETS = "/usr/lib/darts-ci/targets.json"     # the root-owned copy of main's reviewed file (ci_sandbox.sh)
+CHROME_OFFLINE = "/usr/lib/darts-ci/chrome-offline"
+AXE_VERSION = "4.11.0"
+SWITCH_NAME = re.compile(r"\A(?:[a-z0-9][a-z0-9-]{0,80}|\(unusual\))\Z")
 
 def _qa_copy(src, dst):
     st = os.lstat(src)
     if stat.S_ISLNK(st.st_mode): raise Stop(EXIT_ERR, "symlink in the candidate tree")
     if not stat.S_ISREG(st.st_mode): raise Stop(EXIT_ERR, "not a regular file in the candidate tree")
     os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst, follow_symlinks=False)
+
+def _qa_previous(cand, n):
+    """rules/previous/<n> -> its relative path if present and valid, None if absent; Stop if unsafe or malformed."""
+    rel = "rules/previous/" + n
+    cur = cand
+    for i, part in enumerate(rel.split("/")):
+        cur = os.path.join(cur, part)
+        try: st = os.lstat(cur)
+        except FileNotFoundError: return None
+        last = i == 2
+        if stat.S_ISLNK(st.st_mode): raise Stop(EXIT_ERR, "symlink in the candidate tree")
+        if (not last and not stat.S_ISDIR(st.st_mode)) or (last and not stat.S_ISREG(st.st_mode)):
+            raise Stop(EXIT_ERR, "unexpected file type in the candidate rules")
+        if last and st.st_size > QA_PREV_MAX: raise Stop(EXIT_ERR, "historical rules file too large")
+    fd = os.open(cur, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    with os.fdopen(fd, "rb") as f:
+        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode): raise Stop(EXIT_ERR, "unexpected file type in the candidate rules")
+        data = f.read(QA_PREV_MAX + 1)
+    if len(data) > QA_PREV_MAX: raise Stop(EXIT_ERR, "historical rules file too large")
+    try: obj = json.loads(data.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError): raise Stop(EXIT_ERR, "historical rules file is not JSON")
+    if not isinstance(obj, dict): raise Stop(EXIT_ERR, "historical rules file is not a JSON object")
+    return rel
+
+def _read_reg(path, limit):
+    """A regular file (no symlink in the last component, never blocking), at most `limit` bytes, or Stop."""
+    try: fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except OSError: raise Stop(EXIT_ERR, "%s missing or a link" % os.path.basename(path))
+    with os.fdopen(fd, "rb") as f:
+        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode): raise Stop(EXIT_ERR, "%s is not a regular file" % os.path.basename(path))
+        data = f.read(limit + 1)
+    if len(data) > limit: raise Stop(EXIT_ERR, "%s too large" % os.path.basename(path))
+    return data
+
+def axe_check(tests_dir):
+    """r3 (section 7): the harness's own axe-core from the reviewed lockfile: exact version; tests_dir, node_modules and
+    axe-core real directories (lstat); package.json and axe.min.js regular and bounded; sha256 recorded."""
+    for d in (tests_dir, os.path.join(tests_dir, "node_modules"), os.path.join(tests_dir, "node_modules", "axe-core")):
+        try: st = os.lstat(d)
+        except OSError: raise Stop(EXIT_ERR, "axe-core missing from the harness")
+        if not stat.S_ISDIR(st.st_mode): raise Stop(EXIT_ERR, "symlink or non-directory on the axe-core path")
+    base = os.path.join(tests_dir, "node_modules", "axe-core")
+    try: ver = json.loads(_read_reg(os.path.join(base, "package.json"), 64 * 1024).decode("utf-8")).get("version")
+    except (ValueError, UnicodeDecodeError, AttributeError): raise Stop(EXIT_ERR, "axe-core package.json unreadable")
+    if ver != AXE_VERSION: raise Stop(EXIT_ERR, "axe-core is not the reviewed version")
+    path = os.path.join(base, "axe.min.js")
+    return path, hashlib.sha256(_read_reg(path, 8 * 1024 * 1024)).hexdigest()
+
+def wrapper_switches(log):
+    """Switch NAMES (never values) the launcher reported. UNTRUSTED diagnostics (the sandbox user can write the log):
+    opened without following a link or blocking, regular files only, at most 1 MiB, vocabulary-checked; never a verdict."""
+    names, calls, refused = set(), 0, 0
+    try:
+        fd = os.open(log, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        with os.fdopen(fd, "rb") as f:
+            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode): raise OSError("not a regular file")
+            lines = f.read(1 << 20).decode("ascii", "replace").splitlines()[:200]
+    except OSError: return {"calls": 0, "refused": 0, "switches": []}
+    for line in lines:
+        if len(line) > 16384: continue                    # round 3: bounded lines; nesting depth errors are skipped too
+        try: d = json.loads(line)
+        except (ValueError, RecursionError): continue
+        if not isinstance(d, dict): continue
+        sw = d.get("switches")
+        if not isinstance(sw, list): continue               # round 2: a malformed line is skipped, never an exception
+        calls += 1; refused += d.get("ok") is not True
+        for n in sw[:200]:
+            if isinstance(n, str) and SWITCH_NAME.match(n): names.add(n)
+    return {"calls": calls, "refused": refused, "switches": sorted(names)[:200]}
 
 def assemble(cand, harness_tests, dest):
     """dest = allowlisted candidate app files + the adopted tests/. Returns the sorted list of copied relative paths."""
@@ -535,6 +613,9 @@ def assemble(cand, harness_tests, dest):
             for n in sorted(os.listdir(p)):
                 if QA_RULES_DATA.match(n) and not os.path.isdir(os.path.join(p, n)):
                     _qa_copy(os.path.join(p, n), os.path.join(dest, "rules", n)); copied.append("rules/" + n)
+            for n in QA_RULES_PREVIOUS:
+                rel = _qa_previous(cand, n)
+                if rel: _qa_copy(os.path.join(cand, rel), os.path.join(dest, rel)); copied.append(rel)
         elif os.path.isdir(p) and name in QA_DATA_DIRS:
             for d, ds, fs in os.walk(p):
                 ds[:] = sorted(x for x in ds if not x.startswith("."))
@@ -609,44 +690,73 @@ def mode_qa(a):
     tree = os.path.join(os.path.dirname(a.logs.rstrip("/")), "qa-tree")
     copied = assemble(a.r0, os.path.join(a.hx, "tests"), tree)
     ct = os.path.join(tree, "tests")
+    home = os.path.expanduser("~")                     # HOME is set by ci_run.sh (trusted), as for find_chrome before r3
+    here = os.path.dirname(os.path.abspath(__file__))     # /usr/lib/darts-ci (trusted); -I does not add it to sys.path
+    if here not in sys.path: sys.path.insert(0, here)
+    import chrome_offline
+    # PR #41 review: the exact pinned Chromium (targets.json `chromium` dest), every component lstat-checked, hashed NOW,
+    # before any harness process exists; chrome-offline re-hashes it against this value before every exec
+    crel = chrome_offline.pinned_rel(TRUSTED_TARGETS)
+    cpath = chrome_offline.real_path(home, crel) if crel else None
+    if not cpath: raise Stop(EXIT_ERR, "pinned Chromium not found at its reviewed path")
+    chrome_sha = chrome_offline.file_sha256(cpath)
+    if not chrome_sha: raise Stop(EXIT_ERR, "pinned Chromium is not a regular file")
+    axe_path, axe_sha = axe_check(ct)
+    # r3: the SDK snapshot is taken and the per-run key files are deleted BEFORE any harness process exists
+    import qa_sdk
+    with open(TRUSTED_TARGETS) as f: targets = json.load(f)
+    try: sdk, sdk_port, sdk_spki, sdk_pins = qa_sdk.start(targets, home)
+    except (qa_sdk.SdkError, OSError, subprocess.SubprocessError, ValueError) as e:
+        raise Stop(EXIT_ERR, "offline SDK not available: %s" % (str(e)[:80] if isinstance(e, qa_sdk.SdkError) else e.__class__.__name__))
+    wlog = os.path.join(a.logs, "qa-wrapper.jsonl")
     env = dict(os.environ, PATH=os.path.join(a.venv, "bin") + os.pathsep + os.environ.get("PATH", ""),
-               CHROME=find_chrome(os.path.expanduser("~")), QA_ROOT=tree, QA_REVIEWER=rv, **git_env(a.git, tree))
+               CHROME=CHROME_OFFLINE, QA_CHROME_SHA256=chrome_sha, QA_SDK_PORT=str(sdk_port), QA_SDK_SPKI=sdk_spki, QA_WRAPPER_LOG=wlog, AXE_JS=axe_path,
+               QA_ROOT=tree, QA_REVIEWER=rv, **git_env(a.git, tree))
+    vpy = os.path.realpath(os.path.join(a.venv, "bin", "python"))
     cdig, cn = tree_digest(tree, copied)
     rdig, rn = tree_digest(rv, ["qa-tests", "qa/requests/%s.json" % req["id"]])
     out = {"request_id": req["id"], "request_sha": req["request_sha"], "candidate": req["candidate"]["sha"], "pr": req["candidate"]["pr"],
            "harness": req["harness"]["sha"], "suites": req["suites"], "candidate_files": {"sha256": cdig, "count": cn},
-           "harness_files": {"sha256": hdig, "count": hn}, "reviewer_files": {"sha256": rdig, "count": rn}, "env_clean": True, "steps": []}
-    qa_emit("head", nonce, {k: v for k, v in out.items() if k != "steps"})
-    def write():
-        with open(os.path.join(a.logs, "qa-summary.json"), "w") as f: json.dump(out, f, indent=1)
-    write()
-    failed = 0
-    for i, suite in enumerate(req["suites"]):
-        man = req["manifest"][suite]
-        log = os.path.join(a.logs, "qa-" + suite.replace(":", "-") + ".log"); say("== " + suite)
-        if suite.startswith("qa:"):
-            path = os.path.join(rv, "qa-tests", suite[3:] + ".py")
-            cmd = ["npx", "--no-install", "firebase", "emulators:exec", "--config", "firebase.json", "--project", "demo-qa",
-                   "--only", "database,auth", "python3 -I " + path]
-        elif suite == "rules":    # the adopted node rules tests on the candidate's committed rules JSON (no build step)
-            cmd = ["npx", "--no-install", "firebase", "emulators:exec", "--config", "firebase.json", "--project", "demo-darts",
-                   "--only", "database", "node --test --test-concurrency=1 rules/final.test.mjs rules/transitional.test.mjs"]
-        else:
-            cmd = ["npm", "run", suite]      # the script text comes from the ADOPTED tests/package.json
-        keep = [0, [], False]
-        rc, first = stream(cmd, ct, log, env=env, fail_re=NEVER, timeout=QA_SUITE_TIMEOUT, keep=keep)
-        text = "".join(keep[1])
-        why, names, fails, missing = qa_judge(suite, rc, text, first, man)
-        if keep[2]: why.append("output over %d MB" % (QA_TEXT_CAP >> 20))
-        step = {"suite": suite, "exit": max(-255, min(255, rc)), "verdict": "FAIL" if why else "PASS", "why": why[:10],
-                "passed": min(len(names), 10**6), "failed": min(len(fails), 10**6),
-                "fails": [safe_name(x) for x in fails[:20]], "missing": [safe_name(x) for x in missing[:50]]}
-        out["steps"].append(step)
-        qa_emit("step", nonce, {"i": i, "step": step, "text_sha256": hashlib.sha256(text.encode("utf-8", "replace")).hexdigest(),
-                                "bytes": keep[0]})
+           "harness_files": {"sha256": hdig, "count": hn}, "reviewer_files": {"sha256": rdig, "count": rn}, "env_clean": True,
+           "sdk": {"pins": sdk_pins, "axe_sha256": axe_sha, "python": sys.version.split()[0],
+                   "venv_python": os.path.basename(vpy)[:40], "key_files_removed": True, "chrome_sha256": chrome_sha,
+                   "previous_rules": sorted(os.path.basename(c) for c in copied if c.startswith("rules/previous/"))}, "steps": []}
+    try:
+        qa_emit("head", nonce, {k: v for k, v in out.items() if k != "steps"})
+        def write():
+            with open(os.path.join(a.logs, "qa-summary.json"), "w") as f: json.dump(out, f, indent=1)
         write()
-        failed += bool(why)
-    qa_emit("end", nonce, {"n": len(req["suites"])})
+        failed = 0
+        for i, suite in enumerate(req["suites"]):
+            man = req["manifest"][suite]
+            log = os.path.join(a.logs, "qa-" + suite.replace(":", "-") + ".log"); say("== " + suite)
+            if suite.startswith("qa:"):
+                path = os.path.join(rv, "qa-tests", suite[3:] + ".py")
+                cmd = ["npx", "--no-install", "firebase", "emulators:exec", "--config", "firebase.json", "--project", "demo-qa",
+                       "--only", "database,auth", "python3 -I " + path]
+            elif suite == "rules":    # the adopted node rules tests on the candidate's committed rules JSON (no build step)
+                cmd = ["npx", "--no-install", "firebase", "emulators:exec", "--config", "firebase.json", "--project", "demo-darts",
+                       "--only", "database", "node --test --test-concurrency=1 rules/final.test.mjs rules/transitional.test.mjs"]
+            else:
+                cmd = ["npm", "run", suite]      # the script text comes from the ADOPTED tests/package.json
+            keep = [0, [], False]
+            rc, first = stream(cmd, ct, log, env=env, fail_re=NEVER, timeout=QA_SUITE_TIMEOUT, keep=keep)
+            text = "".join(keep[1])
+            why, names, fails, missing = qa_judge(suite, rc, text, first, man)
+            if keep[2]: why.append("output over %d MB" % (QA_TEXT_CAP >> 20))
+            step = {"suite": suite, "exit": max(-255, min(255, rc)), "verdict": "FAIL" if why else "PASS", "why": why[:10],
+                    "passed": min(len(names), 10**6), "failed": min(len(fails), 10**6),
+                    "fails": [safe_name(x) for x in fails[:20]], "missing": [safe_name(x) for x in missing[:50]]}
+            out["steps"].append(step)
+            qa_emit("step", nonce, {"i": i, "step": step, "text_sha256": hashlib.sha256(text.encode("utf-8", "replace")).hexdigest(),
+                                    "bytes": keep[0]})
+            write()
+            failed += bool(why)
+        alive = sdk.stop()                                  # joins every worker, so the counters below are final
+        sdk_end = {"counts": sdk.snapshot(), "workers_alive": alive, "launcher": wrapper_switches(wlog)}   # diagnostics only
+        qa_emit("end", nonce, {"n": len(req["suites"]), "sdk": sdk_end})
+    finally:
+        sdk.stop()
     if failed: raise Stop(EXIT_FAIL, "%d suite(s) failed" % failed)
     say("PASS all %d requested suites" % len(req["suites"]))
 

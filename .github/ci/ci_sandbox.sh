@@ -61,6 +61,7 @@ STAGE=6
 install -d -o root -g root -m 0755 "$T"
 put() { [ -f "$1" ] && [ ! -L "$1" ] || { echo "STOP: trusted file missing or not regular"; exit 2; }; install -o root -g root -m 0644 "$1" "$T/$2"; }
 for f in "$TCI"/.github/ci/*; do put "$f" "$(basename "$f")"; done
+chmod 0755 "$T/chrome-offline"    # r3: the browser launcher Playwright executes (CHROME); root-owned, not writable
 put "$TCI/.github/ci-tests/targets.json" targets.json
 [ -e "$TCI/.github/ci-tests/r0/package-lock.json" ] && put "$TCI/.github/ci-tests/r0/package-lock.json" r0-package-lock.json
 [ -e "$TCI/.github/ci-tests/requirements.txt" ] && put "$TCI/.github/ci-tests/requirements.txt" requirements.txt

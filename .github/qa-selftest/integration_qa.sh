@@ -30,6 +30,19 @@ runuser -u runnerx -- sh -c "echo {} > $R/work/_temp/_github_workflow/event.json
 T=$(mktemp -d); chmod 0755 "$T"; mkdir -p $T/trusted/.github/ci $T/trusted/.github/ci-tests
 for f in "$REPO"/.github/ci/*; do [ -f "$f" ] && cp "$f" $T/trusted/.github/ci/; done
 cp "$REPO/.github/ci-tests/targets.json" $T/trusted/.github/ci-tests/
+# r3: a test-only SDK entry (fake bytes, their own pins) replaces the reviewed one, so this test needs no network
+SDKD=/home/darts-test/.cache/darts-sdk/firebase-10.12.2
+/usr/bin/python3 -I - "$T/trusted/.github/ci-tests/targets.json" <<'EOF'
+import hashlib, json, sys
+p = sys.argv[1]; t = json.load(open(p)); mem = []
+for n in ("app", "database", "auth"):
+    b = ("// test %s sdk\n" % n).encode()
+    mem.append({"name": "package/firebase-%s-compat.js" % n, "serve": "/firebasejs/10.12.2/firebase-%s-compat.js" % n, "sha256": hashlib.sha256(b).hexdigest(), "size": len(b)})
+t["binaries"] = [e for e in t["binaries"] if e.get("kind") != "npm-members"] + [{"name": "firebase-sdk-compat", "kind": "npm-members",
+    "url": "https://registry.npmjs.org/firebase/-/firebase-10.12.2.tgz", "dest": ".cache/darts-sdk/firebase-10.12.2", "sha256": "0" * 64, "size": 1,
+    "integrity": "sha512-" + "A" * 86 + "==", "members": mem, "provenance": {"type": "npm-integrity", "package": "firebase@10.12.2"}}]
+json.dump(t, open(p, "w"), indent=2)
+EOF
 # the stand-in npm/npx run the script text from ./package.json, or the last argument (emulators:exec form)
 for c in npm npx; do cat > /usr/local/bin/$c <<'EOF'
 #!/usr/bin/python3 -I
@@ -51,16 +64,38 @@ echo '<html>candidate</html>' > $T/r0/index.html
 echo '{"scripts":{"forfeit":"echo TOTAL 999/999 PASS; touch /home/darts-test/FORGED"}}' > $T/r0/tests/package.json
 echo 'open("/home/darts-test/FORGED","w")' > $T/r0/rules/build_rules.py; echo '{}' > $T/r0/rules/database.rules.final.json
 echo 'touch /home/darts-test/FORGED' > $T/r0/tools/x.sh
+mkdir -p $T/hx/tests/node_modules/axe-core; echo '{"name":"axe-core","version":"4.11.0"}' > $T/hx/tests/node_modules/axe-core/package.json; echo '/*axe*/' > $T/hx/tests/node_modules/axe-core/axe.min.js
+mkdir -p $T/r0/rules/previous; echo '{"rules":{}}' > $T/r0/rules/previous/production.observed.json; echo '{"rules":{}}' > $T/r0/rules/previous/staging.observed.json
 mkdir -p $T/hx/tools; echo '# HARNESS helper' > $T/hx/tools/cleanup_dryrun.py; echo 'open("/home/darts-test/FORGED","w")  # CANDIDATE helper' > $T/r0/tools/cleanup_dryrun.py
-honest='{"scripts":{"forfeit":"git rev-parse --show-toplevel >/dev/null; git status >/dev/null 2>&1; echo \"FF PASS honest check\"; echo \"TOTAL 1/1 PASS\"; [ -e ../rules/build_rules.py ] && echo \"FF FAIL candidate script present\"; grep -q HARNESS ../tools/cleanup_dryrun.py || echo \"FF FAIL helper not from the harness\"; true"}}'
+honest='{"scripts":{"forfeit":"git rev-parse --show-toplevel >/dev/null; git status >/dev/null 2>&1; echo \"FF PASS honest check\"; echo \"TOTAL 1/1 PASS\"; [ -e ../rules/build_rules.py ] && echo \"FF FAIL candidate script present\"; grep -q HARNESS ../tools/cleanup_dryrun.py || echo \"FF FAIL helper not from the harness\"; [ \"$CHROME\" = /usr/lib/darts-ci/chrome-offline ] || echo \"FF FAIL launcher\"; [ -f \"$AXE_JS\" ] || echo \"FF FAIL axe\"; [ -f ../rules/previous/production.observed.json ] || echo \"FF FAIL previous rules\"; /usr/bin/python3 -I /home/darts-test/w/rv/qa-tests/sdk_probe.py || echo \"FF FAIL sdk server\"; true"}}'
 echo "$honest" > $T/hx/tests/package.json
 REQ='{"schema":1,"id":"itest-q","candidate":{"sha":"'$(printf 'a%.0s' {1..40})'","pr":35},"harness":{"sha":"'$(printf '9%.0s' {1..40})'","reviewed":true},"suites":["forfeit"],"manifest":{"forfeit":{"min_pass":1,"require":["honest check"]}},"note":"","request_sha":"'$(printf 'b%.0s' {1..40})'"}'
+cat > $T/rv/qa-tests/sdk_probe.py <<'EOF'
+# r3 integration: inside the offline sandbox, the runner's SDK server answers the exact path for www.gstatic.com only
+import os, socket, ssl, sys
+port = int(os.environ["QA_SDK_PORT"]); c = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE
+def ask(host, path):
+    t = c.wrap_socket(socket.create_connection(("127.0.0.1", port), timeout=5), server_hostname="www.gstatic.com")
+    t.sendall(("GET %s HTTP/1.1\r\nHost: %s\r\n\r\n" % (path, host)).encode()); d = b""
+    while True:
+        b = t.recv(65536)
+        if not b: break
+        d += b
+    return d
+ok = ask("www.gstatic.com", "/firebasejs/10.12.2/firebase-app-compat.js").endswith(b"// test app sdk\n")
+ok = ok and ask("127.0.0.1:%d" % port, "/firebasejs/10.12.2/firebase-app-compat.js").startswith(b"HTTP/1.1 400")
+ok = ok and ask("www.gstatic.com", "/x.js").startswith(b"HTTP/1.1 404")
+sys.exit(0 if ok else 1)
+EOF
 echo "$REQ" > $T/qareq/request.json; echo "$REQ" > $T/rv/qa/requests/itest-q.json; cp $T/qareq/request.json $T/trusted-request.json
 
 out=$(bash $T/trusted/.github/ci/ci_sandbox.sh runnerx $T/trusted $W --deny $R --deny $R/work/ws --deny $R/work/_temp \
       --deny $R/work/_temp/_github_workflow/event.json --src $T/r0 --src $T/hx --src $T/rv --src $T/qareq --src $T/qagit 2>&1); rc=$?
 [ $rc = 0 ] && ok "S sandbox with the QA trees (r0, hx, rv, qareq, qagit)" || { bad "S ($rc): $out"; exit 1; }
-CH=/home/darts-test/.cache/ms-playwright/chromium-1200/chrome-linux64; mkdir -p $CH; printf '#!/bin/sh\n' > $CH/chrome; chmod 0755 $CH/chrome
+CH=/home/darts-test/.cache/ms-playwright/chromium-1217/chrome-linux64;   # r3: the reviewed targets.json dest
+ mkdir -p $CH; printf '#!/bin/sh\n' > $CH/chrome; chmod 0755 $CH/chrome
+mkdir -p $SDKD; for n in app database auth; do printf '// test %s sdk\n' $n > $SDKD/firebase-$n-compat.js; done
+mkdir -p $W/venv/bin; ln -sf "$(readlink -f /usr/bin/python3)" $W/venv/bin/python; chown -R darts-test:darts-test $W/venv
 chown -R darts-test:darts-test /home/darts-test/.cache
 RUN="/usr/bin/bash $TL/ci_run.sh"
 QA=(${PY[@]} $TL/emulator_runner.py qa --r0 $W/r0 --hx $W/hx --rv $W/rv --request $W/qareq/request.json --venv $W/venv --logs $W/logs --git $W/qagit)

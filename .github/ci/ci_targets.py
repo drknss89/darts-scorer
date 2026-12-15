@@ -25,6 +25,8 @@ def targets(mode, root):
         for e in b:   # revision 25: authenticated upstream provenance, or a recorded owner risk acceptance
             p = e.get("provenance") or {}
             if p.get("type") == "upstream-package": continue
+            if p.get("type") == "npm-integrity" and e.get("kind") == "npm-members" and re.fullmatch(r"sha512-[A-Za-z0-9+/]{86}==", str(e.get("integrity"))):
+                continue          # r3: npm registry tarball pinned by its sha512 integrity + sha256 (fetch_binaries.py)
             if not (p.get("type") == "none" and re.fullmatch(r"issue-10#\d{6,12}", str(p.get("risk_acceptance")))):
                 raise SystemExit("STOP: %s has no authenticated provenance and no recorded owner risk acceptance" % e.get("name"))
     if not SHA.match(i4 or ""): raise SystemExit("STOP: %s not set to a full commit SHA" % ("i4_base_sha" if mode == "prepare" else "i4_test_sha"))

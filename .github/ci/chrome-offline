@@ -1,0 +1,3 @@
+#!/bin/bash
+# QA runner r3: the browser launcher Playwright starts (CHROME). Trusted, from main; all checks are in chrome_offline.py.
+exec /usr/bin/python3 -I -S /usr/lib/darts-ci/chrome_offline.py "$@"
