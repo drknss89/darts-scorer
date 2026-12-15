@@ -210,6 +210,9 @@ def download_once(url, hosts, requester=None, stage_dir=None, limit=NPM_MAX_DOWN
                     if n > limit: raise Bad(1, "download too large")
                     f.write(b)
                 f.flush(); os.fsync(f.fileno())
+            # round 3: the total deadline is also checked AFTER the last read, so a transfer whose final read (or EOF)
+            # arrived late is refused; reads themselves are bounded by NPM_READ_TIMEOUT each
+            if time.monotonic() > deadline: raise Bad(1, "download took too long")
         except BaseException:
             if os.path.lexists(path): os.unlink(path)
             raise

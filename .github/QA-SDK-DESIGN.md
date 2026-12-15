@@ -323,3 +323,16 @@ No Firebase project, secret, rules deployment or production data is involved.
   The worst case is therefore 150 s, inside the 900 s limit of the `binaries` step (`test_download_deadline`).
 - **Historical rules:** optional presence is accepted on the reviewer's condition that a phase6 failure is never
   waived.
+
+## 16. ChatGPT checkpoint 7720702159 (round 3)
+- **Download deadline:** the 120 s total is also checked **after the last read** (EOF), so a transfer whose end
+  arrives late is refused. Each read is still bounded by the 30 s socket timeout, so the stated wall-clock bound
+  stays 120 s + one read (`test_download_deadline_after_last_read`).
+- **Launcher record parsing:** lines longer than 16 KiB are skipped. `RecursionError` from deeply nested JSON is
+  caught like `ValueError`, so the line is skipped (`test_runner_reader_deep_nesting_and_long_lines`, run under Python
+  3.12.3 and 3.13).
+- **Launcher log ownership and races:** the path is walked with directory file descriptors (`openat` with
+  `O_DIRECTORY|O_NOFOLLOW`), so a directory swapped between checks is never followed. The home, every directory below
+  it and the file itself are checked with **fstat on the opened descriptors** to be owned by the launcher's user, and
+  the file must be regular. Tests cover a foreign-owned file, a foreign-owned directory (both not appended, checked as
+  root) and a directory in the file's place.

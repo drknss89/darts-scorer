@@ -233,6 +233,14 @@ class LauncherFiles(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl")))
         CO.append_log(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl"), line)            # the real place: written
         self.assertEqual(open(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl")).read(), line)
+        if os.getuid() == 0:                                                 # ownership is checked on the opened fds
+            f = os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl"); os.chown(f, 65534, 65534)
+            CO.append_log(f, line); self.assertEqual(open(f).read(), line)   # foreign-owned file: not appended
+            os.chown(f, 0, 0); os.chown(os.path.join(self.d, "w"), 65534, 65534)
+            CO.append_log(f, line); self.assertEqual(open(f).read(), line)   # foreign-owned directory: not appended
+            os.chown(os.path.join(self.d, "w"), 0, 0)
+        os.unlink(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl")); os.mkdir(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl"))
+        CO.append_log(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl"), line)           # a directory in its place: nothing
         CO.append_log(os.path.join(self.d, "other.jsonl"), line); self.assertFalse(os.path.exists(os.path.join(self.d, "other.jsonl")))
         CO.append_log("relative/qa-wrapper.jsonl", line)
         tgt = os.path.join(self.d, "target.txt"); open(tgt, "w").write("keep")
@@ -246,6 +254,11 @@ class LauncherFiles(unittest.TestCase):
         log = os.path.join(self.d, "m.jsonl")
         open(log, "w").write("\n".join([json.dumps({"ok": True, "switches": 1}), "not json", json.dumps([1, 2]),
                                         json.dumps({"ok": True, "switches": ["headless", 5, "--x=1"]}), json.dumps({"switches": None})]) + "\n")
+        self.assertEqual(ER.wrapper_switches(log), {"calls": 1, "refused": 0, "switches": ["headless"]})
+    def test_runner_reader_deep_nesting_and_long_lines(self):
+        log = os.path.join(self.d, "n.jsonl")
+        open(log, "w").write("[" * 5000 + "]" * 5000 + "\n" + json.dumps({"switches": ["a"] * 9000}) + "\n"
+                             + json.dumps({"ok": True, "switches": ["headless"]}) + "\n")
         self.assertEqual(ER.wrapper_switches(log), {"calls": 1, "refused": 0, "switches": ["headless"]})
     def test_runner_reader_is_safe(self):
         fifo = os.path.join(self.d, "fifo.jsonl"); os.mkfifo(fifo)
@@ -367,6 +380,16 @@ class NpmMembers(unittest.TestCase):
             def read(s, n): time.sleep(0.3); return s.body.read(64)
         old = F.NPM_DEADLINE; F.NPM_DEADLINE = 0.5
         try: self.bad(blob, resp=Slow(200, blob))
+        finally: F.NPM_DEADLINE = old
+    def test_download_deadline_after_last_read(self):
+        blob = tgz(self.good_members())
+        class LateEof(FakeResp):
+            def read(s, n):
+                b = s.body.read(n)
+                if not b: time.sleep(0.8)                                  # the final EOF arrives after the deadline
+                return b
+        old = F.NPM_DEADLINE; F.NPM_DEADLINE = 0.5
+        try: self.bad(blob, resp=LateEof(200, blob))
         finally: F.NPM_DEADLINE = old
     def test_target_changed(self): self.bad(tgz([("package/firebase-app-compat.js", b"// evil\n", "reg")] + self.good_members()[1:]))
     def test_target_missing(self): self.bad(tgz(self.good_members()[1:]))

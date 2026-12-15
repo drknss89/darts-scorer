@@ -108,26 +108,33 @@ def chrome_path(expect_sha256):
     except OSError: return None
 
 def append_log(log, line):
-    """Untrusted diagnostics (round 2 scope): only a file named qa-wrapper.jsonl INSIDE the sandbox user's own home, every
-    directory from the home down a real directory owned by that user (lstat), never following a link, never blocking.
-    The worst a misdirected path can do is append one names-only line to a file the sandbox user already owns."""
+    """Untrusted diagnostics (round 3): only a file named qa-wrapper.jsonl inside the sandbox user's own home.
+    The path is walked with directory file descriptors (openat, O_DIRECTORY|O_NOFOLLOW), so a directory swapped
+    between checks is never followed. The home, every directory below it and the file itself must be owned by this
+    user (checked with fstat on the opened descriptors). The file must be regular; it is opened O_NOFOLLOW|O_NONBLOCK.
+    So the worst a misdirected path can do is append one names-only line to a file this user owns."""
     if not (isinstance(log, str) and os.path.isabs(log) and os.path.basename(log) == LOG_NAME): return
-    home = pwd.getpwuid(os.getuid()).pw_dir.rstrip("/")
-    rel = os.path.normpath(log)
-    if rel != log or not rel.startswith(home + "/"): return
+    uid = os.getuid()
+    home = pwd.getpwuid(uid).pw_dir.rstrip("/")
+    if os.path.normpath(log) != log or not log.startswith(home + "/"): return
+    parts = log[len(home) + 1:].split("/")
+    fds = []
     try:
-        p = home
-        for part in os.path.dirname(rel)[len(home) + 1:].split("/") if os.path.dirname(rel) != home else []:
-            p = os.path.join(p, part)
-            d = os.lstat(p)
-            if not stat.S_ISDIR(d.st_mode) or d.st_uid != os.getuid(): return
-        d = os.lstat(home)
-        if not stat.S_ISDIR(d.st_mode): return
-        fd = os.open(log, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, 0o600)
-        try:
-            if stat.S_ISREG(os.fstat(fd).st_mode): os.write(fd, line.encode("ascii", "replace")[:65536])
-        finally: os.close(fd)
+        cur = os.open(home, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC); fds.append(cur)
+        if os.fstat(cur).st_uid != uid: return
+        for part in parts[:-1]:
+            if part in ("", ".", ".."): return
+            cur = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=cur); fds.append(cur)
+            if os.fstat(cur).st_uid != uid: return
+        fd = os.open(parts[-1], os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, 0o600, dir_fd=cur)
+        fds.append(fd)
+        st = os.fstat(fd)
+        if stat.S_ISREG(st.st_mode) and st.st_uid == uid: os.write(fd, line.encode("ascii", "replace")[:65536])
     except OSError: return
+    finally:
+        for f in fds:
+            try: os.close(f)
+            except OSError: pass
 
 def build(args, env):
     """-> (argv list, clean env) or raises SystemExit(64) with a message on stderr."""

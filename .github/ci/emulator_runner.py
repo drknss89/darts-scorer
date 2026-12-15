@@ -586,8 +586,9 @@ def wrapper_switches(log):
             lines = f.read(1 << 20).decode("ascii", "replace").splitlines()[:200]
     except OSError: return {"calls": 0, "refused": 0, "switches": []}
     for line in lines:
+        if len(line) > 16384: continue                    # round 3: bounded lines; nesting depth errors are skipped too
         try: d = json.loads(line)
-        except ValueError: continue
+        except (ValueError, RecursionError): continue
         if not isinstance(d, dict): continue
         sw = d.get("switches")
         if not isinstance(sw, list): continue               # round 2: a malformed line is skipped, never an exception
