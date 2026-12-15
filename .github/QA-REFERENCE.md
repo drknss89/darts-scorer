@@ -24,7 +24,7 @@ The three pinned-hash checks in the C1.1 suite (`C1Diff`, `C1Review`, `Manifest`
 | `.github/ci/evidence_collect.py` | `efb956a163d670d815a96716fa90a3a7b7027713af5e0bde0193cefb39efb8f0` | `proposals/infra/ci/evidence_collect.py` `c215ac0072644faae4a6cac4233613273f0f2a7a04e8a18a1866c9ef2c15e22c` | changed for the QA runner |
 | `.github/ci/evidence_publish.py` | `77550050a4cb303adc770658c3e3384d8154111d26f2f472a6bfaf147484e5e3` | `proposals/infra/ci/evidence_publish.py` `77550050a4cb303adc770658c3e3384d8154111d26f2f472a6bfaf147484e5e3` | unchanged from C1.1 R3 |
 | `.github/ci/exec_trust.py` | `0fe7f04b07fb55aae097639a95d15b2f3b023f5432cc90c00a62cc7e4f634dfd` | `proposals/infra/ci/exec_trust.py` `0fe7f04b07fb55aae097639a95d15b2f3b023f5432cc90c00a62cc7e4f634dfd` | unchanged from C1.1 R3 |
-| `.github/ci/fetch_binaries.py` | `17158d1f20548a96a18330f0c2728164de21d90eb58c4e6d67e275edec30e80a` | `proposals/infra/ci/fetch_binaries.py` `468b77a8ad0295484d00624b41467abc6fc3647edfed3c05273d3f482e982d09` | changed for the QA runner |
+| `.github/ci/fetch_binaries.py` | `02d725b753253b7b9510168f6adbecb0411fb2c119e3899f94e466a4e5eda3f5` | `proposals/infra/ci/fetch_binaries.py` `468b77a8ad0295484d00624b41467abc6fc3647edfed3c05273d3f482e982d09` | changed for the QA runner |
 | `.github/ci/lockfile_review.py` | `b3563443d39c48850c3f3c7990d82ae4fc3272ef7335416b8a6b9459529ffa97` | `proposals/infra/inspect/lockfile_review.py` `b3563443d39c48850c3f3c7990d82ae4fc3272ef7335416b8a6b9459529ffa97` | unchanged from C1.1 R3 |
 | `.github/ci/netns_lo_up.py` | `0cac8ac7970875eac5c77dd94b332806d3eb7cc74cd6087db915bdf8253a3867` | `proposals/infra/ci/netns_lo_up.py` `0cac8ac7970875eac5c77dd94b332806d3eb7cc74cd6087db915bdf8253a3867` | unchanged from C1.1 R3 |
 | `.github/ci/qa_report.py` | `9a474e3a3e10614ece4f0195f2fa03e067f8a9efce251f9853e3abb852cbc001` | - | new for the QA runner |
@@ -40,4 +40,4 @@ The three pinned-hash checks in the C1.1 suite (`C1Diff`, `C1Review`, `Manifest`
 | `.github/workflows/emulator-tests.yml` | `30e2027a95d8aae450259b86dbe2f0c2bef12d0a897aa3b77edf9da78113685c` | `proposals/infra/workflows/ci-tests/emulator-tests.yml` `30e2027a95d8aae450259b86dbe2f0c2bef12d0a897aa3b77edf9da78113685c` | unchanged from C1.1 R3 |
 | `.github/workflows/qa-tests.yml` | `081c09a6e400ed0cfbe0778163f8b206b0d096ce9f335499e3ca6d0a61d941d9` | - | new for the QA runner |
 
-Delta diff `.github/qa-selftest/C1.1-R3-to-QA.diff` sha256: `253dfff2471f566c5eb265257b41c39f8df8c51c49114d52f3e903b242323c0d`
+Delta diff `.github/qa-selftest/C1.1-R3-to-QA.diff` sha256: `38f81c234b8ff1015a249a19716d2255d24a2085f491ce64e8ff2c51accf008c`

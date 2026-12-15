@@ -336,3 +336,20 @@ No Firebase project, secret, rules deployment or production data is involved.
   it and the file itself are checked with **fstat on the opened descriptors** to be owned by the launcher's user, and
   the file must be regular. Tests cover a foreign-owned file, a foreign-owned directory (both not appended, checked as
   root) and a directory in the file's place.
+
+## 17. Round 4 review 7720855914: a genuine wall-clock bound for the download
+- The reviewer showed that a per-socket timeout doesn't bound one `read(n)`: a server trickling bytes faster than the
+  timeout keeps that single read alive. **The earlier "120 s + one 30 s read" statement was wrong, and is withdrawn.**
+- `download_once` now arms a real-time interval timer (`setitimer(ITIMER_REAL, NPM_DEADLINE)`, `SIGALRM`) for the
+  **whole request**: connect, TLS, headers and body. When it fires, it raises inside whatever call is blocking. The
+  temp file is removed, the timer is cleared and the previous handler restored. It runs in the main thread only (a
+  different thread gets `Bad`, so there is no silent fallback). The checks between reads and after the last read
+  remain as extra checks.
+- **Bound:** about 120 s wall clock for the tarball download.
+  `NpmMembers.test_genuine_wall_clock_deadline_real_socket` uses a real loopback socket: the server trickles 5
+  bytes every 0.12 s against a 0.2 s socket timeout and a 0.6 s deadline. The result is refused after about 0.6 s, with
+  the timer cleared afterwards. The real `firebase@10.12.2` install from npm still succeeds under Python 3.12.3.
+- **Outer layer:** the whole `binaries` step is also limited by `ci_run.sh` (line 89: `timeout --signal=TERM
+  --kill-after=20 900`, with INT/TERM/HUP traps). Afterwards `cleanup_verify.py --steps deps,binaries,qa` refuses the
+  upload unless every started step left a verified-cleanup marker. That is a separate, coarser layer; the 120 s bound
+  doesn't depend on it.

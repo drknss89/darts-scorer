@@ -24,7 +24,7 @@ his own environment). There is no trust on first use: a missing or malformed exp
 Archives are extracted only as regular files and directories (no symlinks, hardlinks, devices, absolute paths, `..`,
 duplicate names), within size and count bounds. Exit 0 ok; 1 mismatch or unsafe content; 2 cannot verify.
 """
-import base64, errno, functools, gzip, hashlib, http.client, io, json, os, re, shutil, ssl, stat, sys, tarfile, tempfile, time, urllib.parse, zipfile
+import base64, errno, functools, gzip, hashlib, signal, threading, http.client, io, json, os, re, shutil, ssl, stat, sys, tarfile, tempfile, time, urllib.parse, zipfile
 
 MAX_DOWNLOAD = 600 * 1024 * 1024
 MAX_UNZIPPED, MAX_FILES = 2 * 1024 * 1024 * 1024, 20000
@@ -39,8 +39,9 @@ DEST = {"zip": re.compile(r"\A\.cache/ms-playwright/[a-z0-9_-]{1,40}-\d{1,6}\Z")
 NPM_MAX_DOWNLOAD = 32 * 1024 * 1024
 NPM_MAX_UNPACKED = 64 * 1024 * 1024
 NPM_MAX_MEMBER = 1024 * 1024
-NPM_DEADLINE = 120.0          # round 2: total seconds for the tarball download, checked between reads
-NPM_READ_TIMEOUT = 30         # each connect/read; so the worst case is NPM_DEADLINE + NPM_READ_TIMEOUT
+NPM_DEADLINE = 120.0          # round 4: a GENUINE wall-clock bound for the whole request (connect, TLS, headers, body):
+NPM_READ_TIMEOUT = 30         # a real-time interval timer (SIGALRM) interrupts any blocking call when it expires;
+                              # the per-socket-operation timeout is only an extra, smaller bound
 NPM_PKG = re.compile(r"\Afirebase@\d+\.\d+\.\d+\Z")
 INTEGRITY = re.compile(r"\Asha512-[A-Za-z0-9+/]{86}==\Z")
 MEMBER_NAME = re.compile(r"\Apackage/[a-z0-9][a-z0-9-]{0,60}\.js\Z")
@@ -191,8 +192,26 @@ def download(url, hosts, requester=None, stage_dir=None):
         finally: r.close()
     raise Bad(1, "too many redirects")
 
+class _Deadline(Exception):
+    pass
+
+def _alarm(signum, frame):
+    raise _Deadline()
+
 def download_once(url, hosts, requester=None, stage_dir=None, limit=NPM_MAX_DOWNLOAD):
-    """kind npm-members: exactly ONE request to a validated URL; any redirect or non-200 status is refused."""
+    """kind npm-members: exactly ONE request to a validated URL; any redirect or non-200 status is refused.
+    The whole request is bounded by NPM_DEADLINE seconds of wall-clock time (round 4): an ITIMER_REAL timer raises
+    inside whatever call is blocking (connect, handshake, a slow trickle inside one read). Main thread only."""
+    if threading.current_thread() is not threading.main_thread(): raise Bad(2, "the download deadline needs the main thread")
+    old = signal.signal(signal.SIGALRM, _alarm)
+    signal.setitimer(signal.ITIMER_REAL, NPM_DEADLINE)
+    try: return _download_once(url, hosts, requester, stage_dir, limit)
+    except _Deadline: raise Bad(1, "download took too long")
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+def _download_once(url, hosts, requester, stage_dir, limit):
     requester = requester or functools.partial(https_request, timeout=NPM_READ_TIMEOUT)
     check_url(url, hosts)
     deadline = time.monotonic() + NPM_DEADLINE

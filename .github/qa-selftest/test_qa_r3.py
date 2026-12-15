@@ -3,7 +3,7 @@
 the npm-members fetch, the two historical rules files, the axe check, reviewer-tree hygiene and the record schema.
 stdlib unittest; loopback only (no network); needs /usr/bin/openssl.
   python3 -I .github/qa-selftest/test_qa_r3.py"""
-import base64, gzip, hashlib, io, json, os, socket, ssl, sys, tarfile, tempfile, threading, time, unittest
+import base64, gzip, hashlib, io, json, os, signal, socket, ssl, sys, tarfile, tempfile, threading, time, unittest
 sys.dont_write_bytecode = True
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -391,6 +391,30 @@ class NpmMembers(unittest.TestCase):
         old = F.NPM_DEADLINE; F.NPM_DEADLINE = 0.5
         try: self.bad(blob, resp=LateEof(200, blob))
         finally: F.NPM_DEADLINE = old
+    def test_genuine_wall_clock_deadline_real_socket(self):
+        """Round 4: a server trickling bytes faster than the 0.2 s socket timeout can't stretch the request past the
+        deadline: the interval timer interrupts the blocking read itself."""
+        import http.client
+        lsock = socket.socket(); lsock.bind(("127.0.0.1", 0)); lsock.listen(1); port = lsock.getsockname()[1]
+        stop = threading.Event()
+        def trickle():
+            c, _ = lsock.accept()
+            c.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n\r\n")
+            while not stop.is_set():
+                try: c.sendall(b"x" * 5)
+                except OSError: break
+                time.sleep(0.12)
+            c.close()
+        th = threading.Thread(target=trickle, daemon=True); th.start()
+        def requester(url):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=0.2); conn.request("GET", "/firebase/-/x.tgz"); return conn.getresponse()
+        old = F.NPM_DEADLINE; F.NPM_DEADLINE = 0.6
+        t0 = time.monotonic()
+        try:
+            with self.assertRaises(F.Bad): F.download_once(self.URL, self.HOSTS, requester, stage_dir=tempfile.mkdtemp())
+        finally: F.NPM_DEADLINE = old; stop.set(); lsock.close()
+        self.assertLess(time.monotonic() - t0, 1.2)
+        self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0.0, 0.0))     # timer cleared, handler restored
     def test_target_changed(self): self.bad(tgz([("package/firebase-app-compat.js", b"// evil\n", "reg")] + self.good_members()[1:]))
     def test_target_missing(self): self.bad(tgz(self.good_members()[1:]))
     def test_integrity_mismatch(self):
