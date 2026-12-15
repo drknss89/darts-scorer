@@ -10,6 +10,13 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, os.path.join(ROOT, ".github", "ci"))
 import qa_sdk as S, chrome_offline as CO, fetch_binaries as F, emulator_runner as ER, qa_request as QR, qa_report as QP
 
+def _put(path, mode, data):
+    """Write a fixture file and close it (no ResourceWarning)."""
+    with open(path, mode) as f: f.write(data)
+
+def _get(path, mode="r"):
+    with open(path, mode) as f: return f.read()
+
 APP = b"/firebasejs/10.12.2/firebase-app-compat.js"
 FILES = {APP: b"// app\n", b"/firebasejs/10.12.2/firebase-database-compat.js": b"// db\n", b"/firebasejs/10.12.2/firebase-auth-compat.js": b"// auth\n"}
 
@@ -155,12 +162,12 @@ class Snapshot(unittest.TestCase):
         mem = []
         for p, b in FILES.items():
             n = p.decode().rsplit("/", 1)[1]
-            open(os.path.join(self.home, self.dest, n), "wb").write(b)
+            _put(os.path.join(self.home, self.dest, n), "wb", b)
             mem.append({"name": "package/" + n, "serve": p.decode(), "sha256": hashlib.sha256(b).hexdigest(), "size": len(b)})
         self.t = {"binaries": [{"kind": "npm-members", "dest": self.dest, "members": mem}]}
     def test_ok(self): self.assertEqual(S.load_snapshot(self.t, self.home), FILES)
     def test_tampered(self):
-        open(os.path.join(self.home, self.dest, "firebase-app-compat.js"), "wb").write(b"// evil\n")
+        _put(os.path.join(self.home, self.dest, "firebase-app-compat.js"), "wb", b"// evil\n")
         with self.assertRaises(S.SdkError): S.load_snapshot(self.t, self.home)
     def test_missing(self):
         os.unlink(os.path.join(self.home, self.dest, "firebase-auth-compat.js"))
@@ -181,14 +188,14 @@ class LauncherFiles(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp(); self.addCleanup(__import__("shutil").rmtree, self.d)
         self.t = os.path.join(self.d, "targets.json")
-        json.dump({"binaries": [{"name": "chromium", "kind": "zip", "dest": ".cache/ms-playwright/chromium-1217"}]}, open(self.t, "w"))
+        _put(self.t, "w", json.dumps({"binaries": [{"name": "chromium", "kind": "zip", "dest": ".cache/ms-playwright/chromium-1217"}]}))
         self.rel = CO.pinned_rel(self.t)
-        c = os.path.join(self.d, self.rel); os.makedirs(os.path.dirname(c)); open(c, "wb").write(b"#!/bin/sh\n"); os.chmod(c, 0o755)
+        c = os.path.join(self.d, self.rel); os.makedirs(os.path.dirname(c)); _put(c, "wb", b"#!/bin/sh\n"); os.chmod(c, 0o755)
         self.c = c
     def test_pinned_rel(self):
         self.assertEqual(self.rel, ".cache/ms-playwright/chromium-1217/chrome-linux64/chrome")
         for bad in ([], [{"name": "chromium", "kind": "zip", "dest": "../x"}], [{"name": "chromium", "kind": "zip", "dest": ".cache/ms-playwright/chromium-1"}] * 2):
-            json.dump({"binaries": bad}, open(self.t, "w")); self.assertIsNone(CO.pinned_rel(self.t))
+            _put(self.t, "w", json.dumps({"binaries": bad})); self.assertIsNone(CO.pinned_rel(self.t))
     def test_real_path_and_hash(self):
         self.assertEqual(CO.real_path(self.d, self.rel), self.c)
         self.assertEqual(CO.file_sha256(self.c), hashlib.sha256(b"#!/bin/sh\n").hexdigest())
@@ -232,32 +239,32 @@ class LauncherFiles(unittest.TestCase):
         CO.append_log(os.path.join(self.d, "wl", "logs", "qa-wrapper.jsonl"), line)           # symlinked ancestor
         self.assertFalse(os.path.exists(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl")))
         CO.append_log(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl"), line)            # the real place: written
-        self.assertEqual(open(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl")).read(), line)
+        self.assertEqual(_get(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl")), line)
         if os.getuid() == 0:                                                 # ownership is checked on the opened fds
             f = os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl"); os.chown(f, 65534, 65534)
-            CO.append_log(f, line); self.assertEqual(open(f).read(), line)   # foreign-owned file: not appended
+            CO.append_log(f, line); self.assertEqual(_get(f), line)   # foreign-owned file: not appended
             os.chown(f, 0, 0); os.chown(os.path.join(self.d, "w"), 65534, 65534)
-            CO.append_log(f, line); self.assertEqual(open(f).read(), line)   # foreign-owned directory: not appended
+            CO.append_log(f, line); self.assertEqual(_get(f), line)   # foreign-owned directory: not appended
             os.chown(os.path.join(self.d, "w"), 0, 0)
         os.unlink(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl")); os.mkdir(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl"))
         CO.append_log(os.path.join(self.d, "w", "logs", "qa-wrapper.jsonl"), line)           # a directory in its place: nothing
         CO.append_log(os.path.join(self.d, "other.jsonl"), line); self.assertFalse(os.path.exists(os.path.join(self.d, "other.jsonl")))
         CO.append_log("relative/qa-wrapper.jsonl", line)
-        tgt = os.path.join(self.d, "target.txt"); open(tgt, "w").write("keep")
+        tgt = os.path.join(self.d, "target.txt"); _put(tgt, "w", "keep")
         os.symlink(tgt, os.path.join(self.d, "qa-wrapper.jsonl")); CO.append_log(os.path.join(self.d, "qa-wrapper.jsonl"), line)
-        self.assertEqual(open(tgt).read(), "keep")                         # a link is never followed
+        self.assertEqual(_get(tgt), "keep")                         # a link is never followed
         os.unlink(os.path.join(self.d, "qa-wrapper.jsonl")); os.mkfifo(os.path.join(self.d, "qa-wrapper.jsonl"))
         done = []
         th = threading.Thread(target=lambda: (CO.append_log(os.path.join(self.d, "qa-wrapper.jsonl"), line), done.append(1)), daemon=True)
         th.start(); th.join(3); self.assertEqual(done, [1])                # a FIFO never blocks
     def test_runner_reader_skips_malformed_lines(self):
         log = os.path.join(self.d, "m.jsonl")
-        open(log, "w").write("\n".join([json.dumps({"ok": True, "switches": 1}), "not json", json.dumps([1, 2]),
+        _put(log, "w", "\n".join([json.dumps({"ok": True, "switches": 1}), "not json", json.dumps([1, 2]),
                                         json.dumps({"ok": True, "switches": ["headless", 5, "--x=1"]}), json.dumps({"switches": None})]) + "\n")
         self.assertEqual(ER.wrapper_switches(log), {"calls": 1, "refused": 0, "switches": ["headless"]})
     def test_runner_reader_deep_nesting_and_long_lines(self):
         log = os.path.join(self.d, "n.jsonl")
-        open(log, "w").write("[" * 5000 + "]" * 5000 + "\n" + json.dumps({"switches": ["a"] * 9000}) + "\n"
+        _put(log, "w", "[" * 5000 + "]" * 5000 + "\n" + json.dumps({"switches": ["a"] * 9000}) + "\n"
                              + json.dumps({"ok": True, "switches": ["headless"]}) + "\n")
         self.assertEqual(ER.wrapper_switches(log), {"calls": 1, "refused": 0, "switches": ["headless"]})
     def test_runner_reader_is_safe(self):
@@ -265,7 +272,7 @@ class LauncherFiles(unittest.TestCase):
         done = []
         th = threading.Thread(target=lambda: done.append(ER.wrapper_switches(fifo)), daemon=True); th.start(); th.join(3)
         self.assertEqual(done, [{"calls": 0, "refused": 0, "switches": []}])
-        tgt = os.path.join(self.d, "real.jsonl"); open(tgt, "w").write(json.dumps({"ok": True, "switches": ["x"]}) + "\n")
+        tgt = os.path.join(self.d, "real.jsonl"); _put(tgt, "w", json.dumps({"ok": True, "switches": ["x"]}) + "\n")
         ln = os.path.join(self.d, "link.jsonl"); os.symlink(tgt, ln)
         self.assertEqual(ER.wrapper_switches(ln)["calls"], 0)
 
@@ -317,7 +324,7 @@ class Launcher(unittest.TestCase):
         d = os.path.join(self.home, "w", "logs"); os.makedirs(d); log = os.path.join(d, "qa-wrapper.jsonl")
         CO.build(["--user-data-dir=/secret/path", "--headless"], self.env(QA_WRAPPER_LOG=log))
         with self.assertRaises(SystemExit): CO.build(["--proxy-server=10.0.0.1:3128"], self.env(QA_WRAPPER_LOG=log))
-        t = open(log).read()
+        t = _get(log)
         self.assertIn("user-data-dir", t); self.assertNotIn("/secret/path", t); self.assertNotIn("10.0.0.1", t)
         self.assertEqual([json.loads(l)["ok"] for l in t.splitlines()], [True, False])
         r = ER.wrapper_switches(log); self.assertEqual((r["calls"], r["refused"]), (2, 1)); self.assertIn("headless", r["switches"])
@@ -406,8 +413,8 @@ class NpmMembers(unittest.TestCase):
                 time.sleep(0.12)
             c.close()
         th = threading.Thread(target=trickle, daemon=True); th.start()
-        def requester(url):
-            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=0.2); conn.request("GET", "/firebase/-/x.tgz"); return conn.getresponse()
+        def requester(url):                                                    # the production request path, over plain loopback
+            return F._open(http.client.HTTPConnection("127.0.0.1", port, timeout=0.2), "/firebase/-/x.tgz")
         old = F.NPM_DEADLINE; F.NPM_DEADLINE = 0.6
         t0 = time.monotonic()
         try:
@@ -415,6 +422,26 @@ class NpmMembers(unittest.TestCase):
         finally: F.NPM_DEADLINE = old; stop.set(); lsock.close()
         self.assertLess(time.monotonic() - t0, 1.2)
         self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0.0, 0.0))     # timer cleared, handler restored
+    def test_deadline_during_response_head_closes_the_socket(self):
+        """Round 7: the deadline fires while the server has not even sent the status line; the connection is closed."""
+        import http.client, gc, warnings
+        lsock = socket.socket(); lsock.bind(("127.0.0.1", 0)); lsock.listen(1); port = lsock.getsockname()[1]
+        held = []
+        th = threading.Thread(target=lambda: held.append(lsock.accept()[0]), daemon=True); th.start()
+        conns = []
+        def requester(url):
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5); conns.append(c); return F._open(c, "/firebase/-/x.tgz")
+        old = F.NPM_DEADLINE; F.NPM_DEADLINE = 0.4
+        try:
+            with warnings.catch_warnings(record=True) as w:
+                warnings.simplefilter("always", ResourceWarning)
+                with self.assertRaises(F.Bad): F.download_once(self.URL, self.HOSTS, requester, stage_dir=tempfile.mkdtemp())
+                gc.collect()
+            self.assertEqual([x for x in w if issubclass(x.category, ResourceWarning)], [])
+            self.assertIsNone(conns[0].sock)                                  # closed by _open, not left to the GC
+        finally:
+            F.NPM_DEADLINE = old; lsock.close()
+            for c in held: c.close()
     def test_existing_timer_refused_not_overwritten(self):
         blob = tgz(self.good_members())
         signal.setitimer(signal.ITIMER_REAL, 30.0)
@@ -456,7 +483,7 @@ class PreviousRules(unittest.TestCase):
     def setUp(self):
         self.c = tempfile.mkdtemp(); self.addCleanup(__import__("shutil").rmtree, self.c)
         os.makedirs(os.path.join(self.c, "rules", "previous"))
-    def put(self, n, data): open(os.path.join(self.c, "rules", "previous", n), "w").write(data)
+    def put(self, n, data): _put(os.path.join(self.c, "rules", "previous", n), "w", data)
     def test_ok_and_absent(self):
         self.put("production.observed.json", '{"rules": {}}')
         self.assertEqual(ER._qa_previous(self.c, "production.observed.json"), "rules/previous/production.observed.json")
@@ -484,7 +511,7 @@ class PreviousRules(unittest.TestCase):
         self.stop()
     def test_symlinked_parent(self):
         d = os.path.join(self.c, "rules", "previous"); os.rename(d, d + "2"); os.symlink(d + "2", d)
-        open(os.path.join(d + "2", "production.observed.json"), "w").write("{}"); self.stop()
+        _put(os.path.join(d + "2", "production.observed.json"), "w", "{}"); self.stop()
     def test_directory_in_place_of_file(self):
         os.makedirs(os.path.join(self.c, "rules", "previous", "production.observed.json")); self.stop()
     def test_only_two_names(self):
@@ -494,8 +521,8 @@ class Axe(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.mkdtemp(); self.addCleanup(__import__("shutil").rmtree, self.t)
         self.ax = os.path.join(self.t, "node_modules", "axe-core"); os.makedirs(self.ax)
-        open(os.path.join(self.ax, "axe.min.js"), "w").write("/*axe*/")
-    def ver(self, v): json.dump({"version": v}, open(os.path.join(self.ax, "package.json"), "w"))
+        _put(os.path.join(self.ax, "axe.min.js"), "w", "/*axe*/")
+    def ver(self, v): _put(os.path.join(self.ax, "package.json"), "w", json.dumps({"version": v}))
     def test_ok(self):
         self.ver("4.11.0"); p, h = ER.axe_check(self.t)
         self.assertEqual(h, hashlib.sha256(b"/*axe*/").hexdigest())
@@ -513,7 +540,7 @@ class Axe(unittest.TestCase):
     def test_package_json_not_regular_or_too_big(self):
         os.mkfifo(os.path.join(self.ax, "package.json"))
         with self.assertRaises(ER.Stop): ER.axe_check(self.t)
-        os.unlink(os.path.join(self.ax, "package.json")); open(os.path.join(self.ax, "package.json"), "w").write(" " * 70000 + "{}")
+        os.unlink(os.path.join(self.ax, "package.json")); _put(os.path.join(self.ax, "package.json"), "w", " " * 70000 + "{}")
         with self.assertRaises(ER.Stop): ER.axe_check(self.t)
 
 class ReviewerHygiene(unittest.TestCase):

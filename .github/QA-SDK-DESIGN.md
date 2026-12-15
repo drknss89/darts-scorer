@@ -382,3 +382,15 @@ No Firebase project, secret, rules deployment or production data is involved.
   verification. The same holds for the `zip`/`file` kinds, which existed before r3.
 - **HTTPS response acquisition:** as in §18 (b), a response object returned in the window before it is stored has no
   other reference, so CPython frees it at once and closes its socket. The run has already failed by then.
+
+## 20. Round 7, review 7721445059: closing the request socket and test hygiene
+- **Production fix:** `fetch_binaries._open()` sends the request and reads the response head. If anything interrupts
+  it (an error, or the r3 deadline firing during connect, TLS or the head), it **closes the connection before the
+  exception continues**. Before this, such a socket was only released when the garbage collector ran. On success the
+  returned `_Resp` owns the connection and its `close()` closes it. `https_request` uses `_open`.
+- **The socket warning the reviewer saw** came from the test's own requester. It returned a bare `HTTPResponse`, whose
+  `close()` doesn't close the connection's socket. The test now uses the production `_open`. A new test,
+  `test_deadline_during_response_head_closes_the_socket`, fires the deadline while the server hasn't sent a status
+  line and asserts that no ResourceWarning occurs and that the connection's socket is `None`.
+- **Fixture warnings:** the tests now write and read their fixture files through `_put`/`_get` (context managers).
+  `test_qa_r3.py` and `test_qa_tools.py` produce **0** ResourceWarnings under `-W always::ResourceWarning`.

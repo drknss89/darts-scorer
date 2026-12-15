@@ -146,12 +146,21 @@ class _Resp:
     def read(self, n): return self.resp.read(n)
     def close(self): self.conn.close()
 
+def _open(conn, path):
+    """Send the request and read the response head on `conn`. If ANYTHING interrupts this (an error, or the r3 download
+    deadline firing during connect, TLS or the response head), the connection is closed before the exception goes on,
+    so no socket is left behind (round 7, review 7721445059). On success the returned _Resp owns and closes it."""
+    try:
+        conn.request("GET", path, headers={"User-Agent": "darts-ci-fetch", "Accept-Encoding": "identity"})
+        return _Resp(conn, conn.getresponse())
+    except BaseException:
+        conn.close()
+        raise
+
 def https_request(url, timeout=120):
     """ONE request, never follows redirects (http.client does not), certificate and host name verified."""
     u = urllib.parse.urlsplit(url)
-    conn = http.client.HTTPSConnection(u.hostname, 443, timeout=timeout, context=ssl.create_default_context())
-    conn.request("GET", u.path or "/", headers={"User-Agent": "darts-ci-fetch", "Accept-Encoding": "identity"})
-    return _Resp(conn, conn.getresponse())
+    return _open(http.client.HTTPSConnection(u.hostname, 443, timeout=timeout, context=ssl.create_default_context()), u.path or "/")
 
 def download(url, hosts, requester=None, stage_dir=None):
     """-> (path or None, sha256, size, final URL). Revision 26: redirects are followed by THIS loop, one hop at a time, and every target
