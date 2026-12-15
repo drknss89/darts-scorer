@@ -339,19 +339,44 @@ def valid_check(obj, phase):
             and [r[0] for r in obj["results"]] == ids_for(phase))
 
 
+def run_bounded(argv, timeout, grace=10):
+    """Run argv in its own session with stdout/stderr pipes. -> (rc, out, err, pipes, timed_out).
+    On timeout: SIGKILL the whole session, then wait at most `grace` seconds more for the pipes; if a descendant that
+    left the session still holds them, give up (close our ends) rather than hang. A timeout is always reported."""
+    p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         close_fds=True, start_new_session=True)
+    pipes = ("pipe:[%d]" % os.fstat(p.stdout.fileno()).st_ino, "pipe:[%d]" % os.fstat(p.stderr.fileno()).st_ino)
+    try: out, err = p.communicate(timeout=timeout); return p.returncode, out, err, pipes, False
+    except subprocess.TimeoutExpired: pass
+    try: os.killpg(p.pid, signal.SIGKILL)
+    except ProcessLookupError: pass
+    try: out, err = p.communicate(timeout=grace)
+    except subprocess.TimeoutExpired:
+        p.kill(); out, err = b"", b"pipes still held by an escaped descendant after the grace period"
+        for f in (p.stdout, p.stderr):
+            try: f.close()
+            except OSError: pass
+        try: p.wait(timeout=grace)
+        except subprocess.TimeoutExpired: pass
+    return p.returncode, out, err, pipes, True
+
+
+CHECK_TIMEOUT = 180
+
+
 def run_check(chrome, phase, userns):
     """Run `check` unprivileged; require exit 0 and the exact schema; then the PARENT verifies that the child's fds 1 and
-    2 were exactly the pipes it created (inode identity), overriding the fd check to FAIL otherwise."""
-    p = subprocess.Popen(SETPRIV + ["/usr/bin/python3", "-I", "-S", os.path.join(HERE, "r31_probe.py"), "check",
-                                    "--chrome", chrome, "--phase", phase, "--userns", userns],
-                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=True)
-    pipes = ("pipe:[%d]" % os.fstat(p.stdout.fileno()).st_ino, "pipe:[%d]" % os.fstat(p.stderr.fileno()).st_ino)
-    try: out, err = p.communicate(timeout=180)
-    except subprocess.TimeoutExpired: p.kill(); out, err = p.communicate()
+    2 were exactly the pipes it created (inode identity), overriding the fd check to FAIL otherwise. A timeout is an
+    explicit no-go (UNVERIFIED), never a pass, and never an unbounded wait."""
+    rc, out, err, pipes, timed_out = run_bounded(
+        SETPRIV + ["/usr/bin/python3", "-I", "-S", os.path.join(HERE, "r31_probe.py"), "check", "--chrome", chrome,
+                   "--phase", phase, "--userns", userns], CHECK_TIMEOUT)
+    if timed_out:
+        return {"phase": phase, "results": [["check process", "UNVERIFIED", "timed out after %ds: %s" % (CHECK_TIMEOUT, err.decode(errors="replace")[-300:])]]}
     try: obj = json.loads(out.decode().strip().splitlines()[-1])
     except (ValueError, IndexError, UnicodeDecodeError): obj = None
-    if p.returncode != 0 or not valid_check(obj, phase):
-        return {"phase": phase, "results": [["check process", "FAIL", "rc=%s err=%s" % (p.returncode, err.decode(errors="replace")[-400:])]]}
+    if rc != 0 or not valid_check(obj, phase):
+        return {"phase": phase, "results": [["check process", "FAIL", "rc=%s err=%s" % (rc, err.decode(errors="replace")[-400:])]]}
     for r in obj["results"]:
         if r[0] == ID_FDS:
             try: fds = {int(k): tuple(v) for k, v in r[2].items()}
@@ -464,9 +489,12 @@ SNAP_KEYS = {"links", "addrs4", "addrs6", "routes4", "routes6", "rules4", "rules
 
 
 def valid_snapshot(s):
+    """Shape plus minimal completeness (at least one link and one IPv4 route recorded). This only guards against an
+    empty or truncated record: the snapshots are discovery data for MANUAL review and never certify isolation."""
     return (isinstance(s, dict) and set(s) == SNAP_KEYS
             and all(isinstance(s[k], list) for k in ("links", "addrs4", "addrs6", "routes4", "routes6"))
-            and all(isinstance(s[k], list) or s[k] == "unsupported" for k in ("rules4", "rules6", "nexthops")))
+            and all(isinstance(s[k], list) or s[k] == "unsupported" for k in ("rules4", "rules6", "nexthops"))
+            and len(s["links"]) >= 1 and len(s["routes4"]) >= 1)
 
 
 def verdict_of(rec):

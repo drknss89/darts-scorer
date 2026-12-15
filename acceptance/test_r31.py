@@ -301,7 +301,7 @@ class Review7740831596(unittest.TestCase):
         self.assertFalse(P.valid_check({"phase": "after", "results": self.results("after", "OK")}, "after"))
         self.assertFalse(P.valid_check({"phase": "after", "results": list(reversed(self.results("after")))}, "after"))
 
-    SNAP = {"links": [], "addrs4": [], "addrs6": [], "routes4": [], "routes6": [], "rules4": [], "rules6": "unsupported", "nexthops": []}
+    SNAP = {"links": [{"index": 1}], "addrs4": [], "addrs6": [], "routes4": [{"type": 2}], "routes6": [], "rules4": [], "rules6": "unsupported", "nexthops": []}
 
     def rec(self, **kw):
         r = {"kernel": "k", "trusted_userns": "4:1", "snapshot_lo_only": dict(self.SNAP), "snapshot_qa0": dict(self.SNAP),
@@ -373,6 +373,39 @@ class Review7741303496(unittest.TestCase):
     def test_browser_requires_profile_removed(self):
         b = {"outcome": "parsed", "value": True, "exit": 0, "survivors": 0, "profile_removed": False}
         self.assertFalse(P.browser_pass(b, True)); del b["profile_removed"]; self.assertFalse(P.browser_pass(b, True))
+
+
+class Review7742328618(unittest.TestCase):
+    """Regression tests for ChatGPT's review 7742328618."""
+    T = Review7740831596
+
+    def test_empty_snapshot_rejected(self):
+        r = self.T.rec(self.T(), snapshot_qa0=dict(self.T.SNAP, links=[])); self.assertEqual(P.verdict_of(r), 2)
+        r = self.T.rec(self.T(), snapshot_lo_only=dict(self.T.SNAP, routes4=[])); self.assertEqual(P.verdict_of(r), 2)
+
+    def test_run_bounded_normal(self):
+        rc, out, err, pipes, to = P.run_bounded([sys.executable, "-c", "print('hi')"], 10)
+        self.assertEqual((rc, out.strip(), to), (0, b"hi", False)); self.assertTrue(pipes[0].startswith("pipe:["))
+
+    def test_run_bounded_timeout_kills_session(self):
+        import time
+        t0 = time.monotonic()
+        rc, out, err, pipes, to = P.run_bounded([sys.executable, "-c", "import time; time.sleep(60)"], 1, grace=2)
+        self.assertTrue(to); self.assertLess(time.monotonic() - t0, 10)
+
+    def test_run_bounded_escaped_descendant_holding_pipes(self):
+        """A grandchild that leaves the session and keeps stdout open must not make the parent hang."""
+        import time
+        code = ("import os,subprocess,sys,time;"
+                "subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)'], start_new_session=True);"
+                "time.sleep(60)")
+        t0 = time.monotonic()
+        rc, out, err, pipes, to = P.run_bounded([sys.executable, "-c", code], 1, grace=2)
+        self.assertTrue(to); self.assertLess(time.monotonic() - t0, 12)
+
+    def test_timeout_is_no_go_not_pass(self):
+        r = self.T.rec(self.T()); r["check_qa0"] = {"phase": "after", "results": [["check process", "UNVERIFIED", "timed out"]]}
+        self.assertEqual(P.verdict_of(r), 2)
 
 
 if __name__ == "__main__":
