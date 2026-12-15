@@ -9,6 +9,8 @@ must be seen failing; plain HTTP is probed directly on the loopback port (with a
 port), separately from the browser's view; browser reachability checks are named as browser observations (network
 isolation itself is shown by the runner's namespace evidence, not here); the SPKI must re-encode canonically; any
 unexpected error anywhere (setup, checks, browser close, server shutdown) fails the suite.
+rev 4 (hosted run 49459942847: all 11 passed but no required name matched, because the detail was printed on the
+PASS line): each PASS/FAIL line is now exactly the check's name, with the detail on a separate 'SDK info:' line.
 rev 3 (review 7722715525): strict probe outcomes (EOF/reset/TLS alert only; timeout, overflow, partial or unknown
 bytes fail), an exact read cap, one deadline across every probe step, bounded browser fetches with timeout told
 apart from refusal, check 4 judged last over the whole session, and a failure total always above the pass count.
@@ -162,7 +164,12 @@ def reached(pg, url):
 
 
 def run(P, sync_playwright, env):
-    ok = P.ok
+    def ok(group, name, cond, info=""):
+        """The PASS/FAIL line is exactly the check's name (the runner matches required names exactly); the detail goes
+        on its own 'SDK info' line, one line, so a runtime value can never change a name."""
+        P.ok(group, name, cond, "")
+        detail = re.sub(r"[\x00-\x1f\x7f]", " ", str(info))[:240]
+        if detail: print("%s info: %s" % (group, detail), flush=True)
     good, info = env_ok(env)
     ok(G, NAMES[0], good, info)
     port = int(env["QA_SDK_PORT"]) if good else 0
