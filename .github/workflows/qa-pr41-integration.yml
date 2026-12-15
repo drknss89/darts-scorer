@@ -1,0 +1,64 @@
+# PR #41 (QA runner r3) isolated integration, a copy of the reviewed PR #40 phase 2 workflow with only the branch,
+# trigger messages and pinned script digest changed. The root sandbox integration on a fresh,
+# free GitHub-hosted VM. Lives ONLY on branch qa/acceptance/pr41-integration (never merged). Unprivileged by
+# construction: permissions {} (the token can do nothing), no secrets, no environment, no id-token, no actions
+# (not even checkout: files are fetched anonymously by exact SHA). It runs only when the OWNER (drknss89) pushes a
+# commit to this branch whose message starts with "RUN PR41", which has exactly one parent (the reviewed commit),
+# changes ONLY acceptance/RUN.txt, and whose RUN.txt contains that reviewed commit's full SHA. Claude's own pushes
+# are skipped. The workflow pins run_phase2.sh by sha256; the script pins every integration input by sha256.
+# The message's first line must be EXACTLY "RUN PR41 DIAGNOSTIC 3257671" (preflight only; exit 2 = never a pass)
+# or "RUN PR41 INTEGRATION 3257671" (preflight, then integration); anything else is refused before any code runs.
+name: QA runner r3 isolated integration (PR 41, root integration, credential-free)
+
+on:
+  push:
+    branches: [qa/acceptance/pr41-integration]
+
+permissions: {}
+
+concurrency:
+  group: qa-pr41-integration
+  cancel-in-progress: false
+
+jobs:
+  phase2:
+    if: ${{ github.repository_id == 1447799420 && github.actor == 'drknss89' && github.triggering_actor == 'drknss89' && startsWith(github.event.head_commit.message, 'RUN PR41') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Verify the owner's trigger is bound to the exact reviewed commit, verify the script digest, run it as root
+        env:
+          WSHA: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          case "${MSG%%$'\n'*}" in
+            "RUN PR41 DIAGNOSTIC 3257671") MODE=--diagnostic; echo "scope: DIAGNOSTIC (preflight only)";;
+            "RUN PR41 INTEGRATION 3257671") MODE=--full; echo "scope: FULL (preflight, then integration)";;
+            *) echo "ABORT: first line of the commit message must be exactly 'RUN PR41 DIAGNOSTIC 3257671' or 'RUN PR41 INTEGRATION 3257671'"; exit 3;;
+          esac
+          SCRIPT_SHA256=87db1f63b199082042648661c0753873fe113fabaff34802f1b679bb3b85fa0f   # acceptance/run_phase2.sh (reviewed)
+          D=$(mktemp -d)
+          env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
+            git clone -q --no-checkout --single-branch --branch qa/acceptance/pr41-integration https://github.com/drknss89/darts-scorer.git "$D/p2"
+          git -C "$D/p2" -c advice.detachedHead=false checkout -q --detach "$WSHA"
+          [ "$(git -C "$D/p2" rev-parse HEAD)" = "$WSHA" ] || { echo "ABORT: checkout"; exit 3; }
+          # F6: exactly one parent, equal to the push's "before", changing only acceptance/RUN.txt, whose content names
+          # that same parent: the owner's commit states which reviewed commit it approves, and nothing else changed.
+          parents=$(git -C "$D/p2" rev-list --parents -n 1 "$WSHA")
+          [ "$(echo "$parents" | wc -w)" = 2 ] || { echo "ABORT: trigger commit must have exactly one parent"; exit 3; }
+          P=$(echo "$parents" | cut -d' ' -f2)
+          [ "$P" = "$BEFORE" ] || { echo "ABORT: parent is not the push's previous head"; exit 3; }
+          [ "$(git -C "$D/p2" diff --name-only "$P" "$WSHA")" = "acceptance/RUN.txt" ] || { echo "ABORT: trigger changes more than acceptance/RUN.txt"; exit 3; }
+          [ "$(git -C "$D/p2" show "$WSHA:acceptance/RUN.txt" | tr -d '[:space:]')" = "$P" ] || { echo "ABORT: RUN.txt must contain the reviewed commit SHA ($P)"; exit 3; }
+          echo "approved reviewed commit: $P  trigger commit: $WSHA"
+          # F7: digests enforced before sudo (run_phase2.sh in turn enforces phase2_preflight.py and all integration inputs)
+          echo "$SCRIPT_SHA256  $D/p2/acceptance/run_phase2.sh" | sha256sum -c --strict --quiet || { echo "ABORT: run_phase2.sh digest"; exit 3; }
+          echo "9eca500ddbf132b52c5242a260a7522f2f96a2d59648a8d26554c555ea8c8dff  $D/p2/acceptance/test_phase2_mounts.py" | sha256sum -c --strict --quiet || { echo "ABORT: test_phase2_mounts.py digest"; exit 3; }
+          # F9: the module the tests import is digest-checked BEFORE they import it (run_phase2.sh checks it again as root)
+          echo "00fd1df9abdefd1587e8886ce05fec8307f4047bf42dbd2cecaa9f5c3c1a393c  $D/p2/acceptance/phase2_preflight.py" | sha256sum -c --strict --quiet || { echo "ABORT: phase2_preflight.py digest"; exit 3; }
+          # the mount classifier's synthetic topology tests, unprivileged, before anything runs as root
+          (cd "$D/p2/acceptance" && env -i PATH=/usr/bin:/bin python3 -I test_phase2_mounts.py)
+          bash -n "$D/p2/acceptance/run_phase2.sh" || { echo "ABORT: run_phase2.sh does not parse"; exit 3; }   # rev 11
+          sudo bash "$D/p2/acceptance/run_phase2.sh" "$MODE"
