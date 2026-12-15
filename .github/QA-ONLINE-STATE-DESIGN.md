@@ -1,9 +1,10 @@
-# QA runner r3.1: browser online state in the offline sandbox (design rev 2, for review)
+# QA runner r3.1: browser online state in the offline sandbox (design rev 3, for review)
 
 Status: **design only**. No implementation, probe, PR, merge, activation or dispatch is authorized by this note.
 Owner request (chat, 2026-12-15 07:39 EST): "Make record of run but isn't a pass due to the one failure and then
 write the design fix for review". Q5a run `49476183140` is recorded as FAIL (issue 27 comment 7735232019).
-rev 2 answers review 7736249215 (points R1–R7, marked where they apply).
+rev 2 answers review 7736249215 (points R1–R7, marked where they apply). rev 3 adds §8, which answers review 7738273405;
+**where §8 is stricter than §3–§6, §8 governs.**
 
 ## 1. Problem
 
@@ -196,3 +197,82 @@ step split, the dispatch gates, the evidence classes and cleanup verification.
 - **Fail closed** if anything in §3.1 or §3.3 fails (agreed in review). There's no fallback to loopback only.
 - **`/32`** (agreed): it keeps every table free of routes through `qa0` except its own local host route.
 - **One fixed environment** (agreed): "online" isn't a per-request option.
+
+## 8. rev 3 clarifications (review 7738273405)
+
+### 8.1 R1: every route must be explicitly classified (no learning at runtime)
+
+- A route PASSes only if it matches **one explicit class tuple** (family, table, type, dst/len, scope, protocol, `RTA_OIF`,
+  flags) in a **reviewed constant allowlist**. Anything else FAILs, whatever its type.
+- **Routes with no `RTA_OIF` FAIL**, as does any route carrying `RTA_GATEWAY`, `RTA_VIA`, `RTA_MULTIPATH`, `RTA_NH_ID`,
+  `RTA_ENCAP` or `RTA_ENCAP_TYPE`.
+- **Nexthop objects:** an `RTM_GETNEXTHOP` dump must be empty. `EOPNOTSUPP` (no nexthop support in the kernel) is
+  accepted and recorded as `nexthops: "unsupported"`. Any other error FAILs.
+- **Where the allowlist comes from:** the hosted probe (§6 step 2) only **records** the kernel's routes. That record is
+  then reviewed independently (ChatGPT) and approved by the owner, and only then written into the implementation as a
+  constant. **The runner never trusts or learns observed routes at runtime.** A kernel that produces a route outside the
+  constant FAILs until a reviewed change adds it.
+- **Policy rules:** the same approach, as exact tuples for the kernel defaults, with every rule attribute classified.
+
+### 8.2 R3: identity, file descriptors and raw sockets
+
+- **Namespace owner:** before the drop, the trusted root setup records the `(st_dev, st_ino)` of its own
+  `/proc/self/ns/user`, using `fstat` on an `O_RDONLY|O_CLOEXEC` fd. That's the host user namespace, because `ci_run.sh`
+  doesn't create a user namespace. The value goes into the root-owned, read-only `isolation.json` parameters for this
+  step.
+  - I16 calls `ioctl(fd_of(/proc/self/ns/net), NS_GET_USERNS)`, `fstat`s the returned fd, and requires the
+    `(st_dev, st_ino)` to equal that trusted value. It also requires the same for the sandbox's own `/proc/self/ns/user`.
+  - **Any `ioctl` or `fstat` error FAILs.** It isn't UNVERIFIED, because I16 is required.
+- **File descriptors at the real exec boundary:** `ci_run.sh` closes fd 4 and then `exec`s the workload. The **first
+  trusted code of the workload** (`emulator_runner.py qa`, before it opens anything) lists `/proc/self/fd`. It requires
+  exactly `{0, 1, 2}` plus the fd of the listing itself, with **no socket, pipe to an unknown peer, or unexpected file**,
+  and records the result in `net.fds` (see §8.4).
+- **Raw and ICMP sockets:** I16 requires `EPERM` (or `EACCES` for ICMP datagram sockets) for each of:
+  - `AF_PACKET` `SOCK_RAW`;
+  - `AF_INET` `SOCK_RAW` (`IPPROTO_RAW` and `IPPROTO_ICMP`);
+  - `AF_INET6` `SOCK_RAW` (`IPPROTO_RAW` and `IPPROTO_ICMPV6`);
+  - `AF_INET` and `AF_INET6` `SOCK_DGRAM` ICMP "ping" sockets. The namespace's `net.ipv4.ping_group_range` must exclude
+    the sandbox gid, and is read back.
+
+  Any of these that **succeeds FAILs**, and any other errno is UNVERIFIED, which counts as a failure for I16.
+
+### 8.3 R4: netlink, precisely
+
+- **Sender identity:**
+  - the `sockaddr_nl` returned by `recvfrom` must have `nl_family == AF_NETLINK`, `nl_pid == 0` (the kernel) and
+    `nl_groups == 0`;
+  - each message header's `nlmsg_pid` must equal **our socket's port id**, as reported by `getsockname` after `bind`;
+  - each message header's `nlmsg_seq` must equal the request's sequence number.
+- **Acknowledgements:** an `NLMSG_ERROR` carries the original request header, which must match the request's
+  `nlmsg_type`, `nlmsg_seq` and `nlmsg_pid`. `error == 0` is the ACK, and anything else FAILs. Extended ACK attributes,
+  if present, are length-checked and recorded, and never trusted.
+- **Dump end:** the `NLMSG_DONE` payload is an `int` that must be present and `0`. A non-zero value or a missing payload
+  FAILs.
+- **Attributes:** each message type (`RTM_NEWLINK`, `RTM_NEWADDR`, `RTM_NEWROUTE`, `RTM_NEWRULE`, `RTM_NEWNEXTHOP`) has a
+  **reviewed attribute allowlist**, split into "known harmless" (for example statistics and cache info) and
+  "classified" (attributes whose values the class tuples check).
+  - **Any attribute type not on the list FAILs**, including nested `IFLA_LINKINFO`/`IFLA_INFO_DATA` and
+    `IFLA_AF_SPEC` contents.
+  - The lists are built from the hosted probe's record (§6 step 2), and reviewed like the route allowlist (§8.1).
+
+### 8.4 Browser preflight: process cleanup and the failure evidence schema
+
+- **Process cleanup:**
+  - the preflight browser runs in a **new session** (`start_new_session=True`), with a fresh `--user-data-dir` under the
+    sandbox's tmp, and no inherited fds beyond 0, 1, 2 (`close_fds`);
+  - the deadline is 30 s; output is capped at 4 KiB and read through a pipe that's closed afterwards;
+  - when it ends, for whatever reason: `killpg(SIGTERM)`, 5 s, `killpg(SIGKILL)`, reap, then check that **no process
+    of that session remains** (`/proc/*/stat` session id); the profile directory is then removed;
+  - any survivor makes it `preflight: "cleanup_failed"`, and the run stops (INCOMPLETE). The step's existing cleanup
+    verification still runs afterwards as before.
+- **Evidence schema (QAREC head `net`), always present in offline QA runs:**
+  - `{"status": "ok", "facts": {...observed I10/I10r/I16 values and `fds`...}, "browser_online": true}`, or
+  - `{"status": "failed", "stage": "setup"|"isolation"|"fds"|"preflight"|"cleanup_failed", "reason": <enum>,
+    "browser_online": true|false|null}`.
+- **The runner starts suites only when** `status == "ok"` and `browser_online is true`.
+- **`qa_report.py`:**
+  - a head **without** `net`, with an unknown shape, with `status != "ok"`, or with `browser_online !== true` can
+    **never** be class PASS. At most it's INCOMPLETE, and the report shows the stage and reason;
+  - a head with `status: "failed"` **and** any step record is refused as inconsistent (suites can't have run);
+  - a missing or false `net` therefore **can't turn an INCOMPLETE into a PASS**, and is covered by `test_qa_tools`
+    cases for each shape.
