@@ -108,7 +108,7 @@ class Netlink:
         if 4 + orig > len(payload): raise NLError("embedded request out of bounds")
         rest = payload[min(4 + _align(orig), len(payload)):]
         if eflags & F_ACK_TLVS: attrs(rest)                       # bounds-checked; recorded nowhere, never trusted
-        elif rest.strip(b"\0"): raise NLError("unexpected bytes after the embedded request")
+        elif rest: raise NLError("unexpected bytes after the embedded request")
         return err
     def request(self, ty, body, flags=0):
         """Acked request -> None on ACK; raises OSError(errno) on a kernel error, NLError on framing problems."""

@@ -12,7 +12,7 @@ reviewed allowlist (§8.1). The record does not certify isolation: discovery is 
 
 Modes:
   outer  --chrome PATH                 root, outside: check the Chromium path is root-owned, record its sha256, then run
-                                       `inner` in a new network namespace
+                                       `inner` in new network, PID and mount namespaces (--kill-child: nothing outlives it)
   inner  --chrome PATH                  root, inside the new net ns: set up, record, run `check` before/after
   check  --chrome PATH --phase P --userns DEV:INO   unprivileged (setpriv: nobody, no caps, no_new_privs)
 Exit: 0 = PROBE OK (all three answered yes); 1 = a check FAILED; 2 = NOT VERIFIED / no-go (e.g. dummy refused).
@@ -50,7 +50,7 @@ VERDICTS = ("PASS", "FAIL", "UNVERIFIED")
 
 
 def id_browser(phase):
-    return "browser preflight: navigator.onLine is %s, exit 0, no survivors (%s)" % (
+    return "browser preflight: navigator.onLine is %s, exit 0, no survivors, profile removed (%s)" % (
         "true" if phase == "after" else "false", "qa0 present" if phase == "after" else "loopback only, control")
 
 
@@ -59,16 +59,27 @@ def ids_for(phase):
 
 
 def browser_pass(b, want):
-    return b.get("outcome") == "parsed" and b.get("value") is want and b.get("exit") == 0 and b.get("survivors") == 0
+    return (b.get("outcome") == "parsed" and b.get("value") is want and b.get("exit") == 0 and b.get("survivors") == 0
+            and b.get("profile_removed") is True)
 
 
-def fds_ok(fds):
-    return (set(fds) == {0, 1, 2} and fds[0] == ("chr", "/dev/null") and fds[1][0] == "fifo" and fds[2][0] == "fifo")
+def fds_ok(fds, pipes=None):
+    """Exactly fds 0, 1, 2: 0 is /dev/null (char device 1:3); 1 and 2 are pipes. With `pipes` (the parent's view), 1 and 2
+    must be exactly the parent's own pipes ("pipe:[inode]"), so no other endpoint can stand in for them."""
+    if not (set(fds) == {0, 1, 2} and fds[0] == ("chr", "/dev/null rdev=1:3") and fds[1][0] == "fifo" and fds[2][0] == "fifo"):
+        return False
+    return pipes is None or (fds[1][1], fds[2][1]) == pipes
+
+
+RAW_IDS = ("AF_PACKET SOCK_RAW", "AF_INET SOCK_RAW IPPROTO_RAW", "AF_INET SOCK_RAW IPPROTO_ICMP",
+           "AF_INET6 SOCK_RAW IPPROTO_RAW", "AF_INET6 SOCK_RAW IPPROTO_ICMPV6", "AF_INET SOCK_DGRAM ICMP",
+           "AF_INET6 SOCK_DGRAM ICMPV6")
 
 
 def raw_ok(matrix, pgr, gid):
-    """-> True / False / None. Raw sockets must be EPERM, ICMP datagram sockets EACCES (ping_group_range must exclude
-    the sandbox gid); anything opened FAILs; other errnos (e.g. no IPv6) are UNVERIFIED."""
+    """-> True / False / None. Exactly the seven socket kinds; raw sockets must be EPERM, ICMP datagram sockets EACCES
+    (ping_group_range must exclude the sandbox gid); anything opened FAILs; other errnos (e.g. no IPv6) UNVERIFIED."""
+    if not isinstance(matrix, dict) or set(matrix) != set(RAW_IDS): return False
     if any(v == "OPENED" for v in matrix.values()): return False
     try: lo, hi = (int(x) for x in pgr)
     except (TypeError, ValueError): return None
@@ -91,7 +102,8 @@ def fd_report():
         except OSError: continue                  # the listing fd itself (already closed)
         kind = "socket" if stat.S_ISSOCK(st.st_mode) else "fifo" if stat.S_ISFIFO(st.st_mode) else \
             "chr" if stat.S_ISCHR(st.st_mode) else "reg" if stat.S_ISREG(st.st_mode) else "other"
-        out[int(n)] = (kind, tgt if kind in ("chr", "reg") else kind)
+        if kind == "chr": tgt = "%s rdev=%d:%d" % (tgt, os.major(st.st_rdev), os.minor(st.st_rdev))
+        out[int(n)] = (kind, tgt)
     return out
 
 
@@ -170,8 +182,18 @@ def browser_online(chrome):
             while time.monotonic() < t and _session_pids(sid): time.sleep(0.1)
         try: p.wait(timeout=5)
         except subprocess.TimeoutExpired: pass
-        res["survivors"] = len(_session_pids(sid))
+        # Chromium helpers can leave the session (e.g. new process groups): every other process of this uid in this PID
+        # namespace can only be the browser's, so record how many escaped, end them, and count what is left
+        esc = _other_uid_pids(); res["escaped"] = len(esc)
+        for pid in esc:
+            try: os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError: pass
+        t = time.monotonic() + 5
+        while time.monotonic() < t and _other_uid_pids(): time.sleep(0.1)
+        res["survivors"] = len(set(_session_pids(sid)) | set(_other_uid_pids()))          # live processes only
+        res["zombies"] = len(_other_uid_pids(live=False)) - len(_other_uid_pids())       # exited, awaiting reaping
         subprocess.run(["/bin/rm", "-rf", "--one-file-system", prof], check=False)
+        res["profile_removed"] = not os.path.lexists(prof)
     if res["outcome"] is None:
         m = re.fullmatch(rb"\s*<html><head></head><body>(true|false)</body></html>\s*", out)
         res["outcome"] = "parsed" if m else "unparsed"
@@ -180,16 +202,36 @@ def browser_online(chrome):
     return res
 
 
+def _proc_state(pid):
+    """-> (state, session id, uid) or None; state 'Z' = exited, not yet reaped (cannot run or be signalled)."""
+    try:
+        with open("/proc/%d/stat" % pid, "rb") as f: data = f.read()
+        uid = os.stat("/proc/%d" % pid).st_uid
+    except OSError: return None
+    rest = data[data.rfind(b")") + 2:].split()
+    return (rest[0].decode(), int(rest[3]), uid) if len(rest) > 3 else None
+
+
+def _other_uid_pids(live=True):
+    """Processes of our uid other than ourselves (live only, unless live=False). The probe runs in its own PID namespace
+    (unshare --pid --mount-proc --kill-child), so this sees every process the browser could have left, even outside its
+    session."""
+    me, uid, out = os.getpid(), os.getuid(), []
+    for d in os.listdir("/proc"):
+        if not d.isdigit() or int(d) == me: continue
+        st = _proc_state(int(d))
+        if st and st[2] == uid and (st[0] != "Z" or not live): out.append(int(d))
+    return out
+
+
 def _session_pids(sid):
-    pids = []
+    """Live (non-zombie) processes of the browser's session."""
+    out = []
     for d in os.listdir("/proc"):
         if not d.isdigit(): continue
-        try:
-            with open("/proc/%s/stat" % d, "rb") as f: data = f.read()
-        except OSError: continue
-        rest = data[data.rfind(b")") + 2:].split()
-        if len(rest) > 3 and int(rest[3]) == sid: pids.append(int(d))
-    return pids
+        st = _proc_state(int(d))
+        if st and st[1] == sid and st[0] != "Z": out.append(int(d))
+    return out
 
 
 def check(chrome, phase, userns):
@@ -298,13 +340,23 @@ def valid_check(obj, phase):
 
 
 def run_check(chrome, phase, userns):
-    p = subprocess.run(SETPRIV + ["/usr/bin/python3", "-I", "-S", os.path.join(HERE, "r31_probe.py"), "check",
-                                  "--chrome", chrome, "--phase", phase, "--userns", userns],
-                       stdin=subprocess.DEVNULL, capture_output=True, timeout=180, close_fds=True)
-    try: obj = json.loads(p.stdout.decode().strip().splitlines()[-1])
+    """Run `check` unprivileged; require exit 0 and the exact schema; then the PARENT verifies that the child's fds 1 and
+    2 were exactly the pipes it created (inode identity), overriding the fd check to FAIL otherwise."""
+    p = subprocess.Popen(SETPRIV + ["/usr/bin/python3", "-I", "-S", os.path.join(HERE, "r31_probe.py"), "check",
+                                    "--chrome", chrome, "--phase", phase, "--userns", userns],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=True)
+    pipes = ("pipe:[%d]" % os.fstat(p.stdout.fileno()).st_ino, "pipe:[%d]" % os.fstat(p.stderr.fileno()).st_ino)
+    try: out, err = p.communicate(timeout=180)
+    except subprocess.TimeoutExpired: p.kill(); out, err = p.communicate()
+    try: obj = json.loads(out.decode().strip().splitlines()[-1])
     except (ValueError, IndexError, UnicodeDecodeError): obj = None
     if p.returncode != 0 or not valid_check(obj, phase):
-        return {"phase": phase, "results": [["check process", "FAIL", "rc=%s err=%s" % (p.returncode, p.stderr.decode(errors="replace")[-400:])]]}
+        return {"phase": phase, "results": [["check process", "FAIL", "rc=%s err=%s" % (p.returncode, err.decode(errors="replace")[-400:])]]}
+    for r in obj["results"]:
+        if r[0] == ID_FDS:
+            try: fds = {int(k): tuple(v) for k, v in r[2].items()}
+            except (AttributeError, TypeError, ValueError): fds = {}
+            if not fds_ok(fds, pipes): r[1] = "FAIL"; r[2] = {"child": r[2], "parent_pipes": pipes}
     return obj
 
 
@@ -381,7 +433,9 @@ def outer(chrome):
     why = trusted_path(chrome)
     if why: print("R31 PROBE NOT VERIFIED: Chromium path not trusted (%s)" % why); return 2
     print("Chromium binary sha256 (recorded; the pinned download was verified by fetch_binaries): %s" % sha256_file(chrome))
-    p = subprocess.run(["/usr/bin/unshare", "--net", "--fork", "--kill-child", "--", "/usr/bin/python3", "-I", "-S",
+    # own network, PID and mount namespaces (+ fresh /proc): when inner ends, the kernel kills every process left in it
+    p = subprocess.run(["/usr/bin/unshare", "--net", "--pid", "--mount", "--mount-proc", "--fork", "--kill-child", "--",
+                        "/usr/bin/python3", "-I", "-S",
                         os.path.join(HERE, "r31_probe.py"), "inner", "--chrome", chrome],
                        stdin=subprocess.DEVNULL, capture_output=True, timeout=900, close_fds=True)
     sys.stderr.write(p.stderr.decode(errors="replace")[-2000:])
@@ -399,26 +453,48 @@ def outer(chrome):
     print("----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----")
     print(m.group(1))
     print("----- END R31 RECORD -----")
-    rc = verdict_of(rec)
-    if p.returncode != rc: print("R31 note: inner exit %s differs from the record's verdict %s; the stricter applies" % (p.returncode, rc)); rc = max(rc, p.returncode if p.returncode in (0, 1, 2) else 2)
+    own = verdict_of(rec); rc = combine(own, p.returncode)
+    if p.returncode != own: print("R31 note: inner exit %s differs from the record's verdict %s; the stricter applies" % (p.returncode, own))
     print("R31 %s" % {0: "PROBE OK", 1: "PROBE FAIL", 2: "PROBE NOT VERIFIED (no-go)"}[rc])
     return rc
 
 
+REC_KEYS = {"kernel", "trusted_userns", "snapshot_lo_only", "check_lo_only", "dummy", "snapshot_qa0", "provisional", "check_qa0"}
+SNAP_KEYS = {"links", "addrs4", "addrs6", "routes4", "routes6", "rules4", "rules6", "nexthops"}
+
+
+def valid_snapshot(s):
+    return (isinstance(s, dict) and set(s) == SNAP_KEYS
+            and all(isinstance(s[k], list) for k in ("links", "addrs4", "addrs6", "routes4", "routes6"))
+            and all(isinstance(s[k], list) or s[k] == "unsupported" for k in ("rules4", "rules6", "nexthops")))
+
+
 def verdict_of(rec):
-    """Outer's own verdict from the record: OK only if the dummy was created and every expected section and check id is
-    present with PASS; a FAIL anywhere -> 1; anything missing, extra, malformed or unverified -> 2."""
-    if not isinstance(rec, dict) or not isinstance(rec.get("dummy"), dict) or rec["dummy"].get("created") is not True: return 2
-    secs = [("provisional", PROV_IDS, rec.get("provisional")),
-            ("check_lo_only", ids_for("before"), (rec.get("check_lo_only") or {}).get("results")),
-            ("check_qa0", ids_for("after"), (rec.get("check_qa0") or {}).get("results"))]
-    allres = []
-    for _, want, got in secs:
-        if not isinstance(got, list) or not all(isinstance(r, list) and len(r) == 3 and r[1] in VERDICTS for r in got): return 2
-        allres += got
-        if [r[0] for r in got] != want: return 1 if any(r[1] == "FAIL" for r in got) else 2
-    if any(r[1] == "FAIL" for r in allres): return 1
-    return 0 if all(r[1] == "PASS" for r in allres) else 2
+    """Outer's own verdict from the record. OK (0) only if the record has exactly the expected top-level keys, both
+    snapshots, the dummy created, provisional ids == PROV_IDS and both checks valid (valid_check), all PASS.
+    An explicit FAIL anywhere -> 1 (it wins over incompleteness); otherwise anything missing, extra, malformed or
+    UNVERIFIED -> 2."""
+    res = []
+    if isinstance(rec, dict):
+        for sec in ("provisional",):
+            if isinstance(rec.get(sec), list): res += [r for r in rec[sec] if isinstance(r, list) and len(r) == 3]
+        for sec in ("check_lo_only", "check_qa0"):
+            c = rec.get(sec)
+            if isinstance(c, dict) and isinstance(c.get("results"), list): res += [r for r in c["results"] if isinstance(r, list) and len(r) == 3]
+    if any(r[1] == "FAIL" for r in res): return 1
+    if not (isinstance(rec, dict) and set(rec) == REC_KEYS and isinstance(rec["dummy"], dict)
+            and rec["dummy"].get("created") is True and rec["dummy"].get("ipv6_disabled") is True
+            and valid_snapshot(rec["snapshot_lo_only"]) and valid_snapshot(rec["snapshot_qa0"])
+            and isinstance(rec["provisional"], list) and [r[0] if isinstance(r, list) and len(r) == 3 else None for r in rec["provisional"]] == PROV_IDS
+            and all(r[1] in VERDICTS for r in rec["provisional"])
+            and valid_check(rec["check_lo_only"], "before") and valid_check(rec["check_qa0"], "after")): return 2
+    return 0 if all(r[1] == "PASS" for r in res) else 2
+
+
+def combine(a, b):
+    """Stricter of two verdicts, with FAIL (1) winning over NOT VERIFIED (2)."""
+    a = a if a in (0, 1, 2) else 2; b = b if b in (0, 1, 2) else 2
+    return 1 if 1 in (a, b) else 2 if 2 in (a, b) else 0
 
 
 def main(a):

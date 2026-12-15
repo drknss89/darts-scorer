@@ -225,13 +225,13 @@ class Review7740831596(unittest.TestCase):
         self.assertFalse(P.browser_pass({"outcome": "parsed", "value": True, "exit": 0, "survivors": 1}, True))
 
     def test_browser_pass(self):
-        self.assertTrue(P.browser_pass({"outcome": "parsed", "value": False, "exit": 0, "survivors": 0}, False))
-        self.assertFalse(P.browser_pass({"outcome": "parsed", "value": 0, "exit": 0, "survivors": 0}, False))
+        self.assertTrue(P.browser_pass({"outcome": "parsed", "value": False, "exit": 0, "survivors": 0, "profile_removed": True}, False))
+        self.assertFalse(P.browser_pass({"outcome": "parsed", "value": 0, "exit": 0, "survivors": 0, "profile_removed": True}, False))
 
     def test_fds_exact_set(self):
-        good = {0: ("chr", "/dev/null"), 1: ("fifo", "fifo"), 2: ("fifo", "fifo")}
+        good = {0: ("chr", "/dev/null rdev=1:3"), 1: ("fifo", "pipe:[11]"), 2: ("fifo", "pipe:[12]")}
         self.assertTrue(P.fds_ok(good))
-        self.assertFalse(P.fds_ok({0: ("chr", "/dev/null"), 1: ("fifo", "fifo")}))            # missing fd 2
+        self.assertFalse(P.fds_ok({0: ("chr", "/dev/null rdev=1:3"), 1: ("fifo", "pipe:[11]")}))   # missing fd 2
         self.assertFalse(P.fds_ok({**good, 3: ("reg", "/x")}))                            # extra fd
         self.assertFalse(P.fds_ok({**good, 0: ("chr", "/dev/tty")}))                      # wrong stdin
         self.assertFalse(P.fds_ok({**good, 1: ("socket", "socket")}))                     # socket stdout
@@ -301,8 +301,11 @@ class Review7740831596(unittest.TestCase):
         self.assertFalse(P.valid_check({"phase": "after", "results": self.results("after", "OK")}, "after"))
         self.assertFalse(P.valid_check({"phase": "after", "results": list(reversed(self.results("after")))}, "after"))
 
+    SNAP = {"links": [], "addrs4": [], "addrs6": [], "routes4": [], "routes6": [], "rules4": [], "rules6": "unsupported", "nexthops": []}
+
     def rec(self, **kw):
-        r = {"dummy": {"created": True}, "provisional": [[i, "PASS", {}] for i in P.PROV_IDS],
+        r = {"kernel": "k", "trusted_userns": "4:1", "snapshot_lo_only": dict(self.SNAP), "snapshot_qa0": dict(self.SNAP),
+             "dummy": {"created": True, "ipv6_disabled": True}, "provisional": [[i, "PASS", {}] for i in P.PROV_IDS],
              "check_lo_only": {"phase": "before", "results": self.results("before")},
              "check_qa0": {"phase": "after", "results": self.results("after")}}
         r.update(kw); return r
@@ -315,12 +318,61 @@ class Review7740831596(unittest.TestCase):
         self.assertEqual(P.verdict_of(self.rec(provisional=[[i, "PASS", {}] for i in P.PROV_IDS[:-1]])), 2)
         self.assertEqual(P.verdict_of(self.rec(check_qa0={"phase": "after", "results": self.results("after")[1:]})), 2)
         self.assertEqual(P.verdict_of({"dummy": {"created": True}}), 2)
+        self.assertEqual(P.verdict_of(self.rec(snapshot_qa0=None)), 2)
         self.assertEqual(P.verdict_of(self.rec(dummy={"created": False, "errno": "EOPNOTSUPP"})), 2)
 
     def test_verdict_fail_and_unverified(self):
         r = self.rec(); r["check_qa0"]["results"][2][1] = "FAIL"; self.assertEqual(P.verdict_of(r), 1)
         r = self.rec(); r["check_lo_only"]["results"][0][1] = "UNVERIFIED"; self.assertEqual(P.verdict_of(r), 2)
         r = self.rec(); r["check_lo_only"]["results"] = [["check process", "FAIL", "rc=1"]]; self.assertEqual(P.verdict_of(r), 1)
+
+
+class Review7741303496(unittest.TestCase):
+    """Regression tests for ChatGPT's review 7741303496."""
+    T = Review7740831596
+
+    def test_verdict_requires_both_snapshots(self):
+        r = self.T.rec(self.T()); del r["snapshot_lo_only"]; self.assertEqual(P.verdict_of(r), 2)
+        r = self.T.rec(self.T(), snapshot_qa0={"links": []}); self.assertEqual(P.verdict_of(r), 2)
+
+    def test_verdict_exact_top_level_keys(self):
+        self.assertEqual(P.verdict_of(self.T.rec(self.T(), extra=1)), 2)
+
+    def test_verdict_checks_phase_via_valid_check(self):
+        r = self.T.rec(self.T()); r["check_qa0"]["phase"] = "before"; self.assertEqual(P.verdict_of(r), 2)
+
+    def test_verdict_requires_ipv6_disabled(self):
+        self.assertEqual(P.verdict_of(self.T.rec(self.T(), dummy={"created": True, "ipv6_disabled": False})), 2)
+
+    def test_fail_wins_over_incomplete(self):
+        r = self.T.rec(self.T()); r["check_lo_only"]["results"][1][1] = "FAIL"; del r["snapshot_qa0"]
+        self.assertEqual(P.verdict_of(r), 1)
+        self.assertEqual(P.combine(1, 2), 1); self.assertEqual(P.combine(2, 1), 1); self.assertEqual(P.combine(0, 2), 2)
+        self.assertEqual(P.combine(0, 0), 0); self.assertEqual(P.combine(0, 9), 2)
+
+    def test_raw_empty_matrix_fails(self):
+        self.assertIs(P.raw_ok({}, ["1", "0"], 65534), False)
+
+    def test_raw_missing_or_extra_kind_fails(self):
+        m = dict(self.T.MATRIX); del m["AF_PACKET SOCK_RAW"]; self.assertIs(P.raw_ok(m, ["1", "0"], 65534), False)
+        self.assertIs(P.raw_ok(dict(self.T.MATRIX, extra="EPERM"), ["1", "0"], 65534), False)
+
+    def test_ack_trailing_zero_bytes_without_tlv_flag(self):
+        def bad(s): return ok(msg(N.NLMSG_ERROR, 0, s, struct.pack("=i", 0) + N.HDR.pack(16, N.RTM_NEWLINK, 5, s, PORT) + b"\0" * 4))
+        with self.assertRaises(N.NLError): N.set_up(nl_with([bad]), 2)
+
+    def test_pipe_identity_checked_by_parent(self):
+        good = {0: ("chr", "/dev/null rdev=1:3"), 1: ("fifo", "pipe:[11]"), 2: ("fifo", "pipe:[12]")}
+        self.assertTrue(P.fds_ok(good, ("pipe:[11]", "pipe:[12]")))
+        self.assertFalse(P.fds_ok(good, ("pipe:[11]", "pipe:[99]")))
+        self.assertFalse(P.fds_ok(good, ("pipe:[12]", "pipe:[11]")))
+
+    def test_stdin_must_be_the_null_device(self):
+        self.assertFalse(P.fds_ok({0: ("chr", "/dev/null rdev=1:5"), 1: ("fifo", "pipe:[11]"), 2: ("fifo", "pipe:[12]")}))
+
+    def test_browser_requires_profile_removed(self):
+        b = {"outcome": "parsed", "value": True, "exit": 0, "survivors": 0, "profile_removed": False}
+        self.assertFalse(P.browser_pass(b, True)); del b["profile_removed"]; self.assertFalse(P.browser_pass(b, True))
 
 
 if __name__ == "__main__":
