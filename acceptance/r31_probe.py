@@ -385,42 +385,70 @@ def run_check(chrome, phase, userns):
     return obj
 
 
-def inner(chrome):
-    fd = os.open("/proc/self/ns/user", os.O_RDONLY | os.O_CLOEXEC)
-    try: st = os.fstat(fd); userns = "%d:%d" % (st.st_dev, st.st_ino)
-    finally: os.close(fd)
-    rec = {"kernel": os.uname().release, "trusted_userns": userns}
-    nl = N.Netlink()
-    N.set_up(nl, N.link_index(nl, "lo"))
-    rec["snapshot_lo_only"] = N.snapshot(nl)
-    rec["check_lo_only"] = run_check(chrome, "before", userns)
+class RealOps:
+    """The real side effects of `inner`, kept in one place so tests can substitute fakes (no root needed)."""
+    netlink = staticmethod(N.Netlink); set_up = staticmethod(N.set_up); link_index = staticmethod(N.link_index)
+    snapshot = staticmethod(N.snapshot); create_dummy = staticmethod(N.create_dummy); add_addr4 = staticmethod(N.add_addr4)
+    run_check = staticmethod(lambda chrome, phase, userns: run_check(chrome, phase, userns))
+
+    @staticmethod
+    def userns():
+        fd = os.open("/proc/self/ns/user", os.O_RDONLY | os.O_CLOEXEC)
+        try: st = os.fstat(fd); return "%d:%d" % (st.st_dev, st.st_ino)
+        finally: os.close(fd)
+
+    @staticmethod
+    def disable_ipv6(name):
+        path = "/proc/sys/net/ipv6/conf/%s/disable_ipv6" % name
+        with open(path, "w") as f: f.write("1\n")
+        with open(path) as f: return f.read().strip() == "1"
+
+
+def timed_out(check):
+    """True if a check result is run_bounded's explicit timeout (the only 'check process' UNVERIFIED entry)."""
+    res = check.get("results") if isinstance(check, dict) else None
+    return (isinstance(res, list) and len(res) == 1 and isinstance(res[0], list) and len(res[0]) == 3
+            and res[0][0] == "check process" and res[0][1] == "UNVERIFIED")
+
+
+def inner(chrome, ops=RealOps):
+    rec = {"kernel": os.uname().release, "trusted_userns": ops.userns()}
+    nl = ops.netlink()
     try:
-        N.create_dummy(nl, "qa0")
-        qa0 = N.link_index(nl, "qa0")
-        with open("/proc/sys/net/ipv6/conf/qa0/disable_ipv6", "w") as f: f.write("1\n")
-        with open("/proc/sys/net/ipv6/conf/qa0/disable_ipv6") as f: v6off = f.read().strip() == "1"
-        N.add_addr4(nl, qa0, "192.0.2.1", 32)
-        N.set_up(nl, qa0)
-        rec["dummy"] = {"created": True, "ipv6_disabled": v6off}
-    except OSError as e:
-        rec["dummy"] = {"created": False, "errno": ename(e.errno)}
-        nl.close(); return rec, 2
-    rec["snapshot_qa0"] = N.snapshot(nl)
-    nl.close()
+        ops.set_up(nl, ops.link_index(nl, "lo"))
+        rec["snapshot_lo_only"] = ops.snapshot(nl)
+        rec["check_lo_only"] = ops.run_check(chrome, "before", rec["trusted_userns"])
+        if timed_out(rec["check_lo_only"]):
+            # fail closed (owner-selected option A, review 7746521296): stop here, before any dummy setup or second check;
+            # the structured timeout evidence is kept, and outer's PID-namespace teardown ends anything left
+            rec["aborted"] = "initial check timed out: no dummy created, no second check"
+            return rec, 2
+        try:
+            ops.create_dummy(nl, "qa0")
+            qa0 = ops.link_index(nl, "qa0")
+            v6off = ops.disable_ipv6("qa0")
+            ops.add_addr4(nl, qa0, "192.0.2.1", 32)
+            ops.set_up(nl, qa0)
+            rec["dummy"] = {"created": True, "ipv6_disabled": v6off}
+        except OSError as e:
+            rec["dummy"] = {"created": False, "errno": ename(e.errno)}
+            return rec, 2
+        rec["snapshot_qa0"] = ops.snapshot(nl)
+    finally:
+        nl.close()
     s = rec["snapshot_qa0"]
     L = links_summary(s); a4 = addr_summary(s, "addrs4", socket.AF_INET); a6 = addr_summary(s, "addrs6", socket.AF_INET6)
     find, via_qa0, ok_qa0 = route_findings(s, qa0)
     P = []
     def add(cid, ok, detail): P.append([cid, "PASS" if ok else "FAIL", detail])
-    add(PROV_IDS[0], set(L) == {"lo", "qa0"} and L["qa0"]["kind"] == "dummy"
-        and L["qa0"]["up"] and L["lo"]["up"], L)
-    add(PROV_IDS[1], a4 == sorted({(L["lo"]["index"], "127.0.0.1", 8), (qa0, "192.0.2.1", 32)}), a4)
+    add(PROV_IDS[0], set(L) == {"lo", "qa0"} and L["qa0"]["kind"] == "dummy" and L["qa0"]["up"] and L["lo"]["up"], L)
+    add(PROV_IDS[1], a4 == sorted({(L["lo"]["index"], "127.0.0.1", 8), (qa0, "192.0.2.1", 32)}) if "lo" in L else False, a4)
     add(PROV_IDS[2], rec["dummy"]["ipv6_disabled"] and not any(i == qa0 for i, _, _ in a6), a6)
     add(PROV_IDS[3], not find, find)
     add(PROV_IDS[4], ok_qa0, via_qa0)
     add(PROV_IDS[5], s["nexthops"] in ([], "unsupported"), s["nexthops"])
     rec["provisional"] = P
-    rec["check_qa0"] = run_check(chrome, "after", userns)
+    rec["check_qa0"] = ops.run_check(chrome, "after", rec["trusted_userns"])
     allres = P + rec["check_lo_only"]["results"] + rec["check_qa0"]["results"]
     rc = 1 if any(r[1] == "FAIL" for r in allres) else 2 if any(r[1] != "PASS" for r in allres) else 0
     return rec, rc
@@ -485,6 +513,7 @@ def outer(chrome):
 
 
 REC_KEYS = {"kernel", "trusted_userns", "snapshot_lo_only", "check_lo_only", "dummy", "snapshot_qa0", "provisional", "check_qa0"}
+# a record with "aborted" (initial check timed out) never has the full key set, so it can never be OK
 SNAP_KEYS = {"links", "addrs4", "addrs6", "routes4", "routes6", "rules4", "rules6", "nexthops"}
 
 

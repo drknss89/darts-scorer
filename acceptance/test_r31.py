@@ -408,5 +408,76 @@ class Review7742328618(unittest.TestCase):
         self.assertEqual(P.verdict_of(r), 2)
 
 
+class OwnerOptionA(unittest.TestCase):
+    """Initial-check timeout aborts before any dummy setup or second check (review 7746521296, option A)."""
+    SNAP = Review7740831596.SNAP
+
+    def ops(self, before):
+        calls = []
+        snap_lo = dict(self.SNAP)
+        snap_qa0 = {"links": [], "addrs4": [], "addrs6": [], "routes4": [], "routes6": [], "rules4": [], "rules6": "unsupported", "nexthops": []}
+        lo_link = {"index": 1, "flags": 1, "attrs": [[N.IFLA_IFNAME, False, b"lo\0".hex()]]}
+        qa0_link = {"index": 2, "flags": 1, "attrs": [[N.IFLA_IFNAME, False, b"qa0\0".hex()],
+                                                     [N.IFLA_LINKINFO, True, N.attr(N.IFLA_INFO_KIND, b"dummy").hex()]]}
+        snap_qa0["links"] = [lo_link, qa0_link]
+        snap_qa0["addrs4"] = [{"index": 1, "prefixlen": 8, "attrs": [[N.IFA_LOCAL, False, socket.inet_aton("127.0.0.1").hex()]]},
+                              {"index": 2, "prefixlen": 32, "attrs": [[N.IFA_LOCAL, False, socket.inet_aton("192.0.2.1").hex()]]}]
+        snap_qa0["routes4"] = [route("routes4", 255, P.RT_LOCAL, 32, 2, socket.inet_aton("192.0.2.1"))]
+        class Fake:
+            class NL:
+                def close(self): calls.append("close")
+            netlink = staticmethod(lambda: Fake.NL())
+            userns = staticmethod(lambda: "4:1")
+            set_up = staticmethod(lambda nl, i: calls.append(("set_up", i)))
+            link_index = staticmethod(lambda nl, name: {"lo": 1, "qa0": 2}[name])
+            snapshot = staticmethod(lambda nl: snap_qa0 if any(c == "create_dummy" for c in calls) else snap_lo)
+            create_dummy = staticmethod(lambda nl, name: calls.append("create_dummy"))
+            add_addr4 = staticmethod(lambda nl, i, a, l: calls.append("add_addr4"))
+            disable_ipv6 = staticmethod(lambda name: calls.append("disable_ipv6") or True)
+            @staticmethod
+            def run_check(chrome, phase, userns):
+                calls.append(("check", phase))
+                if phase == "before": return before
+                return {"phase": "after", "results": [[i, "PASS", {}] for i in P.ids_for("after")]}
+        return Fake, calls
+
+    TIMEOUT = {"phase": "before", "results": [["check process", "UNVERIFIED", "timed out after 180s"]]}
+
+    def test_timeout_prevents_dummy_and_second_check(self):
+        ops, calls = self.ops(self.TIMEOUT)
+        rec, rc = P.inner("/chrome", ops)
+        self.assertEqual(rc, 2)
+        self.assertNotIn("create_dummy", calls); self.assertNotIn("add_addr4", calls); self.assertNotIn("disable_ipv6", calls)
+        self.assertNotIn(("check", "after"), calls); self.assertIn("close", calls)
+        self.assertEqual(rec["check_lo_only"], self.TIMEOUT)                    # structured evidence preserved
+        self.assertIn("aborted", rec); self.assertNotIn("dummy", rec); self.assertNotIn("check_qa0", rec)
+
+    def test_timeout_record_verdict_nonzero(self):
+        ops, _ = self.ops(self.TIMEOUT)
+        rec, rc = P.inner("/chrome", ops)
+        self.assertEqual(P.verdict_of(rec), 2); self.assertEqual(P.combine(P.verdict_of(rec), rc), 2)
+
+    def test_explicit_fail_still_wins(self):
+        before = {"phase": "before", "results": [[i, "PASS", {}] for i in P.ids_for("before")]}
+        before["results"][0][1] = "FAIL"
+        ops, calls = self.ops(before)
+        rec, rc = P.inner("/chrome", ops)
+        self.assertEqual(rc, 1); self.assertEqual(P.combine(P.verdict_of(rec), rc), 1)
+
+    def test_normal_path_still_runs_to_the_end(self):
+        before = {"phase": "before", "results": [[i, "PASS", {}] for i in P.ids_for("before")]}
+        ops, calls = self.ops(before)
+        rec, rc = P.inner("/chrome", ops)
+        self.assertIn("create_dummy", calls); self.assertIn(("check", "after"), calls)
+        self.assertEqual(rec["dummy"], {"created": True, "ipv6_disabled": True})
+        self.assertEqual([r[0] for r in rec["provisional"]], P.PROV_IDS)
+        self.assertNotIn("aborted", rec)
+        self.assertEqual(rc, 0, rec["provisional"]); self.assertEqual(P.verdict_of(rec), 0)
+
+    def test_failed_before_check_process_is_not_treated_as_timeout(self):
+        crash = {"phase": "before", "results": [["check process", "FAIL", "rc=1"]]}
+        self.assertFalse(P.timed_out(crash)); self.assertTrue(P.timed_out(self.TIMEOUT))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
