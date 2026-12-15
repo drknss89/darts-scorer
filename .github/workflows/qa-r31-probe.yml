@@ -50,7 +50,7 @@ jobs:
           echo "approved reviewed commit: $P  trigger commit: $WSHA"
           A="$D/p/acceptance"
           cat > "$D/SUMS" <<'SUMS'
-          10d0e5b33b648c29c0befb065a82457756626cd9adb6c3175a0783d2b201bead  r31_fetch.py
+          ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64  r31_fetch.py
           5e639e9735b82ee3878288fa595908d8c7df8610fac124500c94e608d3878ee4  r31_netlink.py
           d05998a996f3a5b6603543d11ed26d82eb041d2aa6f2ae60ffe4c10cbd1c0ebc  r31_probe.py
           6267313c3c3684b4084c22f8da2b8494970c060c41c2ea7ee7101b490edfa867  test_r31.py

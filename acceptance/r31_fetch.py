@@ -22,6 +22,8 @@ def main(a):
         print("RESULT: FAIL - chromium entry is not the reviewed one"); return 1
     try: FB.install(ents, FB.load_hosts(t), home=a[2])
     except FB.Bad as e: print("RESULT: %s - %s" % ("FAIL" if e.code == 1 else "NOT VERIFIED", e)); return e.code
+    except (OSError, ValueError, KeyError, EOFError) as e:                    # as fetch_binaries' own main: never a pass
+        print("RESULT: NOT VERIFIED - %s" % e.__class__.__name__); return 2
     print("RESULT: PASS (pinned chromium installed)"); return 0
 
 
