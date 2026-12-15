@@ -215,5 +215,113 @@ class RouteFindings(unittest.TestCase):
         self.assertFalse(good)
 
 
+class Review7740831596(unittest.TestCase):
+    """Regression tests for ChatGPT's review 7740831596."""
+    def test_browser_requires_exit_zero(self):
+        self.assertFalse(P.browser_pass({"outcome": "parsed", "value": True, "exit": 1, "survivors": 0}, True))
+        self.assertFalse(P.browser_pass({"outcome": "parsed", "value": True, "exit": None, "survivors": 0}, True))
+
+    def test_browser_requires_no_survivors(self):
+        self.assertFalse(P.browser_pass({"outcome": "parsed", "value": True, "exit": 0, "survivors": 1}, True))
+
+    def test_browser_pass(self):
+        self.assertTrue(P.browser_pass({"outcome": "parsed", "value": False, "exit": 0, "survivors": 0}, False))
+        self.assertFalse(P.browser_pass({"outcome": "parsed", "value": 0, "exit": 0, "survivors": 0}, False))
+
+    def test_fds_exact_set(self):
+        good = {0: ("chr", "/dev/null"), 1: ("fifo", "fifo"), 2: ("fifo", "fifo")}
+        self.assertTrue(P.fds_ok(good))
+        self.assertFalse(P.fds_ok({0: ("chr", "/dev/null"), 1: ("fifo", "fifo")}))            # missing fd 2
+        self.assertFalse(P.fds_ok({**good, 3: ("reg", "/x")}))                            # extra fd
+        self.assertFalse(P.fds_ok({**good, 0: ("chr", "/dev/tty")}))                      # wrong stdin
+        self.assertFalse(P.fds_ok({**good, 1: ("socket", "socket")}))                     # socket stdout
+        self.assertFalse(P.fds_ok({}))
+
+    MATRIX = {"AF_PACKET SOCK_RAW": "EPERM", "AF_INET SOCK_RAW IPPROTO_RAW": "EPERM", "AF_INET SOCK_RAW IPPROTO_ICMP": "EPERM",
+              "AF_INET6 SOCK_RAW IPPROTO_RAW": "EPERM", "AF_INET6 SOCK_RAW IPPROTO_ICMPV6": "EPERM",
+              "AF_INET SOCK_DGRAM ICMP": "EACCES", "AF_INET6 SOCK_DGRAM ICMPV6": "EACCES"}
+
+    def test_raw_ok(self):
+        self.assertIs(P.raw_ok(self.MATRIX, ["1", "0"], 65534), True)
+
+    def test_raw_gid_in_ping_range_fails(self):
+        self.assertIs(P.raw_ok(self.MATRIX, ["0", "2147483647"], 65534), False)
+
+    def test_raw_errno_kinds_distinguished(self):
+        self.assertIsNone(P.raw_ok(dict(self.MATRIX, **{"AF_INET SOCK_RAW IPPROTO_RAW": "EACCES"}), ["1", "0"], 65534))
+        self.assertIsNone(P.raw_ok(dict(self.MATRIX, **{"AF_INET SOCK_DGRAM ICMP": "EPERM"}), ["1", "0"], 65534))
+
+    def test_raw_opened_fails(self):
+        self.assertIs(P.raw_ok(dict(self.MATRIX, **{"AF_PACKET SOCK_RAW": "OPENED"}), ["1", "0"], 65534), False)
+
+    def test_raw_unreadable_range_unverified(self):
+        self.assertIsNone(P.raw_ok(self.MATRIX, "EACCES", 65534))
+
+    def test_nexthops_einval_is_not_unsupported(self):
+        with self.assertRaises(OSError): N.nexthops(nl_with([lambda s: ok(ack(N.RTM_GETNEXTHOP, s, -errno.EINVAL))]))
+
+    def test_nexthops_eopnotsupp_unsupported(self):
+        self.assertEqual(N.nexthops(nl_with([lambda s: ok(ack(N.RTM_GETNEXTHOP, s, -errno.EOPNOTSUPP))])), "unsupported")
+
+    def test_message_after_done_fails(self):
+        with self.assertRaises(N.NLError): N.links(nl_with([lambda s: ok(done(s) + done(s))]))
+
+    def test_ack_capped_ok(self):
+        def capped(s): return ok(msg(N.NLMSG_ERROR, N.F_CAPPED, s, struct.pack("=i", 0) + N.HDR.pack(40, N.RTM_NEWLINK, 5, s, PORT)))
+        N.set_up(nl_with([capped]), 2)
+
+    def test_ack_full_request_echo_ok(self):
+        def full(s):
+            orig = N.HDR.pack(24, N.RTM_NEWLINK, 5, s, PORT) + b"\1" * 8
+            return ok(msg(N.NLMSG_ERROR, 0, s, struct.pack("=i", 0) + orig))
+        N.set_up(nl_with([full]), 2)
+
+    def test_ack_embedded_length_out_of_bounds(self):
+        def bad(s): return ok(msg(N.NLMSG_ERROR, 0, s, struct.pack("=i", 0) + N.HDR.pack(64, N.RTM_NEWLINK, 5, s, PORT)))
+        with self.assertRaises(N.NLError): N.set_up(nl_with([bad]), 2)
+
+    def test_ack_trailing_bytes_without_tlv_flag(self):
+        def bad(s): return ok(msg(N.NLMSG_ERROR, 0, s, struct.pack("=i", 0) + N.HDR.pack(16, N.RTM_NEWLINK, 5, s, PORT) + b"\x08\x00\x01\x00abcd"))
+        with self.assertRaises(N.NLError): N.set_up(nl_with([bad]), 2)
+
+    def test_ack_tlvs_bounds_checked(self):
+        def good(s): return ok(msg(N.NLMSG_ERROR, N.F_CAPPED | N.F_ACK_TLVS, s, struct.pack("=i", 0) + N.HDR.pack(16, N.RTM_NEWLINK, 5, s, PORT) + N.attr(1, b"msg\0")))
+        N.set_up(nl_with([good]), 2)
+        def bad(s): return ok(msg(N.NLMSG_ERROR, N.F_CAPPED | N.F_ACK_TLVS, s, struct.pack("=i", 0) + N.HDR.pack(16, N.RTM_NEWLINK, 5, s, PORT) + struct.pack("=HH", 40, 1)))
+        with self.assertRaises(N.NLError): N.set_up(nl_with([bad]), 2)
+
+    def results(self, phase, verdict="PASS"):
+        return [[i, verdict, {}] for i in P.ids_for(phase)]
+
+    def test_valid_check_schema(self):
+        self.assertTrue(P.valid_check({"phase": "after", "results": self.results("after")}, "after"))
+        self.assertFalse(P.valid_check({"phase": "before", "results": self.results("after")}, "after"))
+        self.assertFalse(P.valid_check({"phase": "after", "results": self.results("after")[:-1]}, "after"))
+        self.assertFalse(P.valid_check({"phase": "after", "results": self.results("after"), "x": 1}, "after"))
+        self.assertFalse(P.valid_check({"phase": "after", "results": self.results("after", "OK")}, "after"))
+        self.assertFalse(P.valid_check({"phase": "after", "results": list(reversed(self.results("after")))}, "after"))
+
+    def rec(self, **kw):
+        r = {"dummy": {"created": True}, "provisional": [[i, "PASS", {}] for i in P.PROV_IDS],
+             "check_lo_only": {"phase": "before", "results": self.results("before")},
+             "check_qa0": {"phase": "after", "results": self.results("after")}}
+        r.update(kw); return r
+
+    def test_verdict_ok(self):
+        self.assertEqual(P.verdict_of(self.rec()), 0)
+
+    def test_verdict_rejects_incomplete_record(self):
+        self.assertEqual(P.verdict_of(self.rec(check_qa0=None)), 2)
+        self.assertEqual(P.verdict_of(self.rec(provisional=[[i, "PASS", {}] for i in P.PROV_IDS[:-1]])), 2)
+        self.assertEqual(P.verdict_of(self.rec(check_qa0={"phase": "after", "results": self.results("after")[1:]})), 2)
+        self.assertEqual(P.verdict_of({"dummy": {"created": True}}), 2)
+        self.assertEqual(P.verdict_of(self.rec(dummy={"created": False, "errno": "EOPNOTSUPP"})), 2)
+
+    def test_verdict_fail_and_unverified(self):
+        r = self.rec(); r["check_qa0"]["results"][2][1] = "FAIL"; self.assertEqual(P.verdict_of(r), 1)
+        r = self.rec(); r["check_lo_only"]["results"][0][1] = "UNVERIFIED"; self.assertEqual(P.verdict_of(r), 2)
+        r = self.rec(); r["check_lo_only"]["results"] = [["check process", "FAIL", "rc=1"]]; self.assertEqual(P.verdict_of(r), 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -24,6 +24,7 @@ RTM_NEWROUTE, RTM_GETROUTE, RTM_NEWRULE, RTM_GETRULE = 24, 26, 32, 34
 RTM_NEWNEXTHOP, RTM_GETNEXTHOP = 104, 106
 F_REQUEST, F_MULTI, F_ACK, F_DUMP_INTR = 0x1, 0x2, 0x4, 0x10
 F_DUMP, F_EXCL, F_CREATE = 0x300, 0x200, 0x400
+F_CAPPED, F_ACK_TLVS = 0x100, 0x200          # flags on NLMSG_ERROR replies
 NLA_F_NESTED, NLA_TYPE_MASK = 0x8000, 0x3FFF
 HDR = struct.Struct("=IHHII")
 BUF, MAX_DGRAMS, MAX_BYTES, DEADLINE = 65536, 256, 1 << 20, 5.0
@@ -95,20 +96,27 @@ class Netlink:
         self.s.sendto(msg, (0, 0))
         return self.seq
 
-    def _check_error(self, payload, ty, seq):
+    def _check_error(self, payload, ty, seq, eflags=0):
+        """NLMSG_ERROR payload: int error, the original request (whole, or only its header when NLM_F_CAPPED), then
+        extended-ACK attributes only when NLM_F_ACK_TLVS; every length bounded, nothing else allowed."""
         if len(payload) < 4 + HDR.size: raise NLError("NLMSG_ERROR truncated")
         err = struct.unpack_from("=i", payload, 0)[0]
         oln, oty, ofl, oseq, opid = HDR.unpack_from(payload, 4)
         if oty != ty or oseq != seq or opid != self.port: raise NLError("ack does not match the request")
+        if oln < HDR.size: raise NLError("embedded request length invalid")
+        orig = HDR.size if eflags & F_CAPPED else oln
+        if 4 + orig > len(payload): raise NLError("embedded request out of bounds")
+        rest = payload[min(4 + _align(orig), len(payload)):]
+        if eflags & F_ACK_TLVS: attrs(rest)                       # bounds-checked; recorded nowhere, never trusted
+        elif rest.strip(b"\0"): raise NLError("unexpected bytes after the embedded request")
         return err
-
     def request(self, ty, body, flags=0):
         """Acked request -> None on ACK; raises OSError(errno) on a kernel error, NLError on framing problems."""
         seq = self._send(ty, F_REQUEST | F_ACK | flags, body)
         state = {"seq": seq, "n": 0, "bytes": 0}; deadline = time.monotonic() + DEADLINE
         msgs = self._recv(deadline, state)
         if len(msgs) != 1 or msgs[0][0] != NLMSG_ERROR: raise NLError("expected exactly one acknowledgement")
-        err = self._check_error(msgs[0][2], ty, seq)
+        err = self._check_error(msgs[0][2], ty, seq, msgs[0][1])
         if err != 0: raise OSError(-err, os.strerror(-err))
 
     def get(self, ty, body, reply_ty):
@@ -119,7 +127,7 @@ class Netlink:
         if len(msgs) != 1: raise NLError("expected exactly one reply")
         mty, fl, payload = msgs[0]
         if mty == NLMSG_ERROR:
-            err = self._check_error(payload, ty, seq)
+            err = self._check_error(payload, ty, seq, fl)
             if err == 0: raise NLError("acknowledgement where a reply was expected")
             raise OSError(-err, os.strerror(-err))
         if mty != reply_ty or fl & F_MULTI: raise NLError("unexpected reply type")
@@ -130,8 +138,10 @@ class Netlink:
         state = {"seq": seq, "n": 0, "bytes": 0}; deadline = time.monotonic() + DEADLINE
         out = []
         while True:
-            for mty, fl, payload in self._recv(deadline, state):
+            msgs = self._recv(deadline, state)
+            for k, (mty, fl, payload) in enumerate(msgs):
                 if fl & F_DUMP_INTR: raise NLError("dump interrupted (table changed)")
+                if mty in (NLMSG_DONE, NLMSG_ERROR) and k != len(msgs) - 1: raise NLError("messages after the end of the dump")
                 if mty == NLMSG_DONE:
                     if len(payload) < 4: raise NLError("NLMSG_DONE without status")
                     st = struct.unpack_from("=i", payload, 0)[0]
@@ -139,7 +149,7 @@ class Netlink:
                     if st != 0: raise NLError("bad NLMSG_DONE status")
                     return out
                 if mty == NLMSG_ERROR:
-                    err = self._check_error(payload, ty, seq)
+                    err = self._check_error(payload, ty, seq, fl)
                     raise OSError(-err, os.strerror(-err)) if err else NLError("acknowledgement inside a dump")
                 if mty != reply_ty or not fl & F_MULTI: raise NLError("unexpected message in dump")
                 out.append(payload)
@@ -197,10 +207,10 @@ def rules(nl, family):
 
 
 def nexthops(nl):
-    """-> list, or the string "unsupported" when the kernel has no nexthop objects (EOPNOTSUPP/EINVAL on the dump)."""
+    """-> list, or the string "unsupported" when the kernel has no nexthop objects (EOPNOTSUPP only; design rev 3 §8.1)."""
     try: ps = nl.dump(RTM_GETNEXTHOP, NHMSG.pack(socket.AF_UNSPEC, 0, 0, 0, 0), RTM_NEWNEXTHOP)
     except OSError as e:
-        if e.errno in (errno.EOPNOTSUPP, errno.EINVAL): return "unsupported"
+        if e.errno == errno.EOPNOTSUPP: return "unsupported"
         raise
     return [_rec(("family", "scope", "protocol", "resvd", "flags"), NHMSG.unpack_from(p), p, NHMSG.size) for p in ps]
 

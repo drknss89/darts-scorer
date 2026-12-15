@@ -35,6 +35,47 @@ BAD_RTA = {RTA_GATEWAY: "gateway", RTA_MULTIPATH: "multipath", RTA_VIA: "via", R
            RTA_ENCAP_TYPE: "encap_type", RTA_ENCAP: "encap"}
 PAGE = "data:text/html,<body><script>document.body.textContent=String(navigator.onLine)</script></body>"
 BROWSER_DEADLINE, BROWSER_CAP = 30, 4096
+ID_CAPS = "I16 capability sets all zero, no_new_privs 1"
+ID_NS = "I16 net namespace owned by the trusted user namespace (fstat dev:ino)"
+ID_FDS = "I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets"
+ID_RAW = "I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid"
+ID_LOOKUP = "I11 route lookup: no route to any non-local destination"
+ID_CONN = "I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only"
+ID_LOCAL = "I11 local control: closed port on 192.0.2.1 is ECONNREFUSED"
+PROV_IDS = ["I10 links exactly lo and dummy qa0, both up", "I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0",
+            "I10 no IPv6 address on qa0 (disable_ipv6 read back 1)",
+            "I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface",
+            "I10r exactly one route via qa0: local 192.0.2.1/32 in table 255", "I10r nexthop objects: none (or unsupported)"]
+VERDICTS = ("PASS", "FAIL", "UNVERIFIED")
+
+
+def id_browser(phase):
+    return "browser preflight: navigator.onLine is %s, exit 0, no survivors (%s)" % (
+        "true" if phase == "after" else "false", "qa0 present" if phase == "after" else "loopback only, control")
+
+
+def ids_for(phase):
+    return [ID_CAPS, ID_NS, ID_FDS, ID_RAW, ID_LOOKUP, ID_CONN] + ([ID_LOCAL] if phase == "after" else []) + [id_browser(phase)]
+
+
+def browser_pass(b, want):
+    return b.get("outcome") == "parsed" and b.get("value") is want and b.get("exit") == 0 and b.get("survivors") == 0
+
+
+def fds_ok(fds):
+    return (set(fds) == {0, 1, 2} and fds[0] == ("chr", "/dev/null") and fds[1][0] == "fifo" and fds[2][0] == "fifo")
+
+
+def raw_ok(matrix, pgr, gid):
+    """-> True / False / None. Raw sockets must be EPERM, ICMP datagram sockets EACCES (ping_group_range must exclude
+    the sandbox gid); anything opened FAILs; other errnos (e.g. no IPv6) are UNVERIFIED."""
+    if any(v == "OPENED" for v in matrix.values()): return False
+    try: lo, hi = (int(x) for x in pgr)
+    except (TypeError, ValueError): return None
+    if lo <= gid <= hi: return False
+    raw = [v for k, v in matrix.items() if "SOCK_RAW" in k]; icmp = [v for k, v in matrix.items() if "SOCK_DGRAM" in k]
+    if all(v == "EPERM" for v in raw) and all(v == "EACCES" for v in icmp): return True
+    return None
 
 
 def ename(e): return errno.errorcode.get(e, str(e))
@@ -157,14 +198,12 @@ def check(chrome, phase, userns):
     def add(cid, ok, detail): R.append([cid, "PASS" if ok is True else "FAIL" if ok is False else "UNVERIFIED", detail])
     caps = status_caps()
     zero = all(caps.get(k) == ["0000000000000000"] for k in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"))
-    add("I16 capability sets all zero, no_new_privs 1", zero and caps.get("NoNewPrivs") == ["1"], caps)
+    add(ID_CAPS, zero and caps.get("NoNewPrivs") == ["1"], caps)
     try:
         owner, own = ns_owner(); want = tuple(int(x) for x in userns.split(":"))
-        add("I16 net namespace owned by the trusted user namespace (fstat dev:ino)", owner == want and own == want,
-            {"owner": owner, "own": own, "want": want})
-    except OSError as e: add("I16 net namespace owned by the trusted user namespace (fstat dev:ino)", False, ename(e.errno))
-    socks = [n for n, (k, _) in fds.items() if k == "socket"]
-    add("I16 no inherited sockets; only fds 0-2 at entry", not socks and set(fds) <= {0, 1, 2}, fds)
+        add(ID_NS, owner == want and own == want, {"owner": owner, "own": own, "want": want})
+    except (OSError, ValueError) as e: add(ID_NS, False, e.__class__.__name__)
+    add(ID_FDS, fds_ok(fds), fds)
     matrix = {"AF_PACKET SOCK_RAW": try_socket(socket.AF_PACKET, socket.SOCK_RAW, 0),
               "AF_INET SOCK_RAW IPPROTO_RAW": try_socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_RAW),
               "AF_INET SOCK_RAW IPPROTO_ICMP": try_socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP),
@@ -175,9 +214,7 @@ def check(chrome, phase, userns):
     try:
         with open("/proc/sys/net/ipv4/ping_group_range") as f: pgr = f.read().split()
     except OSError as e: pgr = ename(e.errno)
-    refused = all(v in ("EPERM", "EACCES") for v in matrix.values())
-    add("I16 raw and ICMP sockets refused", refused if not any(v == "OPENED" for v in matrix.values()) else False,
-        {"matrix": matrix, "ping_group_range": pgr})
+    add(ID_RAW, raw_ok(matrix, pgr, os.getgid()), {"matrix": matrix, "ping_group_range": pgr, "gid": os.getgid()})
     nl = N.Netlink()
     try:
         look = {}
@@ -187,7 +224,7 @@ def check(chrome, phase, userns):
                 look[ip] = v if k == "error" else {"route_type": v["type"], "table": v["table"]}
     finally: nl.close()
     bad = {ip: v for ip, v in look.items() if not (v in ("ENETUNREACH",) or (isinstance(v, dict) and v["route_type"] in (RT_UNREACHABLE, RT_PROHIBIT, RT_BLACKHOLE)))}
-    add("I11 route lookup: no route to any non-local destination", not bad, look)
+    add(ID_LOOKUP, not bad, look)
     conn = {}
     for fam, lst in ((socket.AF_INET, PUBLIC4), (socket.AF_INET6, PUBLIC6)):
         for ip, port in lst:
@@ -199,14 +236,13 @@ def check(chrome, phase, userns):
     if any(v in ("SUCCEEDED", "ECONNREFUSED") for v in conn.values()): worst = False
     elif any(v not in UNREACH_OK for v in conn.values()): worst = None
     else: worst = True
-    add("I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only", worst, conn)
+    add(ID_CONN, worst, conn)
     if phase == "after":
         lc = probe_conn(socket.AF_INET, "192.0.2.1", 9, "tcp")
-        add("I11 local control: closed port on 192.0.2.1 is ECONNREFUSED", lc == "ECONNREFUSED", lc)
+        add(ID_LOCAL, lc == "ECONNREFUSED", lc)
     b = browser_online(chrome)
     want = phase == "after"
-    add("browser preflight: navigator.onLine is %s (%s)" % (str(want).lower(), "qa0 present" if want else "loopback only, control"),
-        b["outcome"] == "parsed" and b["value"] is want and b["survivors"] == 0, b)
+    add(id_browser(phase), browser_pass(b, want), b)
     print(json.dumps({"phase": phase, "results": R}, sort_keys=True))
     return 0
 
@@ -253,12 +289,23 @@ def route_findings(snap, qa0):
     return find, via_qa0, ok_qa0
 
 
+def valid_check(obj, phase):
+    """Exact schema: {"phase": phase, "results": [[id, verdict, detail], ...]} with exactly ids_for(phase), in order."""
+    return (isinstance(obj, dict) and set(obj) == {"phase", "results"} and obj["phase"] == phase
+            and isinstance(obj["results"], list) and all(isinstance(r, list) and len(r) == 3 and r[1] in VERDICTS
+                                                          for r in obj["results"])
+            and [r[0] for r in obj["results"]] == ids_for(phase))
+
+
 def run_check(chrome, phase, userns):
     p = subprocess.run(SETPRIV + ["/usr/bin/python3", "-I", "-S", os.path.join(HERE, "r31_probe.py"), "check",
                                   "--chrome", chrome, "--phase", phase, "--userns", userns],
                        stdin=subprocess.DEVNULL, capture_output=True, timeout=180, close_fds=True)
-    try: return json.loads(p.stdout.decode().strip().splitlines()[-1])
-    except Exception: return {"phase": phase, "results": [["check process", "FAIL", "rc=%s err=%s" % (p.returncode, p.stderr.decode(errors="replace")[-400:])]]}
+    try: obj = json.loads(p.stdout.decode().strip().splitlines()[-1])
+    except (ValueError, IndexError, UnicodeDecodeError): obj = None
+    if p.returncode != 0 or not valid_check(obj, phase):
+        return {"phase": phase, "results": [["check process", "FAIL", "rc=%s err=%s" % (p.returncode, p.stderr.decode(errors="replace")[-400:])]]}
+    return obj
 
 
 def inner(chrome):
@@ -288,13 +335,13 @@ def inner(chrome):
     find, via_qa0, ok_qa0 = route_findings(s, qa0)
     P = []
     def add(cid, ok, detail): P.append([cid, "PASS" if ok else "FAIL", detail])
-    add("I10 links exactly lo and dummy qa0, both up", set(L) == {"lo", "qa0"} and L["qa0"]["kind"] == "dummy"
+    add(PROV_IDS[0], set(L) == {"lo", "qa0"} and L["qa0"]["kind"] == "dummy"
         and L["qa0"]["up"] and L["lo"]["up"], L)
-    add("I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0", a4 == sorted({(L["lo"]["index"], "127.0.0.1", 8), (qa0, "192.0.2.1", 32)}), a4)
-    add("I10 no IPv6 address on qa0 (disable_ipv6 read back 1)", rec["dummy"]["ipv6_disabled"] and not any(i == qa0 for i, _, _ in a6), a6)
-    add("I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface", not find, find)
-    add("I10r exactly one route via qa0: local 192.0.2.1/32 in table 255", ok_qa0, via_qa0)
-    add("I10r nexthop objects: none (or unsupported)", s["nexthops"] in ([], "unsupported"), s["nexthops"])
+    add(PROV_IDS[1], a4 == sorted({(L["lo"]["index"], "127.0.0.1", 8), (qa0, "192.0.2.1", 32)}), a4)
+    add(PROV_IDS[2], rec["dummy"]["ipv6_disabled"] and not any(i == qa0 for i, _, _ in a6), a6)
+    add(PROV_IDS[3], not find, find)
+    add(PROV_IDS[4], ok_qa0, via_qa0)
+    add(PROV_IDS[5], s["nexthops"] in ([], "unsupported"), s["nexthops"])
     rec["provisional"] = P
     rec["check_qa0"] = run_check(chrome, "after", userns)
     allres = P + rec["check_lo_only"]["results"] + rec["check_qa0"]["results"]
@@ -352,10 +399,26 @@ def outer(chrome):
     print("----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----")
     print(m.group(1))
     print("----- END R31 RECORD -----")
-    rc = p.returncode
-    verdict = {0: "PROBE OK", 1: "PROBE FAIL", 2: "PROBE NOT VERIFIED (no-go)"}.get(rc, "PROBE NOT VERIFIED (inner rc=%s)" % rc)
-    print("R31 %s" % verdict)
-    return rc if rc in (0, 1, 2) else 2
+    rc = verdict_of(rec)
+    if p.returncode != rc: print("R31 note: inner exit %s differs from the record's verdict %s; the stricter applies" % (p.returncode, rc)); rc = max(rc, p.returncode if p.returncode in (0, 1, 2) else 2)
+    print("R31 %s" % {0: "PROBE OK", 1: "PROBE FAIL", 2: "PROBE NOT VERIFIED (no-go)"}[rc])
+    return rc
+
+
+def verdict_of(rec):
+    """Outer's own verdict from the record: OK only if the dummy was created and every expected section and check id is
+    present with PASS; a FAIL anywhere -> 1; anything missing, extra, malformed or unverified -> 2."""
+    if not isinstance(rec, dict) or not isinstance(rec.get("dummy"), dict) or rec["dummy"].get("created") is not True: return 2
+    secs = [("provisional", PROV_IDS, rec.get("provisional")),
+            ("check_lo_only", ids_for("before"), (rec.get("check_lo_only") or {}).get("results")),
+            ("check_qa0", ids_for("after"), (rec.get("check_qa0") or {}).get("results"))]
+    allres = []
+    for _, want, got in secs:
+        if not isinstance(got, list) or not all(isinstance(r, list) and len(r) == 3 and r[1] in VERDICTS for r in got): return 2
+        allres += got
+        if [r[0] for r in got] != want: return 1 if any(r[1] == "FAIL" for r in got) else 2
+    if any(r[1] == "FAIL" for r in allres): return 1
+    return 0 if all(r[1] == "PASS" for r in allres) else 2
 
 
 def main(a):
