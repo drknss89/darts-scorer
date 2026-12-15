@@ -9,22 +9,28 @@ must be seen failing; plain HTTP is probed directly on the loopback port (with a
 port), separately from the browser's view; browser reachability checks are named as browser observations (network
 isolation itself is shown by the runner's namespace evidence, not here); the SPKI must re-encode canonically; any
 unexpected error anywhere (setup, checks, browser close, server shutdown) fails the suite.
+rev 3 (review 7722715525): strict probe outcomes (EOF/reset/TLS alert only; timeout, overflow, partial or unknown
+bytes fail), an exact read cap, one deadline across every probe step, bounded browser fetches with timeout told
+apart from refusal, check 4 judged last over the whole session, and a failure total always above the pass count.
 
 Checks (every one must PASS):
   1. the runner set CHROME / QA_SDK_PORT / QA_SDK_SPKI in their canonical forms;
   2. the real app reaches its sign-in screen with Firebase SDK 10.12.2 loaded (app, database, auth);
   3. each of the three SDK scripts got status 200 over HTTPS and its bytes match the npm-pinned sha256 (the same
      pins as .github/ci-tests/targets.json, verified in the owner's Cloud Shell);
-  4. every response the browser saw came from the local app server, the two emulators or those three SDK URLs, and
-     the app's web-font stylesheet request was attempted and failed with no response;
+  4. (judged last, over the whole session including the negatives) every response the device's browser context saw
+     came from the local app server, the two emulators or those three SDK URLs, and the app's web-font stylesheet
+     request was attempted and failed with no response;
   5. sign-up through the auth emulator reaches the home screen;
   6. the new profile is in the database emulator;
   negatives:
   7. an unpinned path on the SDK host gets 404 from the runner's server;
-  8. direct loopback probe of QA_SDK_PORT: TLS (SNI www.gstatic.com) gets 200 with the pinned bytes, while plain
-     HTTP to the same port gets no HTTP response and none of the SDK bytes;
-  9. browser observation: plain http to the SDK host gets no response in the page;
- 10. browser observation: fonts.gstatic.com and example.com give no response in the page;
+  8. direct loopback probe of QA_SDK_PORT (one 5 s deadline across connect, handshake, send and reads; reads capped):
+     TLS (SNI www.gstatic.com) gets a complete 200 with the pinned bytes and an orderly close, while plain HTTP to the
+     same port gets nothing but an orderly close or reset, optionally after well-formed TLS alert records; a timeout,
+     overflow, partial or unknown bytes fail;
+  9. browser observation: a plain http fetch to the SDK host fails (an AbortController timeout is not a refusal);
+ 10. browser observation: fetches to fonts.gstatic.com and example.com fail (same rule);
  11. no JavaScript errors on the device.
 """
 import base64, hashlib, os, re, socket, ssl, sys, time
@@ -45,7 +51,7 @@ NAMES = [
     "runner environment: CHROME, QA_SDK_PORT and QA_SDK_SPKI are set and canonical",
     "real app reaches sign-in with Firebase SDK 10.12.2 loaded offline",
     "all three SDK scripts served over HTTPS with status 200 and bytes matching the npm pins",
-    "only the local app, the emulators and the pinned SDK URLs responded, and the web-font request failed",
+    "whole session: only the local app, emulators and pinned SDK URLs responded, web-font request failed",
     "sign-up through the auth emulator reaches the home screen",
     "the new profile is stored in the database emulator",
     "negative: an unpinned path on the SDK host gets 404",
@@ -57,6 +63,7 @@ NAMES = [
 SPKI_RE = re.compile(r"\A[A-Za-z0-9+/]{43}=\Z")
 PROBE_TIMEOUT = 5.0
 PROBE_CAP = 1 << 20
+FETCH_TIMEOUT_MS = 5000
 
 
 def env_ok(env):
@@ -68,44 +75,76 @@ def env_ok(env):
     return (good_port and canon and os.path.isabs(chrome) and os.path.basename(chrome) == "chrome-offline"), (port, os.path.basename(chrome))
 
 
+class ProbeError(Exception):
+    pass
+
+
+def _left(deadline):
+    """Seconds left before the probe's total deadline (connect, handshake, send and every read share it)."""
+    left = deadline - time.monotonic()
+    if left <= 0: raise ProbeError("timeout")
+    return left
+
+
 def _read_all(s, deadline):
+    """-> (bytes, end) with end "eof" (orderly close), "reset" (connection reset), "timeout" or "overflow".
+    Never reads more than PROBE_CAP + 1 bytes; a timeout is reported, never treated as an answer."""
     buf = b""
-    while len(buf) < PROBE_CAP:
-        left = deadline - time.monotonic()
-        if left <= 0: break
-        s.settimeout(left)
-        try: chunk = s.recv(65536)
-        except (socket.timeout, OSError): break
-        if not chunk: break
+    while True:
+        try: s.settimeout(_left(deadline))
+        except ProbeError: return buf, "timeout"
+        try: chunk = s.recv(min(65536, PROBE_CAP + 1 - len(buf)))
+        except socket.timeout: return buf, "timeout"
+        except ConnectionResetError: return buf, "reset"
+        if not chunk: return buf, "eof"
         buf += chunk
-    return buf
+        if len(buf) > PROBE_CAP: return buf[:PROBE_CAP + 1], "overflow"
+
+
+TLS_ALERT = re.compile(rb"\A(?:\x15\x03[\x00-\x04]\x00\x02[\x01\x02][\x00-\xff])+\Z")
+
+
+def plain_verdict(data, end):
+    """The plain-HTTP probe passes only when the server sends nothing and closes or resets, or sends nothing but
+    well-formed TLS alert records and then closes or resets. Timeouts, overflow, partial or unknown bytes all fail."""
+    if end not in ("eof", "reset"): return False, end
+    if data == b"": return True, end
+    return (True, "alert+" + end) if TLS_ALERT.match(data) else (False, "unknown bytes")
 
 
 def probe_plain(port):
-    """Plain HTTP request straight to the loopback port. -> bytes received (bounded by size and time)."""
+    """Plain HTTP request straight to the loopback port. -> (bytes received, how the read ended)"""
     deadline = time.monotonic() + PROBE_TIMEOUT
-    with socket.create_connection(("127.0.0.1", port), timeout=PROBE_TIMEOUT) as s:
-        s.sendall(b"GET " + APP_PATH.encode() + b" HTTP/1.1\r\nHost: www.gstatic.com\r\nConnection: close\r\n\r\n")
-        return _read_all(s, deadline)
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=_left(deadline)) as s:
+            s.settimeout(_left(deadline))
+            s.sendall(b"GET " + APP_PATH.encode() + b" HTTP/1.1\r\nHost: www.gstatic.com\r\nConnection: close\r\n\r\n")
+            return _read_all(s, deadline)
+    except (ProbeError, socket.timeout): return b"", "timeout"
+    except (ConnectionResetError, BrokenPipeError): return b"", "reset"     # closed on us while sending: refused
 
 
 def probe_tls(port):
     """The same request over TLS (SNI www.gstatic.com; the per-run certificate is not trusted here, so no verification:
-    this is a positive control that the probe reaches the server, not an authentication test). -> (status, body sha256)"""
+    this is a positive control that the probe reaches the server, not an authentication test).
+    -> (status, body sha256, how the read ended); anything but a complete response by orderly close is (0, "", why)."""
     deadline = time.monotonic() + PROBE_TIMEOUT
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
-    with socket.create_connection(("127.0.0.1", port), timeout=PROBE_TIMEOUT) as raw:
-        with ctx.wrap_socket(raw, server_hostname="www.gstatic.com") as s:
-            s.sendall(b"GET " + APP_PATH.encode() + b" HTTP/1.1\r\nHost: www.gstatic.com\r\nConnection: close\r\n\r\n")
-            data = _read_all(s, deadline)
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=_left(deadline)) as raw:
+            with ctx.wrap_socket(raw, server_hostname="www.gstatic.com", do_handshake_on_connect=False) as s:
+                s.settimeout(_left(deadline)); s.do_handshake()
+                s.settimeout(_left(deadline))
+                s.sendall(b"GET " + APP_PATH.encode() + b" HTTP/1.1\r\nHost: www.gstatic.com\r\nConnection: close\r\n\r\n")
+                data, end = _read_all(s, deadline)
+    except (ProbeError, socket.timeout): return 0, "", "timeout"
+    except (OSError, ssl.SSLError) as e: return 0, "", e.__class__.__name__
+    if end != "eof": return 0, "", end
     head, _, body = data.partition(b"\r\n\r\n")
     m = re.match(rb"HTTP/1\.[01] (\d{3}) ", head)
-    return (int(m.group(1)) if m else 0), hashlib.sha256(body).hexdigest()
-
-
-def plain_ok(data):
-    """No HTTP response and none of the SDK's bytes in whatever came back (a TLS alert or nothing is fine)."""
-    return not data.startswith(b"HTTP/") and b"firebase" not in data.lower()
+    cl = re.search(rb"\r\ncontent-length: *(\d+)\r?$", head, re.I | re.M)
+    if not (m and cl and int(cl.group(1)) == len(body)): return 0, "", "incomplete"
+    return int(m.group(1)), hashlib.sha256(body).hexdigest(), end
 
 
 def allowed_prefixes(P):
@@ -114,9 +153,12 @@ def allowed_prefixes(P):
 
 
 def reached(pg, url):
-    """True if a no-cors fetch from the page gets ANY response (an opaque response still means a connection)."""
-    return pg.evaluate("async u => { try { await fetch(u, {mode: 'no-cors', cache: 'no-store'}); return true }"
-                       " catch (e) { return false } }", url)
+    """A no-cors fetch from the page, aborted after FETCH_TIMEOUT ms. -> "response" (any response, even opaque, means
+    a connection), "error" (refused or failed) or "timeout" (no answer in time: never counted as refused)."""
+    return pg.evaluate("""async ([u, ms]) => { const c = new AbortController(); let late = false;
+        const t = setTimeout(() => { late = true; c.abort() }, ms);
+        try { await fetch(u, {mode: 'no-cors', cache: 'no-store', signal: c.signal}); return 'response' }
+        catch (e) { return late ? 'timeout' : 'error' } finally { clearTimeout(t) } }""", [url, FETCH_TIMEOUT_MS])
 
 
 def run(P, sync_playwright, env):
@@ -155,12 +197,6 @@ def run(P, sync_playwright, env):
                 uid = D.E("user && user.uid")
                 prof = P.until(lambda: (P.admin("GET", "users/%s" % uid, NS) or {}).get("name"), 10) if uid else None
                 ok(G, NAMES[5], prof == "Sid Kay", prof)
-                allowed = allowed_prefixes(P)
-                stray = sorted({r.url for r in resps if not (r.url.startswith(allowed) or r.url in PINS)})
-                font_failed = any(u.startswith(FONT_CSS) for u in failed)
-                font_answered = any(r.url.startswith(FONT_CSS) for r in resps)
-                ok(G, NAMES[3], not stray and font_failed and not font_answered,
-                   (stray[:5], len(resps), font_failed, font_answered))
                 N = br.new_page()        # Chromium reports an empty 404 page as a navigation error, so read the response
                 bad = "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"
                 codes = []
@@ -170,16 +206,24 @@ def run(P, sync_playwright, env):
                 finally: N.close()
                 ok(G, NAMES[6], codes == [404], codes)
                 if port:
-                    tls = probe_tls(port); plain = probe_plain(port)
+                    tls = probe_tls(port); data, end = probe_plain(port)
+                    good, why = plain_verdict(data, end)
                     pin = PINS["https://www.gstatic.com" + APP_PATH]
-                    ok(G, NAMES[7], tls == (200, pin) and plain_ok(plain), (tls[0], tls[1][:12], plain[:16]))
+                    ok(G, NAMES[7], tls == (200, pin, "eof") and good, (tls[0], tls[1][:12], tls[2], why, data[:16]))
                 else:
                     ok(G, NAMES[7], False, "no valid port")
                 plain_b = reached(D.pg, "http://www.gstatic.com" + APP_PATH)
-                ok(G, NAMES[8], plain_b is False, plain_b)
+                ok(G, NAMES[8], plain_b == "error", plain_b)
                 others = {u: reached(D.pg, u) for u in ("https://fonts.gstatic.com/", "https://example.com/")}
-                ok(G, NAMES[9], not any(others.values()), others)
+                ok(G, NAMES[9], all(v == "error" for v in others.values()), others)
                 ok(G, NAMES[10], not D.errs, D.errs[:3])
+                # check 4 last, over every response the device saw in the whole session (negatives included)
+                allowed = allowed_prefixes(P)
+                stray = sorted({r.url for r in resps if not (r.url.startswith(allowed) or r.url in PINS)})
+                font_failed = any(u.startswith(FONT_CSS) for u in failed)
+                font_answered = any(r.url.startswith(FONT_CSS) for r in resps)
+                ok(G, NAMES[3], not stray and font_failed and not font_answered,
+                   (stray[:5], len(resps), font_failed, font_answered))
             finally:
                 br.close()
     finally:
@@ -193,7 +237,8 @@ def finish(R, crashed):
         if n not in seen: print("%s FAIL %s (not reached)" % (G, n), flush=True)
     passed = sum(1 for _, v, _, _ in R if v == "PASS")
     full = (not crashed and passed == len(NAMES) and len(R) == len(NAMES) and sorted(seen) == sorted(NAMES))
-    print("TOTAL %d/%d PASS" % (passed, len(NAMES) if full else len(NAMES) + 1), flush=True)
+    den = len(NAMES) if full else max(len(NAMES), len(R), passed) + 1     # a failure never prints a/a
+    print("TOTAL %d/%d PASS" % (passed, den), flush=True)
     return 0 if full else 1
 
 
