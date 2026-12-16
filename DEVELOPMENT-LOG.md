@@ -964,3 +964,7 @@ Owner output confirms 14/14 baseline manifest, validated anchors and both module
 
 ### 2026-12-16 — G5D3 component regression passed
 Owner-executed identical preserved browser harness against G5D2 R2: 19 PASS / 0 FAIL versus baseline 11/8. Both cancellation methods settled, visible, clean and idle at 150ms observation (reported elapsed 151ms includes intentional wait); normal rounding, score preservation, reduced motion pass; zero page errors/external requests. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5d3-7wvSuP, 5/5 manifest; original R5 3/3 unchanged. G5-01 baseline regression passed, expanded phase/callback tests pending. Next G5D4 isolated queue context and blocker ownership correction; G5-05 history policy remains unresolved. No merge/deployment, G4 hold preserved.
+
+
+### 2026-12-16 — G5D4 isolated application queue correction applied
+Owner output confirms syntax pass, intended diff and unchanged original R5 hashes. Combined index SHA256 a93987f62a3d434c6762adbcb2631e09cdd48daa57e9cd990f145447a96abe43; engine a0389848a79454a7582778f408d3f294dc2a40570b2eb58b8ac4d9851895753d; component e2a5a214b32e85f686fafaeaa9ac3d8f4414bfda85f450ed2f402a27d83f382a. Job ownership, generation/context/preference checks, post-load DOM lookup implemented. G5-05 unchanged. Remaining risk: DOM may detach inside engine queue before render. Next G5D5 regression using preserved extracted-function harness, separate ambiguous history assertion; expanded real-engine testing pending. No original app changes, merge or deployment. G4 hold preserved.
