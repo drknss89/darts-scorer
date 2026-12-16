@@ -1032,3 +1032,7 @@ Owner execution: 81 PASS/0 FAIL across eight scenarios (9+12+11+12+12+12+6+7). E
 
 ### 2026-12-16 — G5E4B R2 accepted
 Owner execution 81/81, exit 0. Diff changes expected count 82 to 81 only. Harness SHA256 ae171255e21dc22f0ebf6f77cdb6a4df75b713db9f932d2aafa8aa7cb6b535af; evidence g5e4b-r2-mq7eq4 4/4, original evidence 4/4, candidate and R5 3/3. Latest candidate 468 PASS/1 unresolved FAIL across seven overlapping suites. E4C real-browser ownership next. No application changes, merge or deployment.
+
+
+### 2026-12-16 — G5E4C browser blocker regression passed
+Owner-executed extracted application queue and real Chromium engine: 92/92 assertions, six scenarios, exit 0, zero browser errors/rejections/external requests. Synthetic click interception and restoration, sequential ownership, invalidation/replacement, preference toggle and injected play rejection passed. Evidence g5e4c-COkpgL 8/8; integration.mjs SHA256 082a3b07433b41a48776c9d6bf13a533baa5f606425f296f47b5e10f33e9a46f. Candidate and original R5 3/3. E4B R2+C 173/173; current candidate eight overlapping suites 560 PASS/1 unresolved FAIL. No candidate changes; E4D integrity review and E4E checkpoint next. Physical input/full gameplay, G5-05, active DOM replacement and setup failure remain open. No merge/deployment/security changes.
