@@ -960,3 +960,7 @@ Owner output: 14/14 baseline manifest entries pass; assistant-authored exact whi
 
 ### 2026-12-16 — G5D2 revision 2 applied
 Owner output confirms 14/14 baseline manifest, validated anchors and both module syntax checks, isolated component and engine changes, unchanged index and 3/3 original R5 hashes. Candidate engine SHA256 a0389848a79454a7582778f408d3f294dc2a40570b2eb58b8ac4d9851895753d; component e2a5a214b32e85f686fafaeaa9ac3d8f4414bfda85f450ed2f402a27d83f382a. Supplied diff reviewed; abort propagation, timers, WAAPI cleanup and callback guard implemented, visual timing unchanged. Runtime acceptance pending G5D3 preserved browser harness rerun. No original app changes, merge or deployment; G4 hold unchanged.
+
+
+### 2026-12-16 — G5D3 component regression passed
+Owner-executed identical preserved browser harness against G5D2 R2: 19 PASS / 0 FAIL versus baseline 11/8. Both cancellation methods settled, visible, clean and idle at 150ms observation (reported elapsed 151ms includes intentional wait); normal rounding, score preservation, reduced motion pass; zero page errors/external requests. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5d3-7wvSuP, 5/5 manifest; original R5 3/3 unchanged. G5-01 baseline regression passed, expanded phase/callback tests pending. Next G5D4 isolated queue context and blocker ownership correction; G5-05 history policy remains unresolved. No merge/deployment, G4 hold preserved.
