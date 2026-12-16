@@ -984,3 +984,7 @@ Owner-executed Chromium loopback harness 130/130 assertions, 16 scenarios across
 
 ### 2026-12-16 — G5E2 initial callback regression
 Owner-executed 46 PASS/1 FAIL, exit 1. Pre-aborted initial-state assertion samples promise handler before microtask execution; harness defect identified by source review, not established application defect. Remaining six pre-abort checks and all other callback, recovery, selective maximum cancellation and browser safety checks passed. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e2-eQCivA, 5/5 manifest, harness SHA256 ab94420bf31e1f2e8463903f97fecb2bc5c025047c7e791dda7d7fcac8bbb8db. Original R5 3/3 unchanged. Retain failed run; rerun revised harness with microtask yield and synchronous overlay observation. E2 acceptance pending; no application change or deployment.
+
+
+### 2026-12-16 — G5E2 revision 2 passed
+Owner-executed 48/48 assertions, exit 0; microtask yield corrected false initial-state failure and added synchronous no-overlay assertion. Original failed evidence preserved 5/5; revised evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e2-r2-oPsolm 5/5; harness SHA256 e52e49d2fca3c5067a622aad267963c66611609f287529a83ee2fc5a51d91fe6. Original R5 and candidate unchanged. Latest suite totals 202 PASS/1 unresolved G5-05, excluding superseded harness run. E3 real engine queued detached DOM diagnostic next. No merge/deployment/security changes.
