@@ -972,3 +972,7 @@ Owner output confirms syntax pass, intended diff and unchanged original R5 hashe
 
 ### 2026-12-16 — G5D5 targeted queue regression passed
 Owner-executed identical extracted-function harness 5 PASS / 1 FAIL, expected G5-05 unresolved; G5-02/03/04/06 targeted assertions pass. Combined baseline 12/25 versus corrected 24/25 (component 19/19, queue 5/6). Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5d5-lc4114, 3/3 evidence hashes and original R5 3/3 unchanged. G5D6 combined checkpoint next; expanded real-engine queued DOM, cancellation phases, ownership and history semantics pending. No final acceptance, original app changes, merge or deployment. G4 hold unchanged.
+
+
+### 2026-12-16 — G5D6 combined checkpoint passed
+Owner output confirms corrected and rollback hashes 3/3 each, four evidence sets 15/15, tested file identity and all four summaries, 24/24 checkpoint manifest at /home/rknox/darts-g5-correction-JzOySO/checkpoint-g5d6-raT9Xr. Original R5 3/3 unchanged. G5D complete, G5E expanded regression active (4/7 milestones). G5-05 unresolved, engine-queued DOM risk open. Next phase cancellation tests in isolated loopback browser. No merge/deployment/security changes; G4 hold preserved.
