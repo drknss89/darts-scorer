@@ -920,3 +920,7 @@ Owner requested replacing the 121 Ladder banker worked example at 121 because 12
 
 ## 2026-12-16 — APP-02 owner draft feedback
 Owner stated all remaining Draft V1 content looks good to them after the 121 Ladder example correction. Treat as favorable owner review for specification preparation, not final technical acceptance or implementation/deployment authorization. Next: consolidate full 21-guide specification, validate examples and engine/UI edge cases, request Claude independent review. APP-02 remains Under review; animation hold unchanged.
+
+
+## 2026-12-16 — APP-02 specification V1 and review handoff
+Created and read-back verified APP-02-GAME-INSTRUCTIONS-V1.md at e47492781758526cecc2c51402cd235757f34e37, blob 4ae5e9ded3170067a0b351fc59370ce6f8a34b2d. All 21 guides, owner banker correction, navigation, security and acceptance requirements. Claude review requested on issue #13 comment 7775748749. Review only; no runtime tests or implementation; APP-02 Under review. Security-first and animation hold preserved.
