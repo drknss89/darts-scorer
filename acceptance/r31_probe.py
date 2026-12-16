@@ -580,17 +580,28 @@ def trusted_path(path):
 
 
 def pidns_remaining(ns, proc="/proc"):
-    """From OUTSIDE (root, host PID namespace): how many processes are still in PID namespace `ns` ("pid:[N]").
-    -> int, or None if `ns` is malformed or /proc cannot be read (unverifiable)."""
+    """From OUTSIDE (root, host PID namespace): how many processes are DIRECT members of PID namespace `ns`
+    ("pid:[N]"). -> int, or None when that cannot be established (fail closed: the caller reports UNVERIFIED).
+
+    Only a process that genuinely disappeared during the scan is skipped: readlink failing with ENOENT/ESRCH AND its
+    /proc entry then being gone. Any other error (EACCES, EPERM, EIO, ...), or an ENOENT whose /proc entry still exists,
+    makes the result None. A malformed `ns` or an unreadable `proc` is also None.
+
+    Scope: /proc/PID/ns/pid names a process's innermost PID namespace, so processes in a NESTED PID namespace created
+    inside the probe's are not counted here. The primary guarantee is the kernel's: when the probe namespace's init
+    (`inner`, under unshare --kill-child) exits, every process in it and in any namespace nested in it is killed.
+    This count is secondary, observed evidence of that teardown."""
     if not (isinstance(ns, str) and re.fullmatch(r"pid:\[[0-9]+\]", ns)): return None
     try: names = os.listdir(proc)
     except OSError: return None
     n = 0
     for d in names:
         if not d.isdigit(): continue
-        try:
-            if os.readlink(os.path.join(proc, d, "ns", "pid")) == ns: n += 1
-        except OSError: continue                           # exited meanwhile, or not readable
+        try: link = os.readlink(os.path.join(proc, d, "ns", "pid"))
+        except OSError as e:
+            if e.errno in (errno.ENOENT, errno.ESRCH) and not os.path.lexists(os.path.join(proc, d)): continue
+            return None                                     # inaccessible or inconsistent: cannot vouch for it
+        if link == ns: n += 1
     return n
 
 

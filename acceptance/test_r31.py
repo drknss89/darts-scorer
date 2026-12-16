@@ -762,5 +762,65 @@ class Review7757760986(_FakeBrowser, unittest.TestCase):
         r = T.rec(T()); del r["pid_ns"]; self.assertEqual(P.verdict_of(r), 2)
 
 
+class Review7757913387(unittest.TestCase):
+    """pidns_remaining must fail closed: only a genuinely vanished process may be skipped."""
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.mkdtemp(prefix="r31-proc-")
+
+    def tearDown(self):
+        import shutil; shutil.rmtree(self.dir, ignore_errors=True)
+
+    def proc(self, entries):
+        for pid, ns in entries.items():
+            os.makedirs(os.path.join(self.dir, str(pid), "ns"))
+            if ns: os.symlink(ns, os.path.join(self.dir, str(pid), "ns", "pid"))
+        return self.dir
+
+    def with_readlink(self, fail_for, err):
+        real = P.os.readlink
+        def rl(path, *a, **k):
+            if ("/%s/" % fail_for) in path: raise OSError(err, os.strerror(err))
+            return real(path, *a, **k)
+        P.os.readlink = rl; self.addCleanup(setattr, P.os, "readlink", real)
+
+    def test_permission_error_is_unverified(self):
+        root = self.proc({1: "pid:[100]", 7: "pid:[200]"}); self.with_readlink(7, errno.EACCES)
+        self.assertIsNone(P.pidns_remaining("pid:[200]", root))
+
+    def test_eperm_and_eio_are_unverified(self):
+        for err in (errno.EPERM, errno.EIO):
+            root = self.proc({7: "pid:[200]"}) if not os.listdir(self.dir) else self.dir
+            self.with_readlink(7, err)
+            self.assertIsNone(P.pidns_remaining("pid:[200]", root), err)
+
+    def test_enoent_but_entry_still_present_is_unverified(self):
+        root = self.proc({7: "pid:[200]"}); self.with_readlink(7, errno.ENOENT)
+        self.assertIsNone(P.pidns_remaining("pid:[200]", root))
+
+    def test_genuinely_vanished_process_is_skipped(self):
+        root = self.proc({1: "pid:[100]", 7: "pid:[200]", 9: "pid:[200]"})
+        real = P.os.readlink
+        def rl(path, *a, **k):
+            if "/9/" in path:
+                import shutil; shutil.rmtree(os.path.join(root, "9")); raise OSError(errno.ENOENT, "gone")
+            return real(path, *a, **k)
+        P.os.readlink = rl; self.addCleanup(setattr, P.os, "readlink", real)
+        self.assertEqual(P.pidns_remaining("pid:[200]", root), 1)
+
+    def test_esrch_vanished_is_skipped(self):
+        root = self.proc({7: "pid:[200]"})
+        real = P.os.readlink
+        def rl(path, *a, **k):
+            if "/7/" in path:
+                import shutil; shutil.rmtree(os.path.join(root, "7")); raise OSError(errno.ESRCH, "gone")
+            return real(path, *a, **k)
+        P.os.readlink = rl; self.addCleanup(setattr, P.os, "readlink", real)
+        self.assertEqual(P.pidns_remaining("pid:[200]", root), 0)
+
+    def test_readable_control(self):
+        self.assertEqual(P.pidns_remaining("pid:[200]", self.proc({1: "pid:[100]", 7: "pid:[200]"})), 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
