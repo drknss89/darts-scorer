@@ -1016,3 +1016,7 @@ Owner-executed extracted application queue plus real Chromium engine: 106/106 as
 
 ### 2026-12-16 — G5E3E previous suites revalidated
 Owner-executed unchanged harnesses against latest candidate: D3 19/0, D5 5/1 (same G5-05 pendingLoads=1), E1 130/0, E2R2 48/0; zero unexpected suite results. With E3C+D, latest candidate recorded 387 PASS/1 unresolved FAIL across six overlapping suites. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e3e-UmEpXf, 22/22 batch entries verified. Candidate, rollback and original R5 each 3/3. E3F checkpoint next; targeted acceptance only, not release clearance. G5-05, overlapping blocker ownership, setup exception and active DOM replacement remain open. No merge/deployment/security changes.
+
+
+### 2026-12-16 — G5E3F targeted resolver checkpoint accepted
+Owner output confirms 92/92 checkpoint manifest entries, candidate and rollback 3/3, original R5 3/3. Checkpoint /home/rknox/darts-g5-correction-JzOySO/checkpoint-g5e3f-90RNjW; manifest SHA256 27fdddff95e7d4f7846a9f1594495a9341631691a600cc1228582bc1a852ef0e. Six suites 387 PASS/1 unresolved G5-05 FAIL. E3 complete within targeted scope; E4 overlapping blocker ownership next. Active-animation DOM replacement and setup exception recovery remain open. No release clearance, merge, deployment or security changes.
