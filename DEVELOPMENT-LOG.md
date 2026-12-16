@@ -996,3 +996,7 @@ Owner-executed real Chromium engine minimal page 22 PASS/2 FAIL exactly anticipa
 
 ### 2026-12-16 — G5E3A correction preparation passed
 Owner output confirms 24/24 checkpoint, 3/3 candidate and 5/5 diagnostic fingerprints. Exact queue, invalidation, preference, preview and engine render entry inspected. Original VM harness reads relative index.html, confirming isolated candidate path. Proposed optional render-time resolver with context guard, attached direct-element compatibility, no component/scoring changes. Preserve existing payload scoreElement for baseline harness compatibility, resolver authoritative when supplied. E3B isolated correction next; G5-05 remains open. No deployment or security changes.
+
+
+### 2026-12-16 — G5E3B isolated resolver correction applied
+Owner output confirms both exact anchors, engine and four inline script syntax checks, intended diffs, applied file comparison and rollback integrity. Candidate index SHA256 4b448210d51035e607c004a6a0b18ff3574abf9dd90c76d42e2e4b0e9f8d5bd4; engine 600ecd21df0da1acb0a037d40d6a600aad8318b8a39dcfbd2c54c78551a593d9; component unchanged e2a5a214b32e85f686fafaeaa9ac3d8f4414bfda85f450ed2f402a27d83f382a. Recovery /home/rknox/darts-g5-correction-JzOySO/rollback-g5e3b-kCJI6C. Original R5 unchanged. E3C runtime regression pending; syntax is not runtime acceptance. No merge/deployment/security changes.
