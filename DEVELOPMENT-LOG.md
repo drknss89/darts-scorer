@@ -924,3 +924,7 @@ Owner stated all remaining Draft V1 content looks good to them after the 121 Lad
 
 ## 2026-12-16 — APP-02 specification V1 and review handoff
 Created and read-back verified APP-02-GAME-INSTRUCTIONS-V1.md at e47492781758526cecc2c51402cd235757f34e37, blob 4ae5e9ded3170067a0b351fc59370ce6f8a34b2d. All 21 guides, owner banker correction, navigation, security and acceptance requirements. Claude review requested on issue #13 comment 7775748749. Review only; no runtime tests or implementation; APP-02 Under review. Security-first and animation hold preserved.
+
+
+### 2026-12-16 — G5A Halve-It inspection
+Owner-executed read-only inspection completed; all three R5 SHA256 checks pass, base 3185ee16a3dd5b40b8fa81034e341ed6427eb55a, expected modified index/engine and existing untracked 2/cd preserved. Source confirms engine halve route omits abort signal, component has global busy, uncancellable waits and unconditional completion callback. Actual gameplay consequences not yet tested. Next G5B inspect full local caller/invalidation/queue and prior harness coverage, then isolated offline reproduction. No app changes, runtime tests, merge or deployment. G4 hold unchanged.
