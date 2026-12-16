@@ -932,3 +932,7 @@ Owner-executed read-only inspection completed; all three R5 SHA256 checks pass, 
 
 ### 2026-12-16 — G5B integration inspection
 Owner output confirms all three R5 fingerprints unchanged. Source inspection completed; final environment check failed (Python 3.14.4 cannot import playwright; Node 22.22.1 available). G5-01 missing component abort propagation; G5-02 separate queue lacks context validation; G5-03 per-job blocker release; G5-04 DOM target captured before await; G5-05 halveSeen not reset by fxInvalidate (replay/suppression risk requires testing); G5-06 pending queue lacks preference revision guard. Source-level concerns only, no runtime reproduction. Scoring commits ceil halving/history/turn before visual effect; preserve. Next locate existing Playwright interpreter without installing or changing candidate, then isolated G5C tests. G4 hold preserved; no application/security changes or deployment.
+
+
+### 2026-12-16 — G5B1 environment recovery
+Owner output confirms existing /home/rknox/darts-security-test-venv/bin/python imports Playwright 1.65.3; Chromium 1255, headless shell and FFmpeg cache present. No installation required; actual browser launch pending. G5B source inspection complete; next G5C isolated component baseline cancellation reproduction using copied R5 modules, no Firebase or application modifications. G4 hold unchanged.
