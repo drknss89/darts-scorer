@@ -992,3 +992,7 @@ Owner-executed 48/48 assertions, exit 0; microtask yield corrected false initial
 
 ### 2026-12-16 — G5E3 engine queue DOM diagnostic confirms residual G5-04
 Owner-executed real Chromium engine minimal page 22 PASS/2 FAIL exactly anticipated: queued Halve-It hides detached original rather than attached replacement after preceding maximum effect cancellation. Control passes, score/cleanup/idle pass, zero browser errors/rejections/external requests. Diagnostic exit 0 denotes completeness only. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e3-7uY8Uf 5/5; harness SHA256 df34236f28d92621b38684c7ba02c59003c82bdf6a0638ce81a61005abdb9510. Original R5 unchanged. Proposed render-time context-validated resolver, retain direct attached-element preview compatibility and skip missing/detached targets. E3 acceptance pending; full gameplay reproduction not established. No merge/deployment/security changes.
+
+
+### 2026-12-16 — G5E3A correction preparation passed
+Owner output confirms 24/24 checkpoint, 3/3 candidate and 5/5 diagnostic fingerprints. Exact queue, invalidation, preference, preview and engine render entry inspected. Original VM harness reads relative index.html, confirming isolated candidate path. Proposed optional render-time resolver with context guard, attached direct-element compatibility, no component/scoring changes. Preserve existing payload scoreElement for baseline harness compatibility, resolver authoritative when supplied. E3B isolated correction next; G5-05 remains open. No deployment or security changes.
