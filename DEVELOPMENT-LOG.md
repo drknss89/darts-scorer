@@ -980,3 +980,7 @@ Owner output confirms corrected and rollback hashes 3/3 each, four evidence sets
 
 ### 2026-12-16 — G5E1 expanded cancellation passed
 Owner-executed Chromium loopback harness 130/130 assertions, 16 scenarios across eight timings 25–2100ms and both cancellation methods. Promise settlement 0.2–1.5ms; visibility/cleanup/idle pass at 150ms observation; zero browser errors, unhandled rejections or external requests. Harness SHA256 6a672287c8bdce9306ff4e6ed7286fa7d05b0f1191f723adbc085087cf6e9d1a. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e1-8SoQwL 5/5 hashes; original R5 3/3 unchanged. Corrected cumulative assertions 154 PASS/1 FAIL (G5-05 unresolved), not unique defects. G5E2 callback and recovery next. No merge/deployment; G4 hold preserved.
+
+
+### 2026-12-16 — G5E2 initial callback regression
+Owner-executed 46 PASS/1 FAIL, exit 1. Pre-aborted initial-state assertion samples promise handler before microtask execution; harness defect identified by source review, not established application defect. Remaining six pre-abort checks and all other callback, recovery, selective maximum cancellation and browser safety checks passed. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e2-eQCivA, 5/5 manifest, harness SHA256 ab94420bf31e1f2e8463903f97fecb2bc5c025047c7e791dda7d7fcac8bbb8db. Original R5 3/3 unchanged. Retain failed run; rerun revised harness with microtask yield and synchronous overlay observation. E2 acceptance pending; no application change or deployment.
