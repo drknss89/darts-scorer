@@ -1024,3 +1024,7 @@ Owner output confirms 92/92 checkpoint manifest entries, candidate and rollback 
 
 ### 2026-12-16 — G5E4A preparation passed
 Owner output verifies checkpoint 92/92, candidate 3/3, E3D evidence 8/8 and original R5 3/3. Reviewed actual extracted queue and engine. E4B deterministic deferred loading/play settlement planned, followed by real-engine browser integration. No new race tests executed yet; no application changes, merge or deployment.
+
+
+### 2026-12-16 — G5E4B deterministic race results
+Owner execution: 81 PASS/0 FAIL across eight scenarios (9+12+11+12+12+12+6+7). Exit 1 caused by assistant-authored expected count 82 instead of 81; no application assertion failed. Evidence g5e4b-9ymyWM 4/4, original R5 3/3. Harness SHA256 a226cca1f9bca9cc6e6f6c253783a80147503aa88b9a232a2da96c199ec9223d. Preserve failed acceptance run; R2 correct count only and rerun. Simulated engine/DOM, real extracted queue; browser integration pending. No application changes or deployment.
