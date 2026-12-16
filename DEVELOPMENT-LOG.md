@@ -1048,3 +1048,7 @@ Owner log confirms E4 checkpoint 116/116, candidate/original R5 3/3 each, origin
 
 ### 2026-12-16 — G5E5C deterministic undo regression passed
 Owner execution 14/14 scenarios, 62/62 assertions, exit 0. Actual extracted scoring/snapshot/undo/history/queue functions with simulated rendering, persistence and engine. H05 identical legitimate new throw animates; H04 undo does not replay; H06/H07 obsolete loading/play invalidation passes. Evidence g5e5c-k4uSuE 4/4; extracted.js SHA256 5ebf7fafd6d7734b78c27d73ce17191c26fc7bec8906a53f46d1f53ac886da63; test.cjs c9460f345be4e900b8a1ea24e50ca29e60da696d7cbd02ca2aaaf4a997fd3991. Candidate/original R5 3/3. Historical tally 622 PASS/1 original ambiguous FAIL across nine overlapping suites. Supports test-expectation flaw, final resolution pending E5D real browser integration. No application changes, merge, deployment or security changes.
+
+
+### 2026-12-16 — G5E5D browser preparation
+Owner log confirms candidate/R5 3/3, deterministic evidence 4/4 and two fingerprints, browser evidence 8/8 and module identity. Reviewed exact extracted functions and prior browser fixture. Next isolated Chromium integration using real engine, actual extracted scoring/undo/queue, fixture render/persistence, controlled loading; include immediate rethrow and replacement during undo. No application changes or release authorization.
