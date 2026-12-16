@@ -1020,3 +1020,7 @@ Owner-executed unchanged harnesses against latest candidate: D3 19/0, D5 5/1 (sa
 
 ### 2026-12-16 — G5E3F targeted resolver checkpoint accepted
 Owner output confirms 92/92 checkpoint manifest entries, candidate and rollback 3/3, original R5 3/3. Checkpoint /home/rknox/darts-g5-correction-JzOySO/checkpoint-g5e3f-90RNjW; manifest SHA256 27fdddff95e7d4f7846a9f1594495a9341631691a600cc1228582bc1a852ef0e. Six suites 387 PASS/1 unresolved G5-05 FAIL. E3 complete within targeted scope; E4 overlapping blocker ownership next. Active-animation DOM replacement and setup exception recovery remain open. No release clearance, merge, deployment or security changes.
+
+
+### 2026-12-16 — G5E4A preparation passed
+Owner output verifies checkpoint 92/92, candidate 3/3, E3D evidence 8/8 and original R5 3/3. Reviewed actual extracted queue and engine. E4B deterministic deferred loading/play settlement planned, followed by real-engine browser integration. No new race tests executed yet; no application changes, merge or deployment.
