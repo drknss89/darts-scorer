@@ -60,7 +60,8 @@ def ids_for(phase):
 
 def browser_pass(b, want):
     return (b.get("outcome") == "parsed" and b.get("value") is want and b.get("exit") == 0 and b.get("survivors") == 0
-            and b.get("profile_removed") is True and b.get("main_exited") is True and b.get("eof") is True)
+            and b.get("profile_removed") is True and b.get("main_exited") is True and b.get("eof") is True
+            and b.get("cleanup_errors") == [])
 
 
 def fds_ok(fds, pipes=None):
@@ -176,6 +177,15 @@ def _sweep_uid():
     return len(esc)
 
 
+RM_TIMEOUT = 30
+
+
+def _remove_profile(prof):
+    """rm -rf with a time limit; a timeout or failure raises (recorded as a cleanup error by the caller)."""
+    subprocess.run(["/bin/rm", "-rf", "--one-file-system", prof], check=True, timeout=RM_TIMEOUT,
+                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def _end_session(sid):
     """killpg TERM, wait (bounded), killpg KILL, wait (bounded). -> live processes of the session left."""
     for sig, wait in ((signal.SIGTERM, 5), (signal.SIGKILL, 2)):
@@ -200,9 +210,13 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
         so extra bytes are rejected, never silently dropped;
       * the output must be exactly the complete expected document (partial/extra/ambiguous/oversize -> FAIL), the main
         exit code must be 0, and browser_pass also requires main_exited and eof (teardown evidence).
+    Cleanup has its own budget (see the finally block); every stage runs even if an earlier one fails, and any
+    cleanup error fails the check. Process-level teardown of the whole probe is proven separately by `outer`, from
+    outside, once the PID namespace is gone (pidns_remaining).
     Evidence: bytes, an excerpt (<= EXCERPT bytes; bytes outside printable ASCII, and the backslash, as \\xNN),
     truncated, main_exited, eof, escaped (total swept), survivors (live), zombies, profile_removed, exit."""
-    res = {"value": None, "outcome": None, "survivors": None, "main_exited": False, "eof": False, "escaped": 0}
+    res = {"value": None, "outcome": None, "survivors": None, "main_exited": False, "eof": False, "escaped": 0,
+           "cleanup_errors": []}
     prof = p = sel = None; out = b""; sid = None
     deadline = time.monotonic() + BROWSER_DEADLINE
     try:
@@ -226,7 +240,10 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
                 if left <= 0: res["outcome"] = "timeout"; break           # checked before accepting a main exit
                 if p.poll() is not None:
                     res["main_exited"] = True
-                    _end_session(sid); res["escaped"] += sweep()           # end every writer; our read end stays open
+                    try: _end_session(sid); res["escaped"] += sweep()      # end every writer; our read end stays open
+                    except Exception as e:                                 # noqa: BLE001 - recorded, fails closed
+                        res["cleanup_errors"].append("teardown: %s" % e.__class__.__name__)
+                        res["outcome"] = "teardown_error"; break
                     end = min(deadline, time.monotonic() + DRAIN_GRACE)
                     while not eof and not over:
                         rem = end - time.monotonic()
@@ -243,23 +260,32 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
                     continue                                               # loop re-checks the deadline and exit
                 sel.select(min(0.1, left))
     finally:
-        if sel is not None:
-            try: sel.close()
-            except OSError: pass
+        # CLEANUP BUDGET (separate from the 30 s execution deadline above): every stage is independent and bounded, so a
+        # failing stage never skips the next one; any stage error is recorded and makes browser_pass fail (fail closed).
+        # Bounds: end session <= 7 s, wait <= 5 s, sweep <= 5 s, profile removal <= RM_TIMEOUT. All within CHECK_TIMEOUT.
+        errs = res["cleanup_errors"]
+        def stage(name, fn):
+            try: return fn()
+            except Exception as e:                      # noqa: BLE001 - recorded; never skips later stages
+                errs.append("%s: %s" % (name, e.__class__.__name__)); return None
+        if sel is not None: stage("selector close", sel.close)
         if p is not None:
-            try: p.stdout.close()
-            except OSError: pass
-            _end_session(sid)
-            try: p.wait(timeout=5)
-            except subprocess.TimeoutExpired: pass
+            stage("pipe close", p.stdout.close)
+            stage("end session", lambda: _end_session(sid))
+            def reap():
+                try: p.wait(timeout=5)
+                except subprocess.TimeoutExpired: errs.append("main process not reaped")
+            stage("reap", reap)
             res["exit"] = p.returncode
         else:
             res["exit"] = None
-        res["escaped"] += sweep()
-        res["survivors"] = (len(_session_pids(sid)) if sid is not None else 0) + live_count()   # live processes only
-        res["zombies"] = zombie_count()                                                          # exited, unreaped
-        if prof is not None: subprocess.run(["/bin/rm", "-rf", "--one-file-system", prof], check=False)
-        res["profile_removed"] = prof is None or not os.path.lexists(prof)
+        swept = stage("sweep", sweep); res["escaped"] += swept or 0
+        live = stage("live count", live_count)
+        sess = stage("session count", lambda: len(_session_pids(sid)) if sid is not None else 0)
+        res["survivors"] = None if live is None or sess is None else live + sess           # live processes only
+        res["zombies"] = stage("zombie count", zombie_count)                               # exited, unreaped
+        if prof is not None: stage("profile removal", lambda: _remove_profile(prof))
+        res["profile_removed"] = prof is None or stage("profile check", lambda: not os.path.lexists(prof)) is True
         res["bytes"] = len(out); res["truncated"] = len(out) > EXCERPT
         res["excerpt"] = "".join(chr(c) if 0x20 <= c < 0x7f and c != 0x5c else "\\x%02x" % c for c in out[:EXCERPT])
     if res["outcome"] is None:
@@ -465,6 +491,11 @@ class RealOps:
         finally: os.close(fd)
 
     @staticmethod
+    def pidns():
+        """Inode of this process's PID namespace ("pid:[N]"), so `outer` can prove it is gone afterwards."""
+        return os.readlink("/proc/self/ns/pid")
+
+    @staticmethod
     def disable_ipv6(name):
         path = "/proc/sys/net/ipv6/conf/%s/disable_ipv6" % name
         with open(path, "w") as f: f.write("1\n")
@@ -479,7 +510,7 @@ def timed_out(check):
 
 
 def inner(chrome, ops=RealOps):
-    rec = {"kernel": os.uname().release, "trusted_userns": ops.userns()}
+    rec = {"kernel": os.uname().release, "trusted_userns": ops.userns(), "pid_ns": ops.pidns()}
     nl = ops.netlink()
     try:
         ops.set_up(nl, ops.link_index(nl, "lo"))
@@ -548,6 +579,21 @@ def trusted_path(path):
     return None
 
 
+def pidns_remaining(ns, proc="/proc"):
+    """From OUTSIDE (root, host PID namespace): how many processes are still in PID namespace `ns` ("pid:[N]").
+    -> int, or None if `ns` is malformed or /proc cannot be read (unverifiable)."""
+    if not (isinstance(ns, str) and re.fullmatch(r"pid:\[[0-9]+\]", ns)): return None
+    try: names = os.listdir(proc)
+    except OSError: return None
+    n = 0
+    for d in names:
+        if not d.isdigit(): continue
+        try:
+            if os.readlink(os.path.join(proc, d, "ns", "pid")) == ns: n += 1
+        except OSError: continue                           # exited meanwhile, or not readable
+    return n
+
+
 def outer(chrome):
     if os.geteuid() != 0: print("R31 PROBE NOT VERIFIED: must run as root"); return 2
     why = trusted_path(chrome)
@@ -573,13 +619,17 @@ def outer(chrome):
     print("----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----")
     print(m.group(1))
     print("----- END R31 RECORD -----")
-    own = verdict_of(rec); rc = combine(own, p.returncode)
+    left = pidns_remaining(rec.get("pid_ns")) if isinstance(rec, dict) else None
+    td = 0 if left == 0 else 1 if isinstance(left, int) else 2
+    print("R31 %s outer: probe PID namespace %s torn down (%s processes left)" % (
+        {0: "PASS", 1: "FAIL", 2: "UNVERIFIED"}[td], rec.get("pid_ns") if isinstance(rec, dict) else None, left))
+    own = verdict_of(rec); rc = combine(combine(own, p.returncode), td)
     if p.returncode != own: print("R31 note: inner exit %s differs from the record's verdict %s; the stricter applies" % (p.returncode, own))
     print("R31 %s" % {0: "PROBE OK", 1: "PROBE FAIL", 2: "PROBE NOT VERIFIED (no-go)"}[rc])
     return rc
 
 
-REC_KEYS = {"kernel", "trusted_userns", "snapshot_lo_only", "check_lo_only", "dummy", "snapshot_qa0", "provisional", "check_qa0"}
+REC_KEYS = {"kernel", "trusted_userns", "pid_ns", "snapshot_lo_only", "check_lo_only", "dummy", "snapshot_qa0", "provisional", "check_qa0"}
 # a record with "aborted" (initial check timed out) never has the full key set, so it can never be OK
 SNAP_KEYS = {"links", "addrs4", "addrs6", "routes4", "routes6", "rules4", "rules6", "nexthops"}
 

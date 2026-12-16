@@ -1,7 +1,7 @@
 """Offline tests for the r3.1 probe (design rev 3 §5): fake kernel replies and injected tables. No network, no root.
 Run: python3 -I acceptance/test_r31.py
 """
-import errno, os, socket, struct, sys, unittest
+import errno, os, socket, struct, subprocess, sys, unittest
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import r31_netlink as N
@@ -225,11 +225,14 @@ class Review7740831596(unittest.TestCase):
         self.assertFalse(P.browser_pass({"outcome": "parsed", "value": True, "exit": 0, "survivors": 1}, True))
 
     def test_browser_pass(self):
-        ok_b = {"outcome": "parsed", "value": False, "exit": 0, "survivors": 0, "profile_removed": True, "main_exited": True, "eof": True}
+        ok_b = {"outcome": "parsed", "value": False, "exit": 0, "survivors": 0, "profile_removed": True, "main_exited": True,
+                "eof": True, "cleanup_errors": []}
         self.assertTrue(P.browser_pass(ok_b, False))
         self.assertFalse(P.browser_pass(dict(ok_b, value=0), False))
         self.assertFalse(P.browser_pass(dict(ok_b, main_exited=False), False))
         self.assertFalse(P.browser_pass(dict(ok_b, eof=False), False))
+        self.assertFalse(P.browser_pass(dict(ok_b, cleanup_errors=["sweep: RuntimeError"]), False))
+        b2 = dict(ok_b); del b2["cleanup_errors"]; self.assertFalse(P.browser_pass(b2, False))
 
     def test_fds_exact_set(self):
         good = {0: ("chr", "/dev/null rdev=1:3"), 1: ("fifo", "pipe:[11]"), 2: ("fifo", "pipe:[12]")}
@@ -307,7 +310,7 @@ class Review7740831596(unittest.TestCase):
     SNAP = {"links": [{"index": 1}], "addrs4": [], "addrs6": [], "routes4": [{"type": 2}], "routes6": [], "rules4": [], "rules6": "unsupported", "nexthops": []}
 
     def rec(self, **kw):
-        r = {"kernel": "k", "trusted_userns": "4:1", "snapshot_lo_only": dict(self.SNAP), "snapshot_qa0": dict(self.SNAP),
+        r = {"kernel": "k", "trusted_userns": "4:1", "pid_ns": "pid:[4026532000]", "snapshot_lo_only": dict(self.SNAP), "snapshot_qa0": dict(self.SNAP),
              "dummy": {"created": True, "ipv6_disabled": True}, "provisional": [[i, "PASS", {}] for i in P.PROV_IDS],
              "check_lo_only": {"phase": "before", "results": self.results("before")},
              "check_qa0": {"phase": "after", "results": self.results("after")}}
@@ -431,6 +434,7 @@ class OwnerOptionA(unittest.TestCase):
                 def close(self): calls.append("close")
             netlink = staticmethod(lambda: Fake.NL())
             userns = staticmethod(lambda: "4:1")
+            pidns = staticmethod(lambda: "pid:[4026532000]")
             set_up = staticmethod(lambda nl, i: calls.append(("set_up", i)))
             link_index = staticmethod(lambda nl, name: {"lo": 1, "qa0": 2}[name])
             snapshot = staticmethod(lambda nl: snap_qa0 if any(c == "create_dummy" for c in calls) else snap_lo)
@@ -676,6 +680,86 @@ class BrowserRev6b(_FakeBrowser, unittest.TestCase):
     def test_eof_before_main_exit_still_waits_for_exit(self):
         r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush(); os.close(1); time.sleep(0.5)\n")
         self.assertEqual((r["outcome"], r["main_exited"], r["eof"]), ("parsed", True, True))
+
+
+class Review7757760986(_FakeBrowser, unittest.TestCase):
+    """Independent, bounded cleanup stages; fail closed on cleanup errors; selector register failure; outer teardown."""
+    def profile_tracker(self):
+        made, real_mk = [], P.tempfile.mkdtemp
+        def mk(**kw): d = real_mk(**kw); made.append(d); return d
+        P.tempfile.mkdtemp = mk; self.addCleanup(setattr, P.tempfile, "mkdtemp", real_mk)
+        return made
+
+    def boom(self, *a, **k): raise RuntimeError("injected")
+
+    def test_sweep_error_does_not_skip_profile_removal(self):
+        made = self.profile_tracker()
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n", sweep=self.boom)
+        self.assertFalse(os.path.exists(made[0])); self.assertTrue(r["profile_removed"])
+        self.assertIn("teardown: RuntimeError", r["cleanup_errors"]); self.assertIn("sweep: RuntimeError", r["cleanup_errors"])
+        self.assertEqual(r["outcome"], "teardown_error"); self.assertFalse(P.browser_pass(r, True))
+
+    def test_live_count_error_fails_closed(self):
+        made = self.profile_tracker()
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n", live_count=self.boom)
+        self.assertIsNone(r["survivors"]); self.assertFalse(os.path.exists(made[0])); self.assertFalse(P.browser_pass(r, True))
+
+    def test_end_session_error_does_not_skip_later_stages(self):
+        made = self.profile_tracker(); real = P._end_session
+        P._end_session = self.boom; self.addCleanup(setattr, P, "_end_session", real)
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertIn("teardown: RuntimeError", r["cleanup_errors"]); self.assertEqual(r["outcome"], "teardown_error")
+        self.assertTrue(any(e.startswith("end session") for e in r["cleanup_errors"]))
+        self.assertFalse(os.path.exists(made[0])); self.assertFalse(P.browser_pass(r, True))
+
+    def test_profile_removal_timeout_fails_closed(self):
+        real = P._remove_profile
+        def slow(prof): raise subprocess.TimeoutExpired(["rm"], P.RM_TIMEOUT)
+        P._remove_profile = slow; self.addCleanup(setattr, P, "_remove_profile", real)
+        made = self.profile_tracker()
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertFalse(r["profile_removed"]); self.assertIn("profile removal: TimeoutExpired", r["cleanup_errors"])
+        self.assertFalse(P.browser_pass(r, True)); real(made[0])
+
+    def test_rm_is_time_limited(self):
+        import inspect
+        self.assertIn("timeout=RM_TIMEOUT", inspect.getsource(P._remove_profile))
+
+    def test_selector_register_failure_cleans_up(self):
+        made = self.profile_tracker(); real = P.selectors.DefaultSelector
+        class Sel:
+            def __init__(self): self.closed = False
+            def register(self, *a): raise RuntimeError("register failed")
+            def close(self): self.closed = True
+        P.selectors.DefaultSelector = Sel; self.addCleanup(setattr, P.selectors, "DefaultSelector", real)
+        with self.assertRaises(RuntimeError):
+            P.browser_online(self.fake(self.CHILD % "False" + "time.sleep(30)\n"), sweep=lambda: 0, live_count=lambda: 0, zombie_count=lambda: 0)
+        import time; time.sleep(0.3)
+        self.assertFalse(os.path.exists(made[0]))
+        if os.path.exists(os.path.join(self.dir, "child.pid")): self.assertFalse(self.alive(self.child_pid()))
+
+    def test_clean_run_has_no_cleanup_errors(self):
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertEqual(r["cleanup_errors"], []); self.assertTrue(P.browser_pass(r, True))
+
+    def fake_proc(self, entries):
+        import tempfile
+        root = tempfile.mkdtemp(prefix="r31-proc-", dir=self.dir)
+        for pid, ns in entries.items():
+            os.makedirs(os.path.join(root, str(pid), "ns")); os.symlink(ns, os.path.join(root, str(pid), "ns", "pid"))
+        os.makedirs(os.path.join(root, "self"))
+        return root
+
+    def test_pidns_remaining(self):
+        root = self.fake_proc({1: "pid:[100]", 7: "pid:[200]", 8: "pid:[200]"})
+        self.assertEqual(P.pidns_remaining("pid:[200]", root), 2)
+        self.assertEqual(P.pidns_remaining("pid:[300]", root), 0)
+        self.assertIsNone(P.pidns_remaining("net:[200]", root)); self.assertIsNone(P.pidns_remaining(None, root))
+        self.assertIsNone(P.pidns_remaining("pid:[200]", os.path.join(self.dir, "missing")))
+
+    def test_record_needs_pid_ns(self):
+        T = Review7740831596
+        r = T.rec(T()); del r["pid_ns"]; self.assertEqual(P.verdict_of(r), 2)
 
 
 if __name__ == "__main__":
