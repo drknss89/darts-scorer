@@ -1028,3 +1028,7 @@ Owner output verifies checkpoint 92/92, candidate 3/3, E3D evidence 8/8 and orig
 
 ### 2026-12-16 — G5E4B deterministic race results
 Owner execution: 81 PASS/0 FAIL across eight scenarios (9+12+11+12+12+12+6+7). Exit 1 caused by assistant-authored expected count 82 instead of 81; no application assertion failed. Evidence g5e4b-9ymyWM 4/4, original R5 3/3. Harness SHA256 a226cca1f9bca9cc6e6f6c253783a80147503aa88b9a232a2da96c199ec9223d. Preserve failed acceptance run; R2 correct count only and rerun. Simulated engine/DOM, real extracted queue; browser integration pending. No application changes or deployment.
+
+
+### 2026-12-16 — G5E4B R2 accepted
+Owner execution 81/81, exit 0. Diff changes expected count 82 to 81 only. Harness SHA256 ae171255e21dc22f0ebf6f77cdb6a4df75b713db9f932d2aafa8aa7cb6b535af; evidence g5e4b-r2-mq7eq4 4/4, original evidence 4/4, candidate and R5 3/3. Latest candidate 468 PASS/1 unresolved FAIL across seven overlapping suites. E4C real-browser ownership next. No application changes, merge or deployment.
