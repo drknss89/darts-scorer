@@ -952,3 +952,7 @@ Owner-executed Node extracted-function simulation: 1 PASS / 5 FAIL. Harness /tmp
 
 ### 2026-12-16 — G5D1 rollback checkpoint
 Owner output confirms 14/14 recovery manifest entries, original three fingerprints, queue harness fingerprint, five browser evidence hashes and identical rollback/candidate copies. Workspace /home/rknox/darts-g5-correction-JzOySO. Original dirty status preserved. Next G5D2 isolated component abort propagation and cleanup, then rerun baseline browser harness before queue correction. No original application changes, merge or deployment. G4 hold preserved.
+
+
+### 2026-12-16 — G5D2 correction script attempt 1 failed
+Owner output: 14/14 baseline manifest entries pass; assistant-authored exact whitespace replacement around try/getBoundingClientRect matched zero and raised before either file write. No correction applied; verify manifest again before retry. Harness/script failure, not application failure. Retry using unique whitespace-independent anchors; original R5 and G4 hold protected. No runtime regression or deployment.
