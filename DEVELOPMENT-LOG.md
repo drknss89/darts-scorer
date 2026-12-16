@@ -916,3 +916,7 @@ Previous commit 3fe678e6ed46a7d045ac502162c02c0a72d33d0f read-back reconciled: e
 
 ## 2026-12-16 — APP-02 owner content correction
 Owner requested replacing the 121 Ladder banker worked example at 121 because 121 is already the minimum. Revised draft example: checkout 130 with T20, T20, D5 in three darts to establish banker 130 (assuming no higher banker); advance to 131, failed attempt returns to 130, subsequent failures cannot lower target below banker. Draft only; no application changes. Include in permanent APP-02 specification and independent review.
+
+
+## 2026-12-16 — APP-02 owner draft feedback
+Owner stated all remaining Draft V1 content looks good to them after the 121 Ladder example correction. Treat as favorable owner review for specification preparation, not final technical acceptance or implementation/deployment authorization. Next: consolidate full 21-guide specification, validate examples and engine/UI edge cases, request Claude independent review. APP-02 remains Under review; animation hold unchanged.
