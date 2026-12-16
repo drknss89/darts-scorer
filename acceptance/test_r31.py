@@ -225,8 +225,11 @@ class Review7740831596(unittest.TestCase):
         self.assertFalse(P.browser_pass({"outcome": "parsed", "value": True, "exit": 0, "survivors": 1}, True))
 
     def test_browser_pass(self):
-        self.assertTrue(P.browser_pass({"outcome": "parsed", "value": False, "exit": 0, "survivors": 0, "profile_removed": True}, False))
-        self.assertFalse(P.browser_pass({"outcome": "parsed", "value": 0, "exit": 0, "survivors": 0, "profile_removed": True}, False))
+        ok_b = {"outcome": "parsed", "value": False, "exit": 0, "survivors": 0, "profile_removed": True, "main_exited": True, "eof": True}
+        self.assertTrue(P.browser_pass(ok_b, False))
+        self.assertFalse(P.browser_pass(dict(ok_b, value=0), False))
+        self.assertFalse(P.browser_pass(dict(ok_b, main_exited=False), False))
+        self.assertFalse(P.browser_pass(dict(ok_b, eof=False), False))
 
     def test_fds_exact_set(self):
         good = {0: ("chr", "/dev/null rdev=1:3"), 1: ("fifo", "pipe:[11]"), 2: ("fifo", "pipe:[12]")}
@@ -479,8 +482,12 @@ class OwnerOptionA(unittest.TestCase):
         self.assertFalse(P.timed_out(crash)); self.assertTrue(P.timed_out(self.TIMEOUT))
 
 
-class BrowserRev6(unittest.TestCase):
-    """Fake browsers for the rev 6 browser_online (hosted run 49704976996): no real Chromium, no uid-wide sweep."""
+def _read(path):
+    with open(path) as f: return f.read()
+
+
+class _FakeBrowser:
+    """Fake browsers for browser_online: no real Chromium, no uid-wide sweep (shared helpers, no tests of its own)."""
     HTML = "<html><head></head><body>true</body></html>"
 
     def setUp(self):
@@ -494,7 +501,7 @@ class BrowserRev6(unittest.TestCase):
         P.BROWSER_DEADLINE, P.DRAIN_GRACE = self.old
         pidf = os.path.join(self.dir, "child.pid")
         if os.path.exists(pidf):
-            try: os.kill(int(open(pidf).read()), 9)
+            try: os.kill(int(_read(pidf)), 9)
             except (ProcessLookupError, ValueError): pass
         shutil.rmtree(self.dir, ignore_errors=True)
 
@@ -509,7 +516,7 @@ class BrowserRev6(unittest.TestCase):
         return path
 
     def child_pid(self):
-        return int(open(os.path.join(self.dir, "child.pid")).read())
+        return int(_read(os.path.join(self.dir, "child.pid")))
 
     def alive(self, pid):
         st = P._proc_state(pid); return bool(st) and st[0] != "Z"
@@ -523,6 +530,11 @@ class BrowserRev6(unittest.TestCase):
     CHILD = ("c = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'], start_new_session=%s)\n"
              "open(os.path.join(D, 'child.pid'), 'w').write(str(c.pid))\n")
 
+
+
+class BrowserRev6(_FakeBrowser, unittest.TestCase):
+    """rev 6 (hosted run 49704976996)."""
+
     def test_inherited_pipe_main_exits(self):
         """The hosted failure: main writes the document and exits 0, a helper keeps stdout open."""
         r = self.run_fake(self.CHILD % "False" + "sys.stdout.write(HTML); sys.stdout.flush()\n")
@@ -534,7 +546,9 @@ class BrowserRev6(unittest.TestCase):
         """A helper in its own session keeps stdout open: main exit still ends the wait; the sweep ends the helper."""
         swept = []
         def sweep():
-            pid = self.child_pid(); swept.append(pid)
+            pid = self.child_pid()
+            if not self.alive(pid): return 0
+            swept.append(pid)
             try: os.kill(pid, 9)
             except ProcessLookupError: pass
             import time; t = time.monotonic() + 3
@@ -546,9 +560,10 @@ class BrowserRev6(unittest.TestCase):
         self.assertTrue(P.browser_pass(r, True))
 
     def test_escaped_survivor_fails(self):
+        """A writer that leaves the session and survives the sweep keeps the pipe open: no EOF -> FAIL, survivor counted."""
         r = self.run_fake(self.CHILD % "True" + "sys.stdout.write(HTML); sys.stdout.flush()\n",
                           live_count=lambda: int(self.alive(self.child_pid())))
-        self.assertEqual(r["survivors"], 1); self.assertFalse(P.browser_pass(r, True))
+        self.assertEqual((r["outcome"], r["eof"], r["survivors"]), ("no_eof", False, 1)); self.assertFalse(P.browser_pass(r, True))
 
     def test_delayed_output_in_pieces(self):
         r = self.run_fake("sys.stdout.write(HTML[:10]); sys.stdout.flush(); time.sleep(0.7)\n"
@@ -610,6 +625,57 @@ class BrowserRev6(unittest.TestCase):
     def test_zombie_count_recorded(self):
         r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n", zombie_count=lambda: 4)
         self.assertEqual(r["zombies"], 4); self.assertTrue(P.browser_pass(r, True))
+
+
+class BrowserRev6b(_FakeBrowser, unittest.TestCase):
+    """Review 7757613526: guarded setup, EOF required after ending writers, extra bytes never dropped."""
+    def test_inherited_pipe_eof_after_teardown(self):
+        r = self.run_fake(self.CHILD % "False" + "sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertEqual((r["outcome"], r["main_exited"], r["eof"]), ("parsed", True, True)); self.assertTrue(P.browser_pass(r, True))
+
+    def test_extra_bytes_from_a_helper_are_read_and_rejected(self):
+        """A helper writes extra bytes after the document and before main exits: they are read, not dropped."""
+        helper = ("c = subprocess.Popen([sys.executable, '-c', 'import os,time; os.write(1, b\"EXTRA\"); time.sleep(30)'])\n"
+                  "open(os.path.join(D, 'child.pid'), 'w').write(str(c.pid))\n")
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n" + helper + "time.sleep(0.5)\n")
+        self.assertEqual(r["outcome"], "unparsed"); self.assertTrue(r["excerpt"].endswith("EXTRA")); self.assertFalse(P.browser_pass(r, True))
+
+    def test_launch_failure_cleans_up(self):
+        made, real_mk = [], P.tempfile.mkdtemp
+        def mk(**kw): d = real_mk(**kw); made.append(d); return d
+        P.tempfile.mkdtemp = mk
+        try: r = P.browser_online(os.path.join(self.dir, "no-such-browser"), sweep=lambda: 0, live_count=lambda: 0, zombie_count=lambda: 0)
+        finally: P.tempfile.mkdtemp = real_mk
+        self.assertEqual((r["outcome"], r["launch_errno"], r["exit"]), ("launch_error", "ENOENT", None))
+        self.assertTrue(r["profile_removed"]); self.assertFalse(os.path.exists(made[0])); self.assertFalse(P.browser_pass(r, True))
+
+    def setup_failure(self, attr, obj):
+        made, real_mk, real = [], P.tempfile.mkdtemp, getattr(obj, attr)
+        def mk(**kw): d = real_mk(**kw); made.append(d); return d
+        def boom(*a, **k): raise RuntimeError("injected " + attr)
+        P.tempfile.mkdtemp = mk; setattr(obj, attr, boom)
+        try:
+            with self.assertRaises(RuntimeError):
+                P.browser_online(self.fake(self.CHILD % "False" + "time.sleep(30)\n"), sweep=lambda: 0, live_count=lambda: 0, zombie_count=lambda: 0)
+        finally: P.tempfile.mkdtemp = real_mk; setattr(obj, attr, real)
+        import time; time.sleep(0.3)
+        self.assertFalse(os.path.exists(made[0]))
+        if os.path.exists(os.path.join(self.dir, "child.pid")): self.assertFalse(self.alive(self.child_pid()))
+
+    def test_set_blocking_failure_cleans_up(self):
+        self.setup_failure("set_blocking", P.os)
+
+    def test_selector_failure_cleans_up(self):
+        self.setup_failure("DefaultSelector", P.selectors)
+
+    def test_main_exit_after_deadline_is_timeout(self):
+        P.BROWSER_DEADLINE = 1
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush(); time.sleep(2)\n")
+        self.assertEqual(r["outcome"], "timeout"); self.assertFalse(P.browser_pass(r, True))
+
+    def test_eof_before_main_exit_still_waits_for_exit(self):
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush(); os.close(1); time.sleep(0.5)\n")
+        self.assertEqual((r["outcome"], r["main_exited"], r["eof"]), ("parsed", True, True))
 
 
 if __name__ == "__main__":

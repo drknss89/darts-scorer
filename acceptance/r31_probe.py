@@ -60,7 +60,7 @@ def ids_for(phase):
 
 def browser_pass(b, want):
     return (b.get("outcome") == "parsed" and b.get("value") is want and b.get("exit") == 0 and b.get("survivors") == 0
-            and b.get("profile_removed") is True)
+            and b.get("profile_removed") is True and b.get("main_exited") is True and b.get("eof") is True)
 
 
 def fds_ok(fds, pipes=None):
@@ -176,64 +176,96 @@ def _sweep_uid():
     return len(esc)
 
 
+def _end_session(sid):
+    """killpg TERM, wait (bounded), killpg KILL, wait (bounded). -> live processes of the session left."""
+    for sig, wait in ((signal.SIGTERM, 5), (signal.SIGKILL, 2)):
+        try: os.killpg(sid, sig)
+        except ProcessLookupError: pass
+        t = time.monotonic() + wait
+        while time.monotonic() < t and _session_pids(sid): time.sleep(0.1)
+    return len(_session_pids(sid))
+
+
 def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_pids()),
                    zombie_count=lambda: len(_other_uid_pids(live=False)) - len(_other_uid_pids())):
     """Pinned Chromium, new session, fresh profile; one absolute deadline. -> dict
 
-    rev 6 (hosted run 49704976996: the main process exited 0 but helpers kept stdout open, so EOF never came): poll for
-    the MAIN process's exit instead of waiting for EOF; then drain what is already written, non-blocking, for at most
-    DRAIN_GRACE (still within the deadline). The output must still be the complete expected document: partial,
-    ambiguous, extra or oversize output is never accepted just because the main process exited, and a non-zero exit
-    fails in browser_pass. The evidence records the byte count, an excerpt (<= EXCERPT bytes; every byte outside
-    printable ASCII, and the backslash, written as \\xNN) and truncation.
-    Cleanup (killpg TERM/KILL, uid sweep, live/zombie counts, profile removal) runs on every path, exceptions included."""
-    prof = tempfile.mkdtemp(prefix="r31-prof-")
-    env = {"HOME": prof, "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
-    args = [chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-            "--disable-dev-shm-usage", "--user-data-dir=" + prof, "--dump-dom", PAGE]
-    res = {"value": None, "outcome": None, "survivors": None, "main_exited": False}
-    p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, env=env,
-                         start_new_session=True, close_fds=True)
-    sid, out, deadline = p.pid, b"", time.monotonic() + BROWSER_DEADLINE
-    fd = p.stdout.fileno(); os.set_blocking(fd, False)
-    sel = selectors.DefaultSelector(); sel.register(fd, selectors.EVENT_READ)
+    rev 6 (hosted run 49704976996: the main process exited 0 but helpers kept stdout open, so EOF never came) and
+    rev 6b (review 7757613526):
+      * every resource (profile, process, pipe, selector) is acquired INSIDE the guarded block, so a failure at launch or
+        setup still ends the session and removes the profile; a launch failure is the outcome "launch_error";
+      * poll for the MAIN process's exit (never accepted after the deadline); then END EVERY REMAINING WRITER (the
+        browser's session, then the uid sweep) while our read end stays open, and read on until EOF, bounded by
+        DRAIN_GRACE and the deadline. No EOF in time -> "no_eof" (FAIL). Whatever any writer left in the pipe is read,
+        so extra bytes are rejected, never silently dropped;
+      * the output must be exactly the complete expected document (partial/extra/ambiguous/oversize -> FAIL), the main
+        exit code must be 0, and browser_pass also requires main_exited and eof (teardown evidence).
+    Evidence: bytes, an excerpt (<= EXCERPT bytes; bytes outside printable ASCII, and the backslash, as \\xNN),
+    truncated, main_exited, eof, escaped (total swept), survivors (live), zombies, profile_removed, exit."""
+    res = {"value": None, "outcome": None, "survivors": None, "main_exited": False, "eof": False, "escaped": 0}
+    prof = p = sel = None; out = b""; sid = None
+    deadline = time.monotonic() + BROWSER_DEADLINE
     try:
-        while True:
-            out, eof, over = _drain(fd, out)
-            if over: res["outcome"] = "oversize"; break
-            if p.poll() is not None:                               # the main process is done: collect what it wrote
-                res["main_exited"] = True
-                end = min(deadline, time.monotonic() + DRAIN_GRACE)
-                while not eof and time.monotonic() < end:
-                    sel.select(max(0.0, min(0.05, end - time.monotonic())))
-                    out, eof, over = _drain(fd, out)
-                    if over: res["outcome"] = "oversize"; break
-                res["eof"] = eof
-                break
-            left = deadline - time.monotonic()
-            if left <= 0: res["outcome"] = "timeout"; break
-            sel.select(min(0.1, left))                             # data, or re-check the main process shortly
+        prof = tempfile.mkdtemp(prefix="r31-prof-")
+        env = {"HOME": prof, "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+        args = [chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+                "--disable-dev-shm-usage", "--user-data-dir=" + prof, "--dump-dom", PAGE]
+        try:
+            p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                                 env=env, start_new_session=True, close_fds=True)
+        except OSError as e:
+            res["outcome"] = "launch_error"; res["launch_errno"] = ename(e.errno)
+        if p is not None:
+            sid = p.pid
+            fd = p.stdout.fileno(); os.set_blocking(fd, False)
+            sel = selectors.DefaultSelector(); sel.register(fd, selectors.EVENT_READ)
+            while True:
+                out, eof, over = _drain(fd, out)
+                if over: res["outcome"] = "oversize"; break
+                left = deadline - time.monotonic()
+                if left <= 0: res["outcome"] = "timeout"; break           # checked before accepting a main exit
+                if p.poll() is not None:
+                    res["main_exited"] = True
+                    _end_session(sid); res["escaped"] += sweep()           # end every writer; our read end stays open
+                    end = min(deadline, time.monotonic() + DRAIN_GRACE)
+                    while not eof and not over:
+                        rem = end - time.monotonic()
+                        if rem <= 0: break
+                        sel.select(min(0.1, rem))                          # blocks until data/EOF or 0.1 s: no spin
+                        out, eof, over = _drain(fd, out)
+                    res["eof"] = eof
+                    if over: res["outcome"] = "oversize"
+                    elif not eof: res["outcome"] = "no_eof"
+                    break
+                if eof:                                                    # EOF before the main process exited
+                    try: p.wait(timeout=max(0.0, min(1.0, deadline - time.monotonic())))
+                    except subprocess.TimeoutExpired: pass
+                    continue                                               # loop re-checks the deadline and exit
+                sel.select(min(0.1, left))
     finally:
-        sel.close(); p.stdout.close()
-        for sig, wait in ((signal.SIGTERM, 5), (signal.SIGKILL, 2)):
-            try: os.killpg(sid, sig)
-            except ProcessLookupError: pass
-            t = time.monotonic() + wait
-            while time.monotonic() < t and _session_pids(sid): time.sleep(0.1)
-        try: p.wait(timeout=5)
-        except subprocess.TimeoutExpired: pass
-        res["escaped"] = sweep()
-        res["survivors"] = len(_session_pids(sid)) + live_count()             # live processes only
-        res["zombies"] = zombie_count()                                        # exited, awaiting reaping
-        subprocess.run(["/bin/rm", "-rf", "--one-file-system", prof], check=False)
-        res["profile_removed"] = not os.path.lexists(prof)
+        if sel is not None:
+            try: sel.close()
+            except OSError: pass
+        if p is not None:
+            try: p.stdout.close()
+            except OSError: pass
+            _end_session(sid)
+            try: p.wait(timeout=5)
+            except subprocess.TimeoutExpired: pass
+            res["exit"] = p.returncode
+        else:
+            res["exit"] = None
+        res["escaped"] += sweep()
+        res["survivors"] = (len(_session_pids(sid)) if sid is not None else 0) + live_count()   # live processes only
+        res["zombies"] = zombie_count()                                                          # exited, unreaped
+        if prof is not None: subprocess.run(["/bin/rm", "-rf", "--one-file-system", prof], check=False)
+        res["profile_removed"] = prof is None or not os.path.lexists(prof)
         res["bytes"] = len(out); res["truncated"] = len(out) > EXCERPT
         res["excerpt"] = "".join(chr(c) if 0x20 <= c < 0x7f and c != 0x5c else "\\x%02x" % c for c in out[:EXCERPT])
     if res["outcome"] is None:
         m = re.fullmatch(rb"\s*<html><head></head><body>(true|false)</body></html>\s*", out)
         res["outcome"] = "parsed" if m else "unparsed"
         if m: res["value"] = m.group(1) == b"true"
-    res["exit"] = p.returncode
     return res
 
 
