@@ -1004,3 +1004,7 @@ Owner output confirms both exact anchors, engine and four inline script syntax c
 
 ### 2026-12-16 — G5E3C DOM resolver regression passed
 Owner-executed Chromium minimal-page regression 79/79, exit 0, seven scenarios including multiple replacements, missing/detached targets, authoritative null resolver and direct preview. Zero browser errors/rejections/external requests. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e3c-ucgd7a 5/5; harness SHA256 90585b36e12fd0e2ecbc33dc272ce2aafc945109089385c55511363d28475f81. Candidate 3/3, rollback 3/3, original R5 3/3 verified by owner output. G5-04 engine-level correction passes; application context integration and previous suite reruns pending. G5-05 unresolved. No merge/deployment/security changes.
+
+
+### 2026-12-16 — G5E3D integration preparation
+Owner output confirms candidate 3/3 and E3C evidence 5/5. Reviewed extracted context/queue, actual engine and original VM harness. Prepared 13-scenario extracted-source Chromium integration harness (106 checks, including conditional recovery checks); execution pending. Surrounding match/preferences and engine loading simulated, actual queue and engine used. No full gameplay acceptance, merge, deployment or security change.
