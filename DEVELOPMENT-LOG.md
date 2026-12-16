@@ -936,3 +936,7 @@ Owner output confirms all three R5 fingerprints unchanged. Source inspection com
 
 ### 2026-12-16 — G5B1 environment recovery
 Owner output confirms existing /home/rknox/darts-security-test-venv/bin/python imports Playwright 1.65.3; Chromium 1255, headless shell and FFmpeg cache present. No installation required; actual browser launch pending. G5B source inspection complete; next G5C isolated component baseline cancellation reproduction using copied R5 modules, no Firebase or application modifications. G4 hold unchanged.
+
+
+### 2026-12-16 — G5C1 baseline runtime reproduction
+Owner-executed isolated Chromium test, actual copied R5 modules, /tmp/darts-g5c1-prULI0, log /tmp/darts-g5c1-halveit-baseline.log. 11 PASS / 8 FAIL (19 assertions); normal 90→45 and 45→23, reduced motion, eventual cleanup and committed score preserved pass. cancelAll and cancelEffect each fail settled/visible/clean/idle at proposed 150ms observation; eventual settlement 2008ms and 2026ms respectively. Browser launch pass, zero page errors and external HTTP requests. All original candidate SHA256 unchanged, existing dirty/untracked files preserved. Confirmed component cancellation defect G5-01; integration concerns G5-02–06 not yet reproduced. Next preserve baseline harness/log and inspect exact local integration before correction. No app changes, merge or deployment; G4 hold preserved. Owner-executed evidence, not independent assistant execution.
