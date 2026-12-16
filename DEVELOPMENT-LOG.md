@@ -912,3 +912,7 @@ Pinned main ddf4f8f25136ffce5a8b5922bf92cb500cdb2766, index blob 9f8e73b254f9189
 
 ## 2026-12-16 — APP-02 second source review and guide drafting
 Previous commit 3fe678e6ed46a7d045ac502162c02c0a72d33d0f read-back reconciled: expected blob d702f2fb7817ecbb027ac8adaeea2edffd8592b4 and audit entry present. Reviewed pinned main setup steps, firstTo, coVisit/coFinish, ATC ring helpers, Hammer target generation and rules dialog routing. Player setup lacks guide access; closeRules returns to quit menu during gameplay, so direct header entry needs origin-aware return. Guide navigation must be local/read-only. 121 unlimited attempts, 9 darts; Catch40 40 targets, 6 darts. Draft content for all 21 modes is proposed, not approved or implemented. Source audit only; runtime and cross-branch checks remain pending. No source changes, merges or deployments; animation hold preserved.
+
+
+## 2026-12-16 — APP-02 owner content correction
+Owner requested replacing the 121 Ladder banker worked example at 121 because 121 is already the minimum. Revised draft example: checkout 130 with T20, T20, D5 in three darts to establish banker 130 (assuming no higher banker); advance to 131, failed attempt returns to 130, subsequent failures cannot lower target below banker. Draft only; no application changes. Include in permanent APP-02 specification and independent review.
