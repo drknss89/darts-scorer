@@ -948,3 +948,7 @@ Owner output confirms 5/5 evidence checks in /home/rknox/darts-g5c1-evidence-elv
 
 ### 2026-12-16 — G5C3 queue baseline
 Owner-executed Node extracted-function simulation: 1 PASS / 5 FAIL. Harness /tmp/darts-g5c3-Hrgonq/test.cjs SHA256 476988d1cb3a95c38a7fe9814301ef7e8a94432d03cd2a6252b725f4bb62a177; log /tmp/darts-g5c3-queue-baseline.log. G5-02 stale context plays, G5-03 premature blocker release (eventual release passes), G5-04 detached original target, G5-06 obsolete preference job confirmed in simulation. G5-05 restored-history assertion fails but policy ambiguous with legitimate post-undo throws; not confirmed gameplay defect. Combined G5C1/C3 12 PASS/13 FAIL, 25 assertions, not unique defects. Original three hashes unchanged. Next G5D preserve harness and full candidate rollback copies; correction in isolated copy first, retain scoring and visual design. G4 hold unchanged. No application changes, merge or deployment.
+
+
+### 2026-12-16 — G5D1 rollback checkpoint
+Owner output confirms 14/14 recovery manifest entries, original three fingerprints, queue harness fingerprint, five browser evidence hashes and identical rollback/candidate copies. Workspace /home/rknox/darts-g5-correction-JzOySO. Original dirty status preserved. Next G5D2 isolated component abort propagation and cleanup, then rerun baseline browser harness before queue correction. No original application changes, merge or deployment. G4 hold preserved.
