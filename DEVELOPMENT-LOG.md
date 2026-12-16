@@ -988,3 +988,7 @@ Owner-executed 46 PASS/1 FAIL, exit 1. Pre-aborted initial-state assertion sampl
 
 ### 2026-12-16 — G5E2 revision 2 passed
 Owner-executed 48/48 assertions, exit 0; microtask yield corrected false initial-state failure and added synchronous no-overlay assertion. Original failed evidence preserved 5/5; revised evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e2-r2-oPsolm 5/5; harness SHA256 e52e49d2fca3c5067a622aad267963c66611609f287529a83ee2fc5a51d91fe6. Original R5 and candidate unchanged. Latest suite totals 202 PASS/1 unresolved G5-05, excluding superseded harness run. E3 real engine queued detached DOM diagnostic next. No merge/deployment/security changes.
+
+
+### 2026-12-16 — G5E3 engine queue DOM diagnostic confirms residual G5-04
+Owner-executed real Chromium engine minimal page 22 PASS/2 FAIL exactly anticipated: queued Halve-It hides detached original rather than attached replacement after preceding maximum effect cancellation. Control passes, score/cleanup/idle pass, zero browser errors/rejections/external requests. Diagnostic exit 0 denotes completeness only. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e3-7uY8Uf 5/5; harness SHA256 df34236f28d92621b38684c7ba02c59003c82bdf6a0638ce81a61005abdb9510. Original R5 unchanged. Proposed render-time context-validated resolver, retain direct attached-element preview compatibility and skip missing/detached targets. E3 acceptance pending; full gameplay reproduction not established. No merge/deployment/security changes.
