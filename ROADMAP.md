@@ -303,3 +303,11 @@ Owner explicit chat approval: “A&P — Approve PR #34 at e0643d7 for SECURITY-
 
 ## 2026-12-12 — Option B independent QA runner
 Owner approved proceeding with dedicated GitHub-hosted test-only runner design/preparation. Track under QA-01 / REL-03; proposal INDEPENDENT-QA-RUNNER-PROPOSAL.md. B1 partial, B2 draft, B3–B9 pending. Claude independent security review and owner exact-SHA activation approval required; no existing infrastructure activation or deployment authorized. Connector manual dispatch unavailable/unverified; owner manual trigger proposed. Full independent app testing remains blocked until runner qualification.
+
+
+## Corrections — owner-requested additions
+
+### SPEC-06 — Local Game Spectator Broadcasting (2026-12-16)
+Status: Proposed; owner requested roadmap inclusion under Corrections. Primary ownership: Gameplay; supporting Graphics/UI, Security and Testing. Related: SPEC-01–05, ONLINE-01.
+
+Local games remain local and scoring must not depend on internet access. Reuse the online match-code location for an opt-in broadcast indicator: red WiFi when inactive (no code), confirmation popup before starting, green spectator code only after successful publication. Recommended connecting/reconnecting state, copy/share code and stop broadcast controls. Synchronize current match and history for mid-match starts; preserve code across legs/sets and medleys where supported; spectators read-only, never scoring participants. Preserve local scoring during connection loss; resynchronize safely and close session on match completion. Review privacy/consent, minimal published data, code access, authenticated owner-only writes, environment isolation, cleanup/expiry, reconnect and undo consistency, and existing spectator compatibility before implementation. Verify all game types and supported layouts with offline/reconnect and adversarial permission tests. Feasibility is preliminary; existing spectator protocol and rules require source review. No implementation, security-rule change or deployment authorized by roadmap inclusion.
