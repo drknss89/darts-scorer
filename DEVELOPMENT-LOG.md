@@ -928,3 +928,7 @@ Created and read-back verified APP-02-GAME-INSTRUCTIONS-V1.md at e47492781758526
 
 ### 2026-12-16 — G5A Halve-It inspection
 Owner-executed read-only inspection completed; all three R5 SHA256 checks pass, base 3185ee16a3dd5b40b8fa81034e341ed6427eb55a, expected modified index/engine and existing untracked 2/cd preserved. Source confirms engine halve route omits abort signal, component has global busy, uncancellable waits and unconditional completion callback. Actual gameplay consequences not yet tested. Next G5B inspect full local caller/invalidation/queue and prior harness coverage, then isolated offline reproduction. No app changes, runtime tests, merge or deployment. G4 hold unchanged.
+
+
+### 2026-12-16 — G5B integration inspection
+Owner output confirms all three R5 fingerprints unchanged. Source inspection completed; final environment check failed (Python 3.14.4 cannot import playwright; Node 22.22.1 available). G5-01 missing component abort propagation; G5-02 separate queue lacks context validation; G5-03 per-job blocker release; G5-04 DOM target captured before await; G5-05 halveSeen not reset by fxInvalidate (replay/suppression risk requires testing); G5-06 pending queue lacks preference revision guard. Source-level concerns only, no runtime reproduction. Scoring commits ceil halving/history/turn before visual effect; preserve. Next locate existing Playwright interpreter without installing or changing candidate, then isolated G5C tests. G4 hold preserved; no application/security changes or deployment.
