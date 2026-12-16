@@ -583,9 +583,9 @@ def pidns_remaining(ns, proc="/proc"):
     """From OUTSIDE (root, host PID namespace): how many processes are DIRECT members of PID namespace `ns`
     ("pid:[N]"). -> int, or None when that cannot be established (fail closed: the caller reports UNVERIFIED).
 
-    Only a process that genuinely disappeared during the scan is skipped: readlink failing with ENOENT/ESRCH AND its
-    /proc entry then being gone. Any other error (EACCES, EPERM, EIO, ...), or an ENOENT whose /proc entry still exists,
-    makes the result None. A malformed `ns` or an unreadable `proc` is also None.
+    Only a process that genuinely disappeared during the scan is skipped: readlink failing with ENOENT/ESRCH AND an
+    explicit os.lstat of its /proc entry then failing with ENOENT/ESRCH. Any other error (EACCES, EPERM, EIO, ...), or an ENOENT whose /proc entry still exists,
+    makes the result None; so does an lstat recheck failing for any other reason (EACCES, EIO, ...). A malformed `ns` or an unreadable `proc` is also None.
 
     Scope: /proc/PID/ns/pid names a process's innermost PID namespace, so processes in a NESTED PID namespace created
     inside the probe's are not counted here. The primary guarantee is the kernel's: when the probe namespace's init
@@ -599,8 +599,12 @@ def pidns_remaining(ns, proc="/proc"):
         if not d.isdigit(): continue
         try: link = os.readlink(os.path.join(proc, d, "ns", "pid"))
         except OSError as e:
-            if e.errno in (errno.ENOENT, errno.ESRCH) and not os.path.lexists(os.path.join(proc, d)): continue
-            return None                                     # inaccessible or inconsistent: cannot vouch for it
+            if e.errno not in (errno.ENOENT, errno.ESRCH): return None      # inaccessible: cannot vouch for it
+            try: os.lstat(os.path.join(proc, d))                            # explicit recheck (lexists hides errors)
+            except OSError as e2:
+                if e2.errno in (errno.ENOENT, errno.ESRCH): continue        # genuinely gone
+                return None                                                 # recheck itself failed: unverifiable
+            return None                                                     # still present but unreadable: inconsistent
         if link == ns: n += 1
     return n
 

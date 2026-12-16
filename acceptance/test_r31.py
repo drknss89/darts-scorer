@@ -762,8 +762,8 @@ class Review7757760986(_FakeBrowser, unittest.TestCase):
         r = T.rec(T()); del r["pid_ns"]; self.assertEqual(P.verdict_of(r), 2)
 
 
-class Review7757913387(unittest.TestCase):
-    """pidns_remaining must fail closed: only a genuinely vanished process may be skipped."""
+class _FakeProc:
+    """Fake /proc trees for pidns_remaining (shared helpers, no tests of their own)."""
     def setUp(self):
         import tempfile
         self.dir = tempfile.mkdtemp(prefix="r31-proc-")
@@ -783,6 +783,11 @@ class Review7757913387(unittest.TestCase):
             if ("/%s/" % fail_for) in path: raise OSError(err, os.strerror(err))
             return real(path, *a, **k)
         P.os.readlink = rl; self.addCleanup(setattr, P.os, "readlink", real)
+
+
+
+class Review7757913387(_FakeProc, unittest.TestCase):
+    """pidns_remaining must fail closed: only a genuinely vanished process may be skipped."""
 
     def test_permission_error_is_unverified(self):
         root = self.proc({1: "pid:[100]", 7: "pid:[200]"}); self.with_readlink(7, errno.EACCES)
@@ -820,6 +825,37 @@ class Review7757913387(unittest.TestCase):
 
     def test_readable_control(self):
         self.assertEqual(P.pidns_remaining("pid:[200]", self.proc({1: "pid:[100]", 7: "pid:[200]"})), 1)
+
+
+class Review7758044780(_FakeProc, unittest.TestCase):
+    """The vanished-process recheck uses an explicit lstat: its own errors are not 'gone'."""
+    def recheck_error(self, err):
+        root = self.proc({7: "pid:[200]"})
+        real_rl, real_ls = P.os.readlink, P.os.lstat
+        def rl(path, *a, **k):
+            if "/7/" in path: raise OSError(errno.ENOENT, "gone?")
+            return real_rl(path, *a, **k)
+        def ls(path, *a, **k):
+            if path.endswith("/7"): raise OSError(err, os.strerror(err))
+            return real_ls(path, *a, **k)
+        P.os.readlink, P.os.lstat = rl, ls
+        try: return P.pidns_remaining("pid:[200]", root)
+        finally: P.os.readlink, P.os.lstat = real_rl, real_ls
+
+    def test_recheck_permission_error_is_unverified(self):
+        self.assertIsNone(self.recheck_error(errno.EACCES))
+
+    def test_recheck_io_error_is_unverified(self):
+        self.assertIsNone(self.recheck_error(errno.EIO))
+
+    def test_recheck_eperm_is_unverified(self):
+        self.assertIsNone(self.recheck_error(errno.EPERM))
+
+    def test_recheck_enoent_gone_is_skipped(self):
+        self.assertEqual(self.recheck_error(errno.ENOENT), 0)
+
+    def test_recheck_esrch_gone_is_skipped(self):
+        self.assertEqual(self.recheck_error(errno.ESRCH), 0)
 
 
 if __name__ == "__main__":
