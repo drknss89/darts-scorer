@@ -46,6 +46,7 @@ Owner approved 2026-12-10. Documentation only. ROADMAP.md remains authoritative 
 | GAME-03 | Preserve universally closed Cricket targets | Approved concept |
 | SPEC-04 | Leg starter indication | Approved concept |
 | SPEC-05 | Multiplayer spectator integration | Approved concept |
+| SPEC-06 | Local game spectator broadcasting (Corrections) | Proposed |
 | GAME-04 | Multiple handicap methods | Proposed |
 | GAME-05 | Checkout Survival | Deferred |
 | ONLINE-01 | Online beta graduation | Proposed |
