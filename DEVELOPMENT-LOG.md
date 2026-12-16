@@ -976,3 +976,7 @@ Owner-executed identical extracted-function harness 5 PASS / 1 FAIL, expected G5
 
 ### 2026-12-16 — G5D6 combined checkpoint passed
 Owner output confirms corrected and rollback hashes 3/3 each, four evidence sets 15/15, tested file identity and all four summaries, 24/24 checkpoint manifest at /home/rknox/darts-g5-correction-JzOySO/checkpoint-g5d6-raT9Xr. Original R5 3/3 unchanged. G5D complete, G5E expanded regression active (4/7 milestones). G5-05 unresolved, engine-queued DOM risk open. Next phase cancellation tests in isolated loopback browser. No merge/deployment/security changes; G4 hold preserved.
+
+
+### 2026-12-16 — G5E1 expanded cancellation passed
+Owner-executed Chromium loopback harness 130/130 assertions, 16 scenarios across eight timings 25–2100ms and both cancellation methods. Promise settlement 0.2–1.5ms; visibility/cleanup/idle pass at 150ms observation; zero browser errors, unhandled rejections or external requests. Harness SHA256 6a672287c8bdce9306ff4e6ed7286fa7d05b0f1191f723adbc085087cf6e9d1a. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e1-8SoQwL 5/5 hashes; original R5 3/3 unchanged. Corrected cumulative assertions 154 PASS/1 FAIL (G5-05 unresolved), not unique defects. G5E2 callback and recovery next. No merge/deployment; G4 hold preserved.
