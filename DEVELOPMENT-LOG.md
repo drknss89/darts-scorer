@@ -1068,3 +1068,7 @@ Owner log 11:34:41 -05:00 confirms prior checkpoint 116/116, deterministic evide
 
 ### 2026-12-16 — G5E6A partial preparation
 Owner log 11:37:13 confirms checkpoint 148/148, candidate and original R5 3/3, exact checkpoint identity, Node 22.22.1, Python 3.14.4, Playwright 1.65.3, Chromium 159.0.8154.6 and both reduced-motion emulations. Component and engine source extracted. Assistant extraction boundary mismatch caused ValueError; remaining integration/harness extraction not reached. E6-04 source weakness confirmed: busy=true and createElement before try, busy reset in finally; runtime reproduction pending. Preserve failed preparation log and use read-only line-range extraction recovery. No application changes or deployment.
+
+
+### 2026-12-16 — G5E6A R2 accepted
+Owner output 11:38:30 confirms original failed preparation preserved, candidate 3/3, prior E5D evidence 8/8, integration and runner extraction complete, checkpoint identity 3/3 and original R5 3/3 with dirty status preserved. G5E6A complete. E6B next: actual fxConf/fxEngine/queue and real browser engine/component reduced-motion matrix, distinguish transient blocker from persistent lock. No application changes. E6-04 runtime reproduction remains pending.
