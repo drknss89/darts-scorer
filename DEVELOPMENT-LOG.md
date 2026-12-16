@@ -1052,3 +1052,7 @@ Owner execution 14/14 scenarios, 62/62 assertions, exit 0. Actual extracted scor
 
 ### 2026-12-16 — G5E5D browser preparation
 Owner log confirms candidate/R5 3/3, deterministic evidence 4/4 and two fingerprints, browser evidence 8/8 and module identity. Reviewed exact extracted functions and prior browser fixture. Next isolated Chromium integration using real engine, actual extracted scoring/undo/queue, fixture render/persistence, controlled loading; include immediate rethrow and replacement during undo. No application changes or release authorization.
+
+
+### 2026-12-16 — G5E5D browser undo regression passed
+Owner Chromium execution 16/16 scenarios, 148/148 assertions, exit 0, zero reported browser errors/rejections/external requests. H05 identical legitimate rethrow, H15 immediate rethrow during cancellation, H16 replacement during undo all pass. Evidence g5e5d-YrUvv9 8/8; integration.mjs SHA256 504800c49689882bac5c505ef882b129556e00156fd022a324aadcdfe1ebdf2e; test.py 33d2a96fa8f3233a378340b4b9cbbec082f20d0763d549055106a84cd87932ff. Candidate and original R5 3/3 unchanged. Historical tally 770 PASS/1 original incorrect expectation across ten overlapping suites. G5-05 supports closure as test flaw subject to E5E revalidation and E5F checkpoint. Real engine/extracted functions, fixture rendering/persistence; no full gameplay or online verification. No application changes, merge or deployment. Next E5E revalidate evidence and resolution.
