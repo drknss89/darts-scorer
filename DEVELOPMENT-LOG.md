@@ -1000,3 +1000,7 @@ Owner output confirms 24/24 checkpoint, 3/3 candidate and 5/5 diagnostic fingerp
 
 ### 2026-12-16 — G5E3B isolated resolver correction applied
 Owner output confirms both exact anchors, engine and four inline script syntax checks, intended diffs, applied file comparison and rollback integrity. Candidate index SHA256 4b448210d51035e607c004a6a0b18ff3574abf9dd90c76d42e2e4b0e9f8d5bd4; engine 600ecd21df0da1acb0a037d40d6a600aad8318b8a39dcfbd2c54c78551a593d9; component unchanged e2a5a214b32e85f686fafaeaa9ac3d8f4414bfda85f450ed2f402a27d83f382a. Recovery /home/rknox/darts-g5-correction-JzOySO/rollback-g5e3b-kCJI6C. Original R5 unchanged. E3C runtime regression pending; syntax is not runtime acceptance. No merge/deployment/security changes.
+
+
+### 2026-12-16 — G5E3C DOM resolver regression passed
+Owner-executed Chromium minimal-page regression 79/79, exit 0, seven scenarios including multiple replacements, missing/detached targets, authoritative null resolver and direct preview. Zero browser errors/rejections/external requests. Evidence /home/rknox/darts-g5-correction-JzOySO/evidence/g5e3c-ucgd7a 5/5; harness SHA256 90585b36e12fd0e2ecbc33dc272ce2aafc945109089385c55511363d28475f81. Candidate 3/3, rollback 3/3, original R5 3/3 verified by owner output. G5-04 engine-level correction passes; application context integration and previous suite reruns pending. G5-05 unresolved. No merge/deployment/security changes.
