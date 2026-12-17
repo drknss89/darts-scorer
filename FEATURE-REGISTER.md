@@ -235,3 +235,8 @@ See [Statistics and report evidence inventory](STATISTICS-EVIDENCE-INVENTORY.md)
 
 ## Historical feature protection — 2026-12-17
 Owner A&P approved [HISTORICAL-FEATURE-PROTECTION.md](HISTORICAL-FEATURE-PROTECTION.md) under DOC-01/QA-01. ChatGPT (02) created 28 traceability groups at f68049f853e17143fb24ec48fcd6b37427ebacbf; recovery baseline 6697b19fab501360e6fb3a9c17016c2a82948d78; exact content readback PASS. All 49 roadmap IDs and ownership preserved. QA-01 and relevant numbered owners must reconcile historical references and record applicable exact-candidate regression; all current runtime verification pending. No new implementation, tests, merges, activation or deployment. Existing security and release holds unchanged.
+
+
+## DOC-01.6 / DOC-01.7 — Continuity reconciliation (2026-12-17)
+Owner A&P approved documentation only. [HISTORICAL-CONTINUITY.md](HISTORICAL-CONTINUITY.md) published at 4ae2067ae4feee54b49871e6c57dd351b773e251, exact readback PASS; recovery 5f5a6e0b255dd662b5a9d469002e86719453c814. Preserve all 49 IDs, ten numbered owners, HP mapping and historical records. Individual full transcripts and original approvals/evidence remain incomplete; assistant-reported results are not independent verification. December 10 G.4B.3/G.4C next and pre-R5 instructions are historical, not authority. Q5a FAIL617/618, Q5b/PR35 HOLD, legacy diagnostics HOLD, G5-FB06/LD05 deferred unresolved, security-first release BLOCKED. Preserve all security/release gates. No new tests or application/issue/PR/branch lifecycle/activation/merge/deployment changes. DOC-01.8 operational acceptance pending.
+Preserve HP01–28 and evidence mapping; historical R5 not implemented statement superseded; bots and caller voice evidence gaps pending.
