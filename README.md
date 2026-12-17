@@ -62,3 +62,6 @@ Raw evidence publication requires confidentiality review.
 [DartFusion branding concept artwork](DartFusion-Branding-Concepts-V1.png) — four original concepts; selections 03 and 04; future design reference.
 
 [Cross-environment synchronization audit](SYNCHRONIZATION-AUDIT.md) — INT-01/QA-01 preparation and procedure.
+
+## Numbered DartFusion organization — 2026-12-16
+49 registered workstreams, ten numbered conversations. See [ownership](CONVERSATION-OWNERSHIP.md), [routing](CROSS-CHAT-ROUTING.md), [ChatGPT queue](CHATGPT-TASKS.md), [Claude queue](CLAUDE-TASKS.md). Earlier counts are historical.
