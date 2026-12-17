@@ -38,3 +38,18 @@ Sources: [historical milestones](history/FEATURE-MILESTONES.md), [feature regist
 ## Acceptance and maintenance
 
 For each applicable candidate, record exact SHA, environment, source/served identity, original approval reference, test classification, actual results, evidence, reviewer, failure/disposition and recovery point. Historical passes are not current passes. QA-01 owns the regression matrix; numbered primary owners retain their existing assignments. Shared rows are coordination references only. Expand rows when evidence warrants; do not silently remove historical behavior or infer approval. Full historical commit ancestry, original conversation reconciliation, environment parity and runtime tests remain pending. Preserve Option S, P1–P6, minimum 48h transition/adoption, rollback, G.1–G.10, Q5a FAIL 617/618, Q5b/PR35 HOLD, legacy diagnostic hold and reciprocal testing. No application changes, activation, deployment or new test execution authorized by this register.
+
+
+## Historical regression evidence mapping — 2026-12-17
+DOC-01/QA-01, ChatGPT (02), owner Proceed within approved documentation scope. Recovery 4a7faa169bab37d3ac15ea3a46dda7e696b8deba. Read-only review of TESTING-REGISTER.md, RELEASE-HISTORY.md, historical milestones and protection register. Classification is preliminary evidence availability, not current test status or proof of missing functionality.
+
+| Evidence class | HP groups | Next evidence required |
+|---|---|---|
+| Historical regression (10) | 02,03,12,13,14,15,16,17,18,25 | Pin original test/candidate and rerun applicable exact release candidate after authorization |
+| Partial (8) | 01,04,08,10,11,21,22,23 | Locate explicit feature assertions, environment coverage and missing edge cases |
+| Isolated checks (2) | 06,27 | APP-02 687 isolated checks recorded; full rules matrix, browser, persistence, stats, multiplayer and independent review pending |
+| Coverage gap (2) | 05,19 | Locate bot and caller voice test evidence; if absent propose targeted tests; absence in reviewed records is not proof no tests exist |
+| HOLD (2) | 20,26 | Hardened exact candidate verification, PR35 and runner qualification, physical and served acceptance |
+| Concept/deferred/future (4) | 07,09,24,28 | Preserve requirements and existing scope; no automatic implementation or release blocker |
+
+Historical evidence: PR5 120 checkout,260 scaling,10 scoring,49 validation,20 tap checks; PR3 10 acceptance,4164 button comparisons,25 preference,38 simulated multiplayer; PR2 trigger/undo/layout/theme checks; PR4 7 acceptance,60 previews,47 settings and home30/31 expected miss; PR12 historical owner Tab S4 acceptance; PR21–23 retention regression and three branch merges; R4/R5 historical graphical assertions include corrected failures and repeated executions, not unique cases; G4 legacy emulator evidence not hardened acceptance; PR29–31 served/cache history includes failed sw.js verification and later reported correction. No new tests executed. All 28 current exact-candidate acceptance statuses PENDING or HOLD/not applicable until scoped. QA-01 owns detailed regression planning; 03/05 to locate HP05/19 evidence, 08/09 preserve Q5a FAIL617/618, Q5b/PR35 HOLD, legacy diagnostic hold and all release gates. No new approvals or changes to application/deployment.
