@@ -1241,3 +1241,7 @@ Owner execution 13:33:48: checkpoint 542/542, D1 4/4, D2 12/12, app 11/11, candi
 
 ### 2026-12-17 — 07.05 statistics evidence inventory
 Owner approved documentation-only publication. Three recovered raw artifacts match recorded SHA-256 fingerprints; original comparison screenshots unavailable. [Sanitized inventory](STATISTICS-EVIDENCE-INVENTORY.md) preserves 55 requirements, 12 evidence entries and 10 historical concerns. Private originals and fingerprints excluded. No statistical audit, runtime tests, application/security changes or deployment. STAT-01/REPORT-01 remain deferred; STAT-02 planning and FUT-03 proposed unchanged.
+
+
+## DOC-01/QA-01 — Historical feature protection (2026-12-17)
+Owner A&P; [register](HISTORICAL-FEATURE-PROTECTION.md) published at f68049f853e17143fb24ec48fcd6b37427ebacbf, exact readback PASS. Recovery baseline 6697b19fab501360e6fb3a9c17016c2a82948d78. 28 traceability groups, no new roadmap IDs. ChatGPT coordinates historical traceability; Claude independently reviews applicable candidate regressions. QA-01 records actual exact-candidate evidence; current runtime checks PENDING. No application changes or new test/deployment authority; preserve all holds.
