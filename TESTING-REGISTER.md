@@ -550,3 +550,7 @@ Owner requested ongoing GitHub documentation. Local graphical base reported 3185
 
 ## Historical feature protection — 2026-12-17
 Owner A&P approved [HISTORICAL-FEATURE-PROTECTION.md](HISTORICAL-FEATURE-PROTECTION.md) under DOC-01/QA-01. ChatGPT (02) created 28 traceability groups at f68049f853e17143fb24ec48fcd6b37427ebacbf; recovery baseline 6697b19fab501360e6fb3a9c17016c2a82948d78; exact content readback PASS. All 49 roadmap IDs and ownership preserved. QA-01 and relevant numbered owners must reconcile historical references and record applicable exact-candidate regression; all current runtime verification pending. No new implementation, tests, merges, activation or deployment. Existing security and release holds unchanged.
+
+
+## HP-01–28 evidence mapping — 2026-12-17
+See [historical regression evidence mapping](HISTORICAL-FEATURE-PROTECTION.md). DOC-01/QA-01 preliminary review: 10 historical regression groups, 8 partial, 2 isolated, 2 coverage gaps (HP05 bots, HP19 caller voice), 2 HOLD, 4 concept/deferred/future. No current acceptance established. QA-01 detailed planning pending; no new execution or approval. Recovery 4a7faa169bab37d3ac15ea3a46dda7e696b8deba.
