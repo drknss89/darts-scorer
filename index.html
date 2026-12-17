@@ -4768,7 +4768,7 @@ app.addEventListener("click", e=>{
 });
 app.addEventListener("input", e=>{
   const t = e.target, d = t.dataset;
-  if(screen==="instructions" && d.instructionSearch!==undefined){ instructionQuery=t.value; if(instructionGame && !CATS.some(c=>c[2].includes(instructionGame)&&instructionMatches(instructionGame,c))){ instructionGame=""; app.querySelector(".instruction-article")?.remove(); app.querySelector(".instruction-layout")?.classList.remove("has-article"); } const results=document.getElementById("instruction-results"); if(results) results.innerHTML=instructionResults(); return; }
+  if(screen==="instructions" && d.instructionSearch!==undefined){ instructionQuery=t.value; if(instructionGame && !CATS.some(c=>c[2].includes(instructionGame)&&instructionMatches(instructionGame,c))){ instructionGame=""; app.querySelector(".instruction-article")?.remove(); app.querySelector(".instruction-layout")?.classList.remove("has-article"); const back=app.querySelector('.instruction-library > [data-act="instructionBack"]'); if(back){ back.dataset.act="instructionExit"; back.textContent=instructionFrom==="setup"?"‹ Setup":"‹ Home"; } } const results=document.getElementById("instruction-results"); if(results) results.innerHTML=instructionResults(); return; }
   if(d.botlvl){ settings.bot = settings.botLast = +t.value; save();
     const v = document.getElementById("botv"), n = document.getElementById("botn"); if(v) v.textContent = t.value; if(n) n.textContent = botLevelName(+t.value);
     return; }
