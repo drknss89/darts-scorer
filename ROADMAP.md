@@ -493,3 +493,8 @@ Owner approved documentation-only publication. [BRANCH-REGISTER.md](BRANCH-REGIS
 
 ## HP-01–28 evidence mapping — 2026-12-17
 See [historical regression evidence mapping](HISTORICAL-FEATURE-PROTECTION.md). DOC-01/QA-01 preliminary review: 10 historical regression groups, 8 partial, 2 isolated, 2 coverage gaps (HP05 bots, HP19 caller voice), 2 HOLD, 4 concept/deferred/future. No current acceptance established. QA-01 detailed planning pending; no new execution or approval. Recovery 4a7faa169bab37d3ac15ea3a46dda7e696b8deba.
+
+
+## DOC-01.6 / DOC-01.7 — Continuity reconciliation (2026-12-17)
+Owner A&P approved documentation only. [HISTORICAL-CONTINUITY.md](HISTORICAL-CONTINUITY.md) published at 4ae2067ae4feee54b49871e6c57dd351b773e251, exact readback PASS; recovery 5f5a6e0b255dd662b5a9d469002e86719453c814. Preserve all 49 IDs, ten numbered owners, HP mapping and historical records. Individual full transcripts and original approvals/evidence remain incomplete; assistant-reported results are not independent verification. December 10 G.4B.3/G.4C next and pre-R5 instructions are historical, not authority. Q5a FAIL617/618, Q5b/PR35 HOLD, legacy diagnostics HOLD, G5-FB06/LD05 deferred unresolved, security-first release BLOCKED. Preserve all security/release gates. No new tests or application/issue/PR/branch lifecycle/activation/merge/deployment changes. DOC-01.8 operational acceptance pending.
+DOC-01.3–05 complete; continuity gaps explicitly tracked; no roadmap status promotion or new IDs.
