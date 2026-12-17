@@ -65,3 +65,7 @@ Raw evidence publication requires confidentiality review.
 
 ## Numbered DartFusion organization — 2026-12-16
 49 registered workstreams, ten numbered conversations. See [ownership](CONVERSATION-OWNERSHIP.md), [routing](CROSS-CHAT-ROUTING.md), [ChatGPT queue](CHATGPT-TASKS.md), [Claude queue](CLAUDE-TASKS.md). Earlier counts are historical.
+
+## Statistics and reports evidence
+
+- [Statistics and report evidence inventory](STATISTICS-EVIDENCE-INVENTORY.md) — STAT-01/02, REPORT-01, FUT-03; sanitized historical requirements and evidence status.

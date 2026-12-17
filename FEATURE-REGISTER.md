@@ -213,3 +213,7 @@ It does not supersede owner approvals or dependencies.
 - **"Player lineup retention V4 — Three application branch merges":** the same reviewed patch was merged into STAGING (#21, titled V2), LIVE (#22) and SECURITY (#23). The changed lines are byte-identical.
 - **Scoreboard alignment and automatic scrolling** is in LIVE and STAGING/GFX but **not in SECURITY**. It must be ported before any SECURITY-based release.
 - **Security V1 owner decisions of 2026-12-03** (including "security-only release before graphics" and the ≥48 h transition) are now recorded in DECISION-LOG.md.
+
+## 2026-12-17 — Statistics and report evidence preservation
+
+See [Statistics and report evidence inventory](STATISTICS-EVIDENCE-INVENTORY.md) for 55 proposed traceability requirements, 12 evidence entries and 10 preserved concerns. Existing approvals unchanged: STAT-01/REPORT-01 deferred until security, STAT-02 approved planning, FUT-03 proposed.
