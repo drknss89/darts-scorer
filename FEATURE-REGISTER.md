@@ -231,3 +231,7 @@ It does not supersede owner approvals or dependencies.
 ## 2026-12-17 — Statistics and report evidence preservation
 
 See [Statistics and report evidence inventory](STATISTICS-EVIDENCE-INVENTORY.md) for 55 proposed traceability requirements, 12 evidence entries and 10 preserved concerns. Existing approvals unchanged: STAT-01/REPORT-01 deferred until security, STAT-02 approved planning, FUT-03 proposed.
+
+
+## Historical feature protection — 2026-12-17
+Owner A&P approved [HISTORICAL-FEATURE-PROTECTION.md](HISTORICAL-FEATURE-PROTECTION.md) under DOC-01/QA-01. ChatGPT (02) created 28 traceability groups at f68049f853e17143fb24ec48fcd6b37427ebacbf; recovery baseline 6697b19fab501360e6fb3a9c17016c2a82948d78; exact content readback PASS. All 49 roadmap IDs and ownership preserved. QA-01 and relevant numbered owners must reconcile historical references and record applicable exact-candidate regression; all current runtime verification pending. No new implementation, tests, merges, activation or deployment. Existing security and release holds unchanged.
