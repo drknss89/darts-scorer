@@ -48,3 +48,7 @@ Owner approval at approximately 01:12 EST: apply exact proposed assignments to t
 - #27: area: 01 general updates; documentation; owner: shared; priority: high
 - #33: area: 03 gameplay; area: 06 online & spectators; area: 08 security; env: security; gate: independent review; gate: physical testing; gate: regression required; owner: shared; priority: high; status: in progress
 - #35: area: 06 online & spectators; area: 08 security; area: 09 testing & releases; env: security; gate: do not deploy; gate: do not merge; gate: independent review; gate: physical testing; gate: regression required; gate: release blocker; owner: Claude; priority: critical; status: on hold
+
+
+## DOC-01/QA-01 — Historical feature protection (2026-12-17)
+Owner A&P; [register](HISTORICAL-FEATURE-PROTECTION.md) published at f68049f853e17143fb24ec48fcd6b37427ebacbf, exact readback PASS. Recovery baseline 6697b19fab501360e6fb3a9c17016c2a82948d78. 28 traceability groups, no new roadmap IDs. ChatGPT coordinates historical traceability; Claude independently reviews applicable candidate regressions. QA-01 records actual exact-candidate evidence; current runtime checks PENDING. No application changes or new test/deployment authority; preserve all holds.
