@@ -419,3 +419,7 @@ Owner A&P approved [HISTORICAL-FEATURE-PROTECTION.md](HISTORICAL-FEATURE-PROTECT
 
 ## DOC-01.5 — Branch register (2026-12-17)
 Owner approved documentation-only publication. [BRANCH-REGISTER.md](BRANCH-REGISTER.md) published at bab913d3bbb411212524da66fd30bfb43468319b; exact readback PASS. 70 branches, full SHAs, six reported protected, eight categories; all retained. Recovery baseline 27bbe23886dd46236a15daf4166dc1ec59306336; concurrent historical feature protection records preserved. Prior ancestry and pending functional supersession/protection reviews recorded. No branch lifecycle/protection, issue/PR, application, merge or deployment changes. Existing holds unchanged. Next DOC-01.6 historical continuity reconciliation; no retirement authority.
+
+
+## HP-01–28 evidence mapping — 2026-12-17
+See [historical regression evidence mapping](HISTORICAL-FEATURE-PROTECTION.md). DOC-01/QA-01 preliminary review: 10 historical regression groups, 8 partial, 2 isolated, 2 coverage gaps (HP05 bots, HP19 caller voice), 2 HOLD, 4 concept/deferred/future. No current acceptance established. QA-01 detailed planning pending; no new execution or approval. Recovery 4a7faa169bab37d3ac15ea3a46dda7e696b8deba.
