@@ -140,3 +140,8 @@ Preserve lineup as standard behavior, including owner exclusion, order and untra
 
 ### Premium proposal handoff
 Play Store & App Management owns [PREMIUM-PROPOSAL.md](PREMIUM-PROPOSAL.md) under REL-04/FUT-04; consult Security, Gameplay, Statistics & Game Reports, Graphics/UI and Testing before implementation. No ownership/status changes.
+
+
+## DOC-01.6 / DOC-01.7 — Continuity reconciliation (2026-12-17)
+Owner A&P approved documentation only. [HISTORICAL-CONTINUITY.md](HISTORICAL-CONTINUITY.md) published at 4ae2067ae4feee54b49871e6c57dd351b773e251, exact readback PASS; recovery 5f5a6e0b255dd662b5a9d469002e86719453c814. Preserve all 49 IDs, ten numbered owners, HP mapping and historical records. Individual full transcripts and original approvals/evidence remain incomplete; assistant-reported results are not independent verification. December 10 G.4B.3/G.4C next and pre-R5 instructions are historical, not authority. Q5a FAIL617/618, Q5b/PR35 HOLD, legacy diagnostics HOLD, G5-FB06/LD05 deferred unresolved, security-first release BLOCKED. Preserve all security/release gates. No new tests or application/issue/PR/branch lifecycle/activation/merge/deployment changes. DOC-01.8 operational acceptance pending.
+Primary assignments unchanged; historical cross-category entries are supporting only. Owner setup confirmation is not full transcript verification.
