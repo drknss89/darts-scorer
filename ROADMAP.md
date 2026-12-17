@@ -376,3 +376,8 @@ Prepared [APP-02-GAME-INSTRUCTIONS.md](APP-02-GAME-INSTRUCTIONS.md), 21 articles
 ### APP-02.5 interface design — 2026-12-16
 
 [Interface design proposal](APP-02-INTERFACE-DESIGN.md) prepared and published; commit 130b4274bc98f5880922490fc7348f9582aed591. Covers home clubhouse tile, searchable 21-entry library, responsive articles, direct gameplay help including Killer separate header, origin-aware return, theme/accessibility and regression gates. Design awaiting owner acceptance; APP-02.5 not yet accepted, APP-02.6 not started. No application code or deployment changes. Exact layout fit and unpublished graphical candidate reconciliation pending.
+
+
+### APP-02.6 preflight — 2026-12-16
+
+Owner approved APP-02.5 and isolated implementation, explicitly no merge or deployment to LIVE/STAGING/SECURITY. Refreshed heads: main ddf4f8f25136ffce5a8b5922bf92cb500cdb2766; staging 1bd6f72c7d6f4d5d6d94593795687ba270602079; security 204f2f295c541596930346ac2e1341ba4300b55b; graphical 3185ee16a3dd5b40b8fa81034e341ed6427eb55a. Main workflow directory contains three manually dispatched QA/emulator workflows; inspected trigger headers and deployment command patterns. Pages configuration GET rejected by connector allowlist; historical docs identify LIVE Pages but not fresh publishing configuration. Hold branch creation/application writes until publishing source confirmed; proposed baseline main exact SHA above, not yet selected finally; unpublished graphical candidate must remain untouched. No workflow dispatch, merge or deployment. APP-02.5 accepted; APP-02.6 preflight in progress. Owner may provide Settings > Pages source/branch screenshot (read only). Preserve security-first and reciprocal testing gates.
