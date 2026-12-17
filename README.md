@@ -69,3 +69,7 @@ Raw evidence publication requires confidentiality review.
 ## Statistics and reports evidence
 
 - [Statistics and report evidence inventory](STATISTICS-EVIDENCE-INVENTORY.md) — STAT-01/02, REPORT-01, FUT-03; sanitized historical requirements and evidence status.
+
+
+## DOC-01.5 — Branch register (2026-12-17)
+Owner approved documentation-only publication. [BRANCH-REGISTER.md](BRANCH-REGISTER.md) published at bab913d3bbb411212524da66fd30bfb43468319b; exact readback PASS. 70 branches, full SHAs, six reported protected, eight categories; all retained. Recovery baseline 27bbe23886dd46236a15daf4166dc1ec59306336; concurrent historical feature protection records preserved. Prior ancestry and pending functional supersession/protection reviews recorded. No branch lifecycle/protection, issue/PR, application, merge or deployment changes. Existing holds unchanged. Next DOC-01.6 historical continuity reconciliation; no retirement authority.
