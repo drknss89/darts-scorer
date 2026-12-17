@@ -70,3 +70,7 @@ Owner explicitly approved reciprocal testing: Claude independently reviews ChatG
 
 ## Organizational migration checkpoint — 2026-12-16
 49 primary IDs, ten numbered conversations; earlier counts and environment checkpoints above are historical. Start with CONVERSATION-OWNERSHIP.md and CROSS-CHAT-ROUTING.md plus CHATGPT-TASKS.md and CLAUDE-TASKS.md. APP-02 active per latest ROADMAP.md; Catch 40 isolated correction recorded, full acceptance pending. Issue #27 latest reviewed checkpoint rev6e, Q5a FAIL, Q5b/PR35 HOLD; fresh exact-SHA approval required for any new hosted probe. Legacy diagnostics remain paused. No current served environment verification claimed. Reconcile newer evidence before work. No deployment authority.
+
+
+## DOC-01/QA-01 — Historical feature protection (2026-12-17)
+Owner A&P; [register](HISTORICAL-FEATURE-PROTECTION.md) published at f68049f853e17143fb24ec48fcd6b37427ebacbf, exact readback PASS. Recovery baseline 6697b19fab501360e6fb3a9c17016c2a82948d78. 28 traceability groups, no new roadmap IDs. ChatGPT coordinates historical traceability; Claude independently reviews applicable candidate regressions. QA-01 records actual exact-candidate evidence; current runtime checks PENDING. No application changes or new test/deployment authority; preserve all holds.
