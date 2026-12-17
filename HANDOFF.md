@@ -415,3 +415,7 @@ Owner approval at approximately 01:12 EST: apply exact proposed assignments to t
 
 ## Historical feature protection — 2026-12-17
 Owner A&P approved [HISTORICAL-FEATURE-PROTECTION.md](HISTORICAL-FEATURE-PROTECTION.md) under DOC-01/QA-01. ChatGPT (02) created 28 traceability groups at f68049f853e17143fb24ec48fcd6b37427ebacbf; recovery baseline 6697b19fab501360e6fb3a9c17016c2a82948d78; exact content readback PASS. All 49 roadmap IDs and ownership preserved. QA-01 and relevant numbered owners must reconcile historical references and record applicable exact-candidate regression; all current runtime verification pending. No new implementation, tests, merges, activation or deployment. Existing security and release holds unchanged.
+
+
+## DOC-01.5 — Branch register (2026-12-17)
+Owner approved documentation-only publication. [BRANCH-REGISTER.md](BRANCH-REGISTER.md) published at bab913d3bbb411212524da66fd30bfb43468319b; exact readback PASS. 70 branches, full SHAs, six reported protected, eight categories; all retained. Recovery baseline 27bbe23886dd46236a15daf4166dc1ec59306336; concurrent historical feature protection records preserved. Prior ancestry and pending functional supersession/protection reviews recorded. No branch lifecycle/protection, issue/PR, application, merge or deployment changes. Existing holds unchanged. Next DOC-01.6 historical continuity reconciliation; no retirement authority.
