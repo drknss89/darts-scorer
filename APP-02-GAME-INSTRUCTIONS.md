@@ -298,9 +298,9 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Setup:** Fixed 40 targets; six darts per target.
 
-**How to play and score:** Double out in up to two visits. Move to next number after success or exhaustion. Finish in one or two darts: 3 points; three: 2; four to six: 1; failure: 0. Bust below zero or leaving one consumes visit and preserves remainder.
+**How to play and score:** Double out in up to two visits. Move to next number after success or exhaustion. Finish in one or two darts: 3 points; three: 2 (except 99, which earns 3); four to six: 1; failure: 0. Bust below zero or leaving one consumes visit and preserves remainder.
 
-**Example:** 61 via T15+D8 in two darts earns 3; a five-dart finish earns 1.
+**Example:** 61 via T15+D8 in two darts earns 3; 99 via T19+S10+D16 in three darts earns 3; a five-dart finish earns 1.
 
 **Winning:** Highest points after 40 targets wins; maximum 120; equal best totals tie.
 
@@ -308,4 +308,4 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 ## Review gates
 
-Confirm exact control labels and availability on all branches and unpublished candidate; test examples and modal return, pending entries, undo, online/spectator, bot/camera, responsive layouts and accessibility. No scoring changes authorized. Claude independent review and owner acceptance required before controlled integration. The 121 attempt-limit finding was withdrawn; no new limit is proposed. JDC maximum calculation: 6 × sum(10–15 and 15–20) + 12 × 100 + 20 × 50 + 100 = 3380. Catch 40 one-dart award is helper behavior, not a claim that targets 61–100 can be finished in one dart.
+Confirm exact control labels and availability on all branches and unpublished candidate; test examples and modal return, pending entries, undo, online/spectator, bot/camera, responsive layouts and accessibility. Only the owner-approved Catch 40 three-dart 99 exception is authorized; other scoring changes require separate approval. Claude independent review and owner acceptance required before controlled integration. The 121 attempt-limit finding was withdrawn; no new limit is proposed. JDC maximum calculation: 6 × sum(10–15 and 15–20) + 12 × 100 + 20 × 50 + 100 = 3380. Catch 40 one-dart award is helper behavior, not a claim that targets 61–100 can be finished in one dart.
