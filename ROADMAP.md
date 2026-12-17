@@ -441,3 +441,6 @@ Owner A&P: correct 99 in three darts, preserve historical results, test in isola
 ### APP-02.7 Catch 40 checkout-entry regression increment
 
 Instruction draft synchronized at 0526d2f4fddf598e14c46ff8eff3a33b6229bc43, exact readback PASS. Candidate 951e37a unchanged. Executed actual extracted checkout/oneDart/coVisit/coFinish/coAttemptEnd and actual score constants with synthetic Catch 40 state; UI, persistence, snapshots and coNext stubbed. Seven cases PASS: 99 direct three darts awards 3; 59 then D20 awards 1 in four; overscore bust then 99 awards 1 in six; leave-one bust then 99 awards 1 in six; two overscore busts award zero; 61 and 100 two-dart finishes award 3. Total isolated Catch 40 checks 687/687 (not full gameplay). No application changes or deployments. Remaining multiplayer, persistence, stats and browser verification; other game matrix pending. No owner intervention needed.
+
+## Organizational migration — 2026-12-16
+Owner approved ten numbered conversations and 49 unique primary assignments (48 baseline plus SPEC-06). CONVERSATION-OWNERSHIP.md supersedes earlier primary category names, including SPEC-06 now owned by 06 — Online & Spectators with Gameplay, Graphics/UI, Security and Testing support. See CROSS-CHAT-ROUTING.md, CHATGPT-TASKS.md and CLAUDE-TASKS.md. No status, scope, security or release gate changed by reassignment.
