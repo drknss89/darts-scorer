@@ -371,3 +371,8 @@ Navigation: setup rules uses settings; gameplay rules uses active match.game and
 ### APP-02.4 content preparation — 2026-12-16
 
 Prepared [APP-02-GAME-INSTRUCTIONS.md](APP-02-GAME-INSTRUCTIONS.md), 21 articles in existing four categories, each with objective, setup, play/scoring, example, winning and app controls. Content commit 5c679d5fe80ecbfc4243a202034daa27afeab589; blob ac13ea8fd30c7de9b04cae1aca5aaef1c2052828; exact read-back PASS. Includes ladder skipping/banker, Catch 40 points, JDC bonus in both sections, Bob's 27 elimination fallback, ATC bull variants, X01 aggregate entry limits and Halve-It zero/parity. Examples manually derived, not runtime-tested; exact control labels/availability and unpublished candidate parity remain verification gates. APP-02.4 draft preparation complete, content under review; APP-02.5 design acceptance next. No application code, security or deployment changes. Claude independent review remains mandatory before integration.
+
+
+### APP-02.5 interface design — 2026-12-16
+
+[Interface design proposal](APP-02-INTERFACE-DESIGN.md) prepared and published; commit 130b4274bc98f5880922490fc7348f9582aed591. Covers home clubhouse tile, searchable 21-entry library, responsive articles, direct gameplay help including Killer separate header, origin-aware return, theme/accessibility and regression gates. Design awaiting owner acceptance; APP-02.5 not yet accepted, APP-02.6 not started. No application code or deployment changes. Exact layout fit and unpublished graphical candidate reconciliation pending.
