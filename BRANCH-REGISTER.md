@@ -1,0 +1,82 @@
+# Branch register — DOC-01.5
+
+2026-12-17 snapshot, drknss89/darts-scorer, connected drknss89. Owner approved register and six management updates only. Recovery baseline 27bbe23886dd46236a15daf4166dc1ec59306336; concurrent historical feature protection changes preserved (see [HISTORICAL-FEATURE-PROTECTION.md](HISTORICAL-FEATURE-PROTECTION.md)). Two prior publication preflights stopped without writes due to concurrent updates. 70 branches: environment 7, documentation 1, recovery 10, application 17, security 8, infrastructure 9, QA 17, capability 1. Six reported protected; effective rulesets not verified. Routing numbers are proposed stewardship, not changes to CONVERSATION-OWNERSHIP.md. All branches retained. No retirement authority.
+
+| Branch | Full SHA | Protected flag | Category | Routing | Retention |
+|---|---|---|---|---|---|
+| animation-danger-heart | bd782d0a367af19ab43b1aeec08e8957e0488c06 | No | Application | 05 | Retain; applicable gates |
+| animation-v2 | fc7f226fd24a44fa2c1411d8cd2a535e7e3e4500 | No | Application | 05 | Retain; applicable gates |
+| backup/animation-v1 | b49028b1993580f146f989fc0649bdafe0a33b79 | No | Recovery | 01 | Preserve recovery |
+| backup/pre-beta-labels-polish | 7cbda59f06d1936fbe3d9be1108751d3c1330eb1 | No | Recovery | 01 | Preserve recovery |
+| backup/pre-danger-heart | bf13200c0f4f7b38b844104160df33a2343000e9 | No | Recovery | 01 | Preserve recovery |
+| backup/pre-keypad-redesign | c2800bd27a0a588d6244c35a2731cb576d49bc5d | No | Recovery | 01 | Preserve recovery |
+| backup/pre-retention-v4-production-20261209 | 17943c79166289b8d3bad39ec0be99b4abd87632 | No | Recovery | 01 | Preserve recovery |
+| backup/pre-retention-v4-security-20261209 | e034d14d018d59546967451f1174e14528f357d8 | No | Recovery | 01 | Preserve recovery |
+| backup/pre-scoreboard-alignment | 0d1af8fba742a8570eb70720f9afa1561f9f68aa | No | Recovery | 01 | Preserve recovery |
+| backup/pre-tap-to-set | 7cc4a4c297c99ce7158366e22705d92443feb128 | No | Recovery | 01 | Preserve recovery |
+| backup/pre-ui-redesign | 0bcfa8cc9f1744fdfa8da57a6e95b17827c309b4 | No | Recovery | 01 | Preserve recovery |
+| backup/professional-gameplay-ui-v1 | 6e86664a72a3278c9a600136d54b6cd17b3fc7f0 | No | Recovery | 01 | Preserve recovery |
+| beta-labels-polish | 82bde9d0dadad914af5d9d9836f48a944c441274 | No | Application | 04 | Retain; applicable gates |
+| c1/emulator-ci-r30 | e83fc9bf57023f9d358a84f5969c9cc52e008b90 | No | Infrastructure | 08 | Retain; applicable gates |
+| development | 17943c79166289b8d3bad39ec0be99b4abd87632 | No | Environment | 09 | Retain; applicable gates |
+| docs/project-management | 27bbe23886dd46236a15daf4166dc1ec59306336 | No | Documentation | 01 | Permanent; docs only |
+| evidence/issue-10-ruleset-trial | 66c79a20700cf0496e040108da381203fa467fee | No | QA | 09 | Retain; applicable gates |
+| evidence/small-screen-gameplay-v1 | 16490429c4352d1f000eee72f36b3c8119bd2749 | No | QA | 09 | Retain; applicable gates |
+| feature/app-02-game-instructions | 951e37a7b03403d58887bc6e6d93a54bbdab41ae | No | Application | 03 | Retain; applicable gates |
+| feature/retain-player-lineup-app-staging-v2 | 7b3da02ccb3243fe0cc18842f01629be1498c050 | No | Application | 03 | Retain; applicable gates |
+| feature/retain-player-lineup-production-v4 | 144da69e4a2c0505c6a5dd444b1eb462659a14b7 | No | Application | 03 | Retain; applicable gates |
+| feature/retain-player-lineup-security-v4 | 47e4968b2ab24e62c0d6a3333acfb53385db0812 | No | Application | 08 | Retain; applicable gates |
+| feature/retain-player-lineup-staging-v1 | d060a0f53b8cf46b6d59957603e685a6a9443641 | No | Application | 03 | Retain; applicable gates |
+| feature/retain-player-lineup-v1 | f4d13aee8e2f5956abe8eb0820f2587de8565895 | No | Application | 03 | Retain; applicable gates |
+| feature/security-banner-v1 | 0922b6c910b00b6bd8ec2a4149c91a4930237e5d | No | Application | 08 | Retain; applicable gates |
+| feature/small-screen-gameplay-v1 | 3185ee16a3dd5b40b8fa81034e341ed6427eb55a | No | Application | 04 | Retain; applicable gates |
+| infra/i4-review | 95123c83ec93960ba5b00b66e8935ccfc94ca2ba | No | Infrastructure | 08 | Retain; applicable gates |
+| infra/i4-rules-lock | d47f54fe145fa6d680b2fec6592db81e73eb5e62 | No | Infrastructure | 08 | Retain; applicable gates |
+| infra/qa-runner-design | 880580f29fcedbba293dbdc01ecd1371a503b9ce | No | Infrastructure | 08 | Retain; applicable gates |
+| infra/qa-runner-r2 | b5f92918beab186b27648e1c48a59b220d9574f5 | No | Infrastructure | 08 | Retain; applicable gates |
+| infra/qa-runner-r3-design | 7d940a06d44bf520b9e1869ffef87e27f170990c | No | Infrastructure | 08 | Retain; applicable gates |
+| infra/qa-runner-r3 | 3257671bab9213e74073cbbbd5228129685aa7b1 | No | Infrastructure | 08 | Retain; applicable gates |
+| infra/qa-runner-r3.1-design | c625b1f86aa78f756116cc11f2f1f861195269fb | No | Infrastructure | 08 | Retain; applicable gates |
+| keypad-redesign | 416672c17cc0cefc45e210d2aae3c6ccdb7e5e4e | No | Application | 04 | Retain; applicable gates |
+| main | ddf4f8f25136ffce5a8b5922bf92cb500cdb2766 | Yes | Environment | 09 | Retain; applicable gates |
+| professional-gameplay-ui | 16e8f754b9bee5ad15f3c7602e5f8bd3d2122906 | No | Application | 04 | Retain; applicable gates |
+| proposal/infra-automation | 58ab2098e315d78f142003cc1b6e24503c5ecc97 | No | Infrastructure | 08 | Retain; applicable gates |
+| qa/acceptance/pr40-phase2 | 209fccd1e092cf5ff89c98dc6d1dac334bfd9cf6 | No | QA | 09 | Retain; applicable gates |
+| qa/acceptance/pr40 | 238d7ed6462ca81efac7c8cd4130439888705bbf | No | QA | 09 | Retain; applicable gates |
+| qa/acceptance/pr41-integration | 5036533fce65a8feb62ad675a0f530e02e3610d0 | No | QA | 09 | Retain; applicable gates |
+| qa/acceptance/r31-probe | 8b752d224457eb69710197c48334963c16db062e | No | QA | 09 | Retain; applicable gates |
+| qa/evidence/pr40-phase1 | 13b78c68e1e15c5b408cd5db8bc830e6cd3eb136 | No | QA | 09 | Retain; applicable gates |
+| qa/negative/q1a-refusal | f60d6c8e099de21014225faa2c7f252b85e333e8 | No | QA | 09 | Retain; applicable gates |
+| qa/reviewer/post40 | 1737644711f7b141c6ec519c66269897ba3f4a30 | No | QA | 09 | Retain; applicable gates |
+| qa/reviewer/q1-refusal | 4ffe94bb8fd23fb37ab718a35b82bde05c983ed5 | No | QA | 09 | Retain; applicable gates |
+| qa/reviewer/q3-synthetic | 0962759635288ab82c738712c4bb7eac470da5b3 | No | QA | 09 | Retain; applicable gates |
+| qa/reviewer/q5 | 14200856e870516da4b9ec37cec9bd5fdfc2d045 | No | QA | 09 | Retain; applicable gates |
+| qa/reviewer/r3-q5 | 183f3ec5a8528e3f098ab1b0ead6a09034ae3901 | No | QA | 09 | Retain; applicable gates |
+| qa/reviewer/r3-qual | 44fb83bc58d5e50dc1a5aaab8a557b876efa6f93 | No | QA | 09 | Retain; applicable gates |
+| qa/reviewer/r3-regress | c97b619ed84c083675a3d592221605be9379192b | No | QA | 09 | Retain; applicable gates |
+| qa-evidence | 2ced1baba0229d1afaf1d54e5f170e58f5ae5c29 | No | QA | 09 | Retain; applicable gates |
+| remaining-score-entry | d3ed7f156f9cd91651f39f27ff2f3e2356b97d04 | No | Application | 03 | Retain; applicable gates |
+| scoreboard-alignment | 13098993a81973b34eeaee2ec5c951be911134a7 | No | Application | 04 | Retain; applicable gates |
+| scoreboard-alignment-production | 510f392a88ba851e6ea2a1d245a3e1d947a5a0ee | No | Application | 04 | Retain; applicable gates |
+| security/combined-candidate-v1 | a48d65475bc558e6e3f5d91cd2704ea1756bcead | No | Security | 08 | Retain; applicable gates |
+| security/feature-parity-v1 | 4066b031caeb069c1a42217bb831d665a5d61d10 | No | Security | 08 | Retain; applicable gates |
+| security/online-presence-forfeit | e0643d7b972de6dcfb18fbe1ca61e991a3d6736a | No | Security | 08 | Retain; applicable gates |
+| security/online-undo-button | 366ddf2a7071307ee83885d0c5c09a05d78c2af3 | No | Security | 08 | Retain; applicable gates |
+| security/resume-online-card | 80e2741fd6a4052146b7a704810d7a5ccbae1902 | No | Security | 08 | Retain; applicable gates |
+| security/sec04-error-handling | f3b4639f6acc0c5f8f12a6dd8947c86c9dea9ef9 | No | Security | 08 | Retain; applicable gates |
+| security/sec-app-identity | 0bc435fd9995199cf34ac222c4305e11aa82db7b | No | Security | 08 | Retain; applicable gates |
+| security/sec-verify-retry | 721dc699967505833f25b2eeda3936658e9b8773 | No | Security | 08 | Retain; applicable gates |
+| security-hardening-v1 | 204f2f295c541596930346ac2e1341ba4300b55b | Yes | Environment | 08 | Retain; applicable gates |
+| staging/professional-v2 | f18edd496a745c0f35bd238299ad5796e63aa2ac | Yes | Environment | 09 | Retain; applicable gates |
+| staging/scoreboard-alignment | 1bd6f72c7d6f4d5d6d94593795687ba270602079 | Yes | Environment | 09 | Retain; applicable gates |
+| staging/sec-style-icons | ebd2c62587378ccdf29976e0796b3397d661b954 | Yes | Environment | 08 | Retain; applicable gates |
+| staging/security-hardening-v1 | d28dc1ab7bd3125c4bde62faf34a0a79bf6c467c | Yes | Environment | 08 | Retain; applicable gates |
+| test/chatgpt-capability-verification | 9782c48709ad96229bbaea4b00fbe0798e516f85 | No | Capability | 01 | Never merge/deploy |
+| test/sec-wif-negative | 510e725eb8fbd08a918e19a1f0f8138aa9561ca5 | No | QA | 08 | Retain; applicable gates |
+| ui-redesign | bb0b60abec04a57ae687a9f3281b60ae821ebdee | No | Application | 04 | Retain; applicable gates |
+
+## Prior verified ancestry (ahead/behind)
+main: animation-danger-heart 0/58, animation-v2 1/76, beta-labels-polish 0/46, keypad-redesign 0/51, professional-gameplay-ui 3/38, remaining-score-entry 0/40, scoreboard-alignment-production 0/37, ui-redesign 0/63, development 0/31, feature/app-02-game-instructions 6/0, feature/retain-player-lineup-production-v4 0/29. security-hardening-v1: security/combined-candidate-v1 0/16, security/feature-parity-v1 0/26, security/online-presence-forfeit 0/1, security/online-undo-button 0/10, security/resume-online-card 5/0, security/sec04-error-handling 0/22, security/sec-app-identity 0/14, security/sec-verify-retry 0/12, feature/security-banner-v1 0/25, feature/retain-player-lineup-security-v4 0/31. staging/scoreboard-alignment: scoreboard-alignment 0/15, feature/small-screen-gameplay-v1 4/2, feature/retain-player-lineup-app-staging-v2 0/3. staging/professional-v2: professional-gameplay-ui 0/2. development: feature/retain-player-lineup-v1 2/0. staging/security-hardening-v1: feature/retain-player-lineup-staging-v1 4/0. Historical comparisons not rerun during publication; ancestry is not functional equivalence or deployment.
+
+## Pending and restrictions
+05 animation-v2 functional supersession; 04 professional-gameplay-ui production equivalence and small-screen integration, PR26 hold, preserve local R5; 03 PR19/20 supersession and APP-02 full matrix/review; 08 effective documentation protection review; 09 rev6e conditional preflight only, fresh approval before hosted probe. PR35 HOLD, Q5a FAIL 617/618, Q5b HOLD, legacy diagnostics HOLD, security-first release BLOCKED. Preserve Option S, P1–P6, transition/adoption/rollback and G.1–G.10. Preserve backups and evidence; no branch retirement without separate approval. No branch lifecycle/protection, issue/PR, application, merge or deployment changes. Next DOC-01.6.
