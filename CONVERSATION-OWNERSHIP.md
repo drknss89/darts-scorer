@@ -2,13 +2,74 @@
 
 Owner approved 2026-12-10. Documentation only. ROADMAP.md remains authoritative for status; this register assigns ownership, not implementation or release authorization.
 
-## General Updates
+Owner-approved numbered migration, 2026-12-16. The following assignments supersede older primary-category names; historical cross-category responsibilities below remain supporting responsibilities. No status or implementation approval changes.
+
+## 01 — General Updates
 
 | ID | Workstream | Planning baseline at registration |
 |---|---|---|
 | DOC-01 | Permanent documentation | In development |
 
-## Security
+## 02 — Master Roadmap
+
+Oversight of all 49 IDs; no duplicate primary ownership.
+
+## 03 — Gameplay
+
+| ID | Workstream | Planning baseline at registration |
+|---|---|---|
+| APP-02 | Game instructions library | Under review |
+| GAME-01 | Universal checkout routes | Approved planning; implementation reconciliation pending |
+| GAME-02 | Complete finishing placements | Approved concept |
+| GAME-03 | Preserve universally closed Cricket targets | Approved concept |
+| GAME-04 | Multiple handicap methods | Proposed |
+| GAME-05 | Checkout Survival | Deferred |
+
+## 04 — Graphics & UI
+
+| ID | Workstream | Planning baseline at registration |
+|---|---|---|
+| UI-01 | Small-screen V1.12 | In development |
+| UI-02 | Multiplayer 01 responsive layout | Awaiting testing |
+| UI-03 | Multiplayer Cricket centering | Approved |
+| UI-04 | Round visibility and scrolling | In development |
+| UI-08 | Professional Gameplay V2 integration | Awaiting testing |
+| UI-09 | Home screen consistency | Approved |
+| UI-10 | Game setup redesign | Approved planning |
+| UI-11 | Settings organization | Approved planning |
+
+## 05 — Animations & Sound
+
+| ID | Workstream | Planning baseline at registration |
+|---|---|---|
+| UI-05 | Animation visual corrections | Approved |
+| ANIM-01 | Professional celebrations | In development |
+
+## 06 — Online & Spectators
+
+| ID | Workstream | Planning baseline at registration |
+|---|---|---|
+| SPEC-01 | Simplified TV spectator | Approved concept |
+| SPEC-02 | Extended spectator history | Approved concept |
+| SPEC-03 | Circular broadcast layout | Approved concept |
+| SPEC-04 | Leg starter indication | Approved concept |
+| SPEC-05 | Multiplayer spectator integration | Approved concept |
+| SPEC-06 | Local game spectator broadcasting (Corrections) | Proposed |
+| ONLINE-01 | Online beta graduation | Proposed |
+| CAM-01 | Camera improvements | Proposed |
+| FUT-01 | Autodarts | Proposed |
+| FUT-02 | Online video and camera-only participation | Deferred |
+
+## 07 — Statistics & Game Reports
+
+| ID | Workstream | Planning baseline at registration |
+|---|---|---|
+| STAT-01 | Statistics integrity audit | Deferred until security |
+| STAT-02 | In-app statistics and history redesign | Approved planning |
+| REPORT-01 | Game report redesign | Deferred until security |
+| FUT-03 | Advanced spectator statistics | Proposed |
+
+## 08 — Security
 
 | ID | Workstream | Planning baseline at registration |
 |---|---|---|
@@ -18,52 +79,7 @@ Owner approved 2026-12-10. Documentation only. ROADMAP.md remains authoritative 
 | SEC-04 | Authentication and preflight reliability | Under review |
 | SEC-05 | Production security rollout | Blocked |
 
-## Graphics/UI
-
-| ID | Workstream | Planning baseline at registration |
-|---|---|---|
-| UI-01 | Small-screen V1.12 | In development |
-| UI-02 | Multiplayer 01 responsive layout | Awaiting testing |
-| UI-03 | Multiplayer Cricket centering | Approved |
-| UI-04 | Round visibility and scrolling | In development |
-| UI-05 | Animation visual corrections | Approved |
-| UI-08 | Professional Gameplay V2 integration | Awaiting testing |
-| UI-09 | Home screen consistency | Approved |
-| UI-10 | Game setup redesign | Approved planning |
-| UI-11 | Settings organization | Approved planning |
-| SPEC-01 | Simplified TV spectator | Approved concept |
-| SPEC-02 | Extended spectator history | Approved concept |
-| SPEC-03 | Circular broadcast layout | Approved concept |
-
-## Gameplay
-
-| ID | Workstream | Planning baseline at registration |
-|---|---|---|
-| APP-02 | Game instructions library | Under review |
-| GAME-01 | Universal checkout routes | Approved planning; implementation reconciliation pending |
-| ANIM-01 | Professional celebrations | In development |
-| GAME-02 | Complete finishing placements | Approved concept |
-| GAME-03 | Preserve universally closed Cricket targets | Approved concept |
-| SPEC-04 | Leg starter indication | Approved concept |
-| SPEC-05 | Multiplayer spectator integration | Approved concept |
-| SPEC-06 | Local game spectator broadcasting (Corrections) | Proposed |
-| GAME-04 | Multiple handicap methods | Proposed |
-| GAME-05 | Checkout Survival | Deferred |
-| ONLINE-01 | Online beta graduation | Proposed |
-| CAM-01 | Camera improvements | Proposed |
-| FUT-01 | Autodarts | Proposed |
-| FUT-02 | Online video and camera-only participation | Deferred |
-
-## Statistics & Game Reports
-
-| ID | Workstream | Planning baseline at registration |
-|---|---|---|
-| STAT-01 | Statistics integrity audit | Deferred until security |
-| STAT-02 | In-app statistics and history redesign | Approved planning |
-| REPORT-01 | Game report redesign | Deferred until security |
-| FUT-03 | Advanced spectator statistics | Proposed |
-
-## Testing, Bugs & Releases
+## 09 — Testing, Bugs & Releases
 
 | ID | Workstream | Planning baseline at registration |
 |---|---|---|
@@ -74,7 +90,7 @@ Owner approved 2026-12-10. Documentation only. ROADMAP.md remains authoritative 
 | REL-02 | Full release regression | Proposed |
 | REL-03 | Version and release infrastructure | Approved planning |
 
-## Play Store & App Management
+## 10 — Play Store & App Management
 
 | ID | Workstream | Planning baseline at registration |
 |---|---|---|
