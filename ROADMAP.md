@@ -318,3 +318,35 @@ Status: Deferred — unresolved corrective work; owner explicitly accepted defer
 
 ### G5-LD05 — Abort listener retention on removal failure
 Status: Deferred — unresolved corrective work; owner explicitly accepted deferral 2026-12-16, not closure. Evidence g5e6f5a6-PoEDkA, LD05: pre-native removal exception leaves callback responsive once; synthetic probe consumes it. Investigate signal ownership, disposal and long-term heap retention; no permanent leak established. Mandatory Claude independent review, resource QA and explicit disposition before public release/Play Store approval. Reopen sooner if observed naturally.
+
+
+## 2026-12-16 — Reconciled assistant queues (owner-approved documentation publication)
+
+This dated planning overlay supersedes stale next-task and Claude availability statements, not historical evidence or release gates. Existing 48 primary IDs and SPEC-06 correction retained. Sources: CURRENT-STATUS.md, HANDOFF.md, PROJECT-CONTROL-CENTER.md, FEATURE-REGISTER.md, issue #27 latest returned review 7758170218, open PR #35, and owner project decisions. Status is evidence-qualified, not release clearance.
+
+### ChatGPT independent development queue (priority order)
+
+| Order | ID | Task | Status / boundary |
+|---|---|---|---|
+| 1 | APP-02 | Game Instructions Library | Under review; next independent task: inventory existing instructions and game rules, reconcile gaps, prepare consistent home and gameplay access design and test plan. No shared source edits before dependency check. |
+| 2 | UI-03 / UI-04 | Cricket centering and current/next target visibility | Approved / in development; isolated layout work only after checking graphical candidate overlap. |
+| 3 | UI-05 / ANIM-01 | Protocol-independent animation visuals and lifecycle work | In development; preserve current local candidate and evidence; finish current G5 acquisition/review checkpoint before execution. |
+| 4 | APP-01 / REL-03 | About, support, version history and release notices | Approved planning; static content/design first, no deployment tooling changes. |
+| 5 | UI-09–11 | Home consistency, setup and settings design | Approved planning; reconcile existing implementation first. |
+| 6 | GAME-01–04 | Checkout routes, placements, Cricket closure, handicap | Planning and rule/test design only until overlap and implementation approvals reconciled. |
+| 7 | SPEC-01–06 | Spectator design, including local opt-in broadcast | Planning only for protocol-dependent changes; SPEC-06 Proposed under Corrections. |
+
+Independent means no ongoing Claude implementation dependency for the bounded preparation task, not exemption from reciprocal review, independent execution, owner approval or release gates. Reports/statistics remain parked pending security. G5-FB06 and G5-LD05 remain deferred unresolved release-review items. No further legacy G4C.5-D diagnostics; hardened re-verification required.
+
+### Claude outstanding queue / shared dependencies
+
+| Priority | ID | Outstanding work | Status |
+|---|---|---|---|
+| P0 | QA-01 / REL-03 | Qualify independent hosted QA runner; reconcile latest r3.1 diagnostic, exact fingerprints, full suite evidence and fresh preflight | Blocked: Q5a 617/618 FAIL; Q5b HOLD. Latest returned review 7758170218 gives conditional narrow clearance for preflight of rev6e 8b752d224457eb69710197c48334963c16db062e, not execution approval. |
+| P0 | SEC-01 / SEC-04 / ONLINE-01 | PR35 online resume, heartbeat, forfeit report and mutual rematch | Under review / HOLD; PR open; independent full candidate testing and physical acceptance pending. |
+| P0 | SEC-02 / SEC-03 | Access/privacy hardening, environment identity and acceptance reconciliation | Approved / awaiting testing; verify latest evidence, do not assume completion. |
+| P0 | SEC-05 / INT-01 | Security-first rollout, feature parity, hardened integration, transition and rollback | Blocked pending QA, security, owner acceptance and exact release authorization. Preserve scoreboard alignment correction. |
+| P1 | UI-01 / UI-05–08 / ANIM-01 | Independent review of graphical candidate, lifecycle and resource corrections, display and physical tests | Awaiting testing; include deferred FB06/LD05 disposition before public release. |
+| P1 | SPEC-06 | Review broadcast privacy, read-only spectator access, authorization and cleanup design | Proposed; no implementation authorization. |
+
+Owner retains physical device acceptance and exact-SHA release approval. Latest local G5 targeted offline review was reported in project conversation; full result not available in this reconciliation, so no new gate credited. Prior unsupported synthetic-execution claims were withdrawn in issue #27; do not count them as tests. Latest rev6e targeted 32/32 execution is recorded by reviewer, full suite and raw fingerprints not independently established here. No application runtime tests executed in this documentation pass. Current environment heads and served bytes not independently refreshed; no deployment status promoted. Older open draft PRs 18–20 and 26 remain untouched. Next recommended independent item APP-02 read-only inventory and design reconciliation. No application, workflow, rules, merge, activation or deployment authorization granted by this publication.
