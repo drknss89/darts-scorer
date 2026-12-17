@@ -26,3 +26,7 @@ Owner-approved organizational migration. Snapshot 2026-12-16; issue #27 is autho
 | P1 | INT-01 | 09 | Joint controlled integration after prerequisites |
 | P2 | SPEC-06 | 06 + 08 | Future security review, proposed only |
 Reconcile G.5F security review with latest local evidence; no inferred pass. Preserve issue #33 current-leg editing and per-game undo removal gates. No merge, activation or deployment authorized.
+
+
+## DOC-01/QA-01 — Historical feature protection (2026-12-17)
+Owner A&P; [register](HISTORICAL-FEATURE-PROTECTION.md) published at f68049f853e17143fb24ec48fcd6b37427ebacbf, exact readback PASS. Recovery baseline 6697b19fab501360e6fb3a9c17016c2a82948d78. 28 traceability groups, no new roadmap IDs. ChatGPT coordinates historical traceability; Claude independently reviews applicable candidate regressions. QA-01 records actual exact-candidate evidence; current runtime checks PENDING. No application changes or new test/deployment authority; preserve all holds.
