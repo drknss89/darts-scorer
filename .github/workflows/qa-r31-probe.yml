@@ -11,6 +11,9 @@
 # both pinned by sha256 below; every acceptance file is pinned by sha256 below as well.
 # Outcome: exit 0 PROBE OK, 1 PROBE FAIL, 2 NOT VERIFIED / no-go. It certifies nothing: the printed record is input to
 # a later reviewed allowlist.
+# R31-R01 (Rev6i): first attempt only. A re-run replays the same sha, before and message, so every content gate would pass
+# again; github.run_attempt == 1 (job) and RA + GITHUB_RUN_ATTEMPT exactly 1 (first shell line) refuse it. One approval =
+# one run is procedural (consumption record in #27); this does not cover re-runs of runs made from older workflow snapshots.
 name: QA runner r3.1 hosted probe (record-only, credential-free)
 
 on:
@@ -25,7 +28,7 @@ concurrency:
 
 jobs:
   probe:
-    if: ${{ github.repository_id == 1447799420 && github.actor == 'drknss89' && github.triggering_actor == 'drknss89' && startsWith(github.event.head_commit.message, 'RUN R31 PROBE') }}
+    if: ${{ github.repository_id == 1447799420 && github.actor == 'drknss89' && github.triggering_actor == 'drknss89' && startsWith(github.event.head_commit.message, 'RUN R31 PROBE') && github.run_attempt == 1 }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -34,8 +37,10 @@ jobs:
           WSHA: ${{ github.sha }}
           BEFORE: ${{ github.event.before }}
           MSG: ${{ github.event.head_commit.message }}
+          RA: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
+          [ "${RA:-}" = "1" ] && [ "${GITHUB_RUN_ATTEMPT:-}" = "1" ] || { echo "ABORT: re-runs are not allowed (attempt ${GITHUB_RUN_ATTEMPT:-unset})"; exit 3; }
           [ "${MSG%%$'\n'*}" = "RUN R31 PROBE ddf4f8f" ] || { echo "ABORT: first line of the commit message must be exactly 'RUN R31 PROBE ddf4f8f'"; exit 3; }
           MAIN=ddf4f8f25136ffce5a8b5922bf92cb500cdb2766
           D=$(mktemp -d)
