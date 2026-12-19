@@ -12,13 +12,13 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Setup:** Straight or double in; straight or double out; configured legs, sets and starting order.
 
-**How to play and score:** Throw up to three darts per visit. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder.
+**How to play and score:** Throw up to three darts per visit. Singles, doubles and trebles score face value times their multiplier; outer bull scores 25 and inner bull 50. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder.
 
 **Example:** T20 + S20 + S5 = 85; from 601 this leaves 516. With 40 left, D20 finishes a double-out leg.
 
 **Winning:** First to zero wins the leg; a majority of configured legs wins a set, and a majority of sets wins the match.
 
-**App controls:** Enter the counted visit total and submit. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust.
+**App controls:** Enter the counted visit total and submit; enter zero for a physical bust that cannot be represented by the aggregate total. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust.
 
 ### 2. 501
 
@@ -26,13 +26,13 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Setup:** Straight or double in; straight or double out; configured legs, sets and starting order.
 
-**How to play and score:** Throw up to three darts per visit. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder.
+**How to play and score:** Throw up to three darts per visit. Singles, doubles and trebles score face value times their multiplier; outer bull scores 25 and inner bull 50. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder.
 
 **Example:** T20 + S20 + S5 = 85; from 501 this leaves 416. With 40 left, D20 finishes a double-out leg.
 
 **Winning:** First to zero wins the leg; a majority of configured legs wins a set, and a majority of sets wins the match.
 
-**App controls:** Enter the counted visit total and submit. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust.
+**App controls:** Enter the counted visit total and submit; enter zero for a physical bust that cannot be represented by the aggregate total. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust.
 
 ### 3. 301
 
@@ -40,13 +40,13 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Setup:** Straight or double in; straight or double out; configured legs, sets and starting order.
 
-**How to play and score:** Throw up to three darts per visit. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder.
+**How to play and score:** Throw up to three darts per visit. Singles, doubles and trebles score face value times their multiplier; outer bull scores 25 and inner bull 50. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder.
 
 **Example:** T20 + S20 + S5 = 85; from 301 this leaves 216. With 40 left, D20 finishes a double-out leg.
 
 **Winning:** First to zero wins the leg; a majority of configured legs wins a set, and a majority of sets wins the match.
 
-**App controls:** Enter the counted visit total and submit. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust.
+**App controls:** Enter the counted visit total and submit; enter zero for a physical bust that cannot be represented by the aggregate total. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust.
 
 ### 4. 101
 
@@ -54,13 +54,13 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Setup:** Straight or double in; straight or double out; configured legs, sets and starting order.
 
-**How to play and score:** Throw up to three darts per visit. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder.
+**How to play and score:** Throw up to three darts per visit. Singles, doubles and trebles score face value times their multiplier; outer bull scores 25 and inner bull 50. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder.
 
-**Example:** T20 + S20 + S5 = 85; from 101 this leaves 16. With 40 left, D20 finishes a double-out leg.
+**Example:** T20 + S20 + S5 = 85; from 101 this leaves 16. D8 then finishes a double-out leg.
 
 **Winning:** First to zero wins the leg; a majority of configured legs wins a set, and a majority of sets wins the match.
 
-**App controls:** Enter the counted visit total and submit. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust.
+**App controls:** Enter the counted visit total and submit; enter zero for a physical bust that cannot be represented by the aggregate total. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust.
 
 ### 5. Medley
 
@@ -68,7 +68,7 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Setup:** Configured legs/sets, 501 in/out modes and Cricket points mode.
 
-**How to play and score:** Alternate 501 on odd legs and Cricket on even legs. On the deciding leg of a set, throw for bull; the closest player chooses 501 or Cricket and starts. Follow the chosen game's rules.
+**How to play and score:** Each set starts with 501. Alternate 501 on odd legs and Cricket on even legs until the scheduled deciding leg of the set, if reached. Throw for bull; the closest player chooses 501 or Cricket and starts. Follow the chosen game's rules.
 
 **Example:** In a best-of-three set, win 501, lose Cricket, then play the bull-selected deciding game.
 
@@ -84,7 +84,7 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Setup:** With points or no points; configured match format.
 
-**How to play and score:** Single = one mark, double = two, treble = three; outer bull one, inner bull two. Three marks close a target. With points, surplus marks score face value while any opponent remains open. No-points mode ignores surplus marks.
+**How to play and score:** Single = one mark, double = two, treble = three; outer bull one, inner bull two. Three marks close a target. With points, surplus marks score face value while any opponent remains open. Universally closed targets do not score. No-points mode ignores surplus marks.
 
 **Example:** With two marks on 20, T20 closes it and scores 40 if an opponent is open and points are enabled.
 
@@ -112,7 +112,7 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Setup:** Open or Masters.
 
-**How to play and score:** Targets: 20,19,18,Wild,17,16,15,Wild. Wild selects 12–20 or bull. Open counts all target segments; Masters only trebles or inner bull on bull rounds. Dart position multipliers are 1,2,3; final round 1,3,5. No scoring hit deducts three times target face value (bull 75).
+**How to play and score:** Targets: 20,19,18,Wild,17,16,15,Wild. Wild selects 12–20 or bull and is revealed when that round is current. Open counts all target segments; Masters only trebles or inner bull on bull rounds. Dart position multipliers are 1,2,3; final round 1,3,5. No scoring hit deducts three times target face value (bull 75).
 
 **Example:** On 20, S20 + D20 + T20 scores 20+80+180=280. Three misses deduct 60.
 
@@ -126,13 +126,13 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Objective:** Be the last player alive.
 
-**Setup:** Choose 3 or 5 lives; select unique numbers 1–20 or bull.
+**Setup:** At least two players. Choose 3 or 5 lives; select unique numbers 1–20 or bull.
 
-**How to play and score:** Build lives on your own number: single 1, double 2, treble 3. Reach exactly the chosen limit to become a killer; exceed it and you are out. Killers subtract marks from opponents who have had a turn. Hitting your own number as a killer eliminates you. Below the limit you lose killer status; below zero you are eliminated. Zero lives is still alive.
+**How to play and score:** Build lives on your own number: single 1, double 2, treble 3; outer bull 1, inner bull 2. Reach exactly the chosen limit to become a killer; exceed it and you are out. Killers subtract marks from opponents who have completed their first turn. Hitting your own number as a killer eliminates you. Below the limit you lose killer status; below zero you are eliminated. Zero lives is still alive.
 
 **Example:** With a 3-life limit, S7 then D7 makes a player assigned 7 a killer. A victim on 2 lives hit by D of their number reaches zero; another single eliminates them.
 
-**Winning:** Last surviving player wins the leg; configured match format applies.
+**Winning:** Last surviving player wins the game.
 
 **App controls:** Pick or randomly assign numbers using setup controls; enter actual target and multiplier. Rejected attacks do not count as accepted darts.
 
@@ -156,7 +156,7 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Setup:** 7 or 20 rounds.
 
-**How to play and score:** Aim at the round number, starting at 1. Only that number scores face value times multiplier. Single, double and treble of the same target in one visit wins immediately.
+**How to play and score:** Aim at the round number, starting at 1. Only that number scores face value times multiplier. Single, double and treble of the same target in one visit wins on submission without equalizing turns.
 
 **Example:** Round 7: S7+D7+T7=42 and an instant win.
 
@@ -190,7 +190,7 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Winning:** Lowest total after nine holes; equal best totals tie.
 
-**App controls:** Use Double, Triple, Single or Miss for the actual dart; End Turn keeps the last result.
+**App controls:** Use Double, Triple, Single or Miss for the actual dart; KEEP SCORE keeps the last result.
 
 ## Practice
 
@@ -262,7 +262,7 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **Winning:** Highest total after configured rounds; equal best totals tie.
 
-**App controls:** Enter visit total and submit; impossible three-dart totals are rejected.
+**App controls:** Enter visit total and submit; impossible three-dart totals are rejected. With Tap-to-Set enabled, enter the new running total instead.
 
 ### 19. JDC Challenge
 
@@ -286,7 +286,7 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 
 **How to play and score:** Nine darts per target. Success advances to next finishable target; failure drops to previous finishable target but never below 121 or your banker. Finish in at most three darts to lock a higher banker. Skip 159,162,163,165,166,168,169. Bust below zero or leaving one uses the visit and leaves remainder unchanged.
 
-**Example:** Finish 158 and advance to 160. A three-dart 121 finish locks 121. A failed attempt above a banker cannot drop below it.
+**Example:** Checkout 130 with T20 + T20 + D5 in three darts to establish banker 130 (assuming no higher banker). Advance to 131; a failed attempt returns to 130, and repeated failures cannot drop below 130. A successful 158 advances to 160.
 
 **Winning:** Finish 170 or choose End game; score is highest checkout. Engine ranks equal best by successful finish count if applicable; shared ladder normally has one result.
 
@@ -309,3 +309,8 @@ Source: main index.html blob 9f8e73b254f9189fc253ccc98015c98c30bca51a; scoped cr
 ## Review gates
 
 Confirm exact control labels and availability on all branches and unpublished candidate; test examples and modal return, pending entries, undo, online/spectator, bot/camera, responsive layouts and accessibility. Only the owner-approved Catch 40 three-dart 99 exception is authorized; other scoring changes require separate approval. Claude independent review and owner acceptance required before controlled integration. The 121 attempt-limit finding was withdrawn; no new limit is proposed. JDC maximum calculation: 6 × sum(10–15 and 15–20) + 12 × 100 + 20 × 50 + 100 = 3380. Catch 40 one-dart award is helper behavior, not a claim that targets 61–100 can be finished in one dart.
+
+
+## 2026-12-19 — APP-02.7 instruction reconciliation and isolated regression
+ChatGPT (03 — Gameplay), owner direct A&P 2026-12-19 (exact timestamp unavailable). Candidate 348226a44b00e057c146b9fd38f2cbaebc121510 on feature/app-02-game-instructions; index blob 0745fac9e70106ec71730e2af53870e255ce42a0. Recovery baseline 951e37a7b03403d58887bc6e6d93a54bbdab41ae and management baseline 0a098824a9fcb6ccb5576720f7449d5a1974d8ad; durable backup refs verified. See [APP-02.7 evidence and scope](APP-02-7-REGRESSION.md). Only instructionArticles and rulesFor text changed; all other source identical. 21/21 modes exercised/completed in extracted-function scenarios (two corrected Cricket test expectations); final 21/21 article string-render and first-action undo checks. 76 successful and 2 original failed case executions across revisions, separate from historical 687, not unique assertions or full acceptance. 0/21 full certification. Browser, storage, full stats/persistence, multiplayer, accessibility, device and reciprocal Claude review pending. No merge, hosted diagnostics, infrastructure activation or deployment. All existing holds and release gates retained.
+Supersedes initial draft status; historical V1 unchanged.

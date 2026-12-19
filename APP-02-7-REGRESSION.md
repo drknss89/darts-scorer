@@ -1,0 +1,29 @@
+# APP-02.7 — Instruction reconciliation and isolated regression evidence
+
+ChatGPT (03 — Gameplay), owner direct A&P 2026-12-19 (exact timestamp unavailable). Candidate 348226a44b00e057c146b9fd38f2cbaebc121510 on feature/app-02-game-instructions; index blob 0745fac9e70106ec71730e2af53870e255ce42a0. Recovery baseline 951e37a7b03403d58887bc6e6d93a54bbdab41ae and management baseline 0a098824a9fcb6ccb5576720f7449d5a1974d8ad; durable backup refs verified. See [APP-02.7 evidence and scope](APP-02-7-REGRESSION.md). Only instructionArticles and rulesFor text changed; all other source identical. 21/21 modes exercised/completed in extracted-function scenarios (two corrected Cricket test expectations); final 21/21 article string-render and first-action undo checks. 76 successful and 2 original failed case executions across revisions, separate from historical 687, not unique assertions or full acceptance. 0/21 full certification. Browser, storage, full stats/persistence, multiplayer, accessibility, device and reciprocal Claude review pending. No merge, hosted diagnostics, infrastructure activation or deployment. All existing holds and release gates retained.
+
+## Recovery and source
+Owner direct A&P in 03, 2026-12-19, exact timestamp unavailable; verbatim in DECISION-LOG.md. Recovery refs backup/app-02-7-pre-reconciliation-20261219 and backup/app-02-7-management-20261219 verified before edits. Historical V1 e47492781758526cecc2c51402cd235757f34e37 blob 4ae5e9ded3170067a0b351fc59370ce6f8a34b2d preserved; older Catch40 wording superseded by approved correction. Issue #13 comment 7775748749 records 130 approval. Three candidate workflow definitions manual dispatch only; none dispatched.
+- Baseline index blob 8c3ce6a476b5fb1787f10cf5c00c7553a4bd6c37.
+- Intermediate 63409a7c5420a636abce57446c2f9da8ea6be734 blob a4cdfb181c3044f91e95dcbc908acd9849153ed2: 19 registry sections (X01 dart values/manual bust, 101 D8, Medley set restart, Cricket closure, Hammer reveal, Killer bull/turn/single game, Shanghai submission, Golf KEEP SCORE, Count-Up Tap-to-Set, 130 banker).
+- Final 348226a44b00e057c146b9fd38f2cbaebc121510: 17 contextual rulesFor replacements (ladder skip/floor, X01 majority, Cut-Throat, Killer, Halve-It parity, Medley, Hammer, Shanghai, Golf, JDC both bonuses/inner bull, ATC numbered ring, Bob's 27 all-out fallback). Exact comparison outside registry/rulesFor identical. Three inline scripts compiled per edited revision. No scoring changes; Catch40 helper unchanged. Current draft synchronized to all 126 registry sections.
+
+## Executed tests (contributor, isolated JS)
+Retrieved source executed via JavaScript Function in isolated runtime. Source ranges 2184–2904 and 3057–3115 engine, 1317–1457 stats/records, 1922–1949 lineup, 1108–1113 and 2066–2080 registry/render, rulesFor by declaration. Stubbed save/render/messages/timers/profile lookup/ownership/Reaper as needed. No browser/network/storage. Complete original harness source not separately retained; vectors below. No raw private data.
+
+| Batch | Revision | PASS | FAIL | Scope |
+|---|---|---:|---:|---|
+| A | 951e37a | 26 | 0 | 21 examples + four Tap-to-Set modes + keepOf rematch |
+| B | 63409a7 | 20 | 2 | 21 completion/record cases + lineup; Cricket/Cut-Throat expected marks failed |
+| C | 951e37a and 63409a7 | 6 | 0 | Three Cricket variants each revision |
+| D | 348226a | 24 | 0 | Registry 21/126; 21 article string-render/context + first action undo; search/filter; contextual wording |
+| Total | Across revisions | 76 | 2 | Case executions, not unique assertions; historical 687 separate |
+
+A: X01 85 and 40 checkout/undo, Medley deciding leg, Cricket surplus 40 and closure, Cut-Throat surplus 60, Hammer 280 and Masters -60, Killer invalid attack/zero survival, Halve-It 45→23 and 26, Shanghai 42 instant, Baseball 4, Golf last miss 5, ATC ring helper/bull completion, Bob's 27 +20/-10 and all-out tie, Count-Up 140/invalid179, JDC 190 in both Shanghai sections and 100 doubles, Ladder banker 130 and 158→160, Catch40 99/98 points, Tap-to-Set X01 416, Count-Up 140, Halve-It 23, checkout 0, rematch keepOf.
+
+B: completed X01 601/501/301/101 with 11/9/6/2 darts, Medley two 501 wins and deciding choice, Hammer 8 rounds (random Wild), Killer winner, Halve-It 12 rounds, Shanghai 28, Baseball 27, Golf 9, ATC variants 21 darts (manual hit path), Bob's 27 1437, Count-Up 1120, JDC 3380, Ladder 170 (129 darts), Catch40 120 (81 darts), lineup owner excluded/no-stats retained with stubbed profile lookup. buildRecord winner/place and selected raw stats checked. Cricket/Cut-Throat completed but expected 21 marks actual 22; FAIL retained. C: surplus inner bull yields 22 marks and 25 points to thrower (Cricket) or opponent (Cut-Throat); no points 21/0. Both revisions 3/3, corrected test expectation only.
+
+D: 21 unique IDs/126 sections; all article HTML strings contain expected text, contextual rules nonempty, render leaves match unchanged, first action undo exact snapshot; alias/empty/category filters; 8 contextual text checks. No actual DOM/focus. Final engine bytes identical to B and baseline; B completion suite not rerun at final SHA.
+
+## Outstanding
+Full browser UI/navigation, actual localStorage/reload, stats persistence/history, lineup UI, multiplayer/teams, camera/bot/animation, responsive/keyboard/accessibility, online/spectator/hardened integration and physical devices NOT TESTED for candidate. Full certification 0/21. Reciprocal Claude review/testing, owner acceptance and release authorization required. Owner-assisted offline browser execution may be needed. Preserve Q5a FAIL 617/618, Q5b/PR35 HOLD, 3E.2A HOLD, legacy diagnostic HOLD, G4-01/02 pending, G5-FB06/G5-LD05 deferred, Option S, P1–P6, applicable 48-hour transition/adoption, rollback, G.1–G.10 and all security/privacy/legal/stats/device gates. Rev6f scoped Claude approval separate; no hosted/independent execution authority inferred.
