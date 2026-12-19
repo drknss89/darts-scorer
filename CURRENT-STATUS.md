@@ -502,3 +502,9 @@ Owner returned WSL terminal output for exact candidate 348226a44b00e057c146b9fd3
 
 ### APP-02.7 Batch B — browser tooling blocker (2026-12-19)
 Owner returned `BLOCKED: Existing Playwright installation not located` for candidate 348226a44b00e057c146b9fd38f2cbaebc121510. Browser launch and all Batch B assertions NOT TESTED; no application failure inferred. Prior 24 owner preflight checks retained separately. Next owner-assisted action: install pinned Playwright 1.65.2 and Chromium in an isolated temporary tooling directory/cache, verify sandboxed launch with synthetic offline content, then rerun Batch B with that runtime. No application checkout/dependency changes, sudo, sandbox bypass, real Firebase access, hosted diagnostics, merges or deployments. All prior holds and full certification 0/21 retained.
+
+
+## 2026-12-19 — APP-01.1–APP-01.7 documentation publication
+
+Owner A&P approved documentation only; ChatGPT 10. Recovery ca72d6392be423924f63c26ef09bee74bea37cf1. See [APP-MANAGEMENT-DESIGN-SPECIFICATION.md](APP-MANAGEMENT-DESIGN-SPECIFICATION.md). Consolidated 04/08/09 returns incorporated; source inventory only, no runtime verification. APP-02 348226a navigation dependency and browser tooling blocker retained. Design acceptance pending; privacy/service inventory, deletion, metadata contract and legal review outstanding.
+Preserve Q5a FAIL 617/618, Q5b/PR35/3E.2A and legacy diagnostics HOLD, hardened G4-01/02 pending, G5-FB06/G5-LD05 deferred unresolved, Option S, P1–P6, applicable 48-hour transition/adoption, rollback, G.1–G.10 and all release gates. No application edits, tests, security changes, credentials, billing, packaging, dispatch, activation, merge or deployment. Publication is not design acceptance or implementation authority.
