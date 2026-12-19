@@ -4122,7 +4122,7 @@ function renderOverlay(){
     <button type="button" class="secondary" data-act="closeDlg">Keep playing</button></div></div></div>`;
   if(coAsk) return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="coh">
     <h2 id="coh">Checked out ${match.leg.p[match.cur].left}! Darts used this visit?</h2>
-    <div class="hint">${match.game==="catch40" ? "Total darts decide the points: 2 = 3 pts, 3 = 2 pts, 4–6 = 1 pt." : "Finish in 3 darts or fewer to make it a banker."}</div>
+    <div class="hint">${match.game==="catch40" ? "Total darts decide the points: 2 = 3 pts, 3 = 2 pts (3 pts for 99), 4–6 = 1 pt." : "Finish in 3 darts or fewer to make it a banker."}</div>
     <div class="dchoice">${[1,2,3].map(d=>`<button type="button" data-cofin="${d}" ${coAsk.opts.includes(d)?"":"disabled"}>${d}</button>`).join("")}</div>
     <button type="button" class="secondary" data-act="cancelCo">Cancel</button></div></div>`;
   if(pending) return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ph">
