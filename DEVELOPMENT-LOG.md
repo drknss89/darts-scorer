@@ -1245,3 +1245,14 @@ Owner approved documentation-only publication. Three recovered raw artifacts mat
 
 ## DOC-01/QA-01 — Historical feature protection (2026-12-17)
 Owner A&P; [register](HISTORICAL-FEATURE-PROTECTION.md) published at f68049f853e17143fb24ec48fcd6b37427ebacbf, exact readback PASS. Recovery baseline 6697b19fab501360e6fb3a9c17016c2a82948d78. 28 traceability groups, no new roadmap IDs. ChatGPT coordinates historical traceability; Claude independently reviews applicable candidate regressions. QA-01 records actual exact-candidate evidence; current runtime checks PENDING. No application changes or new test/deployment authority; preserve all holds.
+
+
+## QA-01 / REL-03 — Rev6e and Q5a read-only reconciliation (2026-12-19)
+
+Owner A&P directly approved documentation-only publication in 09 — Testing, Bugs & Releases on 2026-12-19 (exact time not available). Contributor: ChatGPT; security/infrastructure lead and reciprocal reviewer: Claude / 08. Repository: drknss89/darts-scorer; branch: docs/project-management; recovery/parent: `29c91da78d8689c611f6293061ca2639f48256ab`. The preceding 04 Graphics & UI publication at this parent is retained. No change to existing roadmap IDs, priority, ownership or release authority.
+
+See [detailed evidence and review findings](TESTING-REGISTER.md#qa-01--rel-03--rev6e-and-q5a-read-only-reconciliation-2026-12-19).
+
+Objective: publish previously completed read-only evidence reconciliation, not implement runner. Prior verified evidence: seven raw fingerprints/blob IDs, five-file tree, 121 static methods, Q5a archive SHA/CRC/4 manifest entries/request comparison/12 record reconstruction. Q5a 617/618 FAIL. R31-RV-01–04 pending. Documentation-only changed paths: TESTING-REGISTER.md, KNOWN-ISSUES.md, HANDOFF.md, CHATGPT-TASKS.md, CLAUDE-TASKS.md, CURRENT-STATUS.md, ROADMAP.md, PROJECT-CONTROL-CENTER.md, DECISION-LOG.md, DEVELOPMENT-LOG.md. Parent is recovery point; resulting commit identified by Git history; verify exact content and changed paths by readback. No runtime tests or deployment. Next 01/02/08 coordination and disposition, then separate approval as applicable.
+
+Preserve Q5a FAIL 617/618, Q5b and PR #35 HOLD, 3E.2A readiness HOLD, legacy diagnostic HOLD, hardened G4-01/02 verification, G5-FB06/G5-LD05 deferred unresolved, Option S security-first P1–P6, applicable minimum 48-hour transition and adoption verification, rollback, G.1–G.10, statistics/privacy/legal/integration and physical-device/served-identity gates. No candidate or harness execution, RUN.txt creation, workflow dispatch/retry, application changes, infrastructure activation, merge or deployment authorized or performed in this documentation task. No release clearance.

@@ -244,3 +244,12 @@ Owner explicitly approved reciprocal testing: Claude independently reviews ChatG
 
 ## 2026-12-12 — Option B independent QA runner
 Owner approved proceeding with dedicated GitHub-hosted test-only runner design/preparation. Track under QA-01 / REL-03; proposal INDEPENDENT-QA-RUNNER-PROPOSAL.md. B1 partial, B2 draft, B3–B9 pending. Claude independent security review and owner exact-SHA activation approval required; no existing infrastructure activation or deployment authorized. Connector manual dispatch unavailable/unverified; owner manual trigger proposed. Full independent app testing remains blocked until runner qualification.
+
+
+## QA-01 / REL-03 — Rev6e and Q5a read-only reconciliation (2026-12-19)
+
+Owner A&P directly approved documentation-only publication in 09 — Testing, Bugs & Releases on 2026-12-19 (exact time not available). Contributor: ChatGPT; security/infrastructure lead and reciprocal reviewer: Claude / 08. Repository: drknss89/darts-scorer; branch: docs/project-management; recovery/parent: `29c91da78d8689c611f6293061ca2639f48256ab`. The preceding 04 Graphics & UI publication at this parent is retained. No change to existing roadmap IDs, priority, ownership or release authority.
+
+Direct owner approval: “A&P — Approve documentation-only publication of the completed QA-01/REL-03 read-only reconciliation to docs/project-management in drknss89/darts-scorer.” Scope: record seven fingerprints, 121 static definitions, archive/request integrity and reconstructed results, four open findings, candidate identities and holds; update applicable registers with readback and coordinate 01/02/08. See [detailed evidence and review findings](TESTING-REGISTER.md#qa-01--rel-03--rev6e-and-q5a-read-only-reconciliation-2026-12-19). This approval does not authorize execution or correction. Append-only publication selected to preserve concurrent 04 records and existing historical statements; no new roadmap IDs.
+
+Preserve Q5a FAIL 617/618, Q5b and PR #35 HOLD, 3E.2A readiness HOLD, legacy diagnostic HOLD, hardened G4-01/02 verification, G5-FB06/G5-LD05 deferred unresolved, Option S security-first P1–P6, applicable minimum 48-hour transition and adoption verification, rollback, G.1–G.10, statistics/privacy/legal/integration and physical-device/served-identity gates. No candidate or harness execution, RUN.txt creation, workflow dispatch/retry, application changes, infrastructure activation, merge or deployment authorized or performed in this documentation task. No release clearance.

@@ -561,3 +561,71 @@ See [historical regression evidence mapping](HISTORICAL-FEATURE-PROTECTION.md). 
 Owner A&P authorized documentation-only publication of [GRAPHICS-UI-AUDIT.md](GRAPHICS-UI-AUDIT.md) and seven management record updates. ChatGPT, 04 — Graphics & UI; UI-01–04 and UI-08–11. Documentation recovery/parent: `f307e91f1f1dd96407d3e19eef879c7812575e0a`.
 
 Audit records source observations only: four exact branch/index identities, prior results and coverage gaps. NOT TESTED in this task: candidate/harness execution, browser, emulator, physical device, live service, served assets, geometry, touch hit-testing, accessibility, persistence, scoring regression, integration and final owner acceptance. G.1–G.3 historical accepted scope retained; G.4 partial and legacy hold; G.5 documented 3E.2A readiness withheld (not overridden by earlier G.5E.7 results); G.6–G.10 pending applicable final-candidate acceptance and independent testing. G.9 nine viewports x four styles x eight supported player counts x five sizes = 1440 potential configurations, NOT executed test count. Verify scope, game variants, themes/contrast, 44px Cricket hit areas, odd/incomplete rows, history/current-next targets, overflow, dialog/keypad clipping, checkout priority and orientation. G.10 Fold cover/unfolded, Tab S4, phone/tablet/desktop/large displays, installed identity and physical acceptance retained. Preserve all historic manifests, screenshots, failures and independent vs reported distinction. Preserve Option S (security first), P1–P6, the applicable minimum 48-hour transition subject to adoption verification, rollback requirements, G.1–G.10, reciprocal independent review/testing, exact-candidate owner approvals, 3E.2A offline readiness HOLD, Q5a FAIL 617/618, Q5b/PR35 HOLD, legacy diagnostic HOLD and G5-FB06/G5-LD05 deferred unresolved. No release gate is waived.
+
+
+## QA-01 / REL-03 — Rev6e and Q5a read-only reconciliation (2026-12-19)
+
+Owner A&P directly approved documentation-only publication in 09 — Testing, Bugs & Releases on 2026-12-19 (exact time not available). Contributor: ChatGPT; security/infrastructure lead and reciprocal reviewer: Claude / 08. Repository: drknss89/darts-scorer; branch: docs/project-management; recovery/parent: `29c91da78d8689c611f6293061ca2639f48256ab`. The preceding 04 Graphics & UI publication at this parent is retained. No change to existing roadmap IDs, priority, ownership or release authority.
+
+### Exact identities and verified raw fingerprints
+
+The completed prior read-only review independently calculated raw SHA-256 from GitHub base64-decoded bytes (known-answer SHA-256 self-check passed) and verified Git blob identities. Rev6e `8b752d224457eb69710197c48334963c16db062e` on `qa/acceptance/r31-probe` has exactly five regular 100644 blobs, three directories, no RUN.txt, no symlinks; complete tree `c0a08a107490b954c82776a7849ed4f2287a1d88`. Compared with rev6d `d7d3371ed28eb63960e4770ae2fd371d82fbb106`: one commit, three files, 49 additions/9 deletions. Push run [49709993395](https://github.com/drknss89/darts-scorer/actions/runs/49709993395) skipped; no hosted diagnostic executed. Pinned downloader inputs at main `ddf4f8f25136ffce5a8b5922bf92cb500cdb2766`.
+
+| Path | SHA-256 | Git blob SHA |
+| --- | --- | --- |
+| .github/workflows/qa-r31-probe.yml | d25d6cff17711d464295a1e1a73363411e60f9e5ef860bdc05c4deee3739f8d2 | 2ba991158e86d243660db42bdf025298bc49cb07 |
+| acceptance/r31_probe.py | 5142db9e065f631e3ffc8cdab4387e150cb182eebc367a8d392d0377d2e19cde | 26a4eb3d24e152141c4cef4a5053051e5eca8a41 |
+| acceptance/test_r31.py | 764a1392d65849821c49bf81a7225a455ce967f4ce80f79a6d9572e8728c4deb | bf33e08bcaedf00ee78468c2c7011c27197a42cd |
+| acceptance/r31_netlink.py | 5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef | 0d485b0d88bbed169dd983b80d26fe54d7ff4f8f |
+| acceptance/r31_fetch.py | ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64 | fc26609650309f8c14b0dba61cb61ade04a17a41 |
+| .github/ci/fetch_binaries.py | 2ca6dd2fa0282400e512e9ab77a408ce82b9eb1416e348ab3a61ddf3ba6c3801 | f46b98461e6964526a6e17e3e5be5b7a0fee9b2b |
+| .github/ci-tests/targets.json | 52a7d3ca3938f5404f83b24b937083b2c05179d69704fa01885570b33782589b | a23bbaada5f602e07f0882d9a778e6533ac7e08c |
+
+7/7 identity PASS, not runtime qualification. Static inventory: 121 test method definitions across 11 test classes, including five new Rev6e regression methods; helper classes have no inherited duplicate test methods. Claude reported 121/121 offline ([7758104658](https://github.com/drknss89/darts-scorer/issues/27#issuecomment-7758104658)); ChatGPT historical targeted transcribed function 32/32 (one duplicate vector), not full suite ([7758170218](https://github.com/drknss89/darts-scorer/issues/27#issuecomment-7758170218)); earlier unsupported rev6c/rev6d execution claims withdrawn. Full independent suite NOT TESTED. Static review of trigger, downloader, netlink, outer probe and tests is not isolation certification. Fresh preflight and separate exact-SHA owner authorization required before one hosted diagnostic.
+
+### Q5a original and archived evidence
+
+Original run [49476183140](https://github.com/drknss89/darts-scorer/actions/runs/49476183140), attempt 1, request r3-q5a commit `183f3ec5a8528e3f098ab1b0ead6a09034ae3901`, candidate and reviewed harness PR35 `80e2741fd6a4052146b7a704810d7a5ccbae1902`; original workflow main ddf4f8f25136ffce5a8b5922bf92cb500cdb2766. [Original report](https://github.com/drknss89/darts-scorer/issues/27#issuecomment-7726274909). Artifact ID 16852102517, 11461 bytes, SHA-256 `b94c89c58a208c9b8287cbfb7c53d4f9b0fe451129594092d050be9cedf4bb97`; GitHub digest and independently downloaded archive bytes match, CRC PASS, four internal manifest entries 4/4 PASS. Artifact reported expiry 2026-12-29T06:44:35Z; preserve original privately, no raw evidence publication. Library copy recovered and fingerprint verified despite inconsistent backing-file ID metadata. Original request raw SHA-256 `dfd3cf89a781e11a00dcd38a6fbb9779423c2eb905dfe2832f0704cc8cd39775` (17478 bytes); archived request SHA-256 `1ea79ca3c66baa5a85cdd453bec352e8509c151afa9a091c57c0454be589ad62` (17557 bytes). Independent field-by-field comparison PASS: archive adds only candidate.baseline=null and request_sha=original request commit; all original fields, ten suites and manifests match. All 12 trusted record entries decoded, opening/ten ordered suites/closing and consistent nonce verified without publishing nonce; reconstructed summary and report match. All 246 required assertion names recorded present. Raw individual assertion logs not included. Original report comment adds run-identification trailer only.
+
+| Suite | Pass | Fail |
+| --- | ---: | ---: |
+| Rules | 54 | 0 |
+| Compatibility | 15 | 0 |
+| Phase 2 | 65 | 0 |
+| Phase 3 | 56 | 0 |
+| Phase 4 | 72 | 0 |
+| Phase 4b | 45 | 0 |
+| Phase 5 | 57 | 0 |
+| Phase 6 | 41 | 1 |
+| SEC-04 | 26 | 0 |
+| Forfeit | 186 | 0 |
+| Total | 617 | 1 |
+
+Q5a FAIL (9/10 suites, 617/618 assertions); Phase 6 TAPSET connection timing check failed. Claude-reported root cause: loopback-only namespace browser reports offline, preventing timing record; not independently reproduced in this reconciliation. Archive integrity does not reverse failure or waive gates. Q5b separate baseline 204f2f2 remains HOLD; PR35 open/unmerged. Original one-dispatch approval exhausted; no new execution authority.
+
+### Open source-review findings (not confirmed runtime defects)
+
+| Reference | Concern | Disposition required |
+| --- | --- | --- |
+| R31-RV-01 | Filesystem errors during profile-removal verification; negative-control coverage | 08/Claude review error propagation and coverage; document fail-closed behavior or propose scoped correction. |
+| R31-RV-02 | Execution deadline versus cleanup completion deadline | 08/Claude reconcile cleanup bounds and failure reporting. |
+| R31-RV-03 | Initial snapshot validation and manual acceptance requirements | 08/Claude reconcile snapshot criteria and manual acceptance boundary. |
+| R31-RV-04 | Unexpected or duplicate output-record handling | 08/Claude reconcile rejection/handling and coverage. |
+
+All four PENDING disposition, not new roadmap workstreams or confirmed defects. No new test execution authorized. Independent reviewer 09 to reconcile responses and exact resulting candidate, then seek separate scoped offline/preflight/hosted authorization as applicable.
+
+### Candidate identity refresh (publication preflight)
+
+| Source | Exact SHA |
+| --- | --- |
+| main | ddf4f8f25136ffce5a8b5922bf92cb500cdb2766 |
+| staging/scoreboard-alignment | 1bd6f72c7d6f4d5d6d94593795687ba270602079 |
+| security-hardening-v1 | 204f2f295c541596930346ac2e1341ba4300b55b |
+| feature/small-screen-gameplay-v1 | 3185ee16a3dd5b40b8fa81034e341ed6427eb55a |
+| feature/app-02-game-instructions | 951e37a7b03403d58887bc6e6d93a54bbdab41ae |
+| qa/acceptance/r31-probe | 8b752d224457eb69710197c48334963c16db062e |
+| PR35 head (open/unmerged) | 80e2741fd6a4052146b7a704810d7a5ccbae1902 |
+
+Source identities only; no served/deployed identity refresh. Historical feature protection 28 groups: 10 historical regression, 8 partial, 2 isolated, 2 gaps (HP05 bots, HP19 caller voice), 2 HOLD, 4 concept/deferred/future. G.1–G.3 historical acceptance only; G.4 partial/hardened hold, G.5–G.10 applicable pending acceptance. No new runtime test credit. Full historical transcripts, original local evidence, runtime and physical-device verification remain incomplete. Latest issue27 comment at preflight 7798031623 (DOC-01.8, ACK pending); route through 01, 02 and 08; no automatic cross-chat communication.
+
+Preserve Q5a FAIL 617/618, Q5b and PR #35 HOLD, 3E.2A readiness HOLD, legacy diagnostic HOLD, hardened G4-01/02 verification, G5-FB06/G5-LD05 deferred unresolved, Option S security-first P1–P6, applicable minimum 48-hour transition and adoption verification, rollback, G.1–G.10, statistics/privacy/legal/integration and physical-device/served-identity gates. No candidate or harness execution, RUN.txt creation, workflow dispatch/retry, application changes, infrastructure activation, merge or deployment authorized or performed in this documentation task. No release clearance.
