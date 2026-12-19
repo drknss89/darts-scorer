@@ -3140,7 +3140,7 @@ function rulesFor(g, o){
   const lives = o.lives || 3;
   if(g==="c121") return [
     "A checkout ladder. Start on 121. You get 9 darts (3 visits) to check it out, finishing on a double.",
-    "Finish it and you move up one (122, 123…). Miss and you drop back one.",
+    "Finish it and move to the next finishable target. Fail and drop to the previous finishable target, never below 121 or your banker. Skip 159, 162, 163, 165, 166, 168 and 169.",
     "Banker: check out in 3 darts or fewer and that number is locked in. You can never drop below it.",
     "Bust (going below 0 or leaving 1) scores nothing for that visit and uses its 3 darts.",
     "Keep climbing until you check out 170 or tap End game. Your score is the highest number you checked out.",
@@ -3154,11 +3154,11 @@ function rulesFor(g, o){
     "The maximum is 120. Most points wins."
   ];
   if(is01(g)) return [
-    `Everyone starts on ${g}. Each turn you throw 3 darts and their total comes off your score.`,
+    `Everyone starts on ${g}. Throw up to 3 darts per visit and subtract the counted total.`,
     o.inMode==="double" ? "Double in: your score doesn't start dropping until you hit a double. That double and everything after it counts." : "Straight in: every dart counts from the first throw.",
     o.outMode==="double" ? "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double)." : "Straight out: finish on exactly 0 with any dart.",
     o.outMode==="double" ? "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing." : "Bust: go below 0 and the turn scores nothing.",
-    "First to 0 wins the leg. Win the most legs to take the set, and the most sets to take the match."
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
   ];
   if(g==="cricket") return [
     "The numbers in play are 15 through 20 and the bull. Hit a number 3 times to close it: a single is 1 mark, a double 2, a triple 3. Outer bull is 1 mark, inner bull 2.",
@@ -3168,33 +3168,33 @@ function rulesFor(g, o){
   if(g==="cutthroat") return [
     "Marks work like Cricket: close 15 through 20 and the bull by hitting each 3 times.",
     "Once you've closed a number, extra hits add points to every opponent who hasn't closed it. Points are bad in this game.",
-    "Close all 7 targets with points equal to or lower than everyone else to win. Lowest score wins."
+    "Close all 7 targets with points equal to or lower than everyone else to win."
   ];
   if(g==="killer") return [
     "Each player throws for a number at the start of the game (1–20 or the bull). No two players can share one.",
-    `Every hit on your own number builds lives: a single is 1, a double 2, a triple 3. Single and double bull both count for the bull.`,
+    `Every hit on your own number builds lives: a single is 1, a double 2, a triple 3. Outer bull counts 1 life and inner bull counts 2.`,
     `Land on exactly ${lives} lives to become a killer. Going over ${lives} knocks you out, killer or not.`,
-    "Killers attack by hitting other players' numbers, taking 1, 2 or 3 lives. A killer can't attack a player who hasn't had their first turn yet.",
+    "Killers attack by hitting other players' numbers, taking 1, 2 or 3 lives. A killer can't attack a player who hasn't completed their first turn yet. Invalid attacks on other players are not accepted.",
     `A killer who hits their own number is out. Drop below ${lives} and you lose killer status until you build back up.`,
-    "You're out once you're taken below 0 lives (a player on 2 lives needs 3 hits to be out). Last player standing wins."
+    "Zero lives is still alive. You're out once taken below 0 lives (a player on 2 lives must lose at least 3 marks). Last player standing wins."
   ];
   if(g==="halveit") return [
     "12 rounds, in order: 20, Even, 19, Odd, 18, Triple, 17, Double, 16, Choice, 15, Bull. Everyone starts on 0.",
     "Number rounds: score what you hit on that number (single, double or triple).",
-    "Even and Odd: your whole 3-dart total counts if it's even (or odd).",
+    "Even and Odd: your whole visit total counts only if positive and of the required parity. Zero halves the running total.",
     "Triple and Double: any triple (or any double) scores its value.",
     "Choice: call a number before you throw. Only that number counts.",
     "Score nothing in a round and your total is cut in half, rounded up. Highest total after the Bull round wins."
   ];
   if(g==="medley") return [
     `A match of 501 and Cricket legs, best of ${Math.max(3, (o.legs||3)|1)} legs${(o.sets||1)>1 ? ` per set, best of ${o.sets} sets` : ""}.`,
-    "Leg 1 is 501, leg 2 is Cricket, and they keep alternating.",
+    "Each set starts with 501, leg 2 is Cricket, and they keep alternating until the scheduled deciding leg, if reached.",
     "If it comes down to the last leg, everyone throws one dart at the bull. Closest wins, chooses 501 or Cricket, and throws first.",
     `501 legs: ${o.inMode==="double" ? "double in" : "straight in"}, ${o.outMode==="double" ? "double out" : "straight out"}. Cricket legs: ${o.points===false ? "no points" : "with points"}.`,
-    "Win the most legs to take the match."
+    "Win the required majority of legs per set and the required majority of sets to take the match."
   ];
   if(g==="hammer") return [
-    "8 rounds of 3 darts: 20, 19, 18, Wild, 17, 16, 15, Wild. Wild rounds pick a random target from 12 to 20 or the bull.",
+    "8 rounds of 3 darts: 20, 19, 18, Wild, 17, 16, 15, Wild. Wild rounds pick a random target from 12 to 20 or the bull, revealed when that round is current.",
     o.hammerMode==="masters" ? "Masters: only triples on the round's number count (the double bull on a bull round)." : "Open: singles, doubles and triples on the round's number all count. Outer bull is 25, inner bull 50.",
     "Your darts count in the order you throw them: dart 1 scores what it hits, dart 2 scores double that, dart 3 triple. A triple 20 with your third dart is worth 180.",
     "Final round: dart 2 is worth ×3 and dart 3 is worth ×5.",
@@ -3204,7 +3204,7 @@ function rulesFor(g, o){
   if(g==="shanghai") return [
     `${o.shRounds} rounds. Round 1 aims at 1, round 2 at 2, and so on up to ${o.shRounds}.`,
     "Only the round's number scores: a single is face value, a double twice that, a triple three times.",
-    "Hit a single, a double and a triple of the number in one turn (a Shanghai) and you win on the spot.",
+    "Hit a single, a double and a triple of the number in one turn (a Shanghai) and you win when the visit is submitted, without equalizing turns.",
     "Otherwise the highest total after the last round wins."
   ];
   if(g==="baseball") return [
@@ -3215,18 +3215,18 @@ function rulesFor(g, o){
   if(g==="golf") return [
     "9 holes. Hole 1 aims at 1, hole 2 at 2, and so on up to 9.",
     "Throw up to 3 darts per hole. Your last dart is your score: double 1, triple 2, single 3, miss 5.",
-    "You can stop after any dart to keep that score, so a double on your first dart is worth keeping.",
+    "Use KEEP SCORE after any dart to keep that score, so a double on your first dart is worth keeping.",
     "Lowest total after 9 holes wins."
   ];
   if(g==="jdc") return [
     "Part 1: Shanghai 10 to 15. Three darts at each number; singles, doubles and triples score their value.",
-    "Part 2: every double from 1 to 20, then the bull, one dart each (three per visit). 50 points a double, 100 for the bull.",
-    "Part 3: Shanghai 15 to 20, as in part 1. A single, double and triple of the number in one visit is a Shanghai: +100.",
+    "Part 2: every double from 1 to 20, then the inner bull, one dart each (three per visit). 50 points a double, 100 for the inner bull.",
+    "Part 3: Shanghai 15 to 20, as in part 1. In both Shanghai sections, a single, double and triple of the number in one visit earns +100.",
     "Highest total wins. The maximum is 3,380."
   ];
   if(isATC(g)) return [
     g==="atcd" ? "Hit double 1 through double 20 in order, then the double bull." : g==="atct" ? "Hit triple 1 through triple 20 in order, then the bull (any bull counts)." : "Hit 1 through 20 in order, then the bull.",
-    g==="atc" ? "A single, double or triple of your target all count, and move you on to the next number." : "Only the " + (g==="atcd" ? "double" : "triple") + " counts. Hit it to move on to the next number.",
+    g==="atc" ? "A single, double or triple of your target all count, and move you on to the next number." : "Only the " + (g==="atcd" ? "double" : "triple") + " counts on numbered targets. Hit it to move on to the next number.",
     "First to hit the bull wins. On your own, try to finish in as few darts as you can."
   ];
   if(g==="bobs") return [
@@ -3234,7 +3234,7 @@ function rulesFor(g, o){
     "21 rounds: D1, D2 and so on up to D20, then the double bull. Throw 3 darts at the round's double.",
     "Each hit adds the double's value (a hit on D5 adds 10, double bull adds 50).",
     "Miss with all 3 darts and you lose the double's value instead.",
-    "Drop below 0 and you're out. Highest score at the end wins."
+    "Drop below 0 and you're out; zero survives. Highest surviving score wins. If all are eliminated, most completed turns wins; equal best results tie."
   ];
   if(g==="countup") return [
     `${o.cuRounds} rounds of 3 darts. Add up everything you score.`,
