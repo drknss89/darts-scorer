@@ -17,7 +17,7 @@ Modes:
   check  --chrome PATH --phase P --userns DEV:INO   unprivileged (setpriv: nobody, no caps, no_new_privs)
 Exit: 0 = PROBE OK (all three answered yes); 1 = a check FAILED; 2 = NOT VERIFIED / no-go (e.g. dummy refused).
 """
-import errno, fcntl, hashlib, json, os, re, selectors, signal, socket, stat, struct, subprocess, sys, tempfile, time
+import errno, fcntl, hashlib, json, math, os, re, selectors, signal, socket, stat, struct, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import r31_netlink as N
@@ -58,10 +58,17 @@ def ids_for(phase):
     return [ID_CAPS, ID_NS, ID_FDS, ID_RAW, ID_LOOKUP, ID_CONN] + ([ID_LOCAL] if phase == "after" else []) + [id_browser(phase)]
 
 
+def timing_ok(x, budget):
+    """R31-RV02-A: a duration is valid evidence only if it is a real finite number (not bool), >= 0, and <= budget,
+    compared exactly (unrounded)."""
+    return isinstance(x, float) and math.isfinite(x) and 0.0 <= x <= budget
+
+
 def browser_pass(b, want):
     return (b.get("outcome") == "parsed" and b.get("value") is want and b.get("exit") == 0 and b.get("survivors") == 0
             and b.get("profile_removed") is True and b.get("main_exited") is True and b.get("eof") is True
-            and b.get("cleanup_errors") == [])
+            and b.get("cleanup_errors") == []
+            and timing_ok(b.get("teardown_seconds"), TEARDOWN_BUDGET) and timing_ok(b.get("cleanup_seconds"), CLEANUP_BUDGET))
 
 
 def fds_ok(fds, pipes=None):
@@ -263,8 +270,8 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
                         res["cleanup_errors"].append("teardown: %s" % e.__class__.__name__)
                         res["outcome"] = "teardown_error"; break
                     finally:
-                        res["teardown_seconds"] = round(time.monotonic() - t_td, 3)
-                        if res["teardown_seconds"] > TEARDOWN_BUDGET:
+                        res["teardown_seconds"] = time.monotonic() - t_td               # exact, never rounded
+                        if not timing_ok(res["teardown_seconds"], TEARDOWN_BUDGET):
                             res["cleanup_errors"].append("teardown over budget: %.1fs > %.0fs" % (res["teardown_seconds"], TEARDOWN_BUDGET))
                     end = min(deadline, time.monotonic() + DRAIN_GRACE)
                     while not eof and not over:
@@ -308,8 +315,8 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
         res["zombies"] = stage("zombie count", zombie_count)                               # exited, unreaped
         if prof is not None: stage("profile removal", lambda: _remove_profile(prof))
         res["profile_removed"] = prof is None or stage("profile check", lambda: _profile_gone(prof)) is True
-        res["cleanup_seconds"] = round(time.monotonic() - t_cl, 3)
-        if res["cleanup_seconds"] > CLEANUP_BUDGET:
+        res["cleanup_seconds"] = time.monotonic() - t_cl                        # exact, never rounded
+        if not timing_ok(res["cleanup_seconds"], CLEANUP_BUDGET):
             errs.append("cleanup over budget: %.1fs > %.0fs" % (res["cleanup_seconds"], CLEANUP_BUDGET))
         res["bytes"] = len(out); res["truncated"] = len(out) > EXCERPT
         res["excerpt"] = "".join(chr(c) if 0x20 <= c < 0x7f and c != 0x5c else "\\x%02x" % c for c in out[:EXCERPT])
@@ -403,7 +410,7 @@ def check(chrome, phase, userns):
     b = browser_online(chrome)
     want = phase == "after"
     add(id_browser(phase), browser_pass(b, want), b)
-    print(json.dumps({"phase": phase, "results": R}, sort_keys=True))
+    print(json.dumps({"phase": phase, "results": R}, sort_keys=True, allow_nan=False))
     return 0
 
 
@@ -418,6 +425,7 @@ def links_summary(snap):
             if t == N.IFLA_LINKINFO:
                 for t2, _, v2 in N.attrs(raw):
                     if t2 == N.IFLA_INFO_KIND: kind = v2.rstrip(b"\0").decode("ascii", "replace")
+        if name is None or name in out: raise ValueError("duplicate or missing link name")     # R31-RV03-A: never collapse
         out[name] = {"index": l["index"], "up": bool(l["flags"] & N.IFF_UP), "kind": kind}
     return out
 
@@ -459,27 +467,50 @@ def valid_check(obj, phase):
 
 def run_bounded(argv, timeout, grace=10):
     """Run argv in its own session with stdout/stderr pipes. -> (rc, out, err, pipes, timed_out).
-    On timeout: SIGKILL the whole session, then wait at most `grace` seconds more for the pipes; if a descendant that
-    left the session still holds them, give up (close our ends) rather than hang. A timeout is always reported."""
+    On timeout: SIGKILL the whole session, then wait for the pipes and the reap under ONE absolute deadline, `grace`
+    seconds in total (R31-RV02-B); if a descendant that left the session still holds the pipes, give up (close our ends)
+    rather than hang. A timeout is always reported. Bound per check: timeout + grace (180 + 10 s)."""
     p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                          close_fds=True, start_new_session=True)
     pipes = ("pipe:[%d]" % os.fstat(p.stdout.fileno()).st_ino, "pipe:[%d]" % os.fstat(p.stderr.fileno()).st_ino)
     try: out, err = p.communicate(timeout=timeout); return p.returncode, out, err, pipes, False
     except subprocess.TimeoutExpired: pass
+    end = time.monotonic() + grace                   # R31-RV02-B: ONE absolute grace deadline for everything below
     try: os.killpg(p.pid, signal.SIGKILL)
     except ProcessLookupError: pass
-    try: out, err = p.communicate(timeout=grace)
+    try: out, err = p.communicate(timeout=max(0.0, end - time.monotonic()))
     except subprocess.TimeoutExpired:
         p.kill(); out, err = b"", b"pipes still held by an escaped descendant after the grace period"
         for f in (p.stdout, p.stderr):
             try: f.close()
             except OSError: pass
-        try: p.wait(timeout=grace)
+        try: p.wait(timeout=max(0.0, end - time.monotonic()))
         except subprocess.TimeoutExpired: pass
     return p.returncode, out, err, pipes, True
 
 
 CHECK_TIMEOUT = 180
+
+
+class StrictJSONError(ValueError):
+    pass
+
+
+def _no_dupes(pairs):
+    d = {}
+    for k, v in pairs:
+        if k in d: raise StrictJSONError("duplicate key %r" % k)
+        d[k] = v
+    return d
+
+
+def _no_constants(name):
+    raise StrictJSONError("non-finite constant %s" % name)
+
+
+def strict_json(text):
+    """R31-RV04-A: JSON with no duplicate keys (any depth) and no NaN/Infinity/-Infinity. Raises ValueError."""
+    return json.loads(text, object_pairs_hook=_no_dupes, parse_constant=_no_constants)
 
 
 def parse_check_output(out):
@@ -488,7 +519,8 @@ def parse_check_output(out):
     try: text = out.decode("utf-8", "strict")
     except UnicodeDecodeError: return None, "stdout is not valid UTF-8"
     if not text.endswith("\n") or text.count("\n") != 1 or "\r" in text: return None, "stdout is not exactly one line"
-    try: obj = json.loads(text[:-1])
+    try: obj = strict_json(text[:-1])
+    except StrictJSONError as e: return None, "stdout violates strict JSON (%s)" % e
     except ValueError: return None, "stdout is not valid JSON"
     if not isinstance(obj, dict): return None, "stdout JSON is not an object"
     return obj, None
@@ -547,12 +579,15 @@ INIT_IDS = ["I0 initial links exactly lo, up",
 def initial_checks(s):
     """R31-RV-03: semantic validation of the loopback-only snapshot, BEFORE any browser check or dummy setup.
     -> [[id, PASS|FAIL, detail]] in INIT_IDS order. Malformed input FAILs. This validates the starting state only;
-    the snapshots remain discovery data for manual review and never certify the final allowlist (design rev 3 §8.1)."""
+    the snapshots remain discovery data for manual review and never certify the final allowlist (design rev 3 §8.1);
+    policy rules are recorded for that review, not judged here. The schema is validated first (R31-RV03-A)."""
     out = []
     def add(i, ok, d): out.append([INIT_IDS[i], "PASS" if ok else "FAIL", d])
+    if not valid_snapshot(s):                                          # R31-RV03-A: complete schema first
+        return [[i, "FAIL", "snapshot schema invalid"] for i in INIT_IDS]
     try:
         L = links_summary(s); lo = L.get("lo", {}).get("index")
-        add(0, set(L) == {"lo"} and L["lo"]["up"], L)
+        add(0, len(s["links"]) == 1 and set(L) == {"lo"} and L["lo"]["up"], L)
         a4 = addr_summary(s, "addrs4", socket.AF_INET); a6 = addr_summary(s, "addrs6", socket.AF_INET6)
         add(1, a4 == [(lo, "127.0.0.1", 8)] and set(a6) <= {(lo, "::1", 128)}, {"v4": a4, "v6": a6})
         find, _, _ = route_findings(s, -1)
@@ -603,16 +638,20 @@ def inner(chrome, ops=RealOps):
     finally:
         nl.close()
     s = rec["snapshot_qa0"]
-    L = links_summary(s); a4 = addr_summary(s, "addrs4", socket.AF_INET); a6 = addr_summary(s, "addrs6", socket.AF_INET6)
-    find, via_qa0, ok_qa0 = route_findings(s, qa0)
     P = []
     def add(cid, ok, detail): P.append([cid, "PASS" if ok else "FAIL", detail])
-    add(PROV_IDS[0], set(L) == {"lo", "qa0"} and L["qa0"]["kind"] == "dummy" and L["qa0"]["up"] and L["lo"]["up"], L)
-    add(PROV_IDS[1], a4 == sorted({(L["lo"]["index"], "127.0.0.1", 8), (qa0, "192.0.2.1", 32)}) if "lo" in L else False, a4)
-    add(PROV_IDS[2], rec["dummy"]["ipv6_disabled"] and not any(i == qa0 for i, _, _ in a6), a6)
-    add(PROV_IDS[3], not find, find)
-    add(PROV_IDS[4], ok_qa0, via_qa0)
-    add(PROV_IDS[5], s["nexthops"] in ([], "unsupported"), s["nexthops"])
+    try:
+        if not valid_snapshot(s): raise ValueError("snapshot schema invalid")
+        L = links_summary(s); a4 = addr_summary(s, "addrs4", socket.AF_INET); a6 = addr_summary(s, "addrs6", socket.AF_INET6)
+        find, via_qa0, ok_qa0 = route_findings(s, qa0)
+        add(PROV_IDS[0], len(s["links"]) == 2 and set(L) == {"lo", "qa0"} and L["qa0"]["kind"] == "dummy" and L["qa0"]["up"] and L["lo"]["up"], L)
+        add(PROV_IDS[1], a4 == sorted({(L["lo"]["index"], "127.0.0.1", 8), (qa0, "192.0.2.1", 32)}) if "lo" in L else False, a4)
+        add(PROV_IDS[2], rec["dummy"]["ipv6_disabled"] and not any(i == qa0 for i, _, _ in a6), a6)
+        add(PROV_IDS[3], not find, find)
+        add(PROV_IDS[4], ok_qa0, via_qa0)
+        add(PROV_IDS[5], s["nexthops"] in ([], "unsupported"), s["nexthops"])
+    except (KeyError, TypeError, ValueError, AttributeError, struct.error, OSError) as e:
+        P = [[i, "FAIL", "malformed snapshot: %s: %s" % (e.__class__.__name__, e)] for i in PROV_IDS]
     rec["provisional"] = P
     rec["check_qa0"] = ops.run_check(chrome, "after", rec["trusted_userns"])
     allres = P + rec["check_lo_only"]["results"] + rec["check_qa0"]["results"]
@@ -661,7 +700,8 @@ def parse_record(out):
     lines = [l for l in text.split("\n") if MARKER in l]
     m = re.fullmatch(r"R31-RECORD (\{.*\})", lines[0])
     if not m: return None, None, "malformed %s line" % MARKER
-    try: rec = json.loads(m.group(1))
+    try: rec = strict_json(m.group(1))
+    except StrictJSONError as e: return None, None, "record violates strict JSON (%s)" % e
     except ValueError: return None, None, "record is not valid JSON"
     if not isinstance(rec, dict): return None, None, "record is not a JSON object"
     return m.group(1), rec, None
@@ -712,22 +752,50 @@ def outer(chrome):
     if why:
         print("R31 PROBE NOT VERIFIED: %s (inner rc=%s)" % (why, p.returncode))
         print(p.stdout[-2000:].decode("ascii", "backslashreplace")); return 2
-    print("R31 kernel: %s" % rec.get("kernel"))
-    print("R31 dummy: %s" % json.dumps(rec.get("dummy"), sort_keys=True))
-    for sect in ("initial", "provisional"):
-        for cid, v, d in rec.get(sect, []): print("R31 %s %s" % (v, cid))
-    for sect in ("check_lo_only", "check_qa0"):
-        for cid, v, d in rec.get(sect, {}).get("results", []): print("R31 %s [%s] %s" % (v, sect, cid))
+    return report(raw, rec, p.returncode, pidns_remaining)
+
+
+def well_formed_section(entries):
+    """A results list whose every entry is [str id, verdict in VERDICTS, detail]."""
+    return (isinstance(entries, list)
+            and all(isinstance(r, list) and len(r) == 3 and isinstance(r[0], str) and r[1] in VERDICTS for r in entries))
+
+
+def report(raw, rec, inner_rc, teardown_count):
+    """R31-RV04-B: controlled reporting. The evidence (record SHA-256 and the raw record) is printed FIRST and always;
+    per-check lines are printed only for well-formed sections; any reporting error is caught and makes the result at
+    least NOT VERIFIED, never a traceback; the PID-namespace teardown check always runs; explicit FAIL keeps precedence.
+    -> final exit code (0 OK, 1 FAIL, 2 NOT VERIFIED)."""
     print("R31-RECORD-SHA256 %s" % hashlib.sha256(raw.encode()).hexdigest())
     print("----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----")
     print(raw)
     print("----- END R31 RECORD -----")
-    left = pidns_remaining(rec.get("pid_ns")) if isinstance(rec, dict) else None
-    td = 0 if left == 0 else 1 if isinstance(left, int) else 2
+    shape = 0
+    try:
+        print("R31 kernel: %s" % json.dumps(rec.get("kernel")))
+        print("R31 dummy: %s" % json.dumps(rec.get("dummy"), sort_keys=True))
+        for sect in ("initial", "provisional"):
+            entries = rec.get(sect)                       # missing = malformed, never an empty pass
+            if well_formed_section(entries):
+                for cid, v, d in entries: print("R31 %s %s" % (v, cid))
+            else: print("R31 UNVERIFIED section %s is malformed; not reported" % sect); shape = 2
+        for sect in ("check_lo_only", "check_qa0"):
+            c = rec.get(sect)
+            entries = c.get("results") if isinstance(c, dict) else None
+            if well_formed_section(entries):
+                for cid, v, d in entries: print("R31 %s [%s] %s" % (v, sect, cid))
+            else: print("R31 UNVERIFIED section %s is malformed; not reported" % sect); shape = 2
+    except Exception as e:                                  # noqa: BLE001 - reporting must never traceback
+        print("R31 UNVERIFIED reporting error: %s" % e.__class__.__name__); shape = 2
+    try: left = teardown_count(rec.get("pid_ns"))
+    except Exception: left = None                           # noqa: BLE001 - unverifiable, never a pass
+    td = 0 if left == 0 else 1 if isinstance(left, int) and not isinstance(left, bool) else 2
     print("R31 %s outer: probe PID namespace %s torn down (%s processes left)" % (
-        {0: "PASS", 1: "FAIL", 2: "UNVERIFIED"}[td], rec.get("pid_ns") if isinstance(rec, dict) else None, left))
-    own = verdict_of(rec); rc = combine(combine(own, p.returncode), td)
-    if p.returncode != own: print("R31 note: inner exit %s differs from the record's verdict %s; the stricter applies" % (p.returncode, own))
+        {0: "PASS", 1: "FAIL", 2: "UNVERIFIED"}[td], json.dumps(rec.get("pid_ns")), left))
+    try: own = verdict_of(rec)
+    except Exception: own = 2                               # noqa: BLE001
+    rc = combine(combine(combine(own, inner_rc), td), shape)
+    if inner_rc != own: print("R31 note: inner exit %s differs from the record's verdict %s; the stricter applies" % (inner_rc, own))
     print("R31 %s" % {0: "PROBE OK", 1: "PROBE FAIL", 2: "PROBE NOT VERIFIED (no-go)"}[rc])
     return rc
 
@@ -784,7 +852,7 @@ def main(a):
         try: rec, rc = inner(opt("--chrome"))
         except (N.NLError, OSError, ValueError, subprocess.SubprocessError) as e:
             rec, rc = {"error": "%s: %s" % (e.__class__.__name__, e)}, 2
-        print("R31-RECORD " + json.dumps(rec, sort_keys=True, separators=(",", ":"))); return rc
+        print("R31-RECORD " + json.dumps(rec, sort_keys=True, separators=(",", ":"), allow_nan=False)); return rc
     if a[:1] == ["check"]: return check(opt("--chrome"), opt("--phase"), opt("--userns"))
     print("usage error"); return 2
 

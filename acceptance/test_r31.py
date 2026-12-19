@@ -239,7 +239,7 @@ class Review7740831596(unittest.TestCase):
 
     def test_browser_pass(self):
         ok_b = {"outcome": "parsed", "value": False, "exit": 0, "survivors": 0, "profile_removed": True, "main_exited": True,
-                "eof": True, "cleanup_errors": []}
+                "eof": True, "cleanup_errors": [], "teardown_seconds": 0.1, "cleanup_seconds": 0.2}
         self.assertTrue(P.browser_pass(ok_b, False))
         self.assertFalse(P.browser_pass(dict(ok_b, value=0), False))
         self.assertFalse(P.browser_pass(dict(ok_b, main_exited=False), False))
@@ -1059,6 +1059,165 @@ class Rev6f_RV04(unittest.TestCase):
         self.assertEqual(P.parse_check_output(b"{oops\n")[1], "stdout is not valid JSON")
         self.assertEqual(P.parse_check_output(b"[1, 2]\n")[1], "stdout JSON is not an object")
         self.assertEqual(P.parse_check_output(b'{"a":1}\r\n')[1], "stdout is not exactly one line")
+
+
+class Rev6g_RV02A(_FakeBrowser, unittest.TestCase):
+    """R31-RV02-A: timing evidence is mandatory and compared exactly (unrounded)."""
+    def test_timing_ok_boundaries(self):
+        B = 12.0
+        self.assertTrue(P.timing_ok(0.0, B)); self.assertTrue(P.timing_ok(B, B))                  # exact budget passes
+        self.assertFalse(P.timing_ok(B + 1e-9, B)); self.assertFalse(P.timing_ok(B + 0.0004, B))   # tiny overruns fail
+        for bad in (float("nan"), float("inf"), -float("inf"), -0.001, None, True, "1.0", 1):
+            self.assertFalse(P.timing_ok(bad, B), bad)
+
+    OK_B = {"outcome": "parsed", "value": True, "exit": 0, "survivors": 0, "profile_removed": True, "main_exited": True,
+            "eof": True, "cleanup_errors": [], "teardown_seconds": 0.1, "cleanup_seconds": 0.2}
+
+    def test_browser_pass_requires_both_timings(self):
+        self.assertTrue(P.browser_pass(dict(self.OK_B), True))
+        for k in ("teardown_seconds", "cleanup_seconds"):
+            b = dict(self.OK_B); del b[k]; self.assertFalse(P.browser_pass(b, True), k)
+            self.assertFalse(P.browser_pass(dict(self.OK_B, **{k: float("nan")}), True), k)
+            self.assertFalse(P.browser_pass(dict(self.OK_B, **{k: -1.0}), True), k)
+        self.assertFalse(P.browser_pass(dict(self.OK_B, teardown_seconds=P.TEARDOWN_BUDGET + 1e-6), True))
+        self.assertFalse(P.browser_pass(dict(self.OK_B, cleanup_seconds=P.CLEANUP_BUDGET + 1e-6), True))
+
+    def test_recorded_timings_are_unrounded_floats(self):
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n")
+        for k in ("teardown_seconds", "cleanup_seconds"):
+            self.assertIsInstance(r[k], float); self.assertNotEqual(r[k], round(r[k], 3), k)   # not rounded to ms
+        self.assertTrue(P.browser_pass(r, True))
+
+    def test_any_positive_cleanup_over_zero_budget_fails(self):
+        old = P.CLEANUP_BUDGET; P.CLEANUP_BUDGET = 0.0; self.addCleanup(setattr, P, "CLEANUP_BUDGET", old)
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertTrue(any(e.startswith("cleanup over budget") for e in r["cleanup_errors"])); self.assertFalse(P.browser_pass(r, True))
+
+
+class Rev6g_RV02B(unittest.TestCase):
+    """R31-RV02-B: after a timeout, both waits share ONE absolute grace deadline (total <= grace)."""
+    def test_shared_grace_deadline_when_reaping_hangs(self):
+        import time
+        real = P.subprocess.Popen
+        class Hanging(real):
+            def wait(self, timeout=None):
+                if timeout is None: return super().wait()
+                time.sleep(timeout); raise P.subprocess.TimeoutExpired(self.args, timeout)   # reaping never completes
+        P.subprocess.Popen = Hanging
+        try:
+            t0 = time.monotonic()
+            rc, out, err, pipes, to = P.run_bounded([sys.executable, "-c", "import time; time.sleep(30)"], 0.5, grace=1.5)
+            elapsed = time.monotonic() - t0
+        finally: P.subprocess.Popen = real
+        self.assertTrue(to)
+        self.assertLess(elapsed, 0.5 + 1.5 + 0.6)          # old code: 0.5 + 2 x 1.5; one shared deadline: 0.5 + 1.5
+
+    def test_normal_exit_uses_no_grace(self):
+        import time
+        t0 = time.monotonic(); rc, out, err, pipes, to = P.run_bounded([sys.executable, "-c", "pass"], 10, grace=5)
+        self.assertFalse(to); self.assertLess(time.monotonic() - t0, 3)
+
+
+class Rev6g_RV03A(unittest.TestCase):
+    """R31-RV03-A: complete schema first; duplicate or missing link names are never collapsed."""
+    def dup(self, name=b"lo\0"):
+        s = lo_snapshot(); s["links"].append({"index": 5, "flags": 1, "attrs": [[N.IFLA_IFNAME, False, name.hex()]]}); return s
+
+    def test_links_summary_rejects_duplicates_and_missing_names(self):
+        with self.assertRaises(ValueError): P.links_summary(self.dup())
+        s = lo_snapshot(); s["links"].append({"index": 6, "flags": 1, "attrs": []})
+        with self.assertRaises(ValueError): P.links_summary(s)
+
+    def test_two_lo_records_fail(self):
+        self.assertEqual({r[1] for r in P.initial_checks(self.dup())}, {"FAIL"})
+
+    def test_two_distinct_links_fail(self):
+        self.assertEqual(P.initial_checks(self.dup(b"eth0\0"))[0][1], "FAIL")
+
+    def test_schema_checked_first(self):
+        for mutate in (lambda s: s.pop("addrs6"), lambda s: s.update(extra=1), lambda s: s.update(links={"lo": 1}),
+                       lambda s: s.update(routes4=[]), lambda s: s.update(rules4="x")):
+            s = lo_snapshot(); mutate(s)
+            out = P.initial_checks(s)
+            self.assertEqual([r[0] for r in out], P.INIT_IDS)
+            self.assertEqual({(r[1], r[2]) for r in out}, {("FAIL", "snapshot schema invalid")})
+
+    def test_valid_snapshot_still_passes(self):
+        self.assertEqual([r[1] for r in P.initial_checks(lo_snapshot())], ["PASS"] * 4)
+
+    def test_malformed_qa0_snapshot_fails_every_provisional_check_without_raising(self):
+        ops, calls = OwnerOptionA.ops(OwnerOptionA(), {"phase": "before", "results": [[i, "PASS", {}] for i in P.ids_for("before")]})
+        bad = lo_snapshot(); bad["links"].append({"index": 2, "flags": 1, "attrs": [[N.IFLA_IFNAME, False, b"lo\0".hex()]]})
+        good_lo = lo_snapshot()
+        ops.snapshot = staticmethod(lambda nl: bad if "create_dummy" in calls else good_lo)
+        rec, rc = P.inner("/chrome", ops)
+        self.assertEqual(rc, 1); self.assertEqual([r[0] for r in rec["provisional"]], P.PROV_IDS)
+        self.assertEqual({r[1] for r in rec["provisional"]}, {"FAIL"}); self.assertEqual(P.verdict_of(rec), 1)
+
+
+class Rev6g_RV04A(unittest.TestCase):
+    """R31-RV04-A: strict JSON decoding (no duplicate keys at any depth, no NaN/Infinity)."""
+    def test_strict_json_rejects(self):
+        for bad in ('{"a":1,"a":2}', '{"x":{"b":1,"b":2}}', '[{"c":1,"c":1}]', '{"a":NaN}', '{"a":Infinity}', '{"a":-Infinity}'):
+            with self.assertRaises(P.StrictJSONError, msg=bad): P.strict_json(bad)
+
+    def test_strict_json_accepts_normal(self):
+        self.assertEqual(P.strict_json('{"a":[1,2.5,{"b":null}],"c":"x"}'), {"a": [1, 2.5, {"b": None}], "c": "x"})
+
+    def test_record_rejects_duplicates_and_constants(self):
+        for body in (b'{"a":1,"a":2}', b'{"a":{"b":1,"b":2}}', b'{"a":NaN}', b'{"a":Infinity}', b'{"a":-Infinity}'):
+            why = P.parse_record(b"R31-RECORD " + body + b"\n")[2]
+            self.assertTrue(why and why.startswith("record violates strict JSON"), (body, why))
+
+    def test_check_output_rejects_duplicates_and_constants(self):
+        for body in (b'{"phase":"a","phase":"b"}', b'{"x":NaN}', b'{"x":-Infinity}'):
+            why = P.parse_check_output(body + b"\n")[1]
+            self.assertTrue(why and why.startswith("stdout violates strict JSON"), (body, why))
+
+    def test_producers_refuse_nan(self):
+        import inspect
+        src = inspect.getsource(P)
+        self.assertIn('sort_keys=True, allow_nan=False))', src)                               # check child line
+        self.assertIn('separators=(",", ":"), allow_nan=False)', src)                          # inner record line
+
+
+class Rev6g_RV04B(unittest.TestCase):
+    """R31-RV04-B: controlled reporting: evidence first, malformed sections never traceback, FAIL keeps precedence."""
+    def rec(self, **kw):
+        T = Review7740831596; return T.rec(T(), **kw)
+
+    def run_report(self, rec, inner_rc=0, teardown=lambda ns: 0):
+        import contextlib, io, json as J
+        buf = io.StringIO(); raw = J.dumps(rec, sort_keys=True, separators=(",", ":"))
+        with contextlib.redirect_stdout(buf): rc = P.report(raw, rec, inner_rc, teardown)
+        return rc, buf.getvalue(), raw
+
+    def test_well_formed_ok(self):
+        rc, out, raw = self.run_report(self.rec())
+        self.assertEqual(rc, 0); self.assertIn("R31 PROBE OK", out); self.assertIn(raw, out)
+        self.assertLess(out.index("BEGIN R31 RECORD"), out.index("R31 kernel"))                 # evidence printed first
+
+    def test_malformed_sections_are_not_verified_with_evidence(self):
+        for kw in ({"provisional": {"x": 1}}, {"provisional": [["a", "PASS"]]}, {"check_qa0": []},
+                   {"check_lo_only": {"phase": "before"}}, {"initial": [[1, "PASS", {}]]}):
+            rc, out, raw = self.run_report(self.rec(**kw))
+            self.assertEqual(rc, 2, kw); self.assertIn(raw, out); self.assertIn("is malformed; not reported", out)
+            self.assertIn("outer: probe PID namespace", out); self.assertIn("PROBE NOT VERIFIED", out)
+
+    def test_fail_precedence_over_malformed(self):
+        r = self.rec(provisional={"x": 1}); r["check_lo_only"]["results"][0][1] = "FAIL"
+        rc, out, _ = self.run_report(r); self.assertEqual(rc, 1); self.assertIn("PROBE FAIL", out)
+
+    def test_teardown_counter_error_is_unverified(self):
+        def boom(ns): raise RuntimeError("x")
+        rc, out, _ = self.run_report(self.rec(), teardown=boom); self.assertEqual(rc, 2); self.assertIn("UNVERIFIED outer", out)
+
+    def test_teardown_survivors_fail(self):
+        rc, out, _ = self.run_report(self.rec(), teardown=lambda ns: 3); self.assertEqual(rc, 1)
+
+    def test_non_dict_values_never_traceback(self):
+        rc, out, _ = self.run_report({"kernel": 1, "dummy": [], "initial": "x", "pid_ns": 5})
+        self.assertEqual(rc, 2); self.assertIn("PROBE NOT VERIFIED", out)
 
 
 if __name__ == "__main__":
