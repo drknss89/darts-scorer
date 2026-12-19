@@ -169,6 +169,19 @@ def route(fam_key, table, ty, dst_len, oif=None, dst=None, extra=()):
             "type": ty, "flags": 0, "attrs": a}
 
 
+def lo_snapshot():
+    """A valid loopback-only snapshot (shape of hosted run 49704976996): lo up, 127.0.0.1/8 and ::1/128, local routes
+    via lo in table 255, default rules, no nexthops."""
+    lo = {"index": 1, "flags": 1, "attrs": [[N.IFLA_IFNAME, False, b"lo\0".hex()]]}
+    a4 = {"index": 1, "prefixlen": 8, "attrs": [[N.IFA_LOCAL, False, socket.inet_aton("127.0.0.1").hex()]]}
+    a6 = {"index": 1, "prefixlen": 128, "attrs": [[N.IFA_ADDRESS, False, socket.inet_pton(socket.AF_INET6, "::1").hex()]]}
+    r4 = [route("routes4", 255, P.RT_LOCAL, 8, 1, socket.inet_aton("127.0.0.0")),
+          route("routes4", 255, P.RT_LOCAL, 32, 1, socket.inet_aton("127.0.0.1")),
+          route("routes4", 255, 3, 32, 1, socket.inet_aton("127.255.255.255"))]
+    r6 = [route("routes6", 255, P.RT_LOCAL, 128, 1, socket.inet_pton(socket.AF_INET6, "::1"))]
+    return {"links": [lo], "addrs4": [a4], "addrs6": [a6], "routes4": r4, "routes6": r6, "rules4": [], "rules6": [], "nexthops": []}
+
+
 QA0 = 2
 GOOD_LOCAL = route("routes4", 255, P.RT_LOCAL, 32, QA0, socket.inet_aton("192.0.2.1"))
 LO = [route("routes4", 255, P.RT_LOCAL, 8, 1, socket.inet_aton("127.0.0.0")),
@@ -311,6 +324,7 @@ class Review7740831596(unittest.TestCase):
 
     def rec(self, **kw):
         r = {"kernel": "k", "trusted_userns": "4:1", "pid_ns": "pid:[4026532000]", "snapshot_lo_only": dict(self.SNAP), "snapshot_qa0": dict(self.SNAP),
+             "initial": [[i, "PASS", {}] for i in P.INIT_IDS],
              "dummy": {"created": True, "ipv6_disabled": True}, "provisional": [[i, "PASS", {}] for i in P.PROV_IDS],
              "check_lo_only": {"phase": "before", "results": self.results("before")},
              "check_qa0": {"phase": "after", "results": self.results("after")}}
@@ -420,7 +434,7 @@ class OwnerOptionA(unittest.TestCase):
 
     def ops(self, before):
         calls = []
-        snap_lo = dict(self.SNAP)
+        snap_lo = lo_snapshot()
         snap_qa0 = {"links": [], "addrs4": [], "addrs6": [], "routes4": [], "routes6": [], "rules4": [], "rules6": "unsupported", "nexthops": []}
         lo_link = {"index": 1, "flags": 1, "attrs": [[N.IFLA_IFNAME, False, b"lo\0".hex()]]}
         qa0_link = {"index": 2, "flags": 1, "attrs": [[N.IFLA_IFNAME, False, b"qa0\0".hex()],
@@ -856,6 +870,195 @@ class Review7758044780(_FakeProc, unittest.TestCase):
 
     def test_recheck_esrch_gone_is_skipped(self):
         self.assertEqual(self.recheck_error(errno.ESRCH), 0)
+
+
+class Rev6f_RV01(_FakeBrowser, unittest.TestCase):
+    """R31-RV-01: profile removal is verified with an explicit lstat; only FileNotFoundError means removed."""
+    def test_profile_gone_positive_control(self):
+        import tempfile
+        d = tempfile.mkdtemp(dir=self.dir); self.assertFalse(P._profile_gone(d))       # still present -> False
+        os.rmdir(d); self.assertTrue(P._profile_gone(d))                               # gone -> True
+
+    def lstat_error(self, err):
+        real = P.os.lstat; made, real_mk = [], P.tempfile.mkdtemp
+        def mk(**kw): d = real_mk(**kw); made.append(d); return d
+        def ls(path, *a, **k):
+            if made and path == made[0]: raise OSError(err, os.strerror(err))
+            return real(path, *a, **k)
+        P.tempfile.mkdtemp, P.os.lstat = mk, ls
+        try: return self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n")
+        finally: P.tempfile.mkdtemp, P.os.lstat = real_mk, real
+
+    def test_lstat_permission_error_fails_closed(self):
+        r = self.lstat_error(13)
+        self.assertFalse(r["profile_removed"]); self.assertTrue(any(e.startswith("profile check:") for e in r["cleanup_errors"]))
+        self.assertFalse(P.browser_pass(r, True))
+
+    def test_lstat_io_error_fails_closed(self):
+        r = self.lstat_error(5); self.assertFalse(r["profile_removed"]); self.assertFalse(P.browser_pass(r, True))
+
+    def test_lstat_eperm_fails_closed(self):
+        r = self.lstat_error(1); self.assertFalse(r["profile_removed"]); self.assertFalse(P.browser_pass(r, True))
+
+    def test_profile_still_present_fails(self):
+        real = P._remove_profile
+        P._remove_profile = lambda prof: None; self.addCleanup(setattr, P, "_remove_profile", real)
+        made, real_mk = [], P.tempfile.mkdtemp
+        def mk(**kw): d = real_mk(**kw); made.append(d); return d
+        P.tempfile.mkdtemp = mk; self.addCleanup(setattr, P.tempfile, "mkdtemp", real_mk)
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertFalse(r["profile_removed"]); self.assertEqual(r["cleanup_errors"], []); self.assertFalse(P.browser_pass(r, True))
+        real(made[0])
+
+    def test_clean_run_profile_removed(self):
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertTrue(r["profile_removed"]); self.assertTrue(P.browser_pass(r, True))
+
+
+class Rev6f_RV02(_FakeBrowser, unittest.TestCase):
+    """R31-RV-02: measured teardown and final-cleanup budgets; over budget is a recorded error and fails."""
+    def test_seconds_recorded_on_a_clean_run(self):
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertIsInstance(r["teardown_seconds"], float); self.assertIsInstance(r["cleanup_seconds"], float)
+        self.assertLess(r["cleanup_seconds"], P.CLEANUP_BUDGET); self.assertTrue(P.browser_pass(r, True))
+
+    def test_teardown_over_budget_fails(self):
+        old = P.TEARDOWN_BUDGET; P.TEARDOWN_BUDGET = 0.2; self.addCleanup(setattr, P, "TEARDOWN_BUDGET", old)
+        import time
+        calls = []
+        def slow():
+            calls.append(1)
+            if len(calls) == 1: time.sleep(0.5)                 # only the pre-final (in-loop) sweep is slow
+            return 0
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n", sweep=slow)
+        self.assertTrue(any(e.startswith("teardown over budget") for e in r["cleanup_errors"])); self.assertFalse(P.browser_pass(r, True))
+
+    def test_cleanup_over_budget_fails(self):
+        old = P.CLEANUP_BUDGET; P.CLEANUP_BUDGET = 0.2; self.addCleanup(setattr, P, "CLEANUP_BUDGET", old)
+        import time
+        real = P._remove_profile
+        def slow(prof): time.sleep(0.5); real(prof)
+        P._remove_profile = slow; self.addCleanup(setattr, P, "_remove_profile", real)
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertTrue(any(e.startswith("cleanup over budget") for e in r["cleanup_errors"])); self.assertFalse(P.browser_pass(r, True))
+
+
+class Rev6f_RV02Constants(unittest.TestCase):
+    """R31-RV-02 constants, checked outside the fake-browser fixture (which lowers the deadline for speed)."""
+    def test_budgets_fit_inside_the_check_bound(self):
+        self.assertEqual(P.TEARDOWN_BUDGET, 7 + 5)
+        self.assertEqual(P.CLEANUP_BUDGET, 7 + 5 + 5 + P.RM_TIMEOUT + 3)
+        self.assertLess(P.BROWSER_DEADLINE + P.TEARDOWN_BUDGET + P.CLEANUP_BUDGET, P.CHECK_TIMEOUT)
+
+    def test_existing_limits_unchanged(self):
+        self.assertEqual((P.BROWSER_DEADLINE, P.DRAIN_GRACE, P.RM_TIMEOUT, P.CHECK_TIMEOUT), (30, 1.0, 30, 180))
+
+
+class Rev6f_RV03(unittest.TestCase):
+    """R31-RV-03: the loopback-only snapshot is validated before any browser check or dummy setup."""
+    def test_valid_initial_snapshot(self):
+        self.assertEqual([r[1] for r in P.initial_checks(lo_snapshot())], ["PASS"] * 4)
+
+    def bad(self, **change):
+        s = lo_snapshot(); s.update(change); return [r[1] for r in P.initial_checks(s)]
+
+    def test_extra_link_fails(self):
+        s = lo_snapshot(); s["links"].append({"index": 2, "flags": 1, "attrs": [[N.IFLA_IFNAME, False, b"eth0\0".hex()]]})
+        self.assertEqual(P.initial_checks(s)[0][1], "FAIL")
+
+    def test_lo_down_fails(self):
+        s = lo_snapshot(); s["links"][0]["flags"] = 0; self.assertEqual(P.initial_checks(s)[0][1], "FAIL")
+
+    def test_extra_address_fails(self):
+        s = lo_snapshot(); s["addrs4"].append({"index": 1, "prefixlen": 24, "attrs": [[N.IFA_LOCAL, False, socket.inet_aton("10.0.0.5").hex()]]})
+        self.assertEqual(P.initial_checks(s)[1][1], "FAIL")
+
+    def test_default_route_fails(self):
+        s = lo_snapshot(); s["routes4"].append(route("routes4", 254, P.RT_UNICAST, 0, 1))
+        self.assertEqual(P.initial_checks(s)[2][1], "FAIL")
+
+    def test_forbidden_attribute_fails(self):
+        s = lo_snapshot(); s["routes4"].append(route("routes4", 254, P.RT_UNICAST, 24, 1, extra=[P.RTA_GATEWAY]))
+        self.assertEqual(P.initial_checks(s)[2][1], "FAIL")
+
+    def test_route_via_other_interface_fails(self):
+        s = lo_snapshot(); s["routes4"].append(route("routes4", 254, P.RT_UNICAST, 24, 7, socket.inet_aton("10.0.0.0")))
+        self.assertEqual(P.initial_checks(s)[2][1], "FAIL")
+
+    def test_nexthops_present_fails(self):
+        self.assertEqual(P.initial_checks(dict(lo_snapshot(), nexthops=[{"id": 1}]))[3][1], "FAIL")
+
+    def test_malformed_snapshot_fails_every_id(self):
+        out = P.initial_checks({"links": "x"})
+        self.assertEqual([r[0] for r in out], P.INIT_IDS); self.assertEqual({r[1] for r in out}, {"FAIL"})
+
+    def test_invalid_initial_stops_before_browser_and_dummy(self):
+        ops, calls = OwnerOptionA.ops(OwnerOptionA(), {"phase": "before", "results": []})
+        s = lo_snapshot(); s["routes4"].append(route("routes4", 254, P.RT_UNICAST, 0, 1))
+        ops.snapshot = staticmethod(lambda nl: s)
+        rec, rc = P.inner("/chrome", ops)
+        self.assertEqual(rc, 1); self.assertIn("aborted", rec)
+        self.assertNotIn(("check", "before"), calls); self.assertNotIn("create_dummy", calls); self.assertIn("close", calls)
+        self.assertEqual(P.verdict_of(rec), 1)
+
+    def test_verdict_requires_initial_ids(self):
+        T = Review7740831596
+        r = T.rec(T()); del r["initial"]; self.assertEqual(P.verdict_of(r), 2)
+        r = T.rec(T()); r["initial"] = r["initial"][:-1]; self.assertEqual(P.verdict_of(r), 2)
+        r = T.rec(T()); r["initial"][0][1] = "FAIL"; self.assertEqual(P.verdict_of(r), 1)
+
+
+class Rev6f_RV04(unittest.TestCase):
+    """R31-RV-04: exactly one well-formed record; the check child prints exactly one JSON line."""
+    REC = b'R31-RECORD {"a":1}\n'
+
+    def test_record_ok(self):
+        raw, rec, why = P.parse_record(b"noise\n" + self.REC + b"more\n")
+        self.assertEqual((raw, rec, why), ('{"a":1}', {"a": 1}, None))
+
+    def test_no_record(self):
+        self.assertIn("found 0", P.parse_record(b"nothing\n")[2])
+
+    def test_duplicate_record(self):
+        self.assertIn("found 2", P.parse_record(self.REC + self.REC)[2])
+
+    def test_stray_embedded_marker(self):
+        self.assertIn("found 2", P.parse_record(b"x R31-RECORD y\n" + self.REC)[2])
+
+    def test_marker_not_at_line_start(self):
+        self.assertEqual(P.parse_record(b'x R31-RECORD {"a":1}\n')[2], "malformed R31-RECORD line")
+
+    def test_malformed_marker_line(self):
+        self.assertEqual(P.parse_record(b"R31-RECORD not-json\n")[2], "malformed R31-RECORD line")
+
+    def test_invalid_json(self):
+        self.assertEqual(P.parse_record(b'R31-RECORD {"a":}\n')[2], "record is not valid JSON")
+
+    def test_non_object_json(self):
+        self.assertEqual(P.parse_record(b"R31-RECORD {1}\n")[2], "record is not valid JSON")
+        self.assertEqual(P.parse_record(b'R31-RECORD {"a":1} {"b":2}\n')[2], "record is not valid JSON")
+
+    def test_invalid_utf8(self):
+        self.assertEqual(P.parse_record(b"\xff" + self.REC)[2], "record output is not valid UTF-8")
+
+    def test_check_output_ok(self):
+        self.assertEqual(P.parse_check_output(b'{"phase": "before"}\n'), ({"phase": "before"}, None))
+
+    def test_check_output_extra_line_before(self):
+        self.assertEqual(P.parse_check_output(b'hello\n{"phase": "before"}\n')[1], "stdout is not exactly one line")
+
+    def test_check_output_extra_line_after(self):
+        self.assertEqual(P.parse_check_output(b'{"phase": "before"}\nhello\n')[1], "stdout is not exactly one line")
+
+    def test_check_output_empty_or_unterminated(self):
+        self.assertEqual(P.parse_check_output(b"")[1], "stdout is not exactly one line")
+        self.assertEqual(P.parse_check_output(b'{"phase": "before"}')[1], "stdout is not exactly one line")
+
+    def test_check_output_invalid_utf8_json_and_type(self):
+        self.assertEqual(P.parse_check_output(b"\xff\n")[1], "stdout is not valid UTF-8")
+        self.assertEqual(P.parse_check_output(b"{oops\n")[1], "stdout is not valid JSON")
+        self.assertEqual(P.parse_check_output(b"[1, 2]\n")[1], "stdout JSON is not an object")
+        self.assertEqual(P.parse_check_output(b'{"a":1}\r\n')[1], "stdout is not exactly one line")
 
 
 if __name__ == "__main__":
