@@ -1,0 +1,24 @@
+TABLE_ROWS 123 CANDIDATE_SHA256 0a553080b14daa7b50f14a2de249d97eaa6aeac91f5c96a6494594f2b9f54ed3
+BASELINE_BYTES 407879 CANDIDATE_BYTES 410648 ONLY_3_APPROVED_REGIONS PASS
+8c76015a433f44ca5109291b0378f12e538752a0
+b915bd1ba76365d0e1e84486f0485800354725e77887d73003b2737471573476  expected.json
+--- baseline.html	2026-12-19 13:01:55.248423122 -0500
++++ candidate.html	2026-12-19 13:02:42.554406724 -0500
+@@ -2213,6 +2213,140 @@
+   return null;
+ }
+ 
++/* Display-only owner-approved GAME-01 checkout recommendations. The checkout solver is unchanged. */
++const RECOMMENDED_DOUBLE_OUT = Object.freeze({
++  41: "9 D16",
++  42: "10 D16",
++  43: "3 D20",
++  44: "4 D20",
++  45: "13 D16",
++  46: "6 D20",
++  47: "7 D20",
++  48: "16 D16",
++  49: "17 D16",
++  50: "18 D16",
++  51: "19 D16",
++  52: "20 D16",

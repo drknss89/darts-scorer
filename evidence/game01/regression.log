@@ -1,0 +1,22 @@
+{
+  "scope": 3,
+  "syntax": 8,
+  "solverParity": 1086,
+  "lookup": 1086,
+  "renderChart": 369,
+  "renderBogey": 21,
+  "straightOut": 15,
+  "hintsOff": 45,
+  "typedPriority": 45,
+  "doubleIn": 15,
+  "shorterFinishPromptParity": 15,
+  "shorterFinishAvailable": 15
+}
+TOTAL_ASSERTIONS 2723
+GAME01 EXTRACTED SOURCE REGRESSION PASS
+6fe078fd76c4e85ccb3b8cbf40ceb68c2d561bcd20db29cc74d5ea5f087eb236  baseline.html
+0a553080b14daa7b50f14a2de249d97eaa6aeac91f5c96a6494594f2b9f54ed3  candidate.html
+3ade3fe6995d7d277451ab6c8258a8cb14e43df17611ed187ff8b0e3471e0634  chart.md
+a42f8d7648661cf6eb1a3de638c26adb38d458cde48a59e67e90daf5c8a0f044  build.py
+731f0a41669833001c68e6d726fdd7a586335e32a23bd038fdf738037dd37672  regress.cjs
+b915bd1ba76365d0e1e84486f0485800354725e77887d73003b2737471573476  expected.json
