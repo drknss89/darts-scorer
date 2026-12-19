@@ -1220,5 +1220,79 @@ class Rev6g_RV04B(unittest.TestCase):
         self.assertEqual(rc, 2); self.assertIn("PROBE NOT VERIFIED", out)
 
 
+class Rev6h_RV04A(unittest.TestCase):
+    """R31-RV04-A (Rev6h): a float literal that overflows to an infinity is rejected; finite values still decode."""
+    OVER = ("1e400", "-1e400", "1E999", "-2.5e309", "1.7976931348623159e308")
+
+    def test_strict_json_rejects_overflow_top_and_nested(self):
+        for lit in self.OVER:
+            for doc in ('{"a":%s}', '{"x":{"y":[1,%s]}}', '[%s]'):
+                with self.assertRaises(P.StrictJSONError, msg=doc % lit): P.strict_json(doc % lit)
+
+    def test_record_rejects_overflow(self):
+        for lit in self.OVER:
+            for body in ('{"x":%s}', '{"a":{"b":[%s]}}'):
+                rec, raw_rec, why = None, None, None
+                _, rec, why = P.parse_record(("R31-RECORD " + body % lit + "\n").encode())
+                self.assertIsNone(rec); self.assertTrue(why and why.startswith("record violates strict JSON"), (lit, why))
+
+    def test_check_output_rejects_overflow(self):
+        for lit in self.OVER:
+            for body in ('{"phase":"before","t":%s}', '{"phase":"before","r":[{"t":%s}]}'):
+                obj, why = P.parse_check_output((body % lit + "\n").encode())
+                self.assertIsNone(obj); self.assertTrue(why and why.startswith("stdout violates strict JSON"), (lit, why))
+
+    def test_finite_values_still_accepted(self):
+        for lit, want in (("1.7976931348623157e308", 1.7976931348623157e308), ("-1.7976931348623157e308", -1.7976931348623157e308),
+                          ("5e-324", 5e-324), ("1e-400", 0.0), ("0.0", 0.0), ("-0.0", -0.0), ("12.5", 12.5), ("1e3", 1000.0)):
+            v = P.strict_json('{"a":%s}' % lit)["a"]
+            self.assertIsInstance(v, float); self.assertEqual(v, want, lit)
+        self.assertEqual(P.strict_json('{"a":10000000000000000000000000000000}')["a"], 10 ** 31)   # big ints are exact, not floats
+        self.assertEqual(P.parse_record(b'R31-RECORD {"t":11.999}\n')[2], None)
+        self.assertEqual(P.parse_check_output(b'{"phase":"before","t":0.25}\n')[1], None)
+
+    def test_overflowed_timing_cannot_pass(self):
+        v = None
+        try: v = P.strict_json('{"t":1e400}')["t"]
+        except P.StrictJSONError: pass
+        self.assertIsNone(v)
+
+
+class Rev6h_RV04B(unittest.TestCase):
+    """R31-RV04-B (Rev6h): the teardown counter is validated before it is compared."""
+    def run_td(self, value):
+        import contextlib, io, json as J
+        T = Review7740831596; rec = T.rec(T())
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf): rc = P.report(J.dumps(rec), rec, 0, lambda ns, v=value: v)
+        line = [l for l in buf.getvalue().splitlines() if " outer: " in l]
+        self.assertEqual(len(line), 1); return rc, line[0]
+
+    def test_zero_passes(self):
+        rc, line = self.run_td(0); self.assertEqual(rc, 0); self.assertTrue(line.startswith("R31 PASS outer"))
+
+    def test_positive_counts_fail(self):
+        for v in (1, 2, 999):
+            rc, line = self.run_td(v); self.assertEqual(rc, 1, v); self.assertTrue(line.startswith("R31 FAIL outer"), v)
+
+    def test_out_of_contract_values_are_unverified(self):
+        class IntSub(int): pass
+        for v in (False, True, 0.0, -0.0, 1.0, float("nan"), float("inf"), -1, -5, "0", b"0", None, [], {}, IntSub(0)):
+            rc, line = self.run_td(v); self.assertEqual(rc, 2, repr(v)); self.assertTrue(line.startswith("R31 UNVERIFIED outer"), repr(v))
+
+    def test_fail_precedence_kept_with_unverified_counter(self):
+        import contextlib, io, json as J
+        T = Review7740831596; rec = T.rec(T()); rec["check_lo_only"]["results"][0][1] = "FAIL"
+        with contextlib.redirect_stdout(io.StringIO()): rc = P.report(J.dumps(rec), rec, 1, lambda ns: False)
+        self.assertEqual(rc, 1)
+
+    def test_production_counter_contract(self):
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as d:
+            r = P.pidns_remaining("pid:[4026532000]", proc=d)
+            self.assertIs(type(r), int); self.assertEqual(r, 0)
+        self.assertIsNone(P.pidns_remaining("bad", proc="/proc"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

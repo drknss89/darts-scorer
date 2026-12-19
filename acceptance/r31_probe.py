@@ -508,9 +508,17 @@ def _no_constants(name):
     raise StrictJSONError("non-finite constant %s" % name)
 
 
+def _finite_float(lit):
+    """R31-RV04-A (Rev6h): a float literal that overflows (e.g. 1e400) would decode to +/-inf; reject it."""
+    v = float(lit)
+    if not math.isfinite(v): raise StrictJSONError("non-finite number %s" % lit)
+    return v
+
+
 def strict_json(text):
-    """R31-RV04-A: JSON with no duplicate keys (any depth) and no NaN/Infinity/-Infinity. Raises ValueError."""
-    return json.loads(text, object_pairs_hook=_no_dupes, parse_constant=_no_constants)
+    """R31-RV04-A: JSON with no duplicate keys (any depth), no NaN/Infinity/-Infinity literals and no float literal
+    that overflows to an infinity. Raises ValueError (StrictJSONError for the strict-only violations)."""
+    return json.loads(text, object_pairs_hook=_no_dupes, parse_constant=_no_constants, parse_float=_finite_float)
 
 
 def parse_check_output(out):
@@ -789,7 +797,10 @@ def report(raw, rec, inner_rc, teardown_count):
         print("R31 UNVERIFIED reporting error: %s" % e.__class__.__name__); shape = 2
     try: left = teardown_count(rec.get("pid_ns"))
     except Exception: left = None                           # noqa: BLE001 - unverifiable, never a pass
-    td = 0 if left == 0 else 1 if isinstance(left, int) and not isinstance(left, bool) else 2
+    # R31-RV04-B (Rev6h): validate the counter contract FIRST (a non-negative int, never bool/float/str/None);
+    # anything outside it is UNVERIFIED. Only then: 0 -> PASS, > 0 -> FAIL.
+    valid = type(left) is int and left >= 0
+    td = 2 if not valid else 0 if left == 0 else 1
     print("R31 %s outer: probe PID namespace %s torn down (%s processes left)" % (
         {0: "PASS", 1: "FAIL", 2: "UNVERIFIED"}[td], json.dumps(rec.get("pid_ns")), left))
     try: own = verdict_of(rec)
