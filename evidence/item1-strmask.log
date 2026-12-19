@@ -1,0 +1,31 @@
+{
+ "lossless_base": true,
+ "lossless_cand": true,
+ "gaps_base": [
+  [
+   137444,
+   137462
+  ],
+  [
+   432217,
+   432235
+  ]
+ ],
+ "gaps_cand": [
+  [
+   137444,
+   137462
+  ],
+  [
+   433941,
+   433959
+  ]
+ ],
+ "tokens_base": 123319,
+ "tokens_cand": 123319,
+ "masked_identical": true,
+ "changed_ranges": 139,
+ "ranges_outside_strings": [],
+ "non_script_html_identical": true
+}
+RESULT PASS

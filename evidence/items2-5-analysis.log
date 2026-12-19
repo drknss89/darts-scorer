@@ -1,0 +1,76 @@
+PASS served index.html = pinned checkout bytes (pre-injection)
+PASS no page errors on either version
+PASS 21 distinct modes, same registry order on both
+PASS rulesFor: 47 variant renders, all non-empty strings, no undefined/NaN/[object/${ (bad: [])
+PASS rulesFor changed exactly the expected modes (changed=['101', '301', '501', '601', 'atcd', 'atct', 'bobs', 'c121', 'cutthroat', 'golf', 'halveit', 'hammer', 'jdc', 'killer', 'medley', 'shanghai'])
+PASS unchanged modes byte-identical: cricket, baseball, countup, atc, catch40
+PASS rulesFor c121 {} contains 'Skip 159, 162, 163, 165, 166, 168 and 169'
+PASS rulesFor killer {'lives': 5} contains 'on 2 lives must lose at least 3 marks'
+PASS rulesFor killer {} contains 'Zero lives is still alive'
+PASS rulesFor halveit {} contains 'positive and of the required parity'
+PASS rulesFor medley {'sets': 3} contains 'per set and the required majority of sets'
+PASS rulesFor hammer {'hammerMode': 'masters'} contains 'revealed when that round is current'
+PASS rulesFor shanghai {'shRounds': 20} contains 'without equalizing turns'
+PASS rulesFor golf {} contains 'Use KEEP SCORE'
+PASS rulesFor jdc {} contains 'In both Shanghai sections'
+PASS rulesFor atct {} contains 'counts on numbered targets'
+PASS rulesFor bobs {} contains 'most completed turns wins'
+PASS rulesFor 501 {'inMode': 'double', 'outMode': 'double'} contains 'required majority of'
+PASS rulesFor cutthroat {} contains 'or lower than everyone else to win.'
+PASS Cut-Throat duplicate sentence removed (present on baseline)
+PASS Medley multi-set variant text
+PASS an article for every one of the 21 modes
+PASS every article has the 6 sections, all non-empty
+PASS every article renders (renderInstructions) with its name and 6 section headings
+PASS articles changed vs baseline: ['101', '301', '501', '601', 'c121', 'countup', 'cricket', 'golf', 'hammer', 'killer', 'medley', 'shanghai']
+PASS search by each article name finds it
+PASS search by each alias word finds its game (17 aliases)
+PASS no-match query empty; empty query lists 21; case-insensitive; surrounding spaces trimmed
+PASS category filters return exactly their modes
+PASS search results and aliases identical to baseline
+PASS all 12 scenarios ran on both versions
+PASS parity atc: tlog/state/winner identical (tlog 8 entries)
+PASS parity atcd: tlog/state/winner identical (tlog 8 entries)
+PASS parity atct: tlog/state/winner identical (tlog 8 entries)
+PASS parity bobsMax: tlog/state/winner identical (tlog 21 entries)
+PASS parity bobsTie: tlog/state/winner identical (tlog 12 entries)
+PASS parity catch40_3: tlog/state/winner identical (tlog 40 entries)
+PASS parity catch40_4: tlog/state/winner identical (tlog 40 entries)
+PASS parity killer3: tlog/state/winner identical (tlog 11 entries)
+PASS parity killer5: tlog/state/winner identical (tlog 5 entries)
+PASS parity killerOwn: tlog/state/winner identical (tlog 5 entries)
+PASS parity ladder: tlog/state/winner identical (tlog 161 entries)
+PASS parity ladderShared: tlog/state/winner identical (tlog 7 entries)
+PASS Killer 3: A wins, B and C out after reaching 0 alive
+PASS Killer 5: going over 5 = out
+PASS Killer: killer hitting own number = out
+PASS atc: 21 targets in 22 darts, finished
+PASS atcd: 21 targets in 22 darts, finished
+PASS atct: 21 targets in 22 darts, finished
+PASS Bob's 27 all-out tie (both out same turn -> tie)
+PASS Bob's 27 max 1437
+PASS 121: banker 130 via <=3-dart finishes; 158 -> 160 skips 159; banker kept through >3-dart finishes
+PASS 121: fail on 160 -> 158 (skips 159)
+PASS 121: repeated failures stop at the banker floor 130
+PASS 121: >3-dart finish on 130 advances without raising banker
+PASS 121 shared: one ladder, first thrower B, entries attributed per partner
+PASS Catch 40: 99 has no 2-dart finish (negative control), auto 3-dart finish scores 3
+PASS Catch 40: game completes (points 120)
+PASS Catch 40: 99 in 4 darts (59 then D20) scores 1
+PASS prompt target 61 width 320: candidate hint has '(3 pts for 99)', baseline does not
+PASS prompt target 61 width 320: fresh page, animations settled, sheet inside viewport, no overflow/clipping, title/hint/buttons unoccluded [['1', True], ['2', False], ['3', False], ['Cancel', False]]
+PASS prompt target 61 width 360: candidate hint has '(3 pts for 99)', baseline does not
+PASS prompt target 61 width 360: fresh page, animations settled, sheet inside viewport, no overflow/clipping, title/hint/buttons unoccluded [['1', True], ['2', False], ['3', False], ['Cancel', False]]
+PASS prompt target 61 width 412: candidate hint has '(3 pts for 99)', baseline does not
+PASS prompt target 61 width 412: fresh page, animations settled, sheet inside viewport, no overflow/clipping, title/hint/buttons unoccluded [['1', True], ['2', False], ['3', False], ['Cancel', False]]
+PASS prompt target 61 width 768: candidate hint has '(3 pts for 99)', baseline does not
+PASS prompt target 61 width 768: fresh page, animations settled, sheet inside viewport, no overflow/clipping, title/hint/buttons unoccluded [['1', True], ['2', False], ['3', False], ['Cancel', False]]
+PASS prompt target 99 width 320: candidate hint has '(3 pts for 99)', baseline does not
+PASS prompt target 99 width 320: fresh page, animations settled, sheet inside viewport, no overflow/clipping, title/hint/buttons unoccluded [['1', True], ['2', False], ['3', False], ['Cancel', False]]
+PASS prompt target 99 width 360: candidate hint has '(3 pts for 99)', baseline does not
+PASS prompt target 99 width 360: fresh page, animations settled, sheet inside viewport, no overflow/clipping, title/hint/buttons unoccluded [['1', True], ['2', False], ['3', False], ['Cancel', False]]
+PASS prompt target 99 width 412: candidate hint has '(3 pts for 99)', baseline does not
+PASS prompt target 99 width 412: fresh page, animations settled, sheet inside viewport, no overflow/clipping, title/hint/buttons unoccluded [['1', True], ['2', False], ['3', False], ['Cancel', False]]
+PASS prompt target 99 width 768: candidate hint has '(3 pts for 99)', baseline does not
+PASS prompt target 99 width 768: fresh page, animations settled, sheet inside viewport, no overflow/clipping, title/hint/buttons unoccluded [['1', True], ['2', False], ['3', False], ['Cancel', False]]
+75 checks, 0 failed

@@ -1,0 +1,8325 @@
+{
+ "articles": {
+  "101": {
+   "art": {
+    "name": "101",
+    "sections": [
+     [
+      "Objective",
+      "Reduce your starting score of 101 to exactly zero."
+     ],
+     [
+      "Setup",
+      "Straight or double in; straight or double out; configured legs, sets and starting order."
+     ],
+     [
+      "How to play and score",
+      "Throw up to three darts per visit. Singles, doubles and trebles score face value times their multiplier; outer bull scores 25 and inner bull 50. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder."
+     ],
+     [
+      "Example",
+      "T20 + S20 + S5 = 85; from 101 this leaves 16. D8 then finishes a double-out leg."
+     ],
+     [
+      "Winning",
+      "First to zero wins the leg; a majority of configured legs wins a set, and a majority of sets wins the match."
+     ],
+     [
+      "App controls",
+      "Enter the counted visit total and submit; enter zero for a physical bust that cannot be represented by the aggregate total. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "301": {
+   "art": {
+    "name": "301",
+    "sections": [
+     [
+      "Objective",
+      "Reduce your starting score of 301 to exactly zero."
+     ],
+     [
+      "Setup",
+      "Straight or double in; straight or double out; configured legs, sets and starting order."
+     ],
+     [
+      "How to play and score",
+      "Throw up to three darts per visit. Singles, doubles and trebles score face value times their multiplier; outer bull scores 25 and inner bull 50. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder."
+     ],
+     [
+      "Example",
+      "T20 + S20 + S5 = 85; from 301 this leaves 216. With 40 left, D20 finishes a double-out leg."
+     ],
+     [
+      "Winning",
+      "First to zero wins the leg; a majority of configured legs wins a set, and a majority of sets wins the match."
+     ],
+     [
+      "App controls",
+      "Enter the counted visit total and submit; enter zero for a physical bust that cannot be represented by the aggregate total. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "501": {
+   "art": {
+    "name": "501",
+    "sections": [
+     [
+      "Objective",
+      "Reduce your starting score of 501 to exactly zero."
+     ],
+     [
+      "Setup",
+      "Straight or double in; straight or double out; configured legs, sets and starting order."
+     ],
+     [
+      "How to play and score",
+      "Throw up to three darts per visit. Singles, doubles and trebles score face value times their multiplier; outer bull scores 25 and inner bull 50. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder."
+     ],
+     [
+      "Example",
+      "T20 + S20 + S5 = 85; from 501 this leaves 416. With 40 left, D20 finishes a double-out leg."
+     ],
+     [
+      "Winning",
+      "First to zero wins the leg; a majority of configured legs wins a set, and a majority of sets wins the match."
+     ],
+     [
+      "App controls",
+      "Enter the counted visit total and submit; enter zero for a physical bust that cannot be represented by the aggregate total. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "601": {
+   "art": {
+    "name": "601",
+    "sections": [
+     [
+      "Objective",
+      "Reduce your starting score of 601 to exactly zero."
+     ],
+     [
+      "Setup",
+      "Straight or double in; straight or double out; configured legs, sets and starting order."
+     ],
+     [
+      "How to play and score",
+      "Throw up to three darts per visit. Singles, doubles and trebles score face value times their multiplier; outer bull scores 25 and inner bull 50. Straight in counts every dart; double in counts only the opening double and subsequent darts. Subtract the visit total. Double out requires a final double (inner bull counts); straight out allows any finishing segment. Going below zero busts; double out also busts on leaving one or reaching zero without a double. A bust restores the visit's starting remainder."
+     ],
+     [
+      "Example",
+      "T20 + S20 + S5 = 85; from 601 this leaves 516. With 40 left, D20 finishes a double-out leg."
+     ],
+     [
+      "Winning",
+      "First to zero wins the leg; a majority of configured legs wins a set, and a majority of sets wins the match."
+     ],
+     [
+      "App controls",
+      "Enter the counted visit total and submit; enter zero for a physical bust that cannot be represented by the aggregate total. Report finishing darts and double attempts when prompted. With Tap-to-Set enabled, enter the remaining score instead where available. Aggregate entry cannot independently verify the physical opening or finishing segment; report accurately. Impossible totals or impossible exact double-out finishes may be rejected rather than recorded as a bust."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "atc": {
+   "art": {
+    "name": "Around the Clock",
+    "sections": [
+     [
+      "Objective",
+      "Hit 1\u201320 then bull in order."
+     ],
+     [
+      "Setup",
+      "Standard variant."
+     ],
+     [
+      "How to play and score",
+      "Any segment of the current number counts once; either bull completes the sequence. A hit advances immediately; misses leave the target unchanged. Up to three darts per visit."
+     ],
+     [
+      "Example",
+      "S1, T2, D3 in one visit advances to 4."
+     ],
+     [
+      "Winning",
+      "First to finish wins; solo aim for fewest darts."
+     ],
+     [
+      "App controls",
+      "Press Hit only for the displayed target or Miss; target updates after each hit."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "atcd": {
+   "art": {
+    "name": "Doubles Around the Clock",
+    "sections": [
+     [
+      "Objective",
+      "Hit D1\u2013D20 then inner bull."
+     ],
+     [
+      "Setup",
+      "Doubles variant."
+     ],
+     [
+      "How to play and score",
+      "Only the current double counts; inner bull is the final target. Advance immediately on a hit; up to three darts per visit."
+     ],
+     [
+      "Example",
+      "D1, S2, D2 advances to D3."
+     ],
+     [
+      "Winning",
+      "First to finish wins; solo aim for fewest darts."
+     ],
+     [
+      "App controls",
+      "Use Hit only for the displayed double or Miss; camera input validates multiplier."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "atct": {
+   "art": {
+    "name": "Trebles Around the Clock",
+    "sections": [
+     [
+      "Objective",
+      "Hit T1\u2013T20 then bull."
+     ],
+     [
+      "Setup",
+      "Trebles variant."
+     ],
+     [
+      "How to play and score",
+      "Only the current treble counts on numbers; either bull completes the game. Advance immediately on a hit; up to three darts per visit."
+     ],
+     [
+      "Example",
+      "T1, D2, T2 advances to T3."
+     ],
+     [
+      "Winning",
+      "First to finish wins; solo aim for fewest darts."
+     ],
+     [
+      "App controls",
+      "Use Hit only for the displayed treble or Miss; either bull is valid at the end."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "baseball": {
+   "art": {
+    "name": "Baseball",
+    "sections": [
+     [
+      "Objective",
+      "Score the most runs in nine innings."
+     ],
+     [
+      "Setup",
+      "Fixed nine innings."
+     ],
+     [
+      "How to play and score",
+      "Aim at the inning number, 1\u20139. Single scores one run, double two, treble three; other numbers score zero."
+     ],
+     [
+      "Example",
+      "In inning 4, S4+T4+miss scores four runs."
+     ],
+     [
+      "Winning",
+      "Highest runs after nine innings; equal best totals tie."
+     ],
+     [
+      "App controls",
+      "Record each hit using target multiplier or miss; end turn."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "bobs": {
+   "art": {
+    "name": "Bob's 27",
+    "sections": [
+     [
+      "Objective",
+      "Build the highest surviving doubles score."
+     ],
+     [
+      "Setup",
+      "Fixed 21 rounds."
+     ],
+     [
+      "How to play and score",
+      "Start at 27. Throw three darts at D1 through D20, then inner bull. Each hit adds the double value; zero hits deducts that value once. Below zero eliminates you; zero survives."
+     ],
+     [
+      "Example",
+      "Two D5 hits add 20; no D5 hits deduct 10."
+     ],
+     [
+      "Winning",
+      "Highest surviving total wins. If all are eliminated, most turns survived wins; equal best results tie."
+     ],
+     [
+      "App controls",
+      "Enter the number of successful doubles (0\u20133) for the current round."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "c121": {
+   "art": {
+    "name": "121 Ladder",
+    "sections": [
+     [
+      "Objective",
+      "Climb from 121 to 170 using double-out checkouts."
+     ],
+     [
+      "Setup",
+      "Unlimited attempts; solo or shared ladder with alternating visits."
+     ],
+     [
+      "How to play and score",
+      "Nine darts per target. Success advances to next finishable target; failure drops to previous finishable target but never below 121 or your banker. Finish in at most three darts to lock a higher banker. Skip 159,162,163,165,166,168,169. Bust below zero or leaving one uses the visit and leaves remainder unchanged."
+     ],
+     [
+      "Example",
+      "Checkout 130 with T20 + T20 + D5 in three darts to establish banker 130 (assuming no higher banker). Advance to 131; a failed attempt returns to 130, and repeated failures cannot drop below 130. A successful 158 advances to 160."
+     ],
+     [
+      "Winning",
+      "Finish 170 or choose End game; score is highest checkout. Engine ranks equal best by successful finish count if applicable; shared ladder normally has one result."
+     ],
+     [
+      "App controls",
+      "Enter visit totals, report finishing darts when prompted; use remaining-score entry where enabled. End game in menu records a finished result after confirmation."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "catch40": {
+   "art": {
+    "name": "Catch 40",
+    "sections": [
+     [
+      "Objective",
+      "Earn points checking out 61\u2013100."
+     ],
+     [
+      "Setup",
+      "Fixed 40 targets; six darts per target."
+     ],
+     [
+      "How to play and score",
+      "Double out in up to two visits. Move to next number after success or exhaustion. Finish in one or two darts: 3 points; three: 2 (except 99, which earns 3); four to six: 1; failure: 0. Bust below zero or leaving one consumes visit and preserves remainder."
+     ],
+     [
+      "Example",
+      "61 via T15+D8 in two darts earns 3; 99 via T19+S10+D16 in three darts earns 3; a five-dart finish earns 1."
+     ],
+     [
+      "Winning",
+      "Highest points after 40 targets wins; maximum 120; equal best totals tie."
+     ],
+     [
+      "App controls",
+      "Enter visit totals, report finishing darts when prompted, use remaining-score entry where available."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "countup": {
+   "art": {
+    "name": "Count-Up",
+    "sections": [
+     [
+      "Objective",
+      "Score as many points as possible."
+     ],
+     [
+      "Setup",
+      "8 or 10 rounds."
+     ],
+     [
+      "How to play and score",
+      "Throw three darts per round and add all scored points; misses zero. No checkout or bust rule."
+     ],
+     [
+      "Example",
+      "T20+T20+S20 adds 140."
+     ],
+     [
+      "Winning",
+      "Highest total after configured rounds; equal best totals tie."
+     ],
+     [
+      "App controls",
+      "Enter visit total and submit; impossible three-dart totals are rejected. With Tap-to-Set enabled, enter the new running total instead."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "cricket": {
+   "art": {
+    "name": "Cricket",
+    "sections": [
+     [
+      "Objective",
+      "Close 15\u201320 and bull while meeting the points requirement."
+     ],
+     [
+      "Setup",
+      "With points or no points; configured match format."
+     ],
+     [
+      "How to play and score",
+      "Single = one mark, double = two, treble = three; outer bull one, inner bull two. Three marks close a target. With points, surplus marks score face value while any opponent remains open. Universally closed targets do not score. No-points mode ignores surplus marks."
+     ],
+     [
+      "Example",
+      "With two marks on 20, T20 closes it and scores 40 if an opponent is open and points are enabled."
+     ],
+     [
+      "Winning",
+      "Close all seven targets and have at least as many points as every opponent; in no-points mode simply close all seven first."
+     ],
+     [
+      "App controls",
+      "Select target and multiplier for each dart; record misses and end turn. Use Back/Undo to correct an entry."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "cutthroat": {
+   "art": {
+    "name": "Cut-Throat Cricket",
+    "sections": [
+     [
+      "Objective",
+      "Close all seven Cricket targets while keeping your points low."
+     ],
+     [
+      "Setup",
+      "Points are mandatory; configured match format."
+     ],
+     [
+      "How to play and score",
+      "Use Cricket marks. Surplus marks on a closed target add points to each opponent still open on it. Once everyone closes it, no surplus points are awarded."
+     ],
+     [
+      "Example",
+      "With 20 closed, T20 adds 60 to each opponent still open on 20, not to you."
+     ],
+     [
+      "Winning",
+      "Close all seven and have no more points than any opponent."
+     ],
+     [
+      "App controls",
+      "Enter target and multiplier, record misses, end turn; correct mistaken darts with Back/Undo."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "golf": {
+   "art": {
+    "name": "Golf",
+    "sections": [
+     [
+      "Objective",
+      "Complete nine holes with the lowest total."
+     ],
+     [
+      "Setup",
+      "Fixed nine holes."
+     ],
+     [
+      "How to play and score",
+      "Aim at hole number 1\u20139. Throw up to three darts. Only the last dart counts: double 1, treble 2, single 3, miss 5. Stop after any dart to keep its score."
+     ],
+     [
+      "Example",
+      "On hole 6, D6 first gives 1; end turn immediately. If you throw again and miss, the last-dart score becomes 5 unless you improve with a remaining dart."
+     ],
+     [
+      "Winning",
+      "Lowest total after nine holes; equal best totals tie."
+     ],
+     [
+      "App controls",
+      "Use Double, Triple, Single or Miss for the actual dart; KEEP SCORE keeps the last result."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "halveit": {
+   "art": {
+    "name": "Halve-It",
+    "sections": [
+     [
+      "Objective",
+      "Finish with the highest score after 12 rounds."
+     ],
+     [
+      "Setup",
+      "Fixed sequence; choose a target on Choice round."
+     ],
+     [
+      "How to play and score",
+      "Start at zero. Targets: 20, Even, 19, Odd, 18, Triple, 17, Double, 16, Choice, 15, Bull. Number/Choice rounds count only that number; Triple/Double count any matching multiplier; Bull counts both bulls. Even/Odd uses the entire visit total, which must be positive and match parity. No qualifying score halves the running total, rounded up."
+     ],
+     [
+      "Example",
+      "45 with no qualifying hit becomes 23. On Even, 20+5+1=26 adds 26; zero halves the total."
+     ],
+     [
+      "Winning",
+      "Highest total after Bull; equal best totals tie."
+     ],
+     [
+      "App controls",
+      "Select target on Choice; enter individual darts or visit total on Even/Odd; end turn."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "hammer": {
+   "art": {
+    "name": "Hammer Cricket",
+    "sections": [
+     [
+      "Objective",
+      "Achieve the highest total over eight rounds."
+     ],
+     [
+      "Setup",
+      "Open or Masters."
+     ],
+     [
+      "How to play and score",
+      "Targets: 20,19,18,Wild,17,16,15,Wild. Wild selects 12\u201320 or bull and is revealed when that round is current. Open counts all target segments; Masters only trebles or inner bull on bull rounds. Dart position multipliers are 1,2,3; final round 1,3,5. No scoring hit deducts three times target face value (bull 75)."
+     ],
+     [
+      "Example",
+      "On 20, S20 + D20 + T20 scores 20+80+180=280. Three misses deduct 60."
+     ],
+     [
+      "Winning",
+      "Highest total after eight rounds; equal best totals tie."
+     ],
+     [
+      "App controls",
+      "Use target-specific buttons in actual dart order; record misses and end turn."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "jdc": {
+   "art": {
+    "name": "JDC Challenge",
+    "sections": [
+     [
+      "Objective",
+      "Maximize points across three practice sections."
+     ],
+     [
+      "Setup",
+      "Fixed sequence."
+     ],
+     [
+      "How to play and score",
+      "Section 1: three darts each at 10\u201315. Section 2: one dart each at D1\u2013D20 then inner bull, three targets per visit; doubles 50, inner bull 100. Section 3: three darts each at 15\u201320. In both Shanghai sections, target segments score face value times multiplier and a single+double+treble in one visit adds 100."
+     ],
+     [
+      "Example",
+      "At 15, S15+D15+T15=90 plus 100 bonus =190. D1 hit, D2 miss, D3 hit gives 100."
+     ],
+     [
+      "Winning",
+      "Highest total wins; maximum 3,380; equal best totals tie."
+     ],
+     [
+      "App controls",
+      "Enter target hits/misses; in doubles section use Hit/Miss for each displayed double."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "killer": {
+   "art": {
+    "name": "Killer",
+    "sections": [
+     [
+      "Objective",
+      "Be the last player alive."
+     ],
+     [
+      "Setup",
+      "At least two players. Choose 3 or 5 lives; select unique numbers 1\u201320 or bull."
+     ],
+     [
+      "How to play and score",
+      "Build lives on your own number: single 1, double 2, treble 3; outer bull 1, inner bull 2. Reach exactly the chosen limit to become a killer; exceed it and you are out. Killers subtract marks from opponents who have completed their first turn. Hitting your own number as a killer eliminates you. Below the limit you lose killer status; below zero you are eliminated. Zero lives is still alive."
+     ],
+     [
+      "Example",
+      "With a 3-life limit, S7 then D7 makes a player assigned 7 a killer. A victim on 2 lives hit by D of their number reaches zero; another single eliminates them."
+     ],
+     [
+      "Winning",
+      "Last surviving player wins the game."
+     ],
+     [
+      "App controls",
+      "Pick or randomly assign numbers using setup controls; enter actual target and multiplier. Rejected attacks do not count as accepted darts."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "medley": {
+   "art": {
+    "name": "Medley",
+    "sections": [
+     [
+      "Objective",
+      "Win a match combining 501 and Cricket."
+     ],
+     [
+      "Setup",
+      "Configured legs/sets, 501 in/out modes and Cricket points mode."
+     ],
+     [
+      "How to play and score",
+      "Each set starts with 501. Alternate 501 on odd legs and Cricket on even legs until the scheduled deciding leg of the set, if reached. Throw for bull; the closest player chooses 501 or Cricket and starts. Follow the chosen game's rules."
+     ],
+     [
+      "Example",
+      "In a best-of-three set, win 501, lose Cricket, then play the bull-selected deciding game."
+     ],
+     [
+      "Winning",
+      "Majority of legs wins the set; majority of sets wins the match."
+     ],
+     [
+      "App controls",
+      "Record the bull-off winner and game choice when prompted. Use the active game's scoring controls; consult the 501 or Cricket article for scoring."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  },
+  "shanghai": {
+   "art": {
+    "name": "Shanghai",
+    "sections": [
+     [
+      "Objective",
+      "Score highest or win immediately with a Shanghai."
+     ],
+     [
+      "Setup",
+      "7 or 20 rounds."
+     ],
+     [
+      "How to play and score",
+      "Aim at the round number, starting at 1. Only that number scores face value times multiplier. Single, double and treble of the same target in one visit wins on submission without equalizing turns."
+     ],
+     [
+      "Example",
+      "Round 7: S7+D7+T7=42 and an instant win."
+     ],
+     [
+      "Winning",
+      "Shanghai wins immediately; otherwise highest total after final round, with ties possible."
+     ],
+     [
+      "App controls",
+      "Enter actual target hits and misses, then end turn."
+     ]
+    ]
+   },
+   "err": null,
+   "htmlHasName": true,
+   "htmlSections": 6
+  }
+ },
+ "blocked": [
+  "https://fonts.googleapis.com/css2",
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"
+ ],
+ "browser": "158.0.8127.88",
+ "games": [
+  "601",
+  "501",
+  "301",
+  "101",
+  "medley",
+  "cricket",
+  "cutthroat",
+  "hammer",
+  "killer",
+  "halveit",
+  "shanghai",
+  "baseball",
+  "golf",
+  "atc",
+  "atcd",
+  "atct",
+  "bobs",
+  "countup",
+  "jdc",
+  "c121",
+  "catch40"
+ ],
+ "label": "cand",
+ "page_errors": [],
+ "parity": {
+  "atc": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "atc",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "darts": 22,
+      "hist": [],
+      "out": false,
+      "pos": 21,
+      "total": 0,
+      "turns": 8
+     }
+    ],
+    "phase": "play",
+    "round": 0
+   },
+   "over": {
+    "darts": 22,
+    "instant": false,
+    "legScore": [
+     0
+    ],
+    "tie": null,
+    "type": "match",
+    "winner": 0
+   },
+   "players": [
+    {
+     "cDarts": 0,
+     "cScore": 0,
+     "legs": 0,
+     "legsTotal": 1,
+     "name": "Solo",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "qaDarts": 22,
+   "tlog": [
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "1 2 3"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "4 5 6"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "\u2013 7 8"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "9 10 11"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "12 13 14"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "15 16 17"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "18 19 20"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "B"
+    }
+   ]
+  },
+  "atcd": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "atcd",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "darts": 22,
+      "hist": [],
+      "out": false,
+      "pos": 21,
+      "total": 0,
+      "turns": 8
+     }
+    ],
+    "phase": "play",
+    "round": 0
+   },
+   "over": {
+    "darts": 22,
+    "instant": false,
+    "legScore": [
+     0
+    ],
+    "tie": null,
+    "type": "match",
+    "winner": 0
+   },
+   "players": [
+    {
+     "cDarts": 0,
+     "cScore": 0,
+     "legs": 0,
+     "legsTotal": 1,
+     "name": "Solo",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "qaDarts": 22,
+   "tlog": [
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "1 2 3"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "4 5 6"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "\u2013 7 8"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "9 10 11"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "12 13 14"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "15 16 17"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "18 19 20"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "B"
+    }
+   ]
+  },
+  "atct": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "atct",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "darts": 22,
+      "hist": [],
+      "out": false,
+      "pos": 21,
+      "total": 0,
+      "turns": 8
+     }
+    ],
+    "phase": "play",
+    "round": 0
+   },
+   "over": {
+    "darts": 22,
+    "instant": false,
+    "legScore": [
+     0
+    ],
+    "tie": null,
+    "type": "match",
+    "winner": 0
+   },
+   "players": [
+    {
+     "cDarts": 0,
+     "cScore": 0,
+     "legs": 0,
+     "legsTotal": 1,
+     "name": "Solo",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "qaDarts": 22,
+   "tlog": [
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "1 2 3"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "4 5 6"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "\u2013 7 8"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "9 10 11"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "12 13 14"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "15 16 17"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "18 19 20"
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "tag": "B"
+    }
+   ]
+  },
+  "bobsMax": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "bobs",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "darts": 63,
+      "hist": [
+       {
+        "score": 6,
+        "tag": "+6",
+        "total": 33
+       },
+       {
+        "score": 12,
+        "tag": "+12",
+        "total": 45
+       },
+       {
+        "score": 18,
+        "tag": "+18",
+        "total": 63
+       },
+       {
+        "score": 24,
+        "tag": "+24",
+        "total": 87
+       },
+       {
+        "score": 30,
+        "tag": "+30",
+        "total": 117
+       },
+       {
+        "score": 36,
+        "tag": "+36",
+        "total": 153
+       },
+       {
+        "score": 42,
+        "tag": "+42",
+        "total": 195
+       },
+       {
+        "score": 48,
+        "tag": "+48",
+        "total": 243
+       },
+       {
+        "score": 54,
+        "tag": "+54",
+        "total": 297
+       },
+       {
+        "score": 60,
+        "tag": "+60",
+        "total": 357
+       },
+       {
+        "score": 66,
+        "tag": "+66",
+        "total": 423
+       },
+       {
+        "score": 72,
+        "tag": "+72",
+        "total": 495
+       },
+       {
+        "score": 78,
+        "tag": "+78",
+        "total": 573
+       },
+       {
+        "score": 84,
+        "tag": "+84",
+        "total": 657
+       },
+       {
+        "score": 90,
+        "tag": "+90",
+        "total": 747
+       },
+       {
+        "score": 96,
+        "tag": "+96",
+        "total": 843
+       },
+       {
+        "score": 102,
+        "tag": "+102",
+        "total": 945
+       },
+       {
+        "score": 108,
+        "tag": "+108",
+        "total": 1053
+       },
+       {
+        "score": 114,
+        "tag": "+114",
+        "total": 1167
+       },
+       {
+        "score": 120,
+        "tag": "+120",
+        "total": 1287
+       },
+       {
+        "score": 150,
+        "tag": "+150",
+        "total": 1437
+       }
+      ],
+      "out": false,
+      "pos": 0,
+      "total": 1437,
+      "turns": 21
+     }
+    ],
+    "phase": "play",
+    "round": 21
+   },
+   "over": {
+    "darts": 63,
+    "instant": false,
+    "legScore": [
+     0
+    ],
+    "tie": null,
+    "type": "match",
+    "winner": 0
+   },
+   "players": [
+    {
+     "cDarts": 0,
+     "cScore": 0,
+     "legs": 0,
+     "legsTotal": 1,
+     "name": "A",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "tlog": [
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 0,
+     "s": 1,
+     "score": 6,
+     "tag": "+6",
+     "total": 33
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 1,
+     "s": 1,
+     "score": 12,
+     "tag": "+12",
+     "total": 45
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 2,
+     "s": 1,
+     "score": 18,
+     "tag": "+18",
+     "total": 63
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 3,
+     "s": 1,
+     "score": 24,
+     "tag": "+24",
+     "total": 87
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 4,
+     "s": 1,
+     "score": 30,
+     "tag": "+30",
+     "total": 117
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 5,
+     "s": 1,
+     "score": 36,
+     "tag": "+36",
+     "total": 153
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 6,
+     "s": 1,
+     "score": 42,
+     "tag": "+42",
+     "total": 195
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 7,
+     "s": 1,
+     "score": 48,
+     "tag": "+48",
+     "total": 243
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 8,
+     "s": 1,
+     "score": 54,
+     "tag": "+54",
+     "total": 297
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 9,
+     "s": 1,
+     "score": 60,
+     "tag": "+60",
+     "total": 357
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 10,
+     "s": 1,
+     "score": 66,
+     "tag": "+66",
+     "total": 423
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 11,
+     "s": 1,
+     "score": 72,
+     "tag": "+72",
+     "total": 495
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 12,
+     "s": 1,
+     "score": 78,
+     "tag": "+78",
+     "total": 573
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 13,
+     "s": 1,
+     "score": 84,
+     "tag": "+84",
+     "total": 657
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 14,
+     "s": 1,
+     "score": 90,
+     "tag": "+90",
+     "total": 747
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 15,
+     "s": 1,
+     "score": 96,
+     "tag": "+96",
+     "total": 843
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 16,
+     "s": 1,
+     "score": 102,
+     "tag": "+102",
+     "total": 945
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 17,
+     "s": 1,
+     "score": 108,
+     "tag": "+108",
+     "total": 1053
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 18,
+     "s": 1,
+     "score": 114,
+     "tag": "+114",
+     "total": 1167
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 19,
+     "s": 1,
+     "score": 120,
+     "tag": "+120",
+     "total": 1287
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 20,
+     "s": 1,
+     "score": 150,
+     "tag": "+150",
+     "total": 1437
+    }
+   ]
+  },
+  "bobsTie": {
+   "coAsk": null,
+   "cur": 1,
+   "game": "bobs",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "darts": 15,
+      "hist": [
+       {
+        "score": -2,
+        "tag": "-2",
+        "total": 25
+       },
+       {
+        "score": -4,
+        "tag": "-4",
+        "total": 21
+       },
+       {
+        "score": -6,
+        "tag": "-6",
+        "total": 15
+       },
+       {
+        "score": -8,
+        "tag": "-8",
+        "total": 7
+       },
+       {
+        "score": -10,
+        "tag": "-10",
+        "total": -3
+       }
+      ],
+      "out": true,
+      "pos": 0,
+      "total": -3,
+      "turns": 5
+     },
+     {
+      "darts": 15,
+      "hist": [
+       {
+        "score": -2,
+        "tag": "-2",
+        "total": 25
+       },
+       {
+        "score": -4,
+        "tag": "-4",
+        "total": 21
+       },
+       {
+        "score": -6,
+        "tag": "-6",
+        "total": 15
+       },
+       {
+        "score": -8,
+        "tag": "-8",
+        "total": 7
+       },
+       {
+        "score": -10,
+        "tag": "-10",
+        "total": -3
+       }
+      ],
+      "out": true,
+      "pos": 0,
+      "total": -3,
+      "turns": 5
+     }
+    ],
+    "phase": "play",
+    "round": 4
+   },
+   "over": {
+    "darts": 15,
+    "instant": false,
+    "legScore": [
+     0,
+     0
+    ],
+    "tie": [
+     0,
+     1
+    ],
+    "type": "match",
+    "winner": 0
+   },
+   "players": [
+    {
+     "cDarts": 0,
+     "cScore": 0,
+     "legs": 0,
+     "legsTotal": 1,
+     "name": "A",
+     "pid": null,
+     "sets": 0
+    },
+    {
+     "cDarts": 0,
+     "cScore": 0,
+     "legs": 0,
+     "legsTotal": 1,
+     "name": "B",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "tlog": [
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 0,
+     "s": 1,
+     "score": -2,
+     "tag": "-2",
+     "total": 25
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 1,
+     "r": 0,
+     "s": 1,
+     "score": -2,
+     "tag": "-2",
+     "total": 25
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 1,
+     "s": 1,
+     "score": -4,
+     "tag": "-4",
+     "total": 21
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 1,
+     "r": 1,
+     "s": 1,
+     "score": -4,
+     "tag": "-4",
+     "total": 21
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 2,
+     "s": 1,
+     "score": -6,
+     "tag": "-6",
+     "total": 15
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 1,
+     "r": 2,
+     "s": 1,
+     "score": -6,
+     "tag": "-6",
+     "total": 15
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 3,
+     "s": 1,
+     "score": -8,
+     "tag": "-8",
+     "total": 7
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 1,
+     "r": 3,
+     "s": 1,
+     "score": -8,
+     "tag": "-8",
+     "total": 7
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 0,
+     "r": 4,
+     "s": 1,
+     "score": -10,
+     "tag": "-10",
+     "total": -3
+    },
+    {
+     "k": "out",
+     "l": 1,
+     "p": 0,
+     "s": 1
+    },
+    {
+     "k": "rg",
+     "l": 1,
+     "p": 1,
+     "r": 4,
+     "s": 1,
+     "score": -10,
+     "tag": "-10",
+     "total": -3
+    },
+    {
+     "k": "out",
+     "l": 1,
+     "p": 1,
+     "s": 1
+    }
+   ]
+  },
+  "catch40_3": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "catch40",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "att": 40,
+      "banker": 0,
+      "best": 0,
+      "darts": 81,
+      "fin": 40,
+      "hist": [
+       {
+        "note": 3,
+        "ok": true,
+        "t": 61,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 62,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 63,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 64,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 65,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 66,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 67,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 68,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 69,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 70,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 71,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 72,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 73,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 74,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 75,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 76,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 77,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 78,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 79,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 80,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 81,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 82,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 83,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 84,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 85,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 86,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 87,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 88,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 89,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 90,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 91,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 92,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 93,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 94,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 95,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 96,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 97,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 98,
+        "total": 2
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 99,
+        "total": 3
+       },
+       {
+        "note": 3,
+        "ok": true,
+        "t": 100,
+        "total": 2
+       }
+      ],
+      "left": 101,
+      "out": true,
+      "pts": 120,
+      "target": 101,
+      "turns": 40,
+      "used": 0
+     }
+    ],
+    "phase": "play",
+    "round": 0
+   },
+   "over": {
+    "darts": 81,
+    "legScore": [
+     0
+    ],
+    "tie": null,
+    "type": "match",
+    "winner": 0
+   },
+   "players": [
+    {
+     "cDarts": 0,
+     "cScore": 0,
+     "legs": 0,
+     "legsTotal": 1,
+     "name": "Solo",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "qaTrace": [
+    [
+     "at99",
+     99,
+     null,
+     [
+      "T19",
+      "2",
+      "D20"
+     ]
+    ],
+    [
+     "99visit",
+     null,
+     {
+      "co": true,
+      "darts": 3,
+      "end": true,
+      "k": "co",
+      "l": 1,
+      "left": 0,
+      "ok": true,
+      "p": 0,
+      "pts": 3,
+      "s": 1,
+      "start": 99,
+      "target": 99,
+      "total": 3,
+      "v": 99
+     }
+    ],
+    [
+     "end",
+     120,
+     true,
+     true
+    ]
+   ],
+   "tlog": [
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 61,
+     "target": 61,
+     "total": 2,
+     "v": 61
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 62,
+     "target": 62,
+     "total": 2,
+     "v": 62
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 63,
+     "target": 63,
+     "total": 2,
+     "v": 63
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 64,
+     "target": 64,
+     "total": 2,
+     "v": 64
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 65,
+     "target": 65,
+     "total": 2,
+     "v": 65
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 66,
+     "target": 66,
+     "total": 2,
+     "v": 66
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 67,
+     "target": 67,
+     "total": 2,
+     "v": 67
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 68,
+     "target": 68,
+     "total": 2,
+     "v": 68
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 69,
+     "target": 69,
+     "total": 2,
+     "v": 69
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 70,
+     "target": 70,
+     "total": 2,
+     "v": 70
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 71,
+     "target": 71,
+     "total": 2,
+     "v": 71
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 72,
+     "target": 72,
+     "total": 2,
+     "v": 72
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 73,
+     "target": 73,
+     "total": 2,
+     "v": 73
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 74,
+     "target": 74,
+     "total": 2,
+     "v": 74
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 75,
+     "target": 75,
+     "total": 2,
+     "v": 75
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 76,
+     "target": 76,
+     "total": 2,
+     "v": 76
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 77,
+     "target": 77,
+     "total": 2,
+     "v": 77
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 78,
+     "target": 78,
+     "total": 2,
+     "v": 78
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 79,
+     "target": 79,
+     "total": 2,
+     "v": 79
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 80,
+     "target": 80,
+     "total": 2,
+     "v": 80
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 81,
+     "target": 81,
+     "total": 2,
+     "v": 81
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 82,
+     "target": 82,
+     "total": 2,
+     "v": 82
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 83,
+     "target": 83,
+     "total": 2,
+     "v": 83
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 84,
+     "target": 84,
+     "total": 2,
+     "v": 84
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 85,
+     "target": 85,
+     "total": 2,
+     "v": 85
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 86,
+     "target": 86,
+     "total": 2,
+     "v": 86
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 87,
+     "target": 87,
+     "total": 2,
+     "v": 87
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 88,
+     "target": 88,
+     "total": 2,
+     "v": 88
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 89,
+     "target": 89,
+     "total": 2,
+     "v": 89
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 90,
+     "target": 90,
+     "total": 2,
+     "v": 90
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 91,
+     "target": 91,
+     "total": 2,
+     "v": 91
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 92,
+     "target": 92,
+     "total": 2,
+     "v": 92
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 93,
+     "target": 93,
+     "total": 2,
+     "v": 93
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 94,
+     "target": 94,
+     "total": 2,
+     "v": 94
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 95,
+     "target": 95,
+     "total": 2,
+     "v": 95
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 96,
+     "target": 96,
+     "total": 2,
+     "v": 96
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 97,
+     "target": 97,
+     "total": 2,
+     "v": 97
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 98,
+     "target": 98,
+     "total": 2,
+     "v": 98
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 99,
+     "target": 99,
+     "total": 3,
+     "v": 99
+    },
+    {
+     "co": true,
+     "darts": 2,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 3,
+     "s": 1,
+     "start": 100,
+     "target": 100,
+     "total": 2,
+     "v": 100
+    }
+   ]
+  },
+  "catch40_4": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "catch40",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "att": 39,
+      "banker": 0,
+      "best": 0,
+      "darts": 118,
+      "fin": 39,
+      "hist": [
+       {
+        "note": 2,
+        "ok": true,
+        "t": 61,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 62,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 63,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 64,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 65,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 66,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 67,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 68,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 69,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 70,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 71,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 72,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 73,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 74,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 75,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 76,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 77,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 78,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 79,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 80,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 81,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 82,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 83,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 84,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 85,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 86,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 87,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 88,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 89,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 90,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 91,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 92,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 93,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 94,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 95,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 96,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 97,
+        "total": 3
+       },
+       {
+        "note": 2,
+        "ok": true,
+        "t": 98,
+        "total": 3
+       },
+       {
+        "note": 1,
+        "ok": true,
+        "t": 99,
+        "total": 4
+       }
+      ],
+      "left": 100,
+      "out": false,
+      "pts": 77,
+      "target": 100,
+      "turns": 40,
+      "used": 0
+     }
+    ],
+    "phase": "play",
+    "round": 0
+   },
+   "over": null,
+   "players": [
+    {
+     "cDarts": 0,
+     "cScore": 0,
+     "legs": 0,
+     "legsTotal": 0,
+     "name": "Solo",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "qaTrace": [
+    [
+     "99after59",
+     40
+    ],
+    [
+     "prompt40",
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    [
+     "99in4",
+     1,
+     4
+    ]
+   ],
+   "tlog": [
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 61,
+     "target": 61,
+     "total": 3,
+     "v": 61
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 62,
+     "target": 62,
+     "total": 3,
+     "v": 62
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 63,
+     "target": 63,
+     "total": 3,
+     "v": 63
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 64,
+     "target": 64,
+     "total": 3,
+     "v": 64
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 65,
+     "target": 65,
+     "total": 3,
+     "v": 65
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 66,
+     "target": 66,
+     "total": 3,
+     "v": 66
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 67,
+     "target": 67,
+     "total": 3,
+     "v": 67
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 68,
+     "target": 68,
+     "total": 3,
+     "v": 68
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 69,
+     "target": 69,
+     "total": 3,
+     "v": 69
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 70,
+     "target": 70,
+     "total": 3,
+     "v": 70
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 71,
+     "target": 71,
+     "total": 3,
+     "v": 71
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 72,
+     "target": 72,
+     "total": 3,
+     "v": 72
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 73,
+     "target": 73,
+     "total": 3,
+     "v": 73
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 74,
+     "target": 74,
+     "total": 3,
+     "v": 74
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 75,
+     "target": 75,
+     "total": 3,
+     "v": 75
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 76,
+     "target": 76,
+     "total": 3,
+     "v": 76
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 77,
+     "target": 77,
+     "total": 3,
+     "v": 77
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 78,
+     "target": 78,
+     "total": 3,
+     "v": 78
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 79,
+     "target": 79,
+     "total": 3,
+     "v": 79
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 80,
+     "target": 80,
+     "total": 3,
+     "v": 80
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 81,
+     "target": 81,
+     "total": 3,
+     "v": 81
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 82,
+     "target": 82,
+     "total": 3,
+     "v": 82
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 83,
+     "target": 83,
+     "total": 3,
+     "v": 83
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 84,
+     "target": 84,
+     "total": 3,
+     "v": 84
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 85,
+     "target": 85,
+     "total": 3,
+     "v": 85
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 86,
+     "target": 86,
+     "total": 3,
+     "v": 86
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 87,
+     "target": 87,
+     "total": 3,
+     "v": 87
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 88,
+     "target": 88,
+     "total": 3,
+     "v": 88
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 89,
+     "target": 89,
+     "total": 3,
+     "v": 89
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 90,
+     "target": 90,
+     "total": 3,
+     "v": 90
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 91,
+     "target": 91,
+     "total": 3,
+     "v": 91
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 92,
+     "target": 92,
+     "total": 3,
+     "v": 92
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 93,
+     "target": 93,
+     "total": 3,
+     "v": 93
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 94,
+     "target": 94,
+     "total": 3,
+     "v": 94
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 95,
+     "target": 95,
+     "total": 3,
+     "v": 95
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 96,
+     "target": 96,
+     "total": 3,
+     "v": 96
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 97,
+     "target": 97,
+     "total": 3,
+     "v": 97
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 2,
+     "s": 1,
+     "start": 98,
+     "target": 98,
+     "total": 3,
+     "v": 98
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 40,
+     "p": 0,
+     "s": 1,
+     "start": 99,
+     "target": 99,
+     "v": 59
+    },
+    {
+     "co": true,
+     "darts": 1,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "pts": 1,
+     "s": 1,
+     "start": 40,
+     "target": 99,
+     "total": 4,
+     "v": 40
+    }
+   ]
+  },
+  "killer3": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "killer",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "darts": 7,
+      "last": [],
+      "lives": 3,
+      "num": 7,
+      "out": false,
+      "taken": 8,
+      "turns": 4
+     },
+     {
+      "darts": 2,
+      "last": [],
+      "lives": -1,
+      "num": 25,
+      "out": true,
+      "taken": 0,
+      "turns": 2
+     },
+     {
+      "darts": 2,
+      "last": [
+       "Miss"
+      ],
+      "lives": -1,
+      "num": 12,
+      "out": true,
+      "taken": 0,
+      "turns": 2
+     }
+    ],
+    "phase": "play",
+    "round": 0
+   },
+   "over": {
+    "darts": 7,
+    "legScore": [
+     1,
+     0,
+     0
+    ],
+    "setScore": [
+     1,
+     0,
+     0
+    ],
+    "type": "match",
+    "winner": 0
+   },
+   "players": [
+    {
+     "cDarts": 7,
+     "cScore": 8,
+     "cg": {
+      "killer": {
+       "d": 7,
+       "s": 8
+      }
+     },
+     "legs": 0,
+     "legsTotal": 1,
+     "name": "A",
+     "pid": null,
+     "sets": 1
+    },
+    {
+     "cDarts": 2,
+     "cScore": 0,
+     "cg": {
+      "killer": {
+       "d": 2,
+       "s": 0
+      }
+     },
+     "legs": 0,
+     "legsTotal": 0,
+     "name": "B",
+     "pid": null,
+     "sets": 0
+    },
+    {
+     "cDarts": 2,
+     "cScore": 0,
+     "cg": {
+      "killer": {
+       "d": 2,
+       "s": 0
+      }
+     },
+     "legs": 0,
+     "legsTotal": 0,
+     "name": "C",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "tlog": [
+    {
+     "d": [
+      "7",
+      "D7"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 0,
+     "s": 1
+    },
+    {
+     "d": [
+      "Bull",
+      "25"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 1,
+     "s": 1
+    },
+    {
+     "d": [
+      "T12"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 2,
+     "s": 1
+    },
+    {
+     "d": [
+      "Bull",
+      "25",
+      "T12"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 0,
+     "s": 1
+    },
+    {
+     "d": [],
+     "k": "ki",
+     "l": 1,
+     "p": 1,
+     "s": 1
+    },
+    {
+     "d": [
+      "Miss"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 2,
+     "s": 1
+    },
+    {
+     "by": 0,
+     "dth": 3,
+     "k": "out",
+     "l": 1,
+     "p": 1,
+     "s": 1
+    },
+    {
+     "by": 0,
+     "dth": 16,
+     "k": "out",
+     "l": 1,
+     "p": 2,
+     "s": 1
+    },
+    {
+     "d": [
+      "25",
+      "12"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 0,
+     "s": 1
+    },
+    {
+     "darts": 7,
+     "g": "killer",
+     "k": "leg",
+     "l": 1,
+     "p": 0,
+     "s": 1
+    },
+    {
+     "d": [],
+     "k": "ki",
+     "l": 1,
+     "p": 0,
+     "s": 1
+    }
+   ]
+  },
+  "killer5": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "killer",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "darts": 2,
+      "last": [
+       "T20",
+       "D20"
+      ],
+      "lives": 5,
+      "num": 20,
+      "out": false,
+      "taken": 0,
+      "turns": 1
+     },
+     {
+      "darts": 2,
+      "last": [],
+      "lives": -1,
+      "num": 3,
+      "out": true,
+      "taken": 0,
+      "turns": 2
+     }
+    ],
+    "phase": "play",
+    "round": 0
+   },
+   "over": {
+    "darts": 2,
+    "legScore": [
+     1,
+     0
+    ],
+    "setScore": [
+     1,
+     0
+    ],
+    "type": "match",
+    "winner": 0
+   },
+   "players": [
+    {
+     "cDarts": 2,
+     "cScore": 0,
+     "cg": {
+      "killer": {
+       "d": 2,
+       "s": 0
+      }
+     },
+     "legs": 0,
+     "legsTotal": 1,
+     "name": "A",
+     "pid": null,
+     "sets": 1
+    },
+    {
+     "cDarts": 2,
+     "cScore": 0,
+     "cg": {
+      "killer": {
+       "d": 2,
+       "s": 0
+      }
+     },
+     "legs": 0,
+     "legsTotal": 0,
+     "name": "B",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "tlog": [
+    {
+     "d": [
+      "T20",
+      "D20"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 0,
+     "s": 1
+    },
+    {
+     "dth": 4,
+     "k": "out",
+     "l": 1,
+     "p": 1,
+     "s": 1,
+     "why": "went over 5"
+    },
+    {
+     "d": [
+      "T3",
+      "T3"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 1,
+     "s": 1
+    },
+    {
+     "darts": 2,
+     "g": "killer",
+     "k": "leg",
+     "l": 1,
+     "p": 0,
+     "s": 1
+    },
+    {
+     "d": [],
+     "k": "ki",
+     "l": 1,
+     "p": 1,
+     "s": 1
+    }
+   ]
+  },
+  "killerOwn": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "killer",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "darts": 2,
+      "last": [
+       "5"
+      ],
+      "lives": -1,
+      "num": 5,
+      "out": true,
+      "taken": 0,
+      "turns": 2
+     },
+     {
+      "darts": 1,
+      "last": [
+       "6"
+      ],
+      "lives": 1,
+      "num": 6,
+      "out": false,
+      "taken": 0,
+      "turns": 1
+     }
+    ],
+    "phase": "play",
+    "round": 0
+   },
+   "over": {
+    "darts": 1,
+    "legScore": [
+     0,
+     1
+    ],
+    "setScore": [
+     0,
+     1
+    ],
+    "type": "match",
+    "winner": 1
+   },
+   "players": [
+    {
+     "cDarts": 2,
+     "cScore": 0,
+     "cg": {
+      "killer": {
+       "d": 2,
+       "s": 0
+      }
+     },
+     "legs": 0,
+     "legsTotal": 0,
+     "name": "A",
+     "pid": null,
+     "sets": 0
+    },
+    {
+     "cDarts": 1,
+     "cScore": 0,
+     "cg": {
+      "killer": {
+       "d": 1,
+       "s": 0
+      }
+     },
+     "legs": 0,
+     "legsTotal": 1,
+     "name": "B",
+     "pid": null,
+     "sets": 1
+    }
+   ],
+   "tlog": [
+    {
+     "d": [
+      "T5"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 0,
+     "s": 1
+    },
+    {
+     "d": [
+      "6"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 1,
+     "s": 1
+    },
+    {
+     "dth": 3,
+     "k": "out",
+     "l": 1,
+     "p": 0,
+     "s": 1,
+     "why": "hit own number"
+    },
+    {
+     "d": [
+      "5"
+     ],
+     "k": "ki",
+     "l": 1,
+     "p": 0,
+     "s": 1
+    },
+    {
+     "darts": 1,
+     "g": "killer",
+     "k": "leg",
+     "l": 1,
+     "p": 1,
+     "s": 1
+    }
+   ]
+  },
+  "ladder": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "c121",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "att": 70,
+      "banker": 130,
+      "best": 158,
+      "darts": 483,
+      "fin": 39,
+      "hist": [
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 121,
+        "total": 3
+       },
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 122,
+        "total": 3
+       },
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 123,
+        "total": 3
+       },
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 124,
+        "total": 3
+       },
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 125,
+        "total": 3
+       },
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 126,
+        "total": 3
+       },
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 127,
+        "total": 3
+       },
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 128,
+        "total": 3
+       },
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 129,
+        "total": 3
+       },
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 130,
+        "total": 3
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 131,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 132,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 133,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 134,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 135,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 136,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 137,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 138,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 139,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 140,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 141,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 142,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 143,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 144,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 145,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 146,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 147,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 148,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 149,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 150,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 151,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 152,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 153,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 154,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 155,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 156,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 157,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 158,
+        "total": 6
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 160,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 158,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 157,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 156,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 155,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 154,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 153,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 152,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 151,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 150,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 149,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 148,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 147,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 146,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 145,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 144,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 143,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 142,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 141,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 140,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 139,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 138,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 137,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 136,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 135,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 134,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 133,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 132,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 131,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 130,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 130,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 130,
+        "total": 6
+       }
+      ],
+      "left": 131,
+      "out": false,
+      "pts": 0,
+      "target": 131,
+      "turns": 161,
+      "used": 0
+     }
+    ],
+    "phase": "play",
+    "round": 0
+   },
+   "over": null,
+   "players": [
+    {
+     "cDarts": 0,
+     "cScore": 0,
+     "legs": 0,
+     "legsTotal": 0,
+     "name": "Solo",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "qaTrace": [
+    [
+     "after130",
+     131,
+     130
+    ],
+    [
+     "at160",
+     160,
+     130
+    ],
+    [
+     "fail160",
+     158,
+     130
+    ],
+    [
+     "down",
+     130,
+     130
+    ],
+    [
+     "floor",
+     130,
+     130
+    ],
+    [
+     "sixdart",
+     131,
+     130
+    ]
+   ],
+   "tlog": [
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 121,
+     "target": 121,
+     "total": 3,
+     "v": 121
+    },
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 122,
+     "target": 122,
+     "total": 3,
+     "v": 122
+    },
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 123,
+     "target": 123,
+     "total": 3,
+     "v": 123
+    },
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 124,
+     "target": 124,
+     "total": 3,
+     "v": 124
+    },
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 125,
+     "target": 125,
+     "total": 3,
+     "v": 125
+    },
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 126,
+     "target": 126,
+     "total": 3,
+     "v": 126
+    },
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 127,
+     "target": 127,
+     "total": 3,
+     "v": 127
+    },
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 128,
+     "target": 128,
+     "total": 3,
+     "v": 128
+    },
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 129,
+     "target": 129,
+     "total": 3,
+     "v": 129
+    },
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 130,
+     "target": 130,
+     "total": 3,
+     "v": 130
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 71,
+     "p": 0,
+     "s": 1,
+     "start": 131,
+     "target": 131,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 71,
+     "target": 131,
+     "total": 6,
+     "v": 71
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 72,
+     "p": 0,
+     "s": 1,
+     "start": 132,
+     "target": 132,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 72,
+     "target": 132,
+     "total": 6,
+     "v": 72
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 73,
+     "p": 0,
+     "s": 1,
+     "start": 133,
+     "target": 133,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 73,
+     "target": 133,
+     "total": 6,
+     "v": 73
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 74,
+     "p": 0,
+     "s": 1,
+     "start": 134,
+     "target": 134,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 74,
+     "target": 134,
+     "total": 6,
+     "v": 74
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 75,
+     "p": 0,
+     "s": 1,
+     "start": 135,
+     "target": 135,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 75,
+     "target": 135,
+     "total": 6,
+     "v": 75
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 76,
+     "p": 0,
+     "s": 1,
+     "start": 136,
+     "target": 136,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 76,
+     "target": 136,
+     "total": 6,
+     "v": 76
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 77,
+     "p": 0,
+     "s": 1,
+     "start": 137,
+     "target": 137,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 77,
+     "target": 137,
+     "total": 6,
+     "v": 77
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 78,
+     "p": 0,
+     "s": 1,
+     "start": 138,
+     "target": 138,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 78,
+     "target": 138,
+     "total": 6,
+     "v": 78
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 79,
+     "p": 0,
+     "s": 1,
+     "start": 139,
+     "target": 139,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 79,
+     "target": 139,
+     "total": 6,
+     "v": 79
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 80,
+     "p": 0,
+     "s": 1,
+     "start": 140,
+     "target": 140,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 80,
+     "target": 140,
+     "total": 6,
+     "v": 80
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 81,
+     "p": 0,
+     "s": 1,
+     "start": 141,
+     "target": 141,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 81,
+     "target": 141,
+     "total": 6,
+     "v": 81
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 82,
+     "p": 0,
+     "s": 1,
+     "start": 142,
+     "target": 142,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 82,
+     "target": 142,
+     "total": 6,
+     "v": 82
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 83,
+     "p": 0,
+     "s": 1,
+     "start": 143,
+     "target": 143,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 83,
+     "target": 143,
+     "total": 6,
+     "v": 83
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 84,
+     "p": 0,
+     "s": 1,
+     "start": 144,
+     "target": 144,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 84,
+     "target": 144,
+     "total": 6,
+     "v": 84
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 85,
+     "p": 0,
+     "s": 1,
+     "start": 145,
+     "target": 145,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 85,
+     "target": 145,
+     "total": 6,
+     "v": 85
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 86,
+     "p": 0,
+     "s": 1,
+     "start": 146,
+     "target": 146,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 86,
+     "target": 146,
+     "total": 6,
+     "v": 86
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 87,
+     "p": 0,
+     "s": 1,
+     "start": 147,
+     "target": 147,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 87,
+     "target": 147,
+     "total": 6,
+     "v": 87
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 88,
+     "p": 0,
+     "s": 1,
+     "start": 148,
+     "target": 148,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 88,
+     "target": 148,
+     "total": 6,
+     "v": 88
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 89,
+     "p": 0,
+     "s": 1,
+     "start": 149,
+     "target": 149,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 89,
+     "target": 149,
+     "total": 6,
+     "v": 89
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 90,
+     "p": 0,
+     "s": 1,
+     "start": 150,
+     "target": 150,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 90,
+     "target": 150,
+     "total": 6,
+     "v": 90
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 91,
+     "p": 0,
+     "s": 1,
+     "start": 151,
+     "target": 151,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 91,
+     "target": 151,
+     "total": 6,
+     "v": 91
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 92,
+     "p": 0,
+     "s": 1,
+     "start": 152,
+     "target": 152,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 92,
+     "target": 152,
+     "total": 6,
+     "v": 92
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 93,
+     "p": 0,
+     "s": 1,
+     "start": 153,
+     "target": 153,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 93,
+     "target": 153,
+     "total": 6,
+     "v": 93
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 94,
+     "p": 0,
+     "s": 1,
+     "start": 154,
+     "target": 154,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 94,
+     "target": 154,
+     "total": 6,
+     "v": 94
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 95,
+     "p": 0,
+     "s": 1,
+     "start": 155,
+     "target": 155,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 95,
+     "target": 155,
+     "total": 6,
+     "v": 95
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 96,
+     "p": 0,
+     "s": 1,
+     "start": 156,
+     "target": 156,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 96,
+     "target": 156,
+     "total": 6,
+     "v": 96
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 97,
+     "p": 0,
+     "s": 1,
+     "start": 157,
+     "target": 157,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 97,
+     "target": 157,
+     "total": 6,
+     "v": 97
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 98,
+     "p": 0,
+     "s": 1,
+     "start": 158,
+     "target": 158,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 98,
+     "target": 158,
+     "total": 6,
+     "v": 98
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 160,
+     "p": 0,
+     "s": 1,
+     "start": 160,
+     "target": 160,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 160,
+     "p": 0,
+     "s": 1,
+     "start": 160,
+     "target": 160,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 160,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 160,
+     "target": 160,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 158,
+     "p": 0,
+     "s": 1,
+     "start": 158,
+     "target": 158,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 158,
+     "p": 0,
+     "s": 1,
+     "start": 158,
+     "target": 158,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 158,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 158,
+     "target": 158,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 157,
+     "p": 0,
+     "s": 1,
+     "start": 157,
+     "target": 157,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 157,
+     "p": 0,
+     "s": 1,
+     "start": 157,
+     "target": 157,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 157,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 157,
+     "target": 157,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 156,
+     "p": 0,
+     "s": 1,
+     "start": 156,
+     "target": 156,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 156,
+     "p": 0,
+     "s": 1,
+     "start": 156,
+     "target": 156,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 156,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 156,
+     "target": 156,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 155,
+     "p": 0,
+     "s": 1,
+     "start": 155,
+     "target": 155,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 155,
+     "p": 0,
+     "s": 1,
+     "start": 155,
+     "target": 155,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 155,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 155,
+     "target": 155,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 154,
+     "p": 0,
+     "s": 1,
+     "start": 154,
+     "target": 154,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 154,
+     "p": 0,
+     "s": 1,
+     "start": 154,
+     "target": 154,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 154,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 154,
+     "target": 154,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 153,
+     "p": 0,
+     "s": 1,
+     "start": 153,
+     "target": 153,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 153,
+     "p": 0,
+     "s": 1,
+     "start": 153,
+     "target": 153,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 153,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 153,
+     "target": 153,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 152,
+     "p": 0,
+     "s": 1,
+     "start": 152,
+     "target": 152,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 152,
+     "p": 0,
+     "s": 1,
+     "start": 152,
+     "target": 152,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 152,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 152,
+     "target": 152,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 151,
+     "p": 0,
+     "s": 1,
+     "start": 151,
+     "target": 151,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 151,
+     "p": 0,
+     "s": 1,
+     "start": 151,
+     "target": 151,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 151,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 151,
+     "target": 151,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 150,
+     "p": 0,
+     "s": 1,
+     "start": 150,
+     "target": 150,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 150,
+     "p": 0,
+     "s": 1,
+     "start": 150,
+     "target": 150,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 150,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 150,
+     "target": 150,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 149,
+     "p": 0,
+     "s": 1,
+     "start": 149,
+     "target": 149,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 149,
+     "p": 0,
+     "s": 1,
+     "start": 149,
+     "target": 149,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 149,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 149,
+     "target": 149,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 148,
+     "p": 0,
+     "s": 1,
+     "start": 148,
+     "target": 148,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 148,
+     "p": 0,
+     "s": 1,
+     "start": 148,
+     "target": 148,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 148,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 148,
+     "target": 148,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 147,
+     "p": 0,
+     "s": 1,
+     "start": 147,
+     "target": 147,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 147,
+     "p": 0,
+     "s": 1,
+     "start": 147,
+     "target": 147,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 147,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 147,
+     "target": 147,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 146,
+     "p": 0,
+     "s": 1,
+     "start": 146,
+     "target": 146,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 146,
+     "p": 0,
+     "s": 1,
+     "start": 146,
+     "target": 146,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 146,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 146,
+     "target": 146,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 145,
+     "p": 0,
+     "s": 1,
+     "start": 145,
+     "target": 145,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 145,
+     "p": 0,
+     "s": 1,
+     "start": 145,
+     "target": 145,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 145,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 145,
+     "target": 145,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 144,
+     "p": 0,
+     "s": 1,
+     "start": 144,
+     "target": 144,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 144,
+     "p": 0,
+     "s": 1,
+     "start": 144,
+     "target": 144,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 144,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 144,
+     "target": 144,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 143,
+     "p": 0,
+     "s": 1,
+     "start": 143,
+     "target": 143,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 143,
+     "p": 0,
+     "s": 1,
+     "start": 143,
+     "target": 143,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 143,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 143,
+     "target": 143,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 142,
+     "p": 0,
+     "s": 1,
+     "start": 142,
+     "target": 142,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 142,
+     "p": 0,
+     "s": 1,
+     "start": 142,
+     "target": 142,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 142,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 142,
+     "target": 142,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 141,
+     "p": 0,
+     "s": 1,
+     "start": 141,
+     "target": 141,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 141,
+     "p": 0,
+     "s": 1,
+     "start": 141,
+     "target": 141,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 141,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 141,
+     "target": 141,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 140,
+     "p": 0,
+     "s": 1,
+     "start": 140,
+     "target": 140,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 140,
+     "p": 0,
+     "s": 1,
+     "start": 140,
+     "target": 140,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 140,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 140,
+     "target": 140,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 139,
+     "p": 0,
+     "s": 1,
+     "start": 139,
+     "target": 139,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 139,
+     "p": 0,
+     "s": 1,
+     "start": 139,
+     "target": 139,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 139,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 139,
+     "target": 139,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 138,
+     "p": 0,
+     "s": 1,
+     "start": 138,
+     "target": 138,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 138,
+     "p": 0,
+     "s": 1,
+     "start": 138,
+     "target": 138,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 138,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 138,
+     "target": 138,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 137,
+     "p": 0,
+     "s": 1,
+     "start": 137,
+     "target": 137,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 137,
+     "p": 0,
+     "s": 1,
+     "start": 137,
+     "target": 137,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 137,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 137,
+     "target": 137,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 136,
+     "p": 0,
+     "s": 1,
+     "start": 136,
+     "target": 136,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 136,
+     "p": 0,
+     "s": 1,
+     "start": 136,
+     "target": 136,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 136,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 136,
+     "target": 136,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 135,
+     "p": 0,
+     "s": 1,
+     "start": 135,
+     "target": 135,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 135,
+     "p": 0,
+     "s": 1,
+     "start": 135,
+     "target": 135,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 135,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 135,
+     "target": 135,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 134,
+     "p": 0,
+     "s": 1,
+     "start": 134,
+     "target": 134,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 134,
+     "p": 0,
+     "s": 1,
+     "start": 134,
+     "target": 134,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 134,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 134,
+     "target": 134,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 133,
+     "p": 0,
+     "s": 1,
+     "start": 133,
+     "target": 133,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 133,
+     "p": 0,
+     "s": 1,
+     "start": 133,
+     "target": 133,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 133,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 133,
+     "target": 133,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 132,
+     "p": 0,
+     "s": 1,
+     "start": 132,
+     "target": 132,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 132,
+     "p": 0,
+     "s": 1,
+     "start": 132,
+     "target": 132,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 132,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 132,
+     "target": 132,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 131,
+     "p": 0,
+     "s": 1,
+     "start": 131,
+     "target": 131,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 131,
+     "p": 0,
+     "s": 1,
+     "start": 131,
+     "target": 131,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 131,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 131,
+     "target": 131,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 130,
+     "p": 0,
+     "s": 1,
+     "start": 130,
+     "target": 130,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 130,
+     "p": 0,
+     "s": 1,
+     "start": 130,
+     "target": 130,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 130,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 130,
+     "target": 130,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 130,
+     "p": 0,
+     "s": 1,
+     "start": 130,
+     "target": 130,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 130,
+     "p": 0,
+     "s": 1,
+     "start": 130,
+     "target": 130,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 130,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 130,
+     "target": 130,
+     "v": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 70,
+     "p": 0,
+     "s": 1,
+     "start": 130,
+     "target": 130,
+     "v": 60
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 70,
+     "target": 130,
+     "total": 6,
+     "v": 70
+    }
+   ]
+  },
+  "ladderShared": {
+   "coAsk": null,
+   "cur": 0,
+   "game": "c121",
+   "leg": {
+    "log": [],
+    "p": [
+     {
+      "att": 4,
+      "banker": 122,
+      "best": 122,
+      "darts": 21,
+      "fin": 3,
+      "hist": [
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 121,
+        "total": 3
+       },
+       {
+        "note": "banker",
+        "ok": true,
+        "t": 122,
+        "total": 3
+       },
+       {
+        "note": "",
+        "ok": false,
+        "t": 123,
+        "total": 0
+       },
+       {
+        "note": "",
+        "ok": true,
+        "t": 122,
+        "total": 6
+       }
+      ],
+      "left": 123,
+      "out": false,
+      "pts": 0,
+      "target": 123,
+      "turns": 7,
+      "used": 0
+     }
+    ],
+    "phase": "play",
+    "round": 0,
+    "tc": [
+     7
+    ]
+   },
+   "over": null,
+   "players": [
+    {
+     "cDarts": 0,
+     "cScore": 0,
+     "legs": 0,
+     "legsTotal": 0,
+     "members": [
+      {
+       "name": "B",
+       "pid": null
+      },
+      {
+       "name": "A",
+       "pid": null
+      }
+     ],
+     "name": "B & A",
+     "pid": null,
+     "sets": 0
+    }
+   ],
+   "qaTrace": [
+    [
+     "shared",
+     123,
+     122,
+     [
+      "B",
+      "A"
+     ]
+    ]
+   ],
+   "tlog": [
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 121,
+     "target": 121,
+     "total": 3,
+     "v": 121,
+     "w": 0
+    },
+    {
+     "banker": true,
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 122,
+     "target": 122,
+     "total": 3,
+     "v": 122,
+     "w": 1
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 123,
+     "p": 0,
+     "s": 1,
+     "start": 123,
+     "target": 123,
+     "v": 0,
+     "w": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 123,
+     "p": 0,
+     "s": 1,
+     "start": 123,
+     "target": 123,
+     "v": 0,
+     "w": 1
+    },
+    {
+     "bust": false,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 123,
+     "ok": false,
+     "p": 0,
+     "s": 1,
+     "start": 123,
+     "target": 123,
+     "v": 0,
+     "w": 0
+    },
+    {
+     "bust": false,
+     "k": "co",
+     "l": 1,
+     "left": 62,
+     "p": 0,
+     "s": 1,
+     "start": 122,
+     "target": 122,
+     "v": 60,
+     "w": 1
+    },
+    {
+     "co": true,
+     "darts": 3,
+     "end": true,
+     "k": "co",
+     "l": 1,
+     "left": 0,
+     "ok": true,
+     "p": 0,
+     "s": 1,
+     "start": 62,
+     "target": 122,
+     "total": 6,
+     "v": 62,
+     "w": 0
+    }
+   ]
+  }
+ },
+ "prompts": {
+  "61@320": {
+   "errors": [],
+   "info": {
+    "h2": "Checked out 61! Darts used this visit?",
+    "hint": "Total darts decide the points: 2 = 3 pts, 3 = 2 pts (3 pts for 99), 4\u20136 = 1 pt.",
+    "opts": [
+     2,
+     3
+    ],
+    "target": 61
+   },
+   "layout": {
+    "bottom": 579.28125,
+    "buttons": [
+     [
+      "1",
+      true,
+      true,
+      true
+     ],
+     [
+      "2",
+      false,
+      true,
+      true
+     ],
+     [
+      "3",
+      false,
+      true,
+      true
+     ],
+     [
+      "Cancel",
+      false,
+      true,
+      true
+     ]
+    ],
+    "clipped": 0,
+    "docOverflow": false,
+    "h2Visible": true,
+    "hintVisible": true,
+    "left": 16,
+    "right": 304,
+    "top": 220.71875,
+    "vh": 800,
+    "vw": 320
+   },
+   "png_sha256": "7cea715a1393277a639fb9f8700432eaa8014cdeeb12bf1ee59100c914294897",
+   "settled": true
+  },
+  "61@360": {
+   "errors": [],
+   "info": {
+    "h2": "Checked out 61! Darts used this visit?",
+    "hint": "Total darts decide the points: 2 = 3 pts, 3 = 2 pts (3 pts for 99), 4\u20136 = 1 pt.",
+    "opts": [
+     2,
+     3
+    ],
+    "target": 61
+   },
+   "layout": {
+    "bottom": 570.78125,
+    "buttons": [
+     [
+      "1",
+      true,
+      true,
+      true
+     ],
+     [
+      "2",
+      false,
+      true,
+      true
+     ],
+     [
+      "3",
+      false,
+      true,
+      true
+     ],
+     [
+      "Cancel",
+      false,
+      true,
+      true
+     ]
+    ],
+    "clipped": 0,
+    "docOverflow": false,
+    "h2Visible": true,
+    "hintVisible": true,
+    "left": 16,
+    "right": 344,
+    "top": 229.21875,
+    "vh": 800,
+    "vw": 360
+   },
+   "png_sha256": "ea0f8ae3228e6f2a4ba14baecf104eec6bd2162fd2ef2be9a9a8c647556d46ad",
+   "settled": true
+  },
+  "61@412": {
+   "errors": [],
+   "info": {
+    "h2": "Checked out 61! Darts used this visit?",
+    "hint": "Total darts decide the points: 2 = 3 pts, 3 = 2 pts (3 pts for 99), 4\u20136 = 1 pt.",
+    "opts": [
+     2,
+     3
+    ],
+    "target": 61
+   },
+   "layout": {
+    "bottom": 553.1875,
+    "buttons": [
+     [
+      "1",
+      true,
+      true,
+      true
+     ],
+     [
+      "2",
+      false,
+      true,
+      true
+     ],
+     [
+      "3",
+      false,
+      true,
+      true
+     ],
+     [
+      "Cancel",
+      false,
+      true,
+      true
+     ]
+    ],
+    "clipped": 0,
+    "docOverflow": false,
+    "h2Visible": true,
+    "hintVisible": true,
+    "left": 16,
+    "right": 396,
+    "top": 246.8125,
+    "vh": 800,
+    "vw": 412
+   },
+   "png_sha256": "0c0dc3fa7e824aa2eb69f3fb48da757e684f5c312b0cae23160a02f81bb003dd",
+   "settled": true
+  },
+  "61@768": {
+   "errors": [],
+   "info": {
+    "h2": "Checked out 61! Darts used this visit?",
+    "hint": "Total darts decide the points: 2 = 3 pts, 3 = 2 pts (3 pts for 99), 4\u20136 = 1 pt.",
+    "opts": [
+     2,
+     3
+    ],
+    "target": 61
+   },
+   "layout": {
+    "bottom": 568.5062255859375,
+    "buttons": [
+     [
+      "1",
+      true,
+      true,
+      true
+     ],
+     [
+      "2",
+      false,
+      true,
+      true
+     ],
+     [
+      "3",
+      false,
+      true,
+      true
+     ],
+     [
+      "Cancel",
+      false,
+      true,
+      true
+     ]
+    ],
+    "clipped": 0,
+    "docOverflow": false,
+    "h2Visible": true,
+    "hintVisible": true,
+    "left": 142,
+    "right": 626,
+    "top": 231.49374389648438,
+    "vh": 800,
+    "vw": 768
+   },
+   "png_sha256": "ba2d54a09b30ac64525bc54cd7f3c4b26eeaf29f2c1c50bf1d8afa3a4649d713",
+   "settled": true
+  },
+  "99@320": {
+   "errors": [],
+   "info": {
+    "h2": "Checked out 42! Darts used this visit?",
+    "hint": "Total darts decide the points: 2 = 3 pts, 3 = 2 pts (3 pts for 99), 4\u20136 = 1 pt.",
+    "opts": [
+     2,
+     3
+    ],
+    "target": 99
+   },
+   "layout": {
+    "bottom": 579.28125,
+    "buttons": [
+     [
+      "1",
+      true,
+      true,
+      true
+     ],
+     [
+      "2",
+      false,
+      true,
+      true
+     ],
+     [
+      "3",
+      false,
+      true,
+      true
+     ],
+     [
+      "Cancel",
+      false,
+      true,
+      true
+     ]
+    ],
+    "clipped": 0,
+    "docOverflow": false,
+    "h2Visible": true,
+    "hintVisible": true,
+    "left": 16,
+    "right": 304,
+    "top": 220.71875,
+    "vh": 800,
+    "vw": 320
+   },
+   "png_sha256": "315d1942b32bdeb50aaf5ee6382ef0cbbab5166fb3562a3f8a78ccd716ef9ecd",
+   "settled": true
+  },
+  "99@360": {
+   "errors": [],
+   "info": {
+    "h2": "Checked out 42! Darts used this visit?",
+    "hint": "Total darts decide the points: 2 = 3 pts, 3 = 2 pts (3 pts for 99), 4\u20136 = 1 pt.",
+    "opts": [
+     2,
+     3
+    ],
+    "target": 99
+   },
+   "layout": {
+    "bottom": 570.78125,
+    "buttons": [
+     [
+      "1",
+      true,
+      true,
+      true
+     ],
+     [
+      "2",
+      false,
+      true,
+      true
+     ],
+     [
+      "3",
+      false,
+      true,
+      true
+     ],
+     [
+      "Cancel",
+      false,
+      true,
+      true
+     ]
+    ],
+    "clipped": 0,
+    "docOverflow": false,
+    "h2Visible": true,
+    "hintVisible": true,
+    "left": 16,
+    "right": 344,
+    "top": 229.21875,
+    "vh": 800,
+    "vw": 360
+   },
+   "png_sha256": "e19d3c08ad315ef1b21bc4bd62ff9cda1481cf286263cfa40ba5cda911339802",
+   "settled": true
+  },
+  "99@412": {
+   "errors": [],
+   "info": {
+    "h2": "Checked out 42! Darts used this visit?",
+    "hint": "Total darts decide the points: 2 = 3 pts, 3 = 2 pts (3 pts for 99), 4\u20136 = 1 pt.",
+    "opts": [
+     2,
+     3
+    ],
+    "target": 99
+   },
+   "layout": {
+    "bottom": 553.1875,
+    "buttons": [
+     [
+      "1",
+      true,
+      true,
+      true
+     ],
+     [
+      "2",
+      false,
+      true,
+      true
+     ],
+     [
+      "3",
+      false,
+      true,
+      true
+     ],
+     [
+      "Cancel",
+      false,
+      true,
+      true
+     ]
+    ],
+    "clipped": 0,
+    "docOverflow": false,
+    "h2Visible": true,
+    "hintVisible": true,
+    "left": 16,
+    "right": 396,
+    "top": 246.8125,
+    "vh": 800,
+    "vw": 412
+   },
+   "png_sha256": "1c2051be12181d88ea1b1c385646be7c94a57ee46e8b214b9af8104c67ebf895",
+   "settled": true
+  },
+  "99@768": {
+   "errors": [],
+   "info": {
+    "h2": "Checked out 42! Darts used this visit?",
+    "hint": "Total darts decide the points: 2 = 3 pts, 3 = 2 pts (3 pts for 99), 4\u20136 = 1 pt.",
+    "opts": [
+     2,
+     3
+    ],
+    "target": 99
+   },
+   "layout": {
+    "bottom": 568.5062255859375,
+    "buttons": [
+     [
+      "1",
+      true,
+      true,
+      true
+     ],
+     [
+      "2",
+      false,
+      true,
+      true
+     ],
+     [
+      "3",
+      false,
+      true,
+      true
+     ],
+     [
+      "Cancel",
+      false,
+      true,
+      true
+     ]
+    ],
+    "clipped": 0,
+    "docOverflow": false,
+    "h2Visible": true,
+    "hintVisible": true,
+    "left": 142,
+    "right": 626,
+    "top": 231.49374389648438,
+    "vh": 800,
+    "vw": 768
+   },
+   "png_sha256": "b8afdfb451b61c5dce65a855aaab712e56766703edfd00aa4ae812fcf6fccfd3",
+   "settled": true
+  }
+ },
+ "rules": [
+  {
+   "err": null,
+   "g": "601",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 601. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "601",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "straight",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 601. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Straight out: finish on exactly 0 with any dart.",
+    "Bust: go below 0 and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "601",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 601. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "601",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "double",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "straight",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 601. Throw up to 3 darts per visit and subtract the counted total.",
+    "Double in: your score doesn't start dropping until you hit a double. That double and everything after it counts.",
+    "Straight out: finish on exactly 0 with any dart.",
+    "Bust: go below 0 and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "601",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "double",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 601. Throw up to 3 darts per visit and subtract the counted total.",
+    "Double in: your score doesn't start dropping until you hit a double. That double and everything after it counts.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "501",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 501. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "501",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "straight",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 501. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Straight out: finish on exactly 0 with any dart.",
+    "Bust: go below 0 and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "501",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 501. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "501",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "double",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "straight",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 501. Throw up to 3 darts per visit and subtract the counted total.",
+    "Double in: your score doesn't start dropping until you hit a double. That double and everything after it counts.",
+    "Straight out: finish on exactly 0 with any dart.",
+    "Bust: go below 0 and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "501",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "double",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 501. Throw up to 3 darts per visit and subtract the counted total.",
+    "Double in: your score doesn't start dropping until you hit a double. That double and everything after it counts.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "301",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 301. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "301",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "straight",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 301. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Straight out: finish on exactly 0 with any dart.",
+    "Bust: go below 0 and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "301",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 301. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "301",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "double",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "straight",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 301. Throw up to 3 darts per visit and subtract the counted total.",
+    "Double in: your score doesn't start dropping until you hit a double. That double and everything after it counts.",
+    "Straight out: finish on exactly 0 with any dart.",
+    "Bust: go below 0 and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "301",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "double",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 301. Throw up to 3 darts per visit and subtract the counted total.",
+    "Double in: your score doesn't start dropping until you hit a double. That double and everything after it counts.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "101",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 101. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "101",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "straight",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 101. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Straight out: finish on exactly 0 with any dart.",
+    "Bust: go below 0 and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "101",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 101. Throw up to 3 darts per visit and subtract the counted total.",
+    "Straight in: every dart counts from the first throw.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "101",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "double",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "straight",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 101. Throw up to 3 darts per visit and subtract the counted total.",
+    "Double in: your score doesn't start dropping until you hit a double. That double and everything after it counts.",
+    "Straight out: finish on exactly 0 with any dart.",
+    "Bust: go below 0 and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "101",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "double",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Everyone starts on 101. Throw up to 3 darts per visit and subtract the counted total.",
+    "Double in: your score doesn't start dropping until you hit a double. That double and everything after it counts.",
+    "Double out: you must finish on exactly 0, and the last dart must be a double (the bull counts as a double).",
+    "Bust: go below 0, land on exactly 1, or reach 0 without a double, and the turn scores nothing.",
+    "First to 0 wins the leg. Win the required majority of legs to take the set, and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "medley",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "A match of 501 and Cricket legs, best of 3 legs.",
+    "Each set starts with 501, leg 2 is Cricket, and they keep alternating until the scheduled deciding leg, if reached.",
+    "If it comes down to the last leg, everyone throws one dart at the bull. Closest wins, chooses 501 or Cricket, and throws first.",
+    "501 legs: straight in, double out. Cricket legs: with points.",
+    "Win the required majority of legs per set and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "medley",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "straight",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "A match of 501 and Cricket legs, best of 3 legs.",
+    "Each set starts with 501, leg 2 is Cricket, and they keep alternating until the scheduled deciding leg, if reached.",
+    "If it comes down to the last leg, everyone throws one dart at the bull. Closest wins, chooses 501 or Cricket, and throws first.",
+    "501 legs: straight in, straight out. Cricket legs: with points.",
+    "Win the required majority of legs per set and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "medley",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "A match of 501 and Cricket legs, best of 3 legs.",
+    "Each set starts with 501, leg 2 is Cricket, and they keep alternating until the scheduled deciding leg, if reached.",
+    "If it comes down to the last leg, everyone throws one dart at the bull. Closest wins, chooses 501 or Cricket, and throws first.",
+    "501 legs: straight in, double out. Cricket legs: with points.",
+    "Win the required majority of legs per set and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "medley",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "double",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "straight",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "A match of 501 and Cricket legs, best of 3 legs.",
+    "Each set starts with 501, leg 2 is Cricket, and they keep alternating until the scheduled deciding leg, if reached.",
+    "If it comes down to the last leg, everyone throws one dart at the bull. Closest wins, chooses 501 or Cricket, and throws first.",
+    "501 legs: double in, straight out. Cricket legs: with points.",
+    "Win the required majority of legs per set and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "medley",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "double",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "A match of 501 and Cricket legs, best of 3 legs.",
+    "Each set starts with 501, leg 2 is Cricket, and they keep alternating until the scheduled deciding leg, if reached.",
+    "If it comes down to the last leg, everyone throws one dart at the bull. Closest wins, chooses 501 or Cricket, and throws first.",
+    "501 legs: double in, double out. Cricket legs: with points.",
+    "Win the required majority of legs per set and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "medley",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 5,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 3,
+    "shRounds": 7
+   },
+   "r": [
+    "A match of 501 and Cricket legs, best of 5 legs per set, best of 3 sets.",
+    "Each set starts with 501, leg 2 is Cricket, and they keep alternating until the scheduled deciding leg, if reached.",
+    "If it comes down to the last leg, everyone throws one dart at the bull. Closest wins, chooses 501 or Cricket, and throws first.",
+    "501 legs: straight in, double out. Cricket legs: with points.",
+    "Win the required majority of legs per set and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "medley",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": false,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "A match of 501 and Cricket legs, best of 3 legs.",
+    "Each set starts with 501, leg 2 is Cricket, and they keep alternating until the scheduled deciding leg, if reached.",
+    "If it comes down to the last leg, everyone throws one dart at the bull. Closest wins, chooses 501 or Cricket, and throws first.",
+    "501 legs: straight in, double out. Cricket legs: no points.",
+    "Win the required majority of legs per set and the required majority of sets to take the match."
+   ]
+  },
+  {
+   "err": null,
+   "g": "cricket",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "The numbers in play are 15 through 20 and the bull. Hit a number 3 times to close it: a single is 1 mark, a double 2, a triple 3. Outer bull is 1 mark, inner bull 2.",
+    "Once you've closed a number, extra hits score its value as points for you, as long as at least one opponent hasn't closed it yet.",
+    "Close all 7 targets with at least as many points as everyone else to win."
+   ]
+  },
+  {
+   "err": null,
+   "g": "cutthroat",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Marks work like Cricket: close 15 through 20 and the bull by hitting each 3 times.",
+    "Once you've closed a number, extra hits add points to every opponent who hasn't closed it. Points are bad in this game.",
+    "Close all 7 targets with points equal to or lower than everyone else to win."
+   ]
+  },
+  {
+   "err": null,
+   "g": "hammer",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "8 rounds of 3 darts: 20, 19, 18, Wild, 17, 16, 15, Wild. Wild rounds pick a random target from 12 to 20 or the bull, revealed when that round is current.",
+    "Open: singles, doubles and triples on the round's number all count. Outer bull is 25, inner bull 50.",
+    "Your darts count in the order you throw them: dart 1 scores what it hits, dart 2 scores double that, dart 3 triple. A triple 20 with your third dart is worth 180.",
+    "Final round: dart 2 is worth \u00d73 and dart 3 is worth \u00d75.",
+    "Miss with all three darts and the hammer falls: you lose three times the round's number (60 on the 20s, 75 on a bull).",
+    "Highest total after 8 rounds wins."
+   ]
+  },
+  {
+   "err": null,
+   "g": "hammer",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "masters",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "8 rounds of 3 darts: 20, 19, 18, Wild, 17, 16, 15, Wild. Wild rounds pick a random target from 12 to 20 or the bull, revealed when that round is current.",
+    "Masters: only triples on the round's number count (the double bull on a bull round).",
+    "Your darts count in the order you throw them: dart 1 scores what it hits, dart 2 scores double that, dart 3 triple. A triple 20 with your third dart is worth 180.",
+    "Final round: dart 2 is worth \u00d73 and dart 3 is worth \u00d75.",
+    "Miss with all three darts and the hammer falls: you lose three times the round's number (60 on the 20s, 75 on a bull).",
+    "Highest total after 8 rounds wins."
+   ]
+  },
+  {
+   "err": null,
+   "g": "killer",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Each player throws for a number at the start of the game (1\u201320 or the bull). No two players can share one.",
+    "Every hit on your own number builds lives: a single is 1, a double 2, a triple 3. Outer bull counts 1 life and inner bull counts 2.",
+    "Land on exactly 3 lives to become a killer. Going over 3 knocks you out, killer or not.",
+    "Killers attack by hitting other players' numbers, taking 1, 2 or 3 lives. A killer can't attack a player who hasn't completed their first turn yet. Invalid attacks on other players are not accepted.",
+    "A killer who hits their own number is out. Drop below 3 and you lose killer status until you build back up.",
+    "Zero lives is still alive. You're out once taken below 0 lives (a player on 2 lives must lose at least 3 marks). Last player standing wins."
+   ]
+  },
+  {
+   "err": null,
+   "g": "killer",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 5,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Each player throws for a number at the start of the game (1\u201320 or the bull). No two players can share one.",
+    "Every hit on your own number builds lives: a single is 1, a double 2, a triple 3. Outer bull counts 1 life and inner bull counts 2.",
+    "Land on exactly 5 lives to become a killer. Going over 5 knocks you out, killer or not.",
+    "Killers attack by hitting other players' numbers, taking 1, 2 or 3 lives. A killer can't attack a player who hasn't completed their first turn yet. Invalid attacks on other players are not accepted.",
+    "A killer who hits their own number is out. Drop below 5 and you lose killer status until you build back up.",
+    "Zero lives is still alive. You're out once taken below 0 lives (a player on 2 lives must lose at least 3 marks). Last player standing wins."
+   ]
+  },
+  {
+   "err": null,
+   "g": "halveit",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "12 rounds, in order: 20, Even, 19, Odd, 18, Triple, 17, Double, 16, Choice, 15, Bull. Everyone starts on 0.",
+    "Number rounds: score what you hit on that number (single, double or triple).",
+    "Even and Odd: your whole visit total counts only if positive and of the required parity. Zero halves the running total.",
+    "Triple and Double: any triple (or any double) scores its value.",
+    "Choice: call a number before you throw. Only that number counts.",
+    "Score nothing in a round and your total is cut in half, rounded up. Highest total after the Bull round wins."
+   ]
+  },
+  {
+   "err": null,
+   "g": "shanghai",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "7 rounds. Round 1 aims at 1, round 2 at 2, and so on up to 7.",
+    "Only the round's number scores: a single is face value, a double twice that, a triple three times.",
+    "Hit a single, a double and a triple of the number in one turn (a Shanghai) and you win when the visit is submitted, without equalizing turns.",
+    "Otherwise the highest total after the last round wins."
+   ]
+  },
+  {
+   "err": null,
+   "g": "shanghai",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 20
+   },
+   "r": [
+    "20 rounds. Round 1 aims at 1, round 2 at 2, and so on up to 20.",
+    "Only the round's number scores: a single is face value, a double twice that, a triple three times.",
+    "Hit a single, a double and a triple of the number in one turn (a Shanghai) and you win when the visit is submitted, without equalizing turns.",
+    "Otherwise the highest total after the last round wins."
+   ]
+  },
+  {
+   "err": null,
+   "g": "baseball",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "9 innings. Inning 1 aims at 1, inning 2 at 2, and so on up to 9.",
+    "Each hit on the inning's number scores runs: a single is 1, a double 2, a triple 3.",
+    "Most runs after 9 innings wins. Equal runs end as a tie."
+   ]
+  },
+  {
+   "err": null,
+   "g": "golf",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "9 holes. Hole 1 aims at 1, hole 2 at 2, and so on up to 9.",
+    "Throw up to 3 darts per hole. Your last dart is your score: double 1, triple 2, single 3, miss 5.",
+    "Use KEEP SCORE after any dart to keep that score, so a double on your first dart is worth keeping.",
+    "Lowest total after 9 holes wins."
+   ]
+  },
+  {
+   "err": null,
+   "g": "atc",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Hit 1 through 20 in order, then the bull.",
+    "A single, double or triple of your target all count, and move you on to the next number.",
+    "First to hit the bull wins. On your own, try to finish in as few darts as you can."
+   ]
+  },
+  {
+   "err": null,
+   "g": "atcd",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Hit double 1 through double 20 in order, then the double bull.",
+    "Only the double counts on numbered targets. Hit it to move on to the next number.",
+    "First to hit the bull wins. On your own, try to finish in as few darts as you can."
+   ]
+  },
+  {
+   "err": null,
+   "g": "atct",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Hit triple 1 through triple 20 in order, then the bull (any bull counts).",
+    "Only the triple counts on numbered targets. Hit it to move on to the next number.",
+    "First to hit the bull wins. On your own, try to finish in as few darts as you can."
+   ]
+  },
+  {
+   "err": null,
+   "g": "bobs",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "A doubles drill. Everyone starts on 27.",
+    "21 rounds: D1, D2 and so on up to D20, then the double bull. Throw 3 darts at the round's double.",
+    "Each hit adds the double's value (a hit on D5 adds 10, double bull adds 50).",
+    "Miss with all 3 darts and you lose the double's value instead.",
+    "Drop below 0 and you're out; zero survives. Highest surviving score wins. If all are eliminated, most completed turns wins; equal best results tie."
+   ]
+  },
+  {
+   "err": null,
+   "g": "countup",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "8 rounds of 3 darts. Add up everything you score.",
+    "Highest total wins. A good way to practise scoring on the treble 20."
+   ]
+  },
+  {
+   "err": null,
+   "g": "countup",
+   "o": {
+    "cuRounds": 10,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "10 rounds of 3 darts. Add up everything you score.",
+    "Highest total wins. A good way to practise scoring on the treble 20."
+   ]
+  },
+  {
+   "err": null,
+   "g": "jdc",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Part 1: Shanghai 10 to 15. Three darts at each number; singles, doubles and triples score their value.",
+    "Part 2: every double from 1 to 20, then the inner bull, one dart each (three per visit). 50 points a double, 100 for the inner bull.",
+    "Part 3: Shanghai 15 to 20, as in part 1. In both Shanghai sections, a single, double and triple of the number in one visit earns +100.",
+    "Highest total wins. The maximum is 3,380."
+   ]
+  },
+  {
+   "err": null,
+   "g": "c121",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "A checkout ladder. Start on 121. You get 9 darts (3 visits) to check it out, finishing on a double.",
+    "Finish it and move to the next finishable target. Fail and drop to the previous finishable target, never below 121 or your banker. Skip 159, 162, 163, 165, 166, 168 and 169.",
+    "Banker: check out in 3 darts or fewer and that number is locked in. You can never drop below it.",
+    "Bust (going below 0 or leaving 1) scores nothing for that visit and uses its 3 darts.",
+    "Keep climbing until you check out 170 or tap End game. Your score is the highest number you checked out.",
+    "Solo or as a team: with more than one player, everyone shares one ladder and takes turns, one visit each."
+   ]
+  },
+  {
+   "err": null,
+   "g": "catch40",
+   "o": {
+    "cuRounds": 8,
+    "hammerMode": "open",
+    "inMode": "straight",
+    "legs": 3,
+    "lives": 3,
+    "outMode": "double",
+    "points": true,
+    "sets": 1,
+    "shRounds": 7
+   },
+   "r": [
+    "Check out every number from 61 to 100 in order: 40 checkouts, each finishing on a double.",
+    "You get 6 darts (2 visits) for each number, then move on whether you finished it or not.",
+    "Points for each finish: 2 darts = 3 points, 3 darts = 2 points (except 99, which earns 3), 4 to 6 darts = 1 point, not finished = 0.",
+    "Bust (going below 0 or leaving 1) scores nothing for that visit and uses its 3 darts.",
+    "The maximum is 120. Most points wins."
+   ]
+  }
+ ],
+ "scenarios": 12,
+ "search": {
+  "aliases": {
+   "atc": "ATC",
+   "atcd": "ATC doubles",
+   "atct": "ATC trebles triples",
+   "bobs": "bobs 27",
+   "c121": "121",
+   "catch40": "catch 40",
+   "cutthroat": "cut throat",
+   "jdc": "JDC",
+   "medley": "x01 01 cricket"
+  },
+  "cats": [
+   "x01",
+   "cricket",
+   "party",
+   "practice"
+  ],
+  "res": {
+   "alias:atc:ATC": [
+    "atc",
+    "atcd",
+    "atct",
+    "catch40"
+   ],
+   "alias:atcd:ATC": [
+    "atc",
+    "atcd",
+    "atct",
+    "catch40"
+   ],
+   "alias:atcd:doubles": [
+    "atcd"
+   ],
+   "alias:atct:ATC": [
+    "atc",
+    "atcd",
+    "atct",
+    "catch40"
+   ],
+   "alias:atct:trebles": [
+    "atct"
+   ],
+   "alias:atct:triples": [
+    "atct"
+   ],
+   "alias:bobs:27": [
+    "bobs"
+   ],
+   "alias:bobs:bobs": [
+    "bobs"
+   ],
+   "alias:c121:121": [
+    "c121"
+   ],
+   "alias:catch40:40": [
+    "catch40"
+   ],
+   "alias:catch40:catch": [
+    "catch40"
+   ],
+   "alias:cutthroat:cut": [
+    "cutthroat"
+   ],
+   "alias:cutthroat:throat": [
+    "cutthroat"
+   ],
+   "alias:jdc:JDC": [
+    "jdc"
+   ],
+   "alias:medley:01": [
+    "601",
+    "501",
+    "301",
+    "101",
+    "medley"
+   ],
+   "alias:medley:cricket": [
+    "medley",
+    "cricket",
+    "cutthroat",
+    "hammer"
+   ],
+   "alias:medley:x01": [
+    "601",
+    "501",
+    "301",
+    "101",
+    "medley"
+   ],
+   "all": [
+    "601",
+    "501",
+    "301",
+    "101",
+    "medley",
+    "cricket",
+    "cutthroat",
+    "hammer",
+    "killer",
+    "halveit",
+    "shanghai",
+    "baseball",
+    "golf",
+    "atc",
+    "atcd",
+    "atct",
+    "bobs",
+    "countup",
+    "jdc",
+    "c121",
+    "catch40"
+   ],
+   "cat:cricket": [
+    "cricket",
+    "cutthroat",
+    "hammer"
+   ],
+   "cat:party": [
+    "killer",
+    "halveit",
+    "shanghai",
+    "baseball",
+    "golf"
+   ],
+   "cat:practice": [
+    "atc",
+    "atcd",
+    "atct",
+    "bobs",
+    "countup",
+    "jdc",
+    "c121",
+    "catch40"
+   ],
+   "cat:x01": [
+    "601",
+    "501",
+    "301",
+    "101",
+    "medley"
+   ],
+   "name:101": [
+    "101"
+   ],
+   "name:301": [
+    "301"
+   ],
+   "name:501": [
+    "501"
+   ],
+   "name:601": [
+    "601"
+   ],
+   "name:atc": [
+    "atc",
+    "atcd",
+    "atct"
+   ],
+   "name:atcd": [
+    "atcd"
+   ],
+   "name:atct": [
+    "atct"
+   ],
+   "name:baseball": [
+    "baseball"
+   ],
+   "name:bobs": [
+    "bobs"
+   ],
+   "name:c121": [
+    "c121"
+   ],
+   "name:catch40": [
+    "catch40"
+   ],
+   "name:countup": [
+    "countup"
+   ],
+   "name:cricket": [
+    "medley",
+    "cricket",
+    "cutthroat",
+    "hammer"
+   ],
+   "name:cutthroat": [
+    "cutthroat"
+   ],
+   "name:golf": [
+    "golf"
+   ],
+   "name:halveit": [
+    "halveit"
+   ],
+   "name:hammer": [
+    "hammer"
+   ],
+   "name:jdc": [
+    "jdc"
+   ],
+   "name:killer": [
+    "killer"
+   ],
+   "name:medley": [
+    "medley"
+   ],
+   "name:shanghai": [
+    "shanghai"
+   ],
+   "none": [],
+   "spaces": [
+    "catch40"
+   ],
+   "upper": [
+    "catch40"
+   ]
+  }
+ },
+ "served": {
+  "injected_sha256": "0099097adc81211fa0492262745d58b5c468ec76eecf9fb599dfe9032bf646e8",
+  "original_sha256": "426b2431890f26eed2cdb9f631fe9ed923834130f991da204a1b1b17fb828072"
+ }
+}

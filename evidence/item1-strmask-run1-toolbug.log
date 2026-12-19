@@ -1,0 +1,11 @@
+{
+ "lossless_base": false,
+ "lossless_cand": false,
+ "tokens_base": 121759,
+ "tokens_cand": 121759,
+ "masked_identical": true,
+ "changed_ranges": 139,
+ "ranges_outside_strings": [],
+ "non_script_html_identical": true
+}
+RESULT FAIL
