@@ -53,3 +53,7 @@ Owner directly approved all seven closeout items referencing issue #10 comment 7
 
 ## Numbered conversation extension — 2026-12-16
 Owner-approved CONVERSATION-OWNERSHIP.md and CROSS-CHAT-ROUTING.md govern primary assignments, cross-chat handoffs and terminal evidence capture. Maintain CHATGPT-TASKS.md and CLAUDE-TASKS.md; issue #27 remains assistant communication channel. Existing approval and reciprocal testing gates take precedence.
+
+
+## DOC-01.10 — Usage optimization (owner approved 2026-12-20)
+Follow [USAGE-OPTIMIZATION-POLICY.md](USAGE-OPTIMIZATION-POLICY.md) (UO-01–10). Start from verified checkpoints; reconcile relevant changes and unresolved dependencies, check identities before retrieving unchanged records, reuse valid evidence only when permitted, and retain all applicable approval, testing, security and release controls. Use targeted retrieval and appropriate reasoning levels, consolidate read-only checks when sufficient, and report deltas using durable evidence. Keep weekly read-only audit, all milestones, approvals, independent verification and gates. 01 coordinates adoption; 02 reconciles roadmap. No automatic execution.

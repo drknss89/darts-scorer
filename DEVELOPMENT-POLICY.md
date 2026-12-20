@@ -71,3 +71,7 @@ Review the relevant GitHub issue and latest evidence.
 Record the handoff before switching contributors.
 Do not duplicate work or independently alter another
 contributor's active development scope.
+
+
+## DOC-01.10 — Usage optimization (owner approved 2026-12-20)
+Follow [USAGE-OPTIMIZATION-POLICY.md](USAGE-OPTIMIZATION-POLICY.md) (UO-01–10). Start from verified checkpoints; reconcile relevant changes and unresolved dependencies, check identities before retrieving unchanged records, reuse valid evidence only when permitted, and retain all applicable approval, testing, security and release controls. Evidence reuse does not replace required independent execution, exact-candidate/environment validation, regression, freshness, owner acceptance or release gates. Maintain full durable evidence at meaningful checkpoints; no new application or deployment authorization.
