@@ -210,14 +210,252 @@ def _profile_gone(prof):
     return False
 
 
-def _end_session(sid):
-    """killpg TERM, wait (bounded), killpg KILL, wait (bounded). -> live processes of the session left."""
+# ---------- R31-D06-A (Rev3.1): instrumentation only. Evidence, never a verdict input. ----------
+# Browser stderr is CLASSIFIED into fixed category IDs; no raw stderr byte is retained, persisted or published.
+# Bounds: line buffer 4 KiB, <= 16 x 4 KiB reads per pump, 4 MiB classified, serialized diag <= 6144 bytes.
+# Residual confounds (disclosed, not removed): fd 2 is a pipe instead of /dev/null; pump adds bounded work before the
+# existing select, so an exit within one pump of the deadline may be seen one iteration later; once draining stops
+# (loop end for any reason, or a stderr read failure) the browser may block on a full stderr pipe until the session ends.
+DIAG_LINE_CAP, DIAG_PUMP_READS, DIAG_PUMP_CHUNK = 4096, 16, 4096
+DIAG_PROCESS_CAP, DIAG_CAP, DIAG_COUNT_MAX, DIAG_T_MAX, DIAG_SIG_T_MAX = 4 * 1024 * 1024, 6144, 2 ** 31 - 1, 31.0, 240.0
+DIAG_TABLE = (("S01", (b"Failed to connect to the bus",)), ("S02", (b"system_bus_socket",)), ("S03", (b"XDG_RUNTIME_DIR",)),
+              ("S04", (b"GPU process exited", b"GPU process isn't usable")), ("S05", (b"gpu_init", b"Failed to initialize GPU")),
+              ("S06", (b"Network service crashed",)), ("S07", (b"/dev/shm", b"shared memory")), ("S08", (b"Fontconfig",)),
+              ("S09", (b"crashpad",)), ("S10", (b"zygote", b"Zygote")), ("S11", (b"sandbox", b"Sandbox")),
+              ("S12", (b"Check failed",)), ("S13", (b"Received signal",)), ("S14", (b"inotify",)),
+              ("S15", (b"DevTools listening",)), ("S16", (b"headless", b"Headless")), ("S17", (b"proxy", b"Proxy")),
+              ("S18", (b"getaddrinfo", b"HostResolver")))
+DIAG_IDS = tuple(i for i, _ in DIAG_TABLE)
+DIAG_LEVELS = ("INFO", "WARNING", "ERROR", "FATAL", "VERBOSE", "none")
+DIAG_INCOMPLETE = ("read", "process", "unprocessed", "stopped")
+DIAG_STOP = ("deadline", "main_exit", "oversize", "eof", "error")
+DIAG_ERRNO = ("ok", "ESRCH", "EPERM", "other")
+DIAG_RC_SEEN = ("loop_poll", "reap", "never")
+DIAG_WITHHELD_REASONS = ("malformed", "unexpected_location")
+
+
+def _sat(n):
+    return min(int(n), DIAG_COUNT_MAX)
+
+
+def _clamp(x, hi):
+    return min(hi, max(0.0, float(x)))
+
+
+class StderrEvidence:
+    """Bounded, fair, classification-only reader for the browser's stderr (R31-D06-A A1/A2). Never raises out of pump()
+    or finalize(); a read failure unregisters fd 2 and marks the evidence incomplete ("read"); a classification failure
+    switches to discard mode (keep draining, drop bytes) and marks it incomplete ("process")."""
+
+    def __init__(self, fd, t0, clock, unregister=lambda fd: None, reader=None):
+        self.fd, self.t0, self.clock, self.unregister = fd, t0, clock, unregister
+        self.reader = reader if reader is not None else os.read
+        self.buf = bytearray(); self.skipping = False; self.mode = "classify"     # classify | discard | closed
+        self.lines = self.bytes = self.unknown_lines = self.unknown_bytes = self.long_lines = 0
+        self.unterminated = self.unprocessed = self.processed = 0
+        self.levels = dict.fromkeys(DIAG_LEVELS, 0); self.ids = {}; self.last_t = 0.0
+        self.eof = False; self.err = None; self.incomplete = set(); self.stop = None; self.stop_s = None
+
+    def _close(self):
+        if self.mode != "closed":
+            self.mode = "closed"
+            try: self.unregister(self.fd)
+            except Exception: pass                          # noqa: BLE001 - evidence only
+
+    def pump(self, stop_at):
+        """At most DIAG_PUMP_READS non-blocking reads; the stop time is checked before EVERY read."""
+        try:
+            for _ in range(DIAG_PUMP_READS):
+                if self.mode == "closed" or self.clock() >= stop_at: return
+                try: chunk = self.reader(self.fd, DIAG_PUMP_CHUNK)
+                except BlockingIOError: return
+                except Exception:                           # noqa: BLE001 - stderr-attributed read failure
+                    self.err = self.err or "read"; self.incomplete.add("read")
+                    if self.stop is None: self._stop("error")
+                    self._close(); return
+                if not chunk:
+                    self.eof = True
+                    if self.stop is None: self._stop("eof")
+                    self._close(); return
+                self.bytes = _sat(self.bytes + len(chunk)); self.last_t = self.clock() - self.t0
+                if self.mode == "classify":
+                    try: self._feed(chunk)
+                    except Exception:                       # noqa: BLE001 - stderr-attributed processing failure
+                        self.mode = "discard"; self.err = self.err or "process"; self.incomplete.add("process")
+        except Exception:                                   # noqa: BLE001 - never escapes into the browser loop
+            self.mode = "discard" if self.mode != "closed" else "closed"
+            self.err = self.err or "process"; self.incomplete.add("process")
+
+    def _feed(self, chunk):
+        room = DIAG_PROCESS_CAP - self.processed
+        if room <= 0:
+            self.unprocessed = _sat(self.unprocessed + len(chunk)); self.incomplete.add("unprocessed"); return
+        part = chunk[:room]
+        if len(chunk) > room:
+            self.unprocessed = _sat(self.unprocessed + len(chunk) - room); self.incomplete.add("unprocessed")
+        self.processed += len(part)
+        start = 0
+        while start <= len(part):
+            nl = part.find(b"\n", start)
+            seg = part[start:nl if nl >= 0 else len(part)]
+            if self.skipping:
+                if nl < 0: return
+                self.skipping = False; start = nl + 1; continue
+            if len(self.buf) + len(seg) > DIAG_LINE_CAP:
+                self.lines = _sat(self.lines + 1); self.long_lines = _sat(self.long_lines + 1); self.buf.clear()
+                if nl < 0: self.skipping = True; return
+                start = nl + 1; continue
+            self.buf += seg
+            if nl < 0: return
+            self._line(bytes(self.buf)); self.buf.clear(); start = nl + 1
+
+    def _line(self, line):
+        self.lines = _sat(self.lines + 1)
+        lvl = "none"
+        if line.startswith(b"["):
+            parts = line[1:].split(b":", 4)
+            if len(parts) == 5 and parts[0].isdigit() and parts[1].isdigit():
+                tok = parts[3]
+                if tok in (b"INFO", b"WARNING", b"ERROR", b"FATAL"): lvl = tok.decode("ascii")
+                elif tok.startswith(b"VERBOSE") and (tok[7:].isdigit() or tok[7:] == b""): lvl = "VERBOSE"
+        self.levels[lvl] = _sat(self.levels[lvl] + 1)
+        for cid, subs in DIAG_TABLE:
+            if any(x in line for x in subs):
+                t = _clamp(self.last_t, DIAG_T_MAX)
+                e = self.ids.get(cid)
+                if e is None: self.ids[cid] = [1, t, t]
+                else: e[0] = _sat(e[0] + 1); e[2] = t
+                return
+        self.unknown_lines = _sat(self.unknown_lines + 1); self.unknown_bytes = _sat(self.unknown_bytes + len(line))
+
+    def _stop(self, why):
+        self.stop = why; self.stop_s = _clamp(self.clock() - self.t0, DIAG_T_MAX)
+
+    def finalize(self, why):
+        """Bounded: classifies at most the one <= 4 KiB partial line. Never raises."""
+        try:
+            if self.stop is None: self._stop(why)
+            if self.mode == "classify":
+                if self.skipping: self.unterminated = _sat(self.unterminated + 1)
+                elif self.buf: self.unterminated = _sat(self.unterminated + 1); self._line(bytes(self.buf))
+            self.buf.clear(); self.skipping = False
+        except Exception:                                   # noqa: BLE001
+            self.err = self.err or "process"; self.incomplete.add("process")
+
+    def as_dict(self):
+        return {"lines": self.lines, "bytes": self.bytes, "unknown_lines": self.unknown_lines,
+                "unknown_bytes": self.unknown_bytes, "long_lines": self.long_lines, "unterminated": self.unterminated,
+                "unprocessed_bytes": self.unprocessed, "levels": dict(self.levels),
+                "ids": {k: {"count": v[0], "first_s": v[1], "last_s": v[2]} for k, v in sorted(self.ids.items())},
+                "eof": self.eof, "err": self.err, "complete": not self.incomplete,
+                "incomplete": sorted(self.incomplete), "stop": self.stop if self.stop in DIAG_STOP else "error",
+                "stop_s": self.stop_s}
+
+
+def _is_int(x, hi=DIAG_COUNT_MAX):
+    return type(x) is int and 0 <= x <= hi
+
+
+def _is_t(x, hi):
+    return type(x) is float and math.isfinite(x) and 0.0 <= x <= hi
+
+
+def valid_diag(d):
+    """R31-D06-A A5: strict schema for one browser check's diag (exact keys/types, finite bounded numbers, enums,
+    ID set within S01-S18, serialized <= DIAG_CAP). Any exception counts as invalid. -> bool"""
+    try:
+        if not (isinstance(d, dict) and set(d) == {"v", "stderr", "sig"} and d["v"] == 1 and type(d["v"]) is int): return False
+        e = d["stderr"]
+        keys = {"lines", "bytes", "unknown_lines", "unknown_bytes", "long_lines", "unterminated", "unprocessed_bytes",
+                "levels", "ids", "eof", "err", "complete", "incomplete", "stop", "stop_s"}
+        if not (isinstance(e, dict) and set(e) == keys): return False
+        if not all(_is_int(e[k]) for k in ("lines", "bytes", "unknown_lines", "unknown_bytes", "long_lines",
+                                            "unterminated", "unprocessed_bytes")): return False
+        if not (isinstance(e["levels"], dict) and set(e["levels"]) == set(DIAG_LEVELS)
+                and all(_is_int(v) for v in e["levels"].values())): return False
+        if not (isinstance(e["ids"], dict) and set(e["ids"]) <= set(DIAG_IDS)): return False
+        for v in e["ids"].values():
+            if not (isinstance(v, dict) and set(v) == {"count", "first_s", "last_s"} and _is_int(v["count"]) and v["count"] >= 1
+                    and _is_t(v["first_s"], DIAG_T_MAX) and _is_t(v["last_s"], DIAG_T_MAX) and v["first_s"] <= v["last_s"]):
+                return False
+        if not (type(e["eof"]) is bool and e["err"] in (None, "read", "process") and type(e["complete"]) is bool): return False
+        inc = e["incomplete"]
+        if not (isinstance(inc, list) and all(x in DIAG_INCOMPLETE for x in inc) and inc == sorted(set(inc))
+                and e["complete"] == (not inc)): return False
+        if not (e["stop"] in DIAG_STOP and (e["stop_s"] is None or _is_t(e["stop_s"], DIAG_T_MAX))): return False
+        g = d["sig"]
+        if not (isinstance(g, dict) and set(g) == {"term", "kill", "rc", "rc_seen_by"}): return False
+        for k in ("term", "kill"):
+            a = g[k]
+            if not (isinstance(a, dict) and set(a) == {"attempted_s", "errno"}): return False
+            if a["attempted_s"] is None:
+                if a["errno"] is not None: return False
+            elif not (_is_t(a["attempted_s"], DIAG_SIG_T_MAX) and a["errno"] in DIAG_ERRNO): return False
+        if not ((g["rc"] is None or (type(g["rc"]) is int and -255 <= g["rc"] <= 255)) and g["rc_seen_by"] in DIAG_RC_SEEN):
+            return False
+        return len(json.dumps(d, sort_keys=True, separators=(",", ":"), allow_nan=False)) <= DIAG_CAP
+    except Exception:                                       # noqa: BLE001 - invalid, never a crash
+        return False
+
+
+def rebuild_diag(d):
+    """A NEW object built only from validated, allowlisted fields (never the input object). Call only if valid_diag(d)."""
+    e, g = d["stderr"], d["sig"]
+    st = {k: int(e[k]) for k in ("lines", "bytes", "unknown_lines", "unknown_bytes", "long_lines", "unterminated",
+                                  "unprocessed_bytes")}
+    st["levels"] = {k: int(e["levels"][k]) for k in DIAG_LEVELS}
+    st["ids"] = {k: {"count": int(e["ids"][k]["count"]), "first_s": float(e["ids"][k]["first_s"]),
+                     "last_s": float(e["ids"][k]["last_s"])} for k in DIAG_IDS if k in e["ids"]}
+    st["eof"] = bool(e["eof"]); st["err"] = {"read": "read", "process": "process"}.get(e["err"])
+    st["incomplete"] = [x for x in DIAG_INCOMPLETE if x in e["incomplete"]]; st["complete"] = not st["incomplete"]
+    st["stop"] = DIAG_STOP[DIAG_STOP.index(e["stop"])]; st["stop_s"] = None if e["stop_s"] is None else float(e["stop_s"])
+    sig = {}
+    for k in ("term", "kill"):
+        a = g[k]
+        sig[k] = {"attempted_s": None if a["attempted_s"] is None else float(a["attempted_s"]),
+                  "errno": None if a["errno"] is None else DIAG_ERRNO[DIAG_ERRNO.index(a["errno"])]}
+    sig["rc"] = None if g["rc"] is None else int(g["rc"]); sig["rc_seen_by"] = DIAG_RC_SEEN[DIAG_RC_SEEN.index(g["rc_seen_by"])]
+    return {"v": 1, "stderr": st, "sig": sig}
+
+
+def withheld_diag(reason):
+    return {"v": 1, "status": "withheld", "reason": reason}
+
+
+def _sig_errno(e):
+    if e is None: return "ok"
+    return {errno.ESRCH: "ESRCH", errno.EPERM: "EPERM"}.get(getattr(e, "errno", None), "other")
+
+
+def _end_session(sid, sigrec=None):
+    """killpg TERM, wait (bounded), killpg KILL, wait (bounded). -> live processes of the session left.
+    R31-D06-A A4: with `sigrec`, the FIRST attempt of each signal is recorded (time from sigrec["t0"], errno class).
+    Attempted is not delivered: no causation is inferred from it."""
     for sig, wait in ((signal.SIGTERM, 5), (signal.SIGKILL, 2)):
+        err = None
         try: os.killpg(sid, sig)
-        except ProcessLookupError: pass
+        except ProcessLookupError as e: err = e
+        except OSError as e:
+            err = e
+            _sig_try(sigrec, sig, err)
+            raise
+        _sig_try(sigrec, sig, err)
         t = time.monotonic() + wait
         while time.monotonic() < t and _session_pids(sid): time.sleep(0.1)
     return len(_session_pids(sid))
+
+
+def _sig_try(sigrec, sig, err):
+    """Evidence only: a recording failure never affects ending the session."""
+    if sigrec is None: return
+    try: _sig_note(sigrec, sig, err)
+    except Exception: pass                                  # noqa: BLE001
+
+
+def _sig_note(sigrec, sig, err):
+    k = "term" if sig == signal.SIGTERM else "kill"
+    if sigrec.get(k) is None:
+        sigrec[k] = {"attempted_s": _clamp(time.monotonic() - sigrec["t0"], DIAG_SIG_T_MAX), "errno": _sig_errno(err)}
 
 
 def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_pids()),
@@ -242,14 +480,15 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
     res = {"value": None, "outcome": None, "survivors": None, "main_exited": False, "eof": False, "escaped": 0,
            "cleanup_errors": []}
     prof = p = sel = None; out = b""; sid = None
-    deadline = time.monotonic() + BROWSER_DEADLINE
+    t0 = time.monotonic(); deadline = t0 + BROWSER_DEADLINE
+    E = None; sigrec = {"t0": t0, "term": None, "kill": None}; loop_done = False   # R31-D06-A evidence state
     try:
         prof = tempfile.mkdtemp(prefix="r31-prof-")
         env = {"HOME": prof, "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
         args = [chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
                 "--disable-dev-shm-usage", "--user-data-dir=" + prof, "--dump-dom", PAGE]
         try:
-            p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+            p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
                                  env=env, start_new_session=True, close_fds=True)
         except OSError as e:
             res["outcome"] = "launch_error"; res["launch_errno"] = ename(e.errno)
@@ -257,18 +496,21 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
             sid = p.pid
             fd = p.stdout.fileno(); os.set_blocking(fd, False)
             sel = selectors.DefaultSelector(); sel.register(fd, selectors.EVENT_READ)
+            efd = p.stderr.fileno(); os.set_blocking(efd, False)                  # R31-D06-A A1: same selector
+            sel.register(efd, selectors.EVENT_READ)
+            E = StderrEvidence(efd, t0, time.monotonic, unregister=sel.unregister)
             while True:
                 out, eof, over = _drain(fd, out)
-                if over: res["outcome"] = "oversize"; break
+                if over: res["outcome"] = "oversize"; loop_done = True; break
                 left = deadline - time.monotonic()
-                if left <= 0: res["outcome"] = "timeout"; break           # checked before accepting a main exit
+                if left <= 0: res["outcome"] = "timeout"; loop_done = True; break   # checked before accepting a main exit
                 if p.poll() is not None:
                     res["main_exited"] = True
                     t_td = time.monotonic()
-                    try: _end_session(sid); res["escaped"] += sweep()      # end every writer; our read end stays open
+                    try: _end_session(sid, sigrec); res["escaped"] += sweep()   # end every writer; our read end stays open
                     except Exception as e:                                 # noqa: BLE001 - recorded, fails closed
                         res["cleanup_errors"].append("teardown: %s" % e.__class__.__name__)
-                        res["outcome"] = "teardown_error"; break
+                        res["outcome"] = "teardown_error"; loop_done = True; break
                     finally:
                         res["teardown_seconds"] = time.monotonic() - t_td               # exact, never rounded
                         if not timing_ok(res["teardown_seconds"], TEARDOWN_BUDGET):
@@ -279,14 +521,16 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
                         if rem <= 0: break
                         sel.select(min(0.1, rem))                          # blocks until data/EOF or 0.1 s: no spin
                         out, eof, over = _drain(fd, out)
+                        E.pump(end)                                        # R31-D06-A: after the stdout drain
                     res["eof"] = eof
                     if over: res["outcome"] = "oversize"
                     elif not eof: res["outcome"] = "no_eof"
-                    break
+                    loop_done = True; break
                 if eof:                                                    # EOF before the main process exited
                     try: p.wait(timeout=max(0.0, min(1.0, deadline - time.monotonic())))
                     except subprocess.TimeoutExpired: pass
                     continue                                               # loop re-checks the deadline and exit
+                E.pump(deadline)                                           # R31-D06-A: bounded, before the select
                 sel.select(min(0.1, left))
     finally:
         # CLEANUP BUDGET (separate from the 30 s execution deadline above): every stage is independent and bounded, so a
@@ -297,10 +541,21 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
             try: return fn()
             except Exception as e:                      # noqa: BLE001 - recorded; never skips later stages
                 errs.append("%s: %s" % (name, e.__class__.__name__)); return None
+        def dstage(fn):                                    # R31-D06-A: evidence-only stage; never a cleanup error
+            try: return fn()
+            except Exception:                              # noqa: BLE001 - marks the evidence incomplete only
+                if E is not None: E.incomplete.add("stopped")
+                return None
+        if E is not None:                                  # R31-D06-A: why stderr handling stopped (no causation)
+            why = ("main_exit" if res["main_exited"] else "deadline" if res["outcome"] == "timeout"
+                   else "oversize" if res["outcome"] == "oversize" else "error")
+            if not loop_done: E.incomplete.add("stopped")
+            dstage(lambda: E.finalize(why))
         if sel is not None: stage("selector close", sel.close)
         if p is not None:
             stage("pipe close", p.stdout.close)
-            stage("end session", lambda: _end_session(sid))
+            if p.stderr is not None: dstage(p.stderr.close)
+            stage("end session", lambda: _end_session(sid, sigrec))
             def reap():
                 try: p.wait(timeout=5)
                 except subprocess.TimeoutExpired: errs.append("main process not reaped")
@@ -320,11 +575,25 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
             errs.append("cleanup over budget: %.1fs > %.0fs" % (res["cleanup_seconds"], CLEANUP_BUDGET))
         res["bytes"] = len(out); res["truncated"] = len(out) > EXCERPT
         res["excerpt"] = "".join(chr(c) if 0x20 <= c < 0x7f and c != 0x5c else "\\x%02x" % c for c in out[:EXCERPT])
+        res["diag"] = dstage(lambda: _build_diag(E, sigrec, res, p)) or withheld_diag("malformed")
     if res["outcome"] is None:
         m = re.fullmatch(rb"\s*<html><head></head><body>(true|false)</body></html>\s*", out)
         res["outcome"] = "parsed" if m else "unparsed"
         if m: res["value"] = m.group(1) == b"true"
     return res
+
+
+def _build_diag(E, sigrec, res, p):
+    """R31-D06-A A5: producer side. Validated before it is emitted; an invalid diag is replaced by the withheld marker."""
+    if E is None:                                           # no stderr reader (launch error): empty evidence, stopped
+        E = StderrEvidence(-1, sigrec["t0"], time.monotonic); E.mode = "closed"; E.incomplete.add("stopped"); E._stop("error")
+    rc = p.returncode if p is not None else None
+    seen = "loop_poll" if res.get("main_exited") else ("reap" if rc is not None else "never")
+    d = {"v": 1, "stderr": E.as_dict(),
+         "sig": {"term": sigrec.get("term") or {"attempted_s": None, "errno": None},
+                 "kill": sigrec.get("kill") or {"attempted_s": None, "errno": None},
+                 "rc": rc if (type(rc) is int and -255 <= rc <= 255) else None, "rc_seen_by": seen}}
+    return rebuild_diag(d) if valid_diag(d) else withheld_diag("malformed")
 
 
 def _proc_state(pid):
@@ -758,9 +1027,78 @@ def outer(chrome):
     sys.stderr.write(p.stderr.decode(errors="replace")[-2000:])
     raw, rec, why = parse_record(p.stdout)
     if why:
-        print("R31 PROBE NOT VERIFIED: %s (inner rc=%s)" % (why, p.returncode))
-        print(p.stdout[-2000:].decode("ascii", "backslashreplace")); return 2
+        # R31-D06-A rev3.1: a FIXED safe reason (never input-derived text) and NO raw output tail in any variant;
+        # only the inner stdout's length and hash, labelled as inner output (not a record). No record hash lines.
+        print("R31 PROBE NOT VERIFIED: record unparseable (reason=%s, inner rc=%s)" % (parse_reason(why), p.returncode))
+        print("R31 UNVERIFIED record unparseable; output withheld (inner stdout bytes=%d, sha256=%s)" % (
+            len(p.stdout), hashlib.sha256(p.stdout).hexdigest())); return 2
     return report(raw, rec, p.returncode, pidns_remaining)
+
+
+PARSE_REASONS = (("record output is not valid UTF-8", "utf8"), ("expected exactly one ", "marker_count"),
+                 ("malformed ", "marker_line"), ("record violates strict JSON", "strict_json"),
+                 ("record is not valid JSON", "json"), ("record is not a JSON object", "not_object"))
+
+
+def parse_reason(why):
+    """Map parse_record's reason to a fixed category; parse_record's own contract and messages are unchanged."""
+    for prefix, cat in PARSE_REASONS:
+        if isinstance(why, str) and why.startswith(prefix): return cat
+    return "other"
+
+
+def _has_diag(o, depth=0):
+    if depth > 64: return True                                # absurd nesting: treat as needing the sanitizer
+    if isinstance(o, dict): return "diag" in o or any(_has_diag(v, depth + 1) for v in o.values())
+    if isinstance(o, list): return any(_has_diag(v, depth + 1) for v in o)
+    return False
+
+
+def _scrub(o, path=()):
+    """Copy of the record with every `diag` replaced: at the expected location (check_*.results[i][2].diag) a valid diag
+    becomes a fresh rebuild from allowlisted fields, an invalid one the withheld marker; anywhere else the withheld
+    marker (unexpected_location). Nothing from an input diag object is passed through."""
+    if len(path) > 64: raise ValueError("nesting")
+    if isinstance(o, dict):
+        out = {}
+        for k, v in o.items():
+            if k == "diag":
+                expected = (len(path) == 4 and path[0] in ("check_lo_only", "check_qa0") and path[1] == "results"
+                            and type(path[2]) is int and path[3] == 2)
+                out[k] = (rebuild_diag(v) if valid_diag(v) else withheld_diag("malformed")) if expected \
+                    else withheld_diag("unexpected_location")
+            else: out[k] = _scrub(v, path + (k,))
+        return out
+    if isinstance(o, list): return [_scrub(v, path + (i,)) for i, v in enumerate(o)]
+    return o
+
+
+def emitted_record(raw, rec):
+    """-> (emitted text, display object). Equal to the original raw text when the record has no `diag` key at all."""
+    if not _has_diag(rec): return raw, rec
+    sc = _scrub(rec)
+    return json.dumps(sc, sort_keys=True, separators=(",", ":"), allow_nan=False), sc
+
+
+KNOWN_IDS = None
+
+
+def _safe_id(cid):
+    global KNOWN_IDS
+    if KNOWN_IDS is None: KNOWN_IDS = set(INIT_IDS) | set(PROV_IDS) | set(ids_for("before")) | set(ids_for("after"))
+    return cid if isinstance(cid, str) and cid in KNOWN_IDS else "<unrecognized check id>"
+
+
+def diag_status(detail):
+    """-> (STATUS, reason) for the R31 DIAG line; computed only from validated data / enums."""
+    if not isinstance(detail, dict) or "diag" not in detail: return "NOT VERIFIED", "missing"
+    d = detail["diag"]
+    if valid_diag(d):
+        e = d["stderr"]
+        return ("OK", None) if e["complete"] else ("INCOMPLETE", ",".join(x for x in DIAG_INCOMPLETE if x in e["incomplete"]))
+    if (isinstance(d, dict) and set(d) == {"v", "status", "reason"} and d.get("v") == 1 and d.get("status") == "withheld"
+            and d.get("reason") in DIAG_WITHHELD_REASONS): return "NOT VERIFIED", d["reason"]
+    return "NOT VERIFIED", "malformed"
 
 
 def well_formed_section(entries):
@@ -774,24 +1112,41 @@ def report(raw, rec, inner_rc, teardown_count):
     per-check lines are printed only for well-formed sections; any reporting error is caught and makes the result at
     least NOT VERIFIED, never a traceback; the PID-namespace teardown check always runs; explicit FAIL keeps precedence.
     -> final exit code (0 OK, 1 FAIL, 2 NOT VERIFIED)."""
+    # R31-D06-A rev3.1: the record is SANITIZED before any record byte is printed. R31-RECORD-SHA256 = SHA-256 of the
+    # original UTF-8 raw JSON text (unchanged meaning); R31-EMITTED-RECORD-SHA256 = SHA-256 of exactly the text printed
+    # between the markers (equal when the record has no diag). If the sanitizer fails, no record bytes and no emitted
+    # hash are printed. Core verdict and section checks still use the ORIGINAL parsed record; display uses the sanitized.
     print("R31-RECORD-SHA256 %s" % hashlib.sha256(raw.encode()).hexdigest())
-    print("----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----")
-    print(raw)
-    print("----- END R31 RECORD -----")
     shape = 0
+    try: text, disp = emitted_record(raw, rec)
+    except Exception:                                       # noqa: BLE001 - no record bytes, no exception text
+        text = disp = None
+    if text is None:
+        print("R31 EMITTED RECORD: none"); print("R31 UNVERIFIED record withheld (sanitizer error)"); shape = 2
+    else:
+        print("R31-EMITTED-RECORD-SHA256 %s" % hashlib.sha256(text.encode()).hexdigest())
+        print("----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----")
+        print(text)
+        print("----- END R31 RECORD -----")
     try:
-        print("R31 kernel: %s" % json.dumps(rec.get("kernel")))
-        print("R31 dummy: %s" % json.dumps(rec.get("dummy"), sort_keys=True))
+        if disp is not None:
+            print("R31 kernel: %s" % json.dumps(disp.get("kernel")))
+            print("R31 dummy: %s" % json.dumps(disp.get("dummy"), sort_keys=True))
+        else: print("R31 kernel/dummy: withheld")
         for sect in ("initial", "provisional"):
             entries = rec.get(sect)                       # missing = malformed, never an empty pass
             if well_formed_section(entries):
-                for cid, v, d in entries: print("R31 %s %s" % (v, cid))
+                for cid, v, d in entries: print("R31 %s %s" % (v, _safe_id(cid)))
             else: print("R31 UNVERIFIED section %s is malformed; not reported" % sect); shape = 2
-        for sect in ("check_lo_only", "check_qa0"):
+        for sect, phase in (("check_lo_only", "before"), ("check_qa0", "after")):
             c = rec.get(sect)
             entries = c.get("results") if isinstance(c, dict) else None
             if well_formed_section(entries):
-                for cid, v, d in entries: print("R31 %s [%s] %s" % (v, sect, cid))
+                for cid, v, d in entries: print("R31 %s [%s] %s" % (v, sect, _safe_id(cid)))
+                for cid, v, d in entries:                 # evidence status only: never changes the verdict or exit
+                    if cid == id_browser(phase):
+                        st, why = diag_status(d)
+                        print("R31 DIAG %s %s%s" % (st, phase, " (%s)" % why if why else ""))
             else: print("R31 UNVERIFIED section %s is malformed; not reported" % sect); shape = 2
     except Exception as e:                                  # noqa: BLE001 - reporting must never traceback
         print("R31 UNVERIFIED reporting error: %s" % e.__class__.__name__); shape = 2
@@ -801,8 +1156,9 @@ def report(raw, rec, inner_rc, teardown_count):
     # anything outside it is UNVERIFIED. Only then: 0 -> PASS, > 0 -> FAIL.
     valid = type(left) is int and left >= 0
     td = 2 if not valid else 0 if left == 0 else 1
+    shown_ns = json.dumps(disp.get("pid_ns")) if isinstance(disp, dict) else "withheld"
     print("R31 %s outer: probe PID namespace %s torn down (%s processes left)" % (
-        {0: "PASS", 1: "FAIL", 2: "UNVERIFIED"}[td], json.dumps(rec.get("pid_ns")), left))
+        {0: "PASS", 1: "FAIL", 2: "UNVERIFIED"}[td], shown_ns, left))
     try: own = verdict_of(rec)
     except Exception: own = 2                               # noqa: BLE001
     rc = combine(combine(combine(own, inner_rc), td), shape)
