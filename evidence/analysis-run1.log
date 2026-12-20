@@ -1,0 +1,71 @@
+PASS G1.3 oracle: chart parses to 123 rows; missing scores = exactly the 7 bogeys
+PASS G1.3 oracle arithmetic: every route sums to its score, ends on a double/Bull, dart count = chart column
+PASS served index.html = pinned checkout bytes (before in-memory hook)
+PASS G1.1 solver parity checkout(s,l,d) s0-180 x l1-3 x dbl: 1086/1086 identical
+PASS G1.2 recommendedCheckout present only in candidate
+PASS G1.2 mapping/fallback 1086/1086 (chart in coverage, null for bogeys, solver elsewhere); mismatches=0 []
+PASS G1.3 candidate table == chart oracle (123/123, order kept), table frozen
+PASS G1.4 no new settings: PREF_DEF, settings keys and Settings controls identical (0 controls)
+PASS G2 SYNTHETIC x01 caller: 130 renders, 123 chart hints exact + 7 bogeys without hint; baseline = solver; changed=71 unchanged=52; problems=[]
+PASS G2 SYNTHETIC co caller: 130 renders, 123 chart hints exact + 7 bogeys without hint; baseline = solver; changed=71 unchanged=52; problems=[]
+PASS G1/G2 no page errors
+PASS G3.1 REAL 501 w320: hints 171 none, 170/131/125/99/41 chart, bogey 169 none
+PASS G3.1 REAL 501 w320: 40 outside table = solver = baseline ('D20')
+FAIL G3.1 REAL 501 w320: hint text not clipped/overflowing at any target
+PASS G3.3 REAL w320: typed entry has priority over the hint; BACK restores the hint
+PASS G3.6 REAL w320: undo restores score and display
+PASS G3.5 REAL w320: leaving 1 is a bust, score unchanged
+PASS G3.5 REAL w320: game shot at 40 (prompt offers 1/2/3)
+PASS G3.11 REAL w320: tlog/leg/over identical to baseline for the same inputs
+PASS G3.11 REAL w320: 0 page errors; only non-local requests blocked
+PASS G3.1 REAL 501 w412: hints 171 none, 170/131/125/99/41 chart, bogey 169 none
+PASS G3.1 REAL 501 w412: 40 outside table = solver = baseline ('D20')
+FAIL G3.1 REAL 501 w412: hint text not clipped/overflowing at any target
+PASS G3.3 REAL w412: typed entry has priority over the hint; BACK restores the hint
+PASS G3.6 REAL w412: undo restores score and display
+PASS G3.5 REAL w412: leaving 1 is a bust, score unchanged
+PASS G3.5 REAL w412: game shot at 40 (prompt offers 1/2/3)
+PASS G3.11 REAL w412: tlog/leg/over identical to baseline for the same inputs
+PASS G3.11 REAL w412: 0 page errors; only non-local requests blocked
+PASS G3.1 REAL 501 w768: hints 171 none, 170/131/125/99/41 chart, bogey 169 none
+PASS G3.1 REAL 501 w768: 40 outside table = solver = baseline ('D20')
+PASS G3.1 REAL 501 w768: hint text not clipped/overflowing at any target
+PASS G3.3 REAL w768: typed entry has priority over the hint; BACK restores the hint
+PASS G3.6 REAL w768: undo restores score and display
+PASS G3.5 REAL w768: leaving 1 is a bust, score unchanged
+PASS G3.5 REAL w768: game shot at 40 (prompt offers 1/2/3)
+PASS G3.11 REAL w768: tlog/leg/over identical to baseline for the same inputs
+PASS G3.11 REAL w768: 0 page errors; only non-local requests blocked
+PASS G3.1 REAL 501 w1280: hints 171 none, 170/131/125/99/41 chart, bogey 169 none
+PASS G3.1 REAL 501 w1280: 40 outside table = solver = baseline ('D20')
+PASS G3.1 REAL 501 w1280: hint text not clipped/overflowing at any target
+PASS G3.3 REAL w1280: typed entry has priority over the hint; BACK restores the hint
+PASS G3.6 REAL w1280: undo restores score and display
+PASS G3.5 REAL w1280: leaving 1 is a bust, score unchanged
+PASS G3.5 REAL w1280: game shot at 40 (prompt offers 1/2/3)
+PASS G3.11 REAL w1280: tlog/leg/over identical to baseline for the same inputs
+PASS G3.11 REAL w1280: 0 page errors; only non-local requests blocked
+PASS G3.4 REAL shorter legal finish at 50 accepted with 1 dart(s) while the hint shows the chart route
+PASS G3.4 baseline same at 50
+PASS G3.4 REAL shorter legal finish at 101 accepted with 2 dart(s) while the hint shows the chart route
+PASS G3.4 baseline same at 101
+PASS G3.4 REAL shorter legal finish at 104 accepted with 2 dart(s) while the hint shows the chart route
+PASS G3.4 baseline same at 104
+PASS G3.4 REAL shorter legal finish at 107 accepted with 2 dart(s) while the hint shows the chart route
+PASS G3.4 baseline same at 107
+PASS G3.4 REAL shorter legal finish at 110 accepted with 2 dart(s) while the hint shows the chart route
+PASS G3.4 baseline same at 110
+PASS G3.6 REAL rematch resets to 501 (buttons ['rematch', 'toSetup', 'endConfirm', 'undo'])
+FAIL G3.6 REAL reload resumes at 125 with the same hint
+FAIL G3.2 REAL hints toggle (Settings control) off: no hint at 170
+PASS G3.7 REAL double-in shows Double-In before in (both)
+PASS G3.7 REAL straight-out hints identical to baseline (table not applied): {'170': {'co': True, 'text': 'T20 · Bull · T20', 'typed': False}, '99': {'co': True, 'text': 'T13 · T20', 'typed': False}}
+FAIL G3.8 REAL Medley active 501 leg at 125: chart hint
+PASS G3.8 baseline Medley 125 hint recorded: B to throw
+PASS G3.9 REAL c121: 121 'T20 · 11 · Bull' then 122 'T18 · 18 · Bull'
+PASS G3.11 REAL c121 state/tlog identical to baseline
+FAIL G3.10 REAL catch40: 61 'T15 · D8' then 62 'T15 · D8'
+PASS G3.11 REAL catch40 state/tlog identical to baseline
+PASS G3.11 REAL misc: 0 page errors
+PASS G3.11 no request to anything but its own 127.0.0.1 port was let through; aborted: ['https://fonts.googleapis.com/css2', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js']
+70 checks, 6 failed

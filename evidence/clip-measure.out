@@ -1,0 +1,70 @@
+{
+ "base@320": {
+  "hints": 123,
+  "visibly_clipped": 98,
+  "examples": {
+   "170": "T20 \u00b7 T20 \u00b7 Bull",
+   "167": "T20 \u00b7 T19 \u00b7 Bull",
+   "164": "T20 \u00b7 T18 \u00b7 Bull",
+   "161": "T20 \u00b7 T17 \u00b7 Bull",
+   "160": "T20 \u00b7 T20 \u00b7 D20",
+   "158": "T20 \u00b7 T20 \u00b7 D19"
+  },
+  "style": {
+   "overflow": "hidden",
+   "whiteSpace": "nowrap",
+   "fontSize": "26px"
+  }
+ },
+ "base@412": {
+  "hints": 123,
+  "visibly_clipped": 35,
+  "examples": {
+   "160": "T20 \u00b7 T20 \u00b7 D20",
+   "158": "T20 \u00b7 T20 \u00b7 D19",
+   "157": "T20 \u00b7 T19 \u00b7 D20",
+   "156": "T20 \u00b7 T20 \u00b7 D18",
+   "155": "T20 \u00b7 T19 \u00b7 D19",
+   "154": "T20 \u00b7 T18 \u00b7 D20"
+  },
+  "style": {
+   "overflow": "hidden",
+   "whiteSpace": "nowrap",
+   "fontSize": "26px"
+  }
+ },
+ "cand@320": {
+  "hints": 123,
+  "visibly_clipped": 94,
+  "examples": {
+   "170": "T20 \u00b7 T20 \u00b7 Bull",
+   "167": "T20 \u00b7 T19 \u00b7 Bull",
+   "164": "T20 \u00b7 T18 \u00b7 Bull",
+   "161": "T20 \u00b7 T17 \u00b7 Bull",
+   "160": "T20 \u00b7 T20 \u00b7 D20",
+   "158": "T20 \u00b7 T20 \u00b7 D19"
+  },
+  "style": {
+   "overflow": "hidden",
+   "whiteSpace": "nowrap",
+   "fontSize": "26px"
+  }
+ },
+ "cand@412": {
+  "hints": 123,
+  "visibly_clipped": 25,
+  "examples": {
+   "160": "T20 \u00b7 T20 \u00b7 D20",
+   "158": "T20 \u00b7 T20 \u00b7 D19",
+   "157": "T20 \u00b7 T19 \u00b7 D20",
+   "156": "T20 \u00b7 T20 \u00b7 D18",
+   "155": "T20 \u00b7 T19 \u00b7 D19",
+   "154": "T20 \u00b7 T18 \u00b7 D20"
+  },
+  "style": {
+   "overflow": "hidden",
+   "whiteSpace": "nowrap",
+   "fontSize": "26px"
+  }
+ }
+}
