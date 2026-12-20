@@ -1,0 +1,14 @@
+............................................F....
+======================================================================
+FAIL: test_16_print_arguments_are_safe (__main__.D06A_TA5_Report.test_16_print_arguments_are_safe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r31/acceptance/test_r31.py", line 1896, in test_16_print_arguments_are_safe
+    self.fail("outer prints `why` directly: %s" % ast.unparse(node))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: outer prints `why` directly: print('R31 PROBE NOT VERIFIED: Chromium path not trusted (%s)' % why)
+
+----------------------------------------------------------------------
+Ran 49 tests in 26.724s
+
+FAILED (failures=1)

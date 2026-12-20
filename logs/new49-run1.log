@@ -1,0 +1,60 @@
+F......E.F..........................F.......F....
+======================================================================
+ERROR: test_08_selector_error_propagates_unattributed (__main__.D06A_TA1_Drain.test_08_selector_error_propagates_unattributed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r31/acceptance/test_r31.py", line 1434, in test_08_selector_error_propagates_unattributed
+    self.assertFalse(os.path.exists(_read(os.path.join(self.dir, "prof"))))      # cleanup still ran
+                                    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r31/acceptance/test_r31.py", line 504, in _read
+    with open(path) as f: return f.read()
+         ~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/r31-fake-6x9ekpwo/prof'
+
+======================================================================
+FAIL: test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r31/acceptance/test_r31.py", line 1369, in test_01_flood_with_correct_stdout_still_passes
+    self.assertGreaterEqual(e["bytes"], 16000 * 60); self.assertEqual(e["lines"], 16000); self.assertTrue(P.browser_pass(r, True))
+                                                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 15916 != 16000
+
+======================================================================
+FAIL: test_10_simulated_schedules_parity_with_and_without_stderr (__main__.D06A_TA1_Drain.test_10_simulated_schedules_parity_with_and_without_stderr)
+200 deterministic schedules on a fake clock (fake Popen/selector/time, real pipes): stderr volume never changes
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r31/acceptance/test_r31.py", line 1458, in test_10_simulated_schedules_parity_with_and_without_stderr
+    self.assertEqual(len(sched), 200)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 144 != 200
+
+======================================================================
+FAIL: test_08_unparseable_variants_withhold_all_output (__main__.D06A_TA5_Report.test_08_unparseable_variants_withhold_all_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r31/acceptance/test_r31.py", line 1821, in test_08_unparseable_variants_withhold_all_output
+    self.assertEqual(rc, 2, v[:40])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : b'R31-RECORD {"a":1}\nCANARY_TAIL CANARY_TA'
+
+======================================================================
+FAIL: test_16_print_arguments_are_safe (__main__.D06A_TA5_Report.test_16_print_arguments_are_safe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r31/acceptance/test_r31.py", line 1882, in test_16_print_arguments_are_safe
+    self.assertEqual(names & forbidden, set(), (fn.__name__, ast.unparse(node)))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'raw' : ('report', "print('R31-RECORD-SHA256 %s' % hashlib.sha256(raw.encode()).hexdigest())")
+
+----------------------------------------------------------------------
+Ran 49 tests in 25.020s
+
+FAILED (failures=4, errors=1)
+Exception ignored in: <__main__.D06A_TA6_Cleanup.test_02_stderr_pipe_close_failure.<locals>.Pop.__init__.<locals>.W object at 0x7f8846837010>
+Traceback (most recent call last):
+  File "/tmp/r31/acceptance/test_r31.py", line 1919, in close
+    def close(self): orig.close(); raise OSError(errno.EIO, "injected close")
+OSError: [Errno 5] injected close

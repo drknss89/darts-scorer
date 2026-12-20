@@ -1,0 +1,21 @@
+F
+======================================================================
+FAIL: test_08_selector_error_propagates_unattributed (__main__.D06A_TA1_Drain.test_08_selector_error_propagates_unattributed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/d06a-ctl-_hgs6b2h/test_r31.py", line 1442, in test_08_selector_error_propagates_unattributed
+    self.assertEqual((seen["inc"], seen["err"]), (["stopped"], None))           # not attributed to stderr
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (['read'], 'read') != (['stopped'], None)
+
+First differing element 0:
+['read']
+['stopped']
+
+- (['read'], 'read')
++ (['stopped'], None)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (failures=1)

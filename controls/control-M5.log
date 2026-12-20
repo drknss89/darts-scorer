@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_10_browser_pass_parity (__main__.D06A_TA5_Report.test_10_browser_pass_parity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/d06a-ctl-5u6jx0wo/test_r31.py", line 1847, in test_10_browser_pass_parity
+    self.assertEqual(P.browser_pass(dict(b, diag=d), want), base)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True != False
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

@@ -1,0 +1,76 @@
+{
+ "mutations": {
+  "M1 remove always-drain": {
+   "rc": 1,
+   "expected_failing": [
+    "D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes"
+   ],
+   "observed_failing": [
+    "D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes"
+   ],
+   "detected": true
+  },
+  "M2 print raw record when diag present": {
+   "rc": 1,
+   "expected_failing": [
+    "D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed"
+   ],
+   "observed_failing": [
+    "D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed"
+   ],
+   "detected": true
+  },
+  "M3 remove stop_at check between reads": {
+   "rc": 1,
+   "expected_failing": [
+    "D06A_TA1_Drain.test_09_stop_at_checked_before_every_read"
+   ],
+   "observed_failing": [
+    "D06A_TA1_Drain.test_09_stop_at_checked_before_every_read"
+   ],
+   "detected": true
+  },
+  "M4 attribute selector error to stderr": {
+   "rc": 1,
+   "expected_failing": [
+    "D06A_TA1_Drain.test_08_selector_error_propagates_unattributed"
+   ],
+   "observed_failing": [
+    "D06A_TA1_Drain.test_08_selector_error_propagates_unattributed"
+   ],
+   "detected": true
+  },
+  "M5 diag status changes browser_pass": {
+   "rc": 1,
+   "expected_failing": [
+    "D06A_TA5_Report.test_10_browser_pass_parity"
+   ],
+   "observed_failing": [
+    "D06A_TA5_Report.test_10_browser_pass_parity"
+   ],
+   "detected": true
+  },
+  "M6 drop the 6144-byte cap": {
+   "rc": 1,
+   "expected_failing": [
+    "D06A_TA5_Report.test_03_malformed_variants_withheld"
+   ],
+   "observed_failing": [
+    "D06A_TA5_Report.test_03_malformed_variants_withheld"
+   ],
+   "detected": true
+  }
+ },
+ "baseline": {
+  "rc": 1,
+  "ran": 49,
+  "summary": "failures=8, errors=36",
+  "failing_tests": 44,
+  "passing_tests": 5,
+  "existing_190_on_rev6i": "Ran 239 tests in 44.453s FAILED"
+ },
+ "sim_vs_rev6i": {
+  "schedules": 100,
+  "differences": []
+ }
+}

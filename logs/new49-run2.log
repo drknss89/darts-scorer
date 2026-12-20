@@ -1,0 +1,24 @@
+.........F..................................F....
+======================================================================
+FAIL: test_10_simulated_schedules_parity_with_and_without_stderr (__main__.D06A_TA1_Drain.test_10_simulated_schedules_parity_with_and_without_stderr)
+200 deterministic schedules on a fake clock (fake Popen/selector/time, real pipes): stderr volume never changes
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r31/acceptance/test_r31.py", line 1467, in test_10_simulated_schedules_parity_with_and_without_stderr
+    self.assertTrue({"parsed", "timeout", "no_eof", "unparsed", "oversize"} <= seen, seen)   # schedules cover the outcomes
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'unparsed', 'timeout', 'parsed', 'oversize'}
+
+======================================================================
+FAIL: test_16_print_arguments_are_safe (__main__.D06A_TA5_Report.test_16_print_arguments_are_safe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r31/acceptance/test_r31.py", line 1894, in test_16_print_arguments_are_safe
+    self.fail("check id printed without _safe_id: %s" % ast.unparse(node))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: check id printed without _safe_id: print('R31 %s %s' % (v, _safe_id(cid)))
+
+----------------------------------------------------------------------
+Ran 49 tests in 26.882s
+
+FAILED (failures=2)

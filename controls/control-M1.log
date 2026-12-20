@@ -1,0 +1,21 @@
+F
+======================================================================
+FAIL: test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/d06a-ctl-17pw46fc/test_r31.py", line 1366, in test_01_flood_with_correct_stdout_still_passes
+    self.assertEqual((r["outcome"], r["value"], r["exit"], r["main_exited"], r["eof"]), ("parsed", True, 0, True, True))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('timeout', None, -15, False, False) != ('parsed', True, 0, True, True)
+
+First differing element 0:
+'timeout'
+'parsed'
+
+- ('timeout', None, -15, False, False)
++ ('parsed', True, 0, True, True)
+
+----------------------------------------------------------------------
+Ran 1 test in 6.010s
+
+FAILED (failures=1)
