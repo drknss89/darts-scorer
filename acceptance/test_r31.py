@@ -1298,35 +1298,53 @@ import hashlib, json, re  # R31-D06-A: used only by the appended tests below
 
 
 # =====================================================================================================================
-# R31-D06-A (Rev3.1) instrumentation tests: 49 new (T-A1 10, T-A2 12, T-A3' 2, T-A4 5, T-A5 16, T-A6 4).
-# The existing 190 tests above are unchanged. Timing-sensitive logic uses fake clocks/readers; real fake-browser runs
-# assert ordering/outcomes only, never tight wall-clock thresholds.
+# R31-D06-A Rev3.2 instrumentation tests: 57 definitions (TA1 13, TA2 13, TA3' 2, TA4 5, TA5 18, TA6 6).
+# The original 190 tests above are unchanged. Timing logic uses fake clocks / time-advancing fake readers; real
+# fake-browser runs assert outcomes and evidence consistency only, never tight wall-clock thresholds.
 # =====================================================================================================================
 SECRETS = ("ghp_SECRETTOKEN1234567890", "ab12", "foo/bar.txt", "Alice Example", "bob@example.com",
            "https://evil.example/x", "4111111111111111", "AKIA_CANARY_XYZ")
 
 
 def _diag_ok(**over):
-    """A valid diag as the producer would emit it."""
+    """A valid, internally consistent diag (observed to EOF, complete)."""
     d = {"v": 1, "stderr": {"lines": 3, "bytes": 120, "unknown_lines": 1, "unknown_bytes": 40, "long_lines": 0,
                             "unterminated": 0, "unprocessed_bytes": 0,
                             "levels": {"INFO": 0, "WARNING": 1, "ERROR": 1, "FATAL": 0, "VERBOSE": 0, "none": 1},
                             "ids": {"S01": {"count": 2, "first_s": 0.5, "last_s": 1.25}}, "eof": True, "err": None,
-                            "complete": True, "incomplete": [], "stop": "main_exit", "stop_s": 2.0},
+                            "complete": True, "incomplete": [], "stop": "eof", "stop_s": 2.0},
          "sig": {"term": {"attempted_s": 2.0, "errno": "ESRCH"}, "kill": {"attempted_s": 2.5, "errno": "ESRCH"},
-                 "rc": 0, "rc_seen_by": "loop_poll"}}
+                 "rc": 0, "rc_seen_by": "loop_poll", "recorded": True}}
     for k, v in over.items():
         if k in d["stderr"]: d["stderr"][k] = v
         else: d[k] = v
     return d
 
 
+def _diag_with(reasons):
+    """A consistent diag for a given reason set (canonical order), or None when the set is contradictory by definition."""
+    r = set(reasons)
+    eof = "unread" not in r
+    if "setup" in r and eof: return None
+    d = _diag_ok()
+    e = d["stderr"]; e["eof"] = eof; e["stop"] = "eof" if eof else "deadline"; e["incomplete"] = P._canon(r)
+    e["complete"] = eof and not r
+    e["err"] = "read" if "read" in r else "process" if "process" in r else None
+    e["unprocessed_bytes"] = 7 if "unprocessed" in r else 0
+    if "setup" in r:
+        e.update(lines=0, bytes=0, unknown_lines=0, unknown_bytes=0, long_lines=0, unterminated=0, ids={},
+                 levels=dict.fromkeys(P.DIAG_LEVELS, 0), stop="error", stop_s=None)
+    return d
+
+
 class _FakeReader:
-    """Fake fd reader for StderrEvidence: serves queued chunks, then BlockingIOError (or EOF / an error)."""
-    def __init__(self, chunks, end="block"):
-        self.chunks = list(chunks); self.end = end; self.calls = 0
+    """Fake fd reader for StderrEvidence: queued chunks, then BlockingIOError, EOF or an exception. `clock`/`cost` make
+    every read advance a fake clock (time-advancing reader)."""
+    def __init__(self, chunks, end="block", clock=None, cost=0.0):
+        self.chunks = list(chunks); self.end = end; self.calls = 0; self.clock = clock; self.cost = cost
     def __call__(self, fd, n):
         self.calls += 1
+        if self.clock is not None: self.clock.t += self.cost
         if self.chunks:
             c = self.chunks.pop(0)
             if len(c) > n: self.chunks.insert(0, c[n:]); c = c[:n]
@@ -1345,135 +1363,46 @@ class _FakeClock:
 
 def _ev(chunks, end="block", clock=None, unreg=None):
     clock = clock or _FakeClock()
-    E = P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
-    return E
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
 
 
 def _drain_all(E, stop_at=1e9, rounds=100000):
     for _ in range(rounds):
         before = E.reader.calls
         E.pump(stop_at)
-        if E.mode == "closed" or E.reader.calls == before or not E.reader.chunks: break
+        if E.mode == "closed" or E.reader.calls == before: break
     return E
 
 
-class D06A_TA1_Drain(_FakeBrowser, unittest.TestCase):
-    """T-A1: fair bounded stderr draining integrated without changing stdout/EOF/outcome semantics."""
-    FLOOD = "sys.stderr.write('[1:2:1219/000000.000000:ERROR:x.cc(1)] filler line for the flood test\\n' * 16000); sys.stderr.flush()\n"
-
-    def test_01_flood_with_correct_stdout_still_passes(self):
-        r = self.run_fake(self.FLOOD + "sys.stdout.write(HTML); sys.stdout.flush()\n")
-        self.assertEqual((r["outcome"], r["value"], r["exit"], r["main_exited"], r["eof"]), ("parsed", True, 0, True, True))
-        self.assertEqual(r["cleanup_errors"], [])
-        e = r["diag"]["stderr"]; self.assertTrue(P.valid_diag(r["diag"]))
-        self.assertGreaterEqual(e["bytes"], 16000 * 60); self.assertLessEqual(e["lines"], 16000)
-        self.assertEqual(e["stop"], "main_exit"); self.assertTrue(P.browser_pass(r, True))   # stderr stops with stdout (disclosed)
-
-    def test_02_flood_without_stdout_is_timeout(self):
-        r = self.run_fake(self.FLOOD + "time.sleep(30)\n")
-        self.assertEqual(r["outcome"], "timeout"); self.assertFalse(r["main_exited"])
-        self.assertEqual(r["diag"]["stderr"]["stop"], "deadline")
-
-    def test_03_stderr_held_open_after_main_exit_does_not_extend(self):
-        body = ("c = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'], start_new_session=True, "
-                "stdout=subprocess.DEVNULL, stdin=subprocess.DEVNULL)\n"
-                "open(os.path.join(D, 'child.pid'), 'w').write(str(c.pid))\n"
-                "sys.stdout.write(HTML); sys.stdout.flush()\n")
-        r = self.run_fake(body)
-        self.assertEqual((r["outcome"], r["value"], r["eof"]), ("parsed", True, True))
-        self.assertFalse(r["diag"]["stderr"]["eof"]); self.assertEqual(r["diag"]["stderr"]["stop"], "main_exit")
-        self.assertLess(r["_secs"], P.BROWSER_DEADLINE)          # ordering: ended well before the deadline
-
-    def test_04_stderr_eof_before_stdout(self):
-        r = self.run_fake("sys.stderr.write('x\\n'); sys.stderr.flush(); os.close(2); time.sleep(0.4)\n"
-                          "sys.stdout.write(HTML); sys.stdout.flush()\n")
-        self.assertEqual((r["outcome"], r["value"]), ("parsed", True))
-        e = r["diag"]["stderr"]; self.assertTrue(e["eof"]); self.assertEqual(e["stop"], "eof"); self.assertTrue(e["complete"])
-
-    def test_05_stdout_eof_before_stderr(self):
-        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush(); os.close(1)\n"
-                          "sys.stderr.write('late\\n'); sys.stderr.flush(); time.sleep(0.3)\n")
-        self.assertEqual((r["outcome"], r["value"], r["main_exited"], r["eof"], r["cleanup_errors"]), ("parsed", True, True, True, []))
-
-    def _patch_ev(self, **methods):
-        real = P.StderrEvidence
-        cls = type("PatchedEvidence", (real,), methods)
-        P.StderrEvidence = cls; self.addCleanup(setattr, P, "StderrEvidence", real)
-
-    def test_06_stderr_read_error_is_attributed_and_isolated(self):
-        def init(self, fd, t0, clock, unregister=lambda fd: None, reader=None):
-            def bad(fd, n): raise OSError(errno.EIO, "injected")
-            P.StderrEvidence.__mro__[1].__init__(self, fd, t0, clock, unregister=unregister, reader=bad)
-        self._patch_ev(__init__=init)
-        r = self.run_fake("sys.stderr.write('x\\n'); sys.stderr.flush(); sys.stdout.write(HTML); sys.stdout.flush()\n")
-        self.assertEqual((r["outcome"], r["value"], r["cleanup_errors"]), ("parsed", True, []))
-        e = r["diag"]["stderr"]; self.assertEqual((e["err"], e["incomplete"], e["complete"]), ("read", ["read"], False))
-        self.assertTrue(P.browser_pass(r, True))
-
-    def test_07_processing_error_switches_to_discard_and_keeps_draining(self):
-        def line(self, l): raise ValueError("injected")
-        self._patch_ev(_line=line)
-        r = self.run_fake(self.FLOOD + "sys.stdout.write(HTML); sys.stdout.flush()\n")
-        self.assertEqual((r["outcome"], r["value"], r["cleanup_errors"]), ("parsed", True, []))
-        e = r["diag"]["stderr"]; self.assertEqual((e["err"], e["incomplete"]), ("process", ["process"]))
-        self.assertGreaterEqual(e["bytes"], 16000 * 60)                       # still drained everything
-
-    def test_08_selector_error_propagates_unattributed(self):
-        import selectors as S
-        seen = {}
-        real_build = P._build_diag
-        def capture(E, sigrec, res, p):
-            seen["inc"] = sorted(E.incomplete) if E is not None else None; seen["err"] = E.err if E is not None else "x"
-            return real_build(E, sigrec, res, p)
-        class Sel(S.DefaultSelector):
-            def select(self, timeout=None): raise RuntimeError("injected select")
-        class Shim:
-            DefaultSelector = Sel; EVENT_READ = S.EVENT_READ
-        made = []
-        import tempfile as TF
-        class TFShim:
-            @staticmethod
-            def mkdtemp(*a, **k): d = TF.mkdtemp(*a, **k); made.append(d); return d
-        P._build_diag = capture; self.addCleanup(setattr, P, "_build_diag", real_build)
-        real_tf = P.tempfile; P.tempfile = TFShim; self.addCleanup(setattr, P, "tempfile", real_tf)
-        real_sel = P.selectors; P.selectors = Shim; self.addCleanup(setattr, P, "selectors", real_sel)
-        with self.assertRaises(RuntimeError): self.run_fake("time.sleep(30)\n")
-        self.assertEqual(len(made), 1); self.assertFalse(os.path.exists(made[0]))     # cleanup still ran
-        self.assertEqual((seen["inc"], seen["err"]), (["stopped"], None))           # not attributed to stderr
-
-    def test_09_stop_at_checked_before_every_read(self):
-        clk = _FakeClock(step=1.0)                          # every clock read advances 1 s
-        E = _ev([b"a" * 4096] * 100, clock=clk)
-        E.pump(stop_at=3.5)
-        self.assertLessEqual(E.reader.calls, 3)
-        E2 = _ev([b"a" * 4096] * 100, clock=_FakeClock(t=10.0)); E2.pump(stop_at=5.0)
-        self.assertEqual(E2.reader.calls, 0)                # stop time already passed: no read at all
-        E3 = _ev([b"a" * 4096] * 100); E3.pump(stop_at=1e9)
-        self.assertEqual(E3.reader.calls, P.DIAG_PUMP_READS)   # never more than the per-call read cap
-
-    def test_10_simulated_schedules_parity_with_and_without_stderr(self):
-        """200 deterministic schedules on a fake clock (fake Popen/selector/time, real pipes): stderr volume never changes
-        outcome, value, main_exited, eof, exit or cleanup errors. Fake reads take no fake time, so the bounded real-time
-        pump perturbation near the deadline is covered by the design disclosure and test_09, not here."""
-        base = [(x, o, c) for x in (None, 0.05, 0.5, 1.0, 2.0, 3.3, 5.5, 5.95, 6.2) for o in ("ok", "bad", "none", "big")
-                for c in ("exit", "never", 0.2)][:100]
-        self.assertEqual(len(base), 100)
-        runs = diffs = 0; seen = set()
-        for exit_t, out_kind, close_t in base:
-            a = _simulate(P, exit_t, out_kind, close_t, "none"); b = _simulate(P, exit_t, out_kind, close_t, "flood")
-            runs += 2; seen.add(a[0])
-            if a != b: diffs += 1; self.fail("parity broken for %r: %r vs %r" % ((exit_t, out_kind, close_t), a, b))
-        self.assertEqual((runs, diffs), (200, 0))
-        self.assertTrue({"parsed", "timeout", "unparsed", "oversize"} <= seen, seen)   # covered outcomes (the fake session end
-        # also closes the fake writers, so no_eof cannot arise here; real no_eof paths are covered by the existing rev6 tests)
+def _bd(E, main_exited=True):
+    return P._build_diag(E, {"t0": 0.0, "term": None, "kill": None}, {"main_exited": main_exited}, None)
 
 
-def _simulate(M, exit_t, out_kind, close_t, err_kind, deadline=6):
-    """Run M.browser_online on a fake clock with a scripted fake browser. -> outcome tuple."""
-    import selectors as S, tempfile
-    clock = {"t": 0.0}
-    payload = {"ok": b"<html><head></head><body>true</body></html>", "bad": b"<html>nope", "none": b"",
-               "big": b"x" * 5000}[out_kind]
+# ---------------------------------------------------------------------------------------------------------------------
+# Deterministic simulation (fake clock, fake Popen/selector/time, real pipes). Used by TA1(3)(10)(11)(12) and TA6(6);
+# the contributor control runs the SAME function against the pinned Rev6i module for the 200-schedule comparison.
+# ---------------------------------------------------------------------------------------------------------------------
+PAYLOAD = {"ok": b"<html><head></head><body>true</body></html>", "bad": b"<html>nope", "none": b"", "big": b"x" * 5000}
+FLOOD_LINE = b"[1:1:1219/000000.000000:ERROR:a.cc(1)] spam\n"
+
+
+def _schedules(n=200):
+    """n DISTINCT generated schedules (exit time x stdout kind x stdout close x stderr kind)."""
+    exits = (None, 0.05, 0.3, 0.5, 1.0, 1.7, 2.0, 2.6, 3.3, 4.0, 4.9, 5.5, 5.8, 5.95, 6.2)
+    out = [(x, o, c, e) for x in exits for o in ("ok", "bad", "none", "big") for c in ("exit", "never", 0.2)
+           for e in ("none", "flood")]
+    seen = []
+    for s in out:
+        if s not in seen: seen.append(s)
+    return seen[:n]
+
+
+def _simulate(M, exit_t, out_kind, close_t, err_kind, deadline=6, read_cost=0.0, build_cost=0.0, want="tuple"):
+    """Run M.browser_online on a fake clock with a scripted fake browser. err_kind: none | flood | hold (stderr never
+    closes) | silent. read_cost advances the fake clock per stderr read (time-advancing reader, candidate only)."""
+    import selectors as S
+    clock = {"t": 0.0}; selects = []
+    payload = PAYLOAD[out_kind]
     class Proc:
         def __init__(self, args, stdout=None, stderr=None, stdin=None, env=None, start_new_session=False, close_fds=True):
             self.pid = 999999; self.returncode = None
@@ -1481,7 +1410,7 @@ def _simulate(M, exit_t, out_kind, close_t, err_kind, deadline=6):
             self._pending = payload; self._closed_out = False
             if stderr == subprocess.PIPE:
                 er, ew = os.pipe(); self.stderr = os.fdopen(er, "rb", buffering=0); self._ew = ew
-                os.set_blocking(ew, False); self._epend = b"[1:1:1219/000000.000000:ERROR:a.cc(1)] spam\n" * 3000 if err_kind == "flood" else b""
+                os.set_blocking(ew, False); self._epend = FLOOD_LINE * 3000 if err_kind == "flood" else b""
             else: self.stderr = None; self._ew = None; self._epend = b""
             os.set_blocking(w, False); self._tick()
         def _tick(self):
@@ -1495,7 +1424,8 @@ def _simulate(M, exit_t, out_kind, close_t, err_kind, deadline=6):
             close_at = exit_t if close_t == "exit" else (None if close_t == "never" else close_t)
             if not self._closed_out and close_at is not None and t >= close_at and not self._pending:
                 os.close(self._w); self._closed_out = True
-            if self._ew is not None and exit_t is not None and t >= exit_t and not self._epend and close_t != "never":
+            if (self._ew is not None and exit_t is not None and t >= exit_t and not self._epend and close_t != "never"
+                    and err_kind != "hold"):
                 os.close(self._ew); self._ew = None
         def poll(self):
             self._tick()
@@ -1507,25 +1437,19 @@ def _simulate(M, exit_t, out_kind, close_t, err_kind, deadline=6):
                 if self.poll() is not None: return self.returncode
                 clock["t"] = min(end, clock["t"] + 0.05); self._tick()
             if self.poll() is None:
-                if timeout is not None and timeout >= 5:     # the cleanup reap after the (faked) session end
+                if timeout is not None and timeout >= 5:
                     self.returncode = -15; return self.returncode
                 raise subprocess.TimeoutExpired("fake", timeout)
             return self.returncode
-        def cleanup(self):
-            for f in ("_w", "_ew"):
-                fd = getattr(self, f, None)
-                if isinstance(fd, int):
-                    try: os.close(fd)
-                    except OSError: pass
-            if f == "_w": pass
     procs = []
     def popen(*a, **k):
         p = Proc(*a, **k); procs.append(p); return p
     class Sub:
-        PIPE = subprocess.PIPE; DEVNULL = subprocess.DEVNULL; TimeoutExpired = subprocess.TimeoutExpired; Popen = staticmethod(popen)
-        run = staticmethod(subprocess.run)
+        PIPE = subprocess.PIPE; DEVNULL = subprocess.DEVNULL; TimeoutExpired = subprocess.TimeoutExpired
+        Popen = staticmethod(popen); run = staticmethod(subprocess.run)
     class Sel(S.DefaultSelector):
         def select(self, timeout=None):
+            selects.append((clock["t"], timeout))
             clock["t"] += timeout if timeout else 0.0
             for p in procs: p._tick()
             return []
@@ -1550,19 +1474,205 @@ def _simulate(M, exit_t, out_kind, close_t, err_kind, deadline=6):
                 p._ew = None
         return 0
     saved = {k: getattr(M, k) for k in ("subprocess", "selectors", "time", "_end_session", "_session_pids", "BROWSER_DEADLINE")}
+    ev_real = getattr(M, "StderrEvidence", None); bd_real = getattr(M, "_build_diag", None)
+    if ev_real is not None and read_cost:
+        class TimedEvidence(ev_real):
+            def __init__(self, fd, t0, clk, unregister=lambda fd: None, reader=None):
+                def timed(fd_, n):
+                    clock["t"] += read_cost; return os.read(fd_, n)
+                super().__init__(fd, t0, clk, unregister=unregister, reader=timed)
+        M.StderrEvidence = TimedEvidence
+    if bd_real is not None and build_cost:
+        def slow_build(*a, **k):
+            clock["t"] += build_cost; return bd_real(*a, **k)
+        M._build_diag = slow_build
     M.subprocess, M.selectors, M.time, M._end_session = Sub, SelShim, TimeShim(), end_session
     M._session_pids = lambda sid: []; M.BROWSER_DEADLINE = deadline
     try:
         r = M.browser_online("/fake/chrome", sweep=lambda: 0, live_count=lambda: 0, zombie_count=lambda: 0)
     finally:
         for k, v in saved.items(): setattr(M, k, v)
+        if ev_real is not None: M.StderrEvidence = ev_real
+        if bd_real is not None: M._build_diag = bd_real
         for p in procs:
-            p.cleanup()
+            for fd in (p._w if not p._closed_out else None, p._ew if isinstance(p._ew, int) else None):
+                if isinstance(fd, int):
+                    try: os.close(fd)
+                    except OSError: pass
             for f in (p.stdout, p.stderr):
                 if f is not None:
                     try: f.close()
                     except OSError: pass
+    if want == "full": return r, selects, deadline
     return (r["outcome"], r["value"], r["main_exited"], r["eof"], r["exit"], tuple(r["cleanup_errors"]))
+
+
+def _rev6i_reference(exit_t, out_kind, close_t, deadline=6):
+    """SUPPLEMENTAL in-test transcription of the Rev6i loop's OUTCOME logic over the same fake schedule (stdout only;
+    Rev6i discards stderr). Not a substitute for the contributor comparison against the pinned Rev6i source."""
+    payload = PAYLOAD[out_kind]; t = 0.0; out = b""; eof = False
+    close_at = exit_t if close_t == "exit" else (None if close_t == "never" else close_t)
+    def avail(now):
+        nonlocal out, eof
+        if not eof and len(out) < len(payload): out = payload
+        if close_at is not None and now >= close_at and len(out) == len(payload): eof = True
+    while True:
+        avail(t)
+        if len(out) > P.BROWSER_CAP: return ("oversize", None, False, False)
+        left = deadline - t
+        if left <= 0: return ("timeout", None, False, False)
+        if exit_t is not None and t >= exit_t:
+            eof = True                          # Rev6i ends the browser's whole session here: every writer closes
+            end = min(deadline, t + P.DRAIN_GRACE)
+            while not eof and t < end: t = min(end, t + 0.1); avail(t)
+            if len(out) > P.BROWSER_CAP: return ("oversize", None, True, eof)
+            if not eof: return ("no_eof", None, True, False)
+            m = re.fullmatch(rb"\s*<html><head></head><body>(true|false)</body></html>\s*", out)
+            return ("parsed" if m else "unparsed", (m.group(1) == b"true") if m else None, True, True)
+        t += min(0.1, left)
+
+
+class D06A_TA1_Drain(_FakeBrowser, unittest.TestCase):
+    """T-A1: fair bounded stderr draining integrated without changing stdout/EOF/outcome semantics."""
+    FLOOD = "sys.stderr.write('[1:2:1219/000000.000000:ERROR:x.cc(1)] filler line for the flood test\\n' * 16000); sys.stderr.flush()\n"
+
+    def assert_consistent(self, r):
+        d = r["diag"]; self.assertTrue(P.valid_diag(d), d); e = d["stderr"]
+        if e["eof"]: self.assertEqual(e["stop"], "eof"); self.assertNotIn("unread", e["incomplete"])
+        else: self.assertIn("unread", e["incomplete"]); self.assertFalse(e["complete"])
+        return e
+
+    def test_01_flood_with_correct_stdout_still_passes(self):
+        """Rev3.2: replaces the Rev3.1 assertion stop == main_exit, which raced (2/20 baseline runs saw eof first)."""
+        r = self.run_fake(self.FLOOD + "sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertEqual((r["outcome"], r["value"], r["exit"], r["main_exited"], r["eof"]), ("parsed", True, 0, True, True))
+        self.assertEqual(r["cleanup_errors"], []); e = self.assert_consistent(r)
+        self.assertIn(e["stop"], ("main_exit", "eof")); self.assertLessEqual(e["lines"], 16000)
+        if e["stop"] == "eof": self.assertEqual((e["lines"], e["complete"]), (16000, True))
+        else: self.assertEqual(e["incomplete"], ["unread"])
+        self.assertTrue(P.browser_pass(r, True))
+
+    def test_02_flood_without_stdout_is_timeout(self):
+        r = self.run_fake(self.FLOOD + "time.sleep(30)\n")
+        self.assertEqual((r["outcome"], r["main_exited"]), ("timeout", False))
+        e = self.assert_consistent(r); self.assertEqual((e["stop"], e["incomplete"]), ("deadline", ["unread"]))
+
+    def test_03_stderr_held_open_after_main_exit_fake_clock(self):
+        r, sel, dl = _simulate(P, 1.0, "ok", "exit", "hold", want="full")
+        self.assertEqual((r["outcome"], r["value"], r["eof"]), ("parsed", True, True))
+        e = r["diag"]["stderr"]; self.assertTrue(P.valid_diag(r["diag"]))
+        self.assertEqual((e["eof"], e["stop"], e["incomplete"]), (False, "main_exit", ["unread"]))
+        self.assertLessEqual(e["stop_s"], 1.0 + P.DRAIN_GRACE + 1e-9)
+
+    def test_03b_stderr_held_open_real_subprocess_supplemental(self):
+        """Supplemental real-subprocess version: outcome and evidence consistency only, no timing threshold."""
+        body = ("c = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'], start_new_session=True, "
+                "stdout=subprocess.DEVNULL, stdin=subprocess.DEVNULL)\n"
+                "open(os.path.join(D, 'child.pid'), 'w').write(str(c.pid))\n"
+                "sys.stdout.write(HTML); sys.stdout.flush()\n")
+        r = self.run_fake(body)
+        self.assertEqual((r["outcome"], r["value"], r["eof"]), ("parsed", True, True))
+        e = self.assert_consistent(r); self.assertFalse(e["eof"]); self.assertEqual(e["stop"], "main_exit")
+
+    def test_04_stderr_eof_before_stdout(self):
+        r = self.run_fake("sys.stderr.write('x\\n'); sys.stderr.flush(); os.close(2); time.sleep(0.4)\n"
+                          "sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertEqual((r["outcome"], r["value"]), ("parsed", True))
+        e = self.assert_consistent(r); self.assertEqual((e["eof"], e["stop"], e["complete"], e["incomplete"]), (True, "eof", True, []))
+
+    def test_05_stdout_eof_before_stderr(self):
+        r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush(); os.close(1)\n"
+                          "sys.stderr.write('late\\n'); sys.stderr.flush(); time.sleep(0.3)\n")
+        self.assertEqual((r["outcome"], r["value"], r["main_exited"], r["eof"], r["cleanup_errors"]), ("parsed", True, True, True, []))
+        self.assert_consistent(r)
+
+    def _patch_ev(self, **methods):
+        real = P.StderrEvidence
+        cls = type("PatchedEvidence", (real,), methods)
+        P.StderrEvidence = cls; self.addCleanup(setattr, P, "StderrEvidence", real)
+
+    def test_06_stderr_read_error_is_attributed_and_isolated(self):
+        base = P.StderrEvidence
+        def init(self, fd, t0, clock, unregister=lambda fd: None, reader=None):
+            def bad(fd, n): raise OSError(errno.EIO, "injected")
+            base.__init__(self, fd, t0, clock, unregister=unregister, reader=bad)
+        self._patch_ev(__init__=init)
+        r = self.run_fake("sys.stderr.write('x\\n'); sys.stderr.flush(); sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertEqual((r["outcome"], r["value"], r["cleanup_errors"]), ("parsed", True, []))
+        e = self.assert_consistent(r); self.assertEqual((e["err"], e["incomplete"], e["stop"]), ("read", ["read", "unread"], "error"))
+        self.assertTrue(P.browser_pass(r, True))
+
+    def test_07_processing_error_switches_to_discard_and_keeps_draining(self):
+        def line(self, l): raise ValueError("injected")
+        self._patch_ev(_line=line)
+        r = self.run_fake(self.FLOOD + "sys.stdout.write(HTML); sys.stdout.flush()\n")
+        self.assertEqual((r["outcome"], r["value"], r["cleanup_errors"]), ("parsed", True, []))
+        e = self.assert_consistent(r); self.assertEqual(e["err"], "process"); self.assertIn("process", e["incomplete"])
+        self.assertEqual(e["incomplete"], P._canon(e["incomplete"])); self.assertGreaterEqual(e["bytes"], 16000 * 60)
+
+    def test_08_selector_error_propagates_unattributed(self):
+        import selectors as S, tempfile as TF
+        seen = {}; real_build = P._build_diag; made = []
+        def capture(E, sigrec, res, p, setup_failed=False):
+            seen["inc"] = sorted(E._reasons()) if E is not None else None; seen["err"] = E.err if E is not None else "x"
+            return real_build(E, sigrec, res, p, setup_failed)
+        class Sel(S.DefaultSelector):
+            def select(self, timeout=None): raise RuntimeError("injected select")
+        class Shim:
+            DefaultSelector = Sel; EVENT_READ = S.EVENT_READ
+        class TFShim:
+            @staticmethod
+            def mkdtemp(*a, **k): d = TF.mkdtemp(*a, **k); made.append(d); return d
+        P._build_diag = capture; self.addCleanup(setattr, P, "_build_diag", real_build)
+        real_tf = P.tempfile; P.tempfile = TFShim; self.addCleanup(setattr, P, "tempfile", real_tf)
+        real_sel = P.selectors; P.selectors = Shim; self.addCleanup(setattr, P, "selectors", real_sel)
+        with self.assertRaises(RuntimeError): self.run_fake("time.sleep(30)\n")
+        self.assertEqual(len(made), 1); self.assertFalse(os.path.exists(made[0]))
+        self.assertEqual((seen["inc"], seen["err"]), (["stopped", "unread"], None))      # not attributed to stderr
+
+    def test_09_stop_at_checked_before_every_read(self):
+        E = _ev([b"a" * 4096] * 100, clock=_FakeClock(step=1.0)); E.pump(stop_at=3.5)
+        self.assertLessEqual(E.reader.calls, 3)
+        E2 = _ev([b"a" * 4096] * 100, clock=_FakeClock(t=10.0)); E2.pump(stop_at=5.0); self.assertEqual(E2.reader.calls, 0)
+        E3 = _ev([b"a" * 4096] * 100); E3.pump(stop_at=1e9); self.assertEqual(E3.reader.calls, P.DIAG_PUMP_READS)
+
+    def test_10_generated_schedules_stress_and_reference(self):
+        """200 DISTINCT generated schedules. (a) candidate stress: identical outcome tuples with stderr silent vs flooded;
+        (b) SUPPLEMENTAL in-test Rev6i transcription agrees on outcome/value/main_exited/eof. The comparison against the
+        pinned Rev6i SOURCE is a separately counted contributor control."""
+        sch = _schedules(200); self.assertEqual(len(set(sch)), 200)
+        got = {s: _simulate(P, *s) for s in sch}                     # every one of the 200 distinct schedules
+        diffs, refd, outs = [], [], set()
+        for (x, o, c, e), tup in got.items():
+            outs.add(tup[0])
+            twin = (x, o, c, "flood" if e == "none" else "none")
+            if twin in got and got[twin] != tup: diffs.append(((x, o, c, e), tup, got[twin]))
+            ref = _rev6i_reference(x, o, c)
+            if tup[:4] != ref: refd.append(((x, o, c, e), tup[:4], ref))
+        self.assertEqual(diffs, []); self.assertEqual(refd, [])
+        self.assertTrue({"parsed", "timeout", "unparsed", "oversize"} <= outs, outs)
+
+    NEAR = ((0.0, "parsed_or_timeout"), (0.5, "parsed_or_timeout"), (1.0, "parsed"), (2.0, "parsed"), (4.0, "parsed"))
+
+    def test_11_near_deadline_cases_predeclared(self):
+        """Valid stdout, stderr flood, time-advancing reader (cost c per read; W = 16 c = the maximum cumulative work of
+        one pump). Exit at deadline - k*W. Predeclared: k >= 1 -> parsed (as without stderr); k < 1 -> parsed or timeout
+        (the disclosed bounded perturbation). Every tuple is recorded in the assertion message."""
+        c = 0.002; W = P.DIAG_PUMP_READS * c; rows = []
+        for k, want in self.NEAR:
+            ex = 6 - k * W
+            got = _simulate(P, ex, "ok", "exit", "flood", read_cost=c); quiet = _simulate(P, ex, "ok", "exit", "silent")
+            rows.append((k, ex, got[:4], quiet[:4]))
+            if want == "parsed": self.assertEqual(got[:4], ("parsed", True, True, True), rows)
+            else: self.assertIn(got[0], ("parsed", "timeout"), rows)
+            self.assertNotIn(got[0], ("oversize", "unparsed", "no_eof"), rows)
+
+    def test_12_remaining_wait_recomputed_after_pump(self):
+        """When the pump uses up the remaining time, no select is issued with a stale timeout and the next iteration
+        reports timeout (no oversize in this fixture)."""
+        r, sel, dl = _simulate(P, None, "none", "never", "flood", read_cost=0.05, want="full")
+        self.assertEqual(r["outcome"], "timeout")
+        for t, timeout in sel: self.assertTrue(t < dl and 0 < timeout <= dl - t + 1e-9, (t, timeout))
 
 
 class D06A_TA2_Classify(unittest.TestCase):
@@ -1571,24 +1681,22 @@ class D06A_TA2_Classify(unittest.TestCase):
     def test_01_each_template_first_match(self):
         for cid, subs in P.DIAG_TABLE:
             for sub in subs:
-                E = _drain_all(_ev([b"[1:2:1219/000000.000000:ERROR:z.cc(9)] pre " + sub + b" post\n"])); E.finalize("eof")
+                E = _drain_all(_ev([b"[1:2:1219/000000.000000:ERROR:z.cc(9)] pre " + sub + b" post\n"], end="eof"))
                 self.assertEqual(list(E.ids), [cid], (cid, sub))
-        E = _drain_all(_ev([b"system_bus_socket Failed to connect to the bus\n"])); self.assertEqual(list(E.ids), ["S01"])
+        E = _drain_all(_ev([b"system_bus_socket Failed to connect to the bus\n"], end="eof")); self.assertEqual(list(E.ids), ["S01"])
 
     def test_02_unknown_line_counts_only(self):
-        E = _drain_all(_ev([b"nothing recognizable here\n"])); E.finalize("eof"); d = E.as_dict()
-        self.assertEqual((d["unknown_lines"], d["unknown_bytes"], d["ids"]), (1, 25, {}))
+        E = _drain_all(_ev([b"nothing recognizable here\n"], end="eof")); d = E.as_dict()
+        self.assertEqual((d["unknown_lines"], d["unknown_bytes"], d["ids"], d["complete"]), (1, 25, {}, True))
 
     def test_03_secret_shaped_content_never_published(self):
         data = ("\n".join(SECRETS) + "\n[1:2:1219/000000.000000:ERROR:x.cc(1)] Fontconfig " + " ".join(SECRETS) + "\n").encode()
-        E = _drain_all(_ev([data])); E.finalize("eof")
-        blob = json.dumps(P._build_diag(E, {"t0": 0.0, "term": None, "kill": None}, {"main_exited": True}, None))
+        E = _drain_all(_ev([data], end="eof")); blob = json.dumps(_bd(E))
         for s in SECRETS: self.assertNotIn(s, blob)
 
     def test_04_diag_json_contains_only_fixed_tokens(self):
         data = b"".join(b"[1:2:1219/000000.000000:WARNING:q.cc(2)] " + s.encode() + b" proxy zygote\n" for s in SECRETS)
-        E = _drain_all(_ev([data])); E.finalize("eof")
-        d = P._build_diag(E, {"t0": 0.0, "term": None, "kill": None}, {"main_exited": False}, None)
+        E = _drain_all(_ev([data], end="eof")); d = _bd(E, main_exited=False); self.assertTrue(P.valid_diag(d))
         strings = set()
         def walk(o):
             if isinstance(o, dict):
@@ -1600,38 +1708,41 @@ class D06A_TA2_Classify(unittest.TestCase):
         allowed = (set(P.DIAG_IDS) | set(P.DIAG_LEVELS) | set(P.DIAG_INCOMPLETE) | set(P.DIAG_STOP) | set(P.DIAG_ERRNO)
                    | set(P.DIAG_RC_SEEN) | {"v", "stderr", "sig", "lines", "bytes", "unknown_lines", "unknown_bytes", "long_lines",
                    "unterminated", "unprocessed_bytes", "levels", "ids", "eof", "err", "complete", "incomplete", "stop",
-                   "stop_s", "count", "first_s", "last_s", "term", "kill", "rc", "rc_seen_by", "attempted_s", "errno",
-                   "read", "process"})
+                   "stop_s", "count", "first_s", "last_s", "term", "kill", "rc", "rc_seen_by", "attempted_s", "errno", "recorded"})
         self.assertEqual(strings - allowed, set())
 
     def test_05_fragmented_line_across_reads(self):
-        E = _drain_all(_ev([b"[1:2:1219/0", b"00000.000000:FATAL:a.cc(1)] Check fa", b"iled: x\n"])); E.finalize("eof")
+        E = _drain_all(_ev([b"[1:2:1219/0", b"00000.000000:FATAL:a.cc(1)] Check fa", b"iled: x\n"], end="eof"))
         self.assertEqual((E.lines, list(E.ids), E.levels["FATAL"]), (1, ["S12"], 1))
 
-    def test_06_long_line_not_retained(self):
-        E = _drain_all(_ev([b"z" * 10240 + b"\nshort Fontconfig\n"])); E.finalize("eof")
-        self.assertEqual((E.long_lines, E.lines, list(E.ids)), (1, 2, ["S08"]))
+    def test_06_long_line_counted_not_classified(self):
+        E = _drain_all(_ev([b"z" * 10240 + b"\nshort Fontconfig\n"], end="eof"))
+        self.assertEqual((E.long_lines, E.lines, list(E.ids), sum(E.levels.values())), (1, 2, ["S08"], 1))
         self.assertLessEqual(len(E.buf), P.DIAG_LINE_CAP)
 
-    def test_07_unterminated_final_line(self):
-        E = _drain_all(_ev([b"one\nheadless at the end"])); E.finalize("eof")
-        self.assertEqual((E.lines, E.unterminated, list(E.ids)), (2, 1, ["S16"]))
+    def test_07_true_eof_unterminated_final_line(self):
+        E = _drain_all(_ev([b"one\nheadless at the end"], end="eof")); d = _bd(E)
+        self.assertEqual((E.lines, E.unterminated, list(E.ids)), (2, 1, ["S16"])); self.assertTrue(P.valid_diag(d))
+        self.assertEqual((d["stderr"]["complete"], d["stderr"]["incomplete"]), (True, []))
+        E2 = _drain_all(_ev([b"one\nheadless at the end"], end="block")); E2.finalize("deadline"); d2 = _bd(E2, main_exited=False)
+        self.assertEqual((E2.lines, E2.unterminated, list(E2.ids)), (1, 0, []))             # no EOF: fragment never classified
+        self.assertEqual(d2["stderr"]["incomplete"], ["unread"])
 
     def test_08_invalid_utf8_and_nuls(self):
-        E = _drain_all(_ev([b"\xff\xfe\x00\x00 inotify \x80\x81\n\x00\x00\n"])); E.finalize("eof")
-        self.assertEqual((E.lines, list(E.ids), E.unknown_lines), (2, ["S14"], 1)); self.assertTrue(P.valid_diag(
-            P._build_diag(E, {"t0": 0.0, "term": None, "kill": None}, {"main_exited": True}, None)))
+        E = _drain_all(_ev([b"\xff\xfe\x00\x00 inotify \x80\x81\n\x00\x00\n"], end="eof"))
+        self.assertEqual((E.lines, list(E.ids), E.unknown_lines), (2, ["S14"], 1)); self.assertTrue(P.valid_diag(_bd(E)))
 
-    def test_09_processing_cap_then_count_only(self):
-        old = P.DIAG_PROCESS_CAP; P.DIAG_PROCESS_CAP = 1000; self.addCleanup(setattr, P, "DIAG_PROCESS_CAP", old)
-        E = _drain_all(_ev([b"a\n" * 400, b"Fontconfig\n" * 100])); E.finalize("eof")
-        self.assertEqual(E.processed, 1000); self.assertEqual(E.unprocessed, 800 + 1100 - 1000 + 0 if False else E.unprocessed)
-        self.assertEqual(E.processed + E.unprocessed, 800 + 1100); self.assertIn("unprocessed", E.incomplete)
+    def test_09_processing_cap_accounting(self):
+        old = P.DIAG_PROCESS_CAP; P.DIAG_PROCESS_CAP = 1001; self.addCleanup(setattr, P, "DIAG_PROCESS_CAP", old)
+        E = _drain_all(_ev([b"a\n" * 400, b"Fontconfig\n" * 100], end="eof")); d = _bd(E)
+        self.assertEqual(E.processed, 1001); self.assertEqual(E.processed + E.unprocessed, E.bytes)
+        self.assertIn("unprocessed", d["stderr"]["incomplete"]); self.assertTrue(P.valid_diag(d))
+        self.assertEqual(E.unterminated, 0)                       # the fragment cut by the cap is never a classified line
 
     def test_10_level_parsing(self):
         lines = [b"[12:34:1219/000000.000000:INFO:a.cc(1)] m", b"[12:34:1219/000000.000000:VERBOSE1:a.cc(1)] m",
                  b"[x:34:1219/0:ERROR:a.cc(1)] m", b"[12:34:t:WEIRD:a.cc(1)] m", b"no prefix ERROR here"]
-        E = _drain_all(_ev([b"\n".join(lines) + b"\n"])); E.finalize("eof")
+        E = _drain_all(_ev([b"\n".join(lines) + b"\n"], end="eof"))
         self.assertEqual(E.levels, {"INFO": 1, "WARNING": 0, "ERROR": 0, "FATAL": 0, "VERBOSE": 1, "none": 3})
 
     def test_11_counter_saturation(self):
@@ -1639,25 +1750,42 @@ class D06A_TA2_Classify(unittest.TestCase):
         E = _ev([]); E.lines = P.DIAG_COUNT_MAX; E._line(b"x"); self.assertEqual(E.lines, P.DIAG_COUNT_MAX)
         E.ids["S01"] = [P.DIAG_COUNT_MAX, 0.0, 0.0]; E._line(b"Failed to connect to the bus"); self.assertEqual(E.ids["S01"][0], P.DIAG_COUNT_MAX)
 
-    def test_12_linear_work_measured_by_bytes_examined(self):
-        class Counting(bytes):
-            pass
-        probes = {"n": 0}
-        real_line = P.StderrEvidence._line
+    def test_12_measured_operation_counts(self):
+        """Measured, not derived from input length: actual _line calls, bytes passed to _line, and substring checks
+        (counted by iterating the table). The C-level substring search cost itself is NOT measured (disclosed)."""
+        calls = {"line": 0, "bytes": 0, "checks": 0}
+        class CountTuple(tuple):
+            def __iter__(s):
+                for x in tuple.__iter__(s): calls["checks"] += 1; yield x
+        table = tuple((cid, CountTuple(subs)) for cid, subs in P.DIAG_TABLE)
+        old = P.DIAG_TABLE; P.DIAG_TABLE = table; self.addCleanup(setattr, P, "DIAG_TABLE", old)
+        real = P.StderrEvidence._line
         def counted(self, line):
-            probes["n"] += len(line) * sum(len(s) for _, s in P.DIAG_TABLE); return real_line(self, line)
-        adversarial = (b"Zygot" * 800 + b"\n") * 1000                         # ~4 MB of near-miss content
-        E = _ev([adversarial]); E._line = counted.__get__(E)
-        _drain_all(E); E.finalize("eof")
-        # bound: every processed byte examined at most once per table substring (no regex, no backtracking)
-        self.assertLessEqual(probes["n"], (E.processed + 1) * sum(len(s) for _, s in P.DIAG_TABLE))
-        self.assertLessEqual(E.processed, P.DIAG_PROCESS_CAP)
+            calls["line"] += 1; calls["bytes"] += len(line); return real(self, line)
+        data = (b"Zygot" * 50 + b"\n") * 300 + b"Fontconfig hit\n" * 7
+        E = _ev([data], end="eof"); E._line = counted.__get__(E); _drain_all(E)
+        expected_lines = data.count(b"\n")                       # independent count from the input
+        total_subs = sum(len(s) for _, s in old)
+        self.assertEqual(calls["line"], expected_lines); self.assertEqual(E.lines, expected_lines)
+        self.assertLessEqual(calls["bytes"], E.processed)
+        self.assertLessEqual(calls["checks"], calls["line"] * total_subs); self.assertGreater(calls["checks"], 0)
+
+    def test_13_eof_overlong_discard_and_combined_reasons(self):
+        E = _drain_all(_ev([b"ok\n" + b"q" * 9000], end="eof"))                 # overlong unterminated at true EOF
+        self.assertEqual((E.long_lines, E.unterminated, E.lines), (1, 1, 2)); self.assertTrue(P.valid_diag(_bd(E)))
+        E2 = _ev([b"one\nheadless tail"], end="eof"); E2.mode = "discard"; E2.incomplete.add("process"); E2.err = "process"
+        _drain_all(E2); self.assertEqual((E2.lines, E2.unterminated, list(E2.ids)), (0, 0, []))   # discard: never classified
+        old = P.DIAG_PROCESS_CAP; P.DIAG_PROCESS_CAP = 10; self.addCleanup(setattr, P, "DIAG_PROCESS_CAP", old)
+        E3 = _ev([b"0123456789abcdef\n"]); E3.err = "process"; E3.incomplete.add("process"); _drain_all(E3); E3.finalize("deadline")
+        d3 = _bd(E3, main_exited=False)
+        self.assertEqual(d3["stderr"]["incomplete"], ["process", "unprocessed", "unread"]); self.assertTrue(P.valid_diag(d3))
 
 
 class D06A_TA3_Invariants(_FakeBrowser, unittest.TestCase):
-    """T-A3': the snapshot is removed. No D06-A code path touches /proc; the diag schema has no snapshot keys."""
-    NEW = {"pump", "_feed", "_line", "finalize", "as_dict", "_stop", "_close", "_build_diag", "valid_diag", "rebuild_diag",
-           "emitted_record", "_scrub", "_has_diag", "diag_status", "_safe_id", "parse_reason", "_sig_note", "_sig_try"}
+    """T-A3': no snapshot; no D06-A code path touches /proc; the diag schema has no snapshot keys."""
+    NEW = {"pump", "_feed", "_line", "finalize", "_eof_flush", "_reasons", "as_dict", "_stop", "_close", "_build_diag",
+           "_empty_stderr", "valid_diag", "rebuild_diag", "revalidated", "_canon", "emitted_record", "_scrub", "_has_diag",
+           "diag_status", "_safe_id", "parse_reason", "_sig_note", "_sig_try"}
 
     def test_01_no_proc_access_from_d06a_code(self):
         import builtins, inspect
@@ -1687,7 +1815,7 @@ class D06A_TA4_Signals(_FakeBrowser, unittest.TestCase):
 
     def test_01_main_exits_before_deadline(self):
         r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n"); g = r["diag"]["sig"]
-        self.assertEqual((g["rc"], g["rc_seen_by"]), (0, "loop_poll"))
+        self.assertEqual((g["rc"], g["rc_seen_by"], g["recorded"]), (0, "loop_poll", True))
         self.assertIsNotNone(g["term"]["attempted_s"]); self.assertIn(g["term"]["errno"], ("ok", "ESRCH"))
 
     def test_02_term_handled(self):
@@ -1711,7 +1839,7 @@ class D06A_TA4_Signals(_FakeBrowser, unittest.TestCase):
 
 
 class D06A_TA5_Report(unittest.TestCase):
-    """T-A5: validation and redaction at the final report boundary."""
+    """T-A5: validation and redaction at the final report boundary; status from the sanitized projection only."""
     def rec(self, **kw):
         T = Review7740831596; return T.rec(T(), **kw)
 
@@ -1736,33 +1864,45 @@ class D06A_TA5_Report(unittest.TestCase):
         a = out.index("----- BEGIN R31 RECORD"); a = out.index("\n", a) + 1; b = out.index("\n----- END R31 RECORD")
         return out[a:b]
 
+    def emitted_diag(self, out, phase="before"):
+        rec = json.loads(self.printed_record(out)); sect = "check_lo_only" if phase == "before" else "check_qa0"
+        for e in rec[sect]["results"]:
+            if e[0] == P.id_browser(phase): return e[2].get("diag")
+
     def test_01_no_diag_emitted_equals_raw(self):
         rc, out, raw = self.run_report(self.rec())
-        self.assertEqual(rc, 0); self.assertIn(raw, out); self.assertEqual(self.printed_record(out), raw)
+        self.assertEqual(rc, 0); self.assertEqual(self.printed_record(out), raw)
         h = hashlib.sha256(raw.encode()).hexdigest()
         self.assertIn("R31-RECORD-SHA256 %s" % h, out); self.assertIn("R31-EMITTED-RECORD-SHA256 %s" % h, out)
         self.assertIn("R31 DIAG NOT VERIFIED before (missing)", out); self.assertIn("R31 DIAG NOT VERIFIED after (missing)", out)
 
-    def test_02_valid_diag_is_rebuilt(self):
+    def test_02_valid_diag_is_rebuilt_and_revalidated(self):
         d = _diag_ok(); r = self.with_diag(d, _diag_ok())
         text, disp = P.emitted_record(json.dumps(r), r)
         got = disp["check_lo_only"]["results"][[e[0] for e in r["check_lo_only"]["results"]].index(P.id_browser("before"))][2]["diag"]
-        self.assertIsNot(got, d); self.assertEqual(got, d); self.assertIsNot(got["stderr"], d["stderr"])
+        self.assertIsNot(got, d); self.assertEqual(got, d); self.assertIsNot(got["stderr"], d["stderr"]); self.assertTrue(P.valid_diag(got))
         rc, out, _ = self.run_report(r); self.assertEqual(rc, 0); self.assertIn("R31 DIAG OK before", out); self.assertIn("R31 DIAG OK after", out)
 
-    def test_03_malformed_variants_withheld(self):
+    def test_03_malformed_and_contradictory_withheld(self):
         bad = []
         d = _diag_ok(); d["stderr"]["CANARY_EXTRA"] = "CANARY_TXT_1"; bad.append(d)
         d = _diag_ok(); d["stderr"]["stop_s"] = float("nan"); bad.append(d)
         d = _diag_ok(); d["stderr"]["stop"] = "CANARY_ENUM_2"; bad.append(d)
         d = _diag_ok(); d["stderr"]["ids"]["S02"] = {"count": 1, "first_s": 0.0, "last_s": 0.0, "x": {"CANARY_NEST_3": 1}}; bad.append(d)
         d = _diag_ok(); d["sig"]["rc"] = True; bad.append(d)
+        d = _diag_ok(); del d["sig"]["recorded"]; bad.append(d)
+        d = _diag_ok(eof=False, stop="deadline"); bad.append(d)                                  # complete without EOF
+        d = _diag_ok(incomplete=["unread"], complete=True, eof=False, stop="deadline"); bad.append(d)
+        d = _diag_ok(incomplete=["unread"], complete=False); bad.append(d)                       # EOF and unread together
+        d = _diag_ok(incomplete=["unread", "read"], complete=False, eof=False, stop="deadline", err="read"); bad.append(d)   # order
+        d = _diag_ok(incomplete=["read", "read", "unread"], complete=False, eof=False, stop="deadline", err="read"); bad.append(d)
+        d = _diag_ok(lines=4); bad.append(d)                                                     # counts don't add up
         for d in bad:
-            r = self.with_diag(d)
-            text, disp = P.emitted_record("{}", r)
+            self.assertFalse(P.valid_diag(d))
+            text, disp = P.emitted_record("{}", self.with_diag(d))
             self.assertIn(json.dumps(P.withheld_diag("malformed"), sort_keys=True, separators=(",", ":")), text)
             for c in ("CANARY_TXT_1", "CANARY_ENUM_2", "CANARY_NEST_3"): self.assertNotIn(c, text)
-        old = P.DIAG_CAP; P.DIAG_CAP = 100; self.addCleanup(setattr, P, "DIAG_CAP", old)     # oversize
+        old = P.DIAG_CAP; P.DIAG_CAP = 100; self.addCleanup(setattr, P, "DIAG_CAP", old)
         self.assertFalse(P.valid_diag(_diag_ok()))
         text, _ = P.emitted_record("{}", self.with_diag(_diag_ok())); self.assertIn('"reason":"malformed"', text)
 
@@ -1823,19 +1963,45 @@ class D06A_TA5_Report(unittest.TestCase):
                     b'R31-RECORD [1]\nR31-RECORD {"CANARY_TWO":1}\n']
         for v in variants:
             rc, out = self.run_outer(v)
-            self.assertEqual(rc, 2, v[:40])
-            self.assertNotIn("CANARY", out, v[:40])
+            self.assertEqual(rc, 2, v[:40]); self.assertNotIn("CANARY", out, v[:40])
             self.assertIn("output withheld (inner stdout bytes=%d, sha256=%s)" % (len(v), hashlib.sha256(v).hexdigest()), out)
             self.assertRegex(out, r"record unparseable \(reason=(utf8|marker_count|marker_line|strict_json|json|not_object|other), inner rc=1\)")
 
-    def test_09_incomplete_reasons_line(self):
-        d = _diag_ok(incomplete=["process", "read"], complete=False, err="read")
+    def test_09_multi_reason_emitted_canonical_and_revalidated(self):
+        import itertools
+        seen = 0
+        for n in range(1, len(P.DIAG_INCOMPLETE) + 1):
+            for combo in itertools.combinations(P.DIAG_INCOMPLETE, n):
+                for order in (combo, tuple(reversed(combo))):
+                    d = _diag_with(order)
+                    if d is None: continue
+                    self.assertTrue(P.valid_diag(d), combo)
+                    rc, out, _ = self.run_report(self.with_diag(d, _diag_ok()))
+                    ed = self.emitted_diag(out)
+                    self.assertTrue(P.valid_diag(ed), combo); self.assertEqual(ed["stderr"]["incomplete"], P._canon(combo))
+                    self.assertIn("R31 DIAG INCOMPLETE before (%s)" % ",".join(P._canon(combo)), out)
+                    self.assertEqual(rc, 0); seen += 1
+        self.assertGreater(seen, 40)
+        # rebuilt-object revalidation: a valid input whose REBUILD is invalid must be withheld, and the status line must
+        # come from that emitted (withheld) projection, never from the original record
+        real = P.rebuild_diag
+        def broken(d):
+            r = real(d); del r["sig"]["recorded"]; return r
+        P.rebuild_diag = broken; self.addCleanup(setattr, P, "rebuild_diag", real)
+        d = _diag_with(["read", "unread"]); self.assertTrue(P.valid_diag(d))
         rc, out, _ = self.run_report(self.with_diag(d, _diag_ok()))
-        self.assertIn("R31 DIAG INCOMPLETE before (read,process)", out); self.assertEqual(rc, 0)
+        self.assertEqual(self.emitted_diag(out), P.withheld_diag("malformed"))
+        self.assertIn("R31 DIAG NOT VERIFIED before (malformed)", out); self.assertNotIn("R31 DIAG INCOMPLETE before", out)
 
     def test_10_browser_pass_parity(self):
         import random
-        rnd = random.Random(20261220)
+        good = {"outcome": "parsed", "exit": 0, "survivors": 0, "profile_removed": True, "main_exited": True, "eof": True,
+                "cleanup_errors": [], "teardown_seconds": 0.1, "cleanup_seconds": 0.2}
+        for want in (True, False):                          # fixed cases whose core result is PASS (Rev3.2 run-1 M5 gap)
+            b = dict(good, value=want); self.assertTrue(P.browser_pass(dict(b), want))
+            for d in (_diag_ok(), P.withheld_diag("malformed"), {"junk": 1}, _diag_with(["read", "unread"]), None):
+                self.assertTrue(P.browser_pass(dict(b, diag=d), want), d)
+        rnd = random.Random(20261221)
         for _ in range(50):
             b = {"outcome": rnd.choice(["parsed", "timeout", "no_eof"]), "value": rnd.choice([True, False, None]),
                  "exit": rnd.choice([0, 1, -15]), "survivors": rnd.choice([0, 1]), "profile_removed": rnd.choice([True, False]),
@@ -1843,15 +2009,24 @@ class D06A_TA5_Report(unittest.TestCase):
                  "teardown_seconds": rnd.choice([0.1, 99.0]), "cleanup_seconds": rnd.choice([0.2, 99.0])}
             for want in (True, False):
                 base = P.browser_pass(dict(b), want)
-                for d in (_diag_ok(), P.withheld_diag("malformed"), {"junk": 1}, _diag_ok(complete=False, incomplete=["read"])):
+                for d in (_diag_ok(), P.withheld_diag("malformed"), {"junk": 1}, _diag_with(["read", "unread"])):
                     self.assertEqual(P.browser_pass(dict(b, diag=d), want), base)
 
-    def test_11_verdict_and_exit_parity_across_diag_statuses(self):
-        codes = set()
-        for d in (None, _diag_ok(), _diag_ok(complete=False, incomplete=["stopped"]), P.withheld_diag("malformed"), {"x": 1}):
-            r = self.with_diag(d, d); codes.add((P.verdict_of(r), self.run_report(r)[0]))
-        r = self.rec(); r["dummy"]["diag"] = {"x": 1}; codes.add((P.verdict_of(r), self.run_report(r)[0]))
-        self.assertEqual(codes, {(0, 0)})
+    def test_11_cross_verdict_core_neutrality(self):
+        variants = [None, _diag_ok(), _diag_with(["stopped", "unread"]), P.withheld_diag("malformed"), {"x": 1},
+                    P.withheld_diag("unexpected_location")]
+        for core in ("ok", "fail", "unverified"):
+            codes = set()
+            for d in variants:
+                r = self.with_diag(d, d)
+                if core == "fail": r["check_lo_only"]["results"][0][1] = "FAIL"
+                if core == "unverified": r["check_qa0"] = {"phase": "after", "results": "malformed"}
+                codes.add((P.verdict_of(r), self.run_report(r)[0]))
+            r = self.rec(); r["dummy"]["diag"] = {"x": 1}
+            if core == "fail": r["check_lo_only"]["results"][0][1] = "FAIL"
+            if core == "unverified": r["check_qa0"] = {"phase": "after", "results": "malformed"}
+            codes.add((P.verdict_of(r), self.run_report(r)[0]))
+            self.assertEqual(codes, {{"ok": (0, 0), "fail": (1, 1), "unverified": (2, 2)}[core]}, core)
 
     def test_12_emitted_hash_matches_printed_text(self):
         for r in (self.rec(), self.with_diag(_diag_ok(), {"bad": SECRETS[0]})):
@@ -1860,7 +2035,9 @@ class D06A_TA5_Report(unittest.TestCase):
             self.assertIn("R31-EMITTED-RECORD-SHA256 %s" % hashlib.sha256(txt.encode()).hexdigest(), out)
 
     def test_13_total_output_bound(self):
-        d = _diag_ok(); d["stderr"]["ids"] = {i: {"count": P.DIAG_COUNT_MAX, "first_s": 30.999, "last_s": 30.999} for i in P.DIAG_IDS}
+        d = _diag_ok(); n = len(P.DIAG_IDS)
+        d["stderr"]["ids"] = {i: {"count": 1, "first_s": 30.999, "last_s": 30.999} for i in P.DIAG_IDS}
+        d["stderr"].update(unknown_lines=0, unknown_bytes=0, lines=n, levels=dict(P.DIAG_LEVELS and dict.fromkeys(P.DIAG_LEVELS, 0), none=n))
         self.assertTrue(P.valid_diag(d))
         rc, out, raw = self.run_report(self.with_diag(d, d))
         self.assertLess(len(out), len(raw) + 2 * P.DIAG_CAP + 16384)
@@ -1878,11 +2055,9 @@ class D06A_TA5_Report(unittest.TestCase):
 
     def test_16_print_arguments_are_safe(self):
         import ast, inspect, textwrap
-        forbidden = {"rec", "raw", "d", "detail", "out", "entries", "c", "e2"}
+        forbidden = {"rec", "raw", "d", "detail", "out", "entries", "c", "e2", "pd"}
         for fn in (P.report, P.outer):
             tree = ast.parse(textwrap.dedent(inspect.getsource(fn)))
-            # in outer, `why` is checked only once rebound by parse_record (the earlier trusted_path reason describes the
-            # local Chromium path, not record/browser content; that pre-existing message is out of D06-A scope)
             parse_line = min((n.lineno for n in ast.walk(tree) if isinstance(n, ast.Assign)
                               and "parse_record" in ast.unparse(n.value)), default=0)
             for node in ast.walk(tree):
@@ -1900,12 +2075,33 @@ class D06A_TA5_Report(unittest.TestCase):
                                 self.fail("outer prints `why` directly: %s" % ast.unparse(node))
                             if isinstance(n, ast.Name) and n.id == "cid":
                                 self.fail("check id printed without _safe_id: %s" % ast.unparse(node))
-            if fn is P.outer:
-                self.assertIn("parse_reason(why)", inspect.getsource(fn))
+            if fn is P.outer: self.assertIn("parse_reason(why)", inspect.getsource(fn))
+
+    def test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown(self):
+        real = P._scrub; P._scrub = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("x")); self.addCleanup(setattr, P, "_scrub", real)
+        marker = []
+        def td(ns): marker.append(ns); return 0
+        r = self.with_diag(_diag_ok(), _diag_ok())
+        rc, out, _ = self.run_report(r, teardown=td)
+        self.assertIn("R31 DIAG NOT VERIFIED before (unavailable)", out); self.assertIn("R31 DIAG NOT VERIFIED after (unavailable)", out)
+        self.assertNotIn("R31 DIAG OK", out); self.assertEqual(rc, 2); self.assertEqual(len(marker), 1)
+        r2 = self.with_diag(_diag_ok(), _diag_ok()); r2["check_lo_only"]["results"][0][1] = "FAIL"; marker.clear()
+        rc2, out2, _ = self.run_report(r2, teardown=td)
+        self.assertEqual(rc2, 1); self.assertNotIn("R31 DIAG OK", out2); self.assertEqual(len(marker), 1)
+
+    def test_18_nested_pid_ns_and_display_canaries(self):
+        for ns in ({"diag": SECRETS[0]}, {"a": {"b": {"diag": SECRETS[1]}}}, [{"diag": SECRETS[2]}]):
+            r = self.rec(); r["pid_ns"] = ns
+            rc, out, _ = self.run_report(r, teardown=lambda n: None)
+            for s in SECRETS[:3]: self.assertNotIn(s, out)
+            line = [l for l in out.splitlines() if " outer: probe PID namespace " in l][0]
+            self.assertIn("unexpected_location", line); self.assertIn("R31 UNVERIFIED outer", line)
+            self.assertTrue(all(re.match(r"^R31 DIAG (OK|INCOMPLETE|NOT VERIFIED) (before|after)( \([a-z_,]+\))?$", l)
+                                for l in out.splitlines() if l.startswith("R31 DIAG ")))
 
 
 class D06A_TA6_Cleanup(_FakeBrowser, unittest.TestCase):
-    """T-A6: an error in any new evidence stage never skips a later cleanup stage and never becomes a cleanup error."""
+    """T-A6: evidence-stage and stderr-setup failures never skip cleanup, never become cleanup errors."""
     OK = "sys.stdout.write(HTML); sys.stdout.flush()\n"
 
     def check_ok(self, r):
@@ -1918,7 +2114,7 @@ class D06A_TA6_Cleanup(_FakeBrowser, unittest.TestCase):
     def test_01_stderr_finalize_failure(self):
         self.patch(P.StderrEvidence, "finalize", lambda self, why: (_ for _ in ()).throw(RuntimeError("x")))
         r = self.run_fake(self.OK); self.check_ok(r)
-        self.assertIn("stopped", r["diag"]["stderr"]["incomplete"])
+        self.assertTrue(P.valid_diag(r["diag"])); self.assertIn("stopped", r["diag"]["stderr"]["incomplete"])
 
     def test_02_stderr_pipe_close_failure(self):
         import io
@@ -1927,7 +2123,7 @@ class D06A_TA6_Cleanup(_FakeBrowser, unittest.TestCase):
             def __init__(s, *a, **k):
                 super().__init__(*a, **k)
                 if s.stderr is not None:
-                    orig = s.stderr; s._orig_err = orig
+                    orig = s.stderr
                     class W(io.RawIOBase):
                         def fileno(self): return orig.fileno()
                         def close(self):
@@ -1941,14 +2137,84 @@ class D06A_TA6_Cleanup(_FakeBrowser, unittest.TestCase):
         self.assertIn("stopped", r["diag"]["stderr"]["incomplete"])
 
     def test_03_diag_build_failure(self):
-        self.patch(P, "_build_diag", lambda *a: (_ for _ in ()).throw(RuntimeError("x")))
-        r = self.run_fake(self.OK); self.check_ok(r)
-        self.assertEqual(r["diag"], P.withheld_diag("malformed"))
+        self.patch(P, "_build_diag", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("x")))
+        r = self.run_fake(self.OK); self.check_ok(r); self.assertEqual(r["diag"], P.withheld_diag("malformed"))
 
-    def test_04_signal_record_failure(self):
+    def test_04_signal_record_failure_is_explicit(self):
         self.patch(P, "_sig_note", lambda *a: (_ for _ in ()).throw(RuntimeError("x")))
         r = self.run_fake(self.OK); self.check_ok(r)
-        self.assertEqual(r["diag"]["sig"]["term"], {"attempted_s": None, "errno": None})
+        g = r["diag"]["sig"]; self.assertFalse(g["recorded"]); self.assertEqual(g["term"], {"attempted_s": None, "errno": None})
+
+    def test_05_stderr_setup_failures_contained(self):
+        import io, selectors as S
+        real = subprocess.Popen
+        def make_sub(mode):
+            class Pop(real):
+                def __init__(s, *a, **k):
+                    super().__init__(*a, **k)
+                    if mode in ("fileno", "set_blocking") and s.stderr is not None:
+                        orig = s.stderr
+                        class W(io.RawIOBase):
+                            def fileno(self):
+                                if mode == "fileno": raise OSError(errno.EBADF, "injected fileno")
+                                return -1 if mode == "set_blocking" else orig.fileno()
+                            def close(self): orig.close()
+                        s.stderr = W(); s._orig = orig
+            class Sub:
+                Popen = Pop; PIPE = subprocess.PIPE; DEVNULL = subprocess.DEVNULL; TimeoutExpired = subprocess.TimeoutExpired
+                run = staticmethod(subprocess.run)
+            return Sub
+        for mode in ("fileno", "set_blocking", "register", "constructor"):
+            with self.subTest(mode=mode):
+                saved = (P.subprocess, P.selectors, P.StderrEvidence)
+                calls = {"reg": 0, "unreg": 0}
+                try:
+                    P.subprocess = make_sub(mode)
+                    if mode == "register":
+                        class Sel(S.DefaultSelector):
+                            def register(s, fo, ev, data=None):
+                                calls["reg"] += 1
+                                if calls["reg"] == 2: raise ValueError("injected stderr register")
+                                return super().register(fo, ev, data)
+                        class Shim:
+                            DefaultSelector = Sel; EVENT_READ = S.EVENT_READ
+                        P.selectors = Shim
+                    if mode == "constructor":
+                        class Sel(S.DefaultSelector):
+                            def unregister(s, fo):
+                                calls["unreg"] += 1; return super().unregister(fo)
+                        class Shim:
+                            DefaultSelector = Sel; EVENT_READ = S.EVENT_READ
+                        P.selectors = Shim
+                        class Bad(saved[2]):
+                            def __init__(self, *a, **k): raise RuntimeError("injected constructor")
+                        P.StderrEvidence = Bad
+                    r = self.run_fake(self.OK)
+                finally: P.subprocess, P.selectors, P.StderrEvidence = saved
+                self.check_ok(r); self.assertEqual((r["outcome"], r["value"]), ("parsed", True))
+                d = r["diag"]; self.assertTrue(P.valid_diag(d), d)
+                self.assertEqual((d["stderr"]["incomplete"], d["stderr"]["bytes"]), (["unread", "setup"], 0))
+                if mode == "constructor": self.assertEqual(calls["unreg"], 1)        # partial registration undone
+        class BadOut(real):
+            def __init__(s, *a, **k):
+                super().__init__(*a, **k); orig = s.stdout
+                class W(io.RawIOBase):
+                    def fileno(self): raise OSError(errno.EBADF, "injected stdout fileno")
+                    def close(self): orig.close()
+                s.stdout = W()
+        class SubOut:
+            Popen = BadOut; PIPE = subprocess.PIPE; DEVNULL = subprocess.DEVNULL; TimeoutExpired = subprocess.TimeoutExpired
+            run = staticmethod(subprocess.run)
+        self.patch(P, "subprocess", SubOut)
+        with self.assertRaises(OSError): self.run_fake(self.OK)           # stdout setup failures still propagate
+
+    def test_06_diag_build_inside_cleanup_measurement(self):
+        r, _, _ = _simulate(P, 0.5, "ok", "exit", "silent", build_cost=1.0, want="full")
+        self.assertGreaterEqual(r["cleanup_seconds"], 1.0); self.assertEqual(r["cleanup_errors"], [])
+        self.assertTrue(P.timing_ok(r["cleanup_seconds"], P.CLEANUP_BUDGET))
+        r2, _, _ = _simulate(P, 0.5, "ok", "exit", "silent", build_cost=P.CLEANUP_BUDGET + 1.0, want="full")
+        self.assertTrue(any(e.startswith("cleanup over budget") for e in r2["cleanup_errors"]))
+        self.assertFalse(P.browser_pass(r2, True))                       # an actual overrun still fails closed
 
 
 if __name__ == "__main__":

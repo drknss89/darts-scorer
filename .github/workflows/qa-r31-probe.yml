@@ -63,8 +63,8 @@ jobs:
           cat > "$D/SUMS" <<'SUMS'
           ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64  r31_fetch.py
           5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef  r31_netlink.py
-          5b4c0fca2a355c7731ac25538fe68b3c50d0910616fb8c520a78098984fbb282  r31_probe.py
-          4a9a49d3545335ab6486dc768d1123ce2dbd5df4f5d98eec80ab35d4d65e98b7  test_r31.py
+          6c997492c3147acdbf2c5058b79b6a8cd2d63216398b4e105db131efeee956ed  r31_probe.py
+          0991d3b81a09b3654db6d5ede47318c8f250713cf7141d35646d50487c4bc10a  test_r31.py
           SUMS
           sed -i 's/^ *//' "$D/SUMS"
           (cd "$A" && sha256sum -c --strict --quiet "$D/SUMS") || { echo "ABORT: acceptance file digest"; exit 3; }
