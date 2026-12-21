@@ -1,0 +1,27 @@
+--- approved-base
++++ exact-prep
+@@ -1,5 +1,5 @@
+ # QA runner r3.1 HOSTED PROBE (design rev 3 §6 step 2, branch infra/qa-runner-r3.1-design @ c625b1f): record-only
+-# discovery on a fresh, disposable GitHub-hosted VM. Lives ONLY on branch qa/acceptance/r31-probe (never merged).
++# discovery on a fresh, disposable GitHub-hosted VM. Lives ONLY on branch qa/acceptance/r31-probe-d06a-rev3.3-hosted-a (never merged).
+ # Unprivileged by construction: permissions {} (the token can do nothing), no secrets, no environment, no id-token, no
+ # actions (not even checkout: files are fetched anonymously by exact SHA). Trigger binding copied from the reviewed PR #41
+ # integration workflow: it runs only when the OWNER (drknss89) pushes a commit to this branch whose message's first line
+@@ -18,7 +18,7 @@
+ 
+ on:
+   push:
+-    branches: [qa/acceptance/r31-probe]
++    branches: [qa/acceptance/r31-probe-d06a-rev3.3-hosted-a]
+ 
+ permissions: {}
+ 
+@@ -45,7 +45,7 @@
+           MAIN=ddf4f8f25136ffce5a8b5922bf92cb500cdb2766
+           D=$(mktemp -d)
+           G=(env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 git)
+-          "${G[@]}" clone -q --no-checkout --single-branch --branch qa/acceptance/r31-probe https://github.com/drknss89/darts-scorer.git "$D/p"
++          "${G[@]}" clone -q --no-checkout --single-branch --branch qa/acceptance/r31-probe-d06a-rev3.3-hosted-a https://github.com/drknss89/darts-scorer.git "$D/p"
+           git -C "$D/p" -c advice.detachedHead=false checkout -q --detach "$WSHA"
+           [ "$(git -C "$D/p" rev-parse HEAD)" = "$WSHA" ] || { echo "ABORT: checkout"; exit 3; }
+           parents=$(git -C "$D/p" rev-list --parents -n 1 "$WSHA")

@@ -1,0 +1,10 @@
+{
+  "inherited": 42,
+  "negative_exit3": 17,
+  "positive_sentinel": 1,
+  "predecl_sha": "4365df454697be2316195878e67ed6c270f5e5bce252b03ac6ae7cc4e8e41cac",
+  "runner_sha": "a88bd5d36fda6ed8735e7136fae331991bfee3200855629e7220466cee56ea42",
+  "status": "PASS",
+  "supplemental_static_model": 17,
+  "unexpected": 0
+}

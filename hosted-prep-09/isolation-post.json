@@ -1,0 +1,31 @@
+{
+  "caps": {
+    "CapAmb": "0000000000000000",
+    "CapBnd": "000001ffffffffff",
+    "CapEff": "0000000000000000",
+    "CapInh": "0000000000000000",
+    "CapPrm": "0000000000000000",
+    "NoNewPrivs": "1"
+  },
+  "env_keys": [
+    "HOME",
+    "LC_ALL",
+    "PATH",
+    "TMPDIR"
+  ],
+  "fds": {
+    "0": "/dev/null",
+    "1": "/tmp/r33-hosted-prep-XICTVS/out/execution.stdout",
+    "2": "/tmp/r33-hosted-prep-XICTVS/out/execution.stderr"
+  },
+  "gid": 1000,
+  "interfaces": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0\n",
+  "ipv4_routes": "",
+  "ipv6_routes": "00000000000000000000000000000000 00 00000000000000000000000000000000 00 00000000000000000000000000000000 ffffffff 00000001 00000000 00200200       lo\n00000000000000000000000000000000 00 00000000000000000000000000000000 00 00000000000000000000000000000000 ffffffff 00000001 00000000 00200200       lo\n",
+  "network_namespace": "net:[4026532318]",
+  "parent_network_namespace": "net:[4026532388]",
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "source_readonly_permissions": true,
+  "uid": 1000,
+  "yaml": "6.0.2"
+}

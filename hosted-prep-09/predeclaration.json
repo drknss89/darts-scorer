@@ -1,0 +1,469 @@
+{
+  "D": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "F": [
+    {
+      "GITHUB_RUN_ATTEMPT": "1",
+      "RA": "1",
+      "expected_rc": 0,
+      "expected_stderr": "",
+      "expected_stdout": "REACHED\n",
+      "id": "F01"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "2",
+      "RA": "2",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 2)\n",
+      "id": "F02"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "2",
+      "RA": "1",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 2)\n",
+      "id": "F03"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "1",
+      "RA": "2",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 1)\n",
+      "id": "F04"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "",
+      "RA": "",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt unset)\n",
+      "id": "F05"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": null,
+      "RA": null,
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt unset)\n",
+      "id": "F06"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "1",
+      "RA": null,
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 1)\n",
+      "id": "F07"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": null,
+      "RA": "1",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt unset)\n",
+      "id": "F08"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "1",
+      "RA": "",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 1)\n",
+      "id": "F09"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "",
+      "RA": "1",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt unset)\n",
+      "id": "F10"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "1",
+      "RA": "01",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 1)\n",
+      "id": "F11"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "01",
+      "RA": "1",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 01)\n",
+      "id": "F12"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "1",
+      "RA": " 1",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 1)\n",
+      "id": "F13"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "1",
+      "RA": "1 ",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 1)\n",
+      "id": "F14"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "1",
+      "RA": "1\n",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 1)\n",
+      "id": "F15"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "1\n",
+      "RA": "1",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 1\n)\n",
+      "id": "F16"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "true",
+      "RA": "true",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt true)\n",
+      "id": "F17"
+    },
+    {
+      "GITHUB_RUN_ATTEMPT": "0",
+      "RA": "0",
+      "expected_rc": 3,
+      "expected_stderr": "",
+      "expected_stdout": "ABORT: re-runs are not allowed (attempt 0)\n",
+      "id": "F18"
+    }
+  ],
+  "G": [
+    {
+      "id": "G01",
+      "subcases": [
+        {
+          "expected_gate": "admissible-model-only",
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "id": "G02",
+      "subcases": [
+        {
+          "expected_gate": "event_branch",
+          "overrides": {
+            "branch": "qa/acceptance/r31-probe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G03",
+      "subcases": [
+        {
+          "expected_gate": "event_branch",
+          "overrides": {
+            "branch": "qa/acceptance/r31-probe-d06a-rev3.3-hosted-prep"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "subcases": [
+        {
+          "expected_gate": "event_branch",
+          "overrides": {
+            "branch": "qa/acceptance/r31-probe-d06a-rev3.3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G05",
+      "subcases": [
+        {
+          "expected_gate": "event_branch",
+          "overrides": {
+            "branch": "qa/unrelated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G06",
+      "subcases": [
+        {
+          "expected_gate": "repository",
+          "overrides": {
+            "repository_id": 1447799421
+          }
+        }
+      ]
+    },
+    {
+      "id": "G07",
+      "subcases": [
+        {
+          "expected_gate": "actor",
+          "overrides": {
+            "actor": "other"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G08",
+      "subcases": [
+        {
+          "expected_gate": "triggering_actor",
+          "overrides": {
+            "triggering_actor": "other"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G09",
+      "subcases": [
+        {
+          "expected_gate": "attempt",
+          "overrides": {
+            "attempt": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "G10",
+      "subcases": [
+        {
+          "expected_gate": "prefix",
+          "overrides": {
+            "message": "Hosted-A transport prep: no marker"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G11",
+      "subcases": [
+        {
+          "expected_gate": "exact_first_line",
+          "overrides": {
+            "message": "RUN R31 PROBE wrong"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G12",
+      "subcases": [
+        {
+          "expected_gate": "parent_count",
+          "overrides": {
+            "parents": []
+          }
+        },
+        {
+          "expected_gate": "parent_count",
+          "overrides": {
+            "parents": [
+              "0d0cb4b1a2158eeff532d334627d694d2542703a",
+              "1111111111111111111111111111111111111111"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "G13",
+      "subcases": [
+        {
+          "expected_gate": "before",
+          "overrides": {
+            "before": "1111111111111111111111111111111111111111"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G14",
+      "subcases": [
+        {
+          "expected_gate": "sole_add",
+          "overrides": {
+            "diff": ""
+          }
+        },
+        {
+          "expected_gate": "sole_add",
+          "overrides": {
+            "diff": "A\tacceptance/RUN.txt\nM\tacceptance/test_r31.py"
+          }
+        },
+        {
+          "expected_gate": "sole_add",
+          "overrides": {
+            "diff": "M\tacceptance/RUN.txt"
+          }
+        },
+        {
+          "expected_gate": "sole_add",
+          "overrides": {
+            "diff": "A\tacceptance/other.txt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G15",
+      "subcases": [
+        {
+          "expected_gate": "exact_tree",
+          "overrides": {
+            "tree": [
+              "100755 blob .github/workflows/qa-r31-probe.yml",
+              "100644 blob acceptance/RUN.txt",
+              "100644 blob acceptance/r31_fetch.py",
+              "100644 blob acceptance/r31_netlink.py",
+              "100644 blob acceptance/r31_probe.py",
+              "100644 blob acceptance/test_r31.py"
+            ]
+          }
+        },
+        {
+          "expected_gate": "exact_tree",
+          "overrides": {
+            "tree": [
+              "100644 blob .github/workflows/qa-r31-probe.yml",
+              "100644 blob acceptance/RUN.txt",
+              "100644 blob acceptance/r31_fetch.py",
+              "100644 blob acceptance/r31_netlink.py",
+              "100644 blob acceptance/r31_probe.py",
+              "100644 blob acceptance/test_r31.py",
+              "100644 blob acceptance/other.txt"
+            ]
+          }
+        },
+        {
+          "expected_gate": "exact_tree",
+          "overrides": {
+            "tree": [
+              "100644 blob .github/workflows/qa-r31-probe.yml",
+              "100644 blob acceptance/RUN.txt",
+              "100644 blob acceptance/r31_fetch.py",
+              "100644 blob acceptance/r31_netlink.py",
+              "100644 blob acceptance/r31_probe.py"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "G16",
+      "subcases": [
+        {
+          "expected_gate": "marker_parent",
+          "overrides": {
+            "marker": "1111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "expected_gate": "marker_parent",
+          "overrides": {
+            "marker": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "G17",
+      "subcases": [
+        {
+          "expected_gate": "prefix",
+          "overrides": {
+            "diff": "",
+            "marker": null,
+            "message": "Hosted-A transport prep: retarget workflow, no marker"
+          }
+        }
+      ]
+    }
+  ],
+  "P": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06"
+  ],
+  "Y": [
+    "Y01",
+    "Y02",
+    "Y03",
+    "Y04",
+    "Y05",
+    "Y06",
+    "Y07",
+    "Y08",
+    "Y09",
+    "Y10",
+    "Y11",
+    "Y12",
+    "Y13"
+  ],
+  "all_named_expectation": "PASS; stop on first unexpected result; not an actual dispatch",
+  "approval": "#42 7922015381 + 7921894269; owner #42 7922161998/#27 7922157221; 08 source PASS #27 7926299283",
+  "base_tree": "3f7c3720b6005a09d9f7cb1bbd5c6c912d9159f6",
+  "baseline_workflow_sha": "f4c98bca45f91ae3973a131d8cd005a5ca67b0d4df1080e7d26d4fd55d041769",
+  "candidate": "66a8019dde339cf5e36a5942529dcbc14e30eae7",
+  "counts": {
+    "inherited": 42,
+    "supplemental": 17
+  },
+  "model_positive": {
+    "actor": "drknss89",
+    "attempt": 1,
+    "before": "0d0cb4b1a2158eeff532d334627d694d2542703a",
+    "branch": "qa/acceptance/r31-probe-d06a-rev3.3-hosted-a",
+    "diff": "A\tacceptance/RUN.txt",
+    "marker": "0d0cb4b1a2158eeff532d334627d694d2542703a",
+    "message": "RUN R31 PROBE ddf4f8f",
+    "parents": [
+      "0d0cb4b1a2158eeff532d334627d694d2542703a"
+    ],
+    "repository_id": 1447799420,
+    "tree": [
+      "100644 blob .github/workflows/qa-r31-probe.yml",
+      "100644 blob acceptance/RUN.txt",
+      "100644 blob acceptance/r31_fetch.py",
+      "100644 blob acceptance/r31_netlink.py",
+      "100644 blob acceptance/r31_probe.py",
+      "100644 blob acceptance/test_r31.py"
+    ],
+    "triggering_actor": "drknss89"
+  },
+  "prep": "0d0cb4b1a2158eeff532d334627d694d2542703a",
+  "prep_tree": "fe8f224156b2d5f82084ec05e14721f4e63e085f",
+  "shell_scope": "exact hash-checked strict mode + first-attempt guard + echo REACHED ONLY",
+  "workflow_blob": "043539b8fa3b7454f0abbb57781d599b4d78ef7b",
+  "workflow_sha": "6d6f7a25d67f43bc4657d808ad8c08d671007f45252eb1c9e908e7508d169afb"
+}

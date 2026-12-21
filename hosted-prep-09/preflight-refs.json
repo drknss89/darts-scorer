@@ -1,0 +1,130 @@
+[
+  {
+    "head": "qa/acceptance/r31-probe-d06a-rev3.3-hosted-prep",
+    "base": "0d0cb4b1a2158eeff532d334627d694d2542703a",
+    "status": "identical"
+  },
+  {
+    "head": "qa/acceptance/r31-probe-d06a-rev3.3",
+    "base": "66a8019dde339cf5e36a5942529dcbc14e30eae7",
+    "status": "identical"
+  },
+  {
+    "head": "evidence/r31-d06a-rev33-chatgpt-independent-20261221",
+    "base": "e61d5f6fbdb48a65831ca1a4cb11171f2684d33c",
+    "status": "identical"
+  },
+  {
+    "head": "evidence/r31-d06a-rev33-claude-contrib-20261221",
+    "base": "b71f344469a5af72a0a2c8aaab1d68d7317c2389",
+    "status": "identical"
+  },
+  {
+    "head": "qa/acceptance/r31-probe-d06a-rev3.2",
+    "base": "2c76ada0500760e81f4f2fcc7fca874169aad926",
+    "status": "identical"
+  },
+  {
+    "head": "qa/acceptance/r31-probe-d06a",
+    "base": "dcd6ecef2f632d1c6824946d29ef5fd88dc270e8",
+    "status": "identical"
+  },
+  {
+    "head": "qa/acceptance/r31-probe",
+    "base": "573b5bf3adead5a60faaa913c1567292d84d99e0",
+    "status": "identical"
+  },
+  {
+    "head": "backup/r31-probe-rev6i-trigger",
+    "base": "573b5bf3adead5a60faaa913c1567292d84d99e0",
+    "status": "identical"
+  },
+  {
+    "head": "main",
+    "base": "ddf4f8f25136ffce5a8b5922bf92cb500cdb2766",
+    "status": "identical"
+  },
+  {
+    "head": "evidence/r31-d06a-claude-contrib-20261220",
+    "base": "2bcc662577960e7f0cf3a7b57b63dbe9d206bb61",
+    "status": "identical"
+  },
+  {
+    "head": "evidence/r31-d06a-rev32-claude-contrib-20261221",
+    "base": "0d3d4b366a1aedf66b8e687b5f7e18b789fb029a",
+    "status": "identical"
+  },
+  {
+    "commit_sha": "0d0cb4b1a2158eeff532d334627d694d2542703a",
+    "runs": []
+  },
+  {
+    "commit_sha": "66a8019dde339cf5e36a5942529dcbc14e30eae7",
+    "runs": []
+  },
+  {
+    "commit_sha": "573b5bf3adead5a60faaa913c1567292d84d99e0",
+    "runs": [
+      {
+        "id": 50516734285,
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "commit_sha": "e61d5f6fbdb48a65831ca1a4cb11171f2684d33c",
+    "runs": []
+  },
+  {
+    "query": "qa/acceptance/r31-probe-d06a-rev3.3-hosted-a",
+    "branches": []
+  },
+  {
+    "query": "evidence/r31-d06a-rev33-hosted-prep-chatgpt-20261221",
+    "branches": []
+  },
+  {
+    "delta": {
+      "repository_full_name": "drknss89/darts-scorer",
+      "base": "66a8019dde339cf5e36a5942529dcbc14e30eae7",
+      "head": "0d0cb4b1a2158eeff532d334627d694d2542703a",
+      "status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0,
+      "total_commits": 1,
+      "too_large": null,
+      "base_commit": {
+        "sha": "66a8019dde339cf5e36a5942529dcbc14e30eae7",
+        "url": "https://api.github.com/repos/drknss89/darts-scorer/commits/66a8019dde339cf5e36a5942529dcbc14e30eae7",
+        "html_url": "https://github.com/drknss89/darts-scorer/commit/66a8019dde339cf5e36a5942529dcbc14e30eae7"
+      },
+      "merge_base_commit": {
+        "sha": "66a8019dde339cf5e36a5942529dcbc14e30eae7",
+        "url": "https://api.github.com/repos/drknss89/darts-scorer/commits/66a8019dde339cf5e36a5942529dcbc14e30eae7",
+        "html_url": "https://github.com/drknss89/darts-scorer/commit/66a8019dde339cf5e36a5942529dcbc14e30eae7"
+      },
+      "files": [
+        {
+          "filename": ".github/workflows/qa-r31-probe.yml",
+          "status": "modified",
+          "additions": 3,
+          "deletions": 3,
+          "changes": 6,
+          "previous_filename": null
+        }
+      ]
+    }
+  },
+  {
+    "commit": {
+      "sha": "0d0cb4b1a2158eeff532d334627d694d2542703a",
+      "message": "Hosted-A transport prep: retarget workflow to qa/acceptance/r31-probe-d06a-rev3.3-hosted-a (3 lines, workflow only; no marker)",
+      "files": [
+        {
+          "filename": ".github/workflows/qa-r31-probe.yml"
+        }
+      ]
+    }
+  }
+]
