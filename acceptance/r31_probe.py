@@ -231,6 +231,8 @@ DIAG_INCOMPLETE = ("read", "process", "unprocessed", "stopped", "unread", "setup
 # Rev3.2 semantics: complete <=> EOF observed AND no gap. "unread" = handling stopped before an observed EOF (only a
 # prefix was categorized); "setup" = stderr setup failed (nothing read). A pending fragment is classified only at a TRUE
 # EOF (as one unterminated line); fragments at the processing cap, in discard mode or without EOF are never classified.
+# Rev3.3: "unprocessed" <=> KNOWN read-but-undecided bytes exist (cap excess or cap-cut fragment, reads in discard mode,
+# the line/chunk a processing failure stopped, a fragment dropped without true EOF); unprocessed_bytes = saturated count.
 DIAG_STOP = ("deadline", "main_exit", "oversize", "eof", "error")
 DIAG_ERRNO = ("ok", "ESRCH", "EPERM", "other")
 DIAG_RC_SEEN = ("loop_poll", "reap", "never")
@@ -265,6 +267,7 @@ class StderrEvidence:
         self.levels = dict.fromkeys(DIAG_LEVELS, 0); self.ids = {}; self.last_t = 0.0
         self.eof = False; self.err = None; self.incomplete = set(); self.stop = None; self.stop_s = None
         self.capped = False; self.flushed = False
+        self._obs = self._dec = 0     # Rev3.3 P1: bytes returned by read (clamped) / bytes with a successful final decision
 
     def _close(self):
         if self.mode != "closed":
@@ -288,7 +291,8 @@ class StderrEvidence:
                     if self.stop is None: self._stop("eof")
                     self._eof_flush()                               # exactly once, BEFORE closing (Rev3.2 C2)
                     self._close(); return
-                self.bytes = _sat(self.bytes + len(chunk)); self.last_t = self.clock() - self.t0
+                self._obs = min(self._obs + len(chunk), DIAG_COUNT_MAX + DIAG_PROCESS_CAP)   # Rev3.3 P1: FIRST
+                self.bytes = _sat(self._obs); self.last_t = self.clock() - self.t0
                 if self.mode == "classify":
                     try: self._feed(chunk)
                     except Exception:                       # noqa: BLE001 - stderr-attributed processing failure
@@ -311,16 +315,18 @@ class StderrEvidence:
         while start <= len(part):
             nl = part.find(b"\n", start)
             seg = part[start:nl if nl >= 0 else len(part)]
-            if self.skipping:
-                if nl < 0: return
-                self.skipping = False; start = nl + 1; continue
+            if self.skipping:                               # skipped overlong tail: decided as it passes, incl. its "\n"
+                if nl < 0: self._dec += len(seg); return
+                self._dec += len(seg) + 1; self.skipping = False; start = nl + 1; continue
             if len(self.buf) + len(seg) > DIAG_LINE_CAP:
-                self.lines = _sat(self.lines + 1); self.long_lines = _sat(self.long_lines + 1); self.buf.clear()
+                self.lines = _sat(self.lines + 1); self.long_lines = _sat(self.long_lines + 1)
+                self._dec += len(self.buf) + len(seg) + (1 if nl >= 0 else 0); self.buf.clear()
                 if nl < 0: self.skipping = True; return
                 start = nl + 1; continue
             self.buf += seg
             if nl < 0: return
-            self._line(bytes(self.buf)); self.buf.clear(); start = nl + 1
+            n = len(self.buf); self._line(bytes(self.buf)); self._dec += n + 1      # decided only after _line succeeds
+            self.buf.clear(); start = nl + 1
 
     def _line(self, line):
         self.lines = _sat(self.lines + 1)
@@ -352,7 +358,9 @@ class StderrEvidence:
         try:
             if self.mode == "classify" and not self.capped:
                 if self.skipping: self.unterminated = _sat(self.unterminated + 1)
-                elif self.buf: self.unterminated = _sat(self.unterminated + 1); self._line(bytes(self.buf))
+                elif self.buf:
+                    self.unterminated = _sat(self.unterminated + 1); n = len(self.buf); self._line(bytes(self.buf))
+                    self._dec += n                                  # Rev3.3 P1: decided only after _line succeeds
         except Exception:                                   # noqa: BLE001
             self.err = self.err or "process"; self.incomplete.add("process")
         finally:
@@ -370,14 +378,22 @@ class StderrEvidence:
 
     def _reasons(self):
         """Reported reasons: whatever path ended handling, an unobserved EOF is always "unread" (never implied complete)."""
-        r = set(self.incomplete)
+        r = set(self.incomplete); r.discard("unprocessed")
+        if self._obs - self._dec > 0: r.add("unprocessed")  # Rev3.3 P1: iff KNOWN read-but-undecided bytes exist
         if not self.eof: r.add("unread")
         return r
+
+    def _unprocessed(self):
+        """Rev3.3 P1: saturated known-unprocessed count. _dec <= processed <= DIAG_PROCESS_CAP and _obs is clamped at
+        DIAG_COUNT_MAX + DIAG_PROCESS_CAP, so the difference saturates exactly. Inconsistent counters -> -1 (invalid:
+        the record is withheld as malformed, never fabricated)."""
+        if not (0 <= self._dec <= self.processed <= DIAG_PROCESS_CAP and self._dec <= self._obs): return -1
+        return _sat(self._obs - self._dec)
 
     def as_dict(self):
         return {"lines": self.lines, "bytes": self.bytes, "unknown_lines": self.unknown_lines,
                 "unknown_bytes": self.unknown_bytes, "long_lines": self.long_lines, "unterminated": self.unterminated,
-                "unprocessed_bytes": self.unprocessed, "levels": dict(self.levels),
+                "unprocessed_bytes": self._unprocessed(), "levels": dict(self.levels),
                 "ids": {k: {"count": v[0], "first_s": v[1], "last_s": v[2]} for k, v in sorted(self.ids.items())},
                 "eof": self.eof, "err": self.err, "complete": bool(self.eof and not self._reasons()),
                 "incomplete": _canon(self._reasons()), "stop": self.stop if self.stop in DIAG_STOP else "error",
@@ -422,7 +438,8 @@ def valid_diag(d):
         if "setup" in inc and (e["bytes"] or e["eof"]): return False         # setup failure: nothing was read
         if (e["err"] is None) != (not ({"read", "process"} & set(inc))) or (e["err"] is not None and e["err"] not in inc):
             return False
-        if e["unprocessed_bytes"] and "unprocessed" not in inc: return False
+        if bool(e["unprocessed_bytes"]) != ("unprocessed" in inc): return False   # Rev3.3 P1: reason <=> known bytes
+        if e["unprocessed_bytes"] > e["bytes"]: return False                        # never more than observed
         if max(e["lines"], e["bytes"]) < DIAG_COUNT_MAX:                    # unsaturated counters must add up
             if sum(e["levels"].values()) + e["long_lines"] != e["lines"]: return False
             if e["unknown_lines"] + sum(v["count"] for v in e["ids"].values()) != sum(e["levels"].values()): return False
@@ -537,7 +554,7 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
     prof = p = sel = None; out = b""; sid = None
     t0 = time.monotonic(); deadline = t0 + BROWSER_DEADLINE
     E = None; sigrec = {"t0": t0, "term": None, "kill": None}; loop_done = False   # R31-D06-A evidence state
-    setup_failed = False
+    setup_failed = False; efb = set()                    # Rev3.3 P2: evidence-only fallback reasons while E is None
     try:
         prof = tempfile.mkdtemp(prefix="r31-prof-")
         env = {"HOME": prof, "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
@@ -552,16 +569,18 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
             sid = p.pid
             fd = p.stdout.fileno(); os.set_blocking(fd, False)
             sel = selectors.DefaultSelector(); sel.register(fd, selectors.EVENT_READ)
-            efd = None; ereg = False                                      # R31-D06-A A1: same selector
+            efd = None                                                    # R31-D06-A A1: same selector
             try:                                                          # Rev3.2 C3: stderr-only setup is contained
                 efd = p.stderr.fileno(); os.set_blocking(efd, False)
-                sel.register(efd, selectors.EVENT_READ); ereg = True
+                sel.register(efd, selectors.EVENT_READ)
                 E = StderrEvidence(efd, t0, time.monotonic, unregister=sel.unregister)
             except Exception:                                             # noqa: BLE001 - evidence only
                 E = None; setup_failed = True
-                if ereg:
-                    try: sel.unregister(efd)
-                    except Exception: pass                                # noqa: BLE001
+                if type(efd) is int and efd >= 0 and efd != fd:           # Rev3.3 P2: known, distinct stderr fd only
+                    try:
+                        if efd in sel.get_map(): sel.unregister(efd)      # also undoes a register that stored, then raised
+                    except Exception:                                     # noqa: BLE001 - original selector kept;
+                        efb.add("stopped")                                # residual ready-fd spin disclosed (evidence only)
                 # the read end is NOT closed here (no new EPIPE/SIGPIPE confound): it closes in the original cleanup
             while True:
                 out, eof, over = _drain(fd, out)
@@ -611,6 +630,7 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
             try: return fn()
             except Exception:                              # noqa: BLE001 - marks the evidence incomplete only
                 if E is not None: E.incomplete.add("stopped")
+                else: efb.add("stopped")                   # Rev3.3 P2: e.g. an eventual stderr close failure after setup failure
                 return None
         if E is not None:                                  # R31-D06-A: why stderr handling stopped (no causation)
             why = ("main_exit" if res["main_exited"] else "deadline" if res["outcome"] == "timeout"
@@ -636,7 +656,7 @@ def browser_online(chrome, sweep=_sweep_uid, live_count=lambda: len(_other_uid_p
         res["zombies"] = stage("zombie count", zombie_count)                               # exited, unreaped
         if prof is not None: stage("profile removal", lambda: _remove_profile(prof))
         res["profile_removed"] = prof is None or stage("profile check", lambda: _profile_gone(prof)) is True
-        res["diag"] = dstage(lambda: _build_diag(E, sigrec, res, p, setup_failed)) or withheld_diag("malformed")
+        res["diag"] = dstage(lambda: _build_diag(E, sigrec, res, p, setup_failed, efb)) or withheld_diag("malformed")
         res["cleanup_seconds"] = time.monotonic() - t_cl                        # exact, never rounded (diag build inside)
         if not timing_ok(res["cleanup_seconds"], CLEANUP_BUDGET):
             errs.append("cleanup over budget: %.1fs > %.0fs" % (res["cleanup_seconds"], CLEANUP_BUDGET))
@@ -656,9 +676,10 @@ def _empty_stderr(reasons):
             "complete": False, "incomplete": _canon(reasons), "stop": "error", "stop_s": None}
 
 
-def _build_diag(E, sigrec, res, p, setup_failed=False):
+def _build_diag(E, sigrec, res, p, setup_failed=False, efb=()):
     """R31-D06-A A5: producer side. Rebuilt and revalidated before it is emitted; otherwise the withheld marker."""
-    st = E.as_dict() if E is not None else _empty_stderr({"setup", "unread"} if setup_failed else {"stopped", "unread"})
+    st = E.as_dict() if E is not None else _empty_stderr(({"setup", "unread"} if setup_failed else {"stopped", "unread"})
+                                                         | set(efb))      # Rev3.3 P2: fixed existing enums only
     rc = p.returncode if p is not None else None
     seen = "loop_poll" if res.get("main_exited") else ("reap" if rc is not None else "never")
     d = {"v": 1, "stderr": st,
