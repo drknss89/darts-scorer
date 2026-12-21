@@ -1,0 +1,4561 @@
+{
+ "M1": {
+  "errors": [],
+  "exact_set": null,
+  "expected_failing": [
+   "TA1.01"
+  ],
+  "log_sha256": "6170c3536b21cbe630a8d9a01e570214685080af789f71096ce6776d73153125",
+  "named_detected": true,
+  "observed_not_pass": [
+   "TA1.01"
+  ],
+  "rc": 1
+ },
+ "M2": {
+  "errors": [],
+  "exact_set": null,
+  "expected_failing": [
+   "TA5.04"
+  ],
+  "log_sha256": "d772d207773504beb3aa34c7fa0f83a36e791c60ad49f5afe584f905598cf94b",
+  "named_detected": true,
+  "observed_not_pass": [
+   "TA5.04"
+  ],
+  "rc": 1
+ },
+ "M3": {
+  "errors": [],
+  "exact_set": null,
+  "expected_failing": [
+   "TA1.09"
+  ],
+  "log_sha256": "852aa10ed5514b68aa34d748dcdcefb1bfe0563ab110bb1c0c8af74394992345",
+  "named_detected": true,
+  "observed_not_pass": [
+   "TA1.09"
+  ],
+  "rc": 1
+ },
+ "M4": {
+  "errors": [],
+  "exact_set": null,
+  "expected_failing": [
+   "TA1.08"
+  ],
+  "log_sha256": "5c20af836b62f418dd1b35d38d8e1635e6c11abcb53f90eefd0cde1c02c401f3",
+  "named_detected": true,
+  "observed_not_pass": [
+   "TA1.08"
+  ],
+  "rc": 1
+ },
+ "M5": {
+  "errors": [],
+  "exact_set": null,
+  "expected_failing": [
+   "TA5.10"
+  ],
+  "log_sha256": "b3a09694513b747d54a5d298ec82bc081cd9023717ef93cfcb637dfe54714e1e",
+  "named_detected": false,
+  "observed_not_pass": [],
+  "rc": 0
+ },
+ "M6": {
+  "errors": [],
+  "exact_set": null,
+  "expected_failing": [
+   "TA5.03"
+  ],
+  "log_sha256": "0f8a9bde38cf1d1e5ffdac9105503e60109c71632ebea67e1166043a44a54739",
+  "named_detected": true,
+  "observed_not_pass": [
+   "TA5.03"
+  ],
+  "rc": 1
+ },
+ "M7": {
+  "errors": [],
+  "exact_set": true,
+  "expected_failing": [
+   "TA2.07",
+   "TA2.13"
+  ],
+  "log_sha256": "4016f575edca468dd5922f02d9311a7162a92c16bb15b58090ffcb0d0f047671",
+  "named_detected": true,
+  "observed_not_pass": [
+   "TA2.07",
+   "TA2.13"
+  ],
+  "rc": 1
+ },
+ "M8": {
+  "errors": [],
+  "exact_set": true,
+  "expected_failing": [
+   "TA5.09",
+   "TA5.17"
+  ],
+  "log_sha256": "f21749ab822e28b7688b8585d40491e9ee2c8ead7f0d362b887f89e91f4547f7",
+  "named_detected": true,
+  "observed_not_pass": [
+   "TA5.09",
+   "TA5.17"
+  ],
+  "rc": 1
+ },
+ "M9": {
+  "errors": [],
+  "exact_set": false,
+  "expected_failing": [
+   "TA2.12"
+  ],
+  "log_sha256": "cc1427e3401dd9635eb2b2c99b25a13b18d9217db747ccf29023c420cf1b5f11",
+  "named_detected": true,
+  "observed_not_pass": [
+   "TA1.01",
+   "TA1.02",
+   "TA2.02",
+   "TA2.05",
+   "TA2.06",
+   "TA2.07",
+   "TA2.08",
+   "TA2.10",
+   "TA2.12",
+   "TA2.13"
+  ],
+  "rc": 1
+ },
+ "baseline_rev31": {
+  "log_sha256": "88d08d2c667e3e151304ee74f6efc59089aad7093467fe3e8db5f7ff888959b1",
+  "n": 57,
+  "rc": 1,
+  "results": {
+   "TA1.01": "FAIL",
+   "TA1.02": "FAIL",
+   "TA1.03": "FAIL",
+   "TA1.03b": "FAIL",
+   "TA1.04": "PASS",
+   "TA1.05": "FAIL",
+   "TA1.06": "FAIL",
+   "TA1.07": "FAIL",
+   "TA1.08": "ERROR",
+   "TA1.09": "PASS",
+   "TA1.10": "PASS",
+   "TA1.11": "PASS",
+   "TA1.12": "FAIL",
+   "TA2.01": "PASS",
+   "TA2.02": "PASS",
+   "TA2.03": "PASS",
+   "TA2.04": "PASS",
+   "TA2.05": "PASS",
+   "TA2.06": "PASS",
+   "TA2.07": "FAIL",
+   "TA2.08": "PASS",
+   "TA2.09": "PASS",
+   "TA2.10": "PASS",
+   "TA2.11": "PASS",
+   "TA2.12": "PASS",
+   "TA2.13": "FAIL",
+   "TA3.01": "PASS",
+   "TA3.02": "FAIL",
+   "TA4.01": "ERROR",
+   "TA4.02": "PASS",
+   "TA4.03": "PASS",
+   "TA4.04": "PASS",
+   "TA4.05": "PASS",
+   "TA5.01": "PASS",
+   "TA5.02": "FAIL",
+   "TA5.03": "FAIL",
+   "TA5.04": "PASS",
+   "TA5.05": "PASS",
+   "TA5.06": "PASS",
+   "TA5.07": "PASS",
+   "TA5.08": "PASS",
+   "TA5.09": "ERROR",
+   "TA5.10": "ERROR",
+   "TA5.11": "ERROR",
+   "TA5.12": "PASS",
+   "TA5.13": "FAIL",
+   "TA5.14": "PASS",
+   "TA5.15": "PASS",
+   "TA5.16": "PASS",
+   "TA5.17": "FAIL",
+   "TA5.18": "PASS",
+   "TA6.01": "PASS",
+   "TA6.02": "PASS",
+   "TA6.03": "PASS",
+   "TA6.04": "ERROR",
+   "TA6.05": "ERROR",
+   "TA6.06": "FAIL"
+  }
+ },
+ "baseline_rev6i": {
+  "log_sha256": "83f4ac89c7f7015838393a894986262e36b0b9577f0aab2f48e48d38bfd77f5a",
+  "n": 57,
+  "rc": 1,
+  "results": {
+   "TA1.01": "ERROR",
+   "TA1.02": "ERROR",
+   "TA1.03": "ERROR",
+   "TA1.03b": "ERROR",
+   "TA1.04": "ERROR",
+   "TA1.05": "ERROR",
+   "TA1.06": "ERROR",
+   "TA1.07": "ERROR",
+   "TA1.08": "ERROR",
+   "TA1.09": "ERROR",
+   "TA1.10": "PASS",
+   "TA1.11": "ERROR",
+   "TA1.12": "PASS",
+   "TA2.01": "ERROR",
+   "TA2.02": "ERROR",
+   "TA2.03": "ERROR",
+   "TA2.04": "ERROR",
+   "TA2.05": "ERROR",
+   "TA2.06": "ERROR",
+   "TA2.07": "ERROR",
+   "TA2.08": "ERROR",
+   "TA2.09": "ERROR",
+   "TA2.10": "ERROR",
+   "TA2.11": "ERROR",
+   "TA2.12": "ERROR",
+   "TA2.13": "ERROR",
+   "TA3.01": "PASS",
+   "TA3.02": "ERROR",
+   "TA4.01": "ERROR",
+   "TA4.02": "ERROR",
+   "TA4.03": "ERROR",
+   "TA4.04": "ERROR",
+   "TA4.05": "PASS",
+   "TA5.01": "FAIL",
+   "TA5.02": "ERROR",
+   "TA5.03": "ERROR",
+   "TA5.04": "FAIL",
+   "TA5.05": "FAIL",
+   "TA5.06": "ERROR",
+   "TA5.07": "FAIL",
+   "TA5.08": "FAIL",
+   "TA5.09": "ERROR",
+   "TA5.10": "ERROR",
+   "TA5.11": "ERROR",
+   "TA5.12": "FAIL",
+   "TA5.13": "ERROR",
+   "TA5.14": "ERROR",
+   "TA5.15": "PASS",
+   "TA5.16": "FAIL",
+   "TA5.17": "ERROR",
+   "TA5.18": "FAIL",
+   "TA6.01": "ERROR",
+   "TA6.02": "ERROR",
+   "TA6.03": "ERROR",
+   "TA6.04": "ERROR",
+   "TA6.05": "ERROR",
+   "TA6.06": "FAIL"
+  }
+ },
+ "near_deadline": [
+  {
+   "W": 0.032,
+   "candidate": [
+    "timeout",
+    null,
+    false,
+    false
+   ],
+   "exit_t": 6.0,
+   "k": 0.0,
+   "met": true,
+   "predeclared": "parsed_or_timeout",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "W": 0.032,
+   "candidate": [
+    "timeout",
+    null,
+    false,
+    false
+   ],
+   "exit_t": 5.984,
+   "k": 0.5,
+   "met": true,
+   "predeclared": "parsed_or_timeout",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "W": 0.032,
+   "candidate": [
+    "parsed",
+    true,
+    true,
+    true
+   ],
+   "exit_t": 5.968,
+   "k": 1.0,
+   "met": true,
+   "predeclared": "parsed",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "W": 0.032,
+   "candidate": [
+    "parsed",
+    true,
+    true,
+    true
+   ],
+   "exit_t": 5.936,
+   "k": 2.0,
+   "met": true,
+   "predeclared": "parsed",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "W": 0.032,
+   "candidate": [
+    "parsed",
+    true,
+    true,
+    true
+   ],
+   "exit_t": 5.872,
+   "k": 4.0,
+   "met": true,
+   "predeclared": "parsed",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  }
+ ],
+ "rev6i_200": {
+  "differences": 0,
+  "schedules": 200,
+  "tuples": [
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "ok",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "ok",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "ok",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "ok",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "ok",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "ok",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "bad",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "bad",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "bad",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "bad",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "bad",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "bad",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "none",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "none",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "none",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "none",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "none",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "timeout",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "none",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "big",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "big",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "big",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "big",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "big",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     null,
+     "big",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "ok",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "ok",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "ok",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "ok",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "ok",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "ok",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "bad",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "bad",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "bad",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "bad",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "bad",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "bad",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "none",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "none",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "none",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "none",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "none",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.05,
+     "none",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.05,
+     "big",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.05,
+     "big",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.05,
+     "big",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.05,
+     "big",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.05,
+     "big",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.05,
+     "big",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "ok",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "ok",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "ok",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "ok",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "ok",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "ok",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "bad",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "bad",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "bad",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "bad",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "bad",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "bad",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "none",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "none",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "none",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "none",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "none",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.3,
+     "none",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.3,
+     "big",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.3,
+     "big",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.3,
+     "big",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.3,
+     "big",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.3,
+     "big",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.3,
+     "big",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "ok",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "ok",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "ok",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "ok",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "ok",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "ok",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "bad",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "bad",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "bad",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "bad",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "bad",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "bad",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "none",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "none",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "none",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "none",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "none",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     0.5,
+     "none",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.5,
+     "big",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.5,
+     "big",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.5,
+     "big",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.5,
+     "big",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.5,
+     "big",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     0.5,
+     "big",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "ok",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "ok",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "ok",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "ok",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "ok",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "ok",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "bad",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "bad",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "bad",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "bad",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "bad",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "bad",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "none",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "none",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "none",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "none",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "none",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.0,
+     "none",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.0,
+     "big",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.0,
+     "big",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.0,
+     "big",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.0,
+     "big",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.0,
+     "big",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.0,
+     "big",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "ok",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "ok",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "ok",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "ok",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "ok",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "ok",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "bad",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "bad",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "bad",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "bad",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "bad",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "bad",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "none",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "none",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "none",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "none",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "none",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     1.7,
+     "none",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.7,
+     "big",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.7,
+     "big",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.7,
+     "big",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.7,
+     "big",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.7,
+     "big",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     1.7,
+     "big",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "ok",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "ok",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "ok",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "ok",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "ok",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "ok",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "bad",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "bad",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "bad",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "bad",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "bad",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "bad",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "none",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "none",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "none",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "none",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "none",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.0,
+     "none",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.0,
+     "big",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.0,
+     "big",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.0,
+     "big",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.0,
+     "big",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.0,
+     "big",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.0,
+     "big",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "ok",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "ok",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "ok",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "ok",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "ok",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "ok",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "bad",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "bad",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "bad",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "bad",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "bad",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "bad",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "none",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "none",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "none",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "none",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "none",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     2.6,
+     "none",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.6,
+     "big",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.6,
+     "big",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.6,
+     "big",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.6,
+     "big",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.6,
+     "big",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "equal": true,
+    "rev6i": [
+     "oversize",
+     null,
+     false,
+     false
+    ],
+    "schedule": [
+     2.6,
+     "big",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     3.3,
+     "ok",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     3.3,
+     "ok",
+     "exit",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     3.3,
+     "ok",
+     "never",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     3.3,
+     "ok",
+     "never",
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     3.3,
+     "ok",
+     0.2,
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    "schedule": [
+     3.3,
+     "ok",
+     0.2,
+     "flood"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     3.3,
+     "bad",
+     "exit",
+     "none"
+    ]
+   },
+   {
+    "candidate": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "equal": true,
+    "rev6i": [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    "schedule": [
+     3.3,
+     "bad",
+     "exit",
+     "flood"
+    ]
+   }
+  ]
+ }
+}

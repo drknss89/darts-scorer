@@ -1,0 +1,17 @@
+.....................F.........................................................................................................................................................................................................................
+======================================================================
+FAIL: test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-base-juIM/test_r31.py", line 1370, in test_01_flood_with_correct_stdout_still_passes
+    self.assertEqual(e["stop"], "main_exit"); self.assertTrue(P.browser_pass(r, True))   # stderr stops with stdout (disclosed)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'eof' != 'main_exit'
+- eof
++ main_exit
+
+
+----------------------------------------------------------------------
+Ran 239 tests in 47.057s
+
+FAILED (failures=1)

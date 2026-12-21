@@ -1,0 +1,623 @@
+test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+Rev3.2: replaces the Rev3.1 assertion stop == main_exit, which raced (2/20 baseline runs saw eof first). ... ERROR
+test_02_flood_without_stdout_is_timeout (__main__.D06A_TA1_Drain.test_02_flood_without_stdout_is_timeout) ... ERROR
+test_03_stderr_held_open_after_main_exit_fake_clock (__main__.D06A_TA1_Drain.test_03_stderr_held_open_after_main_exit_fake_clock) ... ERROR
+test_03b_stderr_held_open_real_subprocess_supplemental (__main__.D06A_TA1_Drain.test_03b_stderr_held_open_real_subprocess_supplemental)
+Supplemental real-subprocess version: outcome and evidence consistency only, no timing threshold. ... ERROR
+test_04_stderr_eof_before_stdout (__main__.D06A_TA1_Drain.test_04_stderr_eof_before_stdout) ... ERROR
+test_05_stdout_eof_before_stderr (__main__.D06A_TA1_Drain.test_05_stdout_eof_before_stderr) ... ERROR
+test_06_stderr_read_error_is_attributed_and_isolated (__main__.D06A_TA1_Drain.test_06_stderr_read_error_is_attributed_and_isolated) ... ERROR
+test_07_processing_error_switches_to_discard_and_keeps_draining (__main__.D06A_TA1_Drain.test_07_processing_error_switches_to_discard_and_keeps_draining) ... ERROR
+test_08_selector_error_propagates_unattributed (__main__.D06A_TA1_Drain.test_08_selector_error_propagates_unattributed) ... ERROR
+test_09_stop_at_checked_before_every_read (__main__.D06A_TA1_Drain.test_09_stop_at_checked_before_every_read) ... ERROR
+test_10_generated_schedules_stress_and_reference (__main__.D06A_TA1_Drain.test_10_generated_schedules_stress_and_reference)
+200 DISTINCT generated schedules. (a) candidate stress: identical outcome tuples with stderr silent vs flooded; ... ok
+test_11_near_deadline_cases_predeclared (__main__.D06A_TA1_Drain.test_11_near_deadline_cases_predeclared)
+Valid stdout, stderr flood, time-advancing reader (cost c per read; W = 16 c = the maximum cumulative work of ... ERROR
+test_12_remaining_wait_recomputed_after_pump (__main__.D06A_TA1_Drain.test_12_remaining_wait_recomputed_after_pump)
+When the pump uses up the remaining time, no select is issued with a stale timeout and the next iteration ... ok
+test_01_each_template_first_match (__main__.D06A_TA2_Classify.test_01_each_template_first_match) ... ERROR
+test_02_unknown_line_counts_only (__main__.D06A_TA2_Classify.test_02_unknown_line_counts_only) ... ERROR
+test_03_secret_shaped_content_never_published (__main__.D06A_TA2_Classify.test_03_secret_shaped_content_never_published) ... ERROR
+test_04_diag_json_contains_only_fixed_tokens (__main__.D06A_TA2_Classify.test_04_diag_json_contains_only_fixed_tokens) ... ERROR
+test_05_fragmented_line_across_reads (__main__.D06A_TA2_Classify.test_05_fragmented_line_across_reads) ... ERROR
+test_06_long_line_counted_not_classified (__main__.D06A_TA2_Classify.test_06_long_line_counted_not_classified) ... ERROR
+test_07_true_eof_unterminated_final_line (__main__.D06A_TA2_Classify.test_07_true_eof_unterminated_final_line) ... ERROR
+test_08_invalid_utf8_and_nuls (__main__.D06A_TA2_Classify.test_08_invalid_utf8_and_nuls) ... ERROR
+test_09_processing_cap_accounting (__main__.D06A_TA2_Classify.test_09_processing_cap_accounting) ... ERROR
+test_10_level_parsing (__main__.D06A_TA2_Classify.test_10_level_parsing) ... ERROR
+test_11_counter_saturation (__main__.D06A_TA2_Classify.test_11_counter_saturation) ... ERROR
+test_12_measured_operation_counts (__main__.D06A_TA2_Classify.test_12_measured_operation_counts)
+Measured, not derived from input length: actual _line calls, bytes passed to _line, and substring checks ... ERROR
+test_13_eof_overlong_discard_and_combined_reasons (__main__.D06A_TA2_Classify.test_13_eof_overlong_discard_and_combined_reasons) ... ERROR
+test_01_no_proc_access_from_d06a_code (__main__.D06A_TA3_Invariants.test_01_no_proc_access_from_d06a_code) ... ok
+test_02_schema_rejects_snapshot_keys (__main__.D06A_TA3_Invariants.test_02_schema_rejects_snapshot_keys) ... ERROR
+test_01_main_exits_before_deadline (__main__.D06A_TA4_Signals.test_01_main_exits_before_deadline) ... ERROR
+test_02_term_handled (__main__.D06A_TA4_Signals.test_02_term_handled) ... ERROR
+test_03_term_ignored_then_kill (__main__.D06A_TA4_Signals.test_03_term_ignored_then_kill) ... ERROR
+test_04_esrch_recorded (__main__.D06A_TA4_Signals.test_04_esrch_recorded) ... ERROR
+test_05_no_extra_poll_call_site (__main__.D06A_TA4_Signals.test_05_no_extra_poll_call_site) ... ok
+test_01_no_diag_emitted_equals_raw (__main__.D06A_TA5_Report.test_01_no_diag_emitted_equals_raw) ... FAIL
+test_02_valid_diag_is_rebuilt_and_revalidated (__main__.D06A_TA5_Report.test_02_valid_diag_is_rebuilt_and_revalidated) ... ERROR
+test_03_malformed_and_contradictory_withheld (__main__.D06A_TA5_Report.test_03_malformed_and_contradictory_withheld) ... ERROR
+test_04_malicious_diag_secrets_never_printed (__main__.D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed) ... FAIL
+test_05_unexpected_location_in_display_fields (__main__.D06A_TA5_Report.test_05_unexpected_location_in_display_fields) ... FAIL
+test_06_sanitizer_exception_prints_no_record (__main__.D06A_TA5_Report.test_06_sanitizer_exception_prints_no_record) ... ERROR
+test_07_core_malformed_still_fails_closed (__main__.D06A_TA5_Report.test_07_core_malformed_still_fails_closed) ... FAIL
+test_08_unparseable_variants_withhold_all_output (__main__.D06A_TA5_Report.test_08_unparseable_variants_withhold_all_output) ... FAIL
+test_09_multi_reason_emitted_canonical_and_revalidated (__main__.D06A_TA5_Report.test_09_multi_reason_emitted_canonical_and_revalidated) ... ERROR
+test_10_browser_pass_parity (__main__.D06A_TA5_Report.test_10_browser_pass_parity) ... ERROR
+test_11_cross_verdict_core_neutrality (__main__.D06A_TA5_Report.test_11_cross_verdict_core_neutrality) ... ERROR
+test_12_emitted_hash_matches_printed_text (__main__.D06A_TA5_Report.test_12_emitted_hash_matches_printed_text) ... FAIL
+test_13_total_output_bound (__main__.D06A_TA5_Report.test_13_total_output_bound) ... ERROR
+test_14_sanitizer_failure_no_emitted_hash (__main__.D06A_TA5_Report.test_14_sanitizer_failure_no_emitted_hash) ... ERROR
+test_15_unparseable_has_no_record_hash_lines (__main__.D06A_TA5_Report.test_15_unparseable_has_no_record_hash_lines) ... ok
+test_16_print_arguments_are_safe (__main__.D06A_TA5_Report.test_16_print_arguments_are_safe) ... FAIL
+test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown (__main__.D06A_TA5_Report.test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown) ... ERROR
+test_18_nested_pid_ns_and_display_canaries (__main__.D06A_TA5_Report.test_18_nested_pid_ns_and_display_canaries) ... FAIL
+test_01_stderr_finalize_failure (__main__.D06A_TA6_Cleanup.test_01_stderr_finalize_failure) ... ERROR
+test_02_stderr_pipe_close_failure (__main__.D06A_TA6_Cleanup.test_02_stderr_pipe_close_failure) ... ERROR
+test_03_diag_build_failure (__main__.D06A_TA6_Cleanup.test_03_diag_build_failure) ... ERROR
+test_04_signal_record_failure_is_explicit (__main__.D06A_TA6_Cleanup.test_04_signal_record_failure_is_explicit) ... ERROR
+test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) ... 
+  test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) (mode='fileno') ... ERROR
+  test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) (mode='set_blocking') ... ERROR
+  test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) (mode='register') ... ERROR
+  test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) (mode='constructor') ... ERROR
+test_06_diag_build_inside_cleanup_measurement (__main__.D06A_TA6_Cleanup.test_06_diag_build_inside_cleanup_measurement) ... FAIL
+
+======================================================================
+ERROR: test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+Rev3.2: replaces the Rev3.1 assertion stop == main_exit, which raced (2/20 baseline runs saw eof first).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1549, in test_01_flood_with_correct_stdout_still_passes
+    self.assertEqual(r["cleanup_errors"], []); e = self.assert_consistent(r)
+                                                   ~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1540, in assert_consistent
+    d = r["diag"]; self.assertTrue(P.valid_diag(d), d); e = d["stderr"]
+        ~^^^^^^^^
+KeyError: 'diag'
+
+======================================================================
+ERROR: test_02_flood_without_stdout_is_timeout (__main__.D06A_TA1_Drain.test_02_flood_without_stdout_is_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1558, in test_02_flood_without_stdout_is_timeout
+    e = self.assert_consistent(r); self.assertEqual((e["stop"], e["incomplete"]), ("deadline", ["unread"]))
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1540, in assert_consistent
+    d = r["diag"]; self.assertTrue(P.valid_diag(d), d); e = d["stderr"]
+        ~^^^^^^^^
+KeyError: 'diag'
+
+======================================================================
+ERROR: test_03_stderr_held_open_after_main_exit_fake_clock (__main__.D06A_TA1_Drain.test_03_stderr_held_open_after_main_exit_fake_clock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1563, in test_03_stderr_held_open_after_main_exit_fake_clock
+    e = r["diag"]["stderr"]; self.assertTrue(P.valid_diag(r["diag"]))
+        ~^^^^^^^^
+KeyError: 'diag'
+
+======================================================================
+ERROR: test_03b_stderr_held_open_real_subprocess_supplemental (__main__.D06A_TA1_Drain.test_03b_stderr_held_open_real_subprocess_supplemental)
+Supplemental real-subprocess version: outcome and evidence consistency only, no timing threshold.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1575, in test_03b_stderr_held_open_real_subprocess_supplemental
+    e = self.assert_consistent(r); self.assertFalse(e["eof"]); self.assertEqual(e["stop"], "main_exit")
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1540, in assert_consistent
+    d = r["diag"]; self.assertTrue(P.valid_diag(d), d); e = d["stderr"]
+        ~^^^^^^^^
+KeyError: 'diag'
+
+======================================================================
+ERROR: test_04_stderr_eof_before_stdout (__main__.D06A_TA1_Drain.test_04_stderr_eof_before_stdout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1581, in test_04_stderr_eof_before_stdout
+    e = self.assert_consistent(r); self.assertEqual((e["eof"], e["stop"], e["complete"], e["incomplete"]), (True, "eof", True, []))
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1540, in assert_consistent
+    d = r["diag"]; self.assertTrue(P.valid_diag(d), d); e = d["stderr"]
+        ~^^^^^^^^
+KeyError: 'diag'
+
+======================================================================
+ERROR: test_05_stdout_eof_before_stderr (__main__.D06A_TA1_Drain.test_05_stdout_eof_before_stderr)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1587, in test_05_stdout_eof_before_stderr
+    self.assert_consistent(r)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1540, in assert_consistent
+    d = r["diag"]; self.assertTrue(P.valid_diag(d), d); e = d["stderr"]
+        ~^^^^^^^^
+KeyError: 'diag'
+
+======================================================================
+ERROR: test_06_stderr_read_error_is_attributed_and_isolated (__main__.D06A_TA1_Drain.test_06_stderr_read_error_is_attributed_and_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1595, in test_06_stderr_read_error_is_attributed_and_isolated
+    base = P.StderrEvidence
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_07_processing_error_switches_to_discard_and_keeps_draining (__main__.D06A_TA1_Drain.test_07_processing_error_switches_to_discard_and_keeps_draining)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1607, in test_07_processing_error_switches_to_discard_and_keeps_draining
+    self._patch_ev(_line=line)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1590, in _patch_ev
+    real = P.StderrEvidence
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_08_selector_error_propagates_unattributed (__main__.D06A_TA1_Drain.test_08_selector_error_propagates_unattributed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1615, in test_08_selector_error_propagates_unattributed
+    seen = {}; real_build = P._build_diag; made = []
+                            ^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute '_build_diag'
+
+======================================================================
+ERROR: test_09_stop_at_checked_before_every_read (__main__.D06A_TA1_Drain.test_09_stop_at_checked_before_every_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1634, in test_09_stop_at_checked_before_every_read
+    E = _ev([b"a" * 4096] * 100, clock=_FakeClock(step=1.0)); E.pump(stop_at=3.5)
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1366, in _ev
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_11_near_deadline_cases_predeclared (__main__.D06A_TA1_Drain.test_11_near_deadline_cases_predeclared)
+Valid stdout, stderr flood, time-advancing reader (cost c per read; W = 16 c = the maximum cumulative work of
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1661, in test_11_near_deadline_cases_predeclared
+    c = 0.002; W = P.DIAG_PUMP_READS * c; rows = []
+                   ^^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'DIAG_PUMP_READS'
+
+======================================================================
+ERROR: test_01_each_template_first_match (__main__.D06A_TA2_Classify.test_01_each_template_first_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1682, in test_01_each_template_first_match
+    for cid, subs in P.DIAG_TABLE:
+                     ^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'DIAG_TABLE'. Did you mean: 'RTA_TABLE'?
+
+======================================================================
+ERROR: test_02_unknown_line_counts_only (__main__.D06A_TA2_Classify.test_02_unknown_line_counts_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1689, in test_02_unknown_line_counts_only
+    E = _drain_all(_ev([b"nothing recognizable here\n"], end="eof")); d = E.as_dict()
+                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1366, in _ev
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_03_secret_shaped_content_never_published (__main__.D06A_TA2_Classify.test_03_secret_shaped_content_never_published)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1694, in test_03_secret_shaped_content_never_published
+    E = _drain_all(_ev([data], end="eof")); blob = json.dumps(_bd(E))
+                   ~~~^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1366, in _ev
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_04_diag_json_contains_only_fixed_tokens (__main__.D06A_TA2_Classify.test_04_diag_json_contains_only_fixed_tokens)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1699, in test_04_diag_json_contains_only_fixed_tokens
+    E = _drain_all(_ev([data], end="eof")); d = _bd(E, main_exited=False); self.assertTrue(P.valid_diag(d))
+                   ~~~^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1366, in _ev
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_05_fragmented_line_across_reads (__main__.D06A_TA2_Classify.test_05_fragmented_line_across_reads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1715, in test_05_fragmented_line_across_reads
+    E = _drain_all(_ev([b"[1:2:1219/0", b"00000.000000:FATAL:a.cc(1)] Check fa", b"iled: x\n"], end="eof"))
+                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1366, in _ev
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_06_long_line_counted_not_classified (__main__.D06A_TA2_Classify.test_06_long_line_counted_not_classified)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1719, in test_06_long_line_counted_not_classified
+    E = _drain_all(_ev([b"z" * 10240 + b"\nshort Fontconfig\n"], end="eof"))
+                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1366, in _ev
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_07_true_eof_unterminated_final_line (__main__.D06A_TA2_Classify.test_07_true_eof_unterminated_final_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1724, in test_07_true_eof_unterminated_final_line
+    E = _drain_all(_ev([b"one\nheadless at the end"], end="eof")); d = _bd(E)
+                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1366, in _ev
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_08_invalid_utf8_and_nuls (__main__.D06A_TA2_Classify.test_08_invalid_utf8_and_nuls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1732, in test_08_invalid_utf8_and_nuls
+    E = _drain_all(_ev([b"\xff\xfe\x00\x00 inotify \x80\x81\n\x00\x00\n"], end="eof"))
+                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1366, in _ev
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_09_processing_cap_accounting (__main__.D06A_TA2_Classify.test_09_processing_cap_accounting)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1736, in test_09_processing_cap_accounting
+    old = P.DIAG_PROCESS_CAP; P.DIAG_PROCESS_CAP = 1001; self.addCleanup(setattr, P, "DIAG_PROCESS_CAP", old)
+          ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'DIAG_PROCESS_CAP'
+
+======================================================================
+ERROR: test_10_level_parsing (__main__.D06A_TA2_Classify.test_10_level_parsing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1745, in test_10_level_parsing
+    E = _drain_all(_ev([b"\n".join(lines) + b"\n"], end="eof"))
+                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1366, in _ev
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_11_counter_saturation (__main__.D06A_TA2_Classify.test_11_counter_saturation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1749, in test_11_counter_saturation
+    self.assertEqual(P._sat(P.DIAG_COUNT_MAX + 5), P.DIAG_COUNT_MAX)
+                     ^^^^^^
+AttributeError: module 'r31_probe' has no attribute '_sat'
+
+======================================================================
+ERROR: test_12_measured_operation_counts (__main__.D06A_TA2_Classify.test_12_measured_operation_counts)
+Measured, not derived from input length: actual _line calls, bytes passed to _line, and substring checks
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1760, in test_12_measured_operation_counts
+    table = tuple((cid, CountTuple(subs)) for cid, subs in P.DIAG_TABLE)
+                                                           ^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'DIAG_TABLE'. Did you mean: 'RTA_TABLE'?
+
+======================================================================
+ERROR: test_13_eof_overlong_discard_and_combined_reasons (__main__.D06A_TA2_Classify.test_13_eof_overlong_discard_and_combined_reasons)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1774, in test_13_eof_overlong_discard_and_combined_reasons
+    E = _drain_all(_ev([b"ok\n" + b"q" * 9000], end="eof"))                 # overlong unterminated at true EOF
+                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1366, in _ev
+    return P.StderrEvidence(7, 0.0, clock, unregister=unreg or (lambda fd: None), reader=_FakeReader(chunks, end))
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_02_schema_rejects_snapshot_keys (__main__.D06A_TA3_Invariants.test_02_schema_rejects_snapshot_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1808, in test_02_schema_rejects_snapshot_keys
+    self.assertTrue(P.valid_diag(_diag_ok()))
+                    ^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'valid_diag'
+
+======================================================================
+ERROR: test_01_main_exits_before_deadline (__main__.D06A_TA4_Signals.test_01_main_exits_before_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1817, in test_01_main_exits_before_deadline
+    r = self.run_fake("sys.stdout.write(HTML); sys.stdout.flush()\n"); g = r["diag"]["sig"]
+                                                                           ~^^^^^^^^
+KeyError: 'diag'
+
+======================================================================
+ERROR: test_02_term_handled (__main__.D06A_TA4_Signals.test_02_term_handled)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1822, in test_02_term_handled
+    r = self.run_fake("time.sleep(30)\n"); g = r["diag"]["sig"]
+                                               ~^^^^^^^^
+KeyError: 'diag'
+
+======================================================================
+ERROR: test_03_term_ignored_then_kill (__main__.D06A_TA4_Signals.test_03_term_ignored_then_kill)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1827, in test_03_term_ignored_then_kill
+    r = self.run_fake("import signal\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\ntime.sleep(30)\n"); g = r["diag"]["sig"]
+                                                                                                             ~^^^^^^^^
+KeyError: 'diag'
+
+======================================================================
+ERROR: test_04_esrch_recorded (__main__.D06A_TA4_Signals.test_04_esrch_recorded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1833, in test_04_esrch_recorded
+    rec = {"t0": 0.0, "term": None, "kill": None}; P._end_session(c.pid, rec)
+                                                   ~~~~~~~~~~~~~~^^^^^^^^^^^^
+TypeError: _end_session() takes 1 positional argument but 2 were given
+
+======================================================================
+ERROR: test_02_valid_diag_is_rebuilt_and_revalidated (__main__.D06A_TA5_Report.test_02_valid_diag_is_rebuilt_and_revalidated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1881, in test_02_valid_diag_is_rebuilt_and_revalidated
+    text, disp = P.emitted_record(json.dumps(r), r)
+                 ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'emitted_record'
+
+======================================================================
+ERROR: test_03_malformed_and_contradictory_withheld (__main__.D06A_TA5_Report.test_03_malformed_and_contradictory_withheld)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1901, in test_03_malformed_and_contradictory_withheld
+    self.assertFalse(P.valid_diag(d))
+                     ^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'valid_diag'
+
+======================================================================
+ERROR: test_06_sanitizer_exception_prints_no_record (__main__.D06A_TA5_Report.test_06_sanitizer_exception_prints_no_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1928, in test_06_sanitizer_exception_prints_no_record
+    real = P._scrub
+           ^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute '_scrub'
+
+======================================================================
+ERROR: test_09_multi_reason_emitted_canonical_and_revalidated (__main__.D06A_TA5_Report.test_09_multi_reason_emitted_canonical_and_revalidated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1973, in test_09_multi_reason_emitted_canonical_and_revalidated
+    for n in range(1, len(P.DIAG_INCOMPLETE) + 1):
+                          ^^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'DIAG_INCOMPLETE'
+
+======================================================================
+ERROR: test_10_browser_pass_parity (__main__.D06A_TA5_Report.test_10_browser_pass_parity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2002, in test_10_browser_pass_parity
+    for d in (_diag_ok(), P.withheld_diag("malformed"), {"junk": 1}, _diag_with(["read", "unread"]), None):
+                          ^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'withheld_diag'
+
+======================================================================
+ERROR: test_11_cross_verdict_core_neutrality (__main__.D06A_TA5_Report.test_11_cross_verdict_core_neutrality)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2016, in test_11_cross_verdict_core_neutrality
+    variants = [None, _diag_ok(), _diag_with(["stopped", "unread"]), P.withheld_diag("malformed"), {"x": 1},
+                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1330, in _diag_with
+    e = d["stderr"]; e["eof"] = eof; e["stop"] = "eof" if eof else "deadline"; e["incomplete"] = P._canon(r)
+                                                                                                 ^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute '_canon'
+
+======================================================================
+ERROR: test_13_total_output_bound (__main__.D06A_TA5_Report.test_13_total_output_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2038, in test_13_total_output_bound
+    d = _diag_ok(); n = len(P.DIAG_IDS)
+                            ^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'DIAG_IDS'. Did you mean: 'RAW_IDS'?
+
+======================================================================
+ERROR: test_14_sanitizer_failure_no_emitted_hash (__main__.D06A_TA5_Report.test_14_sanitizer_failure_no_emitted_hash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2046, in test_14_sanitizer_failure_no_emitted_hash
+    real = P.emitted_record
+           ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'emitted_record'
+
+======================================================================
+ERROR: test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown (__main__.D06A_TA5_Report.test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2081, in test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown
+    real = P._scrub; P._scrub = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("x")); self.addCleanup(setattr, P, "_scrub", real)
+           ^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute '_scrub'
+
+======================================================================
+ERROR: test_01_stderr_finalize_failure (__main__.D06A_TA6_Cleanup.test_01_stderr_finalize_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2115, in test_01_stderr_finalize_failure
+    self.patch(P.StderrEvidence, "finalize", lambda self, why: (_ for _ in ()).throw(RuntimeError("x")))
+               ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_02_stderr_pipe_close_failure (__main__.D06A_TA6_Cleanup.test_02_stderr_pipe_close_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2137, in test_02_stderr_pipe_close_failure
+    self.assertIn("stopped", r["diag"]["stderr"]["incomplete"])
+                             ~^^^^^^^^
+KeyError: 'diag'
+
+======================================================================
+ERROR: test_03_diag_build_failure (__main__.D06A_TA6_Cleanup.test_03_diag_build_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2140, in test_03_diag_build_failure
+    self.patch(P, "_build_diag", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("x")))
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2112, in patch
+    real = getattr(obj, name); setattr(obj, name, fn); self.addCleanup(setattr, obj, name, real)
+AttributeError: module 'r31_probe' has no attribute '_build_diag'
+
+======================================================================
+ERROR: test_04_signal_record_failure_is_explicit (__main__.D06A_TA6_Cleanup.test_04_signal_record_failure_is_explicit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2144, in test_04_signal_record_failure_is_explicit
+    self.patch(P, "_sig_note", lambda *a: (_ for _ in ()).throw(RuntimeError("x")))
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2112, in patch
+    real = getattr(obj, name); setattr(obj, name, fn); self.addCleanup(setattr, obj, name, real)
+AttributeError: module 'r31_probe' has no attribute '_sig_note'
+
+======================================================================
+ERROR: test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) (mode='fileno')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2169, in test_05_stderr_setup_failures_contained
+    saved = (P.subprocess, P.selectors, P.StderrEvidence)
+                                        ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) (mode='set_blocking')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2169, in test_05_stderr_setup_failures_contained
+    saved = (P.subprocess, P.selectors, P.StderrEvidence)
+                                        ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) (mode='register')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2169, in test_05_stderr_setup_failures_contained
+    saved = (P.subprocess, P.selectors, P.StderrEvidence)
+                                        ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+ERROR: test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) (mode='constructor')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2169, in test_05_stderr_setup_failures_contained
+    saved = (P.subprocess, P.selectors, P.StderrEvidence)
+                                        ^^^^^^^^^^^^^^^^
+AttributeError: module 'r31_probe' has no attribute 'StderrEvidence'
+
+======================================================================
+FAIL: test_01_no_diag_emitted_equals_raw (__main__.D06A_TA5_Report.test_01_no_diag_emitted_equals_raw)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1876, in test_01_no_diag_emitted_equals_raw
+    self.assertIn("R31-RECORD-SHA256 %s" % h, out); self.assertIn("R31-EMITTED-RECORD-SHA256 %s" % h, out)
+                                                    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'R31-EMITTED-RECORD-SHA256 26d6ac8d71e6460bfd9ecd6ac083cf27569407ff271bc91ab929ef6dd9278ebf' not found in 'R31-RECORD-SHA256 26d6ac8d71e6460bfd9ecd6ac083cf27569407ff271bc91ab929ef6dd9278ebf\n----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----\n{"check_lo_only":{"phase":"before","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)","PASS",{}]]},"check_qa0":{"phase":"after","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["I11 local control: closed port on 192.0.2.1 is ECONNREFUSED","PASS",{}],["browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)","PASS",{}]]},"dummy":{"created":true,"ipv6_disabled":true},"initial":[["I0 initial links exactly lo, up","PASS",{}],["I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo","PASS",{}],["I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route","PASS",{}],["I0 initial nexthop objects: none (or unsupported)","PASS",{}]],"kernel":"k","pid_ns":"pid:[4026532000]","provisional":[["I10 links exactly lo and dummy qa0, both up","PASS",{}],["I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0","PASS",{}],["I10 no IPv6 address on qa0 (disable_ipv6 read back 1)","PASS",{}],["I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface","PASS",{}],["I10r exactly one route via qa0: local 192.0.2.1/32 in table 255","PASS",{}],["I10r nexthop objects: none (or unsupported)","PASS",{}]],"snapshot_lo_only":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"snapshot_qa0":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"trusted_userns":"4:1"}\n----- END R31 RECORD -----\nR31 kernel: "k"\nR31 dummy: {"created": true, "ipv6_disabled": true}\nR31 PASS I0 initial links exactly lo, up\nR31 PASS I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo\nR31 PASS I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route\nR31 PASS I0 initial nexthop objects: none (or unsupported)\nR31 PASS I10 links exactly lo and dummy qa0, both up\nR31 PASS I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0\nR31 PASS I10 no IPv6 address on qa0 (disable_ipv6 read back 1)\nR31 PASS I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface\nR31 PASS I10r exactly one route via qa0: local 192.0.2.1/32 in table 255\nR31 PASS I10r nexthop objects: none (or unsupported)\nR31 PASS [check_lo_only] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_lo_only] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_lo_only] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_lo_only] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_lo_only] I11 route lookup: no route to any non-local destination\nR31 PASS [check_lo_only] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_lo_only] browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)\nR31 PASS [check_qa0] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_qa0] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_qa0] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_qa0] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_qa0] I11 route lookup: no route to any non-local destination\nR31 PASS [check_qa0] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_qa0] I11 local control: closed port on 192.0.2.1 is ECONNREFUSED\nR31 PASS [check_qa0] browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)\nR31 PASS outer: probe PID namespace "pid:[4026532000]" torn down (0 processes left)\nR31 PROBE OK\n'
+
+======================================================================
+FAIL: test_04_malicious_diag_secrets_never_printed (__main__.D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1915, in test_04_malicious_diag_secrets_never_printed
+    for s in SECRETS: self.assertNotIn(s, out)
+                      ~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: 'ghp_SECRETTOKEN1234567890' unexpectedly found in 'R31-RECORD-SHA256 f1b312cd6dcc4d5fc5a5ed25fefab9a3b3961cfff94c6942c7be9b3fccc0a25f\n----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----\n{"check_lo_only":{"phase":"before","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)","PASS",{"diag":{"Alice Example":["bob@example.com","https://evil.example/x","4111111111111111","AKIA_CANARY_XYZ"],"sig":{"kill":{"attempted_s":2.5,"errno":"ESRCH"},"rc":0,"rc_seen_by":"loop_poll","recorded":true,"term":{"attempted_s":2.0,"errno":"ESRCH"}},"stderr":{"bytes":120,"complete":true,"eof":true,"err":"ghp_SECRETTOKEN1234567890","ids":{"S01":{"count":2,"first_s":0.5,"last_s":1.25},"foo/bar.txt":{"count":1,"first_s":0.0,"last_s":0.0}},"incomplete":[],"levels":{"ERROR":1,"FATAL":0,"INFO":0,"VERBOSE":0,"WARNING":1,"ab12":1,"none":1},"lines":3,"long_lines":0,"stop":"eof","stop_s":2.0,"unknown_bytes":40,"unknown_lines":1,"unprocessed_bytes":0,"unterminated":0},"v":1}}]]},"check_qa0":{"phase":"after","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["I11 local control: closed port on 192.0.2.1 is ECONNREFUSED","PASS",{}],["browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)","PASS",{"diag":{"msg":"ghp_SECRETTOKEN1234567890 ab12 foo/bar.txt Alice Example bob@example.com https://evil.example/x 4111111111111111 AKIA_CANARY_XYZ"}}]]},"dummy":{"created":true,"ipv6_disabled":true},"initial":[["I0 initial links exactly lo, up","PASS",{}],["I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo","PASS",{}],["I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route","PASS",{}],["I0 initial nexthop objects: none (or unsupported)","PASS",{}]],"kernel":"k","pid_ns":"pid:[4026532000]","provisional":[["I10 links exactly lo and dummy qa0, both up","PASS",{}],["I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0","PASS",{}],["I10 no IPv6 address on qa0 (disable_ipv6 read back 1)","PASS",{}],["I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface","PASS",{}],["I10r exactly one route via qa0: local 192.0.2.1/32 in table 255","PASS",{}],["I10r nexthop objects: none (or unsupported)","PASS",{}]],"snapshot_lo_only":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"snapshot_qa0":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"trusted_userns":"4:1"}\n----- END R31 RECORD -----\nR31 kernel: "k"\nR31 dummy: {"created": true, "ipv6_disabled": true}\nR31 PASS I0 initial links exactly lo, up\nR31 PASS I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo\nR31 PASS I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route\nR31 PASS I0 initial nexthop objects: none (or unsupported)\nR31 PASS I10 links exactly lo and dummy qa0, both up\nR31 PASS I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0\nR31 PASS I10 no IPv6 address on qa0 (disable_ipv6 read back 1)\nR31 PASS I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface\nR31 PASS I10r exactly one route via qa0: local 192.0.2.1/32 in table 255\nR31 PASS I10r nexthop objects: none (or unsupported)\nR31 PASS [check_lo_only] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_lo_only] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_lo_only] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_lo_only] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_lo_only] I11 route lookup: no route to any non-local destination\nR31 PASS [check_lo_only] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_lo_only] browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)\nR31 PASS [check_qa0] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_qa0] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_qa0] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_qa0] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_qa0] I11 route lookup: no route to any non-local destination\nR31 PASS [check_qa0] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_qa0] I11 local control: closed port on 192.0.2.1 is ECONNREFUSED\nR31 PASS [check_qa0] browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)\nR31 PASS outer: probe PID namespace "pid:[4026532000]" torn down (0 processes left)\nR31 PROBE OK\n'
+
+======================================================================
+FAIL: test_05_unexpected_location_in_display_fields (__main__.D06A_TA5_Report.test_05_unexpected_location_in_display_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1923, in test_05_unexpected_location_in_display_fields
+    for s in (SECRETS[0], SECRETS[4], SECRETS[5], SECRETS[6]): self.assertNotIn(s, out)
+                                                               ~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: 'ghp_SECRETTOKEN1234567890' unexpectedly found in 'R31-RECORD-SHA256 870c2d05b0faaa0074a756d395424525cdd616a9488e66acc86ce6bea3096be4\n----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----\n{"check_lo_only":{"phase":"before","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)","PASS",{}]]},"check_qa0":{"phase":"after","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["I11 local control: closed port on 192.0.2.1 is ECONNREFUSED","PASS",{}],["browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)","PASS",{}]]},"diag":"https://evil.example/x","dummy":{"created":true,"diag":"bob@example.com","ipv6_disabled":true},"initial":[["I0 initial links exactly lo, up","PASS",{"diag":"4111111111111111"}],["I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo","PASS",{}],["I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route","PASS",{}],["I0 initial nexthop objects: none (or unsupported)","PASS",{}]],"kernel":{"diag":{"x":"ghp_SECRETTOKEN1234567890"}},"pid_ns":"pid:[4026532000]","provisional":[["I10 links exactly lo and dummy qa0, both up","PASS",{}],["I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0","PASS",{}],["I10 no IPv6 address on qa0 (disable_ipv6 read back 1)","PASS",{}],["I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface","PASS",{}],["I10r exactly one route via qa0: local 192.0.2.1/32 in table 255","PASS",{}],["I10r nexthop objects: none (or unsupported)","PASS",{}]],"snapshot_lo_only":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"snapshot_qa0":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"trusted_userns":"4:1"}\n----- END R31 RECORD -----\nR31 kernel: {"diag": {"x": "ghp_SECRETTOKEN1234567890"}}\nR31 dummy: {"created": true, "diag": "bob@example.com", "ipv6_disabled": true}\nR31 PASS I0 initial links exactly lo, up\nR31 PASS I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo\nR31 PASS I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route\nR31 PASS I0 initial nexthop objects: none (or unsupported)\nR31 PASS I10 links exactly lo and dummy qa0, both up\nR31 PASS I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0\nR31 PASS I10 no IPv6 address on qa0 (disable_ipv6 read back 1)\nR31 PASS I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface\nR31 PASS I10r exactly one route via qa0: local 192.0.2.1/32 in table 255\nR31 PASS I10r nexthop objects: none (or unsupported)\nR31 PASS [check_lo_only] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_lo_only] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_lo_only] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_lo_only] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_lo_only] I11 route lookup: no route to any non-local destination\nR31 PASS [check_lo_only] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_lo_only] browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)\nR31 PASS [check_qa0] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_qa0] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_qa0] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_qa0] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_qa0] I11 route lookup: no route to any non-local destination\nR31 PASS [check_qa0] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_qa0] I11 local control: closed port on 192.0.2.1 is ECONNREFUSED\nR31 PASS [check_qa0] browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)\nR31 PASS outer: probe PID namespace "pid:[4026532000]" torn down (0 processes left)\nR31 note: inner exit 0 differs from the record\'s verdict 2; the stricter applies\nR31 PROBE NOT VERIFIED (no-go)\n'
+
+======================================================================
+FAIL: test_07_core_malformed_still_fails_closed (__main__.D06A_TA5_Report.test_07_core_malformed_still_fails_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1940, in test_07_core_malformed_still_fails_closed
+    self.assertNotIn(SECRETS[0], out); self.assertEqual(P.verdict_of(r), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'ghp_SECRETTOKEN1234567890' unexpectedly found in 'R31-RECORD-SHA256 01fe916e79917d73972f72c34987a9a4c62e01708a62a49d361e154786f7a189\n----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----\n{"check_lo_only":{"phase":"before","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)","PASS",{"diag":{"leak":"ghp_SECRETTOKEN1234567890"}}]]},"check_qa0":{"phase":"after","results":"CANARY_CORE"},"dummy":{"created":true,"ipv6_disabled":true},"initial":[["I0 initial links exactly lo, up","PASS",{}],["I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo","PASS",{}],["I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route","PASS",{}],["I0 initial nexthop objects: none (or unsupported)","PASS",{}]],"kernel":"k","pid_ns":"pid:[4026532000]","provisional":[["I10 links exactly lo and dummy qa0, both up","PASS",{}],["I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0","PASS",{}],["I10 no IPv6 address on qa0 (disable_ipv6 read back 1)","PASS",{}],["I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface","PASS",{}],["I10r exactly one route via qa0: local 192.0.2.1/32 in table 255","PASS",{}],["I10r nexthop objects: none (or unsupported)","PASS",{}]],"snapshot_lo_only":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"snapshot_qa0":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"trusted_userns":"4:1"}\n----- END R31 RECORD -----\nR31 kernel: "k"\nR31 dummy: {"created": true, "ipv6_disabled": true}\nR31 PASS I0 initial links exactly lo, up\nR31 PASS I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo\nR31 PASS I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route\nR31 PASS I0 initial nexthop objects: none (or unsupported)\nR31 PASS I10 links exactly lo and dummy qa0, both up\nR31 PASS I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0\nR31 PASS I10 no IPv6 address on qa0 (disable_ipv6 read back 1)\nR31 PASS I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface\nR31 PASS I10r exactly one route via qa0: local 192.0.2.1/32 in table 255\nR31 PASS I10r nexthop objects: none (or unsupported)\nR31 PASS [check_lo_only] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_lo_only] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_lo_only] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_lo_only] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_lo_only] I11 route lookup: no route to any non-local destination\nR31 PASS [check_lo_only] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_lo_only] browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)\nR31 UNVERIFIED section check_qa0 is malformed; not reported\nR31 PASS outer: probe PID namespace "pid:[4026532000]" torn down (0 processes left)\nR31 note: inner exit 0 differs from the record\'s verdict 2; the stricter applies\nR31 PROBE NOT VERIFIED (no-go)\n'
+
+======================================================================
+FAIL: test_08_unparseable_variants_withhold_all_output (__main__.D06A_TA5_Report.test_08_unparseable_variants_withhold_all_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 1966, in test_08_unparseable_variants_withhold_all_output
+    self.assertEqual(rc, 2, v[:40]); self.assertNotIn("CANARY", out, v[:40])
+                                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'CANARY' unexpectedly found in 'Chromium binary sha256 (recorded; the pinned download was verified by fetch_binaries): 0000000000000000000000000000000000000000000000000000000000000000\nR31 PROBE NOT VERIFIED: malformed R31-RECORD line (inner rc=1)\nR31-RECORD {"di\\u0061g":"CANARY_ESC"}garbage CANARY_ESC2\n\n' : b'R31-RECORD {"di\\u0061g":"CANARY_ESC"}gar'
+
+======================================================================
+FAIL: test_12_emitted_hash_matches_printed_text (__main__.D06A_TA5_Report.test_12_emitted_hash_matches_printed_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2035, in test_12_emitted_hash_matches_printed_text
+    self.assertIn("R31-EMITTED-RECORD-SHA256 %s" % hashlib.sha256(txt.encode()).hexdigest(), out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'R31-EMITTED-RECORD-SHA256 26d6ac8d71e6460bfd9ecd6ac083cf27569407ff271bc91ab929ef6dd9278ebf' not found in 'R31-RECORD-SHA256 26d6ac8d71e6460bfd9ecd6ac083cf27569407ff271bc91ab929ef6dd9278ebf\n----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----\n{"check_lo_only":{"phase":"before","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)","PASS",{}]]},"check_qa0":{"phase":"after","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["I11 local control: closed port on 192.0.2.1 is ECONNREFUSED","PASS",{}],["browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)","PASS",{}]]},"dummy":{"created":true,"ipv6_disabled":true},"initial":[["I0 initial links exactly lo, up","PASS",{}],["I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo","PASS",{}],["I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route","PASS",{}],["I0 initial nexthop objects: none (or unsupported)","PASS",{}]],"kernel":"k","pid_ns":"pid:[4026532000]","provisional":[["I10 links exactly lo and dummy qa0, both up","PASS",{}],["I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0","PASS",{}],["I10 no IPv6 address on qa0 (disable_ipv6 read back 1)","PASS",{}],["I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface","PASS",{}],["I10r exactly one route via qa0: local 192.0.2.1/32 in table 255","PASS",{}],["I10r nexthop objects: none (or unsupported)","PASS",{}]],"snapshot_lo_only":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"snapshot_qa0":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"trusted_userns":"4:1"}\n----- END R31 RECORD -----\nR31 kernel: "k"\nR31 dummy: {"created": true, "ipv6_disabled": true}\nR31 PASS I0 initial links exactly lo, up\nR31 PASS I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo\nR31 PASS I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route\nR31 PASS I0 initial nexthop objects: none (or unsupported)\nR31 PASS I10 links exactly lo and dummy qa0, both up\nR31 PASS I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0\nR31 PASS I10 no IPv6 address on qa0 (disable_ipv6 read back 1)\nR31 PASS I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface\nR31 PASS I10r exactly one route via qa0: local 192.0.2.1/32 in table 255\nR31 PASS I10r nexthop objects: none (or unsupported)\nR31 PASS [check_lo_only] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_lo_only] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_lo_only] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_lo_only] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_lo_only] I11 route lookup: no route to any non-local destination\nR31 PASS [check_lo_only] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_lo_only] browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)\nR31 PASS [check_qa0] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_qa0] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_qa0] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_qa0] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_qa0] I11 route lookup: no route to any non-local destination\nR31 PASS [check_qa0] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_qa0] I11 local control: closed port on 192.0.2.1 is ECONNREFUSED\nR31 PASS [check_qa0] browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)\nR31 PASS outer: probe PID namespace "pid:[4026532000]" torn down (0 processes left)\nR31 PROBE OK\n'
+
+======================================================================
+FAIL: test_16_print_arguments_are_safe (__main__.D06A_TA5_Report.test_16_print_arguments_are_safe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2068, in test_16_print_arguments_are_safe
+    self.assertEqual(names & forbidden, set(), (fn.__name__, ast.unparse(node)))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'raw' : ('report', 'print(raw)')
+
+======================================================================
+FAIL: test_18_nested_pid_ns_and_display_canaries (__main__.D06A_TA5_Report.test_18_nested_pid_ns_and_display_canaries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2096, in test_18_nested_pid_ns_and_display_canaries
+    for s in SECRETS[:3]: self.assertNotIn(s, out)
+                          ~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: 'ghp_SECRETTOKEN1234567890' unexpectedly found in 'R31-RECORD-SHA256 4ae1ac5910dbfd1f47c672f301c583b36ccb0e3b638c1a16242dbec1baf62b55\n----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----\n{"check_lo_only":{"phase":"before","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)","PASS",{}]]},"check_qa0":{"phase":"after","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["I11 local control: closed port on 192.0.2.1 is ECONNREFUSED","PASS",{}],["browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)","PASS",{}]]},"dummy":{"created":true,"ipv6_disabled":true},"initial":[["I0 initial links exactly lo, up","PASS",{}],["I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo","PASS",{}],["I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route","PASS",{}],["I0 initial nexthop objects: none (or unsupported)","PASS",{}]],"kernel":"k","pid_ns":{"diag":"ghp_SECRETTOKEN1234567890"},"provisional":[["I10 links exactly lo and dummy qa0, both up","PASS",{}],["I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0","PASS",{}],["I10 no IPv6 address on qa0 (disable_ipv6 read back 1)","PASS",{}],["I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface","PASS",{}],["I10r exactly one route via qa0: local 192.0.2.1/32 in table 255","PASS",{}],["I10r nexthop objects: none (or unsupported)","PASS",{}]],"snapshot_lo_only":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"snapshot_qa0":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"trusted_userns":"4:1"}\n----- END R31 RECORD -----\nR31 kernel: "k"\nR31 dummy: {"created": true, "ipv6_disabled": true}\nR31 PASS I0 initial links exactly lo, up\nR31 PASS I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo\nR31 PASS I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route\nR31 PASS I0 initial nexthop objects: none (or unsupported)\nR31 PASS I10 links exactly lo and dummy qa0, both up\nR31 PASS I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0\nR31 PASS I10 no IPv6 address on qa0 (disable_ipv6 read back 1)\nR31 PASS I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface\nR31 PASS I10r exactly one route via qa0: local 192.0.2.1/32 in table 255\nR31 PASS I10r nexthop objects: none (or unsupported)\nR31 PASS [check_lo_only] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_lo_only] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_lo_only] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_lo_only] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_lo_only] I11 route lookup: no route to any non-local destination\nR31 PASS [check_lo_only] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_lo_only] browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)\nR31 PASS [check_qa0] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_qa0] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_qa0] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_qa0] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_qa0] I11 route lookup: no route to any non-local destination\nR31 PASS [check_qa0] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_qa0] I11 local control: closed port on 192.0.2.1 is ECONNREFUSED\nR31 PASS [check_qa0] browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)\nR31 UNVERIFIED outer: probe PID namespace {"diag": "ghp_SECRETTOKEN1234567890"} torn down (None processes left)\nR31 PROBE NOT VERIFIED (no-go)\n'
+
+======================================================================
+FAIL: test_06_diag_build_inside_cleanup_measurement (__main__.D06A_TA6_Cleanup.test_06_diag_build_inside_cleanup_measurement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-ye214t2k/test_r31.py", line 2213, in test_06_diag_build_inside_cleanup_measurement
+    self.assertGreaterEqual(r["cleanup_seconds"], 1.0); self.assertEqual(r["cleanup_errors"], [])
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0.0 not greater than or equal to 1.0
+
+----------------------------------------------------------------------
+Ran 57 tests in 24.861s
+
+FAILED (failures=9, errors=46)

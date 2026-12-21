@@ -1,0 +1,21 @@
+..........F..............................................
+======================================================================
+FAIL: test_10_generated_schedules_stress_and_reference (__main__.D06A_TA1_Drain.test_10_generated_schedules_stress_and_reference)
+200 DISTINCT generated schedules. (a) candidate stress: identical outcome tuples with stderr silent vs flooded;
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-0CNk/test_r31.py", line 1651, in test_10_generated_schedules_stress_and_reference
+    self.assertEqual(diffs, []); self.assertEqual(refd, [])
+                                 ~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: Lists differ: [((0.05, 'ok', 'never', 'none'), ('parsed'[4171 chars]se))] != []
+
+First list contains 44 additional elements.
+First extra element 0:
+((0.05, 'ok', 'never', 'none'), ('parsed', True, True, True), ('no_eof', None, True, False))
+
+Diff is 4707 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 57 tests in 28.032s
+
+FAILED (failures=1)

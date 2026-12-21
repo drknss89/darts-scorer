@@ -1,0 +1,15 @@
+test_03_malformed_and_contradictory_withheld (__main__.D06A_TA5_Report.test_03_malformed_and_contradictory_withheld) ... FAIL
+
+======================================================================
+FAIL: test_03_malformed_and_contradictory_withheld (__main__.D06A_TA5_Report.test_03_malformed_and_contradictory_withheld)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-n9uy_uha/test_r31.py", line 1906, in test_03_malformed_and_contradictory_withheld
+    self.assertFalse(P.valid_diag(_diag_ok()))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)

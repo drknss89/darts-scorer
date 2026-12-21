@@ -1,0 +1,14 @@
+..........E..............................................
+======================================================================
+ERROR: test_10_generated_schedules_stress_and_reference (__main__.D06A_TA1_Drain.test_10_generated_schedules_stress_and_reference)
+200 DISTINCT generated schedules. (a) candidate stress: identical outcome tuples with stderr silent vs flooded;
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-z5mr/test_r31.py", line 1643, in test_10_generated_schedules_stress_and_reference
+    bases = sorted({s[:3] for s in sch}); diffs, refd, outs = [], [], set()
+TypeError: '<' not supported between instances of 'NoneType' and 'float'
+
+----------------------------------------------------------------------
+Ran 57 tests in 25.514s
+
+FAILED (errors=1)

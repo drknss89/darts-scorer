@@ -1,0 +1,136 @@
+.....FFE.....F..FF.....F......F......F...F...E...
+======================================================================
+ERROR: test_08_selector_error_propagates_unattributed (__main__.D06A_TA1_Drain.test_08_selector_error_propagates_unattributed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1442, in test_08_selector_error_propagates_unattributed
+    self.assertEqual((seen["inc"], seen["err"]), (["stopped"], None))           # not attributed to stderr
+                      ~~~~^^^^^^^
+KeyError: 'inc'
+
+======================================================================
+ERROR: test_01_stderr_finalize_failure (__main__.D06A_TA6_Cleanup.test_01_stderr_finalize_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1921, in test_01_stderr_finalize_failure
+    self.assertIn("stopped", r["diag"]["stderr"]["incomplete"])
+                             ~~~~~~~~~^^^^^^^^^^
+KeyError: 'stderr'
+
+======================================================================
+FAIL: test_06_stderr_read_error_is_attributed_and_isolated (__main__.D06A_TA1_Drain.test_06_stderr_read_error_is_attributed_and_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1410, in test_06_stderr_read_error_is_attributed_and_isolated
+    e = r["diag"]["stderr"]; self.assertEqual((e["err"], e["incomplete"], e["complete"]), ("read", ["read"], False))
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('read', ['read', 'unread'], False) != ('read', ['read'], False)
+
+First differing element 1:
+['read', 'unread']
+['read']
+
+- ('read', ['read', 'unread'], False)
+?                 ----------
+
++ ('read', ['read'], False)
+
+======================================================================
+FAIL: test_07_processing_error_switches_to_discard_and_keeps_draining (__main__.D06A_TA1_Drain.test_07_processing_error_switches_to_discard_and_keeps_draining)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1418, in test_07_processing_error_switches_to_discard_and_keeps_draining
+    e = r["diag"]["stderr"]; self.assertEqual((e["err"], e["incomplete"]), ("process", ["process"]))
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('process', ['process', 'unread']) != ('process', ['process'])
+
+First differing element 1:
+['process', 'unread']
+['process']
+
+- ('process', ['process', 'unread'])
+?                       ----------
+
++ ('process', ['process'])
+
+======================================================================
+FAIL: test_04_diag_json_contains_only_fixed_tokens (__main__.D06A_TA2_Classify.test_04_diag_json_contains_only_fixed_tokens)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1605, in test_04_diag_json_contains_only_fixed_tokens
+    self.assertEqual(strings - allowed, set())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'reason'
+'status'
+'withheld'
+'malformed'
+
+======================================================================
+FAIL: test_07_unterminated_final_line (__main__.D06A_TA2_Classify.test_07_unterminated_final_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1618, in test_07_unterminated_final_line
+    self.assertEqual((E.lines, E.unterminated, list(E.ids)), (2, 1, ["S16"]))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, 0, []) != (2, 1, ['S16'])
+
+First differing element 0:
+1
+2
+
+- (1, 0, [])
++ (2, 1, ['S16'])
+
+======================================================================
+FAIL: test_08_invalid_utf8_and_nuls (__main__.D06A_TA2_Classify.test_08_invalid_utf8_and_nuls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1622, in test_08_invalid_utf8_and_nuls
+    self.assertEqual((E.lines, list(E.ids), E.unknown_lines), (2, ["S14"], 1)); self.assertTrue(P.valid_diag(
+                                                                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+        P._build_diag(E, {"t0": 0.0, "term": None, "kill": None}, {"main_exited": True}, None)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_02_schema_rejects_snapshot_keys (__main__.D06A_TA3_Invariants.test_02_schema_rejects_snapshot_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1680, in test_02_schema_rejects_snapshot_keys
+    self.assertTrue(P.valid_diag(_diag_ok()))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_02_valid_diag_is_rebuilt (__main__.D06A_TA5_Report.test_02_valid_diag_is_rebuilt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1750, in test_02_valid_diag_is_rebuilt
+    self.assertIsNot(got, d); self.assertEqual(got, d); self.assertIsNot(got["stderr"], d["stderr"])
+                              ~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: {'v': 1, 'status': 'withheld', 'reason': 'malformed'} != {'v': 1, 'stderr': {'lines': 3, 'bytes': 120, 'unknow[476 chars]ll'}}
+Diff is 953 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_09_incomplete_reasons_line (__main__.D06A_TA5_Report.test_09_incomplete_reasons_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1834, in test_09_incomplete_reasons_line
+    self.assertIn("R31 DIAG INCOMPLETE before (read,process)", out); self.assertEqual(rc, 0)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'R31 DIAG INCOMPLETE before (read,process)' not found in 'R31-RECORD-SHA256 5f32db351acb66d03ef342e57ab66bcd50dc17f82f99a6a35b9e103a2dbca616\nR31-EMITTED-RECORD-SHA256 144c86464953abade889f336674e18bf97ef05e5d8ae9a9f9fc84b7fb7cfdd90\n----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----\n{"check_lo_only":{"phase":"before","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)","PASS",{"diag":{"reason":"malformed","status":"withheld","v":1}}]]},"check_qa0":{"phase":"after","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["I11 local control: closed port on 192.0.2.1 is ECONNREFUSED","PASS",{}],["browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)","PASS",{"diag":{"reason":"malformed","status":"withheld","v":1}}]]},"dummy":{"created":true,"ipv6_disabled":true},"initial":[["I0 initial links exactly lo, up","PASS",{}],["I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo","PASS",{}],["I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route","PASS",{}],["I0 initial nexthop objects: none (or unsupported)","PASS",{}]],"kernel":"k","pid_ns":"pid:[4026532000]","provisional":[["I10 links exactly lo and dummy qa0, both up","PASS",{}],["I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0","PASS",{}],["I10 no IPv6 address on qa0 (disable_ipv6 read back 1)","PASS",{}],["I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface","PASS",{}],["I10r exactly one route via qa0: local 192.0.2.1/32 in table 255","PASS",{}],["I10r nexthop objects: none (or unsupported)","PASS",{}]],"snapshot_lo_only":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"snapshot_qa0":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"trusted_userns":"4:1"}\n----- END R31 RECORD -----\nR31 kernel: "k"\nR31 dummy: {"created": true, "ipv6_disabled": true}\nR31 PASS I0 initial links exactly lo, up\nR31 PASS I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo\nR31 PASS I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route\nR31 PASS I0 initial nexthop objects: none (or unsupported)\nR31 PASS I10 links exactly lo and dummy qa0, both up\nR31 PASS I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0\nR31 PASS I10 no IPv6 address on qa0 (disable_ipv6 read back 1)\nR31 PASS I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface\nR31 PASS I10r exactly one route via qa0: local 192.0.2.1/32 in table 255\nR31 PASS I10r nexthop objects: none (or unsupported)\nR31 PASS [check_lo_only] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_lo_only] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_lo_only] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_lo_only] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_lo_only] I11 route lookup: no route to any non-local destination\nR31 PASS [check_lo_only] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_lo_only] browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)\nR31 DIAG NOT VERIFIED before (malformed)\nR31 PASS [check_qa0] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_qa0] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_qa0] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_qa0] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_qa0] I11 route lookup: no route to any non-local destination\nR31 PASS [check_qa0] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_qa0] I11 local control: closed port on 192.0.2.1 is ECONNREFUSED\nR31 PASS [check_qa0] browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)\nR31 DIAG NOT VERIFIED after (malformed)\nR31 PASS outer: probe PID namespace "pid:[4026532000]" torn down (0 processes left)\nR31 PROBE OK\n'
+
+======================================================================
+FAIL: test_13_total_output_bound (__main__.D06A_TA5_Report.test_13_total_output_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-t-woBI/test_r31.py", line 1864, in test_13_total_output_bound
+    self.assertTrue(P.valid_diag(d))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 49 tests in 27.452s
+
+FAILED (failures=9, errors=2)

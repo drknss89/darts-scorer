@@ -1,0 +1,24 @@
+test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+Rev3.2: replaces the Rev3.1 assertion stop == main_exit, which raced (2/20 baseline runs saw eof first). ... FAIL
+
+======================================================================
+FAIL: test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+Rev3.2: replaces the Rev3.1 assertion stop == main_exit, which raced (2/20 baseline runs saw eof first).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-39ziw64a/test_r31.py", line 1548, in test_01_flood_with_correct_stdout_still_passes
+    self.assertEqual((r["outcome"], r["value"], r["exit"], r["main_exited"], r["eof"]), ("parsed", True, 0, True, True))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('timeout', None, -15, False, False) != ('parsed', True, 0, True, True)
+
+First differing element 0:
+'timeout'
+'parsed'
+
+- ('timeout', None, -15, False, False)
++ ('parsed', True, 0, True, True)
+
+----------------------------------------------------------------------
+Ran 1 test in 6.008s
+
+FAILED (failures=1)

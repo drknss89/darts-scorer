@@ -1,0 +1,17 @@
+preflight 2026-12-21T11:10:19-05:00
+HEAD dcd6ecef2f632d1c6824946d29ef5fd88dc270e8 parent e2200468ec4656d2204aa552bbac618ab295c952 tree 5cbca1371a377354d1290984ffe79529c77e1c29
+100644 blob 13a446352f9b095ab46ec42b4d0d39224e7a558f .github/workflows/qa-r31-probe.yml
+100644 blob fc26609650309f8c14b0dba61cb61ade04a17a41 acceptance/r31_fetch.py
+100644 blob 0d485b0d88bbed169dd983b80d26fe54d7ff4f8f acceptance/r31_netlink.py
+100644 blob a321483ff011218f0e9e8d51538b49d103bb91eb acceptance/r31_probe.py
+100644 blob 4125efea49431a326ca6d27ddf2f2c2fc239e09b acceptance/test_r31.py
+ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64  acceptance/r31_fetch.py
+5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef  acceptance/r31_netlink.py
+5b4c0fca2a355c7731ac25538fe68b3c50d0910616fb8c520a78098984fbb282  acceptance/r31_probe.py
+4a9a49d3545335ab6486dc768d1123ce2dbd5df4f5d98eec80ab35d4d65e98b7  acceptance/test_r31.py
+1d81d322a53f0bbe407220465396bc3b1aa02d82e336d3237779734f5e728424  .github/workflows/qa-r31-probe.yml
+status_lines 0
+21:    branches: [qa/acceptance/r31-probe]
+22-
+python Python 3.13.18
+Linux 6.18.44-fc-v3140

@@ -1,0 +1,129 @@
+{
+ "written_before_execution": "2026-12-21 (EST), v2: written after controls run 1 (preserved in controls-run1/) and the TA5.10 fix, before controls run 2",
+ "candidate_files": {
+  "r31_probe.py": "6c997492c3147acdbf2c5058b79b6a8cd2d63216398b4e105db131efeee956ed",
+  "test_r31.py": "0991d3b81a09b3654db6d5ede47318c8f250713cf7141d35646d50487c4bc10a"
+ },
+ "baseline_rev6i_probe_e55c144e": {
+  "PASS (preservation)": [
+   "TA1.10",
+   "TA1.12",
+   "TA3.01",
+   "TA4.05",
+   "TA5.15"
+  ],
+  "FAIL (targeted correction absent: raw printing, no emitted hash, no build-in-cleanup)": [
+   "TA5.01",
+   "TA5.04",
+   "TA5.05",
+   "TA5.07",
+   "TA5.08",
+   "TA5.12",
+   "TA5.16",
+   "TA5.18",
+   "TA6.06"
+  ],
+  "ERROR (missing interface: StderrEvidence/diag/valid_diag/_scrub/_canon/_sig_note/2-arg _end_session)": "all other 42",
+  "v2_changes_from_v1": "TA1.11 PASS -> ERROR (run 1 showed it reads Rev3.2-only DIAG_PUMP_READS: missing interface; v1 prediction error)"
+ },
+ "baseline_rev31_probe_5b4c0fca": {
+  "PASS (preservation)": [
+   "TA1.04",
+   "TA1.09",
+   "TA1.10",
+   "TA2.01",
+   "TA2.02",
+   "TA2.03",
+   "TA2.04",
+   "TA2.05",
+   "TA2.06",
+   "TA2.08",
+   "TA2.09",
+   "TA2.10",
+   "TA2.11",
+   "TA2.12",
+   "TA3.01",
+   "TA4.02",
+   "TA4.03",
+   "TA4.04",
+   "TA4.05",
+   "TA5.01",
+   "TA5.04",
+   "TA5.05",
+   "TA5.06",
+   "TA5.07",
+   "TA5.08",
+   "TA5.12",
+   "TA5.14",
+   "TA5.15",
+   "TA5.16",
+   "TA5.18",
+   "TA6.01",
+   "TA6.02",
+   "TA6.03",
+   "TA1.11"
+  ],
+  "FAIL (targeted correction: unread/EOF flush/canonical/recorded schema/unavailable/stale wait/build-in-cleanup)": [
+   "TA1.01*",
+   "TA1.02",
+   "TA1.03",
+   "TA1.03b",
+   "TA1.05*",
+   "TA1.06",
+   "TA1.07*",
+   "TA1.12",
+   "TA2.07",
+   "TA2.13",
+   "TA3.02",
+   "TA5.02",
+   "TA5.13",
+   "TA5.17",
+   "TA6.06",
+   "TA5.03"
+  ],
+  "ERROR (missing interface: _canon/_reasons/recorded/setup containment)": [
+   "TA1.08",
+   "TA4.01",
+   "TA5.09",
+   "TA5.10",
+   "TA5.11",
+   "TA6.04",
+   "TA6.05"
+  ],
+  "notes": "* race-dependent: FAIL when stderr EOF is not observed before the stop (usual), PASS when it is. ? TA1.11 depends on the Rev3.1 stale select wait (S-04): FAIL expected, exact tuples recorded either way.",
+  "v2_changes_from_v1": "TA1.11 ?FAIL -> PASS and TA5.03 PASS -> FAIL (run 1 observations; v1 prediction errors, disclosed); TA1.01/05/07 remain race-dependent"
+ },
+ "mutations (each on a temp copy of the candidate; named tests must FAIL)": {
+  "M1 remove always-drain": [
+   "TA1.01"
+  ],
+  "M2 print raw record when diag present": [
+   "TA5.04"
+  ],
+  "M3 remove stop-time check before reads": [
+   "TA1.09"
+  ],
+  "M4 attribute selector error to stderr": [
+   "TA1.08"
+  ],
+  "M5 diag changes browser_pass": [
+   "TA5.10"
+  ],
+  "M6 drop the 6144-byte cap": [
+   "TA5.03"
+  ],
+  "M7 close before EOF finalisation (full 57 run; exactly these fail, no ERRORs)": [
+   "TA2.07",
+   "TA2.13"
+  ],
+  "M8 DIAG status from the original record (full 57 run; exactly these fail, no ERRORs)": [
+   "TA5.09",
+   "TA5.17"
+  ],
+  "M9 duplicate _line call (named test must fail; full-run failing set recorded)": [
+   "TA2.12"
+  ]
+ },
+ "rev6i_source_schedule_comparison": "200 distinct schedules (_schedules(200)); pinned Rev6i module vs candidate on the same fixture: (outcome, value, main_exited, eof) identical in all 200",
+ "near_deadline_both_paths": "valid stdout, flood, candidate read cost c=0.002 (W=0.032): k>=1 candidate == Rev6i == parsed; k<1 candidate in {parsed, timeout}, Rev6i recorded (k=0 exit at the deadline: Rev6i timeout); run 1 observed k=0.5: candidate timeout, Rev6i parsed (allowed deviation)"
+}

@@ -1,0 +1,86 @@
+test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+Rev3.2: replaces the Rev3.1 assertion stop == main_exit, which raced (2/20 baseline runs saw eof first). ... ok
+test_02_flood_without_stdout_is_timeout (__main__.D06A_TA1_Drain.test_02_flood_without_stdout_is_timeout) ... ok
+test_03_stderr_held_open_after_main_exit_fake_clock (__main__.D06A_TA1_Drain.test_03_stderr_held_open_after_main_exit_fake_clock) ... ok
+test_03b_stderr_held_open_real_subprocess_supplemental (__main__.D06A_TA1_Drain.test_03b_stderr_held_open_real_subprocess_supplemental)
+Supplemental real-subprocess version: outcome and evidence consistency only, no timing threshold. ... ok
+test_04_stderr_eof_before_stdout (__main__.D06A_TA1_Drain.test_04_stderr_eof_before_stdout) ... ok
+test_05_stdout_eof_before_stderr (__main__.D06A_TA1_Drain.test_05_stdout_eof_before_stderr) ... ok
+test_06_stderr_read_error_is_attributed_and_isolated (__main__.D06A_TA1_Drain.test_06_stderr_read_error_is_attributed_and_isolated) ... ok
+test_07_processing_error_switches_to_discard_and_keeps_draining (__main__.D06A_TA1_Drain.test_07_processing_error_switches_to_discard_and_keeps_draining) ... ok
+test_08_selector_error_propagates_unattributed (__main__.D06A_TA1_Drain.test_08_selector_error_propagates_unattributed) ... ok
+test_09_stop_at_checked_before_every_read (__main__.D06A_TA1_Drain.test_09_stop_at_checked_before_every_read) ... ok
+test_10_generated_schedules_stress_and_reference (__main__.D06A_TA1_Drain.test_10_generated_schedules_stress_and_reference)
+200 DISTINCT generated schedules. (a) candidate stress: identical outcome tuples with stderr silent vs flooded; ... ok
+test_11_near_deadline_cases_predeclared (__main__.D06A_TA1_Drain.test_11_near_deadline_cases_predeclared)
+Valid stdout, stderr flood, time-advancing reader (cost c per read; W = 16 c = the maximum cumulative work of ... ok
+test_12_remaining_wait_recomputed_after_pump (__main__.D06A_TA1_Drain.test_12_remaining_wait_recomputed_after_pump)
+When the pump uses up the remaining time, no select is issued with a stale timeout and the next iteration ... ok
+test_01_each_template_first_match (__main__.D06A_TA2_Classify.test_01_each_template_first_match) ... ok
+test_02_unknown_line_counts_only (__main__.D06A_TA2_Classify.test_02_unknown_line_counts_only) ... ok
+test_03_secret_shaped_content_never_published (__main__.D06A_TA2_Classify.test_03_secret_shaped_content_never_published) ... ok
+test_04_diag_json_contains_only_fixed_tokens (__main__.D06A_TA2_Classify.test_04_diag_json_contains_only_fixed_tokens) ... ok
+test_05_fragmented_line_across_reads (__main__.D06A_TA2_Classify.test_05_fragmented_line_across_reads) ... ok
+test_06_long_line_counted_not_classified (__main__.D06A_TA2_Classify.test_06_long_line_counted_not_classified) ... ok
+test_07_true_eof_unterminated_final_line (__main__.D06A_TA2_Classify.test_07_true_eof_unterminated_final_line) ... ok
+test_08_invalid_utf8_and_nuls (__main__.D06A_TA2_Classify.test_08_invalid_utf8_and_nuls) ... ok
+test_09_processing_cap_accounting (__main__.D06A_TA2_Classify.test_09_processing_cap_accounting) ... ok
+test_10_level_parsing (__main__.D06A_TA2_Classify.test_10_level_parsing) ... ok
+test_11_counter_saturation (__main__.D06A_TA2_Classify.test_11_counter_saturation) ... ok
+test_12_measured_operation_counts (__main__.D06A_TA2_Classify.test_12_measured_operation_counts)
+Measured, not derived from input length: actual _line calls, bytes passed to _line, and substring checks ... ok
+test_13_eof_overlong_discard_and_combined_reasons (__main__.D06A_TA2_Classify.test_13_eof_overlong_discard_and_combined_reasons) ... ok
+test_01_no_proc_access_from_d06a_code (__main__.D06A_TA3_Invariants.test_01_no_proc_access_from_d06a_code) ... ok
+test_02_schema_rejects_snapshot_keys (__main__.D06A_TA3_Invariants.test_02_schema_rejects_snapshot_keys) ... ok
+test_01_main_exits_before_deadline (__main__.D06A_TA4_Signals.test_01_main_exits_before_deadline) ... ok
+test_02_term_handled (__main__.D06A_TA4_Signals.test_02_term_handled) ... ok
+test_03_term_ignored_then_kill (__main__.D06A_TA4_Signals.test_03_term_ignored_then_kill) ... ok
+test_04_esrch_recorded (__main__.D06A_TA4_Signals.test_04_esrch_recorded) ... ok
+test_05_no_extra_poll_call_site (__main__.D06A_TA4_Signals.test_05_no_extra_poll_call_site) ... ok
+test_01_no_diag_emitted_equals_raw (__main__.D06A_TA5_Report.test_01_no_diag_emitted_equals_raw) ... ok
+test_02_valid_diag_is_rebuilt_and_revalidated (__main__.D06A_TA5_Report.test_02_valid_diag_is_rebuilt_and_revalidated) ... ok
+test_03_malformed_and_contradictory_withheld (__main__.D06A_TA5_Report.test_03_malformed_and_contradictory_withheld) ... ok
+test_04_malicious_diag_secrets_never_printed (__main__.D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed) ... ok
+test_05_unexpected_location_in_display_fields (__main__.D06A_TA5_Report.test_05_unexpected_location_in_display_fields) ... ok
+test_06_sanitizer_exception_prints_no_record (__main__.D06A_TA5_Report.test_06_sanitizer_exception_prints_no_record) ... ok
+test_07_core_malformed_still_fails_closed (__main__.D06A_TA5_Report.test_07_core_malformed_still_fails_closed) ... ok
+test_08_unparseable_variants_withhold_all_output (__main__.D06A_TA5_Report.test_08_unparseable_variants_withhold_all_output) ... ok
+test_09_multi_reason_emitted_canonical_and_revalidated (__main__.D06A_TA5_Report.test_09_multi_reason_emitted_canonical_and_revalidated) ... FAIL
+test_10_browser_pass_parity (__main__.D06A_TA5_Report.test_10_browser_pass_parity) ... ok
+test_11_cross_verdict_core_neutrality (__main__.D06A_TA5_Report.test_11_cross_verdict_core_neutrality) ... ok
+test_12_emitted_hash_matches_printed_text (__main__.D06A_TA5_Report.test_12_emitted_hash_matches_printed_text) ... ok
+test_13_total_output_bound (__main__.D06A_TA5_Report.test_13_total_output_bound) ... ok
+test_14_sanitizer_failure_no_emitted_hash (__main__.D06A_TA5_Report.test_14_sanitizer_failure_no_emitted_hash) ... ok
+test_15_unparseable_has_no_record_hash_lines (__main__.D06A_TA5_Report.test_15_unparseable_has_no_record_hash_lines) ... ok
+test_16_print_arguments_are_safe (__main__.D06A_TA5_Report.test_16_print_arguments_are_safe) ... ok
+test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown (__main__.D06A_TA5_Report.test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown) ... FAIL
+test_18_nested_pid_ns_and_display_canaries (__main__.D06A_TA5_Report.test_18_nested_pid_ns_and_display_canaries) ... ok
+test_01_stderr_finalize_failure (__main__.D06A_TA6_Cleanup.test_01_stderr_finalize_failure) ... ok
+test_02_stderr_pipe_close_failure (__main__.D06A_TA6_Cleanup.test_02_stderr_pipe_close_failure) ... ok
+test_03_diag_build_failure (__main__.D06A_TA6_Cleanup.test_03_diag_build_failure) ... ok
+test_04_signal_record_failure_is_explicit (__main__.D06A_TA6_Cleanup.test_04_signal_record_failure_is_explicit) ... ok
+test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) ... ok
+test_06_diag_build_inside_cleanup_measurement (__main__.D06A_TA6_Cleanup.test_06_diag_build_inside_cleanup_measurement) ... ok
+
+======================================================================
+FAIL: test_09_multi_reason_emitted_canonical_and_revalidated (__main__.D06A_TA5_Report.test_09_multi_reason_emitted_canonical_and_revalidated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-mx39vg4l/test_r31.py", line 1994, in test_09_multi_reason_emitted_canonical_and_revalidated
+    self.assertIn("R31 DIAG NOT VERIFIED before (malformed)", out); self.assertNotIn("R31 DIAG INCOMPLETE before", out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'R31 DIAG NOT VERIFIED before (malformed)' not found in 'R31-RECORD-SHA256 90ce855f6b484a01376133847ef1ac5e16c4d9d86242039ef7e236e56bcff5af\nR31-EMITTED-RECORD-SHA256 144c86464953abade889f336674e18bf97ef05e5d8ae9a9f9fc84b7fb7cfdd90\n----- BEGIN R31 RECORD (record-only discovery; not an allowlist) -----\n{"check_lo_only":{"phase":"before","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)","PASS",{"diag":{"reason":"malformed","status":"withheld","v":1}}]]},"check_qa0":{"phase":"after","results":[["I16 capability sets all zero, no_new_privs 1","PASS",{}],["I16 net namespace owned by the trusted user namespace (fstat dev:ino)","PASS",{}],["I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets","PASS",{}],["I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid","PASS",{}],["I11 route lookup: no route to any non-local destination","PASS",{}],["I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only","PASS",{}],["I11 local control: closed port on 192.0.2.1 is ECONNREFUSED","PASS",{}],["browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)","PASS",{"diag":{"reason":"malformed","status":"withheld","v":1}}]]},"dummy":{"created":true,"ipv6_disabled":true},"initial":[["I0 initial links exactly lo, up","PASS",{}],["I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo","PASS",{}],["I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route","PASS",{}],["I0 initial nexthop objects: none (or unsupported)","PASS",{}]],"kernel":"k","pid_ns":"pid:[4026532000]","provisional":[["I10 links exactly lo and dummy qa0, both up","PASS",{}],["I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0","PASS",{}],["I10 no IPv6 address on qa0 (disable_ipv6 read back 1)","PASS",{}],["I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface","PASS",{}],["I10r exactly one route via qa0: local 192.0.2.1/32 in table 255","PASS",{}],["I10r nexthop objects: none (or unsupported)","PASS",{}]],"snapshot_lo_only":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"snapshot_qa0":{"addrs4":[],"addrs6":[],"links":[{"index":1}],"nexthops":[],"routes4":[{"type":2}],"routes6":[],"rules4":[],"rules6":"unsupported"},"trusted_userns":"4:1"}\n----- END R31 RECORD -----\nR31 kernel: "k"\nR31 dummy: {"created": true, "ipv6_disabled": true}\nR31 PASS I0 initial links exactly lo, up\nR31 PASS I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo\nR31 PASS I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route\nR31 PASS I0 initial nexthop objects: none (or unsupported)\nR31 PASS I10 links exactly lo and dummy qa0, both up\nR31 PASS I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0\nR31 PASS I10 no IPv6 address on qa0 (disable_ipv6 read back 1)\nR31 PASS I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface\nR31 PASS I10r exactly one route via qa0: local 192.0.2.1/32 in table 255\nR31 PASS I10r nexthop objects: none (or unsupported)\nR31 PASS [check_lo_only] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_lo_only] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_lo_only] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_lo_only] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_lo_only] I11 route lookup: no route to any non-local destination\nR31 PASS [check_lo_only] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_lo_only] browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)\nR31 DIAG INCOMPLETE before (read,unread)\nR31 PASS [check_qa0] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_qa0] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_qa0] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_qa0] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_qa0] I11 route lookup: no route to any non-local destination\nR31 PASS [check_qa0] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_qa0] I11 local control: closed port on 192.0.2.1 is ECONNREFUSED\nR31 PASS [check_qa0] browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)\nR31 DIAG OK after\nR31 PASS outer: probe PID namespace "pid:[4026532000]" torn down (0 processes left)\nR31 PROBE OK\n'
+
+======================================================================
+FAIL: test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown (__main__.D06A_TA5_Report.test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r32-ctl-mx39vg4l/test_r31.py", line 2080, in test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown
+    self.assertIn("R31 DIAG NOT VERIFIED before (unavailable)", out); self.assertIn("R31 DIAG NOT VERIFIED after (unavailable)", out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'R31 DIAG NOT VERIFIED before (unavailable)' not found in 'R31-RECORD-SHA256 5834fceea5a0f5523de3d61f0507a1f140e31dac8ce00b0ce0e25bf93878f5b3\nR31 EMITTED RECORD: none\nR31 UNVERIFIED record withheld (sanitizer error)\nR31 kernel/dummy: withheld\nR31 PASS I0 initial links exactly lo, up\nR31 PASS I0 initial addresses only 127.0.0.1/8 (and ::1/128) on lo\nR31 PASS I0 initial routes only via lo: no gateway/via/multipath/nexthop/encap, no default route\nR31 PASS I0 initial nexthop objects: none (or unsupported)\nR31 PASS I10 links exactly lo and dummy qa0, both up\nR31 PASS I10 IPv4 addresses: 127.0.0.1/8 on lo, 192.0.2.1/32 on qa0\nR31 PASS I10 no IPv6 address on qa0 (disable_ipv6 read back 1)\nR31 PASS I10r no gateway/via/multipath/nexthop/encap, no default route, every route has an output interface\nR31 PASS I10r exactly one route via qa0: local 192.0.2.1/32 in table 255\nR31 PASS I10r nexthop objects: none (or unsupported)\nR31 PASS [check_lo_only] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_lo_only] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_lo_only] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_lo_only] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_lo_only] I11 route lookup: no route to any non-local destination\nR31 PASS [check_lo_only] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_lo_only] browser preflight: navigator.onLine is false, exit 0, no survivors, profile removed (loopback only, control)\nR31 DIAG OK before\nR31 PASS [check_qa0] I16 capability sets all zero, no_new_privs 1\nR31 PASS [check_qa0] I16 net namespace owned by the trusted user namespace (fstat dev:ino)\nR31 PASS [check_qa0] I16 fds at entry exactly 0 /dev/null, 1 and 2 pipes; no sockets\nR31 PASS [check_qa0] I16 raw sockets EPERM, ICMP datagram sockets EACCES, ping_group_range excludes the sandbox gid\nR31 PASS [check_qa0] I11 route lookup: no route to any non-local destination\nR31 PASS [check_qa0] I11 connect/send to non-local destinations fail with ENETUNREACH/EHOSTUNREACH only\nR31 PASS [check_qa0] I11 local control: closed port on 192.0.2.1 is ECONNREFUSED\nR31 PASS [check_qa0] browser preflight: navigator.onLine is true, exit 0, no survivors, profile removed (qa0 present)\nR31 DIAG OK after\nR31 PASS outer: probe PID namespace withheld torn down (0 processes left)\nR31 PROBE NOT VERIFIED (no-go)\n'
+
+----------------------------------------------------------------------
+Ran 57 tests in 27.590s
+
+FAILED (failures=2)
