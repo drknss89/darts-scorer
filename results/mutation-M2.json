@@ -1,0 +1,20 @@
+{
+ "counts": {
+  "ERROR": 0,
+  "FAIL": 1,
+  "PASS": 0,
+  "SKIP": 0
+ },
+ "definitions": {
+  "D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed": "FAIL"
+ },
+ "ran": 1,
+ "rows": {
+  "D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed": {
+   "<definition>": [
+    "FAIL",
+    "AssertionError: 'ghp_SECRETTOKEN1234567890' unexpectedly found in 'R31-RECORD-SHA256 f1b312cd6dcc4d5fc5a5ed25fefab9a3b3961cfff94c6942c7be9b3fccc0a25f\\nR31-EMITTED-RECORD-SHA256 144c86464953abade889f336674e18bf97ef05e5d8ae9a9f9fc84b7fb7cfdd90\\n----- BEGIN R31 RECORD (record-only discovery; not an all"
+   ]
+  }
+ }
+}

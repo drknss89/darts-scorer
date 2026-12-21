@@ -1,0 +1,7 @@
+uid=65534 CapEff: 0000000000000000 CapBnd: 0000000000000000 NoNewPrivs: 1 
+Exception ignored in: <_io.FileIO name='/tmp/c1-scratch-H3EP/out.json' mode='wb' closefd=True>
+Traceback (most recent call last):
+  File "/tmp/c1-scratch-H3EP/runner.py", line 31, in <module>
+    json.dump({"definitions": defs, "rows": rows, "ran": r.testsRun,
+ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c1-scratch-H3EP/out.json' mode='w' encoding='UTF-8'>
+ran 27 {'PASS': 22, 'FAIL': 5, 'ERROR': 0, 'SKIP': 0}

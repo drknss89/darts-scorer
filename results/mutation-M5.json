@@ -1,0 +1,20 @@
+{
+ "counts": {
+  "ERROR": 0,
+  "FAIL": 1,
+  "PASS": 0,
+  "SKIP": 0
+ },
+ "definitions": {
+  "D06A_TA5_Report.test_10_browser_pass_parity": "FAIL"
+ },
+ "ran": 1,
+ "rows": {
+  "D06A_TA5_Report.test_10_browser_pass_parity": {
+   "<definition>": [
+    "FAIL",
+    "AssertionError: False is not true"
+   ]
+  }
+ }
+}

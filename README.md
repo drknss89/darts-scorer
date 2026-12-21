@@ -12,3 +12,9 @@ Evidence-only, append-only branch. No workflow, nothing runs here.
   - `preflight.txt`.
 - `logs/dev*`: development runs that came before the freeze. Disclosed; they are not controls.
 - Strings such as `CANARY-…` and `ghp_SECRETTOKEN…` are fake fixture values from the public test file.
+
+## Commit 2 — results (after the predeclaration)
+- Candidate pushed: `qa/acceptance/r31-probe-d06c-rev1` = `f1015303ff2534d19a510450ef9c2b5c4f7260bb`.
+- `results/summary-candidate.json` (274 PASS; the 314 rows by id), `summary-baseline.json` (248/26/0), `summary-mc.json` (MC1–MC10), `summary-m.json` (M1–M11), plus the per-run JSON.
+- `logs/`: each run's isolation header line (uid 65534, CapEff/CapBnd 0, NoNewPrivs 1) and runner output.
+- `post-control-status.txt`, `postflight.txt`.
