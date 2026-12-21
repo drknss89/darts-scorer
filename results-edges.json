@@ -1,0 +1,94 @@
+{
+ "edges": [
+  {
+   "W": 0.032,
+   "candidate": [
+    "timeout",
+    null,
+    false,
+    false
+   ],
+   "exit_t": 6.0,
+   "k": 0.0,
+   "met": true,
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "W": 0.032,
+   "candidate": [
+    "timeout",
+    null,
+    false,
+    false
+   ],
+   "exit_t": 5.984,
+   "k": 0.5,
+   "met": true,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "W": 0.032,
+   "candidate": [
+    "parsed",
+    true,
+    true,
+    true
+   ],
+   "exit_t": 5.968,
+   "k": 1.0,
+   "met": true,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "W": 0.032,
+   "candidate": [
+    "parsed",
+    true,
+    true,
+    true
+   ],
+   "exit_t": 5.936,
+   "k": 2.0,
+   "met": true,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "W": 0.032,
+   "candidate": [
+    "parsed",
+    true,
+    true,
+    true
+   ],
+   "exit_t": 5.872,
+   "k": 4.0,
+   "met": true,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  }
+ ]
+}

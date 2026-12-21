@@ -12,7 +12,7 @@ Evidence-only branch. No workflow, no application file, nothing runs here. Commi
 - `logs/dev*` and `logs/full247-frozen.log`: development runs of the candidate suite, kept as disclosed. They came before the predeclaration and are not controls.
 - Placeholder strings such as `ghp_SECRETTOKEN…` in logs are fake fixture values from the public test file.
 
-## Commit 2 — results (after the predeclaration in commit 1)
+## Commits 2–3 — results (after the predeclaration in commit 1; commit 2 held only this README section because the copy tool was missing, commit 3 adds the files)
 - Candidate pushed: `qa/acceptance/r31-probe-d06a-rev3.3` = `66a8019dde339cf5e36a5942529dcbc14e30eae7`
 - Results:
   - `results-baselines.json`, `results-mutations.json`, `results-compare.json` (all 612 rows), `results-edges.json`
