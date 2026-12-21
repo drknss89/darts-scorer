@@ -1,0 +1,34 @@
+C-1 preflight 2026-12-21T18:03:33-05:00
+573b5bf3adead5a60faaa913c1567292d84d99e0	refs/heads/backup/r31-probe-rev6i-trigger
+6e2320dc65430a2928c7962f10e5de8fec56e580	refs/heads/docs/project-management
+ddf4f8f25136ffce5a8b5922bf92cb500cdb2766	refs/heads/main
+573b5bf3adead5a60faaa913c1567292d84d99e0	refs/heads/qa/acceptance/r31-probe
+dcd6ecef2f632d1c6824946d29ef5fd88dc270e8	refs/heads/qa/acceptance/r31-probe-d06a
+2c76ada0500760e81f4f2fcc7fca874169aad926	refs/heads/qa/acceptance/r31-probe-d06a-rev3.2
+66a8019dde339cf5e36a5942529dcbc14e30eae7	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3
+990481ea81bb2fb54cdc298680153dd6bb74b81d	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3-hosted-a
+0d0cb4b1a2158eeff532d334627d694d2542703a	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3-hosted-prep
+C-1 branch present: 0
+HEAD 66a8019dde339cf5e36a5942529dcbc14e30eae7 parent 2c76ada0500760e81f4f2fcc7fca874169aad926 tree 3f7c3720b6005a09d9f7cb1bbd5c6c912d9159f6
+100644 5f69153efb60b3af5ba0a40c7ed07556c5ad9550 .github/workflows/qa-r31-probe.yml
+100644 fc26609650309f8c14b0dba61cb61ade04a17a41 acceptance/r31_fetch.py
+100644 0d485b0d88bbed169dd983b80d26fe54d7ff4f8f acceptance/r31_netlink.py
+100644 3fc109c9d2c33d39d9e3c0f207d9524da368ec8b acceptance/r31_probe.py
+100644 180c6ab985f6786d86e6bb130dd47b085f33a128 acceptance/test_r31.py
+ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64  acceptance/r31_fetch.py
+5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef  acceptance/r31_netlink.py
+8c42e6d35a0788a5f435c72588820f657d6db741deb15fb053b7e20744d387d4  acceptance/r31_probe.py
+d22dee8d9cf280dd2774f8de67aedc338d9719c897db426e4d2f04527945dd60  acceptance/test_r31.py
+f4c98bca45f91ae3973a131d8cd005a5ca67b0d4df1080e7d26d4fd55d041769  .github/workflows/qa-r31-probe.yml
+r31_fetch.py: OK
+r31_netlink.py: OK
+r31_probe.py: OK
+test_r31.py: OK
+21:    branches: [qa/acceptance/r31-probe]
+runs on 66a8019: 0 queued 0 in_progress 0
+status lines: 0
+Python 3.13.18
+0
+isolation probe:
+0
+egress blocked: 101

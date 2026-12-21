@@ -1,0 +1,169 @@
+....EEEEFEEEEE.........F............
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='stdout_65536')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2666, in r1
+    r, k = go(_C1FakeProc(out=b"x" * 65536)); self.assertEqual((r["state"], len(r["out"])), ("ok", 65536))
+           ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2658, in go
+    r = P.run_capped(["fake"], timeout=timeout, grace=grace, clock=clock or time.monotonic,
+                                                                            ^^^^
+NameError: name 'time' is not defined. Did you forget to import 'time'?
+
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='stdout_65537')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2668, in r2
+    r, k = go(_C1FakeProc(out=b"x" * 65537, close_out=False, waits=("hang", "ok")))
+           ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2658, in go
+    r = P.run_capped(["fake"], timeout=timeout, grace=grace, clock=clock or time.monotonic,
+                                                                            ^^^^
+NameError: name 'time' is not defined. Did you forget to import 'time'?
+
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='stderr_flood')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2671, in r3
+    r, k = go(_C1FakeProc(out=b"ok", err=CAN * 50000)); self.assertEqual((r["state"], r["err_n"]), ("ok", len(CAN) * 50000))
+           ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2658, in go
+    r = P.run_capped(["fake"], timeout=timeout, grace=grace, clock=clock or time.monotonic,
+                                                                            ^^^^
+NameError: name 'time' is not defined. Did you forget to import 'time'?
+
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='fair_pump')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2674, in r4
+    class FairSel(selectors.DefaultSelector):
+                  ^^^^^^^^^
+NameError: name 'selectors' is not defined. Did you forget to import 'selectors'?
+
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='stderr_saturating')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2714, in r7
+    r, k = go(_C1FakeProc(out=b"ok", err=CAN * 100))
+           ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2658, in go
+    r = P.run_capped(["fake"], timeout=timeout, grace=grace, clock=clock or time.monotonic,
+                                                                            ^^^^
+NameError: name 'time' is not defined. Did you forget to import 'time'?
+
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='kill_error')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2718, in r8
+    r, k = go(_C1FakeProc(out=b"", close_out=False, waits=("hang", "ok")), timeout=0.3, killpg=bad)
+           ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2658, in go
+    r = P.run_capped(["fake"], timeout=timeout, grace=grace, clock=clock or time.monotonic,
+                                                                            ^^^^
+NameError: name 'time' is not defined. Did you forget to import 'time'?
+
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='close_error')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2721, in r9
+    r, k = go(_C1FakeProc(out=b"ok", bad_close=True)); self.assertEqual(r["state"], "transport"); self.assertIn("close", r["faults"])
+           ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2658, in go
+    r = P.run_capped(["fake"], timeout=timeout, grace=grace, clock=clock or time.monotonic,
+                                                                            ^^^^
+NameError: name 'time' is not defined. Did you forget to import 'time'?
+
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='reap_error')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2723, in r10
+    r, k = go(_C1FakeProc(out=b"", close_out=False, waits=("hang", "error")), timeout=0.3)
+           ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2658, in go
+    r = P.run_capped(["fake"], timeout=timeout, grace=grace, clock=clock or time.monotonic,
+                                                                            ^^^^
+NameError: name 'time' is not defined. Did you forget to import 'time'?
+
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='escaped_writer')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2726, in r11
+    t = time.monotonic()
+        ^^^^
+NameError: name 'time' is not defined. Did you forget to import 'time'?
+
+======================================================================
+FAIL: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='deadline_before_read')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2704, in r5
+    self.assertEqual(r["state"], "timeout"); self.assertTrue(all(t < 1.0 for t in reads)); self.assertEqual(k, [signal.SIGKILL])
+                                             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_c1_15_closed_valid_states (__main__.TestD06CControls.test_c1_15_closed_valid_states) (row='k1_admission_skip')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-3CIC/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-3CIC/test_r31.py", line 3025, in f
+    self.assertEqual((env["status"], env["safety"], env["stop"]), want[name])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('run', 'none', True) != ('run', 'none', False)
+
+First differing element 2:
+True
+False
+
+- ('run', 'none', True)
+?                 ^^^
+
++ ('run', 'none', False)
+?                 ^^^^
+
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.085s
+
+FAILED (failures=2, errors=9)

@@ -1,0 +1,49 @@
+.....................FF.....F.................F........................................................................................................................................................................................................
+======================================================================
+FAIL: test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+Rev3.2: replaces the Rev3.1 assertion stop == main_exit, which raced (2/20 baseline runs saw eof first).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-oGE7/test_r31.py", line 1549, in test_01_flood_with_correct_stdout_still_passes
+    self.assertEqual(r["cleanup_errors"], []); e = self.assert_consistent(r)
+                                                   ~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/tmp/c1-src-oGE7/test_r31.py", line 1540, in assert_consistent
+    d = r["diag"]; self.assertTrue(P.valid_diag(d), d); e = d["stderr"]
+                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'v': 1, 'status': 'withheld', 'reason': 'malformed'}
+
+======================================================================
+FAIL: test_02_flood_without_stdout_is_timeout (__main__.D06A_TA1_Drain.test_02_flood_without_stdout_is_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-oGE7/test_r31.py", line 1567, in test_02_flood_without_stdout_is_timeout
+    e = self.assert_consistent(r); self.assertEqual(e["stop"], "deadline"); self.check_pending(e)
+  File "/tmp/c1-src-oGE7/test_r31.py", line 1540, in assert_consistent
+    d = r["diag"]; self.assertTrue(P.valid_diag(d), d); e = d["stderr"]
+                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'v': 1, 'status': 'withheld', 'reason': 'malformed'}
+
+======================================================================
+FAIL: test_07_processing_error_switches_to_discard_and_keeps_draining (__main__.D06A_TA1_Drain.test_07_processing_error_switches_to_discard_and_keeps_draining)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-oGE7/test_r31.py", line 1619, in test_07_processing_error_switches_to_discard_and_keeps_draining
+    e = self.assert_consistent(r); self.assertEqual(e["err"], "process"); self.assertIn("process", e["incomplete"])
+  File "/tmp/c1-src-oGE7/test_r31.py", line 1540, in assert_consistent
+    d = r["diag"]; self.assertTrue(P.valid_diag(d), d); e = d["stderr"]
+                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'v': 1, 'status': 'withheld', 'reason': 'malformed'}
+
+======================================================================
+FAIL: test_13_eof_overlong_discard_and_combined_reasons (__main__.D06A_TA2_Classify.test_13_eof_overlong_discard_and_combined_reasons)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-oGE7/test_r31.py", line 1840, in test_13_eof_overlong_discard_and_combined_reasons
+    self.assertEqual((E.long_lines, E.unterminated, E.lines), (1, 1, 2)); self.assertTrue(P.valid_diag(_bd(E)))
+                                                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 247 tests in 50.897s
+
+FAILED (failures=4)

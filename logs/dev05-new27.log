@@ -1,0 +1,125 @@
+....EEFE.............EEEEEE........
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='stdout_65537')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-E81I/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-E81I/test_r31.py", line 2669, in r2
+    self.assertEqual((r["state"], len(r["out"])), ("cap", 65536)); self.assertEqual(k, [signal.SIGKILL])
+                                                                                        ^^^^^^
+NameError: name 'signal' is not defined. Did you forget to import 'signal'?
+
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='fair_pump')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-E81I/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-E81I/test_r31.py", line 2674, in r4
+    class FairSel(selectors.DefaultSelector):
+                  ^^^^^^^^^
+NameError: name 'selectors' is not defined. Did you forget to import 'selectors'?
+
+======================================================================
+ERROR: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='escaped_writer')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-E81I/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-E81I/test_r31.py", line 2728, in r11
+    self.assertEqual(r["state"], "timeout"); self.assertEqual(k, [signal.SIGKILL]); self.assertLess(time.monotonic() - t, 3.0)
+                                                                  ^^^^^^
+NameError: name 'signal' is not defined. Did you forget to import 'signal'?
+
+======================================================================
+ERROR: test_c1_19_control_diag_revalidation (__main__.TestD06CControls.test_c1_19_control_diag_revalidation) (row='complete_valid')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-E81I/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-E81I/test_r31.py", line 3143, in f
+    self.assertEqual(disp["controls"]["items"][1]["diag"], it["diag"]); self.assertNotIn(CAN, text)
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyError: 'items'
+
+======================================================================
+ERROR: test_c1_19_control_diag_revalidation (__main__.TestD06CControls.test_c1_19_control_diag_revalidation) (row='incomplete_valid')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-E81I/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-E81I/test_r31.py", line 3143, in f
+    self.assertEqual(disp["controls"]["items"][1]["diag"], it["diag"]); self.assertNotIn(CAN, text)
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyError: 'items'
+
+======================================================================
+ERROR: test_c1_19_control_diag_revalidation (__main__.TestD06CControls.test_c1_19_control_diag_revalidation) (row='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-E81I/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-E81I/test_r31.py", line 3143, in f
+    self.assertEqual(disp["controls"]["items"][1]["diag"], it["diag"]); self.assertNotIn(CAN, text)
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyError: 'items'
+
+======================================================================
+ERROR: test_c1_19_control_diag_revalidation (__main__.TestD06CControls.test_c1_19_control_diag_revalidation) (row='withheld')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-E81I/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-E81I/test_r31.py", line 3143, in f
+    self.assertEqual(disp["controls"]["items"][1]["diag"], it["diag"]); self.assertNotIn(CAN, text)
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyError: 'items'
+
+======================================================================
+ERROR: test_c1_19_control_diag_revalidation (__main__.TestD06CControls.test_c1_19_control_diag_revalidation) (row='malformed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-E81I/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-E81I/test_r31.py", line 3143, in f
+    self.assertEqual(disp["controls"]["items"][1]["diag"], it["diag"]); self.assertNotIn(CAN, text)
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyError: 'items'
+
+======================================================================
+ERROR: test_c1_19_control_diag_revalidation (__main__.TestD06CControls.test_c1_19_control_diag_revalidation) (row='nested_canary')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-E81I/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-E81I/test_r31.py", line 3143, in f
+    self.assertEqual(disp["controls"]["items"][1]["diag"], it["diag"]); self.assertNotIn(CAN, text)
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyError: 'items'
+
+======================================================================
+FAIL: test_c1_05_capped_fair_transport (__main__.TestD06CControls.test_c1_05_capped_fair_transport) (row='deadline_before_read')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c1-src-E81I/test_r31.py", line 2513, in table
+    with self.subTest(row=rid): fn()
+                                ~~^^
+  File "/tmp/c1-src-E81I/test_r31.py", line 2704, in r5
+    self.assertEqual(r["state"], "timeout"); self.assertTrue(all(t < 1.0 for t in reads)); self.assertEqual(k, [signal.SIGKILL])
+                                             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 27 tests in 1.094s
+
+FAILED (failures=1, errors=9)
