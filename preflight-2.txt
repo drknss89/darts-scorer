@@ -1,0 +1,15 @@
+OWNER-BOUND PREFLIGHT 2026-12-21T16:28:22-05:00
+target head 0d0cb4b1a2158eeff532d334627d694d2542703a  local fetch 0d0cb4b1a2158eeff532d334627d694d2542703a  tree fe8f224156b2d5f82084ec05e14721f4e63e085f
+100644 .github/workflows/qa-r31-probe.yml
+100644 acceptance/r31_fetch.py
+100644 acceptance/r31_netlink.py
+100644 acceptance/r31_probe.py
+100644 acceptance/test_r31.py
+6d6f7a25d67f43bc4657d808ad8c08d671007f45252eb1c9e908e7508d169afb  -
+ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64  -
+5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef  -
+8c42e6d35a0788a5f435c72588820f657d6db741deb15fb053b7e20744d387d4  -
+d22dee8d9cf280dd2774f8de67aedc338d9719c897db426e4d2f04527945dd60  -
+RUN.txt on target: 0
+target runs: 50903153908:skipped  queued 0 in_progress 0
+spent/backup: 573b5bf3adead5a60faaa913c1567292d84d99e0 573b5bf3adead5a60faaa913c1567292d84d99e0 

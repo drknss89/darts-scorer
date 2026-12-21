@@ -1,0 +1,55 @@
+HD-P preflight 2026-12-21T16:27:06-05:00
+P01 repo: drknss89/darts-scorer id=1447799420 owner=drknss89 private=false  gh user: drknss89-claude
+P02 refs:
+573b5bf3adead5a60faaa913c1567292d84d99e0	refs/heads/backup/r31-probe-rev6i-trigger
+e61d5f6fbdb48a65831ca1a4cb11171f2684d33c	refs/heads/evidence/r31-d06a-rev33-chatgpt-independent-20261221
+b71f344469a5af72a0a2c8aaab1d68d7317c2389	refs/heads/evidence/r31-d06a-rev33-claude-contrib-20261221
+442fc1df1b72c8dc5a1e4a20185bfa6d7510881c	refs/heads/evidence/r31-d06a-rev33-hosted-prep-chatgpt-20261221
+ddf4f8f25136ffce5a8b5922bf92cb500cdb2766	refs/heads/main
+573b5bf3adead5a60faaa913c1567292d84d99e0	refs/heads/qa/acceptance/r31-probe
+dcd6ecef2f632d1c6824946d29ef5fd88dc270e8	refs/heads/qa/acceptance/r31-probe-d06a
+2c76ada0500760e81f4f2fcc7fca874169aad926	refs/heads/qa/acceptance/r31-probe-d06a-rev3.2
+66a8019dde339cf5e36a5942529dcbc14e30eae7	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3
+0d0cb4b1a2158eeff532d334627d694d2542703a	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3-hosted-prep
+target present: 0
+clean Rev6i e2200468 present
+P03 head 0d0cb4b1a2158eeff532d334627d694d2542703a parent 66a8019dde339cf5e36a5942529dcbc14e30eae7 tree fe8f224156b2d5f82084ec05e14721f4e63e085f msg: Hosted-A transport prep: retarget workflow to qa/acceptance/r31-probe-d06a-rev3.3-hosted-a (3 lines, workflow only; no marker)
+P04 files:
+100644 blob .github/workflows/qa-r31-probe.yml
+100644 blob acceptance/r31_fetch.py
+100644 blob acceptance/r31_netlink.py
+100644 blob acceptance/r31_probe.py
+100644 blob acceptance/test_r31.py
+symlinks: 0  RUN.txt: 0
+P05 sha256:
+6d6f7a25d67f43bc4657d808ad8c08d671007f45252eb1c9e908e7508d169afb  .github/workflows/qa-r31-probe.yml
+ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64  acceptance/r31_fetch.py
+5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef  acceptance/r31_netlink.py
+8c42e6d35a0788a5f435c72588820f657d6db741deb15fb053b7e20744d387d4  acceptance/r31_probe.py
+d22dee8d9cf280dd2774f8de67aedc338d9719c897db426e4d2f04527945dd60  acceptance/test_r31.py
+P06 runs: queued 0 in_progress 0 waiting 0 prep-branch 0 target-branch 0 prep-head 0
+    latest 3 runs repo-wide:
+    50516734285 QA runner r3.1 hosted probe (record-only, credential-free) qa/acceptance/r31-probe push completed failure attempt 1 2026-12-19T17:21:55Z
+    50513022230 QA runner r3.1 hosted probe (record-only, credential-free) qa/acceptance/r31-probe push completed skipped attempt 1 2026-12-19T16:46:33Z
+    50509127247 QA runner r3.1 hosted probe (record-only, credential-free) qa/acceptance/r31-probe push completed skipped attempt 1 2026-12-19T16:08:54Z
+    spent run 50516734285: completed failure attempt 1 head 573b5bf3adead5a60faaa913c1567292d84d99e0 branch qa/acceptance/r31-probe
+P07-P11 workflow controls:
+3:# Unprivileged by construction: permissions {} (the token can do nothing), no secrets, no environment, no id-token, no
+6:# is EXACTLY "RUN R31 PROBE ddf4f8f", which has exactly one parent (the reviewed commit), ADDS acceptance/RUN.txt and
+15:# again; github.run_attempt == 1 (job) and RA + GITHUB_RUN_ATTEMPT exactly 1 (first shell line) refuse it. One approval =
+19:on:
+20:  push:
+21:    branches: [qa/acceptance/r31-probe-d06a-rev3.3-hosted-a]
+23:permissions: {}
+25:concurrency:
+31:    if: ${{ github.repository_id == 1447799420 && github.actor == 'drknss89' && github.triggering_actor == 'drknss89' && startsWith(github.event.head_commit.message, 'RUN R31 PROBE') && github.run_
+32:    runs-on: ubuntu-24.04
+33:    timeout-minutes: 30
+40:          RA: ${{ github.run_attempt }}
+44:          [ "${MSG%%$'\n'*}" = "RUN R31 PROBE ddf4f8f" ] || { echo "ABORT: first line of the commit message must be exactly 'RUN R31 PROBE ddf4f8f'"; exit 3; }
+45:          MAIN=ddf4f8f25136ffce5a8b5922bf92cb500cdb2766
+80:          echo "2ca6dd2fa0282400e512e9ab77a408ce82b9eb1416e348ab3a61ddf3ba6c3801  $D/fb/fetch_binaries.py" | sha256sum -c --strict --quiet || { echo "ABORT: fetch_binaries.py digest"; exit 3; }
+81:          echo "52a7d3ca3938f5404f83b24b937083b2c05179d69704fa01885570b33782589b  $D/targets.json" | sha256sum -c --strict --quiet || { echo "ABORT: targets.json digest"; exit 3; }
+90:          sudo /usr/bin/python3 -I -S /var/lib/r31/probe/r31_probe.py outer --chrome /var/lib/r31/home/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome
+P12 owner approval: #42 7926866507 relay #27 7927094727; confirmed directly by owner in chat 2026-12-21 ~16:27 EST; unconsumed (no trigger on target yet)
+status lines: 0

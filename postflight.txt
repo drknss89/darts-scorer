@@ -1,0 +1,16 @@
+POSTFLIGHT 2026-12-21T17:00:52-05:00
+573b5bf3adead5a60faaa913c1567292d84d99e0	refs/heads/backup/r31-probe-rev6i-trigger
+e61d5f6fbdb48a65831ca1a4cb11171f2684d33c	refs/heads/evidence/r31-d06a-rev33-chatgpt-independent-20261221
+b71f344469a5af72a0a2c8aaab1d68d7317c2389	refs/heads/evidence/r31-d06a-rev33-claude-contrib-20261221
+442fc1df1b72c8dc5a1e4a20185bfa6d7510881c	refs/heads/evidence/r31-d06a-rev33-hosted-prep-chatgpt-20261221
+ddf4f8f25136ffce5a8b5922bf92cb500cdb2766	refs/heads/main
+573b5bf3adead5a60faaa913c1567292d84d99e0	refs/heads/qa/acceptance/r31-probe
+dcd6ecef2f632d1c6824946d29ef5fd88dc270e8	refs/heads/qa/acceptance/r31-probe-d06a
+2c76ada0500760e81f4f2fcc7fca874169aad926	refs/heads/qa/acceptance/r31-probe-d06a-rev3.2
+66a8019dde339cf5e36a5942529dcbc14e30eae7	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3
+990481ea81bb2fb54cdc298680153dd6bb74b81d	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3-hosted-a
+0d0cb4b1a2158eeff532d334627d694d2542703a	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3-hosted-prep
+target runs:
+  50908943965 actor=drknss89 head=990481ea81bb2fb54cdc298680153dd6bb74b81d completed failure attempt=1
+  50903153908 actor=drknss89-claude head=0d0cb4b1a2158eeff532d334627d694d2542703a completed skipped attempt=1
+queued 0 in_progress 0
