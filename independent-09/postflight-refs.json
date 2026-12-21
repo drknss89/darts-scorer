@@ -1,0 +1,63 @@
+[
+  {
+    "head": "qa/acceptance/r31-probe-d06a-rev3.3",
+    "status": "identical",
+    "files": 0
+  },
+  {
+    "head": "evidence/r31-d06a-rev33-claude-contrib-20261221",
+    "status": "identical",
+    "files": 0
+  },
+  {
+    "head": "qa/acceptance/r31-probe-d06a-rev3.2",
+    "status": "identical",
+    "files": 0
+  },
+  {
+    "head": "qa/acceptance/r31-probe-d06a",
+    "status": "identical",
+    "files": 0
+  },
+  {
+    "head": "qa/acceptance/r31-probe",
+    "status": "identical",
+    "files": 0
+  },
+  {
+    "head": "backup/r31-probe-rev6i-trigger",
+    "status": "identical",
+    "files": 0
+  },
+  {
+    "head": "main",
+    "status": "identical",
+    "files": 0
+  },
+  {
+    "head": "evidence/r31-d06a-claude-contrib-20261220",
+    "status": "identical",
+    "files": 0
+  },
+  {
+    "head": "evidence/r31-d06a-rev32-claude-contrib-20261221",
+    "status": "identical",
+    "files": 0
+  },
+  {
+    "commit_sha": "66a8019dde339cf5e36a5942529dcbc14e30eae7",
+    "runs": 0
+  },
+  {
+    "commit_sha": "b71f344469a5af72a0a2c8aaab1d68d7317c2389",
+    "runs": 0
+  },
+  {
+    "issue_number": 42,
+    "count": 132
+  },
+  {
+    "issue_number": 27,
+    "count": 437
+  }
+]

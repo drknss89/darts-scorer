@@ -1,0 +1,264 @@
+test_ambiguous_two_documents_rejected (__main__.BrowserRev6.test_ambiguous_two_documents_rejected) ... ok
+test_cleanup_on_exception (__main__.BrowserRev6.test_cleanup_on_exception)
+An exception while reading still ends the browser's session and removes the profile. ... ok
+test_delayed_output_in_pieces (__main__.BrowserRev6.test_delayed_output_in_pieces) ... ok
+test_escaped_descendant_holding_pipe (__main__.BrowserRev6.test_escaped_descendant_holding_pipe)
+A helper in its own session keeps stdout open: main exit still ends the wait; the sweep ends the helper. ... ok
+test_escaped_survivor_fails (__main__.BrowserRev6.test_escaped_survivor_fails)
+A writer that leaves the session and survives the sweep keeps the pipe open: no EOF -> FAIL, survivor counted. ... ok
+test_evidence_excerpt_escaped (__main__.BrowserRev6.test_evidence_excerpt_escaped) ... ok
+test_extra_output_rejected (__main__.BrowserRev6.test_extra_output_rejected) ... ok
+test_inherited_pipe_main_exits (__main__.BrowserRev6.test_inherited_pipe_main_exits)
+The hosted failure: main writes the document and exits 0, a helper keeps stdout open. ... ok
+test_nonzero_exit_fails (__main__.BrowserRev6.test_nonzero_exit_fails) ... ok
+test_output_written_just_before_exit_is_collected (__main__.BrowserRev6.test_output_written_just_before_exit_is_collected) ... ok
+test_oversize_cap (__main__.BrowserRev6.test_oversize_cap) ... ok
+test_partial_output_then_exit_rejected (__main__.BrowserRev6.test_partial_output_then_exit_rejected) ... ok
+test_timeout_main_never_exits (__main__.BrowserRev6.test_timeout_main_never_exits) ... ok
+test_zombie_count_recorded (__main__.BrowserRev6.test_zombie_count_recorded) ... ok
+test_eof_before_main_exit_still_waits_for_exit (__main__.BrowserRev6b.test_eof_before_main_exit_still_waits_for_exit) ... ok
+test_extra_bytes_from_a_helper_are_read_and_rejected (__main__.BrowserRev6b.test_extra_bytes_from_a_helper_are_read_and_rejected)
+A helper writes extra bytes after the document and before main exits: they are read, not dropped. ... ok
+test_inherited_pipe_eof_after_teardown (__main__.BrowserRev6b.test_inherited_pipe_eof_after_teardown) ... ok
+test_launch_failure_cleans_up (__main__.BrowserRev6b.test_launch_failure_cleans_up) ... ok
+test_main_exit_after_deadline_is_timeout (__main__.BrowserRev6b.test_main_exit_after_deadline_is_timeout) ... ok
+test_selector_failure_cleans_up (__main__.BrowserRev6b.test_selector_failure_cleans_up) ... ok
+test_set_blocking_failure_cleans_up (__main__.BrowserRev6b.test_set_blocking_failure_cleans_up) ... ok
+test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+Rev3.2: replaces the Rev3.1 assertion stop == main_exit, which raced (2/20 baseline runs saw eof first). ... ok
+test_02_flood_without_stdout_is_timeout (__main__.D06A_TA1_Drain.test_02_flood_without_stdout_is_timeout) ... ok
+test_03_stderr_held_open_after_main_exit_fake_clock (__main__.D06A_TA1_Drain.test_03_stderr_held_open_after_main_exit_fake_clock) ... ok
+test_03b_stderr_held_open_real_subprocess_supplemental (__main__.D06A_TA1_Drain.test_03b_stderr_held_open_real_subprocess_supplemental)
+Supplemental real-subprocess version: outcome and evidence consistency only, no timing threshold. ... ok
+test_04_stderr_eof_before_stdout (__main__.D06A_TA1_Drain.test_04_stderr_eof_before_stdout) ... ok
+test_05_stdout_eof_before_stderr (__main__.D06A_TA1_Drain.test_05_stdout_eof_before_stderr) ... ok
+test_06_stderr_read_error_is_attributed_and_isolated (__main__.D06A_TA1_Drain.test_06_stderr_read_error_is_attributed_and_isolated) ... ok
+test_07_processing_error_switches_to_discard_and_keeps_draining (__main__.D06A_TA1_Drain.test_07_processing_error_switches_to_discard_and_keeps_draining) ... ok
+test_08_selector_error_propagates_unattributed (__main__.D06A_TA1_Drain.test_08_selector_error_propagates_unattributed) ... ok
+test_09_stop_at_checked_before_every_read (__main__.D06A_TA1_Drain.test_09_stop_at_checked_before_every_read) ... ok
+test_10_generated_schedules_stress_and_reference (__main__.D06A_TA1_Drain.test_10_generated_schedules_stress_and_reference)
+204 DISTINCT underlying fixtures (Rev3.3 P3). (a) candidate stress: identical outcome tuples with stderr silent vs flooded; ... ok
+test_11_near_deadline_cases_predeclared (__main__.D06A_TA1_Drain.test_11_near_deadline_cases_predeclared)
+Valid stdout, stderr flood, time-advancing reader (cost c per read; W = 16 c = the maximum cumulative work of ... ok
+test_12_remaining_wait_recomputed_after_pump (__main__.D06A_TA1_Drain.test_12_remaining_wait_recomputed_after_pump)
+When the pump uses up the remaining time, no select is issued with a stale timeout and the next iteration ... ok
+test_01_each_template_first_match (__main__.D06A_TA2_Classify.test_01_each_template_first_match) ... ok
+test_02_unknown_line_counts_only (__main__.D06A_TA2_Classify.test_02_unknown_line_counts_only) ... ok
+test_03_secret_shaped_content_never_published (__main__.D06A_TA2_Classify.test_03_secret_shaped_content_never_published) ... ok
+test_04_diag_json_contains_only_fixed_tokens (__main__.D06A_TA2_Classify.test_04_diag_json_contains_only_fixed_tokens) ... ok
+test_05_fragmented_line_across_reads (__main__.D06A_TA2_Classify.test_05_fragmented_line_across_reads) ... ok
+test_06_long_line_counted_not_classified (__main__.D06A_TA2_Classify.test_06_long_line_counted_not_classified) ... ok
+test_07_true_eof_unterminated_final_line (__main__.D06A_TA2_Classify.test_07_true_eof_unterminated_final_line) ... ok
+test_08_invalid_utf8_and_nuls (__main__.D06A_TA2_Classify.test_08_invalid_utf8_and_nuls) ... ok
+test_09_processing_cap_accounting (__main__.D06A_TA2_Classify.test_09_processing_cap_accounting) ... ok
+test_10_level_parsing (__main__.D06A_TA2_Classify.test_10_level_parsing) ... ok
+test_11_counter_saturation (__main__.D06A_TA2_Classify.test_11_counter_saturation) ... ok
+test_12_measured_operation_counts (__main__.D06A_TA2_Classify.test_12_measured_operation_counts)
+Measured, not derived from input length: actual _line calls, bytes passed to _line, and substring checks ... ok
+test_13_eof_overlong_discard_and_combined_reasons (__main__.D06A_TA2_Classify.test_13_eof_overlong_discard_and_combined_reasons) ... ok
+test_01_no_proc_access_from_d06a_code (__main__.D06A_TA3_Invariants.test_01_no_proc_access_from_d06a_code) ... ok
+test_02_schema_rejects_snapshot_keys (__main__.D06A_TA3_Invariants.test_02_schema_rejects_snapshot_keys) ... ok
+test_01_main_exits_before_deadline (__main__.D06A_TA4_Signals.test_01_main_exits_before_deadline) ... ok
+test_02_term_handled (__main__.D06A_TA4_Signals.test_02_term_handled) ... ok
+test_03_term_ignored_then_kill (__main__.D06A_TA4_Signals.test_03_term_ignored_then_kill) ... ok
+test_04_esrch_recorded (__main__.D06A_TA4_Signals.test_04_esrch_recorded) ... ok
+test_05_no_extra_poll_call_site (__main__.D06A_TA4_Signals.test_05_no_extra_poll_call_site) ... ok
+test_01_no_diag_emitted_equals_raw (__main__.D06A_TA5_Report.test_01_no_diag_emitted_equals_raw) ... ok
+test_02_valid_diag_is_rebuilt_and_revalidated (__main__.D06A_TA5_Report.test_02_valid_diag_is_rebuilt_and_revalidated) ... ok
+test_03_malformed_and_contradictory_withheld (__main__.D06A_TA5_Report.test_03_malformed_and_contradictory_withheld) ... ok
+test_04_malicious_diag_secrets_never_printed (__main__.D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed) ... ok
+test_05_unexpected_location_in_display_fields (__main__.D06A_TA5_Report.test_05_unexpected_location_in_display_fields) ... ok
+test_06_sanitizer_exception_prints_no_record (__main__.D06A_TA5_Report.test_06_sanitizer_exception_prints_no_record) ... ok
+test_07_core_malformed_still_fails_closed (__main__.D06A_TA5_Report.test_07_core_malformed_still_fails_closed) ... ok
+test_08_unparseable_variants_withhold_all_output (__main__.D06A_TA5_Report.test_08_unparseable_variants_withhold_all_output) ... ok
+test_09_multi_reason_emitted_canonical_and_revalidated (__main__.D06A_TA5_Report.test_09_multi_reason_emitted_canonical_and_revalidated) ... ok
+test_10_browser_pass_parity (__main__.D06A_TA5_Report.test_10_browser_pass_parity) ... ok
+test_11_cross_verdict_core_neutrality (__main__.D06A_TA5_Report.test_11_cross_verdict_core_neutrality) ... ok
+test_12_emitted_hash_matches_printed_text (__main__.D06A_TA5_Report.test_12_emitted_hash_matches_printed_text) ... ok
+test_13_total_output_bound (__main__.D06A_TA5_Report.test_13_total_output_bound) ... ok
+test_14_sanitizer_failure_no_emitted_hash (__main__.D06A_TA5_Report.test_14_sanitizer_failure_no_emitted_hash) ... ok
+test_15_unparseable_has_no_record_hash_lines (__main__.D06A_TA5_Report.test_15_unparseable_has_no_record_hash_lines) ... ok
+test_16_print_arguments_are_safe (__main__.D06A_TA5_Report.test_16_print_arguments_are_safe) ... ok
+test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown (__main__.D06A_TA5_Report.test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown) ... ok
+test_18_nested_pid_ns_and_display_canaries (__main__.D06A_TA5_Report.test_18_nested_pid_ns_and_display_canaries) ... ok
+test_01_stderr_finalize_failure (__main__.D06A_TA6_Cleanup.test_01_stderr_finalize_failure) ... ok
+test_02_stderr_pipe_close_failure (__main__.D06A_TA6_Cleanup.test_02_stderr_pipe_close_failure) ... ok
+test_03_diag_build_failure (__main__.D06A_TA6_Cleanup.test_03_diag_build_failure) ... ok
+test_04_signal_record_failure_is_explicit (__main__.D06A_TA6_Cleanup.test_04_signal_record_failure_is_explicit) ... ok
+test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) ... ok
+test_06_diag_build_inside_cleanup_measurement (__main__.D06A_TA6_Cleanup.test_06_diag_build_inside_cleanup_measurement) ... ok
+test_ack_embedded_pid_mismatch (__main__.NetlinkStrictness.test_ack_embedded_pid_mismatch) ... ok
+test_ack_embedded_seq_mismatch (__main__.NetlinkStrictness.test_ack_embedded_seq_mismatch) ... ok
+test_ack_error_is_oserror (__main__.NetlinkStrictness.test_ack_error_is_oserror) ... ok
+test_ack_for_other_request_type (__main__.NetlinkStrictness.test_ack_for_other_request_type) ... ok
+test_ack_ok (__main__.NetlinkStrictness.test_ack_ok) ... ok
+test_attribute_length_below_header (__main__.NetlinkStrictness.test_attribute_length_below_header) ... ok
+test_attribute_overrun (__main__.NetlinkStrictness.test_attribute_overrun) ... ok
+test_done_negative_is_kernel_errno (__main__.NetlinkStrictness.test_done_negative_is_kernel_errno) ... ok
+test_done_positive_status (__main__.NetlinkStrictness.test_done_positive_status) ... ok
+test_done_without_status (__main__.NetlinkStrictness.test_done_without_status) ... ok
+test_dump_interrupted (__main__.NetlinkStrictness.test_dump_interrupted) ... ok
+test_good_dump (__main__.NetlinkStrictness.test_good_dump) ... ok
+test_length_below_header (__main__.NetlinkStrictness.test_length_below_header) ... ok
+test_length_overrun (__main__.NetlinkStrictness.test_length_overrun) ... ok
+test_missing_done_times_out (__main__.NetlinkStrictness.test_missing_done_times_out) ... ok
+test_reply_without_multi_in_dump (__main__.NetlinkStrictness.test_reply_without_multi_in_dump) ... ok
+test_route_get_ack_zero_is_not_a_reply (__main__.NetlinkStrictness.test_route_get_ack_zero_is_not_a_reply) ... ok
+test_route_get_route (__main__.NetlinkStrictness.test_route_get_route) ... ok
+test_route_get_unreachable (__main__.NetlinkStrictness.test_route_get_unreachable) ... ok
+test_rules_unsupported_family_recorded (__main__.NetlinkStrictness.test_rules_unsupported_family_recorded) ... ok
+test_sender_groups (__main__.NetlinkStrictness.test_sender_groups) ... ok
+test_sender_not_kernel (__main__.NetlinkStrictness.test_sender_not_kernel) ... ok
+test_short_header (__main__.NetlinkStrictness.test_short_header) ... ok
+test_too_many_datagrams (__main__.NetlinkStrictness.test_too_many_datagrams) ... ok
+test_truncated_datagram (__main__.NetlinkStrictness.test_truncated_datagram) ... ok
+test_two_messages_for_ack (__main__.NetlinkStrictness.test_two_messages_for_ack) ... ok
+test_unexpected_type_in_dump (__main__.NetlinkStrictness.test_unexpected_type_in_dump) ... ok
+test_wrong_port (__main__.NetlinkStrictness.test_wrong_port) ... ok
+test_wrong_sequence (__main__.NetlinkStrictness.test_wrong_sequence) ... ok
+test_explicit_fail_still_wins (__main__.OwnerOptionA.test_explicit_fail_still_wins) ... ok
+test_failed_before_check_process_is_not_treated_as_timeout (__main__.OwnerOptionA.test_failed_before_check_process_is_not_treated_as_timeout) ... ok
+test_normal_path_still_runs_to_the_end (__main__.OwnerOptionA.test_normal_path_still_runs_to_the_end) ... ok
+test_timeout_prevents_dummy_and_second_check (__main__.OwnerOptionA.test_timeout_prevents_dummy_and_second_check) ... ok
+test_timeout_record_verdict_nonzero (__main__.OwnerOptionA.test_timeout_record_verdict_nonzero) ... ok
+test_clean_run_profile_removed (__main__.Rev6f_RV01.test_clean_run_profile_removed) ... ok
+test_lstat_eperm_fails_closed (__main__.Rev6f_RV01.test_lstat_eperm_fails_closed) ... ok
+test_lstat_io_error_fails_closed (__main__.Rev6f_RV01.test_lstat_io_error_fails_closed) ... ok
+test_lstat_permission_error_fails_closed (__main__.Rev6f_RV01.test_lstat_permission_error_fails_closed) ... ok
+test_profile_gone_positive_control (__main__.Rev6f_RV01.test_profile_gone_positive_control) ... ok
+test_profile_still_present_fails (__main__.Rev6f_RV01.test_profile_still_present_fails) ... ok
+test_cleanup_over_budget_fails (__main__.Rev6f_RV02.test_cleanup_over_budget_fails) ... ok
+test_seconds_recorded_on_a_clean_run (__main__.Rev6f_RV02.test_seconds_recorded_on_a_clean_run) ... ok
+test_teardown_over_budget_fails (__main__.Rev6f_RV02.test_teardown_over_budget_fails) ... ok
+test_budgets_fit_inside_the_check_bound (__main__.Rev6f_RV02Constants.test_budgets_fit_inside_the_check_bound) ... ok
+test_existing_limits_unchanged (__main__.Rev6f_RV02Constants.test_existing_limits_unchanged) ... ok
+test_default_route_fails (__main__.Rev6f_RV03.test_default_route_fails) ... ok
+test_extra_address_fails (__main__.Rev6f_RV03.test_extra_address_fails) ... ok
+test_extra_link_fails (__main__.Rev6f_RV03.test_extra_link_fails) ... ok
+test_forbidden_attribute_fails (__main__.Rev6f_RV03.test_forbidden_attribute_fails) ... ok
+test_invalid_initial_stops_before_browser_and_dummy (__main__.Rev6f_RV03.test_invalid_initial_stops_before_browser_and_dummy) ... ok
+test_lo_down_fails (__main__.Rev6f_RV03.test_lo_down_fails) ... ok
+test_malformed_snapshot_fails_every_id (__main__.Rev6f_RV03.test_malformed_snapshot_fails_every_id) ... ok
+test_nexthops_present_fails (__main__.Rev6f_RV03.test_nexthops_present_fails) ... ok
+test_route_via_other_interface_fails (__main__.Rev6f_RV03.test_route_via_other_interface_fails) ... ok
+test_valid_initial_snapshot (__main__.Rev6f_RV03.test_valid_initial_snapshot) ... ok
+test_verdict_requires_initial_ids (__main__.Rev6f_RV03.test_verdict_requires_initial_ids) ... ok
+test_check_output_empty_or_unterminated (__main__.Rev6f_RV04.test_check_output_empty_or_unterminated) ... ok
+test_check_output_extra_line_after (__main__.Rev6f_RV04.test_check_output_extra_line_after) ... ok
+test_check_output_extra_line_before (__main__.Rev6f_RV04.test_check_output_extra_line_before) ... ok
+test_check_output_invalid_utf8_json_and_type (__main__.Rev6f_RV04.test_check_output_invalid_utf8_json_and_type) ... ok
+test_check_output_ok (__main__.Rev6f_RV04.test_check_output_ok) ... ok
+test_duplicate_record (__main__.Rev6f_RV04.test_duplicate_record) ... ok
+test_invalid_json (__main__.Rev6f_RV04.test_invalid_json) ... ok
+test_invalid_utf8 (__main__.Rev6f_RV04.test_invalid_utf8) ... ok
+test_malformed_marker_line (__main__.Rev6f_RV04.test_malformed_marker_line) ... ok
+test_marker_not_at_line_start (__main__.Rev6f_RV04.test_marker_not_at_line_start) ... ok
+test_no_record (__main__.Rev6f_RV04.test_no_record) ... ok
+test_non_object_json (__main__.Rev6f_RV04.test_non_object_json) ... ok
+test_record_ok (__main__.Rev6f_RV04.test_record_ok) ... ok
+test_stray_embedded_marker (__main__.Rev6f_RV04.test_stray_embedded_marker) ... ok
+test_any_positive_cleanup_over_zero_budget_fails (__main__.Rev6g_RV02A.test_any_positive_cleanup_over_zero_budget_fails) ... ok
+test_browser_pass_requires_both_timings (__main__.Rev6g_RV02A.test_browser_pass_requires_both_timings) ... ok
+test_recorded_timings_are_unrounded_floats (__main__.Rev6g_RV02A.test_recorded_timings_are_unrounded_floats) ... ok
+test_timing_ok_boundaries (__main__.Rev6g_RV02A.test_timing_ok_boundaries) ... ok
+test_normal_exit_uses_no_grace (__main__.Rev6g_RV02B.test_normal_exit_uses_no_grace) ... ok
+test_shared_grace_deadline_when_reaping_hangs (__main__.Rev6g_RV02B.test_shared_grace_deadline_when_reaping_hangs) ... ok
+test_links_summary_rejects_duplicates_and_missing_names (__main__.Rev6g_RV03A.test_links_summary_rejects_duplicates_and_missing_names) ... ok
+test_malformed_qa0_snapshot_fails_every_provisional_check_without_raising (__main__.Rev6g_RV03A.test_malformed_qa0_snapshot_fails_every_provisional_check_without_raising) ... ok
+test_schema_checked_first (__main__.Rev6g_RV03A.test_schema_checked_first) ... ok
+test_two_distinct_links_fail (__main__.Rev6g_RV03A.test_two_distinct_links_fail) ... ok
+test_two_lo_records_fail (__main__.Rev6g_RV03A.test_two_lo_records_fail) ... ok
+test_valid_snapshot_still_passes (__main__.Rev6g_RV03A.test_valid_snapshot_still_passes) ... ok
+test_check_output_rejects_duplicates_and_constants (__main__.Rev6g_RV04A.test_check_output_rejects_duplicates_and_constants) ... ok
+test_producers_refuse_nan (__main__.Rev6g_RV04A.test_producers_refuse_nan) ... ok
+test_record_rejects_duplicates_and_constants (__main__.Rev6g_RV04A.test_record_rejects_duplicates_and_constants) ... ok
+test_strict_json_accepts_normal (__main__.Rev6g_RV04A.test_strict_json_accepts_normal) ... ok
+test_strict_json_rejects (__main__.Rev6g_RV04A.test_strict_json_rejects) ... ok
+test_fail_precedence_over_malformed (__main__.Rev6g_RV04B.test_fail_precedence_over_malformed) ... ok
+test_malformed_sections_are_not_verified_with_evidence (__main__.Rev6g_RV04B.test_malformed_sections_are_not_verified_with_evidence) ... ok
+test_non_dict_values_never_traceback (__main__.Rev6g_RV04B.test_non_dict_values_never_traceback) ... ok
+test_teardown_counter_error_is_unverified (__main__.Rev6g_RV04B.test_teardown_counter_error_is_unverified) ... ok
+test_teardown_survivors_fail (__main__.Rev6g_RV04B.test_teardown_survivors_fail) ... ok
+test_well_formed_ok (__main__.Rev6g_RV04B.test_well_formed_ok) ... ok
+test_check_output_rejects_overflow (__main__.Rev6h_RV04A.test_check_output_rejects_overflow) ... ok
+test_finite_values_still_accepted (__main__.Rev6h_RV04A.test_finite_values_still_accepted) ... ok
+test_overflowed_timing_cannot_pass (__main__.Rev6h_RV04A.test_overflowed_timing_cannot_pass) ... ok
+test_record_rejects_overflow (__main__.Rev6h_RV04A.test_record_rejects_overflow) ... ok
+test_strict_json_rejects_overflow_top_and_nested (__main__.Rev6h_RV04A.test_strict_json_rejects_overflow_top_and_nested) ... ok
+test_fail_precedence_kept_with_unverified_counter (__main__.Rev6h_RV04B.test_fail_precedence_kept_with_unverified_counter) ... ok
+test_out_of_contract_values_are_unverified (__main__.Rev6h_RV04B.test_out_of_contract_values_are_unverified) ... ok
+test_positive_counts_fail (__main__.Rev6h_RV04B.test_positive_counts_fail) ... ok
+test_production_counter_contract (__main__.Rev6h_RV04B.test_production_counter_contract) ... ok
+test_zero_passes (__main__.Rev6h_RV04B.test_zero_passes) ... ok
+test_ack_capped_ok (__main__.Review7740831596.test_ack_capped_ok) ... ok
+test_ack_embedded_length_out_of_bounds (__main__.Review7740831596.test_ack_embedded_length_out_of_bounds) ... ok
+test_ack_full_request_echo_ok (__main__.Review7740831596.test_ack_full_request_echo_ok) ... ok
+test_ack_tlvs_bounds_checked (__main__.Review7740831596.test_ack_tlvs_bounds_checked) ... ok
+test_ack_trailing_bytes_without_tlv_flag (__main__.Review7740831596.test_ack_trailing_bytes_without_tlv_flag) ... ok
+test_browser_pass (__main__.Review7740831596.test_browser_pass) ... ok
+test_browser_requires_exit_zero (__main__.Review7740831596.test_browser_requires_exit_zero) ... ok
+test_browser_requires_no_survivors (__main__.Review7740831596.test_browser_requires_no_survivors) ... ok
+test_fds_exact_set (__main__.Review7740831596.test_fds_exact_set) ... ok
+test_message_after_done_fails (__main__.Review7740831596.test_message_after_done_fails) ... ok
+test_nexthops_einval_is_not_unsupported (__main__.Review7740831596.test_nexthops_einval_is_not_unsupported) ... ok
+test_nexthops_eopnotsupp_unsupported (__main__.Review7740831596.test_nexthops_eopnotsupp_unsupported) ... ok
+test_raw_errno_kinds_distinguished (__main__.Review7740831596.test_raw_errno_kinds_distinguished) ... ok
+test_raw_gid_in_ping_range_fails (__main__.Review7740831596.test_raw_gid_in_ping_range_fails) ... ok
+test_raw_ok (__main__.Review7740831596.test_raw_ok) ... ok
+test_raw_opened_fails (__main__.Review7740831596.test_raw_opened_fails) ... ok
+test_raw_unreadable_range_unverified (__main__.Review7740831596.test_raw_unreadable_range_unverified) ... ok
+test_valid_check_schema (__main__.Review7740831596.test_valid_check_schema) ... ok
+test_verdict_fail_and_unverified (__main__.Review7740831596.test_verdict_fail_and_unverified) ... ok
+test_verdict_ok (__main__.Review7740831596.test_verdict_ok) ... ok
+test_verdict_rejects_incomplete_record (__main__.Review7740831596.test_verdict_rejects_incomplete_record) ... ok
+test_ack_trailing_zero_bytes_without_tlv_flag (__main__.Review7741303496.test_ack_trailing_zero_bytes_without_tlv_flag) ... ok
+test_browser_requires_profile_removed (__main__.Review7741303496.test_browser_requires_profile_removed) ... ok
+test_fail_wins_over_incomplete (__main__.Review7741303496.test_fail_wins_over_incomplete) ... ok
+test_pipe_identity_checked_by_parent (__main__.Review7741303496.test_pipe_identity_checked_by_parent) ... ok
+test_raw_empty_matrix_fails (__main__.Review7741303496.test_raw_empty_matrix_fails) ... ok
+test_raw_missing_or_extra_kind_fails (__main__.Review7741303496.test_raw_missing_or_extra_kind_fails) ... ok
+test_stdin_must_be_the_null_device (__main__.Review7741303496.test_stdin_must_be_the_null_device) ... ok
+test_verdict_checks_phase_via_valid_check (__main__.Review7741303496.test_verdict_checks_phase_via_valid_check) ... ok
+test_verdict_exact_top_level_keys (__main__.Review7741303496.test_verdict_exact_top_level_keys) ... ok
+test_verdict_requires_both_snapshots (__main__.Review7741303496.test_verdict_requires_both_snapshots) ... ok
+test_verdict_requires_ipv6_disabled (__main__.Review7741303496.test_verdict_requires_ipv6_disabled) ... ok
+test_empty_snapshot_rejected (__main__.Review7742328618.test_empty_snapshot_rejected) ... ok
+test_run_bounded_escaped_descendant_holding_pipes (__main__.Review7742328618.test_run_bounded_escaped_descendant_holding_pipes)
+A grandchild that leaves the session and keeps stdout open must not make the parent hang. ... ok
+test_run_bounded_normal (__main__.Review7742328618.test_run_bounded_normal) ... ok
+test_run_bounded_timeout_kills_session (__main__.Review7742328618.test_run_bounded_timeout_kills_session) ... ok
+test_timeout_is_no_go_not_pass (__main__.Review7742328618.test_timeout_is_no_go_not_pass) ... ok
+test_clean_run_has_no_cleanup_errors (__main__.Review7757760986.test_clean_run_has_no_cleanup_errors) ... ok
+test_end_session_error_does_not_skip_later_stages (__main__.Review7757760986.test_end_session_error_does_not_skip_later_stages) ... ok
+test_live_count_error_fails_closed (__main__.Review7757760986.test_live_count_error_fails_closed) ... ok
+test_pidns_remaining (__main__.Review7757760986.test_pidns_remaining) ... ok
+test_profile_removal_timeout_fails_closed (__main__.Review7757760986.test_profile_removal_timeout_fails_closed) ... ok
+test_record_needs_pid_ns (__main__.Review7757760986.test_record_needs_pid_ns) ... ok
+test_rm_is_time_limited (__main__.Review7757760986.test_rm_is_time_limited) ... ok
+test_selector_register_failure_cleans_up (__main__.Review7757760986.test_selector_register_failure_cleans_up) ... ok
+test_sweep_error_does_not_skip_profile_removal (__main__.Review7757760986.test_sweep_error_does_not_skip_profile_removal) ... ok
+test_enoent_but_entry_still_present_is_unverified (__main__.Review7757913387.test_enoent_but_entry_still_present_is_unverified) ... ok
+test_eperm_and_eio_are_unverified (__main__.Review7757913387.test_eperm_and_eio_are_unverified) ... ok
+test_esrch_vanished_is_skipped (__main__.Review7757913387.test_esrch_vanished_is_skipped) ... ok
+test_genuinely_vanished_process_is_skipped (__main__.Review7757913387.test_genuinely_vanished_process_is_skipped) ... ok
+test_permission_error_is_unverified (__main__.Review7757913387.test_permission_error_is_unverified) ... ok
+test_readable_control (__main__.Review7757913387.test_readable_control) ... ok
+test_recheck_enoent_gone_is_skipped (__main__.Review7758044780.test_recheck_enoent_gone_is_skipped) ... ok
+test_recheck_eperm_is_unverified (__main__.Review7758044780.test_recheck_eperm_is_unverified) ... ok
+test_recheck_esrch_gone_is_skipped (__main__.Review7758044780.test_recheck_esrch_gone_is_skipped) ... ok
+test_recheck_io_error_is_unverified (__main__.Review7758044780.test_recheck_io_error_is_unverified) ... ok
+test_recheck_permission_error_is_unverified (__main__.Review7758044780.test_recheck_permission_error_is_unverified) ... ok
+test_clean (__main__.RouteFindings.test_clean) ... ok
+test_default_route (__main__.RouteFindings.test_default_route) ... ok
+test_each_forbidden_attribute (__main__.RouteFindings.test_each_forbidden_attribute) ... ok
+test_extra_route_via_qa0 (__main__.RouteFindings.test_extra_route_via_qa0) ... ok
+test_gateway (__main__.RouteFindings.test_gateway) ... ok
+test_ipv6_route_via_qa0 (__main__.RouteFindings.test_ipv6_route_via_qa0) ... ok
+test_qa0_local_route_missing (__main__.RouteFindings.test_qa0_local_route_missing) ... ok
+test_qa0_local_route_wrong_table (__main__.RouteFindings.test_qa0_local_route_wrong_table) ... ok
+test_route_without_oif (__main__.RouteFindings.test_route_without_oif) ... ok
+
+----------------------------------------------------------------------
+Ran 247 tests in 50.154s
+
+OK

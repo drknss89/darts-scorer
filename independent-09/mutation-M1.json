@@ -1,0 +1,9 @@
+{
+  "probe_sha256": "8e91c9afeb39571c865c25b1fcfbb934b9b58b0dc8f863ed0cee355bc76aa8af",
+  "results": {
+    "D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes": "FAIL"
+  },
+  "returncode": 1,
+  "stderr_sha256": "e161eb6b44008493b7cebc86d220fa84027e32228966444a4b74fa6fed6c63d2",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

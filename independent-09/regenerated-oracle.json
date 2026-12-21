@@ -1,0 +1,2450 @@
+[
+  {
+    "close": "exit",
+    "exit": null,
+    "id": "F000",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": null,
+    "id": "F001",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": null,
+    "id": "F002",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": null,
+    "id": "F003",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": null,
+    "id": "F004",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": null,
+    "id": "F005",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": null,
+    "id": "F006",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": null,
+    "id": "F007",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": null,
+    "id": "F008",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": null,
+    "id": "F009",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": null,
+    "id": "F010",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": null,
+    "id": "F011",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 0.05,
+    "id": "F012",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 0.05,
+    "id": "F013",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.05,
+    "id": "F014",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 0.05,
+    "id": "F015",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 0.05,
+    "id": "F016",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.05,
+    "id": "F017",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 0.05,
+    "id": "F018",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 0.05,
+    "id": "F019",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.05,
+    "id": "F020",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 0.05,
+    "id": "F021",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 0.05,
+    "id": "F022",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.05,
+    "id": "F023",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 0.3,
+    "id": "F024",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 0.3,
+    "id": "F025",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.3,
+    "id": "F026",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 0.3,
+    "id": "F027",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 0.3,
+    "id": "F028",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.3,
+    "id": "F029",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 0.3,
+    "id": "F030",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 0.3,
+    "id": "F031",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.3,
+    "id": "F032",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 0.3,
+    "id": "F033",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 0.3,
+    "id": "F034",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.3,
+    "id": "F035",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 0.5,
+    "id": "F036",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 0.5,
+    "id": "F037",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.5,
+    "id": "F038",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 0.5,
+    "id": "F039",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 0.5,
+    "id": "F040",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.5,
+    "id": "F041",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 0.5,
+    "id": "F042",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 0.5,
+    "id": "F043",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.5,
+    "id": "F044",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 0.5,
+    "id": "F045",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 0.5,
+    "id": "F046",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 0.5,
+    "id": "F047",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 1.0,
+    "id": "F048",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 1.0,
+    "id": "F049",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 1.0,
+    "id": "F050",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 1.0,
+    "id": "F051",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 1.0,
+    "id": "F052",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 1.0,
+    "id": "F053",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 1.0,
+    "id": "F054",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 1.0,
+    "id": "F055",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 1.0,
+    "id": "F056",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 1.0,
+    "id": "F057",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 1.0,
+    "id": "F058",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 1.0,
+    "id": "F059",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 1.7,
+    "id": "F060",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 1.7,
+    "id": "F061",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 1.7,
+    "id": "F062",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 1.7,
+    "id": "F063",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 1.7,
+    "id": "F064",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 1.7,
+    "id": "F065",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 1.7,
+    "id": "F066",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 1.7,
+    "id": "F067",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 1.7,
+    "id": "F068",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 1.7,
+    "id": "F069",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 1.7,
+    "id": "F070",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 1.7,
+    "id": "F071",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 2.0,
+    "id": "F072",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 2.0,
+    "id": "F073",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 2.0,
+    "id": "F074",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 2.0,
+    "id": "F075",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 2.0,
+    "id": "F076",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 2.0,
+    "id": "F077",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 2.0,
+    "id": "F078",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 2.0,
+    "id": "F079",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 2.0,
+    "id": "F080",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 2.0,
+    "id": "F081",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 2.0,
+    "id": "F082",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 2.0,
+    "id": "F083",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 2.6,
+    "id": "F084",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 2.6,
+    "id": "F085",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 2.6,
+    "id": "F086",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 2.6,
+    "id": "F087",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 2.6,
+    "id": "F088",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 2.6,
+    "id": "F089",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 2.6,
+    "id": "F090",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 2.6,
+    "id": "F091",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 2.6,
+    "id": "F092",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 2.6,
+    "id": "F093",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 2.6,
+    "id": "F094",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 2.6,
+    "id": "F095",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 3.3,
+    "id": "F096",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 3.3,
+    "id": "F097",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 3.3,
+    "id": "F098",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 3.3,
+    "id": "F099",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 3.3,
+    "id": "F100",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 3.3,
+    "id": "F101",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 3.3,
+    "id": "F102",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 3.3,
+    "id": "F103",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 3.3,
+    "id": "F104",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 3.3,
+    "id": "F105",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 3.3,
+    "id": "F106",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 3.3,
+    "id": "F107",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 4.0,
+    "id": "F108",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 4.0,
+    "id": "F109",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.0,
+    "id": "F110",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 4.0,
+    "id": "F111",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 4.0,
+    "id": "F112",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.0,
+    "id": "F113",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 4.0,
+    "id": "F114",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 4.0,
+    "id": "F115",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.0,
+    "id": "F116",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 4.0,
+    "id": "F117",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 4.0,
+    "id": "F118",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.0,
+    "id": "F119",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 4.5,
+    "id": "F120",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 4.5,
+    "id": "F121",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.5,
+    "id": "F122",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 4.5,
+    "id": "F123",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 4.5,
+    "id": "F124",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.5,
+    "id": "F125",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 4.5,
+    "id": "F126",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 4.5,
+    "id": "F127",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.5,
+    "id": "F128",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 4.5,
+    "id": "F129",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 4.5,
+    "id": "F130",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.5,
+    "id": "F131",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 4.9,
+    "id": "F132",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 4.9,
+    "id": "F133",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.9,
+    "id": "F134",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 4.9,
+    "id": "F135",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 4.9,
+    "id": "F136",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.9,
+    "id": "F137",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 4.9,
+    "id": "F138",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 4.9,
+    "id": "F139",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.9,
+    "id": "F140",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 4.9,
+    "id": "F141",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 4.9,
+    "id": "F142",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 4.9,
+    "id": "F143",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 5.5,
+    "id": "F144",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 5.5,
+    "id": "F145",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.5,
+    "id": "F146",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 5.5,
+    "id": "F147",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 5.5,
+    "id": "F148",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.5,
+    "id": "F149",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 5.5,
+    "id": "F150",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 5.5,
+    "id": "F151",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.5,
+    "id": "F152",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 5.5,
+    "id": "F153",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 5.5,
+    "id": "F154",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.5,
+    "id": "F155",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 5.8,
+    "id": "F156",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 5.8,
+    "id": "F157",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.8,
+    "id": "F158",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 5.8,
+    "id": "F159",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 5.8,
+    "id": "F160",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.8,
+    "id": "F161",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 5.8,
+    "id": "F162",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 5.8,
+    "id": "F163",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.8,
+    "id": "F164",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 5.8,
+    "id": "F165",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 5.8,
+    "id": "F166",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.8,
+    "id": "F167",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 5.95,
+    "id": "F168",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 5.95,
+    "id": "F169",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.95,
+    "id": "F170",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 5.95,
+    "id": "F171",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 5.95,
+    "id": "F172",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.95,
+    "id": "F173",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 5.95,
+    "id": "F174",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 5.95,
+    "id": "F175",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.95,
+    "id": "F176",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 5.95,
+    "id": "F177",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 5.95,
+    "id": "F178",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.95,
+    "id": "F179",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 5.99,
+    "id": "F180",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 5.99,
+    "id": "F181",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.99,
+    "id": "F182",
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 5.99,
+    "id": "F183",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 5.99,
+    "id": "F184",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.99,
+    "id": "F185",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 5.99,
+    "id": "F186",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 5.99,
+    "id": "F187",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.99,
+    "id": "F188",
+    "rev6i": [
+      "unparsed",
+      null,
+      true,
+      true
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 5.99,
+    "id": "F189",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 5.99,
+    "id": "F190",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 5.99,
+    "id": "F191",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "exit",
+    "exit": 6.2,
+    "id": "F192",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "never",
+    "exit": 6.2,
+    "id": "F193",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": 0.2,
+    "exit": 6.2,
+    "id": "F194",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "ok"
+  },
+  {
+    "close": "exit",
+    "exit": 6.2,
+    "id": "F195",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "never",
+    "exit": 6.2,
+    "id": "F196",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": 0.2,
+    "exit": 6.2,
+    "id": "F197",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "bad"
+  },
+  {
+    "close": "exit",
+    "exit": 6.2,
+    "id": "F198",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "never",
+    "exit": 6.2,
+    "id": "F199",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": 0.2,
+    "exit": 6.2,
+    "id": "F200",
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "stdout": "none"
+  },
+  {
+    "close": "exit",
+    "exit": 6.2,
+    "id": "F201",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": "never",
+    "exit": 6.2,
+    "id": "F202",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  },
+  {
+    "close": 0.2,
+    "exit": 6.2,
+    "id": "F203",
+    "rev6i": [
+      "oversize",
+      null,
+      false,
+      false
+    ],
+    "stdout": "big"
+  }
+]

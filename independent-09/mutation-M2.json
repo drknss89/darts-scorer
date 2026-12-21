@@ -1,0 +1,9 @@
+{
+  "probe_sha256": "cb77d1abbbc97285eec5b390c98d139c6a2c5532c9b39b0bea7667a999a96add",
+  "results": {
+    "D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed": "FAIL"
+  },
+  "returncode": 1,
+  "stderr_sha256": "2601d6787f27c560105ccd048978a5c817556f9fd6de760e783be85e274dc187",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

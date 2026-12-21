@@ -1,0 +1,77 @@
+[
+  {
+    "candidate": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "k": 0.0,
+    "rev6i": [
+      "timeout",
+      null,
+      false,
+      false
+    ]
+  },
+  {
+    "candidate": [
+      "timeout",
+      null,
+      false,
+      false
+    ],
+    "k": 0.5,
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "candidate": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "k": 1.0,
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "candidate": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "k": 2.0,
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "candidate": [
+      "parsed",
+      true,
+      true,
+      true
+    ],
+    "k": 4.0,
+    "rev6i": [
+      "parsed",
+      true,
+      true,
+      true
+    ]
+  }
+]

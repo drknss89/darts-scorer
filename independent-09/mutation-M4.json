@@ -1,0 +1,9 @@
+{
+  "probe_sha256": "1d0550e54cf935617c54d4e779a7a72a3b682b0371b28c2e0c364418006e9047",
+  "results": {
+    "D06A_TA1_Drain.test_08_selector_error_propagates_unattributed": "FAIL"
+  },
+  "returncode": 1,
+  "stderr_sha256": "79c54757d38e5ad651d0b7b0a984e5b409c8da1f7270dc23a891235fec0d991f",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

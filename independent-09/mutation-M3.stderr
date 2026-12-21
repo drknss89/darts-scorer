@@ -1,0 +1,15 @@
+test_09_stop_at_checked_before_every_read (__main__.D06A_TA1_Drain.test_09_stop_at_checked_before_every_read) ... FAIL
+
+======================================================================
+FAIL: test_09_stop_at_checked_before_every_read (__main__.D06A_TA1_Drain.test_09_stop_at_checked_before_every_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r33-independent-mOyHZ6/run/mutation-M3-vf3sbvuy/test_r31.py", line 1644, in test_09_stop_at_checked_before_every_read
+    self.assertLessEqual(E.reader.calls, 3)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 16 not less than or equal to 3
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

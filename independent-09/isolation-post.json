@@ -1,0 +1,30 @@
+{
+  "capabilities": {
+    "CapAmb": "0000000000000000",
+    "CapBnd": "000001ffffffffff",
+    "CapEff": "0000000000000000",
+    "CapInh": "0000000000000000",
+    "CapPrm": "0000000000000000",
+    "NoNewPrivs": "1"
+  },
+  "environment_keys": [
+    "HOME",
+    "LC_ALL",
+    "PATH",
+    "TMPDIR"
+  ],
+  "fds": {
+    "0": "/dev/null",
+    "1": "pipe:[10040]",
+    "2": "pipe:[10041]"
+  },
+  "gid": 1000,
+  "interfaces": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0\n",
+  "ipv4_routes": "",
+  "ipv6_routes": "00000000000000000000000000000000 00 00000000000000000000000000000000 00 00000000000000000000000000000000 ffffffff 00000001 00000000 00200200       lo\n00000000000000000000000000000000 00 00000000000000000000000000000000 00 00000000000000000000000000000000 ffffffff 00000001 00000000 00200200       lo\n",
+  "net_namespace": "net:[4026532319]",
+  "parent_net_namespace": "net:[4026532388]",
+  "platform": "Linux 6.18.64",
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "uid": 1000
+}

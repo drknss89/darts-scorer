@@ -1,0 +1,9 @@
+{
+  "probe_sha256": "e67861c472fde5bbf6608d58add51568b495b01e4aa4dd302ae290e840152175",
+  "results": {
+    "D06A_TA5_Report.test_10_browser_pass_parity": "FAIL"
+  },
+  "returncode": 1,
+  "stderr_sha256": "78a3c86056c2aa3c3edb56948e41960121425bbbd4e837ce676d8c66c6957e76",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

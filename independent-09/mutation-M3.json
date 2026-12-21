@@ -1,0 +1,9 @@
+{
+  "probe_sha256": "aff9f59dc11aa74bd445bcf9fddfb8b68926dd484e8f0902bc1fb4a9673cd23a",
+  "results": {
+    "D06A_TA1_Drain.test_09_stop_at_checked_before_every_read": "FAIL"
+  },
+  "returncode": 1,
+  "stderr_sha256": "7a5c52512f292c4af9c0caf38560504a25445d35f85043540c22bee185712eb1",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,1559 @@
+{
+  "D": [
+    {
+      "allowed": [
+        [
+          "parsed",
+          true,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "exit",
+      "exit": 5.95,
+      "id": "F168",
+      "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "ok"
+    },
+    {
+      "allowed": [
+        [
+          "parsed",
+          true,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "never",
+      "exit": 5.95,
+      "id": "F169",
+      "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "ok"
+    },
+    {
+      "allowed": [
+        [
+          "parsed",
+          true,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": 0.2,
+      "exit": 5.95,
+      "id": "F170",
+      "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "ok"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "exit",
+      "exit": 5.95,
+      "id": "F171",
+      "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "bad"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "never",
+      "exit": 5.95,
+      "id": "F172",
+      "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "bad"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": 0.2,
+      "exit": 5.95,
+      "id": "F173",
+      "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "bad"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "exit",
+      "exit": 5.95,
+      "id": "F174",
+      "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "none"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "never",
+      "exit": 5.95,
+      "id": "F175",
+      "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "none"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": 0.2,
+      "exit": 5.95,
+      "id": "F176",
+      "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "none"
+    },
+    {
+      "allowed": [
+        [
+          "parsed",
+          true,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "exit",
+      "exit": 5.99,
+      "id": "F180",
+      "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "ok"
+    },
+    {
+      "allowed": [
+        [
+          "parsed",
+          true,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "never",
+      "exit": 5.99,
+      "id": "F181",
+      "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "ok"
+    },
+    {
+      "allowed": [
+        [
+          "parsed",
+          true,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": 0.2,
+      "exit": 5.99,
+      "id": "F182",
+      "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "ok"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "exit",
+      "exit": 5.99,
+      "id": "F183",
+      "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "bad"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "never",
+      "exit": 5.99,
+      "id": "F184",
+      "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "bad"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": 0.2,
+      "exit": 5.99,
+      "id": "F185",
+      "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "bad"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "exit",
+      "exit": 5.99,
+      "id": "F186",
+      "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "none"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": "never",
+      "exit": 5.99,
+      "id": "F187",
+      "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "none"
+    },
+    {
+      "allowed": [
+        [
+          "unparsed",
+          null,
+          true,
+          true
+        ],
+        [
+          "timeout",
+          null,
+          false,
+          false
+        ]
+      ],
+      "close": 0.2,
+      "exit": 5.99,
+      "id": "F188",
+      "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+      "stdout": "none"
+    }
+  ],
+  "baseline_expectations": {
+    "rev31 5b4c0fca": {
+      "TA1.01": {
+        "expect": "FAIL",
+        "why": "race: PASS allowed (eof-first branch passes); non-EOF branch lacks unread semantics"
+      },
+      "TA1.02": {
+        "expect": "FAIL",
+        "why": "assert_consistent requires unread (Rev3.2 semantics)"
+      },
+      "TA1.03": {
+        "expect": "FAIL"
+      },
+      "TA1.03b": {
+        "expect": "FAIL"
+      },
+      "TA1.04": {
+        "expect": "PASS"
+      },
+      "TA1.05": {
+        "expect": "FAIL"
+      },
+      "TA1.06": {
+        "expect": "FAIL"
+      },
+      "TA1.07": {
+        "expect": "FAIL"
+      },
+      "TA1.08": {
+        "expect": "ERROR",
+        "why": "as before: capture hook cannot read Rev3.1 evidence (missing interface)"
+      },
+      "TA1.09": {
+        "expect": "PASS"
+      },
+      "TA1.10": {
+        "expect": "PASS",
+        "why": "zero-cost loop identical to Rev6i"
+      },
+      "TA1.11": {
+        "expect": "PASS"
+      },
+      "TA1.12": {
+        "expect": "FAIL"
+      },
+      "TA2.01": {
+        "expect": "PASS"
+      },
+      "TA2.02": {
+        "expect": "PASS"
+      },
+      "TA2.03": {
+        "expect": "PASS"
+      },
+      "TA2.04": {
+        "expect": "PASS"
+      },
+      "TA2.05": {
+        "expect": "PASS"
+      },
+      "TA2.06": {
+        "expect": "PASS"
+      },
+      "TA2.07": {
+        "expect": "FAIL",
+        "why": "as before (no true-EOF/unread semantics)"
+      },
+      "TA2.08": {
+        "expect": "PASS"
+      },
+      "TA2.09": {
+        "expect": "FAIL",
+        "why": "new oracle: public unprocessed 902 vs Rev3.1 cap counter 899"
+      },
+      "TA2.10": {
+        "expect": "PASS"
+      },
+      "TA2.11": {
+        "expect": "PASS"
+      },
+      "TA2.12": {
+        "expect": "PASS"
+      },
+      "TA2.13": {
+        "expect": "FAIL",
+        "why": "as before + new 17/17 oracle"
+      },
+      "TA3.01": {
+        "expect": "PASS"
+      },
+      "TA3.02": {
+        "expect": "FAIL"
+      },
+      "TA4.01": {
+        "expect": "ERROR"
+      },
+      "TA4.02": {
+        "expect": "PASS"
+      },
+      "TA4.03": {
+        "expect": "PASS"
+      },
+      "TA4.04": {
+        "expect": "PASS"
+      },
+      "TA4.05": {
+        "expect": "PASS"
+      },
+      "TA5.01": {
+        "expect": "PASS"
+      },
+      "TA5.02": {
+        "expect": "FAIL"
+      },
+      "TA5.03": {
+        "expect": "FAIL",
+        "why": "as before + impossible counts accepted"
+      },
+      "TA5.04": {
+        "expect": "PASS"
+      },
+      "TA5.05": {
+        "expect": "PASS"
+      },
+      "TA5.06": {
+        "expect": "PASS"
+      },
+      "TA5.07": {
+        "expect": "PASS"
+      },
+      "TA5.08": {
+        "expect": "PASS"
+      },
+      "TA5.09": {
+        "expect": "ERROR",
+        "why": "as before (missing _canon interface)"
+      },
+      "TA5.10": {
+        "expect": "ERROR"
+      },
+      "TA5.11": {
+        "expect": "ERROR"
+      },
+      "TA5.12": {
+        "expect": "PASS"
+      },
+      "TA5.13": {
+        "expect": "FAIL"
+      },
+      "TA5.14": {
+        "expect": "PASS"
+      },
+      "TA5.15": {
+        "expect": "PASS"
+      },
+      "TA5.16": {
+        "expect": "PASS"
+      },
+      "TA5.17": {
+        "expect": "FAIL"
+      },
+      "TA5.18": {
+        "expect": "PASS"
+      },
+      "TA6.01": {
+        "expect": "PASS"
+      },
+      "TA6.02": {
+        "expect": "PASS"
+      },
+      "TA6.03": {
+        "expect": "PASS"
+      },
+      "TA6.04": {
+        "expect": "ERROR"
+      },
+      "TA6.05": {
+        "expect": "ERROR",
+        "why": "as before (setup containment absent)"
+      },
+      "TA6.06": {
+        "expect": "FAIL"
+      }
+    },
+    "rev32 6c997492": {
+      "TA1.01": {
+        "expect": "PASS",
+        "why": "race: FAIL allowed only if a no-EOF run leaves a pending fragment (Rev3.2 reports unprocessed_bytes 0)"
+      },
+      "TA1.02": {
+        "expect": "PASS",
+        "why": "race: FAIL allowed only if the deadline leaves a pending fragment"
+      },
+      "TA1.03": {
+        "expect": "PASS"
+      },
+      "TA1.03b": {
+        "expect": "PASS"
+      },
+      "TA1.04": {
+        "expect": "PASS"
+      },
+      "TA1.05": {
+        "expect": "PASS"
+      },
+      "TA1.06": {
+        "expect": "PASS"
+      },
+      "TA1.07": {
+        "expect": "PASS"
+      },
+      "TA1.08": {
+        "expect": "PASS",
+        "why": "hook passes efb to Rev3.2 _build_diag -> TypeError inside the evidence-only stage; the test's assertions do not depend on the diag"
+      },
+      "TA1.09": {
+        "expect": "PASS"
+      },
+      "TA1.10": {
+        "expect": "PASS",
+        "why": "loop unchanged"
+      },
+      "TA1.11": {
+        "expect": "PASS"
+      },
+      "TA1.12": {
+        "expect": "PASS"
+      },
+      "TA2.01": {
+        "expect": "PASS"
+      },
+      "TA2.02": {
+        "expect": "PASS"
+      },
+      "TA2.03": {
+        "expect": "PASS"
+      },
+      "TA2.04": {
+        "expect": "PASS"
+      },
+      "TA2.05": {
+        "expect": "PASS"
+      },
+      "TA2.06": {
+        "expect": "PASS"
+      },
+      "TA2.07": {
+        "expect": "FAIL",
+        "why": "no-EOF fragment: Rev3.2 reports ['unread'] and 0 bytes (new oracle 19)"
+      },
+      "TA2.08": {
+        "expect": "PASS"
+      },
+      "TA2.09": {
+        "expect": "FAIL",
+        "why": "Rev3.2 public unprocessed_bytes 899 (cap only) vs oracle 902"
+      },
+      "TA2.10": {
+        "expect": "PASS"
+      },
+      "TA2.11": {
+        "expect": "PASS"
+      },
+      "TA2.12": {
+        "expect": "PASS"
+      },
+      "TA2.13": {
+        "expect": "FAIL",
+        "why": "Rev3.2 all-discard 17/0 vs oracle 17/17 (targeted negative control, S01)"
+      },
+      "TA3.01": {
+        "expect": "PASS"
+      },
+      "TA3.02": {
+        "expect": "PASS"
+      },
+      "TA4.01": {
+        "expect": "PASS"
+      },
+      "TA4.02": {
+        "expect": "PASS"
+      },
+      "TA4.03": {
+        "expect": "PASS"
+      },
+      "TA4.04": {
+        "expect": "PASS"
+      },
+      "TA4.05": {
+        "expect": "PASS"
+      },
+      "TA5.01": {
+        "expect": "PASS"
+      },
+      "TA5.02": {
+        "expect": "PASS"
+      },
+      "TA5.03": {
+        "expect": "FAIL",
+        "why": "Rev3.2 accepts unprocessed_bytes > bytes (targeted negative control)"
+      },
+      "TA5.04": {
+        "expect": "PASS"
+      },
+      "TA5.05": {
+        "expect": "PASS"
+      },
+      "TA5.06": {
+        "expect": "PASS"
+      },
+      "TA5.07": {
+        "expect": "PASS"
+      },
+      "TA5.08": {
+        "expect": "PASS"
+      },
+      "TA5.09": {
+        "expect": "FAIL",
+        "why": "Rev3.2 accepts setup + unprocessed"
+      },
+      "TA5.10": {
+        "expect": "PASS"
+      },
+      "TA5.11": {
+        "expect": "PASS"
+      },
+      "TA5.12": {
+        "expect": "PASS"
+      },
+      "TA5.13": {
+        "expect": "PASS"
+      },
+      "TA5.14": {
+        "expect": "PASS"
+      },
+      "TA5.15": {
+        "expect": "PASS"
+      },
+      "TA5.16": {
+        "expect": "PASS"
+      },
+      "TA5.17": {
+        "expect": "PASS"
+      },
+      "TA5.18": {
+        "expect": "PASS"
+      },
+      "TA6.01": {
+        "expect": "PASS"
+      },
+      "TA6.02": {
+        "expect": "PASS"
+      },
+      "TA6.03": {
+        "expect": "PASS"
+      },
+      "TA6.04": {
+        "expect": "PASS"
+      },
+      "TA6.05": {
+        "expect": "FAIL",
+        "why": "Rev3.2 success-only flag never undoes register_after_store (targeted negative control, S02)"
+      },
+      "TA6.06": {
+        "expect": "PASS"
+      }
+    },
+    "rev6i e55c144e": {
+      "TA1.01": {
+        "expect": "ERROR",
+        "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+      },
+      "TA1.02": {
+        "expect": "ERROR",
+        "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+      },
+      "TA1.03": {
+        "expect": "ERROR"
+      },
+      "TA1.03b": {
+        "expect": "ERROR"
+      },
+      "TA1.04": {
+        "expect": "ERROR"
+      },
+      "TA1.05": {
+        "expect": "ERROR"
+      },
+      "TA1.06": {
+        "expect": "ERROR"
+      },
+      "TA1.07": {
+        "expect": "ERROR"
+      },
+      "TA1.08": {
+        "expect": "ERROR",
+        "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+      },
+      "TA1.09": {
+        "expect": "ERROR"
+      },
+      "TA1.10": {
+        "expect": "PASS",
+        "why": "Rev6i ignores stderr: quiet == flood and the supplemental reference is a Rev6i transcription"
+      },
+      "TA1.11": {
+        "expect": "ERROR"
+      },
+      "TA1.12": {
+        "expect": "PASS"
+      },
+      "TA2.01": {
+        "expect": "ERROR"
+      },
+      "TA2.02": {
+        "expect": "ERROR"
+      },
+      "TA2.03": {
+        "expect": "ERROR"
+      },
+      "TA2.04": {
+        "expect": "ERROR"
+      },
+      "TA2.05": {
+        "expect": "ERROR"
+      },
+      "TA2.06": {
+        "expect": "ERROR"
+      },
+      "TA2.07": {
+        "expect": "ERROR",
+        "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+      },
+      "TA2.08": {
+        "expect": "ERROR"
+      },
+      "TA2.09": {
+        "expect": "ERROR",
+        "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+      },
+      "TA2.10": {
+        "expect": "ERROR"
+      },
+      "TA2.11": {
+        "expect": "ERROR"
+      },
+      "TA2.12": {
+        "expect": "ERROR"
+      },
+      "TA2.13": {
+        "expect": "ERROR",
+        "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+      },
+      "TA3.01": {
+        "expect": "PASS"
+      },
+      "TA3.02": {
+        "expect": "ERROR"
+      },
+      "TA4.01": {
+        "expect": "ERROR"
+      },
+      "TA4.02": {
+        "expect": "ERROR"
+      },
+      "TA4.03": {
+        "expect": "ERROR"
+      },
+      "TA4.04": {
+        "expect": "ERROR"
+      },
+      "TA4.05": {
+        "expect": "PASS"
+      },
+      "TA5.01": {
+        "expect": "FAIL"
+      },
+      "TA5.02": {
+        "expect": "ERROR"
+      },
+      "TA5.03": {
+        "expect": "ERROR",
+        "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+      },
+      "TA5.04": {
+        "expect": "FAIL"
+      },
+      "TA5.05": {
+        "expect": "FAIL"
+      },
+      "TA5.06": {
+        "expect": "ERROR"
+      },
+      "TA5.07": {
+        "expect": "FAIL"
+      },
+      "TA5.08": {
+        "expect": "FAIL"
+      },
+      "TA5.09": {
+        "expect": "ERROR",
+        "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+      },
+      "TA5.10": {
+        "expect": "ERROR"
+      },
+      "TA5.11": {
+        "expect": "ERROR"
+      },
+      "TA5.12": {
+        "expect": "FAIL"
+      },
+      "TA5.13": {
+        "expect": "ERROR"
+      },
+      "TA5.14": {
+        "expect": "ERROR"
+      },
+      "TA5.15": {
+        "expect": "PASS"
+      },
+      "TA5.16": {
+        "expect": "FAIL"
+      },
+      "TA5.17": {
+        "expect": "ERROR"
+      },
+      "TA5.18": {
+        "expect": "FAIL"
+      },
+      "TA6.01": {
+        "expect": "ERROR"
+      },
+      "TA6.02": {
+        "expect": "ERROR"
+      },
+      "TA6.03": {
+        "expect": "ERROR"
+      },
+      "TA6.04": {
+        "expect": "ERROR"
+      },
+      "TA6.05": {
+        "expect": "ERROR",
+        "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+      },
+      "TA6.06": {
+        "expect": "FAIL"
+      }
+    }
+  },
+  "candidate": "66a8019dde339cf5e36a5942529dcbc14e30eae7",
+  "candidate_sha256": {
+    "r31_fetch.py": "ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64",
+    "r31_netlink.py": "5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef",
+    "r31_probe.py": "8c42e6d35a0788a5f435c72588820f657d6db741deb15fb053b7e20744d387d4",
+    "test_r31.py": "d22dee8d9cf280dd2774f8de67aedc338d9719c897db426e4d2f04527945dd60"
+  },
+  "edge_expectations": {
+    "0.0": {
+      "candidate": [
+        "timeout",
+        null,
+        false,
+        false
+      ],
+      "rev6i": [
+        "timeout",
+        null,
+        false,
+        false
+      ]
+    },
+    "0.5": {
+      "candidate": [
+        "timeout",
+        null,
+        false,
+        false
+      ],
+      "rev6i": [
+        "parsed",
+        true,
+        true,
+        true
+      ]
+    },
+    "1.0": {
+      "candidate": [
+        "parsed",
+        true,
+        true,
+        true
+      ],
+      "rev6i": [
+        "parsed",
+        true,
+        true,
+        true
+      ]
+    },
+    "2.0": {
+      "candidate": [
+        "parsed",
+        true,
+        true,
+        true
+      ],
+      "rev6i": [
+        "parsed",
+        true,
+        true,
+        true
+      ]
+    },
+    "4.0": {
+      "candidate": [
+        "parsed",
+        true,
+        true,
+        true
+      ],
+      "rev6i": [
+        "parsed",
+        true,
+        true,
+        true
+      ]
+    },
+    "basis": "Rev3.2 observed values; the pump loop timing is unchanged in Rev3.3"
+  },
+  "mutant_hashes": {
+    "M1": "8e91c9afeb39571c865c25b1fcfbb934b9b58b0dc8f863ed0cee355bc76aa8af",
+    "M10": "a00f64828d1d4589146f922cd7e4f09474b8f203f596e4e0a391d86eb012fbc4",
+    "M11": "2eef2248b84672cec35ccfe65248b0d748669dfa3297c68d1014e7c8307f2ec1",
+    "M2": "cb77d1abbbc97285eec5b390c98d139c6a2c5532c9b39b0bea7667a999a96add",
+    "M3": "aff9f59dc11aa74bd445bcf9fddfb8b68926dd484e8f0902bc1fb4a9673cd23a",
+    "M4": "1d0550e54cf935617c54d4e779a7a72a3b682b0371b28c2e0c364418006e9047",
+    "M5": "e67861c472fde5bbf6608d58add51568b495b01e4aa4dd302ae290e840152175",
+    "M6": "669944a9f83658a61640a1df8ebce440fd5a834e37c981447d685d94de16cf05",
+    "M7": "4ea7b55ce3c21c2ec99fdb7e59b9eb1adb9160bcb8254573f062cb244f115ca1",
+    "M8": "cf6cb1fbfdb3a8387c055b6d310dbf69fc5c1f54da267c7fb0ccf6e37c531307",
+    "M9": "fc7809b7a0bfdec88f995fb717527cefb41649c4824179e00ddc1973d5dc0a46"
+  },
+  "mutations": {
+    "M7_exact": [
+      "TA2.07",
+      "TA2.13"
+    ],
+    "M8_exact": [
+      "TA5.09",
+      "TA5.17"
+    ],
+    "exactness_required": [
+      "M7",
+      "M8"
+    ],
+    "full_runs": [
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11"
+    ],
+    "mutant_sha256": {
+      "M1": "8e91c9afeb39571c865c25b1fcfbb934b9b58b0dc8f863ed0cee355bc76aa8af",
+      "M10": "a00f64828d1d4589146f922cd7e4f09474b8f203f596e4e0a391d86eb012fbc4",
+      "M11": "2eef2248b84672cec35ccfe65248b0d748669dfa3297c68d1014e7c8307f2ec1",
+      "M2": "cb77d1abbbc97285eec5b390c98d139c6a2c5532c9b39b0bea7667a999a96add",
+      "M3": "aff9f59dc11aa74bd445bcf9fddfb8b68926dd484e8f0902bc1fb4a9673cd23a",
+      "M4": "1d0550e54cf935617c54d4e779a7a72a3b682b0371b28c2e0c364418006e9047",
+      "M5": "e67861c472fde5bbf6608d58add51568b495b01e4aa4dd302ae290e840152175",
+      "M6": "669944a9f83658a61640a1df8ebce440fd5a834e37c981447d685d94de16cf05",
+      "M7": "4ea7b55ce3c21c2ec99fdb7e59b9eb1adb9160bcb8254573f062cb244f115ca1",
+      "M8": "cf6cb1fbfdb3a8387c055b6d310dbf69fc5c1f54da267c7fb0ccf6e37c531307",
+      "M9": "fc7809b7a0bfdec88f995fb717527cefb41649c4824179e00ddc1973d5dc0a46"
+    },
+    "mutant_sha256_file": "predecl/mutant-hashes.json",
+    "named": {
+      "M1": [
+        "TA1.01"
+      ],
+      "M10": [
+        "TA2.13"
+      ],
+      "M11": [
+        "TA6.05"
+      ],
+      "M2": [
+        "TA5.04"
+      ],
+      "M3": [
+        "TA1.09"
+      ],
+      "M4": [
+        "TA1.08"
+      ],
+      "M5": [
+        "TA5.10"
+      ],
+      "M6": [
+        "TA5.03"
+      ],
+      "M7": [
+        "TA2.07",
+        "TA2.13"
+      ],
+      "M8": [
+        "TA5.09",
+        "TA5.17"
+      ],
+      "M9": [
+        "TA2.12"
+      ]
+    },
+    "rule": "each on a temp copy; every named definition must FAIL (not ERROR); no ERROR anywhere; full runs record the complete not-PASS set"
+  },
+  "named_candidate": [
+    "BrowserRev6.test_ambiguous_two_documents_rejected",
+    "BrowserRev6.test_cleanup_on_exception",
+    "BrowserRev6.test_delayed_output_in_pieces",
+    "BrowserRev6.test_escaped_descendant_holding_pipe",
+    "BrowserRev6.test_escaped_survivor_fails",
+    "BrowserRev6.test_evidence_excerpt_escaped",
+    "BrowserRev6.test_extra_output_rejected",
+    "BrowserRev6.test_inherited_pipe_main_exits",
+    "BrowserRev6.test_nonzero_exit_fails",
+    "BrowserRev6.test_output_written_just_before_exit_is_collected",
+    "BrowserRev6.test_oversize_cap",
+    "BrowserRev6.test_partial_output_then_exit_rejected",
+    "BrowserRev6.test_timeout_main_never_exits",
+    "BrowserRev6.test_zombie_count_recorded",
+    "BrowserRev6b.test_eof_before_main_exit_still_waits_for_exit",
+    "BrowserRev6b.test_extra_bytes_from_a_helper_are_read_and_rejected",
+    "BrowserRev6b.test_inherited_pipe_eof_after_teardown",
+    "BrowserRev6b.test_launch_failure_cleans_up",
+    "BrowserRev6b.test_main_exit_after_deadline_is_timeout",
+    "BrowserRev6b.test_selector_failure_cleans_up",
+    "BrowserRev6b.test_set_blocking_failure_cleans_up",
+    "D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes",
+    "D06A_TA1_Drain.test_02_flood_without_stdout_is_timeout",
+    "D06A_TA1_Drain.test_03_stderr_held_open_after_main_exit_fake_clock",
+    "D06A_TA1_Drain.test_03b_stderr_held_open_real_subprocess_supplemental",
+    "D06A_TA1_Drain.test_04_stderr_eof_before_stdout",
+    "D06A_TA1_Drain.test_05_stdout_eof_before_stderr",
+    "D06A_TA1_Drain.test_06_stderr_read_error_is_attributed_and_isolated",
+    "D06A_TA1_Drain.test_07_processing_error_switches_to_discard_and_keeps_draining",
+    "D06A_TA1_Drain.test_08_selector_error_propagates_unattributed",
+    "D06A_TA1_Drain.test_09_stop_at_checked_before_every_read",
+    "D06A_TA1_Drain.test_10_generated_schedules_stress_and_reference",
+    "D06A_TA1_Drain.test_11_near_deadline_cases_predeclared",
+    "D06A_TA1_Drain.test_12_remaining_wait_recomputed_after_pump",
+    "D06A_TA2_Classify.test_01_each_template_first_match",
+    "D06A_TA2_Classify.test_02_unknown_line_counts_only",
+    "D06A_TA2_Classify.test_03_secret_shaped_content_never_published",
+    "D06A_TA2_Classify.test_04_diag_json_contains_only_fixed_tokens",
+    "D06A_TA2_Classify.test_05_fragmented_line_across_reads",
+    "D06A_TA2_Classify.test_06_long_line_counted_not_classified",
+    "D06A_TA2_Classify.test_07_true_eof_unterminated_final_line",
+    "D06A_TA2_Classify.test_08_invalid_utf8_and_nuls",
+    "D06A_TA2_Classify.test_09_processing_cap_accounting",
+    "D06A_TA2_Classify.test_10_level_parsing",
+    "D06A_TA2_Classify.test_11_counter_saturation",
+    "D06A_TA2_Classify.test_12_measured_operation_counts",
+    "D06A_TA2_Classify.test_13_eof_overlong_discard_and_combined_reasons",
+    "D06A_TA3_Invariants.test_01_no_proc_access_from_d06a_code",
+    "D06A_TA3_Invariants.test_02_schema_rejects_snapshot_keys",
+    "D06A_TA4_Signals.test_01_main_exits_before_deadline",
+    "D06A_TA4_Signals.test_02_term_handled",
+    "D06A_TA4_Signals.test_03_term_ignored_then_kill",
+    "D06A_TA4_Signals.test_04_esrch_recorded",
+    "D06A_TA4_Signals.test_05_no_extra_poll_call_site",
+    "D06A_TA5_Report.test_01_no_diag_emitted_equals_raw",
+    "D06A_TA5_Report.test_02_valid_diag_is_rebuilt_and_revalidated",
+    "D06A_TA5_Report.test_03_malformed_and_contradictory_withheld",
+    "D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed",
+    "D06A_TA5_Report.test_05_unexpected_location_in_display_fields",
+    "D06A_TA5_Report.test_06_sanitizer_exception_prints_no_record",
+    "D06A_TA5_Report.test_07_core_malformed_still_fails_closed",
+    "D06A_TA5_Report.test_08_unparseable_variants_withhold_all_output",
+    "D06A_TA5_Report.test_09_multi_reason_emitted_canonical_and_revalidated",
+    "D06A_TA5_Report.test_10_browser_pass_parity",
+    "D06A_TA5_Report.test_11_cross_verdict_core_neutrality",
+    "D06A_TA5_Report.test_12_emitted_hash_matches_printed_text",
+    "D06A_TA5_Report.test_13_total_output_bound",
+    "D06A_TA5_Report.test_14_sanitizer_failure_no_emitted_hash",
+    "D06A_TA5_Report.test_15_unparseable_has_no_record_hash_lines",
+    "D06A_TA5_Report.test_16_print_arguments_are_safe",
+    "D06A_TA5_Report.test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown",
+    "D06A_TA5_Report.test_18_nested_pid_ns_and_display_canaries",
+    "D06A_TA6_Cleanup.test_01_stderr_finalize_failure",
+    "D06A_TA6_Cleanup.test_02_stderr_pipe_close_failure",
+    "D06A_TA6_Cleanup.test_03_diag_build_failure",
+    "D06A_TA6_Cleanup.test_04_signal_record_failure_is_explicit",
+    "D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained",
+    "D06A_TA6_Cleanup.test_06_diag_build_inside_cleanup_measurement",
+    "NetlinkStrictness.test_ack_embedded_pid_mismatch",
+    "NetlinkStrictness.test_ack_embedded_seq_mismatch",
+    "NetlinkStrictness.test_ack_error_is_oserror",
+    "NetlinkStrictness.test_ack_for_other_request_type",
+    "NetlinkStrictness.test_ack_ok",
+    "NetlinkStrictness.test_attribute_length_below_header",
+    "NetlinkStrictness.test_attribute_overrun",
+    "NetlinkStrictness.test_done_negative_is_kernel_errno",
+    "NetlinkStrictness.test_done_positive_status",
+    "NetlinkStrictness.test_done_without_status",
+    "NetlinkStrictness.test_dump_interrupted",
+    "NetlinkStrictness.test_good_dump",
+    "NetlinkStrictness.test_length_below_header",
+    "NetlinkStrictness.test_length_overrun",
+    "NetlinkStrictness.test_missing_done_times_out",
+    "NetlinkStrictness.test_reply_without_multi_in_dump",
+    "NetlinkStrictness.test_route_get_ack_zero_is_not_a_reply",
+    "NetlinkStrictness.test_route_get_route",
+    "NetlinkStrictness.test_route_get_unreachable",
+    "NetlinkStrictness.test_rules_unsupported_family_recorded",
+    "NetlinkStrictness.test_sender_groups",
+    "NetlinkStrictness.test_sender_not_kernel",
+    "NetlinkStrictness.test_short_header",
+    "NetlinkStrictness.test_too_many_datagrams",
+    "NetlinkStrictness.test_truncated_datagram",
+    "NetlinkStrictness.test_two_messages_for_ack",
+    "NetlinkStrictness.test_unexpected_type_in_dump",
+    "NetlinkStrictness.test_wrong_port",
+    "NetlinkStrictness.test_wrong_sequence",
+    "OwnerOptionA.test_explicit_fail_still_wins",
+    "OwnerOptionA.test_failed_before_check_process_is_not_treated_as_timeout",
+    "OwnerOptionA.test_normal_path_still_runs_to_the_end",
+    "OwnerOptionA.test_timeout_prevents_dummy_and_second_check",
+    "OwnerOptionA.test_timeout_record_verdict_nonzero",
+    "Rev6f_RV01.test_clean_run_profile_removed",
+    "Rev6f_RV01.test_lstat_eperm_fails_closed",
+    "Rev6f_RV01.test_lstat_io_error_fails_closed",
+    "Rev6f_RV01.test_lstat_permission_error_fails_closed",
+    "Rev6f_RV01.test_profile_gone_positive_control",
+    "Rev6f_RV01.test_profile_still_present_fails",
+    "Rev6f_RV02.test_cleanup_over_budget_fails",
+    "Rev6f_RV02.test_seconds_recorded_on_a_clean_run",
+    "Rev6f_RV02.test_teardown_over_budget_fails",
+    "Rev6f_RV02Constants.test_budgets_fit_inside_the_check_bound",
+    "Rev6f_RV02Constants.test_existing_limits_unchanged",
+    "Rev6f_RV03.test_default_route_fails",
+    "Rev6f_RV03.test_extra_address_fails",
+    "Rev6f_RV03.test_extra_link_fails",
+    "Rev6f_RV03.test_forbidden_attribute_fails",
+    "Rev6f_RV03.test_invalid_initial_stops_before_browser_and_dummy",
+    "Rev6f_RV03.test_lo_down_fails",
+    "Rev6f_RV03.test_malformed_snapshot_fails_every_id",
+    "Rev6f_RV03.test_nexthops_present_fails",
+    "Rev6f_RV03.test_route_via_other_interface_fails",
+    "Rev6f_RV03.test_valid_initial_snapshot",
+    "Rev6f_RV03.test_verdict_requires_initial_ids",
+    "Rev6f_RV04.test_check_output_empty_or_unterminated",
+    "Rev6f_RV04.test_check_output_extra_line_after",
+    "Rev6f_RV04.test_check_output_extra_line_before",
+    "Rev6f_RV04.test_check_output_invalid_utf8_json_and_type",
+    "Rev6f_RV04.test_check_output_ok",
+    "Rev6f_RV04.test_duplicate_record",
+    "Rev6f_RV04.test_invalid_json",
+    "Rev6f_RV04.test_invalid_utf8",
+    "Rev6f_RV04.test_malformed_marker_line",
+    "Rev6f_RV04.test_marker_not_at_line_start",
+    "Rev6f_RV04.test_no_record",
+    "Rev6f_RV04.test_non_object_json",
+    "Rev6f_RV04.test_record_ok",
+    "Rev6f_RV04.test_stray_embedded_marker",
+    "Rev6g_RV02A.test_any_positive_cleanup_over_zero_budget_fails",
+    "Rev6g_RV02A.test_browser_pass_requires_both_timings",
+    "Rev6g_RV02A.test_recorded_timings_are_unrounded_floats",
+    "Rev6g_RV02A.test_timing_ok_boundaries",
+    "Rev6g_RV02B.test_normal_exit_uses_no_grace",
+    "Rev6g_RV02B.test_shared_grace_deadline_when_reaping_hangs",
+    "Rev6g_RV03A.test_links_summary_rejects_duplicates_and_missing_names",
+    "Rev6g_RV03A.test_malformed_qa0_snapshot_fails_every_provisional_check_without_raising",
+    "Rev6g_RV03A.test_schema_checked_first",
+    "Rev6g_RV03A.test_two_distinct_links_fail",
+    "Rev6g_RV03A.test_two_lo_records_fail",
+    "Rev6g_RV03A.test_valid_snapshot_still_passes",
+    "Rev6g_RV04A.test_check_output_rejects_duplicates_and_constants",
+    "Rev6g_RV04A.test_producers_refuse_nan",
+    "Rev6g_RV04A.test_record_rejects_duplicates_and_constants",
+    "Rev6g_RV04A.test_strict_json_accepts_normal",
+    "Rev6g_RV04A.test_strict_json_rejects",
+    "Rev6g_RV04B.test_fail_precedence_over_malformed",
+    "Rev6g_RV04B.test_malformed_sections_are_not_verified_with_evidence",
+    "Rev6g_RV04B.test_non_dict_values_never_traceback",
+    "Rev6g_RV04B.test_teardown_counter_error_is_unverified",
+    "Rev6g_RV04B.test_teardown_survivors_fail",
+    "Rev6g_RV04B.test_well_formed_ok",
+    "Rev6h_RV04A.test_check_output_rejects_overflow",
+    "Rev6h_RV04A.test_finite_values_still_accepted",
+    "Rev6h_RV04A.test_overflowed_timing_cannot_pass",
+    "Rev6h_RV04A.test_record_rejects_overflow",
+    "Rev6h_RV04A.test_strict_json_rejects_overflow_top_and_nested",
+    "Rev6h_RV04B.test_fail_precedence_kept_with_unverified_counter",
+    "Rev6h_RV04B.test_out_of_contract_values_are_unverified",
+    "Rev6h_RV04B.test_positive_counts_fail",
+    "Rev6h_RV04B.test_production_counter_contract",
+    "Rev6h_RV04B.test_zero_passes",
+    "Review7740831596.test_ack_capped_ok",
+    "Review7740831596.test_ack_embedded_length_out_of_bounds",
+    "Review7740831596.test_ack_full_request_echo_ok",
+    "Review7740831596.test_ack_tlvs_bounds_checked",
+    "Review7740831596.test_ack_trailing_bytes_without_tlv_flag",
+    "Review7740831596.test_browser_pass",
+    "Review7740831596.test_browser_requires_exit_zero",
+    "Review7740831596.test_browser_requires_no_survivors",
+    "Review7740831596.test_fds_exact_set",
+    "Review7740831596.test_message_after_done_fails",
+    "Review7740831596.test_nexthops_einval_is_not_unsupported",
+    "Review7740831596.test_nexthops_eopnotsupp_unsupported",
+    "Review7740831596.test_raw_errno_kinds_distinguished",
+    "Review7740831596.test_raw_gid_in_ping_range_fails",
+    "Review7740831596.test_raw_ok",
+    "Review7740831596.test_raw_opened_fails",
+    "Review7740831596.test_raw_unreadable_range_unverified",
+    "Review7740831596.test_valid_check_schema",
+    "Review7740831596.test_verdict_fail_and_unverified",
+    "Review7740831596.test_verdict_ok",
+    "Review7740831596.test_verdict_rejects_incomplete_record",
+    "Review7741303496.test_ack_trailing_zero_bytes_without_tlv_flag",
+    "Review7741303496.test_browser_requires_profile_removed",
+    "Review7741303496.test_fail_wins_over_incomplete",
+    "Review7741303496.test_pipe_identity_checked_by_parent",
+    "Review7741303496.test_raw_empty_matrix_fails",
+    "Review7741303496.test_raw_missing_or_extra_kind_fails",
+    "Review7741303496.test_stdin_must_be_the_null_device",
+    "Review7741303496.test_verdict_checks_phase_via_valid_check",
+    "Review7741303496.test_verdict_exact_top_level_keys",
+    "Review7741303496.test_verdict_requires_both_snapshots",
+    "Review7741303496.test_verdict_requires_ipv6_disabled",
+    "Review7742328618.test_empty_snapshot_rejected",
+    "Review7742328618.test_run_bounded_escaped_descendant_holding_pipes",
+    "Review7742328618.test_run_bounded_normal",
+    "Review7742328618.test_run_bounded_timeout_kills_session",
+    "Review7742328618.test_timeout_is_no_go_not_pass",
+    "Review7757760986.test_clean_run_has_no_cleanup_errors",
+    "Review7757760986.test_end_session_error_does_not_skip_later_stages",
+    "Review7757760986.test_live_count_error_fails_closed",
+    "Review7757760986.test_pidns_remaining",
+    "Review7757760986.test_profile_removal_timeout_fails_closed",
+    "Review7757760986.test_record_needs_pid_ns",
+    "Review7757760986.test_rm_is_time_limited",
+    "Review7757760986.test_selector_register_failure_cleans_up",
+    "Review7757760986.test_sweep_error_does_not_skip_profile_removal",
+    "Review7757913387.test_enoent_but_entry_still_present_is_unverified",
+    "Review7757913387.test_eperm_and_eio_are_unverified",
+    "Review7757913387.test_esrch_vanished_is_skipped",
+    "Review7757913387.test_genuinely_vanished_process_is_skipped",
+    "Review7757913387.test_permission_error_is_unverified",
+    "Review7757913387.test_readable_control",
+    "Review7758044780.test_recheck_enoent_gone_is_skipped",
+    "Review7758044780.test_recheck_eperm_is_unverified",
+    "Review7758044780.test_recheck_esrch_gone_is_skipped",
+    "Review7758044780.test_recheck_io_error_is_unverified",
+    "Review7758044780.test_recheck_permission_error_is_unverified",
+    "RouteFindings.test_clean",
+    "RouteFindings.test_default_route",
+    "RouteFindings.test_each_forbidden_attribute",
+    "RouteFindings.test_extra_route_via_qa0",
+    "RouteFindings.test_gateway",
+    "RouteFindings.test_ipv6_route_via_qa0",
+    "RouteFindings.test_qa0_local_route_missing",
+    "RouteFindings.test_qa0_local_route_wrong_table",
+    "RouteFindings.test_route_without_oif"
+  ],
+  "named_original": [
+    "BrowserRev6.test_ambiguous_two_documents_rejected",
+    "BrowserRev6.test_cleanup_on_exception",
+    "BrowserRev6.test_delayed_output_in_pieces",
+    "BrowserRev6.test_escaped_descendant_holding_pipe",
+    "BrowserRev6.test_escaped_survivor_fails",
+    "BrowserRev6.test_evidence_excerpt_escaped",
+    "BrowserRev6.test_extra_output_rejected",
+    "BrowserRev6.test_inherited_pipe_main_exits",
+    "BrowserRev6.test_nonzero_exit_fails",
+    "BrowserRev6.test_output_written_just_before_exit_is_collected",
+    "BrowserRev6.test_oversize_cap",
+    "BrowserRev6.test_partial_output_then_exit_rejected",
+    "BrowserRev6.test_timeout_main_never_exits",
+    "BrowserRev6.test_zombie_count_recorded",
+    "BrowserRev6b.test_eof_before_main_exit_still_waits_for_exit",
+    "BrowserRev6b.test_extra_bytes_from_a_helper_are_read_and_rejected",
+    "BrowserRev6b.test_inherited_pipe_eof_after_teardown",
+    "BrowserRev6b.test_launch_failure_cleans_up",
+    "BrowserRev6b.test_main_exit_after_deadline_is_timeout",
+    "BrowserRev6b.test_selector_failure_cleans_up",
+    "BrowserRev6b.test_set_blocking_failure_cleans_up",
+    "NetlinkStrictness.test_ack_embedded_pid_mismatch",
+    "NetlinkStrictness.test_ack_embedded_seq_mismatch",
+    "NetlinkStrictness.test_ack_error_is_oserror",
+    "NetlinkStrictness.test_ack_for_other_request_type",
+    "NetlinkStrictness.test_ack_ok",
+    "NetlinkStrictness.test_attribute_length_below_header",
+    "NetlinkStrictness.test_attribute_overrun",
+    "NetlinkStrictness.test_done_negative_is_kernel_errno",
+    "NetlinkStrictness.test_done_positive_status",
+    "NetlinkStrictness.test_done_without_status",
+    "NetlinkStrictness.test_dump_interrupted",
+    "NetlinkStrictness.test_good_dump",
+    "NetlinkStrictness.test_length_below_header",
+    "NetlinkStrictness.test_length_overrun",
+    "NetlinkStrictness.test_missing_done_times_out",
+    "NetlinkStrictness.test_reply_without_multi_in_dump",
+    "NetlinkStrictness.test_route_get_ack_zero_is_not_a_reply",
+    "NetlinkStrictness.test_route_get_route",
+    "NetlinkStrictness.test_route_get_unreachable",
+    "NetlinkStrictness.test_rules_unsupported_family_recorded",
+    "NetlinkStrictness.test_sender_groups",
+    "NetlinkStrictness.test_sender_not_kernel",
+    "NetlinkStrictness.test_short_header",
+    "NetlinkStrictness.test_too_many_datagrams",
+    "NetlinkStrictness.test_truncated_datagram",
+    "NetlinkStrictness.test_two_messages_for_ack",
+    "NetlinkStrictness.test_unexpected_type_in_dump",
+    "NetlinkStrictness.test_wrong_port",
+    "NetlinkStrictness.test_wrong_sequence",
+    "OwnerOptionA.test_explicit_fail_still_wins",
+    "OwnerOptionA.test_failed_before_check_process_is_not_treated_as_timeout",
+    "OwnerOptionA.test_normal_path_still_runs_to_the_end",
+    "OwnerOptionA.test_timeout_prevents_dummy_and_second_check",
+    "OwnerOptionA.test_timeout_record_verdict_nonzero",
+    "Rev6f_RV01.test_clean_run_profile_removed",
+    "Rev6f_RV01.test_lstat_eperm_fails_closed",
+    "Rev6f_RV01.test_lstat_io_error_fails_closed",
+    "Rev6f_RV01.test_lstat_permission_error_fails_closed",
+    "Rev6f_RV01.test_profile_gone_positive_control",
+    "Rev6f_RV01.test_profile_still_present_fails",
+    "Rev6f_RV02.test_cleanup_over_budget_fails",
+    "Rev6f_RV02.test_seconds_recorded_on_a_clean_run",
+    "Rev6f_RV02.test_teardown_over_budget_fails",
+    "Rev6f_RV02Constants.test_budgets_fit_inside_the_check_bound",
+    "Rev6f_RV02Constants.test_existing_limits_unchanged",
+    "Rev6f_RV03.test_default_route_fails",
+    "Rev6f_RV03.test_extra_address_fails",
+    "Rev6f_RV03.test_extra_link_fails",
+    "Rev6f_RV03.test_forbidden_attribute_fails",
+    "Rev6f_RV03.test_invalid_initial_stops_before_browser_and_dummy",
+    "Rev6f_RV03.test_lo_down_fails",
+    "Rev6f_RV03.test_malformed_snapshot_fails_every_id",
+    "Rev6f_RV03.test_nexthops_present_fails",
+    "Rev6f_RV03.test_route_via_other_interface_fails",
+    "Rev6f_RV03.test_valid_initial_snapshot",
+    "Rev6f_RV03.test_verdict_requires_initial_ids",
+    "Rev6f_RV04.test_check_output_empty_or_unterminated",
+    "Rev6f_RV04.test_check_output_extra_line_after",
+    "Rev6f_RV04.test_check_output_extra_line_before",
+    "Rev6f_RV04.test_check_output_invalid_utf8_json_and_type",
+    "Rev6f_RV04.test_check_output_ok",
+    "Rev6f_RV04.test_duplicate_record",
+    "Rev6f_RV04.test_invalid_json",
+    "Rev6f_RV04.test_invalid_utf8",
+    "Rev6f_RV04.test_malformed_marker_line",
+    "Rev6f_RV04.test_marker_not_at_line_start",
+    "Rev6f_RV04.test_no_record",
+    "Rev6f_RV04.test_non_object_json",
+    "Rev6f_RV04.test_record_ok",
+    "Rev6f_RV04.test_stray_embedded_marker",
+    "Rev6g_RV02A.test_any_positive_cleanup_over_zero_budget_fails",
+    "Rev6g_RV02A.test_browser_pass_requires_both_timings",
+    "Rev6g_RV02A.test_recorded_timings_are_unrounded_floats",
+    "Rev6g_RV02A.test_timing_ok_boundaries",
+    "Rev6g_RV02B.test_normal_exit_uses_no_grace",
+    "Rev6g_RV02B.test_shared_grace_deadline_when_reaping_hangs",
+    "Rev6g_RV03A.test_links_summary_rejects_duplicates_and_missing_names",
+    "Rev6g_RV03A.test_malformed_qa0_snapshot_fails_every_provisional_check_without_raising",
+    "Rev6g_RV03A.test_schema_checked_first",
+    "Rev6g_RV03A.test_two_distinct_links_fail",
+    "Rev6g_RV03A.test_two_lo_records_fail",
+    "Rev6g_RV03A.test_valid_snapshot_still_passes",
+    "Rev6g_RV04A.test_check_output_rejects_duplicates_and_constants",
+    "Rev6g_RV04A.test_producers_refuse_nan",
+    "Rev6g_RV04A.test_record_rejects_duplicates_and_constants",
+    "Rev6g_RV04A.test_strict_json_accepts_normal",
+    "Rev6g_RV04A.test_strict_json_rejects",
+    "Rev6g_RV04B.test_fail_precedence_over_malformed",
+    "Rev6g_RV04B.test_malformed_sections_are_not_verified_with_evidence",
+    "Rev6g_RV04B.test_non_dict_values_never_traceback",
+    "Rev6g_RV04B.test_teardown_counter_error_is_unverified",
+    "Rev6g_RV04B.test_teardown_survivors_fail",
+    "Rev6g_RV04B.test_well_formed_ok",
+    "Rev6h_RV04A.test_check_output_rejects_overflow",
+    "Rev6h_RV04A.test_finite_values_still_accepted",
+    "Rev6h_RV04A.test_overflowed_timing_cannot_pass",
+    "Rev6h_RV04A.test_record_rejects_overflow",
+    "Rev6h_RV04A.test_strict_json_rejects_overflow_top_and_nested",
+    "Rev6h_RV04B.test_fail_precedence_kept_with_unverified_counter",
+    "Rev6h_RV04B.test_out_of_contract_values_are_unverified",
+    "Rev6h_RV04B.test_positive_counts_fail",
+    "Rev6h_RV04B.test_production_counter_contract",
+    "Rev6h_RV04B.test_zero_passes",
+    "Review7740831596.test_ack_capped_ok",
+    "Review7740831596.test_ack_embedded_length_out_of_bounds",
+    "Review7740831596.test_ack_full_request_echo_ok",
+    "Review7740831596.test_ack_tlvs_bounds_checked",
+    "Review7740831596.test_ack_trailing_bytes_without_tlv_flag",
+    "Review7740831596.test_browser_pass",
+    "Review7740831596.test_browser_requires_exit_zero",
+    "Review7740831596.test_browser_requires_no_survivors",
+    "Review7740831596.test_fds_exact_set",
+    "Review7740831596.test_message_after_done_fails",
+    "Review7740831596.test_nexthops_einval_is_not_unsupported",
+    "Review7740831596.test_nexthops_eopnotsupp_unsupported",
+    "Review7740831596.test_raw_errno_kinds_distinguished",
+    "Review7740831596.test_raw_gid_in_ping_range_fails",
+    "Review7740831596.test_raw_ok",
+    "Review7740831596.test_raw_opened_fails",
+    "Review7740831596.test_raw_unreadable_range_unverified",
+    "Review7740831596.test_valid_check_schema",
+    "Review7740831596.test_verdict_fail_and_unverified",
+    "Review7740831596.test_verdict_ok",
+    "Review7740831596.test_verdict_rejects_incomplete_record",
+    "Review7741303496.test_ack_trailing_zero_bytes_without_tlv_flag",
+    "Review7741303496.test_browser_requires_profile_removed",
+    "Review7741303496.test_fail_wins_over_incomplete",
+    "Review7741303496.test_pipe_identity_checked_by_parent",
+    "Review7741303496.test_raw_empty_matrix_fails",
+    "Review7741303496.test_raw_missing_or_extra_kind_fails",
+    "Review7741303496.test_stdin_must_be_the_null_device",
+    "Review7741303496.test_verdict_checks_phase_via_valid_check",
+    "Review7741303496.test_verdict_exact_top_level_keys",
+    "Review7741303496.test_verdict_requires_both_snapshots",
+    "Review7741303496.test_verdict_requires_ipv6_disabled",
+    "Review7742328618.test_empty_snapshot_rejected",
+    "Review7742328618.test_run_bounded_escaped_descendant_holding_pipes",
+    "Review7742328618.test_run_bounded_normal",
+    "Review7742328618.test_run_bounded_timeout_kills_session",
+    "Review7742328618.test_timeout_is_no_go_not_pass",
+    "Review7757760986.test_clean_run_has_no_cleanup_errors",
+    "Review7757760986.test_end_session_error_does_not_skip_later_stages",
+    "Review7757760986.test_live_count_error_fails_closed",
+    "Review7757760986.test_pidns_remaining",
+    "Review7757760986.test_profile_removal_timeout_fails_closed",
+    "Review7757760986.test_record_needs_pid_ns",
+    "Review7757760986.test_rm_is_time_limited",
+    "Review7757760986.test_selector_register_failure_cleans_up",
+    "Review7757760986.test_sweep_error_does_not_skip_profile_removal",
+    "Review7757913387.test_enoent_but_entry_still_present_is_unverified",
+    "Review7757913387.test_eperm_and_eio_are_unverified",
+    "Review7757913387.test_esrch_vanished_is_skipped",
+    "Review7757913387.test_genuinely_vanished_process_is_skipped",
+    "Review7757913387.test_permission_error_is_unverified",
+    "Review7757913387.test_readable_control",
+    "Review7758044780.test_recheck_enoent_gone_is_skipped",
+    "Review7758044780.test_recheck_eperm_is_unverified",
+    "Review7758044780.test_recheck_esrch_gone_is_skipped",
+    "Review7758044780.test_recheck_io_error_is_unverified",
+    "Review7758044780.test_recheck_permission_error_is_unverified",
+    "RouteFindings.test_clean",
+    "RouteFindings.test_default_route",
+    "RouteFindings.test_each_forbidden_attribute",
+    "RouteFindings.test_extra_route_via_qa0",
+    "RouteFindings.test_gateway",
+    "RouteFindings.test_ipv6_route_via_qa0",
+    "RouteFindings.test_qa0_local_route_missing",
+    "RouteFindings.test_qa0_local_route_wrong_table",
+    "RouteFindings.test_route_without_oif"
+  ],
+  "oracle_sha256": "4d7c684d1691b2eeee5d2ea59b79bd801ca97c8c1ace23f50a5aad5bf3cc2e82",
+  "order": [
+    "regenerate-204-oracle",
+    "original190",
+    "full247",
+    "baselines",
+    "mutations",
+    "612-comparisons",
+    "edges"
+  ],
+  "pinned": {
+    "rev31": "5b4c0fca2a355c7731ac25538fe68b3c50d0910616fb8c520a78098984fbb282",
+    "rev32": "6c997492c3147acdbf2c5058b79b6a8cd2d63216398b4e105db131efeee956ed",
+    "rev6i": "e55c144e8cfdca21d9bfad10ee142a537924419a9f121c7608f50d4bb9004be0"
+  },
+  "predecl_sha256": "2035062a9265f2ebc03e9e555d0aa39a9928ad0a60ba1f80b73c2b30dd8614ca",
+  "runner_sha": "e680e8e8c66b8d33a330e04d48534b0a16c045233abe5f68938448acbb1b9b19",
+  "source_tree": "3f7c3720b6005a09d9f7cb1bbd5c6c912d9159f6",
+  "stop_rule": "stop on any unexpected outcome; no rerun or repair"
+}

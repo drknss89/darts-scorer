@@ -1,0 +1,38 @@
+START pinned Rev6i oracle
+RESULT pinned Rev6i oracle 204/204; Rev6i edges 5/5
+START original190
+RESULT original190 {'PASS': 190}
+START full247
+RESULT full247 {'PASS': 247}
+START baseline-rev6i
+RESULT baseline-rev6i {'ERROR': 43, 'PASS': 5, 'FAIL': 9}
+START baseline-rev31
+RESULT baseline-rev31 {'FAIL': 17, 'PASS': 33, 'ERROR': 7}
+START baseline-rev32
+RESULT baseline-rev32 {'FAIL': 7, 'PASS': 50}
+START mutation-M1
+RESULT mutation-M1 {'FAIL': 1}
+START mutation-M2
+RESULT mutation-M2 {'FAIL': 1}
+START mutation-M3
+RESULT mutation-M3 {'FAIL': 1}
+START mutation-M4
+RESULT mutation-M4 {'FAIL': 1}
+START mutation-M5
+RESULT mutation-M5 {'FAIL': 1}
+START mutation-M6
+RESULT mutation-M6 {'FAIL': 1}
+START mutation-M7
+RESULT mutation-M7 {'PASS': 55, 'FAIL': 2}
+START mutation-M8
+RESULT mutation-M8 {'PASS': 55, 'FAIL': 2}
+START mutation-M9
+RESULT mutation-M9 {'FAIL': 10, 'PASS': 47}
+START mutation-M10
+RESULT mutation-M10 {'PASS': 56, 'FAIL': 1}
+START mutation-M11
+RESULT mutation-M11 {'PASS': 56, 'FAIL': 1}
+START candidate schedules
+RESULT 612 comparisons {'timed_flood': 9}
+RESULT paired edges 5/5
+PASS all independent offline regression gates

@@ -1,0 +1,9 @@
+{
+  "probe_sha256": "669944a9f83658a61640a1df8ebce440fd5a834e37c981447d685d94de16cf05",
+  "results": {
+    "D06A_TA5_Report.test_03_malformed_and_contradictory_withheld": "FAIL"
+  },
+  "returncode": 1,
+  "stderr_sha256": "edd3a59e5ad8f15c3fda6f20d20e7260352434e71e4c8042500c9ef21b178619",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

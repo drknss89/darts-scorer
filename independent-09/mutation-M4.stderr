@@ -1,0 +1,22 @@
+test_08_selector_error_propagates_unattributed (__main__.D06A_TA1_Drain.test_08_selector_error_propagates_unattributed) ... FAIL
+
+======================================================================
+FAIL: test_08_selector_error_propagates_unattributed (__main__.D06A_TA1_Drain.test_08_selector_error_propagates_unattributed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r33-independent-mOyHZ6/run/mutation-M4-yq2g83l8/test_r31.py", line 1640, in test_08_selector_error_propagates_unattributed
+    self.assertEqual((seen["inc"], seen["err"]), (["stopped", "unread"], None))      # not attributed to stderr
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (['read', 'unread'], 'read') != (['stopped', 'unread'], None)
+
+First differing element 0:
+['read', 'unread']
+['stopped', 'unread']
+
+- (['read', 'unread'], 'read')
++ (['stopped', 'unread'], None)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)

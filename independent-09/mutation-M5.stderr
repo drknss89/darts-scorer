@@ -1,0 +1,15 @@
+test_10_browser_pass_parity (__main__.D06A_TA5_Report.test_10_browser_pass_parity) ... FAIL
+
+======================================================================
+FAIL: test_10_browser_pass_parity (__main__.D06A_TA5_Report.test_10_browser_pass_parity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r33-independent-mOyHZ6/run/mutation-M5-sah557nc/test_r31.py", line 2073, in test_10_browser_pass_parity
+    b = dict(good, value=want); self.assertTrue(P.browser_pass(dict(b), want))
+                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
