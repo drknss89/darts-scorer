@@ -1,0 +1,2454 @@
+{
+ "probe": "rev6i e2200468ec4656d2204aa552bbac618ab295c952 sha256 e55c144e8cfdca21d9bfad10ee142a537924419a9f121c7608f50d4bb9004be0",
+ "harness": "frozen candidate test_r31.py _simulate/_schedules (sha256 d22dee8d9cf280dd2774f8de67aedc338d9719c897db426e4d2f04527945dd60)",
+ "fixtures": [
+  {
+   "id": "F000",
+   "exit": null,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F001",
+   "exit": null,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F002",
+   "exit": null,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F003",
+   "exit": null,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F004",
+   "exit": null,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F005",
+   "exit": null,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F006",
+   "exit": null,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F007",
+   "exit": null,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F008",
+   "exit": null,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F009",
+   "exit": null,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F010",
+   "exit": null,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F011",
+   "exit": null,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F012",
+   "exit": 0.05,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F013",
+   "exit": 0.05,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F014",
+   "exit": 0.05,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F015",
+   "exit": 0.05,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F016",
+   "exit": 0.05,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F017",
+   "exit": 0.05,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F018",
+   "exit": 0.05,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F019",
+   "exit": 0.05,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F020",
+   "exit": 0.05,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F021",
+   "exit": 0.05,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F022",
+   "exit": 0.05,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F023",
+   "exit": 0.05,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F024",
+   "exit": 0.3,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F025",
+   "exit": 0.3,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F026",
+   "exit": 0.3,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F027",
+   "exit": 0.3,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F028",
+   "exit": 0.3,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F029",
+   "exit": 0.3,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F030",
+   "exit": 0.3,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F031",
+   "exit": 0.3,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F032",
+   "exit": 0.3,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F033",
+   "exit": 0.3,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F034",
+   "exit": 0.3,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F035",
+   "exit": 0.3,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F036",
+   "exit": 0.5,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F037",
+   "exit": 0.5,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F038",
+   "exit": 0.5,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F039",
+   "exit": 0.5,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F040",
+   "exit": 0.5,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F041",
+   "exit": 0.5,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F042",
+   "exit": 0.5,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F043",
+   "exit": 0.5,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F044",
+   "exit": 0.5,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F045",
+   "exit": 0.5,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F046",
+   "exit": 0.5,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F047",
+   "exit": 0.5,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F048",
+   "exit": 1.0,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F049",
+   "exit": 1.0,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F050",
+   "exit": 1.0,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F051",
+   "exit": 1.0,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F052",
+   "exit": 1.0,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F053",
+   "exit": 1.0,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F054",
+   "exit": 1.0,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F055",
+   "exit": 1.0,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F056",
+   "exit": 1.0,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F057",
+   "exit": 1.0,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F058",
+   "exit": 1.0,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F059",
+   "exit": 1.0,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F060",
+   "exit": 1.7,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F061",
+   "exit": 1.7,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F062",
+   "exit": 1.7,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F063",
+   "exit": 1.7,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F064",
+   "exit": 1.7,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F065",
+   "exit": 1.7,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F066",
+   "exit": 1.7,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F067",
+   "exit": 1.7,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F068",
+   "exit": 1.7,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F069",
+   "exit": 1.7,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F070",
+   "exit": 1.7,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F071",
+   "exit": 1.7,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F072",
+   "exit": 2.0,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F073",
+   "exit": 2.0,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F074",
+   "exit": 2.0,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F075",
+   "exit": 2.0,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F076",
+   "exit": 2.0,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F077",
+   "exit": 2.0,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F078",
+   "exit": 2.0,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F079",
+   "exit": 2.0,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F080",
+   "exit": 2.0,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F081",
+   "exit": 2.0,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F082",
+   "exit": 2.0,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F083",
+   "exit": 2.0,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F084",
+   "exit": 2.6,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F085",
+   "exit": 2.6,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F086",
+   "exit": 2.6,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F087",
+   "exit": 2.6,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F088",
+   "exit": 2.6,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F089",
+   "exit": 2.6,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F090",
+   "exit": 2.6,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F091",
+   "exit": 2.6,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F092",
+   "exit": 2.6,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F093",
+   "exit": 2.6,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F094",
+   "exit": 2.6,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F095",
+   "exit": 2.6,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F096",
+   "exit": 3.3,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F097",
+   "exit": 3.3,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F098",
+   "exit": 3.3,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F099",
+   "exit": 3.3,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F100",
+   "exit": 3.3,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F101",
+   "exit": 3.3,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F102",
+   "exit": 3.3,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F103",
+   "exit": 3.3,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F104",
+   "exit": 3.3,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F105",
+   "exit": 3.3,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F106",
+   "exit": 3.3,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F107",
+   "exit": 3.3,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F108",
+   "exit": 4.0,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F109",
+   "exit": 4.0,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F110",
+   "exit": 4.0,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F111",
+   "exit": 4.0,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F112",
+   "exit": 4.0,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F113",
+   "exit": 4.0,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F114",
+   "exit": 4.0,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F115",
+   "exit": 4.0,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F116",
+   "exit": 4.0,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F117",
+   "exit": 4.0,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F118",
+   "exit": 4.0,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F119",
+   "exit": 4.0,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F120",
+   "exit": 4.5,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F121",
+   "exit": 4.5,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F122",
+   "exit": 4.5,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F123",
+   "exit": 4.5,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F124",
+   "exit": 4.5,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F125",
+   "exit": 4.5,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F126",
+   "exit": 4.5,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F127",
+   "exit": 4.5,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F128",
+   "exit": 4.5,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F129",
+   "exit": 4.5,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F130",
+   "exit": 4.5,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F131",
+   "exit": 4.5,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F132",
+   "exit": 4.9,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F133",
+   "exit": 4.9,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F134",
+   "exit": 4.9,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F135",
+   "exit": 4.9,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F136",
+   "exit": 4.9,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F137",
+   "exit": 4.9,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F138",
+   "exit": 4.9,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F139",
+   "exit": 4.9,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F140",
+   "exit": 4.9,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F141",
+   "exit": 4.9,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F142",
+   "exit": 4.9,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F143",
+   "exit": 4.9,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F144",
+   "exit": 5.5,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F145",
+   "exit": 5.5,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F146",
+   "exit": 5.5,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F147",
+   "exit": 5.5,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F148",
+   "exit": 5.5,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F149",
+   "exit": 5.5,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F150",
+   "exit": 5.5,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F151",
+   "exit": 5.5,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F152",
+   "exit": 5.5,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F153",
+   "exit": 5.5,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F154",
+   "exit": 5.5,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F155",
+   "exit": 5.5,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F156",
+   "exit": 5.8,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F157",
+   "exit": 5.8,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F158",
+   "exit": 5.8,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F159",
+   "exit": 5.8,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F160",
+   "exit": 5.8,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F161",
+   "exit": 5.8,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F162",
+   "exit": 5.8,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F163",
+   "exit": 5.8,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F164",
+   "exit": 5.8,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F165",
+   "exit": 5.8,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F166",
+   "exit": 5.8,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F167",
+   "exit": 5.8,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F168",
+   "exit": 5.95,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F169",
+   "exit": 5.95,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F170",
+   "exit": 5.95,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F171",
+   "exit": 5.95,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F172",
+   "exit": 5.95,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F173",
+   "exit": 5.95,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F174",
+   "exit": 5.95,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F175",
+   "exit": 5.95,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F176",
+   "exit": 5.95,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F177",
+   "exit": 5.95,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F178",
+   "exit": 5.95,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F179",
+   "exit": 5.95,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F180",
+   "exit": 5.99,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F181",
+   "exit": 5.99,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F182",
+   "exit": 5.99,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F183",
+   "exit": 5.99,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F184",
+   "exit": 5.99,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F185",
+   "exit": 5.99,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F186",
+   "exit": 5.99,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F187",
+   "exit": 5.99,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F188",
+   "exit": 5.99,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "unparsed",
+    null,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "F189",
+   "exit": 5.99,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F190",
+   "exit": 5.99,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F191",
+   "exit": 5.99,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F192",
+   "exit": 6.2,
+   "stdout": "ok",
+   "close": "exit",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F193",
+   "exit": 6.2,
+   "stdout": "ok",
+   "close": "never",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F194",
+   "exit": 6.2,
+   "stdout": "ok",
+   "close": 0.2,
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F195",
+   "exit": 6.2,
+   "stdout": "bad",
+   "close": "exit",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F196",
+   "exit": 6.2,
+   "stdout": "bad",
+   "close": "never",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F197",
+   "exit": 6.2,
+   "stdout": "bad",
+   "close": 0.2,
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F198",
+   "exit": 6.2,
+   "stdout": "none",
+   "close": "exit",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F199",
+   "exit": 6.2,
+   "stdout": "none",
+   "close": "never",
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F200",
+   "exit": 6.2,
+   "stdout": "none",
+   "close": 0.2,
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F201",
+   "exit": 6.2,
+   "stdout": "big",
+   "close": "exit",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F202",
+   "exit": 6.2,
+   "stdout": "big",
+   "close": "never",
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  },
+  {
+   "id": "F203",
+   "exit": 6.2,
+   "stdout": "big",
+   "close": 0.2,
+   "rev6i": [
+    "oversize",
+    null,
+    false,
+    false
+   ]
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+2026-12-21T12:20:17-05:00
+573b5bf3adead5a60faaa913c1567292d84d99e0	refs/heads/backup/r31-probe-rev6i-trigger
+2bcc662577960e7f0cf3a7b57b63dbe9d206bb61	refs/heads/evidence/r31-d06a-claude-contrib-20261220
+0d3d4b366a1aedf66b8e687b5f7e18b789fb029a	refs/heads/evidence/r31-d06a-rev32-claude-contrib-20261221
+ddf4f8f25136ffce5a8b5922bf92cb500cdb2766	refs/heads/main
+573b5bf3adead5a60faaa913c1567292d84d99e0	refs/heads/qa/acceptance/r31-probe
+dcd6ecef2f632d1c6824946d29ef5fd88dc270e8	refs/heads/qa/acceptance/r31-probe-d06a
+2c76ada0500760e81f4f2fcc7fca874169aad926	refs/heads/qa/acceptance/r31-probe-d06a-rev3.2
+rev3.3 branch present: 0
+HEAD 2c76ada0500760e81f4f2fcc7fca874169aad926 parents dcd6ecef2f632d1c6824946d29ef5fd88dc270e8 tree 8d392dcdfe83d7c69ff5d56488d75ff67bb28a1b
+100644 66f911c07602e83645854dc313a1861aa62c3fc4 .github/workflows/qa-r31-probe.yml
+100644 fc26609650309f8c14b0dba61cb61ade04a17a41 acceptance/r31_fetch.py
+100644 0d485b0d88bbed169dd983b80d26fe54d7ff4f8f acceptance/r31_netlink.py
+100644 66b1590b1ad7c8213370543351a84c581b274d2b acceptance/r31_probe.py
+100644 797526f93d7ed1bdd234ff5efee46a291fa17358 acceptance/test_r31.py
+ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64  acceptance/r31_fetch.py
+5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef  acceptance/r31_netlink.py
+6c997492c3147acdbf2c5058b79b6a8cd2d63216398b4e105db131efeee956ed  acceptance/r31_probe.py
+0991d3b81a09b3654db6d5ede47318c8f250713cf7141d35646d50487c4bc10a  acceptance/test_r31.py
+0b0271bd2f8eb859f8566cf630630b57df96cbf680fd0bc62d850dd9ed26856e  .github/workflows/qa-r31-probe.yml
+196a667e4e7acb95650a6ad67b60d1392a0109c7
+3:# Unprivileged by construction: permissions {} (the token can do nothing), no secrets, no environment, no id-token, no
+5:# integration workflow: it runs only when the OWNER (drknss89) pushes a commit to this branch whose message's first line
+9:# under review, the RUN.txt content and the approval are bound to each other. Claude's own pushes are skipped.
+15:# again; github.run_attempt == 1 (job) and RA + GITHUB_RUN_ATTEMPT exactly 1 (first shell line) refuse it. One approval =
+19:on:
+20:  push:
+21:    branches: [qa/acceptance/r31-probe]
+runs on candidate head sha: 0
+queued/in_progress: 0/0
+status_lines 0
+Python 3.13.18
+Linux 6.18.44-fc-v3140
+e2200468ec4656d2204aa552bbac618ab295c952 e55c144e8cfdca21d9bfad10ee142a537924419a9f121c7608f50d4bb9004be0
+dcd6ecef2f632d1c6824946d29ef5fd88dc270e8 5b4c0fca2a355c7731ac25538fe68b3c50d0910616fb8c520a78098984fbb282
+2c76ada0500760e81f4f2fcc7fca874169aad926 6c997492c3147acdbf2c5058b79b6a8cd2d63216398b4e105db131efeee956ed

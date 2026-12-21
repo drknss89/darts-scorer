@@ -1,0 +1,82 @@
+.....................F.......E..........F.....................F.............F..........................................................................................................................................................................
+======================================================================
+ERROR: test_08_selector_error_propagates_unattributed (__main__.D06A_TA1_Drain.test_08_selector_error_propagates_unattributed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r33-t-wzy2/test_r31.py", line 1631, in test_08_selector_error_propagates_unattributed
+    self.assertEqual((seen["inc"], seen["err"]), (["stopped", "unread"], None))      # not attributed to stderr
+                      ~~~~^^^^^^^
+KeyError: 'inc'
+
+======================================================================
+FAIL: test_01_flood_with_correct_stdout_still_passes (__main__.D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes)
+Rev3.2: replaces the Rev3.1 assertion stop == main_exit, which raced (2/20 baseline runs saw eof first).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r33-t-wzy2/test_r31.py", line 1552, in test_01_flood_with_correct_stdout_still_passes
+    else: self.assertEqual(e["incomplete"], ["unread"])
+          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['unprocessed', 'unread'] != ['unread']
+
+First differing element 0:
+'unprocessed'
+'unread'
+
+First list contains 1 additional elements.
+First extra element 1:
+'unread'
+
+- ['unprocessed', 'unread']
++ ['unread']
+
+======================================================================
+FAIL: test_07_true_eof_unterminated_final_line (__main__.D06A_TA2_Classify.test_07_true_eof_unterminated_final_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r33-t-wzy2/test_r31.py", line 1729, in test_07_true_eof_unterminated_final_line
+    self.assertEqual(d2["stderr"]["incomplete"], ["unread"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['unprocessed', 'unread'] != ['unread']
+
+First differing element 0:
+'unprocessed'
+'unread'
+
+First list contains 1 additional elements.
+First extra element 1:
+'unread'
+
+- ['unprocessed', 'unread']
++ ['unread']
+
+======================================================================
+FAIL: test_09_multi_reason_emitted_canonical_and_revalidated (__main__.D06A_TA5_Report.test_09_multi_reason_emitted_canonical_and_revalidated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r33-t-wzy2/test_r31.py", line 1978, in test_09_multi_reason_emitted_canonical_and_revalidated
+    self.assertTrue(P.valid_diag(d), combo)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ('unprocessed', 'unread', 'setup')
+
+======================================================================
+FAIL: test_05_stderr_setup_failures_contained (__main__.D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained) (mode='set_blocking')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r33-t-wzy2/test_r31.py", line 2196, in test_05_stderr_setup_failures_contained
+    self.assertEqual((d["stderr"]["incomplete"], d["stderr"]["bytes"]), (["unread", "setup"], 0))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (['stopped', 'unread', 'setup'], 0) != (['unread', 'setup'], 0)
+
+First differing element 0:
+['stopped', 'unread', 'setup']
+['unread', 'setup']
+
+- (['stopped', 'unread', 'setup'], 0)
+?   -----------
+
++ (['unread', 'setup'], 0)
+
+----------------------------------------------------------------------
+Ran 247 tests in 47.067s
+
+FAILED (failures=4, errors=1)

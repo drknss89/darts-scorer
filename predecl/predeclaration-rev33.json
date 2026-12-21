@@ -1,0 +1,1136 @@
+{
+ "baseline_counts_expected": {
+  "rev31": {
+   "ERROR": 7,
+   "FAIL": 17,
+   "PASS": 33
+  },
+  "rev32": {
+   "ERROR": 0,
+   "FAIL": 6,
+   "PASS": 51
+  },
+  "rev6i": {
+   "ERROR": 43,
+   "FAIL": 9,
+   "PASS": 5
+  }
+ },
+ "baselines_57": {
+  "rev31 5b4c0fca": {
+   "TA1.01": {
+    "expect": "FAIL",
+    "why": "race: PASS allowed (eof-first branch passes); non-EOF branch lacks unread semantics"
+   },
+   "TA1.02": {
+    "expect": "FAIL",
+    "why": "assert_consistent requires unread (Rev3.2 semantics)"
+   },
+   "TA1.03": {
+    "expect": "FAIL"
+   },
+   "TA1.03b": {
+    "expect": "FAIL"
+   },
+   "TA1.04": {
+    "expect": "PASS"
+   },
+   "TA1.05": {
+    "expect": "FAIL"
+   },
+   "TA1.06": {
+    "expect": "FAIL"
+   },
+   "TA1.07": {
+    "expect": "FAIL"
+   },
+   "TA1.08": {
+    "expect": "ERROR",
+    "why": "as before: capture hook cannot read Rev3.1 evidence (missing interface)"
+   },
+   "TA1.09": {
+    "expect": "PASS"
+   },
+   "TA1.10": {
+    "expect": "PASS",
+    "why": "zero-cost loop identical to Rev6i"
+   },
+   "TA1.11": {
+    "expect": "PASS"
+   },
+   "TA1.12": {
+    "expect": "FAIL"
+   },
+   "TA2.01": {
+    "expect": "PASS"
+   },
+   "TA2.02": {
+    "expect": "PASS"
+   },
+   "TA2.03": {
+    "expect": "PASS"
+   },
+   "TA2.04": {
+    "expect": "PASS"
+   },
+   "TA2.05": {
+    "expect": "PASS"
+   },
+   "TA2.06": {
+    "expect": "PASS"
+   },
+   "TA2.07": {
+    "expect": "FAIL",
+    "why": "as before (no true-EOF/unread semantics)"
+   },
+   "TA2.08": {
+    "expect": "PASS"
+   },
+   "TA2.09": {
+    "expect": "FAIL",
+    "why": "new oracle: public unprocessed 902 vs Rev3.1 cap counter 899"
+   },
+   "TA2.10": {
+    "expect": "PASS"
+   },
+   "TA2.11": {
+    "expect": "PASS"
+   },
+   "TA2.12": {
+    "expect": "PASS"
+   },
+   "TA2.13": {
+    "expect": "FAIL",
+    "why": "as before + new 17/17 oracle"
+   },
+   "TA3.01": {
+    "expect": "PASS"
+   },
+   "TA3.02": {
+    "expect": "FAIL"
+   },
+   "TA4.01": {
+    "expect": "ERROR"
+   },
+   "TA4.02": {
+    "expect": "PASS"
+   },
+   "TA4.03": {
+    "expect": "PASS"
+   },
+   "TA4.04": {
+    "expect": "PASS"
+   },
+   "TA4.05": {
+    "expect": "PASS"
+   },
+   "TA5.01": {
+    "expect": "PASS"
+   },
+   "TA5.02": {
+    "expect": "FAIL"
+   },
+   "TA5.03": {
+    "expect": "FAIL",
+    "why": "as before + impossible counts accepted"
+   },
+   "TA5.04": {
+    "expect": "PASS"
+   },
+   "TA5.05": {
+    "expect": "PASS"
+   },
+   "TA5.06": {
+    "expect": "PASS"
+   },
+   "TA5.07": {
+    "expect": "PASS"
+   },
+   "TA5.08": {
+    "expect": "PASS"
+   },
+   "TA5.09": {
+    "expect": "ERROR",
+    "why": "as before (missing _canon interface)"
+   },
+   "TA5.10": {
+    "expect": "ERROR"
+   },
+   "TA5.11": {
+    "expect": "ERROR"
+   },
+   "TA5.12": {
+    "expect": "PASS"
+   },
+   "TA5.13": {
+    "expect": "FAIL"
+   },
+   "TA5.14": {
+    "expect": "PASS"
+   },
+   "TA5.15": {
+    "expect": "PASS"
+   },
+   "TA5.16": {
+    "expect": "PASS"
+   },
+   "TA5.17": {
+    "expect": "FAIL"
+   },
+   "TA5.18": {
+    "expect": "PASS"
+   },
+   "TA6.01": {
+    "expect": "PASS"
+   },
+   "TA6.02": {
+    "expect": "PASS"
+   },
+   "TA6.03": {
+    "expect": "PASS"
+   },
+   "TA6.04": {
+    "expect": "ERROR"
+   },
+   "TA6.05": {
+    "expect": "ERROR",
+    "why": "as before (setup containment absent)"
+   },
+   "TA6.06": {
+    "expect": "FAIL"
+   }
+  },
+  "rev32 6c997492": {
+   "TA1.01": {
+    "expect": "PASS",
+    "why": "race: FAIL allowed only if a no-EOF run leaves a pending fragment (Rev3.2 reports unprocessed_bytes 0)"
+   },
+   "TA1.02": {
+    "expect": "PASS",
+    "why": "race: FAIL allowed only if the deadline leaves a pending fragment"
+   },
+   "TA1.03": {
+    "expect": "PASS"
+   },
+   "TA1.03b": {
+    "expect": "PASS"
+   },
+   "TA1.04": {
+    "expect": "PASS"
+   },
+   "TA1.05": {
+    "expect": "PASS"
+   },
+   "TA1.06": {
+    "expect": "PASS"
+   },
+   "TA1.07": {
+    "expect": "PASS"
+   },
+   "TA1.08": {
+    "expect": "PASS",
+    "why": "hook passes efb to Rev3.2 _build_diag -> TypeError inside the evidence-only stage; the test's assertions do not depend on the diag"
+   },
+   "TA1.09": {
+    "expect": "PASS"
+   },
+   "TA1.10": {
+    "expect": "PASS",
+    "why": "loop unchanged"
+   },
+   "TA1.11": {
+    "expect": "PASS"
+   },
+   "TA1.12": {
+    "expect": "PASS"
+   },
+   "TA2.01": {
+    "expect": "PASS"
+   },
+   "TA2.02": {
+    "expect": "PASS"
+   },
+   "TA2.03": {
+    "expect": "PASS"
+   },
+   "TA2.04": {
+    "expect": "PASS"
+   },
+   "TA2.05": {
+    "expect": "PASS"
+   },
+   "TA2.06": {
+    "expect": "PASS"
+   },
+   "TA2.07": {
+    "expect": "FAIL",
+    "why": "no-EOF fragment: Rev3.2 reports ['unread'] and 0 bytes (new oracle 19)"
+   },
+   "TA2.08": {
+    "expect": "PASS"
+   },
+   "TA2.09": {
+    "expect": "FAIL",
+    "why": "Rev3.2 public unprocessed_bytes 899 (cap only) vs oracle 902"
+   },
+   "TA2.10": {
+    "expect": "PASS"
+   },
+   "TA2.11": {
+    "expect": "PASS"
+   },
+   "TA2.12": {
+    "expect": "PASS"
+   },
+   "TA2.13": {
+    "expect": "FAIL",
+    "why": "Rev3.2 all-discard 17/0 vs oracle 17/17 (targeted negative control, S01)"
+   },
+   "TA3.01": {
+    "expect": "PASS"
+   },
+   "TA3.02": {
+    "expect": "PASS"
+   },
+   "TA4.01": {
+    "expect": "PASS"
+   },
+   "TA4.02": {
+    "expect": "PASS"
+   },
+   "TA4.03": {
+    "expect": "PASS"
+   },
+   "TA4.04": {
+    "expect": "PASS"
+   },
+   "TA4.05": {
+    "expect": "PASS"
+   },
+   "TA5.01": {
+    "expect": "PASS"
+   },
+   "TA5.02": {
+    "expect": "PASS"
+   },
+   "TA5.03": {
+    "expect": "FAIL",
+    "why": "Rev3.2 accepts unprocessed_bytes > bytes (targeted negative control)"
+   },
+   "TA5.04": {
+    "expect": "PASS"
+   },
+   "TA5.05": {
+    "expect": "PASS"
+   },
+   "TA5.06": {
+    "expect": "PASS"
+   },
+   "TA5.07": {
+    "expect": "PASS"
+   },
+   "TA5.08": {
+    "expect": "PASS"
+   },
+   "TA5.09": {
+    "expect": "FAIL",
+    "why": "Rev3.2 accepts setup + unprocessed"
+   },
+   "TA5.10": {
+    "expect": "PASS"
+   },
+   "TA5.11": {
+    "expect": "PASS"
+   },
+   "TA5.12": {
+    "expect": "PASS"
+   },
+   "TA5.13": {
+    "expect": "PASS"
+   },
+   "TA5.14": {
+    "expect": "PASS"
+   },
+   "TA5.15": {
+    "expect": "PASS"
+   },
+   "TA5.16": {
+    "expect": "PASS"
+   },
+   "TA5.17": {
+    "expect": "PASS"
+   },
+   "TA5.18": {
+    "expect": "PASS"
+   },
+   "TA6.01": {
+    "expect": "PASS"
+   },
+   "TA6.02": {
+    "expect": "PASS"
+   },
+   "TA6.03": {
+    "expect": "PASS"
+   },
+   "TA6.04": {
+    "expect": "PASS"
+   },
+   "TA6.05": {
+    "expect": "FAIL",
+    "why": "Rev3.2 success-only flag never undoes register_after_store (targeted negative control, S02)"
+   },
+   "TA6.06": {
+    "expect": "PASS"
+   }
+  },
+  "rev6i e55c144e": {
+   "TA1.01": {
+    "expect": "ERROR",
+    "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+   },
+   "TA1.02": {
+    "expect": "ERROR",
+    "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+   },
+   "TA1.03": {
+    "expect": "ERROR"
+   },
+   "TA1.03b": {
+    "expect": "ERROR"
+   },
+   "TA1.04": {
+    "expect": "ERROR"
+   },
+   "TA1.05": {
+    "expect": "ERROR"
+   },
+   "TA1.06": {
+    "expect": "ERROR"
+   },
+   "TA1.07": {
+    "expect": "ERROR"
+   },
+   "TA1.08": {
+    "expect": "ERROR",
+    "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+   },
+   "TA1.09": {
+    "expect": "ERROR"
+   },
+   "TA1.10": {
+    "expect": "PASS",
+    "why": "Rev6i ignores stderr: quiet == flood and the supplemental reference is a Rev6i transcription"
+   },
+   "TA1.11": {
+    "expect": "ERROR"
+   },
+   "TA1.12": {
+    "expect": "PASS"
+   },
+   "TA2.01": {
+    "expect": "ERROR"
+   },
+   "TA2.02": {
+    "expect": "ERROR"
+   },
+   "TA2.03": {
+    "expect": "ERROR"
+   },
+   "TA2.04": {
+    "expect": "ERROR"
+   },
+   "TA2.05": {
+    "expect": "ERROR"
+   },
+   "TA2.06": {
+    "expect": "ERROR"
+   },
+   "TA2.07": {
+    "expect": "ERROR",
+    "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+   },
+   "TA2.08": {
+    "expect": "ERROR"
+   },
+   "TA2.09": {
+    "expect": "ERROR",
+    "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+   },
+   "TA2.10": {
+    "expect": "ERROR"
+   },
+   "TA2.11": {
+    "expect": "ERROR"
+   },
+   "TA2.12": {
+    "expect": "ERROR"
+   },
+   "TA2.13": {
+    "expect": "ERROR",
+    "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+   },
+   "TA3.01": {
+    "expect": "PASS"
+   },
+   "TA3.02": {
+    "expect": "ERROR"
+   },
+   "TA4.01": {
+    "expect": "ERROR"
+   },
+   "TA4.02": {
+    "expect": "ERROR"
+   },
+   "TA4.03": {
+    "expect": "ERROR"
+   },
+   "TA4.04": {
+    "expect": "ERROR"
+   },
+   "TA4.05": {
+    "expect": "PASS"
+   },
+   "TA5.01": {
+    "expect": "FAIL"
+   },
+   "TA5.02": {
+    "expect": "ERROR"
+   },
+   "TA5.03": {
+    "expect": "ERROR",
+    "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+   },
+   "TA5.04": {
+    "expect": "FAIL"
+   },
+   "TA5.05": {
+    "expect": "FAIL"
+   },
+   "TA5.06": {
+    "expect": "ERROR"
+   },
+   "TA5.07": {
+    "expect": "FAIL"
+   },
+   "TA5.08": {
+    "expect": "FAIL"
+   },
+   "TA5.09": {
+    "expect": "ERROR",
+    "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+   },
+   "TA5.10": {
+    "expect": "ERROR"
+   },
+   "TA5.11": {
+    "expect": "ERROR"
+   },
+   "TA5.12": {
+    "expect": "FAIL"
+   },
+   "TA5.13": {
+    "expect": "ERROR"
+   },
+   "TA5.14": {
+    "expect": "ERROR"
+   },
+   "TA5.15": {
+    "expect": "PASS"
+   },
+   "TA5.16": {
+    "expect": "FAIL"
+   },
+   "TA5.17": {
+    "expect": "ERROR"
+   },
+   "TA5.18": {
+    "expect": "FAIL"
+   },
+   "TA6.01": {
+    "expect": "ERROR"
+   },
+   "TA6.02": {
+    "expect": "ERROR"
+   },
+   "TA6.03": {
+    "expect": "ERROR"
+   },
+   "TA6.04": {
+    "expect": "ERROR"
+   },
+   "TA6.05": {
+    "expect": "ERROR",
+    "why": "missing interface (no diag / StderrEvidence / valid_diag / _build_diag)"
+   },
+   "TA6.06": {
+    "expect": "FAIL"
+   }
+  }
+ },
+ "candidate": {
+  "r31_probe.py": "8c42e6d35a0788a5f435c72588820f657d6db741deb15fb053b7e20744d387d4",
+  "test_r31.py": "d22dee8d9cf280dd2774f8de67aedc338d9719c897db426e4d2f04527945dd60"
+ },
+ "candidate_suite": "247/247 PASS (190 original + 57; already observed during development, disclosed; final run repeated after controls)",
+ "changed_definitions": [
+  "TA1.01",
+  "TA1.02",
+  "TA1.08",
+  "TA1.10",
+  "TA2.07",
+  "TA2.09",
+  "TA2.13",
+  "TA5.03",
+  "TA5.09",
+  "TA6.05"
+ ],
+ "changed_definitions_note": "proposal 7919826607 listed L1552,1558,1564,1602,1631,1729,1738,1781,2196 as MAY change. Actual: changed TA1.01(L1552) TA1.02(L1558) TA1.08(L1631 hook signature only) TA2.07(L1729) TA2.09(L1738) TA2.13(subcases) TA6.05(new modes; L2196 assertion unchanged); unchanged TA1.03(L1564) and the L1602 test; additionally TA1.10 (P3 grid), TA5.03 and TA5.09 (validator subcases, as proposed).",
+ "disclosures": [
+  "modelled read cost, not a measured classification delay",
+  "no OS egress attestation (not available in this workspace)"
+ ],
+ "edges": {
+  "0.0": {
+   "candidate": [
+    "timeout",
+    null,
+    false,
+    false
+   ],
+   "rev6i": [
+    "timeout",
+    null,
+    false,
+    false
+   ]
+  },
+  "0.5": {
+   "candidate": [
+    "timeout",
+    null,
+    false,
+    false
+   ],
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  "1.0": {
+   "candidate": [
+    "parsed",
+    true,
+    true,
+    true
+   ],
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  "2.0": {
+   "candidate": [
+    "parsed",
+    true,
+    true,
+    true
+   ],
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  "4.0": {
+   "candidate": [
+    "parsed",
+    true,
+    true,
+    true
+   ],
+   "rev6i": [
+    "parsed",
+    true,
+    true,
+    true
+   ]
+  },
+  "basis": "Rev3.2 observed values; the pump loop timing is unchanged in Rev3.3"
+ },
+ "mutations": {
+  "M7_exact": [
+   "TA2.07",
+   "TA2.13"
+  ],
+  "M8_exact": [
+   "TA5.09",
+   "TA5.17"
+  ],
+  "exactness_required": [
+   "M7",
+   "M8"
+  ],
+  "full_runs": [
+   "M7",
+   "M8",
+   "M9",
+   "M10",
+   "M11"
+  ],
+  "mutant_sha256_file": "predecl/mutant-hashes.json", "mutant_sha256": {
+   "M1": "8e91c9afeb39571c865c25b1fcfbb934b9b58b0dc8f863ed0cee355bc76aa8af",
+   "M10": "a00f64828d1d4589146f922cd7e4f09474b8f203f596e4e0a391d86eb012fbc4",
+   "M11": "2eef2248b84672cec35ccfe65248b0d748669dfa3297c68d1014e7c8307f2ec1",
+   "M2": "cb77d1abbbc97285eec5b390c98d139c6a2c5532c9b39b0bea7667a999a96add",
+   "M3": "aff9f59dc11aa74bd445bcf9fddfb8b68926dd484e8f0902bc1fb4a9673cd23a",
+   "M4": "1d0550e54cf935617c54d4e779a7a72a3b682b0371b28c2e0c364418006e9047",
+   "M5": "e67861c472fde5bbf6608d58add51568b495b01e4aa4dd302ae290e840152175",
+   "M6": "669944a9f83658a61640a1df8ebce440fd5a834e37c981447d685d94de16cf05",
+   "M7": "4ea7b55ce3c21c2ec99fdb7e59b9eb1adb9160bcb8254573f062cb244f115ca1",
+   "M8": "cf6cb1fbfdb3a8387c055b6d310dbf69fc5c1f54da267c7fb0ccf6e37c531307",
+   "M9": "fc7809b7a0bfdec88f995fb717527cefb41649c4824179e00ddc1973d5dc0a46"
+  },
+  "named": {
+   "M1": [
+    "TA1.01"
+   ],
+   "M10": [
+    "TA2.13"
+   ],
+   "M11": [
+    "TA6.05"
+   ],
+   "M2": [
+    "TA5.04"
+   ],
+   "M3": [
+    "TA1.09"
+   ],
+   "M4": [
+    "TA1.08"
+   ],
+   "M5": [
+    "TA5.10"
+   ],
+   "M6": [
+    "TA5.03"
+   ],
+   "M7": [
+    "TA2.07",
+    "TA2.13"
+   ],
+   "M8": [
+    "TA5.09",
+    "TA5.17"
+   ],
+   "M9": [
+    "TA2.12"
+   ]
+  },
+  "rule": "each on a temp copy; every named definition must FAIL (not ERROR); no ERROR anywhere; full runs record the complete not-PASS set"
+ },
+ "oracle_file_sha256": "4d7c684d1691b2eeee5d2ea59b79bd801ca97c8c1ace23f50a5aad5bf3cc2e82",
+ "schedules": {
+  "D_count": 18,
+  "D_rule": "oracle outcome in {parsed, unparsed} AND stdout in {ok, bad, none} AND exit in (5.868, 6]; computed from the oracle (18 of 18 eligible grid slots; the 6 big slots are oracle oversize and excluded)",
+  "comparisons": 612,
+  "fixtures": 204,
+  "sets": {
+   "flood": "stderr flood, cost 0: all 204 == oracle",
+   "quiet": "stderr none, cost 0: all 204 == oracle (4 fields)",
+   "timed_flood": "stderr flood, c=0.002 per read (W=0.032): == oracle except D; each D fixture == oracle OR (timeout, None, False, False)"
+  },
+  "stop_rule": "any comparison outside these allowances = STOP and report; no repair or rerun without separate owner disposition"
+ },
+ "timed_D": [
+  {
+   "allowed": [
+    [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "exit",
+   "exit": 5.95,
+   "id": "F168",
+   "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "ok"
+  },
+  {
+   "allowed": [
+    [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "never",
+   "exit": 5.95,
+   "id": "F169",
+   "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "ok"
+  },
+  {
+   "allowed": [
+    [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": 0.2,
+   "exit": 5.95,
+   "id": "F170",
+   "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "ok"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "exit",
+   "exit": 5.95,
+   "id": "F171",
+   "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "bad"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "never",
+   "exit": 5.95,
+   "id": "F172",
+   "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "bad"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": 0.2,
+   "exit": 5.95,
+   "id": "F173",
+   "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "bad"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "exit",
+   "exit": 5.95,
+   "id": "F174",
+   "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "none"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "never",
+   "exit": 5.95,
+   "id": "F175",
+   "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "none"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": 0.2,
+   "exit": 5.95,
+   "id": "F176",
+   "rationale": "exit 5.95 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "none"
+  },
+  {
+   "allowed": [
+    [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "exit",
+   "exit": 5.99,
+   "id": "F180",
+   "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "ok"
+  },
+  {
+   "allowed": [
+    [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "never",
+   "exit": 5.99,
+   "id": "F181",
+   "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "ok"
+  },
+  {
+   "allowed": [
+    [
+     "parsed",
+     true,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": 0.2,
+   "exit": 5.99,
+   "id": "F182",
+   "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the parsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "ok"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "exit",
+   "exit": 5.99,
+   "id": "F183",
+   "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "bad"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "never",
+   "exit": 5.99,
+   "id": "F184",
+   "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "bad"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": 0.2,
+   "exit": 5.99,
+   "id": "F185",
+   "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "bad"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "exit",
+   "exit": 5.99,
+   "id": "F186",
+   "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "none"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": "never",
+   "exit": 5.99,
+   "id": "F187",
+   "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "none"
+  },
+  {
+   "allowed": [
+    [
+     "unparsed",
+     null,
+     true,
+     true
+    ],
+    [
+     "timeout",
+     null,
+     false,
+     false
+    ]
+   ],
+   "close": 0.2,
+   "exit": 5.99,
+   "id": "F188",
+   "rationale": "exit 5.99 > 6 - (0.1 + W) = 5.868: between two polls the candidate adds at most one pump (<= W = 0.032 at c = 0.002) to the existing <= 0.1 select step, so the first poll that sees the exit can fall after the 6 s deadline, and the deadline check precedes the main-exit check (original order). The stdout payload is fully written at t~0, so the unparsed outcome is decided only after the exit is seen; a deadline first gives exactly (timeout, None, False, False).",
+   "stdout": "none"
+  }
+ ],
+ "tools": {
+  "controls33.py": "aec6a248842fa7d3edec25fc3cd9b0b1e7f4c2d326ebdb2e44a1a5b1e2c41651",
+  "oracle.py": "f1b55be76e1ffadd29ba1aa9fd05a4988f84afd863f984e0570d82378dd75662",
+  "patch_tests.py": "56e97efbb30ca51c9c3bc51b6e3b9b3225965e7e3182b9afa6b9e1b85984e0f0"
+ },
+ "written_before": "any control, baseline, mutation, schedule comparison or edge case of Rev3.3"
+}
