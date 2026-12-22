@@ -1,0 +1,2 @@
+STOP at candidate: isolation preflight failed
+exit 1

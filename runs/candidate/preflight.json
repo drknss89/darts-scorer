@@ -1,0 +1,73 @@
+{
+ "checks": {
+  "caps_zero": true,
+  "env_allowlist": false,
+  "gid_65534": true,
+  "lo_only": false,
+  "netns_differs_from_parent": true,
+  "nnp": true,
+  "no_egress": true,
+  "no_groups": true,
+  "no_inherited_sockets": true,
+  "no_ipv4_routes": true,
+  "no_non_lo_ipv6_routes": false,
+  "uid_65534": true
+ },
+ "egress": "ENETUNREACH",
+ "env_keys": [
+  "HOME",
+  "LANG",
+  "PATH",
+  "PWD",
+  "TMPDIR"
+ ],
+ "ifaces": [
+  "eth0",
+  "ifb0",
+  "ifb1",
+  "lo"
+ ],
+ "inherited_sockets": [],
+ "netns": "net:[4026532263]",
+ "ok": false,
+ "parent_netns": "net:[4026531833]",
+ "pidns": "pid:[4026531836]",
+ "route4": [],
+ "route6": [
+  "unreadable:ENOENT"
+ ],
+ "status": {
+  "CapAmb": [
+   "0000000000000000"
+  ],
+  "CapBnd": [
+   "0000000000000000"
+  ],
+  "CapEff": [
+   "0000000000000000"
+  ],
+  "CapInh": [
+   "0000000000000000"
+  ],
+  "CapPrm": [
+   "0000000000000000"
+  ],
+  "Gid": [
+   "65534",
+   "65534",
+   "65534",
+   "65534"
+  ],
+  "Groups": [],
+  "NoNewPrivs": [
+   "1"
+  ],
+  "Uid": [
+   "65534",
+   "65534",
+   "65534",
+   "65534"
+  ]
+ },
+ "userns": "user:[4026531837]"
+}

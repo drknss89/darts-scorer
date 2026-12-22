@@ -1,0 +1,35 @@
+{
+ "predeclaration_sha256": "1d789d5efab35882d5eeed4aee16ba7a7e98af3ecba417c4e134b96f6e76f2b5",
+ "runs": [
+  {
+   "artifacts": {
+    "preflight.json": "9505dac590e5d8cff644b6ee2f2f4cbd9425564f735c654c2a4c9eb782fd9f60",
+    "preflight.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scratch-leftovers.txt": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+   },
+   "name": "candidate",
+   "probe_sha256": "056f7cffb212020b8ff3d71f6a1d77da2ba23e9f89c5a53950ef0ff27d596a07",
+   "rc": 4,
+   "seconds": 0.1
+  }
+ ],
+ "stop": {
+  "detail": {
+   "caps_zero": true,
+   "env_allowlist": false,
+   "gid_65534": true,
+   "lo_only": false,
+   "netns_differs_from_parent": true,
+   "nnp": true,
+   "no_egress": true,
+   "no_groups": true,
+   "no_inherited_sockets": true,
+   "no_ipv4_routes": true,
+   "no_non_lo_ipv6_routes": false,
+   "uid_65534": true
+  },
+  "invocation": "candidate",
+  "reason": "isolation preflight failed"
+ }
+}
