@@ -1,0 +1,172 @@
+{
+ "authority": [
+  "#27 7935703457",
+  "#42 7935790277",
+  "owner A&P relayed #27 7935853481, confirmed directly in chat (#27 7935986548)"
+ ],
+ "byte_identical_to_attempt2": {
+  "iso3.sh": "c40e7e76546fa9dc5bfba83631aebef7254fc6427fc325a26f5bc8869e9ab119",
+  "m_hist.py": "505c6514553119244f00a723fd11f5793dc76e03cb6727fa39dbf5203c2aaa3b",
+  "muts2.py": "963da1a9efabdabe233d7b341964da22dc0891b1082190faeccec5a58cabab16",
+  "runner2.py": "d630814955f55a80e47545bea0c591b378ff125b7f4d57333a686e70e03194e8"
+ },
+ "candidate": {
+  "commit": "41b150b41018133bbeea1abf1441b0800189e7d1",
+  "files": {
+   "r31_fetch.py": "ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64",
+   "r31_netlink.py": "5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef",
+   "r31_probe.py": "056f7cffb212020b8ff3d71f6a1d77da2ba23e9f89c5a53950ef0ff27d596a07",
+   "test_r31.py": "ed815f5ed16026ff6d8df5fab7f380a7fce9bcfead02e4d2f2566590573da23d"
+  },
+  "tree": "3c5be0b2857315e16806e247585dd47c2c7913e7",
+  "workflow_sha256": "8066dc8dcca871b03288b1762e464a9542868a15aa85242418b91636d0f25112"
+ },
+ "changed_from_attempt2": {
+  "harness3.py": {
+   "kind": "mechanical attempt-3 routing only",
+   "new": "29470d021beeddd176bae0bfd119a93b6f0416f86b71e640e4f2711033694f40",
+   "old": "5a9bc9d124258c8f62d0c2bd25fbfd55463785a370d00f57730a7f0c5152ed3e"
+  },
+  "preflight3.py": {
+   "lines": [
+    148
+   ],
+   "new": "b3cdc466acd03384d38d11302ab3a9cceb8af7c9c5b65d676a42de108febdc1f",
+   "old": "4abc7b29b87142c83c85a859871be920087ad33d78886ca5a9a5c8419eebc6c8"
+  }
+ },
+ "original": {
+  "file": "predeclaration-c1-rev2.json",
+  "freeze_commit": "ef8edc78811e92023f3889c00af91dda990eaf14",
+  "manifest_limitation": "original SHA256SUMS lists an extraneous local ./.git entry (68/68 tracked entries verified by 09); kept unchanged",
+  "sha256": "1d789d5efab35882d5eeed4aee16ba7a7e98af3ecba417c4e134b96f6e76f2b5",
+  "stop_commit": "37a5297766c6cd28e4d210799d47c5a8de903935"
+ },
+ "outputs": [
+  "attempt3/runs/<invocation>/",
+  "attempt3/summary.json",
+  "attempt3/harness.log"
+ ],
+ "parent_stop_commit": "19366a4af8fd95fbcac46cbb62ad49971312958b",
+ "prior": {
+  "attempt1": {
+   "freeze": "ef8edc78811e92023f3889c00af91dda990eaf14",
+   "stop": "37a5297766c6cd28e4d210799d47c5a8de903935"
+  },
+  "attempt2": {
+   "freeze": "39d7c7126924a9dbbe11b8394541a0e1f7c27991",
+   "predeclaration_sha256": "51b345fad17c1c784fbb63df41dc409456b527623a11f8fb55849d28da8c1981",
+   "stop": "19366a4af8fd95fbcac46cbb62ad49971312958b"
+  }
+ },
+ "run_command": "cd attempt3/tools && python3 -I harness3.py <attempt-3 freeze commit>",
+ "sequence_names": [
+  "candidate",
+  "baseline",
+  "MC1",
+  "MC2",
+  "MC3",
+  "MC4",
+  "MC5",
+  "MC6",
+  "MC7",
+  "MC8",
+  "MC9",
+  "MC10",
+  "MC11",
+  "MC12",
+  "MC13",
+  "MC14",
+  "M1",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "M10",
+  "M11"
+ ],
+ "static_check": {
+  "diff_sha256": "64fd9a0fc6e757626ec915b98e476596f82f48d79fc4fadd712499c3de928ce4",
+  "result_sha256": "9e073ce98c7e3b62546149bbdca2a87f3687859b98be335bf82f21c44bd9dd2c",
+  "script_sha256": "71ea891f5c550c5607a2044d6335406572d8abd2fd619f095c8ae12a0effff7d"
+ },
+ "stop_rule": "After EACH invocation the harness compares exit, preflight, stderr (must be empty), warnings (must be none), duplicate/missing/unexpected definitions and rows, every status, the predeclared need() details and the raw clean checks with this file; the FIRST difference stops the sequence (no next invocation, no repair, rerun or reclassification) and is reported. Attempt 2 additionally verifies freeze identity, tool bytes against the freeze, every original binding before invocation 1, and persists pre/post clean records for every invocation.",
+ "title": "D06-C C-1 Rev2 attempt-3 predeclaration (one-line preflight aggregate + mechanical routing; strict Option A; written before ANY attempt-3 execution)",
+ "tools": {
+  "harness3.py": "29470d021beeddd176bae0bfd119a93b6f0416f86b71e640e4f2711033694f40",
+  "iso3.sh": "c40e7e76546fa9dc5bfba83631aebef7254fc6427fc325a26f5bc8869e9ab119",
+  "m_hist.py": "505c6514553119244f00a723fd11f5793dc76e03cb6727fa39dbf5203c2aaa3b",
+  "muts2.py": "963da1a9efabdabe233d7b341964da22dc0891b1082190faeccec5a58cabab16",
+  "preflight3.py": "b3cdc466acd03384d38d11302ab3a9cceb8af7c9c5b65d676a42de108febdc1f",
+  "runner2.py": "d630814955f55a80e47545bea0c591b378ff125b7f4d57333a686e70e03194e8"
+ },
+ "unchanged_bindings": {
+  "expected_sha256": {
+   "M1": "2a080a08fc52729f3391d256a481e4d21b5237880d7bd1b68d6e539a7f462df7",
+   "M10": "7216947e0ed195c8e9fba29a4a333c17c6b015eb2dcd353c12370c3e8f75854d",
+   "M11": "ec1b339f40d80d98eec59eb5b76e2da48649182d3a2e6adfd1aa20879f4b093e",
+   "M2": "dbdc3edd9906b818424f819f314648f39aa9c83de00b6e2caaffd31477b6149f",
+   "M3": "003997076874028b5d9898f347551a83b58521a5cf1696ed15862b265df13277",
+   "M4": "7bf3aa61f20a172dd488fd4a8b51d708dbd82da8244b0e9fa9aed8a2cf7f7456",
+   "M5": "3a1293c4f8412e1f57696bfc597e7803805b3fa3a3cc80da892321f312197267",
+   "M6": "38929153e7ef49ff0068ac4661374ec28d3432f8b55579454dde60156fd8e505",
+   "M7": "18ee559da6cbb1d5161ac47cac80364564bcbfcdec7e81480484b6ee4e561923",
+   "M8": "784b54482351fe4c5fbf2574cde70ac41bf2f6f7aa93b9af80b2feacbefe4aca",
+   "M9": "7d18c78549d48dfc4b6ef18c201b9cb9ef78d04210f7b1921a3c72e730313946",
+   "MC1": "d0d4267ba5147d45aef98c013e48a69377a82ad3b939f28a12c6c3034008b12e",
+   "MC10": "467a3dcd36627fc00eac4977ab7a463e49b5f4f7ac296ea02119dc2ccdbcc39c",
+   "MC11": "b7e77b030449233725d2441a5ca8d5f99a6ddf5730bbadefe30ac0d465e29bba",
+   "MC12": "e19aa697ee614d8706ac5c14b3276d8b4d1056b715519b1c3b148f208e261870",
+   "MC13": "d18468ed5ba477f5c2616802333a0ae8bb82c2f6e30a9387134e6aa1056a9951",
+   "MC14": "0afdcdd56fd299b80c640beab8abd7eed8c11c77fc234da9a0469c5add8fa407",
+   "MC2": "d3437e916e6aba79f0bf1da7d8963c8c60165c5477a29748a2da03bcadc5ec4c",
+   "MC3": "7e3fd3b806ecfabdcb8a108aba46a1b12236e1c39729ff98fcb6ff490c19be8f",
+   "MC4": "eab1fb112971e28ec2e920e69924d1fc3edf4cad6c86bf418aabd030617fa122",
+   "MC5": "96d5d7a8243f2e1434d42cc5c8ebcea969a4c885db04f465107ca3a00383e71c",
+   "MC6": "ab2d95a74ef277a160e5584358d43dd21f994a0d582dd499f277600a54d4699c",
+   "MC7": "fd553b3645b70bf353f9d4e712849f309b022547d432d2c2885b33016097e4f5",
+   "MC8": "f424ed65f6e25ec7e1b1321fdee05ff7a0dc5490e1e79398aec6119466695324",
+   "MC9": "dc5ebff8f24111707982c01ea84aa31d078535b251fcbf0f4a97c77694041f82",
+   "baseline": "c688b89205269a7f012e78874a15ecbdfcf2ce04c513f9d0d65277d4466a3aec",
+   "candidate": "14ce1d16fdddf542bd7cec97a9d5dddf405901c458a9a2879f66339f11959f66"
+  },
+  "inventory": {
+   "c1_rows": 367,
+   "definitions": 274,
+   "invocations": 27,
+   "mutants": 25
+  },
+  "mutant_sha256": {
+   "M1": "cb65fb15db4158ae070af92060267e0bb273952ba277183a6007839507d5914f",
+   "M10": "01286bfb1916400e7d13684ee5aa44fab586f6ee1f8e900a9baf949b006434ee",
+   "M11": "d20b70485c2dc8c388e30ad58bd0fb8431a052728ec5d6ac4fee8159d9e3aa95",
+   "M2": "920cb89e7bc0f035d230351764b5c2b266e710c21bdcae5fde6b154e1778e405",
+   "M3": "ff13568b0c6ff9e16680d23dd4da51033cfeedd6bb4bab402e5c0929a1af072c",
+   "M4": "9bfedefcfcd460d84ac495183f3782196ebb1091aec81bf1cb99cc2058aba9d1",
+   "M5": "4e777838f37cf341043ac43cedc7173918d887d2627126358fad54ca45d9bb24",
+   "M6": "3b24e2136f22d86d7bd9d68ae59544f2f796e8a720c5942abb67697e56544c62",
+   "M7": "16fa6cffcfd930732cc7de11a5e5321ad47f78f54286c2078dd8e3316abbeef4",
+   "M8": "35435cfb450f0100b6a65d9c8a683ea868fe8cceb4a100349bae1c4cf64b20ae",
+   "M9": "2c79306a6e5fab74c4d3d218ec6181cb3ce9fba961e013ef871b0684059d97f8",
+   "MC1": "446670255977ad7774dfa81e709e2f622241b2899ee6906f4d95ee9d73505bf1",
+   "MC10": "a7dbbf2dd9372be4e38749e8ba6bf05452e53d705c83b8e7681c6ddf774170c0",
+   "MC11": "908773a3cbdffba6f2f0785959ea80196e89b55fce9e1ba2e1baea944c7da06b",
+   "MC12": "2b656adb856bac8924899c2b656319c89a801fd43acd9d4cf138b1b6f2f9de59",
+   "MC13": "fcb59613a2bff2a0f70430f8729654d4943ccec61037d49c73d6130e1043d498",
+   "MC14": "4a2b9a7adf9694d8dcfafeedfcf15d08daccbeb271efabf1f76d308d6046741a",
+   "MC2": "e758ae54e7a83f28da1360b8e11ded5de6ad104d84804d217edcfa34876b667f",
+   "MC3": "c6bd3dd941e60687cbe9d80e1119ec129166098b27007a51a4b8766455d2280a",
+   "MC4": "058cb1863cf9b1f60899a72b8c0954cf9da1828b08819cf3d54426f00deab771",
+   "MC5": "1fbfaf80ca4e0823a14c3182918795e0a4821a29e45e964f2ee22a2eaa9162e1",
+   "MC6": "f68a85aca47f8f363848999e7f166ac3e8c330cc4be7514d6a62ff10bebc2582",
+   "MC7": "698cf752f66f687c2516039060c40ad7dedb53f748902719910d694f9cb6ef1a",
+   "MC8": "9cd0648616db93631fb4dfd8bc0bb3c83711747fa57e052efc851e46ff8e5ada",
+   "MC9": "273da7c3a7e171213cbbbed542b481c05ed70df98519c9c9710ee7ad79ec2b3f"
+  },
+  "pinned_rev33_sha256": "8c42e6d35a0788a5f435c72588820f657d6db741deb15fb053b7e20744d387d4"
+ }
+}

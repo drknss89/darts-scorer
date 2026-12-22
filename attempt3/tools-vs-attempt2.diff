@@ -1,0 +1,67 @@
+--- attempt2/tools/preflight3.py	2026-12-21 22:22:14.308388877 -0500
++++ attempt3/tools/preflight3.py	2026-12-21 22:40:08.291854827 -0500
+@@ -145,7 +145,7 @@
+     env = dict(os.environ); rec["env_keys"] = sorted(env)
+     c["env_exact"] = (set(env) == set(ENV) | {"TMPDIR"} and all(env[k] == v for k, v in ENV.items())
+                       and env["TMPDIR"] == scratch and os.path.isdir(scratch))
+-    rec["checks"] = c; rec["ok"] = all(c.values()) and len(c) == 9
++    rec["checks"] = c; rec["ok"] = set(c) == {"status", "netns_distinct", "lo_only", "no_ipv4_routes", "ipv6", "no_egress4", "no_inherited_sockets", "env_exact"} and all(v is True for v in c.values())
+     with open(outp, "w", encoding="utf-8") as f: json.dump(rec, f, indent=1, sort_keys=True)
+     return 0 if rec["ok"] else 4
+ 
+--- attempt2/tools/harness3.py	2026-12-21 22:22:48.492390100 -0500
++++ attempt3/tools/harness3.py	2026-12-21 22:40:27.458456486 -0500
+@@ -1,11 +1,11 @@
+-"""D06-C C-1 Rev2 attempt-2 harness. Executes the ONE predeclared 27-step sequence (unchanged from the original
+-predeclaration). Before invocation 1 it verifies, from the actual files and git objects: the attempt-2 freeze identity
+-(HEAD = the given commit, sole parent = the attempt-1 STOP), every attempt-2 tool against the committed bytes and the
+-attempt-2 predeclaration, the original predeclaration hash, every original expected/mutant/pinned file, and the
++"""D06-C C-1 Rev2 attempt-3 harness. Executes the ONE predeclared 27-step sequence (unchanged from the original
++predeclaration). Before invocation 1 it verifies, from the actual files and git objects: the attempt-3 freeze identity
++(HEAD = the given commit, sole parent = the attempt-2 STOP), every attempt-3 tool against the committed bytes and the
++attempt-3 predeclaration, the original predeclaration hash, every original expected/mutant/pinned file, and the
+ candidate commit, tree, five files and two pins. After EACH invocation it compares everything with the frozen record
+ and stops at the first difference (exit 1; no next invocation, no repair, rerun or reclassification). Writes ONLY
+-under attempt2/ (runs/, summary.json, harness.log) and refuses to start if any of those already exist.
+-usage: python3 -I harness3.py <attempt2-freeze-commit>"""
++under attempt3/ (runs/, summary.json, harness.log) and refuses to start if any of those already exist.
++usage: python3 -I harness3.py <attempt3-freeze-commit>"""
+ import sys, os, json, hashlib, shutil, subprocess, tempfile, glob, time
+ 
+ TOOLS = os.path.dirname(os.path.abspath(__file__)); A2 = os.path.dirname(TOOLS); ROOT = os.path.dirname(A2)
+@@ -46,8 +46,8 @@
+ 
+ def main(freeze):
+     outs = [os.path.join(A2, x) for x in ("runs", "summary.json", "harness.log")]
+-    if any(os.path.exists(x) for x in outs): print("REFUSED: attempt-2 outputs already exist"); return 2
+-    os.makedirs(os.path.join(A2, "runs")); summary = {"attempt": 2, "freeze": freeze, "runs": []}
++    if any(os.path.exists(x) for x in outs): print("REFUSED: attempt-3 outputs already exist"); return 2
++    os.makedirs(os.path.join(A2, "runs")); summary = {"attempt": 3, "freeze": freeze, "runs": []}
+     logf = open(os.path.join(A2, "harness.log"), "a", encoding="utf-8")
+ 
+     def log(m): print(m); logf.write(m + "\n"); logf.flush()
+@@ -56,18 +56,18 @@
+         summary["stop"] = {"invocation": name, "reason": why, "detail": extra}
+         dump(summary, os.path.join(A2, "summary.json")); log("STOP at %s: %s" % (name, why)); logf.close(); sys.exit(1)
+ 
+-    pd2p = os.path.join(A2, "predeclaration-attempt2.json"); pd2 = load(pd2p); pd = load(os.path.join(ROOT, pd2["original"]["file"]))
++    pd2p = os.path.join(A2, "predeclaration-attempt3.json"); pd2 = load(pd2p); pd = load(os.path.join(ROOT, pd2["original"]["file"]))
+     repo = pd["candidate"]["workdir"]; src = os.path.join(repo, "acceptance")
+-    # ---- freeze identity: the evidence worktree is exactly the attempt-2 freeze, clean apart from our outputs
++    # ---- freeze identity: the evidence worktree is exactly the attempt-3 freeze, clean apart from our outputs
+     head = git(ROOT, "rev-parse", "HEAD").decode().strip()
+     parents = git(ROOT, "rev-list", "--parents", "-n", "1", freeze).decode().split()[1:]
+-    if head != freeze or parents != [pd2["original"]["stop_commit"]]: stop("<start>", "freeze identity", [head, parents])
++    if head != freeze or parents != [pd2["parent_stop_commit"]]: stop("<start>", "freeze identity", [head, parents])
+     st = [l for l in git(ROOT, "status", "--porcelain", "--ignored", "--untracked-files=all").decode().splitlines()
+-          if not l[3:].startswith("attempt2/runs/") and l[3:] not in ("attempt2/summary.json", "attempt2/harness.log")]
++          if not l[3:].startswith("attempt3/runs/") and l[3:] not in ("attempt3/summary.json", "attempt3/harness.log")]
+     if st: stop("<start>", "evidence worktree not clean", st)
+-    if fsha(pd2p) != sha(git(ROOT, "show", "%s:attempt2/predeclaration-attempt2.json" % freeze)): stop("<start>", "attempt-2 predeclaration differs from the freeze")
++    if fsha(pd2p) != sha(git(ROOT, "show", "%s:attempt3/predeclaration-attempt3.json" % freeze)): stop("<start>", "attempt-3 predeclaration differs from the freeze")
+     for f, h in pd2["tools"].items():
+-        b = git(ROOT, "show", "%s:attempt2/tools/%s" % (freeze, f))
++        b = git(ROOT, "show", "%s:attempt3/tools/%s" % (freeze, f))
+         if fsha(os.path.join(TOOLS, f)) != h or sha(b) != h: stop("<start>", "tool identity", f)
+     # ---- original bindings (actual files)
+     if fsha(os.path.join(ROOT, pd2["original"]["file"])) != pd2["original"]["sha256"]: stop("<start>", "original predeclaration hash")

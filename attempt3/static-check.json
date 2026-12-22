@@ -1,0 +1,89 @@
+{
+ "aggregate_expression": "exact",
+ "changed_lines": [
+  148
+ ],
+ "check_assignments": {
+  "env_exact": [
+   146
+  ],
+  "ipv6": [
+   130,
+   136,
+   138
+  ],
+  "lo_only": [
+   117
+  ],
+  "netns_distinct": [
+   114
+  ],
+  "no_egress4": [
+   143
+  ],
+  "no_inherited_sockets": [
+   144
+  ],
+  "no_ipv4_routes": [
+   119
+  ],
+  "status": [
+   110
+  ]
+ },
+ "harness3_diff": [
+  "-\"\"\"D06-C C-1 Rev2 attempt-2 harness. Executes the ONE predeclared 27-step sequence (unchanged from the original",
+  "-predeclaration). Before invocation 1 it verifies, from the actual files and git objects: the attempt-2 freeze identity",
+  "-(HEAD = the given commit, sole parent = the attempt-1 STOP), every attempt-2 tool against the committed bytes and the",
+  "-attempt-2 predeclaration, the original predeclaration hash, every original expected/mutant/pinned file, and the",
+  "+\"\"\"D06-C C-1 Rev2 attempt-3 harness. Executes the ONE predeclared 27-step sequence (unchanged from the original",
+  "+predeclaration). Before invocation 1 it verifies, from the actual files and git objects: the attempt-3 freeze identity",
+  "+(HEAD = the given commit, sole parent = the attempt-2 STOP), every attempt-3 tool against the committed bytes and the",
+  "+attempt-3 predeclaration, the original predeclaration hash, every original expected/mutant/pinned file, and the",
+  "-under attempt2/ (runs/, summary.json, harness.log) and refuses to start if any of those already exist.",
+  "-usage: python3 -I harness3.py <attempt2-freeze-commit>\"\"\"",
+  "+under attempt3/ (runs/, summary.json, harness.log) and refuses to start if any of those already exist.",
+  "+usage: python3 -I harness3.py <attempt3-freeze-commit>\"\"\"",
+  "-    if any(os.path.exists(x) for x in outs): print(\"REFUSED: attempt-2 outputs already exist\"); return 2",
+  "-    os.makedirs(os.path.join(A2, \"runs\")); summary = {\"attempt\": 2, \"freeze\": freeze, \"runs\": []}",
+  "+    if any(os.path.exists(x) for x in outs): print(\"REFUSED: attempt-3 outputs already exist\"); return 2",
+  "+    os.makedirs(os.path.join(A2, \"runs\")); summary = {\"attempt\": 3, \"freeze\": freeze, \"runs\": []}",
+  "-    pd2p = os.path.join(A2, \"predeclaration-attempt2.json\"); pd2 = load(pd2p); pd = load(os.path.join(ROOT, pd2[\"original\"][\"file\"]))",
+  "+    pd2p = os.path.join(A2, \"predeclaration-attempt3.json\"); pd2 = load(pd2p); pd = load(os.path.join(ROOT, pd2[\"original\"][\"file\"]))",
+  "-    # ---- freeze identity: the evidence worktree is exactly the attempt-2 freeze, clean apart from our outputs",
+  "+    # ---- freeze identity: the evidence worktree is exactly the attempt-3 freeze, clean apart from our outputs",
+  "-    if head != freeze or parents != [pd2[\"original\"][\"stop_commit\"]]: stop(\"<start>\", \"freeze identity\", [head, parents])",
+  "+    if head != freeze or parents != [pd2[\"parent_stop_commit\"]]: stop(\"<start>\", \"freeze identity\", [head, parents])",
+  "-          if not l[3:].startswith(\"attempt2/runs/\") and l[3:] not in (\"attempt2/summary.json\", \"attempt2/harness.log\")]",
+  "+          if not l[3:].startswith(\"attempt3/runs/\") and l[3:] not in (\"attempt3/summary.json\", \"attempt3/harness.log\")]",
+  "-    if fsha(pd2p) != sha(git(ROOT, \"show\", \"%s:attempt2/predeclaration-attempt2.json\" % freeze)): stop(\"<start>\", \"attempt-2 predeclaration differs from the freeze\")",
+  "+    if fsha(pd2p) != sha(git(ROOT, \"show\", \"%s:attempt3/predeclaration-attempt3.json\" % freeze)): stop(\"<start>\", \"attempt-3 predeclaration differs from the freeze\")",
+  "-        b = git(ROOT, \"show\", \"%s:attempt2/tools/%s\" % (freeze, f))",
+  "+        b = git(ROOT, \"show\", \"%s:attempt3/tools/%s\" % (freeze, f))"
+ ],
+ "harness_changes_mechanical_only": true,
+ "ipv6_branch_assignments": [
+  [
+   130
+  ],
+  [
+   136
+  ],
+  [
+   138
+  ]
+ ],
+ "literal_keys": [
+  "env_exact",
+  "ipv6",
+  "lo_only",
+  "netns_distinct",
+  "no_egress4",
+  "no_inherited_sockets",
+  "no_ipv4_routes",
+  "status"
+ ],
+ "no_other_semantic_change": true,
+ "preflight3_new_sha256": "b3cdc466acd03384d38d11302ab3a9cceb8af7c9c5b65d676a42de108febdc1f",
+ "preflight3_old_sha256": "4abc7b29b87142c83c85a859871be920087ad33d78886ca5a9a5c8419eebc6c8"
+}
