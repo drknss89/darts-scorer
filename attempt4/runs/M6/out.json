@@ -1,0 +1,22 @@
+{
+ "counts": {
+  "ERROR": 0,
+  "FAIL": 1,
+  "PASS": 0,
+  "SKIP": 0
+ },
+ "definitions": {
+  "D06A_TA5_Report.test_03_malformed_and_contradictory_withheld": "FAIL"
+ },
+ "duplicate_rows": [],
+ "ran": 1,
+ "rows": {
+  "D06A_TA5_Report.test_03_malformed_and_contradictory_withheld": {
+   "<definition>": [
+    "FAIL",
+    "AssertionError: True is not false"
+   ]
+  }
+ },
+ "warnings": []
+}
