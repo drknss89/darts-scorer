@@ -1,0 +1,72 @@
+{
+ "changed_methods": [
+  "TestD06CControls.test_c1_05_capped_fair_transport"
+ ],
+ "changed_paths": [
+  ".github/workflows/qa-r31-probe.yml",
+  "acceptance/test_r31.py"
+ ],
+ "expected_unchanged": 27,
+ "harness_diff": [
+  "-\"\"\"D06-C C-1 Rev2 attempt-3 harness. Executes the ONE predeclared 27-step sequence (unchanged from the original",
+  "-predeclaration). Before invocation 1 it verifies, from the actual files and git objects: the attempt-3 freeze identity",
+  "-(HEAD = the given commit, sole parent = the attempt-2 STOP), every attempt-3 tool against the committed bytes and the",
+  "-attempt-3 predeclaration, the original predeclaration hash, every original expected/mutant/pinned file, and the",
+  "-candidate commit, tree, five files and two pins. After EACH invocation it compares everything with the frozen record",
+  "+\"\"\"D06-C C-1 Rev2.1 attempt-4 harness. Executes the ONE predeclared 27-step sequence (unchanged from the original",
+  "+predeclaration). Before invocation 1 it verifies, from the actual files and git objects: the attempt-4 freeze identity",
+  "+(HEAD = the given commit, sole parent = the attempt-3 STOP), every attempt-4 tool against the committed bytes and the",
+  "+attempt-4 predeclaration, the original predeclaration hash, every original expected/mutant/pinned file, and the",
+  "+candidate commit, tree, five files and two pins (candidate binding from the attempt-4 predeclaration). After EACH invocation it compares everything with the frozen record",
+  "-under attempt3/ (runs/, summary.json, harness.log) and refuses to start if any of those already exist.",
+  "-usage: python3 -I harness3.py <attempt3-freeze-commit>\"\"\"",
+  "+under attempt4/ (runs/, summary.json, harness.log) and refuses to start if any of those already exist.",
+  "+usage: python3 -I harness3.py <attempt4-freeze-commit>\"\"\"",
+  "-    if any(os.path.exists(x) for x in outs): print(\"REFUSED: attempt-3 outputs already exist\"); return 2",
+  "-    os.makedirs(os.path.join(A2, \"runs\")); summary = {\"attempt\": 3, \"freeze\": freeze, \"runs\": []}",
+  "+    if any(os.path.exists(x) for x in outs): print(\"REFUSED: attempt-4 outputs already exist\"); return 2",
+  "+    os.makedirs(os.path.join(A2, \"runs\")); summary = {\"attempt\": 4, \"freeze\": freeze, \"runs\": []}",
+  "-    pd2p = os.path.join(A2, \"predeclaration-attempt3.json\"); pd2 = load(pd2p); pd = load(os.path.join(ROOT, pd2[\"original\"][\"file\"]))",
+  "+    pd2p = os.path.join(A2, \"predeclaration-attempt4.json\"); pd2 = load(pd2p); pd = load(os.path.join(ROOT, pd2[\"original\"][\"file\"]))",
+  "-    # ---- freeze identity: the evidence worktree is exactly the attempt-3 freeze, clean apart from our outputs",
+  "+    # ---- freeze identity: the evidence worktree is exactly the attempt-4 freeze, clean apart from our outputs",
+  "-          if not l[3:].startswith(\"attempt3/runs/\") and l[3:] not in (\"attempt3/summary.json\", \"attempt3/harness.log\")]",
+  "+          if not l[3:].startswith(\"attempt4/runs/\") and l[3:] not in (\"attempt4/summary.json\", \"attempt4/harness.log\")]",
+  "-    if fsha(pd2p) != sha(git(ROOT, \"show\", \"%s:attempt3/predeclaration-attempt3.json\" % freeze)): stop(\"<start>\", \"attempt-3 predeclaration differs from the freeze\")",
+  "+    if fsha(pd2p) != sha(git(ROOT, \"show\", \"%s:attempt4/predeclaration-attempt4.json\" % freeze)): stop(\"<start>\", \"attempt-4 predeclaration differs from the freeze\")",
+  "-        b = git(ROOT, \"show\", \"%s:attempt3/tools/%s\" % (freeze, f))",
+  "+        b = git(ROOT, \"show\", \"%s:attempt4/tools/%s\" % (freeze, f))",
+  "-        if h_ != pd[\"candidate\"][\"commit\"] or s_ != \"\": stop(name, \"repo not clean at frozen candidate before run\", clean)",
+  "+        if h_ != pd2[\"candidate\"][\"commit\"] or s_ != \"\": stop(name, \"repo not clean at frozen candidate before run\", clean)",
+  "-        for f, h in pd[\"candidate\"][\"files\"].items():",
+  "+        for f, h in pd2[\"candidate\"][\"files\"].items():",
+  "-        if (h2, s2) != (pd[\"candidate\"][\"commit\"], \"\"): stop(name, \"repo changed during the run\")",
+  "+        if (h2, s2) != (pd2[\"candidate\"][\"commit\"], \"\"): stop(name, \"repo changed during the run\")"
+ ],
+ "mutants_still_valid": "probe unchanged; all 25 mutant texts derive from it",
+ "new_candidate": "a05d5df3f8686df586ab198e3dbb08d961c636c4",
+ "new_tree": "2ca6a0e912e5c9e145b57e9c22ec177a4a8c307f",
+ "old_candidate": "41b150b41018133bbeea1abf1441b0800189e7d1",
+ "only_r4_block": true,
+ "probe_sha256": "056f7cffb212020b8ff3d71f6a1d77da2ba23e9f89c5a53950ef0ff27d596a07",
+ "r4_assert_messages": [
+  "self.assertEqual(r[\"state\"], \"cap\", \"state: stdout over the cap must end as cap\")",
+  "self.assertEqual(r[\"out\"], b\"\".join(OUT)[:65536], \"retained stdout: exactly the first 65536 bytes read\")",
+  "self.assertEqual(kills, [signal.SIGKILL], \"one SIGKILL after the cap\")",
+  "self.assertTrue(all(n <= 4096 for _, _, n, _ in R), \"read size: every request <= 4096\")",
+  "self.assertTrue(all(got <= n for _, _, n, got in R), \"fake never returns more than requested\")",
+  "self.assertTrue(all(v <= 16 for v in per.values()), \"reads per fd per iteration: <= 16\")",
+  "self.assertTrue(both, \"fairness: some pre-cap iteration served BOTH fds with nonempty data\")",
+  "self.assertGreater(sum(g for _, f, _, g in R if f == ro), 65536, \"overflow: stdout beyond the cap was read\")",
+  "self.assertEqual(r[\"err_n\"], sum(g for _, f, _, g in R if f == re_), \"stderr counted exactly\")",
+  "self.assertNotIn(b\"e\" * 8, r[\"out\"], \"stderr never enters retained stdout\")",
+  "self.assertEqual(r[\"faults\"], [], \"no transport faults\")"
+ ],
+ "r4_no_threads_or_wall_time": true,
+ "row_id_retained": "fair_pump",
+ "tools_identical_to_attempt3": 5,
+ "workflow_diff": [
+  "-          ed815f5ed16026ff6d8df5fab7f380a7fce9bcfead02e4d2f2566590573da23d  test_r31.py",
+  "+          83293a80f7c2ff0c358afe22b9eef0bc737d5bba2464871ef9bcd893757d10fc  test_r31.py"
+ ]
+}

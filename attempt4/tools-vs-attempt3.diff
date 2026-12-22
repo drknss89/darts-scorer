@@ -1,0 +1,77 @@
+--- attempt3/tools/harness3.py	2026-12-21 22:40:27.458456486 -0500
++++ attempt4/tools/harness3.py	2026-12-21 23:09:08.040841794 -0500
+@@ -1,11 +1,11 @@
+-"""D06-C C-1 Rev2 attempt-3 harness. Executes the ONE predeclared 27-step sequence (unchanged from the original
+-predeclaration). Before invocation 1 it verifies, from the actual files and git objects: the attempt-3 freeze identity
+-(HEAD = the given commit, sole parent = the attempt-2 STOP), every attempt-3 tool against the committed bytes and the
+-attempt-3 predeclaration, the original predeclaration hash, every original expected/mutant/pinned file, and the
+-candidate commit, tree, five files and two pins. After EACH invocation it compares everything with the frozen record
++"""D06-C C-1 Rev2.1 attempt-4 harness. Executes the ONE predeclared 27-step sequence (unchanged from the original
++predeclaration). Before invocation 1 it verifies, from the actual files and git objects: the attempt-4 freeze identity
++(HEAD = the given commit, sole parent = the attempt-3 STOP), every attempt-4 tool against the committed bytes and the
++attempt-4 predeclaration, the original predeclaration hash, every original expected/mutant/pinned file, and the
++candidate commit, tree, five files and two pins (candidate binding from the attempt-4 predeclaration). After EACH invocation it compares everything with the frozen record
+ and stops at the first difference (exit 1; no next invocation, no repair, rerun or reclassification). Writes ONLY
+-under attempt3/ (runs/, summary.json, harness.log) and refuses to start if any of those already exist.
+-usage: python3 -I harness3.py <attempt3-freeze-commit>"""
++under attempt4/ (runs/, summary.json, harness.log) and refuses to start if any of those already exist.
++usage: python3 -I harness3.py <attempt4-freeze-commit>"""
+ import sys, os, json, hashlib, shutil, subprocess, tempfile, glob, time
+ 
+ TOOLS = os.path.dirname(os.path.abspath(__file__)); A2 = os.path.dirname(TOOLS); ROOT = os.path.dirname(A2)
+@@ -46,8 +46,8 @@
+ 
+ def main(freeze):
+     outs = [os.path.join(A2, x) for x in ("runs", "summary.json", "harness.log")]
+-    if any(os.path.exists(x) for x in outs): print("REFUSED: attempt-3 outputs already exist"); return 2
+-    os.makedirs(os.path.join(A2, "runs")); summary = {"attempt": 3, "freeze": freeze, "runs": []}
++    if any(os.path.exists(x) for x in outs): print("REFUSED: attempt-4 outputs already exist"); return 2
++    os.makedirs(os.path.join(A2, "runs")); summary = {"attempt": 4, "freeze": freeze, "runs": []}
+     logf = open(os.path.join(A2, "harness.log"), "a", encoding="utf-8")
+ 
+     def log(m): print(m); logf.write(m + "\n"); logf.flush()
+@@ -56,18 +56,18 @@
+         summary["stop"] = {"invocation": name, "reason": why, "detail": extra}
+         dump(summary, os.path.join(A2, "summary.json")); log("STOP at %s: %s" % (name, why)); logf.close(); sys.exit(1)
+ 
+-    pd2p = os.path.join(A2, "predeclaration-attempt3.json"); pd2 = load(pd2p); pd = load(os.path.join(ROOT, pd2["original"]["file"]))
++    pd2p = os.path.join(A2, "predeclaration-attempt4.json"); pd2 = load(pd2p); pd = load(os.path.join(ROOT, pd2["original"]["file"]))
+     repo = pd["candidate"]["workdir"]; src = os.path.join(repo, "acceptance")
+-    # ---- freeze identity: the evidence worktree is exactly the attempt-3 freeze, clean apart from our outputs
++    # ---- freeze identity: the evidence worktree is exactly the attempt-4 freeze, clean apart from our outputs
+     head = git(ROOT, "rev-parse", "HEAD").decode().strip()
+     parents = git(ROOT, "rev-list", "--parents", "-n", "1", freeze).decode().split()[1:]
+     if head != freeze or parents != [pd2["parent_stop_commit"]]: stop("<start>", "freeze identity", [head, parents])
+     st = [l for l in git(ROOT, "status", "--porcelain", "--ignored", "--untracked-files=all").decode().splitlines()
+-          if not l[3:].startswith("attempt3/runs/") and l[3:] not in ("attempt3/summary.json", "attempt3/harness.log")]
++          if not l[3:].startswith("attempt4/runs/") and l[3:] not in ("attempt4/summary.json", "attempt4/harness.log")]
+     if st: stop("<start>", "evidence worktree not clean", st)
+-    if fsha(pd2p) != sha(git(ROOT, "show", "%s:attempt3/predeclaration-attempt3.json" % freeze)): stop("<start>", "attempt-3 predeclaration differs from the freeze")
++    if fsha(pd2p) != sha(git(ROOT, "show", "%s:attempt4/predeclaration-attempt4.json" % freeze)): stop("<start>", "attempt-4 predeclaration differs from the freeze")
+     for f, h in pd2["tools"].items():
+-        b = git(ROOT, "show", "%s:attempt3/tools/%s" % (freeze, f))
++        b = git(ROOT, "show", "%s:attempt4/tools/%s" % (freeze, f))
+         if fsha(os.path.join(TOOLS, f)) != h or sha(b) != h: stop("<start>", "tool identity", f)
+     # ---- original bindings (actual files)
+     if fsha(os.path.join(ROOT, pd2["original"]["file"])) != pd2["original"]["sha256"]: stop("<start>", "original predeclaration hash")
+@@ -85,9 +85,9 @@
+         if os.path.exists(out): stop(name, "output directory already exists")
+         clean = {"pre": {}, "post": {}}
+         h_, s_ = repo_state(repo); clean["pre"] = {"repo_head": h_, "repo_status": s_, "tmp_leftovers": leftovers()}
+-        if h_ != pd["candidate"]["commit"] or s_ != "": stop(name, "repo not clean at frozen candidate before run", clean)
++        if h_ != pd2["candidate"]["commit"] or s_ != "": stop(name, "repo not clean at frozen candidate before run", clean)
+         if clean["pre"]["tmp_leftovers"]: stop(name, "scratch/snapshot leftovers before run", clean)
+-        for f, h in pd["candidate"]["files"].items():
++        for f, h in pd2["candidate"]["files"].items():
+             if fsha(os.path.join(src, f)) != h: stop(name, "candidate file hash changed", f)
+         snap = tempfile.mkdtemp(prefix="c2-snap-")
+         for f in ("r31_probe.py", "test_r31.py", "r31_netlink.py", "r31_fetch.py"): shutil.copy(os.path.join(src, f), snap)
+@@ -114,7 +114,7 @@
+         if not os.path.exists(sl): stop(name, "no TMPDIR audit")
+         with open(sl, encoding="utf-8") as f:
+             if f.read().strip(): stop(name, "files left in the run's TMPDIR")
+-        if (h2, s2) != (pd["candidate"]["commit"], ""): stop(name, "repo changed during the run")
++        if (h2, s2) != (pd2["candidate"]["commit"], ""): stop(name, "repo changed during the run")
+         pf = os.path.join(out, "preflight.json")
+         if not os.path.exists(pf): stop(name, "no preflight record (rc %d)" % rc)
+         try: p = load(pf)
