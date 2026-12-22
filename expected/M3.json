@@ -1,0 +1,14 @@
+{
+ "definitions": {
+  "D06A_TA1_Drain.test_09_stop_at_checked_before_every_read": "FAIL"
+ },
+ "ran": 1,
+ "rows": {
+  "D06A_TA1_Drain.test_09_stop_at_checked_before_every_read": {
+   "<definition>": [
+    "FAIL",
+    null
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+Rev2 preflight 2026-12-21T21:07:46-05:00
+573b5bf3adead5a60faaa913c1567292d84d99e0	refs/heads/backup/r31-probe-rev6i-trigger
+6e2320dc65430a2928c7962f10e5de8fec56e580	refs/heads/docs/project-management
+a6217c40fcae70eba27f8604d2fd3ad7b7f1440d	refs/heads/evidence/r31-d06c-c1-claude-contrib-20261221
+ddf4f8f25136ffce5a8b5922bf92cb500cdb2766	refs/heads/main
+573b5bf3adead5a60faaa913c1567292d84d99e0	refs/heads/qa/acceptance/r31-probe
+66a8019dde339cf5e36a5942529dcbc14e30eae7	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3
+990481ea81bb2fb54cdc298680153dd6bb74b81d	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3-hosted-a
+0d0cb4b1a2158eeff532d334627d694d2542703a	refs/heads/qa/acceptance/r31-probe-d06a-rev3.3-hosted-prep
+f1015303ff2534d19a510450ef9c2b5c4f7260bb	refs/heads/qa/acceptance/r31-probe-d06c-rev1
+Rev2 branch present: 0
+HEAD f1015303ff2534d19a510450ef9c2b5c4f7260bb parent 66a8019dde339cf5e36a5942529dcbc14e30eae7 tree f9d657649a6503bf144983247e8c492103decdd0
+100644 c0e4dbd341847fbfb6d526b50e1491c69cc0a637 .github/workflows/qa-r31-probe.yml
+100644 fc26609650309f8c14b0dba61cb61ade04a17a41 acceptance/r31_fetch.py
+100644 0d485b0d88bbed169dd983b80d26fe54d7ff4f8f acceptance/r31_netlink.py
+100644 e58f9f6670aef5abf632f2b542e8347dd0c9d593 acceptance/r31_probe.py
+100644 4247b5591ac757f3bfaf2b9c233328a0756ffc0f acceptance/test_r31.py
+ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64  acceptance/r31_fetch.py
+5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef  acceptance/r31_netlink.py
+c1783baf1ced896761bdf1609be88e12aa276d51f6ec534aa0936bef72824beb  acceptance/r31_probe.py
+a5a1dbd8a60817ffaa194af65041a133673926f54bc1c8f584c933bc24bd3c7f  acceptance/test_r31.py
+1ab501c41c04a7d81d1487486b4be967c62e801a8df84ee8d7db7fd99416cc2b  .github/workflows/qa-r31-probe.yml
+r31_fetch.py: OK
+r31_netlink.py: OK
+r31_probe.py: OK
+test_r31.py: OK
+21:    branches: [qa/acceptance/r31-probe]
+runs f101530: 0 queued 0 in_progress 0
+status lines: 0
+leftover c1 temp: 0

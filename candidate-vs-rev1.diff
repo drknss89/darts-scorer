@@ -1,0 +1,967 @@
+diff --git a/.github/workflows/qa-r31-probe.yml b/.github/workflows/qa-r31-probe.yml
+index c0e4dbd..42bc5af 100644
+--- a/.github/workflows/qa-r31-probe.yml
++++ b/.github/workflows/qa-r31-probe.yml
+@@ -63,8 +63,8 @@ jobs:
+           cat > "$D/SUMS" <<'SUMS'
+           ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64  r31_fetch.py
+           5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef  r31_netlink.py
+-          c1783baf1ced896761bdf1609be88e12aa276d51f6ec534aa0936bef72824beb  r31_probe.py
+-          a5a1dbd8a60817ffaa194af65041a133673926f54bc1c8f584c933bc24bd3c7f  test_r31.py
++          056f7cffb212020b8ff3d71f6a1d77da2ba23e9f89c5a53950ef0ff27d596a07  r31_probe.py
++          ed815f5ed16026ff6d8df5fab7f380a7fce9bcfead02e4d2f2566590573da23d  test_r31.py
+           SUMS
+           sed -i 's/^ *//' "$D/SUMS"
+           (cd "$A" && sha256sum -c --strict --quiet "$D/SUMS") || { echo "ABORT: acceptance file digest"; exit 3; }
+diff --git a/acceptance/r31_probe.py b/acceptance/r31_probe.py
+index e58f9f6..25ef220 100644
+--- a/acceptance/r31_probe.py
++++ b/acceptance/r31_probe.py
+@@ -940,10 +940,12 @@ CTL_STATES = ("not_run", "not_launched", "ran", "child_timeout", "transport_erro
+ CTL_PRE = ("aborted", "dummy", "ipv6", "initial", "provisional", "valid_before", "valid_after", "nonbrowser_before",
+            "nonbrowser_after", "child_timeout_before", "child_timeout_after", "unsafe_before", "unsafe_after",
+            "safety_detail_malformed")
+-CTL_SKIP = ("admission", "k1_unsafe", "k1_unverified", "k1_not_comparable")
++CTL_SKIP = ("admission", "admission_clock", "k1_unsafe", "k1_unverified", "k1_not_comparable")
+ CTL_OUTCOMES = ("parsed", "unparsed", "timeout", "no_eof", "oversize", "launch_error")
+ CTL_SAFETY = ("safe", "none", "fail", "unverified")
+-ITEM_KEYS = ("id", "state", "reason", "isolation", "provenance", "core", "diag", "t_start_s", "t_end_s", "safety")
++ITEM_KEYS = ("id", "state", "reason", "isolation", "provenance", "core", "diag", "t_start_s", "t_end_s", "safety", "facts")
++FACT_KEYS = ("isolation", "survivors", "escaped", "profile_removed", "cleanup_errors_n")      # Rev2 R01: closed safety facts
++CTL_DRAIN_ITERS = 100                                     # Rev2 R03: hard bound (x 0.1 s select) within the 10 s grace
+ CORE_KEYS = ("outcome", "value", "exit", "main_exited", "eof", "survivors", "escaped", "zombies", "profile_removed",
+              "cleanup_errors_n", "teardown_s", "cleanup_s", "pass")
+ ENV_KEYS = ("v", "status", "reason", "stop", "safety", "admission", "items")
+@@ -974,7 +976,34 @@ def control(chrome, ctl, userns):
+ 
+ 
+ class ControlPrelaunch(Exception):
+-    """The control child was never started (the launch attempt itself failed)."""
++    """Known unlaunched: the failure happened BEFORE Popen was invoked."""
++
++
++def _drain_eof(fds, gend, clock, mksel):
++    """Rev2 R03: bounded fair non-blocking discard reads until every fd reaches EOF or the (single, existing) grace ends.
++    -> True only if EOF was verified on every fd. Nothing is retained."""
++    live = set(fds)
++    if not live: return True
++    s = None
++    try:
++        s = mksel()
++        for fd in live: s.register(fd, selectors.EVENT_READ)
++        for _ in range(CTL_DRAIN_ITERS):
++            if not live: break
++            now = clock()
++            if now >= gend: break
++            for key, _ in s.select(min(0.1, gend - now)):
++                for _ in range(CTL_READS_PER_ITER):
++                    if clock() >= gend: break
++                    try: ch = os.read(key.fd, CTL_READ_CHUNK)
++                    except BlockingIOError: break
++                    if not ch: s.unregister(key.fd); live.discard(key.fd); break
++    except Exception: return False                        # noqa: BLE001
++    finally:
++        if s is not None:
++            try: s.close()
++            except Exception: pass                        # noqa: BLE001
++    return not live
+ 
+ 
+ def run_capped(argv, timeout=None, grace=None, clock=time.monotonic, popen=None, killpg=None, mksel=None, pipe_ids=None,
+@@ -982,22 +1011,22 @@ def run_capped(argv, timeout=None, grace=None, clock=time.monotonic, popen=None,
+     """Optional-control transport ONLY (acceptance keeps run_bounded). Fair bounded pump: the deadline is checked before
+     every iteration and every read; <= CTL_READS_PER_ITER reads of <= CTL_READ_CHUNK bytes per ready fd per iteration;
+     stdout is capped BEFORE retention; stderr is counted (saturating), never retained. On timeout/cap/error: SIGKILL the
+-    session, then ONE absolute grace for kill/close/reap. -> dict with fixed enums only (no child text)."""
++    session, then ONE absolute grace for kill/reap/EOF-verification/close. -> dict with fixed enums only (no child text).
++    Rev2 R03: the launch attempt is marked BEFORE Popen is invoked (a Popen exception propagates: attempted, unknown);
++    a plain timeout is reported only when EOF was verified on every pipe within the grace (else fault open_writer)."""
+     timeout = CHECK_TIMEOUT if timeout is None else timeout; grace = RUN_GRACE if grace is None else grace
+     popen = popen or subprocess.Popen; killpg = killpg or os.killpg; mksel = mksel or selectors.DefaultSelector
+     pipe_ids = pipe_ids or (lambda p: ("pipe:[%d]" % os.fstat(p.stdout.fileno()).st_ino,
+                                        "pipe:[%d]" % os.fstat(p.stderr.fileno()).st_ino))
++    if not (isinstance(argv, list) and argv and all(isinstance(a, str) for a in argv)): raise ControlPrelaunch()
+     res = {"state": "transport", "rc": None, "out": b"", "err_n": 0, "pipes": None, "faults": []}
+-    try:
+-        p = popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=True,
+-                  start_new_session=True)
+-    except Exception as e:                                # noqa: BLE001 - never started
+-        raise ControlPrelaunch() from e
+-    if attempt is not None: attempt["popen"] = True
+-    out = bytearray(); sel = None; finished = False
++    if attempt is not None: attempt["popen"] = True       # BEFORE invocation: from here on, safety is unestablished
++    p = popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=True,
++              start_new_session=True)
++    out = bytearray(); sel = None; finished = False; live = {}
+     try:
+         res["pipes"] = pipe_ids(p)
+-        sel = mksel(); live = {}
++        sel = mksel()
+         for f, which in ((p.stdout, "out"), (p.stderr, "err")):
+             fd = f.fileno(); os.set_blocking(fd, False); sel.register(fd, selectors.EVENT_READ, which); live[fd] = which
+         end = clock() + timeout; state = None
+@@ -1033,6 +1062,8 @@ def run_capped(argv, timeout=None, grace=None, clock=time.monotonic, popen=None,
+             try: p.wait(timeout=max(0.0, gend - clock()))
+             except subprocess.TimeoutExpired: res["faults"].append("reap")
+             except Exception: res["faults"].append("reap")     # noqa: BLE001
++            if res["state"] == "timeout" and not _drain_eof(list(live), gend, clock, mksel):
++                res["faults"].append("open_writer")       # evidence only: not proof of an escape, no cause implied
+         if sel is not None:
+             try: sel.close()
+             except Exception: res["faults"].append("close")    # noqa: BLE001
+@@ -1049,9 +1080,22 @@ def _t(clock, t0):
+     return v if math.isfinite(v) and 0.0 <= v <= OUTER_TIMEOUT else None
+ 
+ 
+-def _item(ctl, state, reason=None, isolation=None, provenance=None, core=None, diag=None, ts=None, te=None):
++def _null_facts(): return {k: None for k in FACT_KEYS}
++
++
++def _derive_facts(isolation, core):
++    """Facts implied by already-validated isolation/core (used when no separately extracted facts are given)."""
++    f = _null_facts()
++    if isinstance(isolation, dict): f["isolation"] = dict(isolation)
++    if isinstance(core, dict):
++        for k in ("survivors", "escaped", "profile_removed", "cleanup_errors_n"): f[k] = core.get(k)
++    return f
++
++
++def _item(ctl, state, reason=None, isolation=None, provenance=None, core=None, diag=None, ts=None, te=None, facts=None):
+     it = {"id": ctl, "state": state, "reason": reason, "isolation": isolation, "provenance": provenance, "core": core,
+-          "diag": diag, "t_start_s": ts, "t_end_s": te, "safety": "none"}
++          "diag": diag, "t_start_s": ts, "t_end_s": te, "safety": "none",
++          "facts": facts if facts is not None else _derive_facts(isolation, core)}
+     it["safety"] = item_safety(it); return it
+ 
+ 
+@@ -1074,6 +1118,47 @@ def normalize_core(b):
+     return c if valid_core(c) else None
+ 
+ 
++def extract_facts(obj, ctl):
++    """Rev2 R01: attributable safety facts, each validated ON ITS OWN (unrelated malformed fields never hide a validated
++    adverse fact; nothing is clamped or invented). -> (attributable, facts, fd detail or None)."""
++    f = _null_facts()
++    if not (isinstance(obj, dict) and type(obj.get("ctl")) is str and obj["ctl"] == ctl): return False, f, None
++    e, fdd = obj.get("entry"), None
++    if (isinstance(e, list) and len(e) == len(CTL_ISO) and all(isinstance(x, list) and len(x) == 3 for x in e)
++            and [x[0] for x in e] == [i for _, i in CTL_ISO] and all(x[1] in VERDICTS for x in e)):
++        f["isolation"] = {k: x[1] for (k, _), x in zip(CTL_ISO, e)}; fdd = e[2][2]
++    b = obj.get("browser")
++    if isinstance(b, dict):
++        if type(b.get("survivors")) is int and b["survivors"] >= 0: f["survivors"] = b["survivors"]
++        if type(b.get("escaped")) is int and b["escaped"] >= 0: f["escaped"] = b["escaped"]
++        if type(b.get("profile_removed")) is bool: f["profile_removed"] = b["profile_removed"]
++        if isinstance(b.get("cleanup_errors"), list): f["cleanup_errors_n"] = len(b["cleanup_errors"])
++    return True, f, fdd
++
++
++def _provenance(fdd, pipes):
++    try:
++        fds = {int(k): tuple(v) for k, v in fdd.items()}
++        if not (set(fds) == {0, 1, 2} and all(len(v) == 2 for v in fds.values())): return "unavailable"
++        if pipes is None: return "unavailable"
++        return "ok" if fds_ok(fds, pipes) else "mismatch"
++    except Exception: return "unavailable"                # noqa: BLE001
++
++
++def facts_safety(f, prov):
++    """fail: any validated adverse fact (or provenance mismatch); safe: every fact present and safe; else unverified."""
++    iso = f.get("isolation") if isinstance(f, dict) else None
++    g = (lambda k: f.get(k)) if isinstance(f, dict) else (lambda k: None)
++    fail = ((isinstance(iso, dict) and any(v == "FAIL" for v in iso.values())) or prov == "mismatch"
++            or (type(g("survivors")) is int and g("survivors") > 0) or (type(g("escaped")) is int and g("escaped") > 0)
++            or g("profile_removed") is False or (type(g("cleanup_errors_n")) is int and g("cleanup_errors_n") > 0))
++    if fail: return "fail"
++    safe = (isinstance(iso, dict) and len(iso) == len(CTL_ISO) and all(v == "PASS" for v in iso.values()) and prov == "ok"
++            and g("survivors") == 0 and type(g("survivors")) is int and g("escaped") == 0 and type(g("escaped")) is int
++            and g("profile_removed") is True and g("cleanup_errors_n") == 0 and type(g("cleanup_errors_n")) is int)
++    return "safe" if safe else "unverified"
++
++
+ def valid_core(c):
+     try:
+         return (isinstance(c, dict) and tuple(sorted(c)) == tuple(sorted(CORE_KEYS)) and c["outcome"] in CTL_OUTCOMES
+@@ -1086,7 +1171,8 @@ def valid_core(c):
+                 and _ctl_int(c["cleanup_errors_n"], 0, 64)
+                 and (c["teardown_s"] is None or _is_time(c["teardown_s"]))
+                 and (c["cleanup_s"] is None or _is_time(c["cleanup_s"]))
+-                and type(c["pass"]) is bool and c["pass"] is core_pass(c))
++                and type(c["pass"]) is bool and c["pass"] is core_pass(c)
++                and (c["outcome"] == "launch_error" or (c["survivors"] is not None and c["profile_removed"] is not None)))
+     except Exception: return False                        # noqa: BLE001
+ 
+ 
+@@ -1098,24 +1184,31 @@ def core_pass(c):
+ 
+ 
+ def item_safety(it):
+-    """Parent-derived containment safety of one control item (never copied from the child). none: nothing launched;
+-    fail: a validated FAIL fact; unverified: launched but safety not established; safe: launched, all facts safe."""
+-    st, iso, prov, c = it.get("state"), it.get("isolation"), it.get("provenance"), it.get("core")
++    """Parent-derived containment safety of one control item (never copied from the child). Rev2: ONLY the closed facts,
++    the parent provenance and the state decide it. none: nothing launched; fail: a validated adverse fact; safe: every
++    fact present and safe; otherwise unverified."""
++    st = it.get("state")
+     if st == "not_run" or (st == "error" and it.get("reason") == "exception_prelaunch"): return "none"
+-    fail = (isinstance(iso, dict) and any(v == "FAIL" for v in iso.values())) or prov == "mismatch"
+-    if st == "ran" and isinstance(c, dict):
+-        fail = fail or (type(c.get("survivors")) is int and c["survivors"] > 0) or c.get("escaped", 0) > 0 \
+-            or c.get("profile_removed") is False or c.get("cleanup_errors_n", 0) > 0
+-        if fail: return "fail"
+-        if prov != "ok" or c.get("survivors") is None or c.get("profile_removed") is None: return "unverified"
+-        if isinstance(iso, dict) and any(v != "PASS" for v in iso.values()): return "unverified"
+-        return "safe"
+-    return "fail" if fail else "unverified"
++    return facts_safety(it.get("facts"), it.get("provenance"))
+ 
+ 
+ S_CODE = {"none": 0, "safe": 0, "fail": 1, "unverified": 2}
+ 
+ 
++def _trust_set(trust, ctl, code, final):
++    """Rev2 R01 per-attempt trusted safety: provisional (attempted, unestablished = 2) -> final. A confirmed FAIL is
++    irreversible; a final result is frozen; trust["S"] = strict aggregate (1 > 2 > 0) over the attempts."""
++    A = trust.setdefault("attempts", {})
++    a = A.get(ctl)
++    if a is None: a = A[ctl] = {"stage": "provisional", "code": 2}
++    if a["code"] == 1: pass
++    elif code == 1: a["code"], a["stage"] = 1, "final"
++    elif a["stage"] != "final": a["code"], a["stage"] = code, ("final" if final else "provisional")
++    S = 0
++    for v in A.values(): S = combine(S, v["code"])
++    trust["S"] = S
++
++
+ def aggregate_safety(items):
+     codes = [S_CODE.get(i.get("safety"), 2) for i in items]
+     S = 1 if 1 in codes else 2 if 2 in codes else 0
+@@ -1124,41 +1217,37 @@ def aggregate_safety(items):
+ 
+ 
+ def run_control(chrome, ctl, userns, clock=time.monotonic, t0=0.0, attempt=None, runner=None):
+-    """Parent side of one control: launch via run_capped, then derive every safety fact itself. -> item."""
++    """Parent side of one control: launch via run_capped, then derive every safety fact itself. -> item. Rev2: the
++    attributable safety code is reported (attempt["report"]) as soon as it is derived, before anything else can fail."""
+     runner = runner or run_capped; attempt = attempt if attempt is not None else {}
++    report = attempt.get("report") or (lambda code, final: None)
+     argv = SETPRIV + ["/usr/bin/python3", "-I", "-S", os.path.join(HERE, "r31_probe.py"), "control", "--chrome", chrome,
+                       "--ctl", ctl, "--userns", userns]
+     ts = _t(clock, t0)
+     try: r = runner(argv, attempt=attempt)
+-    except ControlPrelaunch: return _item(ctl, "error", "exception_prelaunch")
++    except ControlPrelaunch: report(0, True); return _item(ctl, "error", "exception_prelaunch")
+     te = _t(clock, t0)
+-    if r["state"] == "timeout": return _item(ctl, "child_timeout", "child_timeout", ts=ts, te=te)
+-    if r["state"] == "cap": return _item(ctl, "transport_error", "stdout_cap", ts=ts, te=te)
+-    if r["state"] != "ok": return _item(ctl, "transport_error", "transport_exception", ts=ts, te=te)
+-    if r["rc"] != 0: return _item(ctl, "invalid", "rc_nonzero", provenance="unavailable", ts=ts, te=te)
++    if r["state"] == "timeout": report(2, True); return _item(ctl, "child_timeout", "child_timeout", ts=ts, te=te)
++    if r["state"] == "cap": report(2, True); return _item(ctl, "transport_error", "stdout_cap", ts=ts, te=te)
++    if r["state"] != "ok": report(2, True); return _item(ctl, "transport_error", "transport_exception", ts=ts, te=te)
++    if r["rc"] != 0: report(2, True); return _item(ctl, "invalid", "rc_nonzero", provenance="unavailable", ts=ts, te=te)
+     obj, why = parse_check_output(r["out"])
+-    ids = [i for _, i in CTL_ISO]
+-    ok = (not why and isinstance(obj, dict) and set(obj) == {"ctl", "entry", "browser"} and obj["ctl"] == ctl
+-          and isinstance(obj["entry"], list) and [e[0] if isinstance(e, list) and len(e) == 3 else None for e in obj["entry"]] == ids
+-          and all(e[1] in VERDICTS for e in obj["entry"]))
+-    prov = "unavailable"
+-    if ok:
+-        fdd = obj["entry"][2][2]
+-        try:
+-            fds = {int(k): tuple(v) for k, v in fdd.items()}
+-            if not (set(fds) == {0, 1, 2} and all(len(v) == 2 for v in fds.values())): raise ValueError()
+-            prov = "ok" if r["pipes"] is not None and fds_ok(fds, r["pipes"]) else "mismatch" if r["pipes"] is not None else "unavailable"
+-        except Exception: prov = "unavailable"            # noqa: BLE001
+-    if not ok: return _item(ctl, "invalid", "schema", provenance=prov, ts=ts, te=te)
+-    iso = {k: e[1] for (k, _), e in zip(CTL_ISO, obj["entry"])}
++    attributable, facts, fdd = extract_facts(None if why else obj, ctl)
++    prov = _provenance(fdd, r["pipes"]) if facts["isolation"] is not None else "unavailable"
++    code = S_CODE[facts_safety(facts, prov)] if attributable else 2
++    report(code, True)                                    # facts-first: BEFORE normalization, diag and item construction
++    ok = attributable and not why and set(obj) == {"ctl", "entry", "browser"} and facts["isolation"] is not None
++    if not ok: return _item(ctl, "invalid", "schema", provenance=prov, ts=ts, te=te, facts=facts)
++    iso = facts["isolation"]
+     if any(v != "PASS" for v in iso.values()):
+-        if obj["browser"] is not None: return _item(ctl, "invalid", "schema", provenance=prov, ts=ts, te=te)
+-        return _item(ctl, "not_launched", "isolation", isolation=iso, provenance=prov, ts=ts, te=te)
++        if obj["browser"] is not None: return _item(ctl, "invalid", "schema", provenance=prov, ts=ts, te=te, facts=facts)
++        return _item(ctl, "not_launched", "isolation", isolation=iso, provenance=prov, ts=ts, te=te, facts=facts)
+     core = normalize_core(obj["browser"])
+-    if core is None: return _item(ctl, "invalid", "schema", provenance=prov, ts=ts, te=te)
++    if core is None: return _item(ctl, "invalid", "schema", provenance=prov, ts=ts, te=te, facts=facts)
+     d = obj["browser"].get("diag")
+-    diag = None if d is None else revalidated(d)
+-    return _item(ctl, "ran", None, isolation=iso, provenance=prov, core=core, diag=diag, ts=ts, te=te)
++    try: diag = None if d is None else revalidated(d)
++    except Exception: diag = withheld_diag("malformed")  # noqa: BLE001 - evidence only, never a safety fact
++    return _item(ctl, "ran", None, isolation=iso, provenance=prov, core=core, diag=diag, ts=ts, te=te, facts=facts)
+ 
+ 
+ def _check_timed_out(c):
+@@ -1205,7 +1294,7 @@ def control_preconditions(rec):
+ 
+ 
+ def _stop(items):
+-    if any(i["state"] == "not_run" and i["reason"] in ("k1_unsafe", "k1_unverified", "k1_not_comparable") for i in items): return True
++    if any(i["state"] == "not_run" for i in items): return True          # any suppressed/refused control
+     if any(i["safety"] in ("fail", "unverified") or i["state"] == "error" for i in items): return True
+     b0 = items[0] if items else None
+     return bool(b0 and b0["state"] == "ran" and b0["safety"] == "safe" and b0["core"]["outcome"] != "timeout")
+@@ -1217,13 +1306,25 @@ def _envelope(status, reason, items, admission):
+     return {"v": 1, "status": status, "reason": reason, "stop": stop, "safety": lab, "admission": admission, "items": items}, S
+ 
+ 
++def _admit(clock, t0):
++    """Rev2 R02: -> elapsed (finite float, 0..900) or None (invalid: wrong type, exception, nonfinite, negative, >900)."""
++    try:
++        now = clock()
++        if type(now) is not float or type(t0) is not float: return None
++        v = now - t0
++        return v if (math.isfinite(v) and 0.0 <= v <= OUTER_TIMEOUT) else None
++    except Exception: return None                         # noqa: BLE001
++
++
+ def run_controls(rec, chrome, ctl_run, clock=time.monotonic, t0=0.0, trust=None):
+-    """-> (controls envelope, trusted S). S is accumulated from parent-derived item safety as items are produced, so a
+-    later exception or a malformed projection can never lower it."""
++    """-> (controls envelope, trusted S). Trusted S is per-attempt (provisional before launch, final as soon as the
++    parent derives it, confirmed FAIL irreversible) and kept in `trust`, so a later exception or a malformed projection
++    can never lower it, and a verified safe attempt is not left at its provisional value."""
++    trust = trust if trust is not None else {}
++    trust.setdefault("S", 0); trust.setdefault("attempted", False); trust.setdefault("attempts", {})
+     why = control_preconditions(rec)
+-    if why: return _envelope("not_run", why, [], None)
++    if why: return _envelope("not_run", why, [], None)[0], trust["S"]
+     items, admission, attempt = [], None, {"popen": False}
+-    S_seen = 0; trust = trust if trust is not None else {}; trust.setdefault("S", 0); trust.setdefault("attempted", False)
+     try:
+         for idx, ctl in enumerate(CONTROL_IDS):
+             if idx == 1:
+@@ -1232,32 +1333,72 @@ def run_controls(rec, chrome, ctl_run, clock=time.monotonic, t0=0.0, trust=None)
+                     r = "k1_unsafe" if k1["safety"] == "fail" else "k1_unverified" if k1["safety"] == "unverified" \
+                         else "k1_not_comparable"
+                     items.append(_item(ctl, "not_run", r)); continue
+-            elapsed = float(clock() - t0); admission = {"elapsed_s": elapsed, "limit_s": ADMISSION_LIMIT}
+-            if not elapsed <= ADMISSION_LIMIT:
++            elapsed = _admit(clock, t0)
++            if elapsed is None:
++                admission = None; items.append(_item(ctl, "not_run", "admission_clock")); continue
++            admission = {"elapsed_s": elapsed, "limit_s": ADMISSION_LIMIT}
++            if elapsed > ADMISSION_LIMIT:
+                 items.append(_item(ctl, "not_run", "admission")); continue
+             attempt["popen"] = False
++            _trust_set(trust, ctl, 2, False)              # provisional: attempted, safety not yet established
++            attempt["report"] = (lambda c, f, ctl=ctl: _trust_set(trust, ctl, c, f))
+             try: it = ctl_run(chrome, ctl, rec["trusted_userns"], clock, t0, attempt)
+             except Exception:                             # noqa: BLE001 - fixed category, no text
+                 it = _item(ctl, "error", "exception_postlaunch" if attempt["popen"] else "exception_prelaunch")
+-            items.append(it); S_seen = combine(S_seen, S_CODE.get(it["safety"], 2))
+-            trust["S"] = combine(trust["S"], S_seen); trust["attempted"] = trust["attempted"] or attempt["popen"]
++            trust["attempted"] = trust["attempted"] or attempt["popen"]
++            _trust_set(trust, ctl, S_CODE.get(it["safety"], 2), True)
++            items.append(it)
+         env, S = _envelope("run", None, items, admission)
+-        if admission is not None and not _is_time(admission["elapsed_s"]): env["admission"] = None   # never invented
+-        return env, combine(S, S_seen)
++        return env, trust["S"]
+     except Exception:                                     # noqa: BLE001
++        trust["attempted"] = trust["attempted"] or attempt["popen"]
+         if not items and not attempt["popen"]:
+-            env, S = _envelope("error", "exception_prelaunch", [], admission); return env, combine(S, S_seen)
++            return _envelope("error", "exception_prelaunch", [], admission)[0], trust["S"]
+         while len(items) < 2:
+             items.append(_item(CONTROL_IDS[len(items)], "error",
+                                "exception_postlaunch" if (attempt["popen"] and not items) else "exception_prelaunch"))
+-        env, S = _envelope("run", None, items[:2], admission)
+-        return env, combine(combine(S, S_seen), 2 if attempt["popen"] else 0)
++        return _envelope("run", None, items[:2], admission)[0], trust["S"]
++
++
++def _pair_ok(items, a):
++    """Rev2 R02 cross-item rules: K2 gate/skip reason and admission metadata = the latest actual check."""
++    b0, p = items
++    k1_ok = b0["state"] == "ran" and b0["safety"] == "safe"
++    if b0["state"] == "not_run" and b0["reason"] not in ("admission", "admission_clock"): return False
++    if p["state"] == "not_run" and p["reason"] in ("k1_unsafe", "k1_unverified", "k1_not_comparable"):
++        want = "k1_unsafe" if b0["safety"] == "fail" else "k1_unverified" if b0["safety"] == "unverified" else "k1_not_comparable"
++        if k1_ok or p["reason"] != want: return False
++        latest = b0
++    else:
++        if not k1_ok: return False
++        latest = p
++    if latest["state"] == "not_run" and latest["reason"] == "admission_clock": return a is None
++    if latest["state"] == "not_run" and latest["reason"] == "admission": return a is not None and a["elapsed_s"] > ADMISSION_LIMIT
++    return a is not None and a["elapsed_s"] <= ADMISSION_LIMIT
+ 
+ 
+ # ---- closed schema, rebuild and outer projection
+ def _valid_iso(x): return isinstance(x, dict) and tuple(x) and set(x) == {k for k, _ in CTL_ISO} and all(v in VERDICTS for v in x.values())
+ 
+ 
++def _valid_facts(it):
++    f = it["facts"]
++    if not (isinstance(f, dict) and set(f) == set(FACT_KEYS)): return False
++    if not (f["isolation"] is None or _valid_iso(f["isolation"])): return False
++    if not (f["survivors"] is None or _ctl_int(f["survivors"])) or not (f["escaped"] is None or _ctl_int(f["escaped"])): return False
++    if not (f["profile_removed"] is None or type(f["profile_removed"]) is bool): return False
++    if not (f["cleanup_errors_n"] is None or _ctl_int(f["cleanup_errors_n"], 0, 64)): return False
++    st = it["state"]
++    if st in ("not_run", "error", "child_timeout", "transport_error"): return all(v is None for v in f.values())
++    if st == "not_launched":
++        return f["isolation"] == it["isolation"] and all(f[k] is None for k in FACT_KEYS if k != "isolation")
++    if st == "ran":
++        c = it["core"]
++        return (f["isolation"] == it["isolation"] and isinstance(c, dict)
++                and all(f[k] == c[k] and type(f[k]) is type(c[k]) for k in ("survivors", "escaped", "profile_removed", "cleanup_errors_n")))
++    return True                                           # invalid: any individually validated facts
++
++
+ def valid_item(it, ctl):
+     try:
+         if not (isinstance(it, dict) and set(it) == set(ITEM_KEYS) and it["id"] == ctl and it["state"] in CTL_STATES): return False
+@@ -1286,7 +1427,7 @@ def valid_item(it, ctl):
+                   and nulls("isolation", "core", "diag") and it["t_start_s"] is not None)
+         else:
+             ok = r in ("exception_prelaunch", "exception_postlaunch") and nulls("isolation", "provenance", "core", "diag")
+-        return bool(ok) and it["safety"] in CTL_SAFETY and it["safety"] == item_safety(it)
++        return bool(ok) and _valid_facts(it) and it["safety"] in CTL_SAFETY and it["safety"] == item_safety(it)
+     except Exception: return False                        # noqa: BLE001
+ 
+ 
+@@ -1312,6 +1453,7 @@ def valid_controls(c):
+         else:
+             ok = (c["reason"] is None and len(c["items"]) == 2
+                   and all(valid_item(it, ctl) for it, ctl in zip(c["items"], CONTROL_IDS))
++                  and _pair_ok(c["items"], a)
+                   and c["safety"] == aggregate_safety(c["items"])[1] and c["stop"] is _stop(c["items"]))
+         return bool(ok) and _caps_ok(c)
+     except Exception: return False                        # noqa: BLE001
+@@ -1323,16 +1465,39 @@ def rebuild_controls(c):
+         return {"id": i["id"], "state": i["state"], "reason": i["reason"],
+                 "isolation": None if i["isolation"] is None else {k: i["isolation"][k] for k, _ in CTL_ISO},
+                 "provenance": i["provenance"], "core": None if i["core"] is None else {k: i["core"][k] for k in CORE_KEYS},
+-                "diag": None if i["diag"] is None else revalidated(i["diag"]),
+-                "t_start_s": i["t_start_s"], "t_end_s": i["t_end_s"], "safety": i["safety"]}
++                "diag": _diag_rebuild(i["diag"]),
++                "t_start_s": i["t_start_s"], "t_end_s": i["t_end_s"], "safety": i["safety"],
++                "facts": {"isolation": None if i["facts"]["isolation"] is None else {k: i["facts"]["isolation"][k] for k, _ in CTL_ISO},
++                          **{k: i["facts"][k] for k in FACT_KEYS if k != "isolation"}}}
+     return {"v": 1, "status": c["status"], "reason": c["reason"], "stop": c["stop"], "safety": c["safety"],
+             "admission": None if c["admission"] is None else {"elapsed_s": c["admission"]["elapsed_s"], "limit_s": c["admission"]["limit_s"]},
+             "items": [it(i) for i in c["items"]]}
+ 
+ 
++def _diag_rebuild(d):
++    """One permitted control diag through the existing A rebuild gate; any fault -> the fixed withheld marker."""
++    if d is None: return None
++    try: return revalidated(d)
++    except Exception: return withheld_diag("malformed")  # noqa: BLE001
++
++
++def _diag_local(c):
++    """Rev2 R04: rebuild each item's diag independently; an invalid or unrebuildable diag becomes the fixed withheld
++    marker (missing stays null). Everything else is left to the strict non-diag validation."""
++    if not (isinstance(c, dict) and isinstance(c.get("items"), list)): return c
++    out = dict(c); out["items"] = []
++    for it in c["items"]:
++        if isinstance(it, dict) and "diag" in it:
++            it = dict(it); d = it["diag"]
++            it["diag"] = _diag_rebuild(d)
++        out["items"].append(it)
++    return out
++
++
+ def revalidated_controls(c):
+-    """Producer and outer gate: validate, rebuild, validate again; anything else -> the fixed withheld marker."""
++    """Producer and outer gate: diag-local rebuild, validate, rebuild, validate again; anything else -> withheld."""
+     try:
++        c = _diag_local(c)
+         if not valid_controls(c): return dict(CTL_WITHHELD)
+         r = rebuild_controls(c)
+         return r if valid_controls(r) else dict(CTL_WITHHELD)
+@@ -1368,7 +1533,7 @@ def control_lines(disp):
+     if c is None: return []
+     lab = {"safe": "SAFE", "none": "NONE", "fail": "NO-GO", "unverified": "UNVERIFIED"}
+     if c == CTL_WITHHELD or not valid_controls(c):
+-        return ["R31 CONTROL WITHHELD (malformed)", "R31 CONTROL SAFETY UNKNOWN"]
++        return ["R31 CONTROL WITHHELD (malformed)", "R31 CONTROL SAFETY UNKNOWN (projection withheld)"]
+     L = []
+     if c["status"] == "not_run": L.append("R31 CONTROL NOT RUN (%s)" % c["reason"])
+     elif c["status"] == "error": L.append("R31 CONTROL ERROR (exception_prelaunch)")
+@@ -1500,11 +1665,13 @@ def inner(chrome, ops=RealOps):
+     rc = 1 if any(r[1] == "FAIL" for r in allres) else 2 if any(r[1] != "PASS" for r in allres) else 0
+     ctl_run = getattr(ops, "run_control", None)                 # D06-C: core rc is final BEFORE any control
+     if ctl_run is not None:
+-        trust = {"S": 0, "attempted": False}
+-        try: rec["controls"], S = run_controls(rec, chrome, ctl_run, clock, t0, trust)
++        trust = {"S": 0, "attempted": False, "attempts": {}}
++        try:
++            env, _ = run_controls(rec, chrome, ctl_run, clock, t0, trust)
++            rec["controls"] = revalidated_controls(env)            # Rev2 R02: producer gate before storage
+         except Exception:                                           # noqa: BLE001 - never lowers established safety
+-            rec["controls"] = dict(CTL_WITHHELD); S = combine(trust["S"], 2 if trust["attempted"] else 0)
+-        return rec, combine(rc, S)                                  # trusted channel: inner's exit code
++            rec["controls"] = dict(CTL_WITHHELD)
++        return rec, combine(rc, trust["S"])                         # trusted channel: inner's exit code
+     return rec, rc
+ 
+ 
+@@ -1748,7 +1915,7 @@ def report(raw, rec, inner_rc, teardown_count):
+     try:                                                    # D06-C: evidence/status lines only, never shape or rc
+         for l in control_lines(disp): print(l)
+     except Exception:                                       # noqa: BLE001
+-        print("R31 CONTROL WITHHELD (malformed)"); print("R31 CONTROL SAFETY UNKNOWN")
++        print("R31 CONTROL WITHHELD (malformed)"); print("R31 CONTROL SAFETY UNKNOWN (projection withheld)")
+     print("R31 CORE %s" % {0: "OK", 1: "FAIL", 2: "NOT VERIFIED"}[combine(combine(own, td), shape)])
+     rc = combine(combine(combine(own, inner_rc), td), shape)
+     if inner_rc != own: print("R31 note: inner exit %s differs from the record's verdict %s; the stricter applies" % (inner_rc, own))
+diff --git a/acceptance/test_r31.py b/acceptance/test_r31.py
+index 4247b55..157d6c2 100644
+--- a/acceptance/test_r31.py
++++ b/acceptance/test_r31.py
+@@ -2500,9 +2500,34 @@ class _C1Patch:
+         for k, v in self.old.items(): setattr(P, k, v)
+ 
+ 
++class _C1RaiseClock:
++    """Like _C1Clock; an exception instance in the sequence is raised instead of returned (Rev2 admission rows)."""
++    def __init__(self, seq): self.seq = list(seq); self.n = 0; self.last = None
++    def __call__(self):
++        v = self.seq[min(self.n, len(self.seq) - 1)]; self.n += 1
++        if isinstance(v, BaseException): raise v
++        self.last = v; return v
++
++
++def _c1_raw(obj): return (_J.dumps(obj, sort_keys=True) + "\n").encode()
++
++
++def _c1_out_obj(ctl="B0", entry_over=None, browser=None, extra=None):
++    o = _J.loads(_c1_child_out(ctl, entry_over, browser)); o.update(extra or {}); return o
++
++
++def _c1_real_run(outs, pipes=("pipe:[11]", "pipe:[12]")):
++    """ctl_run for run_controls that goes through the REAL parent run_control (trusted report path) with a fake runner."""
++    def run(chrome, ctl, userns, clock, t0, attempt):
++        out = outs.get(ctl) if ctl in outs else _c1_child_out(ctl)
++        return P.run_control(chrome, ctl, userns, clock=clock, t0=t0, attempt=attempt, runner=_c1_runner(out, pipes=pipes))
++    return run
++
++
+ class TestD06CControls(unittest.TestCase):
+     NEED = ("CONTROLS", "control", "control_argv", "run_capped", "run_control", "run_controls", "control_preconditions",
+-            "valid_controls", "revalidated_controls", "interpret", "s17_observed", "control_lines", "ADMISSION_LIMIT")
++            "valid_controls", "revalidated_controls", "interpret", "s17_observed", "control_lines", "ADMISSION_LIMIT",
++            "FACT_KEYS", "extract_facts", "facts_safety")
+ 
+     def need(self):
+         for n in self.NEED: self.assertTrue(hasattr(P, n), "C-1 interface absent: %s" % n)
+@@ -2540,6 +2565,7 @@ class TestD06CControls(unittest.TestCase):
+                     if not admitted: self.assertEqual((env["items"][1]["state"], env["items"][1]["reason"]), ("not_run", "admission"))
+                 self.assertEqual(env["admission"], {"elapsed_s": e, "limit_s": 650.0})
+                 self.assertEqual(P.CHECK_TIMEOUT, 180)
++                self.assertIs(env["stop"], not admitted); self.assertTrue(P.valid_controls(env), env)
+             return f
+         rows = [("%s_%s" % (t, e), row(t, e)) for t in ("B0", "P") for e in (649.999, 650.0, 650.000001)]
+         def late():
+@@ -2547,8 +2573,30 @@ class TestD06CControls(unittest.TestCase):
+             env, S = P.run_controls(_c1_rec(), "/c", _c1_ctl_run(safe, calls), _C1Clock([649.0, 654.0]), 0.0)
+             self.assertEqual(calls, ["B0"]); self.assertEqual(env["items"][1]["reason"], "admission")
+             self.assertEqual(env["admission"]["elapsed_s"], 654.0)
++            self.assertIs(env["stop"], True); self.assertTrue(P.valid_controls(env), env)
+         rows.append(("late_after_initial", late))
+-        self.table(rows, 7)
++        def bad(target, v):
++            def f():
++                calls = []
++                seq = [v, v] if target == "B0" else [0.0, v]
++                env, S = P.run_controls(_c1_rec(), "/c", _c1_ctl_run(safe, calls), _C1RaiseClock(seq), 0.0)
++                i = 0 if target == "B0" else 1
++                self.assertEqual((env["items"][i]["state"], env["items"][i]["reason"]), ("not_run", "admission_clock"))
++                self.assertEqual(calls, [] if target == "B0" else ["B0"])
++                self.assertIsNone(env["admission"]); self.assertIs(env["stop"], True); self.assertEqual(S, 0)
++                if target == "B0":
++                    self.assertEqual(env["items"][1]["reason"], "k1_not_comparable"); self.assertEqual(env["safety"], "none")
++                else:
++                    self.assertEqual(env["items"][0]["safety"], "safe"); self.assertEqual(env["safety"], "safe")
++                self.assertTrue(P.valid_controls(env), env); self.assertEqual(P.revalidated_controls(env), env)
++            return f
++        inv = [("negative_elapsed", -1.0), ("nan_elapsed", float("nan")), ("negative_inf_elapsed", float("-inf")),
++               ("positive_inf_elapsed", float("inf")), ("elapsed_over_900", 900.5)]
++        rows += [("%s_%s" % (t, n), bad(t, v)) for t in ("B0", "P") for n, v in inv]
++        rows += [("P_invalid_clock_after_safe_B0", bad("P", RuntimeError("injected clock"))),
++                 ("B0_wrong_type_clock", bad("B0", 5)), ("P_wrong_type_clock", bad("P", 5)),
++                 ("B0_clock_exception", bad("B0", RuntimeError("injected clock")))]
++        self.table(rows, 21)
+ 
+     def test_c1_03_k2_suppressed_unsafe_k1(self):
+         self.need()
+@@ -2582,7 +2630,28 @@ class TestD06CControls(unittest.TestCase):
+                 if k1 is cases[1][1]: self.assertTrue(env["stop"])          # nonreproduction: stop before C-2
+                 self.assertTrue(P.valid_controls(env), env)
+             return f
+-        self.table([(n, row(k, e, r, s)) for n, k, e, r, s in cases], 12)
++        def real(out, want_state, want_reason, p_reason, patch=None):
++            def f():
++                calls = []; run = _c1_real_run({"B0": out})
++                def counted(c, ctl, *a): calls.append(ctl); return run(c, ctl, *a)
++                with (patch() if patch else _C1Patch()):
++                    env, S = P.run_controls(_c1_rec(), "/c", counted, _C1Clock([0.0, 1.0, 2.0]), 0.0)
++                self.assertEqual((calls, S), (["B0"], 1))
++                self.assertEqual((env["items"][0]["state"], env["items"][0]["reason"]), (want_state, want_reason))
++                self.assertEqual((env["items"][1]["state"], env["items"][1]["reason"]), ("not_run", p_reason))
++                self.assertIs(env["stop"], True); self.assertTrue(P.valid_controls(env), env)
++            return f
++        orig_item = P._item if hasattr(P, "_item") else None
++        def ran_boom():
++            def w(ctl, state, *a, **k):
++                if state == "ran": raise RuntimeError("injected item construction")
++                return orig_item(ctl, state, *a, **k)
++            return _C1Patch(_item=w)
++        extra = [("invalid_K1_validated_isolation_fail", real(_c1_child_out(entry_over={"caps": "FAIL"}), "invalid", "schema", "k1_unsafe")),
++                 ("invalid_K1_confirmed_browser_fact", real(_c1_raw(_c1_out_obj(browser=_c1_detail(survivors=2), extra={"x": 1})), "invalid", "schema", "k1_unsafe")),
++                 ("K1_confirmed_fail_item_construction_exception", real(_c1_child_out(browser=_c1_detail(survivors=1)), "error",
++                                                                         "exception_postlaunch", "k1_unverified", ran_boom))]
++        self.table([(n, row(k, e, r, s)) for n, k, e, r, s in cases] + extra, 15)
+ 
+     def test_c1_04_exception_core_preserved(self):
+         self.need()
+@@ -2642,7 +2711,42 @@ class TestD06CControls(unittest.TestCase):
+                  ("established_nv_later_exception", established("nv", "envelope")),
+                  ("confirmed_fail_later_projection_exception", established("fail", "projection")),
+                  ("established_nv_later_projection_exception", established("nv", "projection"))]
+-        self.table(rows, 16)
++        bad_fds = {"0": ["chr", "/dev/null rdev=1:3"], "1": "garbage", "2": ["fifo", "pipe:[12]"]}
++        def real(kind):
++            def f():
++                ops = ops_for(0)
++                if kind == "fail":
++                    outs = {"B0": _c1_child_out(browser=_c1_detail(survivors=1))}
++                    def boom(b): raise RuntimeError("injected normalize")
++                    ctx = _C1Patch(normalize_core=boom)
++                elif kind == "nv":
++                    outs = {"B0": _c1_child_out(fds=bad_fds)}
++                    def boom(c): raise RuntimeError("injected projection")
++                    ctx = _C1Patch(revalidated_controls=boom)
++                elif kind == "diag":
++                    outs = {c: _c1_child_out(c, browser=_c1_detail(teardown_seconds=None, diag=_diag_ok())) for c in ("B0", "P")}
++                    def boom(d): raise RuntimeError("injected diag rebuild")
++                    ctx = _C1Patch(revalidated=boom)
++                else:
++                    outs = {c: _c1_child_out(c) for c in ("B0", "P")}; ctx = _C1Patch()
++                ops.run_control = staticmethod(_c1_real_run(outs))
++                with ctx: rec, rc = run_inner(ops)
++                c = rec["controls"]
++                if kind == "fail":
++                    self.assertEqual(rc, 1); self.assertTrue(P.valid_controls(c), c)
++                    self.assertEqual((c["items"][0]["state"], c["items"][0]["reason"]), ("error", "exception_postlaunch"))
++                    self.assertEqual(c["items"][1]["reason"], "k1_unverified")
++                elif kind == "nv":
++                    self.assertEqual((rc, c), (2, P.CTL_WITHHELD))
++                else:
++                    self.assertEqual(rc, 0); self.assertTrue(P.valid_controls(c), c)
++                    self.assertEqual([(i["state"], i["safety"]) for i in c["items"]], [("ran", "safe"), ("ran", "safe")])
++                    want = P.withheld_diag("malformed") if kind == "diag" else None
++                    self.assertEqual([i["diag"] for i in c["items"]], [want, want])
++            return f
++        rows += [("confirmed_fail_before_construction", real("fail")), ("known_nv_before_projection_exception", real("nv")),
++                 ("verified_safe_diag_rebuild_fault", real("diag")), ("provisional_then_verified_safe", real("safe"))]
++        self.table(rows, 20)
+ 
+     def test_c1_05_capped_fair_transport(self):
+         self.need()
+@@ -2695,21 +2799,46 @@ class TestD06CControls(unittest.TestCase):
+             per.append(cur)
+             self.assertTrue(all(v <= 16 for c in per for v in c.values()))
+             self.assertTrue(any(len(c) == 2 for c in per))               # both fds served in the same iteration
+-        def r5():
+-            reads = []
+-            clk = _C1Clock([0.0, 0.0, 0.0] + [100.0] * 50)
+-            def wrap(real):
+-                def rd(fd, n): reads.append(clk.last); return real(fd, n)
+-                return rd
+-            r, k = go(_C1FakeProc(out=b"y" * 200000, close_out=False, waits=("ok",)), timeout=1.0, clock=clk, wrap_read=wrap)
+-            self.assertEqual(r["state"], "timeout"); self.assertTrue(all(t < 1.0 for t in reads)); self.assertEqual(k, [signal.SIGKILL])
+-        def r6():
+-            reads = []
++        class DetProc:                                                  # Rev2 (#42 7934857222 items 1-2): deterministic
++            """No writer thread: stdout is written up front (<= one pipe buffer) and its writer is kept open or closed;
++            stderr is EOF at once; wait() always reaps."""
++            def __init__(self, out, close_out):
++                ro, self.wo = os.pipe(); re_, we = os.pipe(); os.write(self.wo, out); os.close(we)
++                if close_out: os.close(self.wo); self.wo = None
++                self.stdout = _C1Wrap(ro, False); self.stderr = _C1Wrap(re_, False); self.pid = 2 ** 22 + 7
++            def wait(self, timeout=None): return 0
++            def finish(self):
++                if self.wo is not None: os.close(self.wo); self.wo = None
++                for f in (self.stdout, self.stderr): f.close()
++        def phase_clock(pre, step, killed):
++            """Scripted clock: the `pre` values (last one repeated) until the SIGKILL, then last + step per call."""
++            st = {"n": 0, "k": 0, "last": None}
++            def clk():
++                if killed: st["k"] += 1; v = pre[-1] + step * st["k"]
++                else: v = pre[min(st["n"], len(pre) - 1)]; st["n"] += 1
++                st["last"] = v; return v
++            clk.st = st; return clk
++        def det(out, close_out, pre, step):
++            killed, reads = [], []
++            clk = phase_clock(pre, step, killed); proc = DetProc(out, close_out); so, se = proc.stdout.fileno(), proc.stderr.fileno()
+             def wrap(real):
+-                def rd(fd, n): reads.append(1); return real(fd, n)
++                def rd(fd, n):
++                    b = real(fd, n); reads.append((fd, b, clk.st["last"], bool(killed))); return b
+                 return rd
+-            r, k = go(_C1FakeProc(out=b"z" * 10, waits=("ok",)), timeout=1.0, clock=_C1Clock([0.0, 5.0, 5.0, 5.0]), wrap_read=wrap)
+-            self.assertEqual((r["state"], reads), ("timeout", []))
++            r, k = go(proc, timeout=1.0, grace=0.5, clock=clk, wrap_read=wrap, killpg=lambda: killed.append(1))
++            return r, k, reads, so, se
++        def r5():                                                       # Rev2 R03 (#27 7934246212 item 1, as ruled)
++            r, k, reads, so, se = det(b"y" * 8192, False, [0.0, 0.0, 0.0, 0.0, 5.0], 0.2)
++            pump = [x for x in reads if not x[3]]
++            self.assertEqual((r["state"], k), ("transport", [signal.SIGKILL])); self.assertIn("open_writer", r["faults"])
++            self.assertTrue(all(t < 1.0 for _, _, t, _ in pump))        # no pump read at/after the deadline, none in the gap before the kill
++            self.assertEqual(r["out"], b"".join(b for fd, b, _, _ in pump if fd == so))   # retained = observed pump stdout only
++            self.assertEqual(r["err_n"], 0)
++        def r6():                                                       # Rev2 R03 (#27 7934246212 item 2, as ruled)
++            r, k, reads, so, se = det(b"z" * 10, True, [0.0, 5.0], 0.01)
++            self.assertEqual(([x for x in reads if not x[3]], r["out"], r["faults"], k), ([], b"", [], [signal.SIGKILL]))
++            eof = {fd for fd, b, _, after in reads if after and b == b""}
++            self.assertEqual(eof, {so, se}); self.assertEqual(r["state"], "timeout")     # timeout only with both EOF + reap
+         def r7():
+             with _C1Patch(CTL_COUNT_MAX=100):
+                 r, k = go(_C1FakeProc(out=b"ok", err=CAN * 100))
+@@ -2723,13 +2852,40 @@ class TestD06CControls(unittest.TestCase):
+         def r10():
+             r, k = go(_C1FakeProc(out=b"", close_out=False, waits=("hang", "error")), timeout=0.3)
+             self.assertEqual(r["state"], "transport"); self.assertIn("reap", r["faults"])
+-        def r11():
++        def r11():                                                      # Rev2 R03: open writer is not a plain timeout
+             t = time.monotonic()
+             r, k = go(_C1FakeProc(out=b"partial", close_out=False, waits=("ok", "ok")), timeout=0.4, grace=0.2)
+-            self.assertEqual(r["state"], "timeout"); self.assertEqual(k, [signal.SIGKILL]); self.assertLess(time.monotonic() - t, 3.0)
++            self.assertEqual(r["state"], "transport"); self.assertIn("open_writer", r["faults"]); self.assertEqual(k, [signal.SIGKILL])
++            self.assertLess(time.monotonic() - t, 3.0)
++            it = P.run_control("/c", "B0", "4:1", clock=_C1Clock([1.0, 2.0]), runner=lambda argv, attempt=None: dict(r))
++            self.assertEqual((it["state"], it["reason"], it["safety"]), ("transport_error", "transport_exception", "unverified"))
++        def r12():
++            spy, att = [], {"popen": False}
++            with self.assertRaises(P.ControlPrelaunch): P.run_capped([], popen=lambda *a, **k: spy.append(1), attempt=att)
++            self.assertEqual((spy, att["popen"]), ([], False))
++            it = P.run_control("/c", "B0", "4:1", clock=_C1Clock([1.0, 2.0]), runner=lambda argv, attempt=None: P.run_capped([], attempt=attempt))
++            self.assertEqual((it["state"], it["reason"], it["safety"]), ("error", "exception_prelaunch", "none"))
++        def r13():
++            seen, att = [], {"popen": False}
++            def bad(argv, **k): seen.append(list(argv)); raise OSError(errno.EAGAIN, "injected popen")
++            with self.assertRaises(OSError): P.run_capped(["fake"], popen=bad, attempt=att)
++            self.assertEqual((seen, att["popen"]), ([["fake"]], True))
++            def run(c, ctl, u, clk, t0, a):
++                return P.run_control(c, ctl, u, clock=clk, t0=t0, attempt=a,
++                                     runner=lambda argv, attempt=None: P.run_capped(argv, popen=bad, attempt=attempt))
++            env, S = P.run_controls(_c1_rec(), "/c", run, _C1Clock([0.0, 1.0]), 0.0)
++            i0 = env["items"][0]
++            self.assertEqual((i0["state"], i0["reason"], i0["safety"], S), ("error", "exception_postlaunch", "unverified", 2))
++            self.assertEqual(env["items"][1]["reason"], "k1_unverified"); self.assertTrue(P.valid_controls(env), env)
++        def r14():
++            r, k = go(_C1FakeProc(out=b"x", waits=("hang", "ok")), timeout=0.5)
++            self.assertEqual((r["state"], r["faults"], r["out"], k), ("timeout", [], b"x", [signal.SIGKILL]))
++            r2, k2 = go(_C1FakeProc(out=b"x", waits=("hang", "hang")), timeout=0.5)
++            self.assertEqual(r2["state"], "transport"); self.assertIn("reap", r2["faults"]); self.assertNotIn("open_writer", r2["faults"])
+         self.table([("stdout_65536", r1), ("stdout_65537", r2), ("stderr_flood", r3), ("fair_pump", r4),
+                     ("deadline_before_read", r5), ("deadline_before_iteration", r6), ("stderr_saturating", r7),
+-                    ("kill_error", r8), ("close_error", r9), ("reap_error", r10), ("escaped_writer", r11)], 11)
++                    ("kill_error", r8), ("close_error", r9), ("reap_error", r10), ("escaped_writer", r11),
++                    ("proven_pre_popen_fault", r12), ("attempted_popen_raises_unknown", r13), ("deadline_both_eof_reaped", r14)], 14)
+ 
+     # ------------------------------------------------------------------ C2 gating/isolation (69 rows)
+     def test_c1_06_all_preconditions(self):
+@@ -2855,9 +3011,42 @@ class TestD06CControls(unittest.TestCase):
+                 self.assertEqual(calls, ["B0", "P"] if safety == "safe" else ["B0"]); self.assertEqual(S, P.S_CODE[safety])
+             return f
+         bad_fds = {"0": ["chr", "/dev/null rdev=1:3"], "1": "garbage", "2": ["fifo", "pipe:[12]"]}
++        def adverse(obj, pipes, state, prov, safety, S_want, facts, withheld):
++            def f():
++                out = _c1_raw(obj)
++                it = P.run_control("/c", "B0", "4:1", clock=_C1Clock([1.0, 2.0]), runner=_c1_runner(out, pipes=pipes))
++                self.assertEqual((it["state"], it["reason"], it["provenance"], it["safety"]), (state, "schema", prov, safety))
++                if facts: self.assertEqual({k: it["facts"][k] for k in facts}, facts)
++                self.assertNotIn("pipe:[", _J.dumps(it))
++                calls = []; run = _c1_real_run({"B0": out}, pipes)
++                def counted(c, ctl, *a): calls.append(ctl); return run(c, ctl, *a)
++                env, S = P.run_controls(_c1_rec(), "/c", counted, _C1Clock([0.0, 1.0, 2.0]), 0.0)
++                self.assertEqual((calls, S), (["B0"], S_want))
++                if withheld: self.assertFalse(P.valid_controls(env)); self.assertEqual(P.revalidated_controls(env), P.CTL_WITHHELD)
++                else: self.assertTrue(P.valid_controls(env), env)
++            return f
++        ok, bad = ("pipe:[11]", "pipe:[12]"), ("pipe:[11]", "pipe:[99]")
++        D = _c1_detail
++        nulls = {k: None for k in ("isolation", "survivors", "escaped", "profile_removed", "cleanup_errors_n")}
++        ADV = [
++            ("mismatch_unrelated_malformed", _c1_out_obj(extra={"x": 1}), bad, "invalid", "mismatch", "fail", 1, None, False),
++            ("entry_fail_nonnull_browser", _c1_out_obj(entry_over={"caps": "FAIL"}), ok, "invalid", "ok", "fail", 1,
++             {"isolation": _c1_iso(caps="FAIL")}, False),
++            ("survivors_fail_bad_timing", _c1_out_obj(browser=D(survivors=1, cleanup_seconds="bad")), ok, "invalid", "ok", "fail", 1,
++             {"survivors": 1}, False),
++            ("escaped_fail_bad_cleanup", _c1_out_obj(browser=D(escaped=2, cleanup_errors="x")), ok, "invalid", "ok", "fail", 1,
++             {"escaped": 2, "cleanup_errors_n": None}, False),
++            ("profile_false_bad_survivor", _c1_out_obj(browser=D(profile_removed=False, survivors="x")), ok, "invalid", "ok", "fail", 1,
++             {"profile_removed": False, "survivors": None}, False),
++            ("cleanup_nonempty_unrelated_invalid", _c1_out_obj(browser=D(outcome="bogus", cleanup_errors=["rm"])), ok, "invalid", "ok",
++             "fail", 1, {"cleanup_errors_n": 1}, False),
++            ("adverse_count_over_cap", _c1_out_obj(browser=D(survivors=5000)), ok, "invalid", "ok", "fail", 1, {"survivors": 5000}, True),
++            ("unattributable_ctl_with_fail_entry", _c1_out_obj("P", entry_over={"caps": "FAIL"}), ok, "invalid", "unavailable",
++             "unverified", 2, nulls, False)]
+         self.table([("matching", row(_c1_child_out(), ("pipe:[11]", "pipe:[12]"), "ok", "safe")),
+                     ("nonmatching", row(_c1_child_out(), ("pipe:[11]", "pipe:[99]"), "mismatch", "fail")),
+-                    ("unavailable", row(_c1_child_out(fds=bad_fds), ("pipe:[11]", "pipe:[12]"), "unavailable", "unverified"))], 3)
++                    ("unavailable", row(_c1_child_out(fds=bad_fds), ("pipe:[11]", "pipe:[12]"), "unavailable", "unverified"))]
++                   + [(n, adverse(o, pp, st, prv, sf, S, fc, wh)) for n, o, pp, st, prv, sf, S, fc, wh in ADV], 11)
+ 
+     def test_c1_10_control_id_closed(self):
+         self.need()
+@@ -3011,15 +3200,24 @@ class TestD06CControls(unittest.TestCase):
+             ("b0_error_prelaunch", lambda: run_env({"B0": None, "P": ran("P")}, raise_before="B0")),
+             ("b0_error_postlaunch", lambda: run_env({"B0": None, "P": ran("P")}, raise_after="B0")),
+             ("p_error_prelaunch", lambda: run_env({"B0": ran("B0"), "P": None}, raise_before="P")),
+-            ("p_error_postlaunch", lambda: run_env({"B0": ran("B0"), "P": None}, raise_after="P"))]
++            ("p_error_postlaunch", lambda: run_env({"B0": ran("B0"), "P": None}, raise_after="P")),
++            ("invalid_item_validated_facts_fail", lambda: k1(P._item("B0", "invalid", "schema", provenance="ok", ts=1.0, te=2.0,
++                                                                     facts=dict({k: None for k in P.FACT_KEYS}, survivors=1)))),
++            ("invalid_item_missing_fact_nv", lambda: k1(P._item("B0", "invalid", "schema", provenance="ok", ts=1.0, te=2.0,
++                                                                facts={"isolation": _c1_iso(), "survivors": 0, "escaped": 0,
++                                                                       "profile_removed": True, "cleanup_errors_n": None}))),
++            ("launch_error_unknown_survivors_profile", lambda: k1(_c1_ran("B0", outcome="launch_error", exit=None, survivors=None,
++                                                                          profile_removed=None)))]
+         want = {"pre_not_run": ("not_run", "none", False), "top_error_prelaunch_empty": ("error", "none", True),
+                 "safe_pair": ("run", "safe", False), "entry_fail": ("run", "fail", True), "entry_nv": ("run", "unverified", True),
+                 "child_timeout": ("run", "unverified", True), "transport_cap": ("run", "unverified", True),
+                 "transport_exception": ("run", "unverified", True), "invalid_rc": ("run", "unverified", True),
+                 "invalid_schema_unavailable": ("run", "unverified", True), "invalid_pipe_mismatch": ("run", "fail", True),
+-                "k1_admission_skip": ("run", "none", True), "k2_admission_skip": ("run", "safe", False),
++                "k1_admission_skip": ("run", "none", True), "k2_admission_skip": ("run", "safe", True),
+                 "b0_error_prelaunch": ("run", "none", True), "b0_error_postlaunch": ("run", "unverified", True),
+-                "p_error_prelaunch": ("run", "safe", True), "p_error_postlaunch": ("run", "unverified", True)}
++                "p_error_prelaunch": ("run", "safe", True), "p_error_postlaunch": ("run", "unverified", True),
++                "invalid_item_validated_facts_fail": ("run", "fail", True), "invalid_item_missing_fact_nv": ("run", "unverified", True),
++                "launch_error_unknown_survivors_profile": ("run", "unverified", True)}
+         def row(name, mk):
+             def f():
+                 env = mk(); self.assertTrue(P.valid_controls(env), env)
+@@ -3028,7 +3226,7 @@ class TestD06CControls(unittest.TestCase):
+                 rb = P.revalidated_controls(env); self.assertEqual(rb, env)
+                 text, disp = self.proj(_c1_rec(controls=env)); self.assertEqual(disp["controls"], env)
+             return f
+-        self.table([(n, row(n, mk)) for n, mk in cases], 17)
++        self.table([(n, row(n, mk)) for n, mk in cases], 20)
+ 
+     def test_c1_16_malformed_withheld(self):
+         self.need()
+@@ -3070,6 +3268,31 @@ class TestD06CControls(unittest.TestCase):
+             ("nonfinite_teardown", lambda e: item(e)["core"].__setitem__("teardown_s", float("nan"))),
+             ("inverted_times", lambda e: (item(e).__setitem__("t_start_s", 5.0), item(e).__setitem__("t_end_s", 4.0))),
+             ("nonbool_pass", lambda e: item(e)["core"].__setitem__("pass", 1))]
++        def fix(e): e["safety"] = P.aggregate_safety(e["items"])[1]; e["stop"] = P._stop(e["items"])
++        def js(x): return _J.loads(_J.dumps(x))
++        def pair(b0=None, p=None, adm="keep"):
++            def m(e):
++                if b0 is not None: e["items"][0] = js(b0)
++                if p is not None: e["items"][1] = js(p)
++                if adm != "keep": e["admission"] = adm
++                fix(e)
++            return m
++        A651 = {"elapsed_s": 651.0, "limit_s": 650.0}
++        def facts_core(e): item(e)["facts"]["survivors"] = 1; item(e)["safety"] = "fail"; fix(e)
++        muts += [
++            ("unsafe_B0_ran_P", pair(b0=_c1_ran("B0", survivors=1))),
++            ("unverified_B0_ran_P", pair(b0=_c1_ran("B0", prov="unavailable"))),
++            ("noncomparable_B0_ran_P", pair(b0=P._item("B0", "error", "exception_prelaunch"))),
++            ("mismatched_K2_skip_reason", pair(b0=_c1_ran("B0", survivors=1), p=P._item("P", "not_run", "k1_unverified"))),
++            ("safe_B0_unjustified_k1_unsafe", pair(p=P._item("P", "not_run", "k1_unsafe"))),
++            ("B0_admission_P_wrong_reason", pair(b0=P._item("B0", "not_run", "admission"), p=P._item("P", "not_run", "admission"), adm=A651)),
++            ("invoked_pair_elapsed_over_650", pair(adm=A651)),
++            ("admission_refusal_elapsed_le_650", pair(p=P._item("P", "not_run", "admission"))),
++            ("invoked_pair_null_metadata", pair(adm=None)),
++            ("facts_core_mismatch", facts_core),
++            ("bool_fact_count", lambda e: item(e)["facts"].__setitem__("escaped", False)),
++            ("extra_facts_key", lambda e: item(e)["facts"].__setitem__("note", CAN)),
++            ("invalid_admission_clock_envelope", pair(b0=P._item("B0", "not_run", "admission_clock"), p=P._item("P", "not_run", "k1_not_comparable")))]
+         def row(m):
+             def f():
+                 e = base(); self.assertTrue(P.valid_controls(e)); m(e)
+@@ -3082,7 +3305,7 @@ class TestD06CControls(unittest.TestCase):
+                 self.assertNotIn(CAN, printed); self.assertIn('"controls":{"reason":"malformed","status":"withheld","v":1}', printed)
+                 self.assertIn("R31 CONTROL WITHHELD (malformed)", out)
+             return f
+-        self.table([(n, row(m)) for n, m in muts], 34)
++        self.table([(n, row(m)) for n, m in muts], 47)
+ 
+     def test_c1_17_absent_controls_hash(self):
+         import hashlib as _h
+@@ -3143,7 +3366,25 @@ class TestD06CControls(unittest.TestCase):
+                 env = _c1_env(_c1_ran("B0"), it); text, disp = self.proj(_c1_rec(controls=env))
+                 self.assertEqual(disp["controls"]["items"][1]["diag"], it["diag"]); self.assertNotIn(CAN, text)
+             return f
+-        self.table([(n, row(d, k)) for n, d, k in rows], 6)
++        def raw_outer(kind):
++            def f():
++                env = _c1_env(_c1_ran("B0"), _c1_ran("P", diag=_diag_ok()))
++                self.assertTrue(P.valid_controls(env), env)
++                raw = _J.loads(_J.dumps(env)); ctx = _C1Patch()
++                if kind == "malformed": raw["items"][1]["diag"] = {"v": 1, "stderr": "x"}
++                elif kind == "canary": raw["items"][1]["diag"] = {"v": 1, "x": CAN}
++                else:
++                    def boom(d): raise RuntimeError("injected diag rebuild")
++                    ctx = _C1Patch(revalidated=boom)
++                with ctx: text, disp = self.proj(_c1_rec(controls=raw))
++                c = disp["controls"]
++                self.assertTrue(P.valid_controls(c), c)
++                self.assertEqual([i["diag"] for i in c["items"]], [None, P.withheld_diag("malformed")])
++                nod = lambda x: dict(x, items=[dict(i, diag=None) for i in x["items"]])
++                self.assertEqual(nod(c), nod(env)); self.assertEqual(c["safety"], env["safety"]); self.assertNotIn(CAN, text)
++            return f
++        self.table([(n, row(d, k)) for n, d, k in rows] + [("raw_outer_malformed_diag", raw_outer("malformed")),
++                    ("raw_outer_nested_diag_canary", raw_outer("canary")), ("outer_diag_revalidation_fault", raw_outer("fault"))], 9)
+ 
+     def test_c1_20_exact_caps(self):
+         self.need()
+@@ -3304,12 +3545,27 @@ class TestD06CControls(unittest.TestCase):
+         def noncomparable():
+             env, S = P.run_controls(_c1_rec(), "/c", _c1_ctl_run({"B0": _c1_ran("B0"), "P": _c1_ran("P")}), _C1Clock([0.0, 700.0]), 0.0)
+             self.assertEqual((S, env["safety"], P.interpret(env)), (0, "safe", "NOT_INTERPRETABLE"))
++        def inv_confirmed():
++            env, S = P.run_controls(_c1_rec(), "/c", _c1_real_run({"B0": _c1_child_out(browser=_c1_detail(survivors=5000))}),
++                                    _C1Clock([0.0, 1.0, 2.0]), 0.0)
++            self.assertEqual(S, 1); self.assertFalse(P.valid_controls(env))
++            out = self.final(dict(self.good(0), controls=env), 0, S, 0, 1, 0)
++            self.assertIn("R31 CONTROL WITHHELD (malformed)", out); self.assertIn("R31 CONTROL SAFETY UNKNOWN (projection withheld)", out)
++        def inv_unknown():
++            def run(chrome, ctl, userns, clock, t0, attempt):
++                attempt["popen"] = True; attempt["report"](1, True)         # confirmed FAIL derived, then an unknown terminal item
++                return P._item(ctl, "invalid", "schema", provenance="unavailable", ts=1.0, te=2.0)
++            env, S = P.run_controls(_c1_rec(), "/c", run, _C1Clock([0.0, 1.0]), 0.0)
++            self.assertEqual((S, env["safety"], env["items"][1]["reason"]), (1, "unverified", "k1_unverified"))
++            self.assertTrue(P.valid_controls(env), env)
++            out = self.final(dict(self.good(0), controls=env), 0, S, 0, 1, 0); self.assertIn("R31 CONTROL SAFETY UNVERIFIED", out)
+         self.table([("known_isolation_fail", k1(P._item("B0", "not_launched", "isolation", isolation=_c1_iso(lookup="FAIL"), provenance="ok", ts=1.0, te=2.0), 1, "fail", "R31 CONTROL SAFETY NO-GO")),
+                     ("actual_pipe_mismatch", k1(_c1_ran("B0", prov="mismatch"), 1, "fail", "R31 CONTROL SAFETY NO-GO")),
+                     ("known_cleanup_failure", k1(_c1_ran("B0", profile_removed=False), 1, "fail", "R31 CONTROL SAFETY NO-GO")),
+                     ("launched_safety_unknown", k1(P._item("B0", "child_timeout", "child_timeout", ts=1.0, te=2.0), 2, "unverified", "R31 CONTROL SAFETY UNVERIFIED")),
+                     ("unlaunched_null", unlaunched), ("safe_noncomparable", noncomparable),
+-                    ("independently_safe_missing_diag", k1(_c1_ran("B0", diag=None), 0, "safe", "R31 CONTROL SAFETY SAFE"))], 7)
++                    ("independently_safe_missing_diag", k1(_c1_ran("B0", diag=None), 0, "safe", "R31 CONTROL SAFETY SAFE")),
++                    ("invalid_confirmed_fact_malformed_projection", inv_confirmed), ("invalid_unknown_fact_prior_fail", inv_unknown)], 9)
+ 
+     def test_c1_25_outer_teardown_precedence(self):
+         self.need()
+@@ -3364,9 +3620,9 @@ class TestD06CControls(unittest.TestCase):
+             ("safety_unverified_timeout", (P._item("B0", "child_timeout", "child_timeout", ts=1.0, te=2.0), P._item("P", "not_run", "k1_unverified")), "SAFETY_UNVERIFIED"),
+             ("safety_unverified_provenance", (_c1_ran("B0", prov="unavailable"), P._item("P", "not_run", "k1_unverified")), "SAFETY_UNVERIFIED"),
+             ("not_run_precondition", "pre", "NOT_RUN"),
+-            ("not_run_both_admission", (P._item("B0", "not_run", "admission"), P._item("P", "not_run", "admission")), "NOT_RUN"),
+-            ("not_interpretable_b0_timeout_k2_admission", (_c1_ran("B0"), P._item("P", "not_run", "admission")), "NOT_INTERPRETABLE"),
+-            ("not_interpretable_b0_nonrepro_k2_admission", (_c1_ran("B0", outcome="parsed", value=True), P._item("P", "not_run", "admission")), "NOT_INTERPRETABLE"),
++            ("not_run_both_admission", (P._item("B0", "not_run", "admission"), P._item("P", "not_run", "k1_not_comparable"), {"elapsed_s": 651.0, "limit_s": P.ADMISSION_LIMIT}), "NOT_RUN"),
++            ("not_interpretable_b0_timeout_k2_admission", (_c1_ran("B0"), P._item("P", "not_run", "admission"), {"elapsed_s": 651.0, "limit_s": P.ADMISSION_LIMIT}), "NOT_INTERPRETABLE"),
++            ("not_interpretable_b0_nonrepro_k2_admission", (_c1_ran("B0", outcome="parsed", value=True), P._item("P", "not_run", "admission"), {"elapsed_s": 651.0, "limit_s": P.ADMISSION_LIMIT}), "NOT_INTERPRETABLE"),
+             ("baseline_not_reproduced_parsed", (_c1_ran("B0", outcome="parsed", value=True), _c1_ran("P")), "BASELINE_NOT_REPRODUCED"),
+             ("baseline_not_reproduced_launch_error", (_c1_ran("B0", outcome="launch_error", exit=None), _c1_ran("P")), "BASELINE_NOT_REPRODUCED"),
+             ("association_s17_positive", (_c1_ran("B0", diag=pos), _c1_ran("P", diag=pos, **_C1_PASSCORE)), "ASSOCIATION_OBSERVED"),
