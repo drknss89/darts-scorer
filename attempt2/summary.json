@@ -1,0 +1,33 @@
+{
+ "attempt": 2,
+ "freeze": "39d7c7126924a9dbbe11b8394541a0e1f7c27991",
+ "runs": [
+  {
+   "artifacts": {
+    "clean.json": "f6e3984dcc42383d9e3c7482b6dc0347b41973a0a50cfea01fa277395e3724bf",
+    "preflight.json": "9e9bb2f001e86de3b7613b07fbd22f677cf3dbd8c1e59d48c7744813b3062bd7",
+    "preflight.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scratch-leftovers.txt": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+   },
+   "name": "candidate",
+   "probe_sha256": "056f7cffb212020b8ff3d71f6a1d77da2ba23e9f89c5a53950ef0ff27d596a07",
+   "rc": 4,
+   "seconds": 0.2
+  }
+ ],
+ "stop": {
+  "detail": {
+   "env_exact": true,
+   "ipv6": true,
+   "lo_only": true,
+   "netns_distinct": true,
+   "no_egress4": true,
+   "no_inherited_sockets": true,
+   "no_ipv4_routes": true,
+   "status": true
+  },
+  "invocation": "candidate",
+  "reason": "isolation preflight failed"
+ }
+}
