@@ -2774,31 +2774,64 @@ class TestD06CControls(unittest.TestCase):
             self.assertEqual((r["state"], len(r["out"])), ("cap", 65536)); self.assertEqual(k, [signal.SIGKILL])
         def r3():
             r, k = go(_C1FakeProc(out=b"ok", err=CAN * 50000)); self.assertEqual((r["state"], r["err_n"]), ("ok", len(CAN) * 50000))
-        def r4():
-            log = []
-            class FairSel(selectors.DefaultSelector):
-                def select(s, t=None): log.append("sel"); return super().select(t)
-            def wrap(real):
-                def rd(fd, n): log.append((fd, n)); return real(fd, n)
-                return rd
-            proc = _C1FakeProc(out=b"o" * 300000, err=CAN * 40000)
-            with _C1Patch(): pass
-            kills = []
-            real = os.read; os.read = wrap(real)
-            try:
-                r = P.run_capped(["fake"], timeout=10.0, grace=0.5, popen=lambda *a, **k: proc, killpg=lambda *a: None,
-                                 mksel=FairSel, pipe_ids=lambda p: ("a", "b"))
-            finally: os.read = real; proc.finish()
-            self.assertEqual(r["state"], "cap")                          # 300000 > cap: stdout kept up to the cap
-            self.assertEqual(len(r["out"]), 65536)
-            per, cur = [], {}
-            for e in log:
-                if e == "sel": per.append(cur); cur = {}
+        def r4():                                                       # Rev2.1 (#42 7936220819, #27 7936360784): deterministic
+            """Real run_capped; scripted readiness and finite scripted streams on dummy pipe fds (no threads, no wall
+            time). Every assertion is made on the ACTUAL select/read trace that run_capped produced."""
+            ro, wo = os.pipe(); re_, we = os.pipe()
+            OUT = [bytes([65 + k % 26]) * 2048 for k in range(48)]      # 16 x 2048 B per iteration: cap after 2 iterations
+            ERR = [b"e" * 1000 for _ in range(100)]                     # abundant, finite, never EOF before the cap
+            streams = {ro: list(OUT), re_: list(ERR)}
+            trace = {"it": 0, "reads": [], "selects": 0}
+            class ScriptSel:
+                def __init__(s): s.keys = {}
+                def register(s, fd, ev, data=None): s.keys[fd] = selectors.SelectorKey(fd, fd, ev, data)
+                def unregister(s, fd): s.keys.pop(fd)
+                def select(s, t=None):
+                    trace["selects"] += 1; trace["it"] += 1
+                    if trace["selects"] > 8: raise RuntimeError("r4 iteration bound")      # bounded: never loops forever
+                    return [(s.keys[fd], selectors.EVENT_READ) for fd in (ro, re_) if fd in s.keys]
+                def close(s): pass
+            real = os.read
+            def rd(fd, n):
+                if fd not in streams: return real(fd, n)
+                q = streams[fd]
+                if not q: b = b""
                 else:
-                    self.assertLessEqual(e[1], 4096); cur[e[0]] = cur.get(e[0], 0) + 1
-            per.append(cur)
-            self.assertTrue(all(v <= 16 for c in per for v in c.values()))
-            self.assertTrue(any(len(c) == 2 for c in per))               # both fds served in the same iteration
+                    b = q[0][:n]; rest = q[0][n:]
+                    if rest: q[0] = rest
+                    else: q.pop(0)
+                trace["reads"].append((trace["it"], fd, n, len(b))); return b
+            class Proc:
+                stdout = _C1Wrap(ro, False); stderr = _C1Wrap(re_, False); pid = 2 ** 22 + 7
+                def wait(self, timeout=None): return 0
+            kills = []
+            os.read = rd
+            try:
+                r = P.run_capped(["fake"], timeout=5.0, grace=0.5, clock=_C1Clock([0.0]), popen=lambda *a, **k: Proc(),
+                                 killpg=lambda pid, sig: kills.append(sig), mksel=ScriptSel, pipe_ids=lambda p: ("a", "b"))
+            finally:
+                os.read = real
+                for f in (Proc.stdout, Proc.stderr): f.close()
+                for fd in (wo, we):
+                    try: os.close(fd)
+                    except OSError: pass
+            R = trace["reads"]
+            self.assertEqual(r["state"], "cap", "state: stdout over the cap must end as cap")
+            self.assertEqual(r["out"], b"".join(OUT)[:65536], "retained stdout: exactly the first 65536 bytes read")
+            self.assertEqual(kills, [signal.SIGKILL], "one SIGKILL after the cap")
+            self.assertTrue(all(n <= 4096 for _, _, n, _ in R), "read size: every request <= 4096")
+            self.assertTrue(all(got <= n for _, _, n, got in R), "fake never returns more than requested")
+            per = {}
+            for it, fd, n, got in R: per[(it, fd)] = per.get((it, fd), 0) + 1
+            self.assertTrue(all(v <= 16 for v in per.values()), "reads per fd per iteration: <= 16")
+            cap_it = max(it for it, fd, n, got in R if fd == ro)
+            both = [it for it in range(1, cap_it) if any(i == it and f == ro and g > 0 for i, f, _, g in R)
+                    and any(i == it and f == re_ and g > 0 for i, f, _, g in R)]
+            self.assertTrue(both, "fairness: some pre-cap iteration served BOTH fds with nonempty data")
+            self.assertGreater(sum(g for _, f, _, g in R if f == ro), 65536, "overflow: stdout beyond the cap was read")
+            self.assertEqual(r["err_n"], sum(g for _, f, _, g in R if f == re_), "stderr counted exactly")
+            self.assertNotIn(b"e" * 8, r["out"], "stderr never enters retained stdout")
+            self.assertEqual(r["faults"], [], "no transport faults")
         class DetProc:                                                  # Rev2 (#42 7934857222 items 1-2): deterministic
             """No writer thread: stdout is written up front (<= one pipe buffer) and its writer is kept open or closed;
             stderr is EOF at once; wait() always reaps."""
