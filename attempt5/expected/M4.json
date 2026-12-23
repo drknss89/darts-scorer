@@ -1,0 +1,14 @@
+{
+ "definitions": {
+  "D06A_TA1_Drain.test_08_selector_error_propagates_unattributed": "FAIL"
+ },
+ "ran": 1,
+ "rows": {
+  "D06A_TA1_Drain.test_08_selector_error_propagates_unattributed": {
+   "<definition>": [
+    "FAIL",
+    null
+   ]
+  }
+ }
+}

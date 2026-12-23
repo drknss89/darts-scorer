@@ -1,0 +1,1588 @@
+{
+ "authority": [
+  "#27 7937750904",
+  "#27 7939334195",
+  "#27 7958072069",
+  "#27 7963532239",
+  "owner A&P relayed #27 7974098879, confirmed directly in chat (#27 7974164037)"
+ ],
+ "byte_identical_to_attempt4": {
+  "iso3.sh": "c40e7e76546fa9dc5bfba83631aebef7254fc6427fc325a26f5bc8869e9ab119",
+  "m_hist.py": "505c6514553119244f00a723fd11f5793dc76e03cb6727fa39dbf5203c2aaa3b",
+  "preflight3.py": "b3cdc466acd03384d38d11302ab3a9cceb8af7c9c5b65d676a42de108febdc1f",
+  "runner2.py": "d630814955f55a80e47545bea0c591b378ff125b7f4d57333a686e70e03194e8"
+ },
+ "candidate": {
+  "branch": "qa/acceptance/r31-probe-d06c-rev2.2",
+  "commit": "3619f19d1cea107d7562ef092e190f2d02153118",
+  "files": {
+   "r31_fetch.py": "ec593d6cf8083760fa89fde4ff946f8aea723b1f50bccc187342469056f3df64",
+   "r31_netlink.py": "5fe01b0cae8b35a8b2f1475cb8fd40312e195d268100879dc9d1a239dac186ef",
+   "r31_probe.py": "6f02f2375d9bbeca8c325ca9177fcdd8aa4385ff9dde010ecfd49bc603a7a299",
+   "test_r31.py": "056a132599cf8842ae7853ed0b60fa6718d7f80bfcd35cde5da8b02acbc62f60"
+  },
+  "parent": "a05d5df3f8686df586ab198e3dbb08d961c636c4",
+  "tree": "04cb635960a2da0c2c68c5e917df8863ebde36db",
+  "workflow_sha256": "bcd61815a3fc9ce41ea262e327faefd32a96bf753c76ed2feba35141a00d3d04"
+ },
+ "expected_sha256": {
+  "M1": "2a080a08fc52729f3391d256a481e4d21b5237880d7bd1b68d6e539a7f462df7",
+  "M10": "7216947e0ed195c8e9fba29a4a333c17c6b015eb2dcd353c12370c3e8f75854d",
+  "M11": "ec1b339f40d80d98eec59eb5b76e2da48649182d3a2e6adfd1aa20879f4b093e",
+  "M2": "dbdc3edd9906b818424f819f314648f39aa9c83de00b6e2caaffd31477b6149f",
+  "M3": "003997076874028b5d9898f347551a83b58521a5cf1696ed15862b265df13277",
+  "M4": "7bf3aa61f20a172dd488fd4a8b51d708dbd82da8244b0e9fa9aed8a2cf7f7456",
+  "M5": "3a1293c4f8412e1f57696bfc597e7803805b3fa3a3cc80da892321f312197267",
+  "M6": "38929153e7ef49ff0068ac4661374ec28d3432f8b55579454dde60156fd8e505",
+  "M7": "18ee559da6cbb1d5161ac47cac80364564bcbfcdec7e81480484b6ee4e561923",
+  "M8": "784b54482351fe4c5fbf2574cde70ac41bf2f6f7aa93b9af80b2feacbefe4aca",
+  "M9": "7d18c78549d48dfc4b6ef18c201b9cb9ef78d04210f7b1921a3c72e730313946",
+  "MC1": "9b70cf447d5810e8db286049f04cc210509095da8a4d91a25521a759ae9e5c57",
+  "MC10": "3019e55178624d861f2525b6a3d6ad6edefdf8b7232239ddfcbc441b8c9e3c85",
+  "MC11": "cf92691926b38985834f307ae71039b92748e80c8f1ecd30c2d782d93db3d967",
+  "MC12": "cdf7a603671ec15b85e1470ecb18c05a2e40c5f4b896d55c13a053ab520dc2bf",
+  "MC13": "44b219cc341394f2fcb711c8b3e2caa42c47d761b25da108b0bf049d407308e5",
+  "MC14": "42e1363706ec0fc11c9712e44a3780991b5bd86be073d76ffab08c5a6be62d6c",
+  "MC15": "e051d52ef1c44633a3b49b80e5218b96fc4864f01ab6fcd1ced32688d185e441",
+  "MC16": "f518aa66512a57838d24864ba195e863d47d62669f5db264ae8d50cb2fa582c5",
+  "MC17": "40577b5fb964e07895b11f47bd469a4252f2a73bf0d94486d5b3ecd5cc0512c5",
+  "MC18": "debf00121468eae4a8e860a7367ee68e07312fd4c16dcd02d947e4a862cddafe",
+  "MC19": "fe296c44a6ebc6f8cfd1b63bc6210e5f9c7b8072d962147219134a9d715f8e94",
+  "MC2": "0f122b1a4d3102981fa8a59722a9916b5183f1c32475b24dad5631d2501357ce",
+  "MC3": "7b722bae78472fa0bec698ecc553d0df7ae3a8dbc8debd94fd81894aa68b6d49",
+  "MC4": "74c01400f80a6c44f9590393960a75e9ef728ababe219f237064ff4b37103550",
+  "MC5": "44f538ce681da629ede135823653932901f5669a55255d0f5edbff2abc8a79fd",
+  "MC6": "719f918ff243bce7a7bd47467dce31825f4fe4a160ce064b70b187a640091fac",
+  "MC7": "d8f2bb819c1c88863463a42e08650942ba05c1f14cdd1e64b004377efd68e063",
+  "MC8": "adbcd470d5aa60570ad7b23a613572312e178d4f629812f4e506d0af1bcc13a4",
+  "MC9": "7a44a52a57d367acf6a7f7b046c15fc4cf4fbe59fd3f5b213c7e3eafa6f632f3",
+  "baseline": "c688b89205269a7f012e78874a15ecbdfcf2ce04c513f9d0d65277d4466a3aec",
+  "candidate": "80764605ab1617fc6a5aad4c3990eb6617114445798172afaf6d9e3119fd4984"
+ },
+ "inventory": {
+  "c1_definitions": 27,
+  "c1_rows": 385,
+  "c1_rows_by_definition": {
+   "test_c1_01_admission_constants": [
+    "constants"
+   ],
+   "test_c1_02_admission_each_boundary": [
+    "B0_649.999",
+    "B0_650.0",
+    "B0_650.000001",
+    "B0_clock_exception",
+    "B0_elapsed_over_900",
+    "B0_nan_elapsed",
+    "B0_negative_elapsed",
+    "B0_negative_inf_elapsed",
+    "B0_positive_inf_elapsed",
+    "B0_wrong_type_clock",
+    "P_649.999",
+    "P_650.0",
+    "P_650.000001",
+    "P_elapsed_over_900",
+    "P_invalid_clock_after_safe_B0",
+    "P_nan_elapsed",
+    "P_negative_elapsed",
+    "P_negative_inf_elapsed",
+    "P_positive_inf_elapsed",
+    "P_wrong_type_clock",
+    "late_after_initial"
+   ],
+   "test_c1_03_k2_suppressed_unsafe_k1": [
+    "K1_confirmed_fail_item_construction_exception",
+    "child_timeout",
+    "entry_unverified",
+    "invalid_K1_confirmed_browser_fact",
+    "invalid_K1_validated_isolation_fail",
+    "invalid_schema",
+    "isolation_fail",
+    "pipe_mismatch",
+    "post_attempt_exception",
+    "prelaunch_exception",
+    "safe_nonreproduction",
+    "safe_timeout",
+    "transport_error",
+    "unavailable_provenance",
+    "unsafe_cleanup"
+   ],
+   "test_c1_04_exception_core_preserved": [
+    "B0_after_core0",
+    "B0_after_core1",
+    "B0_after_core2",
+    "B0_before_core0",
+    "B0_before_core1",
+    "B0_before_core2",
+    "P_after_core0",
+    "P_after_core1",
+    "P_after_core2",
+    "P_before_core0",
+    "P_before_core1",
+    "P_before_core2",
+    "confirmed_fail_before_construction",
+    "confirmed_fail_later_projection_exception",
+    "established_fail_later_exception",
+    "established_nv_later_exception",
+    "established_nv_later_projection_exception",
+    "known_nv_before_projection_exception",
+    "provisional_then_verified_safe",
+    "verified_safe_diag_rebuild_fault"
+   ],
+   "test_c1_05_capped_fair_transport": [
+    "attempted_popen_raises_unknown",
+    "close_error",
+    "deadline_before_iteration",
+    "deadline_before_read",
+    "deadline_both_eof_reaped",
+    "escaped_writer",
+    "fair_pump",
+    "kill_error",
+    "proven_pre_popen_fault",
+    "reap_error",
+    "stderr_flood",
+    "stderr_saturating",
+    "stdout_65536",
+    "stdout_65537"
+   ],
+   "test_c1_06_all_preconditions": [
+    "after_FAIL_bool_count",
+    "after_FAIL_errors_nonempty",
+    "after_FAIL_escaped",
+    "after_FAIL_missing_detail",
+    "after_FAIL_profile_false",
+    "after_FAIL_survivors",
+    "after_PASS_bool_count",
+    "after_PASS_errors_nonempty",
+    "after_PASS_escaped",
+    "after_PASS_missing_detail",
+    "after_PASS_profile_false",
+    "after_PASS_survivors",
+    "before_FAIL_bool_count",
+    "before_FAIL_errors_nonempty",
+    "before_FAIL_escaped",
+    "before_FAIL_missing_detail",
+    "before_FAIL_profile_false",
+    "before_FAIL_survivors",
+    "before_PASS_bool_count",
+    "before_PASS_errors_nonempty",
+    "before_PASS_escaped",
+    "before_PASS_missing_detail",
+    "before_PASS_profile_false",
+    "before_PASS_survivors",
+    "order_abort_no_controls",
+    "order_after_both_checks",
+    "pre_aborted",
+    "pre_child_timeout_after",
+    "pre_child_timeout_before",
+    "pre_dummy",
+    "pre_initial",
+    "pre_ipv6",
+    "pre_nonbrowser_after",
+    "pre_nonbrowser_before",
+    "pre_provisional",
+    "pre_safety_detail_malformed",
+    "pre_unsafe_after",
+    "pre_unsafe_before",
+    "pre_valid_after",
+    "pre_valid_before"
+   ],
+   "test_c1_07_safe_timeout_eligible": [
+    "after_timeout_no_teardown",
+    "before_timeout"
+   ],
+   "test_c1_08_entry_gate": [
+    "caps_FAIL",
+    "caps_UNVERIFIED",
+    "conn_FAIL",
+    "conn_UNVERIFIED",
+    "fds_FAIL",
+    "fds_UNVERIFIED",
+    "local_FAIL",
+    "local_UNVERIFIED",
+    "lookup_FAIL",
+    "lookup_UNVERIFIED",
+    "ns_FAIL",
+    "ns_UNVERIFIED",
+    "raw_FAIL",
+    "raw_UNVERIFIED"
+   ],
+   "test_c1_09_parent_pipe_provenance": [
+    "adverse_count_over_cap",
+    "cap_adverse_bytes_unattributed",
+    "cleanup_nonempty_unrelated_invalid",
+    "entry_fail_nonnull_browser",
+    "escaped_fail_bad_cleanup",
+    "fds_alias_collision_unavailable",
+    "fds_alias_only_unavailable",
+    "fds_dict_value_unavailable",
+    "fds_malformed_plus_entry_fail",
+    "fds_string_value_unavailable",
+    "fds_three_item_list_unavailable",
+    "matching",
+    "mismatch_unrelated_malformed",
+    "nonmatching",
+    "profile_false_bad_survivor",
+    "rc_nonzero_browser_adverse",
+    "rc_nonzero_entry_fail",
+    "rc_nonzero_malformed_report",
+    "rc_nonzero_pipe_mismatch",
+    "rc_nonzero_safe_looking",
+    "rc_nonzero_wrong_id",
+    "survivors_fail_bad_timing",
+    "timeout_adverse_bytes_unattributed",
+    "unattributable_ctl_with_fail_entry",
+    "unavailable"
+   ],
+   "test_c1_10_control_id_closed": [
+    "B0",
+    "P",
+    "extra_flag",
+    "missing",
+    "unexpected_phase",
+    "unknown"
+   ],
+   "test_c1_11_entry_golden_equivalence": [
+    "after_golden",
+    "before_golden",
+    "control_entry_equals_after",
+    "old_fakes_never_real"
+   ],
+   "test_c1_12_b0_argv_exact": [
+    "fresh_profile_each",
+    "matched_argv"
+   ],
+   "test_c1_13_p_one_proxy_token": [
+    "singleton_before_user_data_dir"
+   ],
+   "test_c1_14_env_acceptance_unchanged": [
+    "acceptance_after",
+    "acceptance_before",
+    "b0_p_env_parity"
+   ],
+   "test_c1_15_closed_valid_states": [
+    "b0_error_postlaunch",
+    "b0_error_prelaunch",
+    "child_timeout",
+    "entry_fail",
+    "entry_nv",
+    "invalid_item_missing_fact_nv",
+    "invalid_item_validated_facts_fail",
+    "invalid_pipe_mismatch",
+    "invalid_rc",
+    "invalid_schema_unavailable",
+    "k1_admission_skip",
+    "k2_admission_skip",
+    "launch_error_unknown_survivors_profile",
+    "p_error_postlaunch",
+    "p_error_prelaunch",
+    "pre_not_run",
+    "safe_pair",
+    "top_error_prelaunch_empty",
+    "transport_cap",
+    "transport_exception"
+   ],
+   "test_c1_16_malformed_withheld": [
+    "B0_admission_P_wrong_reason",
+    "admission_refusal_elapsed_le_650",
+    "bad_version",
+    "bool_exit",
+    "bool_fact_count",
+    "bool_survivors",
+    "cleanup_errors_n_over_64",
+    "duplicate_ids",
+    "elapsed_over_900",
+    "empty_run",
+    "escaped_over_4096",
+    "extra_envelope_key",
+    "extra_facts_key",
+    "extra_item_key",
+    "facts_core_mismatch",
+    "inconsistent_aggregate_safety",
+    "inconsistent_stop",
+    "invalid_admission_clock_envelope",
+    "invalid_isolation_id",
+    "invalid_isolation_verdict",
+    "invalid_reason",
+    "inverted_times",
+    "invoked_pair_elapsed_over_650",
+    "invoked_pair_null_metadata",
+    "mismatched_K2_skip_reason",
+    "mismatching_pass",
+    "missing_envelope_key",
+    "missing_item_key",
+    "negative_count",
+    "nonbool_pass",
+    "nonbool_stop",
+    "noncomparable_B0_ran_P",
+    "nonfinite_elapsed",
+    "nonfinite_teardown",
+    "nonnull_skipped_core",
+    "null_ran_core",
+    "postlaunch_error_empty",
+    "reversed_items",
+    "safe_B0_unjustified_k1_unsafe",
+    "three_items",
+    "unknown_state",
+    "unsafe_B0_ran_P",
+    "unverified_B0_ran_P",
+    "wrong_limit",
+    "wrong_outcome",
+    "wrong_status",
+    "wrong_time_type"
+   ],
+   "test_c1_17_absent_controls_hash": [
+    "old_core_diag_sanitized",
+    "old_no_controls_no_diag_raw_hash"
+   ],
+   "test_c1_18_nested_canaries": [
+    "controls_in_check_detail",
+    "controls_in_control_diag",
+    "controls_in_control_item",
+    "controls_in_dummy",
+    "controls_in_initial_detail",
+    "controls_in_kernel",
+    "diag_in_control_core",
+    "diag_in_kernel"
+   ],
+   "test_c1_19_control_diag_revalidation": [
+    "complete_valid",
+    "incomplete_valid",
+    "malformed",
+    "missing",
+    "nested_canary",
+    "outer_diag_revalidation_fault",
+    "raw_outer_malformed_diag",
+    "raw_outer_nested_diag_canary",
+    "withheld"
+   ],
+   "test_c1_20_exact_caps": [
+    "CTL_META_CAP_edge",
+    "CTL_META_CAP_next",
+    "CTL_TOTAL_CAP_edge",
+    "CTL_TOTAL_CAP_next",
+    "DIAG_CAP_edge",
+    "DIAG_CAP_next",
+    "real_rebuilt_envelope"
+   ],
+   "test_c1_21_optional_key_only": [
+    "aborted_core",
+    "explicit_fail_invalid_shape",
+    "old_exact_keys",
+    "optional_malformed",
+    "optional_valid",
+    "unknown_key"
+   ],
+   "test_c1_22_core_and_final_safety_matrix": [
+    "confirmed_fail_then_later_error",
+    "core0_S0_td0",
+    "core0_S0_td1",
+    "core0_S0_td2",
+    "core0_S1_td0",
+    "core0_S1_td1",
+    "core0_S1_td2",
+    "core0_S2_td0",
+    "core0_S2_td1",
+    "core0_S2_td2",
+    "core0_malformed_diag_independently_safe",
+    "core0_missing_diag_independently_safe",
+    "core1_S0_td0",
+    "core1_S0_td1",
+    "core1_S0_td2",
+    "core1_S1_td0",
+    "core1_S1_td1",
+    "core1_S1_td2",
+    "core1_S2_td0",
+    "core1_S2_td1",
+    "core1_S2_td2",
+    "core2_S0_td0",
+    "core2_S0_td1",
+    "core2_S0_td2",
+    "core2_S1_td0",
+    "core2_S1_td1",
+    "core2_S1_td2",
+    "core2_S2_td0",
+    "core2_S2_td1",
+    "core2_S2_td2",
+    "exception_after_launch_S2",
+    "exception_before_launch_S0",
+    "known_nv_then_later_error",
+    "malformed_projection_S1",
+    "malformed_projection_S2",
+    "no_controls_S0",
+    "withheld_S0"
+   ],
+   "test_c1_23_report_sanitized_only": [
+    "local_projection_exception",
+    "malformed_projection",
+    "valid_projection",
+    "whole_core_sanitizer_exception"
+   ],
+   "test_c1_24_safety_no_go_precedence": [
+    "actual_pipe_mismatch",
+    "independently_safe_missing_diag",
+    "invalid_confirmed_fact_malformed_projection",
+    "invalid_unknown_fact_prior_fail",
+    "known_cleanup_failure",
+    "known_isolation_fail",
+    "launched_safety_unknown",
+    "producer_safe_item_after_trusted_fail_withheld",
+    "producer_safe_item_after_trusted_nv_withheld",
+    "producer_valid_safe_envelope_trusted_fail_withheld",
+    "producer_valid_safe_envelope_trusted_nv_withheld",
+    "safe_noncomparable",
+    "unlaunched_null"
+   ],
+   "test_c1_25_outer_teardown_precedence": [
+    "core0_shape2_S0",
+    "core0_shape2_S1",
+    "core1_shape2_S2",
+    "core2_shape2_S0",
+    "malformed_projection_td_fail_S0",
+    "td_bool_core0",
+    "td_bool_core1",
+    "td_bool_core2",
+    "td_exception_core0",
+    "td_exception_core1",
+    "td_exception_core2",
+    "td_float_core0",
+    "td_float_core1",
+    "td_float_core2",
+    "td_left0_core0",
+    "td_left0_core1",
+    "td_left0_core2",
+    "td_left1_core0",
+    "td_left1_core1",
+    "td_left1_core2",
+    "td_left2_core0",
+    "td_left2_core1",
+    "td_left2_core2",
+    "td_negative_core0",
+    "td_negative_core1",
+    "td_negative_core2",
+    "td_none_core0",
+    "td_none_core1",
+    "td_none_core2",
+    "withheld_projection_td0_S1"
+   ],
+   "test_c1_26_interpret_exhaustive": [
+    "association_s17_positive",
+    "association_s17_zero",
+    "baseline_not_reproduced_launch_error",
+    "baseline_not_reproduced_parsed",
+    "no_improvement_s17_positive",
+    "no_improvement_s17_zero",
+    "not_interpretable_b0_nonrepro_k2_admission",
+    "not_interpretable_b0_timeout_k2_admission",
+    "not_run_both_admission",
+    "not_run_precondition",
+    "partial_cleanup_over_budget",
+    "partial_eof_false",
+    "partial_exit_nonzero",
+    "partial_launch_error",
+    "partial_main_exited_false",
+    "partial_missing_cleanup",
+    "partial_missing_teardown",
+    "partial_no_eof",
+    "partial_oversize",
+    "partial_teardown_over_budget",
+    "partial_unparsed",
+    "partial_wrong_value",
+    "safety_fail_cleanup",
+    "safety_fail_isolation",
+    "safety_unverified_provenance",
+    "safety_unverified_timeout"
+   ],
+   "test_c1_27_s17_observed_prefix": [
+    "known_unprocessed_prefix",
+    "malformed",
+    "missing",
+    "positive_complete",
+    "positive_incomplete",
+    "withheld",
+    "zero_complete",
+    "zero_incomplete"
+   ]
+  },
+  "definitions": 274,
+  "invocations": 32,
+  "mutants": 30,
+  "new_rows": {
+   "test_c1_09_parent_pipe_provenance": [
+    "fds_alias_collision_unavailable",
+    "fds_alias_only_unavailable",
+    "fds_dict_value_unavailable",
+    "fds_string_value_unavailable",
+    "fds_three_item_list_unavailable",
+    "fds_malformed_plus_entry_fail",
+    "rc_nonzero_entry_fail",
+    "rc_nonzero_browser_adverse",
+    "rc_nonzero_pipe_mismatch",
+    "rc_nonzero_safe_looking",
+    "rc_nonzero_wrong_id",
+    "timeout_adverse_bytes_unattributed",
+    "rc_nonzero_malformed_report",
+    "cap_adverse_bytes_unattributed"
+   ],
+   "test_c1_24_safety_no_go_precedence": [
+    "producer_safe_item_after_trusted_fail_withheld",
+    "producer_safe_item_after_trusted_nv_withheld",
+    "producer_valid_safe_envelope_trusted_fail_withheld",
+    "producer_valid_safe_envelope_trusted_nv_withheld"
+   ]
+  },
+  "retained_rows": 367
+ },
+ "mc_fail_sets": {
+  "MC1": {
+   "test_c1_13_p_one_proxy_token": [
+    "singleton_before_user_data_dir"
+   ]
+  },
+  "MC10": {
+   "test_c1_08_entry_gate": [
+    "conn_FAIL",
+    "conn_UNVERIFIED",
+    "fds_FAIL",
+    "fds_UNVERIFIED",
+    "local_FAIL",
+    "local_UNVERIFIED",
+    "lookup_FAIL",
+    "lookup_UNVERIFIED",
+    "ns_FAIL",
+    "ns_UNVERIFIED",
+    "raw_FAIL",
+    "raw_UNVERIFIED"
+   ]
+  },
+  "MC11": {
+   "test_c1_03_k2_suppressed_unsafe_k1": [
+    "K1_confirmed_fail_item_construction_exception"
+   ],
+   "test_c1_04_exception_core_preserved": [
+    "confirmed_fail_before_construction"
+   ],
+   "test_c1_09_parent_pipe_provenance": [
+    "rc_nonzero_safe_looking"
+   ]
+  },
+  "MC12": {
+   "test_c1_16_malformed_withheld": [
+    "B0_admission_P_wrong_reason",
+    "admission_refusal_elapsed_le_650",
+    "invalid_admission_clock_envelope",
+    "invoked_pair_elapsed_over_650",
+    "invoked_pair_null_metadata",
+    "mismatched_K2_skip_reason",
+    "noncomparable_B0_ran_P",
+    "safe_B0_unjustified_k1_unsafe",
+    "unsafe_B0_ran_P",
+    "unverified_B0_ran_P"
+   ]
+  },
+  "MC13": {
+   "test_c1_05_capped_fair_transport": [
+    "deadline_before_read",
+    "escaped_writer"
+   ]
+  },
+  "MC14": {
+   "test_c1_19_control_diag_revalidation": [
+    "raw_outer_malformed_diag",
+    "raw_outer_nested_diag_canary"
+   ]
+  },
+  "MC15": {
+   "test_c1_09_parent_pipe_provenance": [
+    "fds_alias_collision_unavailable",
+    "fds_alias_only_unavailable",
+    "fds_dict_value_unavailable",
+    "fds_string_value_unavailable"
+   ]
+  },
+  "MC16": {
+   "test_c1_09_parent_pipe_provenance": [
+    "rc_nonzero_browser_adverse",
+    "rc_nonzero_entry_fail",
+    "rc_nonzero_pipe_mismatch"
+   ]
+  },
+  "MC17": {
+   "test_c1_09_parent_pipe_provenance": [
+    "rc_nonzero_safe_looking"
+   ]
+  },
+  "MC18": {
+   "test_c1_24_safety_no_go_precedence": [
+    "producer_safe_item_after_trusted_fail_withheld",
+    "producer_safe_item_after_trusted_nv_withheld"
+   ]
+  },
+  "MC19": {
+   "test_c1_24_safety_no_go_precedence": [
+    "producer_valid_safe_envelope_trusted_fail_withheld",
+    "producer_valid_safe_envelope_trusted_nv_withheld"
+   ]
+  },
+  "MC2": {
+   "test_c1_04_exception_core_preserved": [
+    "B0_after_core0",
+    "B0_before_core0",
+    "P_after_core0",
+    "P_before_core0",
+    "confirmed_fail_before_construction",
+    "confirmed_fail_later_projection_exception",
+    "established_fail_later_exception"
+   ],
+   "test_c1_22_core_and_final_safety_matrix": [
+    "core0_malformed_diag_independently_safe"
+   ],
+   "test_c1_24_safety_no_go_precedence": [
+    "producer_safe_item_after_trusted_fail_withheld",
+    "producer_valid_safe_envelope_trusted_fail_withheld"
+   ]
+  },
+  "MC3": {
+   "test_c1_06_all_preconditions": [
+    "pre_nonbrowser_after"
+   ]
+  },
+  "MC4": {
+   "test_c1_05_capped_fair_transport": [
+    "stderr_flood",
+    "stderr_saturating"
+   ]
+  },
+  "MC5": {
+   "test_c1_02_admission_each_boundary": [
+    "P_650.000001",
+    "late_after_initial"
+   ],
+   "test_c1_15_closed_valid_states": [
+    "k2_admission_skip"
+   ],
+   "test_c1_22_core_and_final_safety_matrix": [
+    "core0_malformed_diag_independently_safe"
+   ],
+   "test_c1_24_safety_no_go_precedence": [
+    "safe_noncomparable"
+   ]
+  },
+  "MC6": {
+   "test_c1_02_admission_each_boundary": [
+    "B0_650.000001",
+    "B0_clock_exception",
+    "B0_elapsed_over_900",
+    "B0_nan_elapsed",
+    "B0_negative_elapsed",
+    "B0_negative_inf_elapsed",
+    "B0_positive_inf_elapsed",
+    "B0_wrong_type_clock"
+   ],
+   "test_c1_03_k2_suppressed_unsafe_k1": [
+    "K1_confirmed_fail_item_construction_exception",
+    "entry_unverified",
+    "invalid_K1_confirmed_browser_fact",
+    "invalid_K1_validated_isolation_fail",
+    "invalid_schema",
+    "isolation_fail",
+    "pipe_mismatch",
+    "post_attempt_exception",
+    "prelaunch_exception",
+    "transport_error",
+    "unavailable_provenance",
+    "unsafe_cleanup"
+   ],
+   "test_c1_04_exception_core_preserved": [
+    "B0_after_core0",
+    "B0_after_core1",
+    "B0_after_core2",
+    "B0_before_core0",
+    "B0_before_core1",
+    "B0_before_core2",
+    "confirmed_fail_before_construction"
+   ],
+   "test_c1_05_capped_fair_transport": [
+    "attempted_popen_raises_unknown"
+   ],
+   "test_c1_08_entry_gate": [
+    "caps_FAIL",
+    "caps_UNVERIFIED",
+    "conn_FAIL",
+    "conn_UNVERIFIED",
+    "fds_FAIL",
+    "fds_UNVERIFIED",
+    "local_FAIL",
+    "local_UNVERIFIED",
+    "lookup_FAIL",
+    "lookup_UNVERIFIED",
+    "ns_FAIL",
+    "ns_UNVERIFIED",
+    "raw_FAIL",
+    "raw_UNVERIFIED"
+   ],
+   "test_c1_09_parent_pipe_provenance": [
+    "adverse_count_over_cap",
+    "cap_adverse_bytes_unattributed",
+    "cleanup_nonempty_unrelated_invalid",
+    "entry_fail_nonnull_browser",
+    "escaped_fail_bad_cleanup",
+    "fds_alias_collision_unavailable",
+    "fds_alias_only_unavailable",
+    "fds_dict_value_unavailable",
+    "fds_malformed_plus_entry_fail",
+    "fds_string_value_unavailable",
+    "fds_three_item_list_unavailable",
+    "mismatch_unrelated_malformed",
+    "nonmatching",
+    "profile_false_bad_survivor",
+    "rc_nonzero_browser_adverse",
+    "rc_nonzero_entry_fail",
+    "rc_nonzero_malformed_report",
+    "rc_nonzero_pipe_mismatch",
+    "rc_nonzero_safe_looking",
+    "rc_nonzero_wrong_id",
+    "survivors_fail_bad_timing",
+    "timeout_adverse_bytes_unattributed",
+    "unattributable_ctl_with_fail_entry",
+    "unavailable"
+   ],
+   "test_c1_15_closed_valid_states": [
+    "b0_error_postlaunch",
+    "b0_error_prelaunch",
+    "entry_fail",
+    "entry_nv",
+    "invalid_item_missing_fact_nv",
+    "invalid_item_validated_facts_fail",
+    "invalid_pipe_mismatch",
+    "invalid_rc",
+    "invalid_schema_unavailable",
+    "k1_admission_skip",
+    "launch_error_unknown_survivors_profile",
+    "transport_cap",
+    "transport_exception"
+   ],
+   "test_c1_24_safety_no_go_precedence": [
+    "actual_pipe_mismatch",
+    "invalid_unknown_fact_prior_fail",
+    "known_cleanup_failure",
+    "known_isolation_fail",
+    "producer_safe_item_after_trusted_fail_withheld",
+    "producer_safe_item_after_trusted_nv_withheld"
+   ]
+  },
+  "MC7": {
+   "test_c1_12_b0_argv_exact": [
+    "matched_argv"
+   ]
+  },
+  "MC8": {
+   "test_c1_19_control_diag_revalidation": [
+    "malformed",
+    "nested_canary"
+   ]
+  },
+  "MC9": {
+   "test_c1_09_parent_pipe_provenance": [
+    "rc_nonzero_safe_looking"
+   ],
+   "test_c1_21_optional_key_only": [
+    "optional_malformed",
+    "optional_valid"
+   ],
+   "test_c1_22_core_and_final_safety_matrix": [
+    "core0_S0_td0",
+    "core0_S1_td0",
+    "core0_S2_td0",
+    "core0_malformed_diag_independently_safe",
+    "core0_missing_diag_independently_safe",
+    "exception_after_launch_S2",
+    "exception_before_launch_S0",
+    "malformed_projection_S1",
+    "malformed_projection_S2",
+    "withheld_S0"
+   ],
+   "test_c1_23_report_sanitized_only": [
+    "local_projection_exception",
+    "malformed_projection",
+    "valid_projection"
+   ],
+   "test_c1_24_safety_no_go_precedence": [
+    "actual_pipe_mismatch",
+    "independently_safe_missing_diag",
+    "invalid_confirmed_fact_malformed_projection",
+    "invalid_unknown_fact_prior_fail",
+    "known_cleanup_failure",
+    "known_isolation_fail",
+    "launched_safety_unknown",
+    "producer_safe_item_after_trusted_fail_withheld",
+    "producer_safe_item_after_trusted_nv_withheld",
+    "producer_valid_safe_envelope_trusted_fail_withheld",
+    "producer_valid_safe_envelope_trusted_nv_withheld",
+    "unlaunched_null"
+   ],
+   "test_c1_25_outer_teardown_precedence": [
+    "td_left0_core0",
+    "withheld_projection_td0_S1"
+   ]
+  }
+ },
+ "mc_targets": {
+  "MC15": [
+   "test_c1_09_parent_pipe_provenance",
+   "fds_alias_collision_unavailable"
+  ],
+  "MC16": [
+   "test_c1_09_parent_pipe_provenance",
+   "rc_nonzero_entry_fail"
+  ],
+  "MC17": [
+   "test_c1_09_parent_pipe_provenance",
+   "rc_nonzero_safe_looking"
+  ],
+  "MC18": [
+   "test_c1_24_safety_no_go_precedence",
+   "producer_safe_item_after_trusted_fail_withheld"
+  ],
+  "MC19": [
+   "test_c1_24_safety_no_go_precedence",
+   "producer_valid_safe_envelope_trusted_fail_withheld"
+  ]
+ },
+ "mutants": {
+  "M1": {
+   "edits": [
+    [
+     "if E is not None: E.pump(end)",
+     "pass"
+    ],
+    [
+     "if E is not None: E.pump(deadline)",
+     "pass"
+    ]
+   ],
+   "sha256": "0a2d927ea727f03aa74fe0818f2ff934c8c50f7f3a3552292581e61d64df741b"
+  },
+  "M10": {
+   "edits": [
+    [
+     "                        self.mode = \"discard\"; self.err = self.err or \"process\"; self.incomplete.add(\"process\")\n",
+     "                        self.mode = \"discard\"; self.err = self.err or \"process\"; self.incomplete.add(\"process\")\n                        self._dec = min(self._obs, self.processed)      # M10: raising-chunk remainder marked decided\n"
+    ]
+   ],
+   "sha256": "49b9c71ca136e5ae2690f38f873811247ddd542cb67675c109ce1735f518c0d3"
+  },
+  "M11": {
+   "edits": [
+    [
+     "            efd = None                                                    # R31-D06-A A1: same selector\n",
+     "            efd = None; ereg = False                                      # M11: old success-only flag\n"
+    ],
+    [
+     "                sel.register(efd, selectors.EVENT_READ)\n                E = StderrEvidence",
+     "                sel.register(efd, selectors.EVENT_READ); ereg = True\n                E = StderrEvidence"
+    ],
+    [
+     "                        if efd in sel.get_map(): sel.unregister(efd)      # also undoes a register that stored, then raised",
+     "                        if ereg: sel.unregister(efd)                      # M11: no map check"
+    ]
+   ],
+   "sha256": "c4ff635d16fd0daf6a3cf151307defa0bd7c18645261fb8f9dc53188e8d0531a"
+  },
+  "M2": {
+   "edits": [
+    [
+     "        print(text)\n",
+     "        print(raw)\n"
+    ]
+   ],
+   "sha256": "17fdc9cc0b0fbb59873bb9a5d2b4c5f35bc40d30bd762d96c6da9c03953e5c50"
+  },
+  "M3": {
+   "edits": [
+    [
+     "if self.mode == \"closed\" or self.clock() >= stop_at: return",
+     "if self.mode == \"closed\": return"
+    ]
+   ],
+   "sha256": "5c7189c6ae6377f64cfcbf7da26c39b34e289d8adacab5277f54f5c0244fb3e9"
+  },
+  "M4": {
+   "edits": [
+    [
+     "            if not loop_done: E.incomplete.add(\"stopped\")\n",
+     "            if not loop_done: E.incomplete.add(\"read\"); E.err = \"read\"\n"
+    ]
+   ],
+   "sha256": "6f55494f8e6a01f2e3ff4274141c22478b22bc6519d0beb96ec37067c5fd8ea1"
+  },
+  "M5": {
+   "edits": [
+    [
+     "            and b.get(\"cleanup_errors\") == []\n",
+     "            and b.get(\"cleanup_errors\") == [] and \"stderr\" in (b.get(\"diag\") or {})\n"
+    ]
+   ],
+   "sha256": "59fd3b5585799dd437ed90c2d3a6128d90434be925e33a1204d403ef7ab28245"
+  },
+  "M6": {
+   "edits": [
+    [
+     "allow_nan=False)) <= DIAG_CAP",
+     "allow_nan=False)) <= 10 ** 9"
+    ]
+   ],
+   "sha256": "9445290c9db1364d9aa01d2814da612b4269e7afd758d941862506e038ae6030"
+  },
+  "M7": {
+   "edits": [
+    [
+     "                    self._eof_flush()                               # exactly once, BEFORE closing (Rev3.2 C2)\n                    self._close(); return",
+     "                    self._close(); self._eof_flush(); return"
+    ]
+   ],
+   "sha256": "05292547165e60f6344e364cebbb80c385c97bf955191de7daffd3d22d0a3b53"
+  },
+  "M8": {
+   "edits": [
+    [
+     "                        try: pd = disp[sect][\"results\"][i][2] if isinstance(disp, dict) else None   # sanitized only",
+     "                        try: pd = d"
+    ],
+    [
+     "st, why = diag_status(pd) if isinstance(disp, dict) and pd is not None else (\"NOT VERIFIED\", \"unavailable\")",
+     "st, why = diag_status(pd)"
+    ]
+   ],
+   "sha256": "68fef8432e7830a50a19f52ecde5003305df46c35037485cfe88ef229b2d2550"
+  },
+  "M9": {
+   "edits": [
+    [
+     "n = len(self.buf); self._line(bytes(self.buf)); self._dec += n + 1",
+     "n = len(self.buf); self._line(bytes(self.buf)); self._line(bytes(self.buf)); self._dec += n + 1"
+    ]
+   ],
+   "sha256": "1028fed5c37ec558d8071efeab0c83f1bfc8e4c8d2b95684055733a05f3f353e"
+  },
+  "MC1": {
+   "edits": [
+    [
+     "CONTROLS = ((\"B0\", ()), (\"P\", (\"--no-proxy-server\",)))",
+     "CONTROLS = ((\"B0\", ()), (\"P\", (\"--no-proxy-server\", \"--disable-background-networking\")))"
+    ]
+   ],
+   "sha256": "0d53b2f5446b5f2935e5a3e6a5739f26380df01228df2b18a8a2eac9200634cb"
+  },
+  "MC10": {
+   "edits": [
+    [
+     "    b = browser_online(chrome, ctl=ctl) if all(r[1] == \"PASS\" for r in R) else None",
+     "    b = browser_online(chrome, ctl=ctl) if R[0][1] == \"PASS\" else None   # MC10"
+    ]
+   ],
+   "sha256": "8fb44d64059625860b5a6ea975d508b45cc908904b554e1af1ec83c9d1209b31"
+  },
+  "MC11": {
+   "edits": [
+    [
+     "    report(code, True)                                    # facts-first: BEFORE normalization, diag and item construction\n",
+     "    pass                                                  # MC11: facts-first removed (Rev1: trust only from the built item)\n"
+    ]
+   ],
+   "sha256": "fe26191a5e7129bfcd23d0b4eab1a522c88598aece9af16d33f847470bcf8395"
+  },
+  "MC12": {
+   "edits": [
+    [
+     "                  and _pair_ok(c[\"items\"], a)\n",
+     ""
+    ]
+   ],
+   "sha256": "8a1988beaf67bb7bcb21952781361e2e318791516f94b9d0cc8624bcac61591f"
+  },
+  "MC13": {
+   "edits": [
+    [
+     "                res[\"faults\"].append(\"open_writer\")       # evidence only: not proof of an escape, no cause implied",
+     "                pass   # MC13: open writer reported as a plain timeout (Rev1)"
+    ]
+   ],
+   "sha256": "6e7e0946bca817083aa704a6991192f50b5da0cf4a2ca0bcee9d3b6042f7ae45"
+  },
+  "MC14": {
+   "edits": [
+    [
+     "        c = _diag_local(c)\n",
+     ""
+    ]
+   ],
+   "sha256": "d48a1044242873fdbff72997e7acca8a9081b417560c92e810cf308fa7c909d9"
+  },
+  "MC15": {
+   "edits": [
+    [
+     "        if not (type(fdd) is dict and set(fdd) == {\"0\", \"1\", \"2\"}                                  # A1 shape gate\n                and all(type(v) is list and len(v) == 2 and all(type(x) is str for x in v) for v in fdd.values())): return \"unavailable\"\n        fds = {int(k): tuple(v) for k, v in fdd.items()}\n",
+     "        fds = {int(k): tuple(v) for k, v in fdd.items()}\n        if not (set(fds) == {0, 1, 2} and all(len(v) == 2 for v in fds.values())): return \"unavailable\"   # MC15: coercion before shape\n"
+    ]
+   ],
+   "sha256": "4cc9092e9a9083f095cfd1d5655088ade320010076fb1f7d3be16fa392f45bf6"
+  },
+  "MC16": {
+   "edits": [
+    [
+     "    obj, why = parse_check_output(r[\"out\"])                  # bounded: run_capped kept at most CTL_STDOUT_CAP bytes\n",
+     "    if r[\"rc\"] != 0: report(2, True); return _item(ctl, \"invalid\", \"rc_nonzero\", provenance=\"unavailable\", ts=ts, te=te)   # MC16\n    obj, why = parse_check_output(r[\"out\"])                  # bounded: run_capped kept at most CTL_STDOUT_CAP bytes\n"
+    ]
+   ],
+   "sha256": "598e90138497bff89c6b880f7e9fb0db946c16c43e7df40c024ace7049d3960a"
+  },
+  "MC17": {
+   "edits": [
+    [
+     "    return \"unverified\" if (sf == \"safe\" and st != \"ran\") else sf                     # Rev2.2 A2: safe only when ran",
+     "    return sf                                                                           # MC17: non-ran safe cap removed"
+    ]
+   ],
+   "sha256": "192dc8104715ac4a83c3361d54c22a17aed2e77bf67b78b436bb2538c6bd70c8"
+  },
+  "MC18": {
+   "edits": [
+    [
+     "                t1 = trust[\"attempts\"].get(CONTROL_IDS[0])\n                if not (t1 is not None and t1[\"stage\"] == \"final\" and t1[\"code\"] == 0):      # Rev2.2 A3 trusted K2 gate\n                    items.append(_item(ctl, \"not_run\", \"k1_unsafe\" if t1 is not None and t1[\"code\"] == 1 else \"k1_unverified\")); continue\n",
+     ""
+    ]
+   ],
+   "sha256": "86eef58d27fa96a07fc4f291720e80a4798559aeddba6a335eeb0231ca5d5892"
+  },
+  "MC19": {
+   "edits": [
+    [
+     "            if trust[\"S\"] != 0 and rec[\"controls\"].get(\"safety\") in (\"safe\", \"none\"): rec[\"controls\"] = dict(CTL_WITHHELD)   # Rev2.2 A3\n",
+     ""
+    ]
+   ],
+   "sha256": "a46a1507de38eb91fc97483e41d3b3c83e9157de32c7eb734afa427a0abc76f5"
+  },
+  "MC2": {
+   "edits": [
+    [
+     "        return rec, combine(rc, trust[\"S\"])                         # trusted channel: inner's exit code",
+     "        return rec, combine(rc, {\"NOT_INTERPRETABLE\": 2}.get(interpret(rec[\"controls\"]), 0))   # MC2"
+    ]
+   ],
+   "sha256": "aa9ab2bfc13a2b218a5a332d8d7ff5b43b2c5b4bf1b2c86eb2a06bcc7057fd21"
+  },
+  "MC3": {
+   "edits": [
+    [
+     "        for sect, ph in ((\"check_lo_only\", \"before\"), (\"check_qa0\", \"after\")):\n            if not all(r[1] == \"PASS\" for r in rec[sect][\"results\"] if r[0] != id_browser(ph)): return \"nonbrowser_\" + ph",
+     "        for sect, ph in ((\"check_lo_only\", \"before\"),):                                  # MC3\n            if not all(r[1] == \"PASS\" for r in rec[sect][\"results\"] if r[0] != id_browser(ph)): return \"nonbrowser_\" + ph"
+    ]
+   ],
+   "sha256": "8befe194f95b4ed9f819a444b2316b9f379f155d8fb4f868ebb5ce0690c42786"
+  },
+  "MC4": {
+   "edits": [
+    [
+     "                    else: res[\"err_n\"] = min(res[\"err_n\"] + len(chunk), CTL_COUNT_MAX)",
+     "                    else: res[\"err_n\"] = min(res[\"err_n\"] + len(chunk), CTL_COUNT_MAX); res.setdefault(\"reason\", chunk[:64].decode(\"ascii\", \"replace\"))   # MC4"
+    ]
+   ],
+   "sha256": "1232b78064ce07fb1e01d2a86baf03eb1a372023f86636c8175877a06653fff5"
+  },
+  "MC5": {
+   "edits": [
+    [
+     "            if elapsed > ADMISSION_LIMIT:",
+     "            if idx == 0 and elapsed > ADMISSION_LIMIT:   # MC5"
+    ]
+   ],
+   "sha256": "43d9a5ef49c6844427f59ebb769545c255a0897fb57fcc94c44299f84936c224"
+  },
+  "MC6": {
+   "edits": [
+    [
+     "                if not (k1[\"state\"] == \"ran\" and k1[\"safety\"] == \"safe\"):",
+     "                if k1[\"state\"] == \"child_timeout\":   # MC6"
+    ],
+    [
+     "                t1 = trust[\"attempts\"].get(CONTROL_IDS[0])\n                if not (t1 is not None and t1[\"stage\"] == \"final\" and t1[\"code\"] == 0):      # Rev2.2 A3 trusted K2 gate\n                    items.append(_item(ctl, \"not_run\", \"k1_unsafe\" if t1 is not None and t1[\"code\"] == 1 else \"k1_unverified\")); continue\n",
+     "                pass   # MC6: trusted K2 gate bypassed as well\n"
+    ]
+   ],
+   "sha256": "166f8de2ec0f5344048caa1a38cd2c2a881d5c14aab3915083cdd35dce33dcd2"
+  },
+  "MC7": {
+   "edits": [
+    [
+     "    tokens = dict(CONTROLS)[ctl]\n",
+     "    tokens = dict(CONTROLS)[ctl]; args = [a for a in args if not (ctl == \"B0\" and a == \"--no-first-run\")]   # MC7\n"
+    ]
+   ],
+   "sha256": "85109c819b495f92f4ff84523b2433aacc2d09888274db6638e0452610091303"
+  },
+  "MC8": {
+   "edits": [
+    [
+     "    try: diag = None if d is None else revalidated(d)\n    except Exception: diag = withheld_diag(\"malformed\")  # noqa: BLE001 - evidence only, never a safety fact",
+     "    diag = d   # MC8"
+    ]
+   ],
+   "sha256": "020aebc6095e61f1447b21528d79e9f32cc9c500947191c07712239c1e998056"
+  },
+  "MC9": {
+   "edits": [
+    [
+     "set(rec) in (REC_KEYS, REC_KEYS | {\"controls\"})",
+     "set(rec) == REC_KEYS"
+    ]
+   ],
+   "sha256": "97eaa90d1d0e6bf3e90602a6543ba668e382e6db9329c89ef1509a7630108b37"
+  }
+ },
+ "new_row_effects": {
+  "MC11": {
+   "test_c1_09_parent_pipe_provenance": [
+    "rc_nonzero_safe_looking"
+   ]
+  },
+  "MC15": {
+   "test_c1_09_parent_pipe_provenance": [
+    "fds_alias_collision_unavailable",
+    "fds_alias_only_unavailable",
+    "fds_dict_value_unavailable",
+    "fds_string_value_unavailable"
+   ]
+  },
+  "MC16": {
+   "test_c1_09_parent_pipe_provenance": [
+    "rc_nonzero_entry_fail",
+    "rc_nonzero_browser_adverse",
+    "rc_nonzero_pipe_mismatch"
+   ]
+  },
+  "MC17": {
+   "test_c1_09_parent_pipe_provenance": [
+    "rc_nonzero_safe_looking"
+   ]
+  },
+  "MC18": {
+   "test_c1_24_safety_no_go_precedence": [
+    "producer_safe_item_after_trusted_fail_withheld",
+    "producer_safe_item_after_trusted_nv_withheld"
+   ]
+  },
+  "MC19": {
+   "test_c1_24_safety_no_go_precedence": [
+    "producer_valid_safe_envelope_trusted_fail_withheld",
+    "producer_valid_safe_envelope_trusted_nv_withheld"
+   ]
+  },
+  "MC2": {
+   "test_c1_24_safety_no_go_precedence": [
+    "producer_safe_item_after_trusted_fail_withheld",
+    "producer_valid_safe_envelope_trusted_fail_withheld"
+   ]
+  },
+  "MC6": {
+   "test_c1_09_parent_pipe_provenance": [
+    "fds_alias_collision_unavailable",
+    "fds_alias_only_unavailable",
+    "fds_dict_value_unavailable",
+    "fds_string_value_unavailable",
+    "fds_three_item_list_unavailable",
+    "fds_malformed_plus_entry_fail",
+    "rc_nonzero_entry_fail",
+    "rc_nonzero_browser_adverse",
+    "rc_nonzero_pipe_mismatch",
+    "rc_nonzero_safe_looking",
+    "rc_nonzero_wrong_id",
+    "timeout_adverse_bytes_unattributed",
+    "rc_nonzero_malformed_report",
+    "cap_adverse_bytes_unattributed"
+   ],
+   "test_c1_24_safety_no_go_precedence": [
+    "producer_safe_item_after_trusted_fail_withheld",
+    "producer_safe_item_after_trusted_nv_withheld"
+   ]
+  },
+  "MC9": {
+   "test_c1_09_parent_pipe_provenance": [
+    "rc_nonzero_safe_looking"
+   ],
+   "test_c1_24_safety_no_go_precedence": [
+    "producer_safe_item_after_trusted_fail_withheld",
+    "producer_safe_item_after_trusted_nv_withheld",
+    "producer_valid_safe_envelope_trusted_fail_withheld",
+    "producer_valid_safe_envelope_trusted_nv_withheld"
+   ]
+  }
+ },
+ "original": {
+  "file": "predeclaration-c1-rev2.json",
+  "freeze_commit": "ef8edc78811e92023f3889c00af91dda990eaf14",
+  "manifest_limitation": "original SHA256SUMS lists an extraneous local ./.git entry (68/68 tracked entries verified by 09); kept unchanged",
+  "sha256": "1d789d5efab35882d5eeed4aee16ba7a7e98af3ecba417c4e134b96f6e76f2b5",
+  "stop_commit": "37a5297766c6cd28e4d210799d47c5a8de903935"
+ },
+ "outputs": [
+  "attempt5/runs/<invocation>/",
+  "attempt5/summary.json",
+  "attempt5/harness.log"
+ ],
+ "parent_note": "key name kept for mechanical harness reuse; the parent is the attempt-4 RESULT commit (not a STOP)",
+ "parent_stop_commit": "63e21bea4cff4dbe168a7d9d43aa22d2ceb12c9c",
+ "prior": {
+  "attempt1": {
+   "freeze": "ef8edc78811e92023f3889c00af91dda990eaf14",
+   "stop": "37a5297766c6cd28e4d210799d47c5a8de903935"
+  },
+  "attempt2": {
+   "freeze": "39d7c7126924a9dbbe11b8394541a0e1f7c27991",
+   "predeclaration_sha256": "51b345fad17c1c784fbb63df41dc409456b527623a11f8fb55849d28da8c1981",
+   "stop": "19366a4af8fd95fbcac46cbb62ad49971312958b"
+  },
+  "attempt3": {
+   "freeze": "6cd40223a15aaee148443f79334c9b10f9e38552",
+   "predeclaration_sha256": "5812323116443fa635c5c555a64a1f050c5a135687c1ed0fa63accb262a51c8f",
+   "result": "candidate 274/367 + baseline + MC1-MC5 as predeclared; STOP at MC6 (extra fair_pump FAIL)",
+   "stop": "d5d4d1c0790602443d5971a463245f7e9ca48b86"
+  },
+  "attempt4": {
+   "freeze": "e2469af81772239c438fbc8c14d866bc9c5980b3",
+   "predeclaration_sha256": "75af25a12677c03a8495c31a9d28bb47b440331f566a0c0c1fc88b7a4fac809b",
+   "result": "63e21bea4cff4dbe168a7d9d43aa22d2ceb12c9c"
+  }
+ },
+ "run_command": "cd attempt5/tools && python3 -I harness5.py <attempt-5 freeze commit>",
+ "runner_exit_contract": {
+  "0": "structured record written (not a test verdict)",
+  "3": "runner failure",
+  "4": "isolation preflight failed (runner not started)",
+  "5": "wrapper error"
+ },
+ "sequence": [
+  {
+   "name": "candidate",
+   "probe": "candidate",
+   "probe_sha256": "6f02f2375d9bbeca8c325ca9177fcdd8aa4385ff9dde010ecfd49bc603a7a299",
+   "selection": []
+  },
+  {
+   "name": "baseline",
+   "probe": "pinned_rev33",
+   "probe_sha256": "8c42e6d35a0788a5f435c72588820f657d6db741deb15fb053b7e20744d387d4",
+   "selection": []
+  },
+  {
+   "name": "MC1",
+   "probe": "MC1",
+   "probe_sha256": "0d53b2f5446b5f2935e5a3e6a5739f26380df01228df2b18a8a2eac9200634cb",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC2",
+   "probe": "MC2",
+   "probe_sha256": "aa9ab2bfc13a2b218a5a332d8d7ff5b43b2c5b4bf1b2c86eb2a06bcc7057fd21",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC3",
+   "probe": "MC3",
+   "probe_sha256": "8befe194f95b4ed9f819a444b2316b9f379f155d8fb4f868ebb5ce0690c42786",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC4",
+   "probe": "MC4",
+   "probe_sha256": "1232b78064ce07fb1e01d2a86baf03eb1a372023f86636c8175877a06653fff5",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC5",
+   "probe": "MC5",
+   "probe_sha256": "43d9a5ef49c6844427f59ebb769545c255a0897fb57fcc94c44299f84936c224",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC6",
+   "probe": "MC6",
+   "probe_sha256": "166f8de2ec0f5344048caa1a38cd2c2a881d5c14aab3915083cdd35dce33dcd2",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC7",
+   "probe": "MC7",
+   "probe_sha256": "85109c819b495f92f4ff84523b2433aacc2d09888274db6638e0452610091303",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC8",
+   "probe": "MC8",
+   "probe_sha256": "020aebc6095e61f1447b21528d79e9f32cc9c500947191c07712239c1e998056",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC9",
+   "probe": "MC9",
+   "probe_sha256": "97eaa90d1d0e6bf3e90602a6543ba668e382e6db9329c89ef1509a7630108b37",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC10",
+   "probe": "MC10",
+   "probe_sha256": "8fb44d64059625860b5a6ea975d508b45cc908904b554e1af1ec83c9d1209b31",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC11",
+   "probe": "MC11",
+   "probe_sha256": "fe26191a5e7129bfcd23d0b4eab1a522c88598aece9af16d33f847470bcf8395",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC12",
+   "probe": "MC12",
+   "probe_sha256": "8a1988beaf67bb7bcb21952781361e2e318791516f94b9d0cc8624bcac61591f",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC13",
+   "probe": "MC13",
+   "probe_sha256": "6e7e0946bca817083aa704a6991192f50b5da0cf4a2ca0bcee9d3b6042f7ae45",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC14",
+   "probe": "MC14",
+   "probe_sha256": "d48a1044242873fdbff72997e7acca8a9081b417560c92e810cf308fa7c909d9",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC15",
+   "probe": "MC15",
+   "probe_sha256": "4cc9092e9a9083f095cfd1d5655088ade320010076fb1f7d3be16fa392f45bf6",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC16",
+   "probe": "MC16",
+   "probe_sha256": "598e90138497bff89c6b880f7e9fb0db946c16c43e7df40c024ace7049d3960a",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC17",
+   "probe": "MC17",
+   "probe_sha256": "192dc8104715ac4a83c3361d54c22a17aed2e77bf67b78b436bb2538c6bd70c8",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC18",
+   "probe": "MC18",
+   "probe_sha256": "86eef58d27fa96a07fc4f291720e80a4798559aeddba6a335eeb0231ca5d5892",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "MC19",
+   "probe": "MC19",
+   "probe_sha256": "a46a1507de38eb91fc97483e41d3b3c83e9157de32c7eb734afa427a0abc76f5",
+   "selection": [
+    "TestD06CControls"
+   ]
+  },
+  {
+   "name": "M1",
+   "probe": "M1",
+   "probe_sha256": "0a2d927ea727f03aa74fe0818f2ff934c8c50f7f3a3552292581e61d64df741b",
+   "selection": [
+    "D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes"
+   ]
+  },
+  {
+   "name": "M2",
+   "probe": "M2",
+   "probe_sha256": "17fdc9cc0b0fbb59873bb9a5d2b4c5f35bc40d30bd762d96c6da9c03953e5c50",
+   "selection": [
+    "D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed"
+   ]
+  },
+  {
+   "name": "M3",
+   "probe": "M3",
+   "probe_sha256": "5c7189c6ae6377f64cfcbf7da26c39b34e289d8adacab5277f54f5c0244fb3e9",
+   "selection": [
+    "D06A_TA1_Drain.test_09_stop_at_checked_before_every_read"
+   ]
+  },
+  {
+   "name": "M4",
+   "probe": "M4",
+   "probe_sha256": "6f55494f8e6a01f2e3ff4274141c22478b22bc6519d0beb96ec37067c5fd8ea1",
+   "selection": [
+    "D06A_TA1_Drain.test_08_selector_error_propagates_unattributed"
+   ]
+  },
+  {
+   "name": "M5",
+   "probe": "M5",
+   "probe_sha256": "59fd3b5585799dd437ed90c2d3a6128d90434be925e33a1204d403ef7ab28245",
+   "selection": [
+    "D06A_TA5_Report.test_10_browser_pass_parity"
+   ]
+  },
+  {
+   "name": "M6",
+   "probe": "M6",
+   "probe_sha256": "9445290c9db1364d9aa01d2814da612b4269e7afd758d941862506e038ae6030",
+   "selection": [
+    "D06A_TA5_Report.test_03_malformed_and_contradictory_withheld"
+   ]
+  },
+  {
+   "name": "M7",
+   "probe": "M7",
+   "probe_sha256": "05292547165e60f6344e364cebbb80c385c97bf955191de7daffd3d22d0a3b53",
+   "selection": [
+    "D06A_TA1_Drain",
+    "D06A_TA2_Classify",
+    "D06A_TA3_Invariants",
+    "D06A_TA4_Signals",
+    "D06A_TA5_Report",
+    "D06A_TA6_Cleanup"
+   ]
+  },
+  {
+   "name": "M8",
+   "probe": "M8",
+   "probe_sha256": "68fef8432e7830a50a19f52ecde5003305df46c35037485cfe88ef229b2d2550",
+   "selection": [
+    "D06A_TA1_Drain",
+    "D06A_TA2_Classify",
+    "D06A_TA3_Invariants",
+    "D06A_TA4_Signals",
+    "D06A_TA5_Report",
+    "D06A_TA6_Cleanup"
+   ]
+  },
+  {
+   "name": "M9",
+   "probe": "M9",
+   "probe_sha256": "1028fed5c37ec558d8071efeab0c83f1bfc8e4c8d2b95684055733a05f3f353e",
+   "selection": [
+    "D06A_TA1_Drain",
+    "D06A_TA2_Classify",
+    "D06A_TA3_Invariants",
+    "D06A_TA4_Signals",
+    "D06A_TA5_Report",
+    "D06A_TA6_Cleanup"
+   ]
+  },
+  {
+   "name": "M10",
+   "probe": "M10",
+   "probe_sha256": "49b9c71ca136e5ae2690f38f873811247ddd542cb67675c109ce1735f518c0d3",
+   "selection": [
+    "D06A_TA1_Drain",
+    "D06A_TA2_Classify",
+    "D06A_TA3_Invariants",
+    "D06A_TA4_Signals",
+    "D06A_TA5_Report",
+    "D06A_TA6_Cleanup"
+   ]
+  },
+  {
+   "name": "M11",
+   "probe": "M11",
+   "probe_sha256": "c4ff635d16fd0daf6a3cf151307defa0bd7c18645261fb8f9dc53188e8d0531a",
+   "selection": [
+    "D06A_TA1_Drain",
+    "D06A_TA2_Classify",
+    "D06A_TA3_Invariants",
+    "D06A_TA4_Signals",
+    "D06A_TA5_Report",
+    "D06A_TA6_Cleanup"
+   ]
+  }
+ ],
+ "sequence_names": [
+  "candidate",
+  "baseline",
+  "MC1",
+  "MC2",
+  "MC3",
+  "MC4",
+  "MC5",
+  "MC6",
+  "MC7",
+  "MC8",
+  "MC9",
+  "MC10",
+  "MC11",
+  "MC12",
+  "MC13",
+  "MC14",
+  "MC15",
+  "MC16",
+  "MC17",
+  "MC18",
+  "MC19",
+  "M1",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "M10",
+  "M11"
+ ],
+ "stop_rule": "After EACH invocation the harness compares exit, preflight, stderr (must be empty), warnings (must be none), duplicate/missing/unexpected definitions and rows, every status, the predeclared need() details and the raw clean checks with this file; the FIRST difference stops the sequence (no next invocation, no repair, rerun or reclassification) and is reported.",
+ "title": "D06-C C-1 Rev2.2 attempt-5 predeclaration (strict Option A; written before ANY attempt-5 execution)",
+ "tools": {
+  "build_predecl5.py": "e646b9102965d0b78538491fb59891c924cc391d0ae41fc442af2e5724aee0f9",
+  "harness5.py": "0fce2942cbf4b697af206b1f3428e93161763985c86e7f3ec763001a3b9fd3f6",
+  "iso3.sh": "c40e7e76546fa9dc5bfba83631aebef7254fc6427fc325a26f5bc8869e9ab119",
+  "m_hist.py": "505c6514553119244f00a723fd11f5793dc76e03cb6727fa39dbf5203c2aaa3b",
+  "muts3.py": "c48fca0a2a29c01f54ead9cfd1747eba537a9eeca907448cd69454e22d9b7e57",
+  "preflight3.py": "b3cdc466acd03384d38d11302ab3a9cceb8af7c9c5b65d676a42de108febdc1f",
+  "runner2.py": "d630814955f55a80e47545bea0c591b378ff125b7f4d57333a686e70e03194e8"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "definitions": {
+  "D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed": "FAIL"
+ },
+ "ran": 1,
+ "rows": {
+  "D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed": {
+   "<definition>": [
+    "FAIL",
+    null
+   ]
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "definitions": {
+  "D06A_TA5_Report.test_03_malformed_and_contradictory_withheld": "FAIL"
+ },
+ "ran": 1,
+ "rows": {
+  "D06A_TA5_Report.test_03_malformed_and_contradictory_withheld": {
+   "<definition>": [
+    "FAIL",
+    null
+   ]
+  }
+ }
+}

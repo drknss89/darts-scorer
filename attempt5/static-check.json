@@ -1,0 +1,179 @@
+{
+ "acceptance_and_transport_unchanged": true,
+ "anchor_counts": {
+  "M1": [
+   1,
+   1
+  ],
+  "M10": [
+   1
+  ],
+  "M11": [
+   1,
+   1,
+   1
+  ],
+  "M2": [
+   1
+  ],
+  "M3": [
+   1
+  ],
+  "M4": [
+   1
+  ],
+  "M5": [
+   1
+  ],
+  "M6": [
+   1
+  ],
+  "M7": [
+   1
+  ],
+  "M8": [
+   1,
+   1
+  ],
+  "M9": [
+   1
+  ],
+  "MC1": [
+   1
+  ],
+  "MC10": [
+   1
+  ],
+  "MC11": [
+   1
+  ],
+  "MC12": [
+   1
+  ],
+  "MC13": [
+   1
+  ],
+  "MC14": [
+   1
+  ],
+  "MC15": [
+   1
+  ],
+  "MC16": [
+   1
+  ],
+  "MC17": [
+   1
+  ],
+  "MC18": [
+   1
+  ],
+  "MC19": [
+   1
+  ],
+  "MC2": [
+   1
+  ],
+  "MC3": [
+   1
+  ],
+  "MC4": [
+   1
+  ],
+  "MC5": [
+   1
+  ],
+  "MC6": [
+   1,
+   1
+  ],
+  "MC7": [
+   1
+  ],
+  "MC8": [
+   1
+  ],
+  "MC9": [
+   1
+  ]
+ },
+ "mc17_companion_messages": 7,
+ "new": "3619f19d1cea107d7562ef092e190f2d02153118",
+ "new_rows": {
+  "test_c1_09": [
+   "fds_alias_collision_unavailable",
+   "fds_alias_only_unavailable",
+   "fds_dict_value_unavailable",
+   "fds_string_value_unavailable",
+   "fds_three_item_list_unavailable",
+   "fds_malformed_plus_entry_fail",
+   "rc_nonzero_entry_fail",
+   "rc_nonzero_browser_adverse",
+   "rc_nonzero_pipe_mismatch",
+   "rc_nonzero_safe_looking",
+   "rc_nonzero_wrong_id",
+   "timeout_adverse_bytes_unattributed",
+   "rc_nonzero_malformed_report",
+   "cap_adverse_bytes_unattributed"
+  ],
+  "test_c1_24": [
+   "producer_safe_item_after_trusted_fail_withheld",
+   "producer_safe_item_after_trusted_nv_withheld",
+   "producer_valid_safe_envelope_trusted_fail_withheld",
+   "producer_valid_safe_envelope_trusted_nv_withheld"
+  ]
+ },
+ "old": "a05d5df3f8686df586ab198e3dbb08d961c636c4",
+ "paths": [
+  ".github/workflows/qa-r31-probe.yml",
+  "acceptance/r31_probe.py",
+  "acceptance/test_r31.py"
+ ],
+ "pins": "match new blobs",
+ "probe_changed_functions": [
+  "_provenance",
+  "inner",
+  "item_safety",
+  "run_control",
+  "run_controls"
+ ],
+ "probe_diff": [
+  "-    try:",
+  "+    \"\"\"Rev2.2 A1: the child's raw fd report must be exactly {\"0\",\"1\",\"2\"} -> [str, str] BEFORE any conversion; anything",
+  "+    else is unavailable (never ok, never a false mismatch). A valid report whose pipes differ from the parent's: mismatch.\"\"\"",
+  "+    try:",
+  "+        if not (type(fdd) is dict and set(fdd) == {\"0\", \"1\", \"2\"}                                  # A1 shape gate",
+  "+                and all(type(v) is list and len(v) == 2 and all(type(x) is str for x in v) for v in fdd.values())): return \"unavailable\"",
+  "-        if not (set(fds) == {0, 1, 2} and all(len(v) == 2 for v in fds.values())): return \"unavailable\"",
+  "-    return facts_safety(it.get(\"facts\"), it.get(\"provenance\"))",
+  "+    sf = facts_safety(it.get(\"facts\"), it.get(\"provenance\"))",
+  "+    return \"unverified\" if (sf == \"safe\" and st != \"ran\") else sf                     # Rev2.2 A2: safe only when ran",
+  "-    if r[\"rc\"] != 0: report(2, True); return _item(ctl, \"invalid\", \"rc_nonzero\", provenance=\"unavailable\", ts=ts, te=te)",
+  "-    obj, why = parse_check_output(r[\"out\"])",
+  "+    obj, why = parse_check_output(r[\"out\"])                  # bounded: run_capped kept at most CTL_STDOUT_CAP bytes",
+  "+    if r[\"rc\"] != 0:                                         # Rev2.2 A2: validated adverse facts survive a nonzero exit",
+  "+        if code != 1: report(2, True); return _item(ctl, \"invalid\", \"rc_nonzero\", provenance=\"unavailable\", ts=ts, te=te)",
+  "+        report(1, True); return _item(ctl, \"invalid\", \"rc_nonzero\", provenance=prov, ts=ts, te=te, facts=facts)",
+  "+                t1 = trust[\"attempts\"].get(CONTROL_IDS[0])",
+  "+                if not (t1 is not None and t1[\"stage\"] == \"final\" and t1[\"code\"] == 0):      # Rev2.2 A3 trusted K2 gate",
+  "+                    items.append(_item(ctl, \"not_run\", \"k1_unsafe\" if t1 is not None and t1[\"code\"] == 1 else \"k1_unverified\")); continue",
+  "+            if trust[\"S\"] != 0 and rec[\"controls\"].get(\"safety\") in (\"safe\", \"none\"): rec[\"controls\"] = dict(CTL_WITHHELD)   # Rev2.2 A3"
+ ],
+ "r4_assertion_statements_identical": 16,
+ "r4_cleanup": "both os.pipe() calls inside the single try; finally restores os.read if patched and closes every allocated fd once (wrappers idempotent)",
+ "r4_trace_statements_identical": [
+  "ERR",
+  "OUT",
+  "ScriptSel",
+  "r",
+  "rd",
+  "streams",
+  "trace"
+ ],
+ "test_changed_methods": [
+  "TestD06CControls.test_c1_05_capped_fair_transport",
+  "TestD06CControls.test_c1_09_parent_pipe_provenance",
+  "TestD06CControls.test_c1_24_safety_no_go_precedence"
+ ],
+ "tree": "04cb635960a2da0c2c68c5e917df8863ebde36db"
+}
