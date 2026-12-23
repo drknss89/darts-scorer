@@ -1,0 +1,118 @@
+{
+ "counts": {
+  "ERROR": 0,
+  "FAIL": 2,
+  "PASS": 55,
+  "SKIP": 0
+ },
+ "definitions": {
+  "D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes": "PASS",
+  "D06A_TA1_Drain.test_02_flood_without_stdout_is_timeout": "PASS",
+  "D06A_TA1_Drain.test_03_stderr_held_open_after_main_exit_fake_clock": "PASS",
+  "D06A_TA1_Drain.test_03b_stderr_held_open_real_subprocess_supplemental": "PASS",
+  "D06A_TA1_Drain.test_04_stderr_eof_before_stdout": "PASS",
+  "D06A_TA1_Drain.test_05_stdout_eof_before_stderr": "PASS",
+  "D06A_TA1_Drain.test_06_stderr_read_error_is_attributed_and_isolated": "PASS",
+  "D06A_TA1_Drain.test_07_processing_error_switches_to_discard_and_keeps_draining": "PASS",
+  "D06A_TA1_Drain.test_08_selector_error_propagates_unattributed": "PASS",
+  "D06A_TA1_Drain.test_09_stop_at_checked_before_every_read": "PASS",
+  "D06A_TA1_Drain.test_10_generated_schedules_stress_and_reference": "PASS",
+  "D06A_TA1_Drain.test_11_near_deadline_cases_predeclared": "PASS",
+  "D06A_TA1_Drain.test_12_remaining_wait_recomputed_after_pump": "PASS",
+  "D06A_TA2_Classify.test_01_each_template_first_match": "PASS",
+  "D06A_TA2_Classify.test_02_unknown_line_counts_only": "PASS",
+  "D06A_TA2_Classify.test_03_secret_shaped_content_never_published": "PASS",
+  "D06A_TA2_Classify.test_04_diag_json_contains_only_fixed_tokens": "PASS",
+  "D06A_TA2_Classify.test_05_fragmented_line_across_reads": "PASS",
+  "D06A_TA2_Classify.test_06_long_line_counted_not_classified": "PASS",
+  "D06A_TA2_Classify.test_07_true_eof_unterminated_final_line": "PASS",
+  "D06A_TA2_Classify.test_08_invalid_utf8_and_nuls": "PASS",
+  "D06A_TA2_Classify.test_09_processing_cap_accounting": "PASS",
+  "D06A_TA2_Classify.test_10_level_parsing": "PASS",
+  "D06A_TA2_Classify.test_11_counter_saturation": "PASS",
+  "D06A_TA2_Classify.test_12_measured_operation_counts": "PASS",
+  "D06A_TA2_Classify.test_13_eof_overlong_discard_and_combined_reasons": "PASS",
+  "D06A_TA3_Invariants.test_01_no_proc_access_from_d06a_code": "PASS",
+  "D06A_TA3_Invariants.test_02_schema_rejects_snapshot_keys": "PASS",
+  "D06A_TA4_Signals.test_01_main_exits_before_deadline": "PASS",
+  "D06A_TA4_Signals.test_02_term_handled": "PASS",
+  "D06A_TA4_Signals.test_03_term_ignored_then_kill": "PASS",
+  "D06A_TA4_Signals.test_04_esrch_recorded": "PASS",
+  "D06A_TA4_Signals.test_05_no_extra_poll_call_site": "PASS",
+  "D06A_TA5_Report.test_01_no_diag_emitted_equals_raw": "PASS",
+  "D06A_TA5_Report.test_02_valid_diag_is_rebuilt_and_revalidated": "PASS",
+  "D06A_TA5_Report.test_03_malformed_and_contradictory_withheld": "PASS",
+  "D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed": "PASS",
+  "D06A_TA5_Report.test_05_unexpected_location_in_display_fields": "PASS",
+  "D06A_TA5_Report.test_06_sanitizer_exception_prints_no_record": "PASS",
+  "D06A_TA5_Report.test_07_core_malformed_still_fails_closed": "PASS",
+  "D06A_TA5_Report.test_08_unparseable_variants_withhold_all_output": "PASS",
+  "D06A_TA5_Report.test_09_multi_reason_emitted_canonical_and_revalidated": "FAIL",
+  "D06A_TA5_Report.test_10_browser_pass_parity": "PASS",
+  "D06A_TA5_Report.test_11_cross_verdict_core_neutrality": "PASS",
+  "D06A_TA5_Report.test_12_emitted_hash_matches_printed_text": "PASS",
+  "D06A_TA5_Report.test_13_total_output_bound": "PASS",
+  "D06A_TA5_Report.test_14_sanitizer_failure_no_emitted_hash": "PASS",
+  "D06A_TA5_Report.test_15_unparseable_has_no_record_hash_lines": "PASS",
+  "D06A_TA5_Report.test_16_print_arguments_are_safe": "PASS",
+  "D06A_TA5_Report.test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown": "FAIL",
+  "D06A_TA5_Report.test_18_nested_pid_ns_and_display_canaries": "PASS",
+  "D06A_TA6_Cleanup.test_01_stderr_finalize_failure": "PASS",
+  "D06A_TA6_Cleanup.test_02_stderr_pipe_close_failure": "PASS",
+  "D06A_TA6_Cleanup.test_03_diag_build_failure": "PASS",
+  "D06A_TA6_Cleanup.test_04_signal_record_failure_is_explicit": "PASS",
+  "D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained": "PASS",
+  "D06A_TA6_Cleanup.test_06_diag_build_inside_cleanup_measurement": "PASS"
+ },
+ "duplicate_rows": [],
+ "ran": 57,
+ "rows": {
+  "D06A_TA5_Report.test_09_multi_reason_emitted_canonical_and_revalidated": {
+   "<definition>": [
+    "FAIL",
+    "AssertionError: 'R31 DIAG NOT VERIFIED before (malformed)' not found in 'R31-RECORD-SHA256 90ce855f6b484a01376133847ef1ac5e16c4d9d86242039ef7e236e56bcff5af\\nR31-EMITTED-RECORD-SHA256 144c86464953abade889f336674e18bf97ef05e5d8ae9a9f9fc84b7fb7cfdd90\\n----- BEGIN R31 RECORD (record-only discovery; not "
+   ]
+  },
+  "D06A_TA5_Report.test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown": {
+   "<definition>": [
+    "FAIL",
+    "AssertionError: 'R31 DIAG NOT VERIFIED before (unavailable)' not found in 'R31-RECORD-SHA256 5834fceea5a0f5523de3d61f0507a1f140e31dac8ce00b0ce0e25bf93878f5b3\\nR31 EMITTED RECORD: none\\nR31 UNVERIFIED record withheld (sanitizer error)\\nR31 kernel/dummy: withheld\\nR31 PASS I0 initial links exactly lo,"
+   ]
+  },
+  "D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained": {
+   "(mode='constructor')": [
+    "PASS",
+    null
+   ],
+   "(mode='fileno')": [
+    "PASS",
+    null
+   ],
+   "(mode='get_map_fails')": [
+    "PASS",
+    null
+   ],
+   "(mode='register')": [
+    "PASS",
+    null
+   ],
+   "(mode='register_after_store')": [
+    "PASS",
+    null
+   ],
+   "(mode='set_blocking')": [
+    "PASS",
+    null
+   ],
+   "(mode='stderr_close_fails')": [
+    "PASS",
+    null
+   ],
+   "(mode='unregister_fails')": [
+    "PASS",
+    null
+   ]
+  }
+ },
+ "warnings": []
+}

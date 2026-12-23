@@ -1,0 +1,1636 @@
+{
+ "counts": {
+  "ERROR": 0,
+  "FAIL": 1,
+  "PASS": 26,
+  "SKIP": 0
+ },
+ "definitions": {
+  "TestD06CControls.test_c1_01_admission_constants": "PASS",
+  "TestD06CControls.test_c1_02_admission_each_boundary": "PASS",
+  "TestD06CControls.test_c1_03_k2_suppressed_unsafe_k1": "PASS",
+  "TestD06CControls.test_c1_04_exception_core_preserved": "PASS",
+  "TestD06CControls.test_c1_05_capped_fair_transport": "PASS",
+  "TestD06CControls.test_c1_06_all_preconditions": "PASS",
+  "TestD06CControls.test_c1_07_safe_timeout_eligible": "PASS",
+  "TestD06CControls.test_c1_08_entry_gate": "PASS",
+  "TestD06CControls.test_c1_09_parent_pipe_provenance": "PASS",
+  "TestD06CControls.test_c1_10_control_id_closed": "PASS",
+  "TestD06CControls.test_c1_11_entry_golden_equivalence": "PASS",
+  "TestD06CControls.test_c1_12_b0_argv_exact": "PASS",
+  "TestD06CControls.test_c1_13_p_one_proxy_token": "PASS",
+  "TestD06CControls.test_c1_14_env_acceptance_unchanged": "PASS",
+  "TestD06CControls.test_c1_15_closed_valid_states": "PASS",
+  "TestD06CControls.test_c1_16_malformed_withheld": "PASS",
+  "TestD06CControls.test_c1_17_absent_controls_hash": "PASS",
+  "TestD06CControls.test_c1_18_nested_canaries": "PASS",
+  "TestD06CControls.test_c1_19_control_diag_revalidation": "FAIL",
+  "TestD06CControls.test_c1_20_exact_caps": "PASS",
+  "TestD06CControls.test_c1_21_optional_key_only": "PASS",
+  "TestD06CControls.test_c1_22_core_and_final_safety_matrix": "PASS",
+  "TestD06CControls.test_c1_23_report_sanitized_only": "PASS",
+  "TestD06CControls.test_c1_24_safety_no_go_precedence": "PASS",
+  "TestD06CControls.test_c1_25_outer_teardown_precedence": "PASS",
+  "TestD06CControls.test_c1_26_interpret_exhaustive": "PASS",
+  "TestD06CControls.test_c1_27_s17_observed_prefix": "PASS"
+ },
+ "duplicate_rows": [],
+ "ran": 27,
+ "rows": {
+  "TestD06CControls.test_c1_01_admission_constants": {
+   "constants": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_02_admission_each_boundary": {
+   "B0_649.999": [
+    "PASS",
+    null
+   ],
+   "B0_650.0": [
+    "PASS",
+    null
+   ],
+   "B0_650.000001": [
+    "PASS",
+    null
+   ],
+   "B0_clock_exception": [
+    "PASS",
+    null
+   ],
+   "B0_elapsed_over_900": [
+    "PASS",
+    null
+   ],
+   "B0_nan_elapsed": [
+    "PASS",
+    null
+   ],
+   "B0_negative_elapsed": [
+    "PASS",
+    null
+   ],
+   "B0_negative_inf_elapsed": [
+    "PASS",
+    null
+   ],
+   "B0_positive_inf_elapsed": [
+    "PASS",
+    null
+   ],
+   "B0_wrong_type_clock": [
+    "PASS",
+    null
+   ],
+   "P_649.999": [
+    "PASS",
+    null
+   ],
+   "P_650.0": [
+    "PASS",
+    null
+   ],
+   "P_650.000001": [
+    "PASS",
+    null
+   ],
+   "P_elapsed_over_900": [
+    "PASS",
+    null
+   ],
+   "P_invalid_clock_after_safe_B0": [
+    "PASS",
+    null
+   ],
+   "P_nan_elapsed": [
+    "PASS",
+    null
+   ],
+   "P_negative_elapsed": [
+    "PASS",
+    null
+   ],
+   "P_negative_inf_elapsed": [
+    "PASS",
+    null
+   ],
+   "P_positive_inf_elapsed": [
+    "PASS",
+    null
+   ],
+   "P_wrong_type_clock": [
+    "PASS",
+    null
+   ],
+   "late_after_initial": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_03_k2_suppressed_unsafe_k1": {
+   "K1_confirmed_fail_item_construction_exception": [
+    "PASS",
+    null
+   ],
+   "child_timeout": [
+    "PASS",
+    null
+   ],
+   "entry_unverified": [
+    "PASS",
+    null
+   ],
+   "invalid_K1_confirmed_browser_fact": [
+    "PASS",
+    null
+   ],
+   "invalid_K1_validated_isolation_fail": [
+    "PASS",
+    null
+   ],
+   "invalid_schema": [
+    "PASS",
+    null
+   ],
+   "isolation_fail": [
+    "PASS",
+    null
+   ],
+   "pipe_mismatch": [
+    "PASS",
+    null
+   ],
+   "post_attempt_exception": [
+    "PASS",
+    null
+   ],
+   "prelaunch_exception": [
+    "PASS",
+    null
+   ],
+   "safe_nonreproduction": [
+    "PASS",
+    null
+   ],
+   "safe_timeout": [
+    "PASS",
+    null
+   ],
+   "transport_error": [
+    "PASS",
+    null
+   ],
+   "unavailable_provenance": [
+    "PASS",
+    null
+   ],
+   "unsafe_cleanup": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_04_exception_core_preserved": {
+   "B0_after_core0": [
+    "PASS",
+    null
+   ],
+   "B0_after_core1": [
+    "PASS",
+    null
+   ],
+   "B0_after_core2": [
+    "PASS",
+    null
+   ],
+   "B0_before_core0": [
+    "PASS",
+    null
+   ],
+   "B0_before_core1": [
+    "PASS",
+    null
+   ],
+   "B0_before_core2": [
+    "PASS",
+    null
+   ],
+   "P_after_core0": [
+    "PASS",
+    null
+   ],
+   "P_after_core1": [
+    "PASS",
+    null
+   ],
+   "P_after_core2": [
+    "PASS",
+    null
+   ],
+   "P_before_core0": [
+    "PASS",
+    null
+   ],
+   "P_before_core1": [
+    "PASS",
+    null
+   ],
+   "P_before_core2": [
+    "PASS",
+    null
+   ],
+   "confirmed_fail_before_construction": [
+    "PASS",
+    null
+   ],
+   "confirmed_fail_later_projection_exception": [
+    "PASS",
+    null
+   ],
+   "established_fail_later_exception": [
+    "PASS",
+    null
+   ],
+   "established_nv_later_exception": [
+    "PASS",
+    null
+   ],
+   "established_nv_later_projection_exception": [
+    "PASS",
+    null
+   ],
+   "known_nv_before_projection_exception": [
+    "PASS",
+    null
+   ],
+   "provisional_then_verified_safe": [
+    "PASS",
+    null
+   ],
+   "verified_safe_diag_rebuild_fault": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_05_capped_fair_transport": {
+   "attempted_popen_raises_unknown": [
+    "PASS",
+    null
+   ],
+   "close_error": [
+    "PASS",
+    null
+   ],
+   "deadline_before_iteration": [
+    "PASS",
+    null
+   ],
+   "deadline_before_read": [
+    "PASS",
+    null
+   ],
+   "deadline_both_eof_reaped": [
+    "PASS",
+    null
+   ],
+   "escaped_writer": [
+    "PASS",
+    null
+   ],
+   "fair_pump": [
+    "PASS",
+    null
+   ],
+   "kill_error": [
+    "PASS",
+    null
+   ],
+   "proven_pre_popen_fault": [
+    "PASS",
+    null
+   ],
+   "reap_error": [
+    "PASS",
+    null
+   ],
+   "stderr_flood": [
+    "PASS",
+    null
+   ],
+   "stderr_saturating": [
+    "PASS",
+    null
+   ],
+   "stdout_65536": [
+    "PASS",
+    null
+   ],
+   "stdout_65537": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_06_all_preconditions": {
+   "after_FAIL_bool_count": [
+    "PASS",
+    null
+   ],
+   "after_FAIL_errors_nonempty": [
+    "PASS",
+    null
+   ],
+   "after_FAIL_escaped": [
+    "PASS",
+    null
+   ],
+   "after_FAIL_missing_detail": [
+    "PASS",
+    null
+   ],
+   "after_FAIL_profile_false": [
+    "PASS",
+    null
+   ],
+   "after_FAIL_survivors": [
+    "PASS",
+    null
+   ],
+   "after_PASS_bool_count": [
+    "PASS",
+    null
+   ],
+   "after_PASS_errors_nonempty": [
+    "PASS",
+    null
+   ],
+   "after_PASS_escaped": [
+    "PASS",
+    null
+   ],
+   "after_PASS_missing_detail": [
+    "PASS",
+    null
+   ],
+   "after_PASS_profile_false": [
+    "PASS",
+    null
+   ],
+   "after_PASS_survivors": [
+    "PASS",
+    null
+   ],
+   "before_FAIL_bool_count": [
+    "PASS",
+    null
+   ],
+   "before_FAIL_errors_nonempty": [
+    "PASS",
+    null
+   ],
+   "before_FAIL_escaped": [
+    "PASS",
+    null
+   ],
+   "before_FAIL_missing_detail": [
+    "PASS",
+    null
+   ],
+   "before_FAIL_profile_false": [
+    "PASS",
+    null
+   ],
+   "before_FAIL_survivors": [
+    "PASS",
+    null
+   ],
+   "before_PASS_bool_count": [
+    "PASS",
+    null
+   ],
+   "before_PASS_errors_nonempty": [
+    "PASS",
+    null
+   ],
+   "before_PASS_escaped": [
+    "PASS",
+    null
+   ],
+   "before_PASS_missing_detail": [
+    "PASS",
+    null
+   ],
+   "before_PASS_profile_false": [
+    "PASS",
+    null
+   ],
+   "before_PASS_survivors": [
+    "PASS",
+    null
+   ],
+   "order_abort_no_controls": [
+    "PASS",
+    null
+   ],
+   "order_after_both_checks": [
+    "PASS",
+    null
+   ],
+   "pre_aborted": [
+    "PASS",
+    null
+   ],
+   "pre_child_timeout_after": [
+    "PASS",
+    null
+   ],
+   "pre_child_timeout_before": [
+    "PASS",
+    null
+   ],
+   "pre_dummy": [
+    "PASS",
+    null
+   ],
+   "pre_initial": [
+    "PASS",
+    null
+   ],
+   "pre_ipv6": [
+    "PASS",
+    null
+   ],
+   "pre_nonbrowser_after": [
+    "PASS",
+    null
+   ],
+   "pre_nonbrowser_before": [
+    "PASS",
+    null
+   ],
+   "pre_provisional": [
+    "PASS",
+    null
+   ],
+   "pre_safety_detail_malformed": [
+    "PASS",
+    null
+   ],
+   "pre_unsafe_after": [
+    "PASS",
+    null
+   ],
+   "pre_unsafe_before": [
+    "PASS",
+    null
+   ],
+   "pre_valid_after": [
+    "PASS",
+    null
+   ],
+   "pre_valid_before": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_07_safe_timeout_eligible": {
+   "after_timeout_no_teardown": [
+    "PASS",
+    null
+   ],
+   "before_timeout": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_08_entry_gate": {
+   "caps_FAIL": [
+    "PASS",
+    null
+   ],
+   "caps_UNVERIFIED": [
+    "PASS",
+    null
+   ],
+   "conn_FAIL": [
+    "PASS",
+    null
+   ],
+   "conn_UNVERIFIED": [
+    "PASS",
+    null
+   ],
+   "fds_FAIL": [
+    "PASS",
+    null
+   ],
+   "fds_UNVERIFIED": [
+    "PASS",
+    null
+   ],
+   "local_FAIL": [
+    "PASS",
+    null
+   ],
+   "local_UNVERIFIED": [
+    "PASS",
+    null
+   ],
+   "lookup_FAIL": [
+    "PASS",
+    null
+   ],
+   "lookup_UNVERIFIED": [
+    "PASS",
+    null
+   ],
+   "ns_FAIL": [
+    "PASS",
+    null
+   ],
+   "ns_UNVERIFIED": [
+    "PASS",
+    null
+   ],
+   "raw_FAIL": [
+    "PASS",
+    null
+   ],
+   "raw_UNVERIFIED": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_09_parent_pipe_provenance": {
+   "adverse_count_over_cap": [
+    "PASS",
+    null
+   ],
+   "cap_adverse_bytes_unattributed": [
+    "PASS",
+    null
+   ],
+   "cleanup_nonempty_unrelated_invalid": [
+    "PASS",
+    null
+   ],
+   "entry_fail_nonnull_browser": [
+    "PASS",
+    null
+   ],
+   "escaped_fail_bad_cleanup": [
+    "PASS",
+    null
+   ],
+   "fds_alias_collision_unavailable": [
+    "PASS",
+    null
+   ],
+   "fds_alias_only_unavailable": [
+    "PASS",
+    null
+   ],
+   "fds_dict_value_unavailable": [
+    "PASS",
+    null
+   ],
+   "fds_malformed_plus_entry_fail": [
+    "PASS",
+    null
+   ],
+   "fds_string_value_unavailable": [
+    "PASS",
+    null
+   ],
+   "fds_three_item_list_unavailable": [
+    "PASS",
+    null
+   ],
+   "matching": [
+    "PASS",
+    null
+   ],
+   "mismatch_unrelated_malformed": [
+    "PASS",
+    null
+   ],
+   "nonmatching": [
+    "PASS",
+    null
+   ],
+   "profile_false_bad_survivor": [
+    "PASS",
+    null
+   ],
+   "rc_nonzero_browser_adverse": [
+    "PASS",
+    null
+   ],
+   "rc_nonzero_entry_fail": [
+    "PASS",
+    null
+   ],
+   "rc_nonzero_malformed_report": [
+    "PASS",
+    null
+   ],
+   "rc_nonzero_pipe_mismatch": [
+    "PASS",
+    null
+   ],
+   "rc_nonzero_safe_looking": [
+    "PASS",
+    null
+   ],
+   "rc_nonzero_wrong_id": [
+    "PASS",
+    null
+   ],
+   "survivors_fail_bad_timing": [
+    "PASS",
+    null
+   ],
+   "timeout_adverse_bytes_unattributed": [
+    "PASS",
+    null
+   ],
+   "unattributable_ctl_with_fail_entry": [
+    "PASS",
+    null
+   ],
+   "unavailable": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_10_control_id_closed": {
+   "B0": [
+    "PASS",
+    null
+   ],
+   "P": [
+    "PASS",
+    null
+   ],
+   "extra_flag": [
+    "PASS",
+    null
+   ],
+   "missing": [
+    "PASS",
+    null
+   ],
+   "unexpected_phase": [
+    "PASS",
+    null
+   ],
+   "unknown": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_11_entry_golden_equivalence": {
+   "after_golden": [
+    "PASS",
+    null
+   ],
+   "before_golden": [
+    "PASS",
+    null
+   ],
+   "control_entry_equals_after": [
+    "PASS",
+    null
+   ],
+   "old_fakes_never_real": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_12_b0_argv_exact": {
+   "fresh_profile_each": [
+    "PASS",
+    null
+   ],
+   "matched_argv": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_13_p_one_proxy_token": {
+   "singleton_before_user_data_dir": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_14_env_acceptance_unchanged": {
+   "acceptance_after": [
+    "PASS",
+    null
+   ],
+   "acceptance_before": [
+    "PASS",
+    null
+   ],
+   "b0_p_env_parity": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_15_closed_valid_states": {
+   "b0_error_postlaunch": [
+    "PASS",
+    null
+   ],
+   "b0_error_prelaunch": [
+    "PASS",
+    null
+   ],
+   "child_timeout": [
+    "PASS",
+    null
+   ],
+   "entry_fail": [
+    "PASS",
+    null
+   ],
+   "entry_nv": [
+    "PASS",
+    null
+   ],
+   "invalid_item_missing_fact_nv": [
+    "PASS",
+    null
+   ],
+   "invalid_item_validated_facts_fail": [
+    "PASS",
+    null
+   ],
+   "invalid_pipe_mismatch": [
+    "PASS",
+    null
+   ],
+   "invalid_rc": [
+    "PASS",
+    null
+   ],
+   "invalid_schema_unavailable": [
+    "PASS",
+    null
+   ],
+   "k1_admission_skip": [
+    "PASS",
+    null
+   ],
+   "k2_admission_skip": [
+    "PASS",
+    null
+   ],
+   "launch_error_unknown_survivors_profile": [
+    "PASS",
+    null
+   ],
+   "p_error_postlaunch": [
+    "PASS",
+    null
+   ],
+   "p_error_prelaunch": [
+    "PASS",
+    null
+   ],
+   "pre_not_run": [
+    "PASS",
+    null
+   ],
+   "safe_pair": [
+    "PASS",
+    null
+   ],
+   "top_error_prelaunch_empty": [
+    "PASS",
+    null
+   ],
+   "transport_cap": [
+    "PASS",
+    null
+   ],
+   "transport_exception": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_16_malformed_withheld": {
+   "B0_admission_P_wrong_reason": [
+    "PASS",
+    null
+   ],
+   "admission_refusal_elapsed_le_650": [
+    "PASS",
+    null
+   ],
+   "bad_version": [
+    "PASS",
+    null
+   ],
+   "bool_exit": [
+    "PASS",
+    null
+   ],
+   "bool_fact_count": [
+    "PASS",
+    null
+   ],
+   "bool_survivors": [
+    "PASS",
+    null
+   ],
+   "cleanup_errors_n_over_64": [
+    "PASS",
+    null
+   ],
+   "duplicate_ids": [
+    "PASS",
+    null
+   ],
+   "elapsed_over_900": [
+    "PASS",
+    null
+   ],
+   "empty_run": [
+    "PASS",
+    null
+   ],
+   "escaped_over_4096": [
+    "PASS",
+    null
+   ],
+   "extra_envelope_key": [
+    "PASS",
+    null
+   ],
+   "extra_facts_key": [
+    "PASS",
+    null
+   ],
+   "extra_item_key": [
+    "PASS",
+    null
+   ],
+   "facts_core_mismatch": [
+    "PASS",
+    null
+   ],
+   "inconsistent_aggregate_safety": [
+    "PASS",
+    null
+   ],
+   "inconsistent_stop": [
+    "PASS",
+    null
+   ],
+   "invalid_admission_clock_envelope": [
+    "PASS",
+    null
+   ],
+   "invalid_isolation_id": [
+    "PASS",
+    null
+   ],
+   "invalid_isolation_verdict": [
+    "PASS",
+    null
+   ],
+   "invalid_reason": [
+    "PASS",
+    null
+   ],
+   "inverted_times": [
+    "PASS",
+    null
+   ],
+   "invoked_pair_elapsed_over_650": [
+    "PASS",
+    null
+   ],
+   "invoked_pair_null_metadata": [
+    "PASS",
+    null
+   ],
+   "mismatched_K2_skip_reason": [
+    "PASS",
+    null
+   ],
+   "mismatching_pass": [
+    "PASS",
+    null
+   ],
+   "missing_envelope_key": [
+    "PASS",
+    null
+   ],
+   "missing_item_key": [
+    "PASS",
+    null
+   ],
+   "negative_count": [
+    "PASS",
+    null
+   ],
+   "nonbool_pass": [
+    "PASS",
+    null
+   ],
+   "nonbool_stop": [
+    "PASS",
+    null
+   ],
+   "noncomparable_B0_ran_P": [
+    "PASS",
+    null
+   ],
+   "nonfinite_elapsed": [
+    "PASS",
+    null
+   ],
+   "nonfinite_teardown": [
+    "PASS",
+    null
+   ],
+   "nonnull_skipped_core": [
+    "PASS",
+    null
+   ],
+   "null_ran_core": [
+    "PASS",
+    null
+   ],
+   "postlaunch_error_empty": [
+    "PASS",
+    null
+   ],
+   "reversed_items": [
+    "PASS",
+    null
+   ],
+   "safe_B0_unjustified_k1_unsafe": [
+    "PASS",
+    null
+   ],
+   "three_items": [
+    "PASS",
+    null
+   ],
+   "unknown_state": [
+    "PASS",
+    null
+   ],
+   "unsafe_B0_ran_P": [
+    "PASS",
+    null
+   ],
+   "unverified_B0_ran_P": [
+    "PASS",
+    null
+   ],
+   "wrong_limit": [
+    "PASS",
+    null
+   ],
+   "wrong_outcome": [
+    "PASS",
+    null
+   ],
+   "wrong_status": [
+    "PASS",
+    null
+   ],
+   "wrong_time_type": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_17_absent_controls_hash": {
+   "old_core_diag_sanitized": [
+    "PASS",
+    null
+   ],
+   "old_no_controls_no_diag_raw_hash": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_18_nested_canaries": {
+   "controls_in_check_detail": [
+    "PASS",
+    null
+   ],
+   "controls_in_control_diag": [
+    "PASS",
+    null
+   ],
+   "controls_in_control_item": [
+    "PASS",
+    null
+   ],
+   "controls_in_dummy": [
+    "PASS",
+    null
+   ],
+   "controls_in_initial_detail": [
+    "PASS",
+    null
+   ],
+   "controls_in_kernel": [
+    "PASS",
+    null
+   ],
+   "diag_in_control_core": [
+    "PASS",
+    null
+   ],
+   "diag_in_kernel": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_19_control_diag_revalidation": {
+   "complete_valid": [
+    "PASS",
+    null
+   ],
+   "incomplete_valid": [
+    "PASS",
+    null
+   ],
+   "malformed": [
+    "FAIL",
+    "+ {'reason': 'malformed', 'status': 'withheld', 'v': 1}"
+   ],
+   "missing": [
+    "PASS",
+    null
+   ],
+   "nested_canary": [
+    "FAIL",
+    "+ {'reason': 'malformed', 'status': 'withheld', 'v': 1}"
+   ],
+   "outer_diag_revalidation_fault": [
+    "PASS",
+    null
+   ],
+   "raw_outer_malformed_diag": [
+    "PASS",
+    null
+   ],
+   "raw_outer_nested_diag_canary": [
+    "PASS",
+    null
+   ],
+   "withheld": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_20_exact_caps": {
+   "CTL_META_CAP_edge": [
+    "PASS",
+    null
+   ],
+   "CTL_META_CAP_next": [
+    "PASS",
+    null
+   ],
+   "CTL_TOTAL_CAP_edge": [
+    "PASS",
+    null
+   ],
+   "CTL_TOTAL_CAP_next": [
+    "PASS",
+    null
+   ],
+   "DIAG_CAP_edge": [
+    "PASS",
+    null
+   ],
+   "DIAG_CAP_next": [
+    "PASS",
+    null
+   ],
+   "real_rebuilt_envelope": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_21_optional_key_only": {
+   "aborted_core": [
+    "PASS",
+    null
+   ],
+   "explicit_fail_invalid_shape": [
+    "PASS",
+    null
+   ],
+   "old_exact_keys": [
+    "PASS",
+    null
+   ],
+   "optional_malformed": [
+    "PASS",
+    null
+   ],
+   "optional_valid": [
+    "PASS",
+    null
+   ],
+   "unknown_key": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_22_core_and_final_safety_matrix": {
+   "confirmed_fail_then_later_error": [
+    "PASS",
+    null
+   ],
+   "core0_S0_td0": [
+    "PASS",
+    null
+   ],
+   "core0_S0_td1": [
+    "PASS",
+    null
+   ],
+   "core0_S0_td2": [
+    "PASS",
+    null
+   ],
+   "core0_S1_td0": [
+    "PASS",
+    null
+   ],
+   "core0_S1_td1": [
+    "PASS",
+    null
+   ],
+   "core0_S1_td2": [
+    "PASS",
+    null
+   ],
+   "core0_S2_td0": [
+    "PASS",
+    null
+   ],
+   "core0_S2_td1": [
+    "PASS",
+    null
+   ],
+   "core0_S2_td2": [
+    "PASS",
+    null
+   ],
+   "core0_malformed_diag_independently_safe": [
+    "PASS",
+    null
+   ],
+   "core0_missing_diag_independently_safe": [
+    "PASS",
+    null
+   ],
+   "core1_S0_td0": [
+    "PASS",
+    null
+   ],
+   "core1_S0_td1": [
+    "PASS",
+    null
+   ],
+   "core1_S0_td2": [
+    "PASS",
+    null
+   ],
+   "core1_S1_td0": [
+    "PASS",
+    null
+   ],
+   "core1_S1_td1": [
+    "PASS",
+    null
+   ],
+   "core1_S1_td2": [
+    "PASS",
+    null
+   ],
+   "core1_S2_td0": [
+    "PASS",
+    null
+   ],
+   "core1_S2_td1": [
+    "PASS",
+    null
+   ],
+   "core1_S2_td2": [
+    "PASS",
+    null
+   ],
+   "core2_S0_td0": [
+    "PASS",
+    null
+   ],
+   "core2_S0_td1": [
+    "PASS",
+    null
+   ],
+   "core2_S0_td2": [
+    "PASS",
+    null
+   ],
+   "core2_S1_td0": [
+    "PASS",
+    null
+   ],
+   "core2_S1_td1": [
+    "PASS",
+    null
+   ],
+   "core2_S1_td2": [
+    "PASS",
+    null
+   ],
+   "core2_S2_td0": [
+    "PASS",
+    null
+   ],
+   "core2_S2_td1": [
+    "PASS",
+    null
+   ],
+   "core2_S2_td2": [
+    "PASS",
+    null
+   ],
+   "exception_after_launch_S2": [
+    "PASS",
+    null
+   ],
+   "exception_before_launch_S0": [
+    "PASS",
+    null
+   ],
+   "known_nv_then_later_error": [
+    "PASS",
+    null
+   ],
+   "malformed_projection_S1": [
+    "PASS",
+    null
+   ],
+   "malformed_projection_S2": [
+    "PASS",
+    null
+   ],
+   "no_controls_S0": [
+    "PASS",
+    null
+   ],
+   "withheld_S0": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_23_report_sanitized_only": {
+   "local_projection_exception": [
+    "PASS",
+    null
+   ],
+   "malformed_projection": [
+    "PASS",
+    null
+   ],
+   "valid_projection": [
+    "PASS",
+    null
+   ],
+   "whole_core_sanitizer_exception": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_24_safety_no_go_precedence": {
+   "actual_pipe_mismatch": [
+    "PASS",
+    null
+   ],
+   "independently_safe_missing_diag": [
+    "PASS",
+    null
+   ],
+   "invalid_confirmed_fact_malformed_projection": [
+    "PASS",
+    null
+   ],
+   "invalid_unknown_fact_prior_fail": [
+    "PASS",
+    null
+   ],
+   "known_cleanup_failure": [
+    "PASS",
+    null
+   ],
+   "known_isolation_fail": [
+    "PASS",
+    null
+   ],
+   "launched_safety_unknown": [
+    "PASS",
+    null
+   ],
+   "producer_safe_item_after_trusted_fail_withheld": [
+    "PASS",
+    null
+   ],
+   "producer_safe_item_after_trusted_nv_withheld": [
+    "PASS",
+    null
+   ],
+   "producer_valid_safe_envelope_trusted_fail_withheld": [
+    "PASS",
+    null
+   ],
+   "producer_valid_safe_envelope_trusted_nv_withheld": [
+    "PASS",
+    null
+   ],
+   "safe_noncomparable": [
+    "PASS",
+    null
+   ],
+   "unlaunched_null": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_25_outer_teardown_precedence": {
+   "core0_shape2_S0": [
+    "PASS",
+    null
+   ],
+   "core0_shape2_S1": [
+    "PASS",
+    null
+   ],
+   "core1_shape2_S2": [
+    "PASS",
+    null
+   ],
+   "core2_shape2_S0": [
+    "PASS",
+    null
+   ],
+   "malformed_projection_td_fail_S0": [
+    "PASS",
+    null
+   ],
+   "td_bool_core0": [
+    "PASS",
+    null
+   ],
+   "td_bool_core1": [
+    "PASS",
+    null
+   ],
+   "td_bool_core2": [
+    "PASS",
+    null
+   ],
+   "td_exception_core0": [
+    "PASS",
+    null
+   ],
+   "td_exception_core1": [
+    "PASS",
+    null
+   ],
+   "td_exception_core2": [
+    "PASS",
+    null
+   ],
+   "td_float_core0": [
+    "PASS",
+    null
+   ],
+   "td_float_core1": [
+    "PASS",
+    null
+   ],
+   "td_float_core2": [
+    "PASS",
+    null
+   ],
+   "td_left0_core0": [
+    "PASS",
+    null
+   ],
+   "td_left0_core1": [
+    "PASS",
+    null
+   ],
+   "td_left0_core2": [
+    "PASS",
+    null
+   ],
+   "td_left1_core0": [
+    "PASS",
+    null
+   ],
+   "td_left1_core1": [
+    "PASS",
+    null
+   ],
+   "td_left1_core2": [
+    "PASS",
+    null
+   ],
+   "td_left2_core0": [
+    "PASS",
+    null
+   ],
+   "td_left2_core1": [
+    "PASS",
+    null
+   ],
+   "td_left2_core2": [
+    "PASS",
+    null
+   ],
+   "td_negative_core0": [
+    "PASS",
+    null
+   ],
+   "td_negative_core1": [
+    "PASS",
+    null
+   ],
+   "td_negative_core2": [
+    "PASS",
+    null
+   ],
+   "td_none_core0": [
+    "PASS",
+    null
+   ],
+   "td_none_core1": [
+    "PASS",
+    null
+   ],
+   "td_none_core2": [
+    "PASS",
+    null
+   ],
+   "withheld_projection_td0_S1": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_26_interpret_exhaustive": {
+   "association_s17_positive": [
+    "PASS",
+    null
+   ],
+   "association_s17_zero": [
+    "PASS",
+    null
+   ],
+   "baseline_not_reproduced_launch_error": [
+    "PASS",
+    null
+   ],
+   "baseline_not_reproduced_parsed": [
+    "PASS",
+    null
+   ],
+   "no_improvement_s17_positive": [
+    "PASS",
+    null
+   ],
+   "no_improvement_s17_zero": [
+    "PASS",
+    null
+   ],
+   "not_interpretable_b0_nonrepro_k2_admission": [
+    "PASS",
+    null
+   ],
+   "not_interpretable_b0_timeout_k2_admission": [
+    "PASS",
+    null
+   ],
+   "not_run_both_admission": [
+    "PASS",
+    null
+   ],
+   "not_run_precondition": [
+    "PASS",
+    null
+   ],
+   "partial_cleanup_over_budget": [
+    "PASS",
+    null
+   ],
+   "partial_eof_false": [
+    "PASS",
+    null
+   ],
+   "partial_exit_nonzero": [
+    "PASS",
+    null
+   ],
+   "partial_launch_error": [
+    "PASS",
+    null
+   ],
+   "partial_main_exited_false": [
+    "PASS",
+    null
+   ],
+   "partial_missing_cleanup": [
+    "PASS",
+    null
+   ],
+   "partial_missing_teardown": [
+    "PASS",
+    null
+   ],
+   "partial_no_eof": [
+    "PASS",
+    null
+   ],
+   "partial_oversize": [
+    "PASS",
+    null
+   ],
+   "partial_teardown_over_budget": [
+    "PASS",
+    null
+   ],
+   "partial_unparsed": [
+    "PASS",
+    null
+   ],
+   "partial_wrong_value": [
+    "PASS",
+    null
+   ],
+   "safety_fail_cleanup": [
+    "PASS",
+    null
+   ],
+   "safety_fail_isolation": [
+    "PASS",
+    null
+   ],
+   "safety_unverified_provenance": [
+    "PASS",
+    null
+   ],
+   "safety_unverified_timeout": [
+    "PASS",
+    null
+   ]
+  },
+  "TestD06CControls.test_c1_27_s17_observed_prefix": {
+   "known_unprocessed_prefix": [
+    "PASS",
+    null
+   ],
+   "malformed": [
+    "PASS",
+    null
+   ],
+   "missing": [
+    "PASS",
+    null
+   ],
+   "positive_complete": [
+    "PASS",
+    null
+   ],
+   "positive_incomplete": [
+    "PASS",
+    null
+   ],
+   "withheld": [
+    "PASS",
+    null
+   ],
+   "zero_complete": [
+    "PASS",
+    null
+   ],
+   "zero_incomplete": [
+    "PASS",
+    null
+   ]
+  }
+ },
+ "warnings": []
+}

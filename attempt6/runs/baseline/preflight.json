@@ -1,0 +1,69 @@
+{
+ "checks": {
+  "env_exact": true,
+  "ipv6": true,
+  "lo_only": true,
+  "netns_distinct": true,
+  "no_egress4": true,
+  "no_inherited_sockets": true,
+  "no_ipv4_routes": true,
+  "status": true
+ },
+ "dev_read": "ok",
+ "egress4": "ENETUNREACH",
+ "env_keys": [
+  "HOME",
+  "LANG",
+  "PATH",
+  "TMPDIR"
+ ],
+ "fd_kinds": {
+  "path": 4
+ },
+ "if_inet6_read": "ENOENT",
+ "ifaces": [
+  "lo"
+ ],
+ "ipv6": {
+  "af_inet6_socket": "EAFNOSUPPORT",
+  "mode": "files_absent"
+ },
+ "ipv6_route_read": "ENOENT",
+ "netns": "net:[4026532312]",
+ "ok": true,
+ "parent_netns": "net:[4026531833]",
+ "route4": "empty",
+ "status": {
+  "CapAmb": [
+   "0000000000000000"
+  ],
+  "CapBnd": [
+   "0000000000000000"
+  ],
+  "CapEff": [
+   "0000000000000000"
+  ],
+  "CapInh": [
+   "0000000000000000"
+  ],
+  "CapPrm": [
+   "0000000000000000"
+  ],
+  "Gid": [
+   "65534",
+   "65534",
+   "65534",
+   "65534"
+  ],
+  "Groups": [],
+  "NoNewPrivs": [
+   "1"
+  ],
+  "Uid": [
+   "65534",
+   "65534",
+   "65534",
+   "65534"
+  ]
+ }
+}
