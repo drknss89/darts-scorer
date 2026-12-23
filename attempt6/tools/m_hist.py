@@ -1,0 +1,38 @@
+"""Historical M1-M11, copied verbatim from evidence b71f344 tools/controls33.py (blob 04a26aa0)."""
+MUT = {
+ "M1": [("if E is not None: E.pump(end)", "pass"), ("if E is not None: E.pump(deadline)", "pass")],
+ "M2": [("        print(text)\n", "        print(raw)\n")],
+ "M3": [('if self.mode == "closed" or self.clock() >= stop_at: return', 'if self.mode == "closed": return')],
+ "M4": [('            if not loop_done: E.incomplete.add("stopped")\n', '            if not loop_done: E.incomplete.add("read"); E.err = "read"\n')],
+ "M5": [('            and b.get("cleanup_errors") == []\n', '            and b.get("cleanup_errors") == [] and "stderr" in (b.get("diag") or {})\n')],
+ "M6": [("allow_nan=False)) <= DIAG_CAP", "allow_nan=False)) <= 10 ** 9")],
+ "M7": [("                    self._eof_flush()                               # exactly once, BEFORE closing (Rev3.2 C2)\n                    self._close(); return",
+         "                    self._close(); self._eof_flush(); return")],
+ "M8": [("                        try: pd = disp[sect][\"results\"][i][2] if isinstance(disp, dict) else None   # sanitized only",
+         "                        try: pd = d"),
+        ('st, why = diag_status(pd) if isinstance(disp, dict) and pd is not None else ("NOT VERIFIED", "unavailable")',
+         'st, why = diag_status(pd)')],
+ "M9": [("n = len(self.buf); self._line(bytes(self.buf)); self._dec += n + 1",
+         "n = len(self.buf); self._line(bytes(self.buf)); self._line(bytes(self.buf)); self._dec += n + 1")],
+ "M10": [('                        self.mode = "discard"; self.err = self.err or "process"; self.incomplete.add("process")\n',
+          '                        self.mode = "discard"; self.err = self.err or "process"; self.incomplete.add("process")\n'
+          '                        self._dec = min(self._obs, self.processed)      # M10: raising-chunk remainder marked decided\n')],
+ "M11": [('            efd = None                                                    # R31-D06-A A1: same selector\n',
+          '            efd = None; ereg = False                                      # M11: old success-only flag\n'),
+         ('                sel.register(efd, selectors.EVENT_READ)\n                E = StderrEvidence',
+          '                sel.register(efd, selectors.EVENT_READ); ereg = True\n                E = StderrEvidence'),
+         ('                        if efd in sel.get_map(): sel.unregister(efd)      # also undoes a register that stored, then raised',
+          '                        if ereg: sel.unregister(efd)                      # M11: no map check')],
+}
+FULL = {"M7", "M8", "M9", "M10", "M11"}
+NAMED = {"M1": ["D06A_TA1_Drain.test_01_flood_with_correct_stdout_still_passes"],
+         "M2": ["D06A_TA5_Report.test_04_malicious_diag_secrets_never_printed"],
+         "M3": ["D06A_TA1_Drain.test_09_stop_at_checked_before_every_read"],
+         "M4": ["D06A_TA1_Drain.test_08_selector_error_propagates_unattributed"],
+         "M5": ["D06A_TA5_Report.test_10_browser_pass_parity"],
+         "M6": ["D06A_TA5_Report.test_03_malformed_and_contradictory_withheld"],
+         "M7": ["D06A_TA2_Classify.test_07_true_eof_unterminated_final_line", "D06A_TA2_Classify.test_13_eof_overlong_discard_and_combined_reasons"],
+         "M8": ["D06A_TA5_Report.test_09_multi_reason_emitted_canonical_and_revalidated", "D06A_TA5_Report.test_17_sanitizer_failure_status_unavailable_fail_precedence_teardown"],
+         "M9": ["D06A_TA2_Classify.test_12_measured_operation_counts"],
+         "M10": ["D06A_TA2_Classify.test_13_eof_overlong_discard_and_combined_reasons"],
+         "M11": ["D06A_TA6_Cleanup.test_05_stderr_setup_failures_contained"]}
