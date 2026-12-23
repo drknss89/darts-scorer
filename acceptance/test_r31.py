@@ -2777,44 +2777,46 @@ class TestD06CControls(unittest.TestCase):
         def r4():                                                       # Rev2.1 (#42 7936220819, #27 7936360784): deterministic
             """Real run_capped; scripted readiness and finite scripted streams on dummy pipe fds (no threads, no wall
             time). Every assertion is made on the ACTUAL select/read trace that run_capped produced."""
-            ro, wo = os.pipe(); re_, we = os.pipe()
-            OUT = [bytes([65 + k % 26]) * 2048 for k in range(48)]      # 16 x 2048 B per iteration: cap after 2 iterations
-            ERR = [b"e" * 1000 for _ in range(100)]                     # abundant, finite, never EOF before the cap
-            streams = {ro: list(OUT), re_: list(ERR)}
-            trace = {"it": 0, "reads": [], "selects": 0}
-            class ScriptSel:
-                def __init__(s): s.keys = {}
-                def register(s, fd, ev, data=None): s.keys[fd] = selectors.SelectorKey(fd, fd, ev, data)
-                def unregister(s, fd): s.keys.pop(fd)
-                def select(s, t=None):
-                    trace["selects"] += 1; trace["it"] += 1
-                    if trace["selects"] > 8: raise RuntimeError("r4 iteration bound")      # bounded: never loops forever
-                    return [(s.keys[fd], selectors.EVENT_READ) for fd in (ro, re_) if fd in s.keys]
-                def close(s): pass
-            real = os.read
-            def rd(fd, n):
-                if fd not in streams: return real(fd, n)
-                q = streams[fd]
-                if not q: b = b""
-                else:
-                    b = q[0][:n]; rest = q[0][n:]
-                    if rest: q[0] = rest
-                    else: q.pop(0)
-                trace["reads"].append((trace["it"], fd, n, len(b))); return b
-            class Proc:
-                stdout = _C1Wrap(ro, False); stderr = _C1Wrap(re_, False); pid = 2 ** 22 + 7
-                def wait(self, timeout=None): return 0
-            kills = []
-            os.read = rd
+            alloc, wraps, real, patched, kills = [], {}, os.read, False, []   # Rev2.2 A4: own each fd as allocated
             try:
+                alloc.extend(os.pipe()); alloc.extend(os.pipe())
+                ro, wo, re_, we = alloc
+                wraps[ro] = _C1Wrap(ro, False); wraps[re_] = _C1Wrap(re_, False)
+                OUT = [bytes([65 + k % 26]) * 2048 for k in range(48)]      # 16 x 2048 B per iteration: cap after 2 iterations
+                ERR = [b"e" * 1000 for _ in range(100)]                     # abundant, finite, never EOF before the cap
+                streams = {ro: list(OUT), re_: list(ERR)}
+                trace = {"it": 0, "reads": [], "selects": 0}
+                class ScriptSel:
+                    def __init__(s): s.keys = {}
+                    def register(s, fd, ev, data=None): s.keys[fd] = selectors.SelectorKey(fd, fd, ev, data)
+                    def unregister(s, fd): s.keys.pop(fd)
+                    def select(s, t=None):
+                        trace["selects"] += 1; trace["it"] += 1
+                        if trace["selects"] > 8: raise RuntimeError("r4 iteration bound")      # bounded: never loops forever
+                        return [(s.keys[fd], selectors.EVENT_READ) for fd in (ro, re_) if fd in s.keys]
+                    def close(s): pass
+                def rd(fd, n):
+                    if fd not in streams: return real(fd, n)
+                    q = streams[fd]
+                    if not q: b = b""
+                    else:
+                        b = q[0][:n]; rest = q[0][n:]
+                        if rest: q[0] = rest
+                        else: q.pop(0)
+                    trace["reads"].append((trace["it"], fd, n, len(b))); return b
+                class Proc:
+                    stdout = wraps[ro]; stderr = wraps[re_]; pid = 2 ** 22 + 7
+                    def wait(self, timeout=None): return 0
+                os.read = rd; patched = True
                 r = P.run_capped(["fake"], timeout=5.0, grace=0.5, clock=_C1Clock([0.0]), popen=lambda *a, **k: Proc(),
                                  killpg=lambda pid, sig: kills.append(sig), mksel=ScriptSel, pipe_ids=lambda p: ("a", "b"))
             finally:
-                os.read = real
-                for f in (Proc.stdout, Proc.stderr): f.close()
-                for fd in (wo, we):
-                    try: os.close(fd)
-                    except OSError: pass
+                if patched: os.read = real
+                for fd in alloc:                                        # each exactly once: wrappers are idempotent
+                    if fd in wraps: wraps[fd].close()
+                    else:
+                        try: os.close(fd)
+                        except OSError: pass
             R = trace["reads"]
             self.assertEqual(r["state"], "cap", "state: stdout over the cap must end as cap")
             self.assertEqual(r["out"], b"".join(OUT)[:65536], "retained stdout: exactly the first 65536 bytes read")
@@ -3076,10 +3078,65 @@ class TestD06CControls(unittest.TestCase):
             ("adverse_count_over_cap", _c1_out_obj(browser=D(survivors=5000)), ok, "invalid", "ok", "fail", 1, {"survivors": 5000}, True),
             ("unattributable_ctl_with_fail_entry", _c1_out_obj("P", entry_over={"caps": "FAIL"}), ok, "invalid", "unavailable",
              "unverified", 2, nulls, False)]
+        CANON = {"0": ["chr", "/dev/null rdev=1:3"], "1": ["fifo", "pipe:[11]"], "2": ["fifo", "pipe:[12]"]}
+        def fdx(**kv): d = dict(CANON); d.update(kv); return d
+        def prow(out, want, S_want, pipes=ok, rc=0, state="ok", facts=None, companion=None):
+            def f():
+                runner = _c1_runner(out, state=state, rc=rc, pipes=pipes)
+                it = P.run_control("/c", "B0", "4:1", clock=_C1Clock([1.0, 2.0]), runner=runner)
+                self.assertEqual((it["state"], it["reason"], it["safety"]), want, "direct returned item")
+                if facts is not None: self.assertEqual({k: it["facts"][k] for k in facts}, facts, "facts retained or null")
+                self.assertNotIn("pipe:[", _J.dumps(it), "no raw pipe identity in the item")
+                calls = []
+                def run(c, ctl, u, clk, t0, a): calls.append(ctl); return P.run_control(c, ctl, u, clock=clk, t0=t0, attempt=a, runner=runner)
+                env, S = P.run_controls(_c1_rec(), "/c", run, _C1Clock([0.0, 1.0, 2.0]), 0.0)
+                self.assertEqual(calls, ["B0"], "K2 not invoked")
+                self.assertEqual(S, S_want, "trusted S")
+                self.assertTrue(P.valid_controls(env), env)
+                self.assertNotEqual(env["safety"], "safe", "projection never SAFE")
+                if companion: companion()
+            return f
+        def schema_companion():                                         # MC17 companion (#27 7958072069): rc 0, safe facts, extra field
+            runner = _c1_runner(_c1_raw(_c1_out_obj(extra={"x": 1})))
+            it = P.run_control("/c", "B0", "4:1", clock=_C1Clock([1.0, 2.0]), runner=runner)
+            self.assertEqual((it["state"], it["reason"], it["safety"]), ("invalid", "schema", "unverified"),
+                             "companion: schema-invalid item with safe facts is NV, never SAFE")
+            self.assertEqual(it["facts"], {"isolation": _c1_iso(), "survivors": 0, "escaped": 0, "profile_removed": True, "cleanup_errors_n": 0},
+                             "companion: independently safe facts retained, nothing invented")
+            self.assertEqual(it["provenance"], "ok", "companion: canonical matching provenance")
+            calls = []
+            def run(c, ctl, u, clk, t0, a): calls.append(ctl); return P.run_control(c, ctl, u, clock=clk, t0=t0, attempt=a, runner=runner)
+            env, S = P.run_controls(_c1_rec(), "/c", run, _C1Clock([0.0, 1.0, 2.0]), 0.0)
+            self.assertEqual((calls, S), (["B0"], 0), "companion: no K2, trusted S0 neutral")
+            self.assertNotEqual(env["safety"], "safe", "companion: no outer SAFE")
+            out2 = self.final(dict(self.good(0), controls=env), 0, S, 0, 0, 0)
+            self.assertNotIn("R31 CONTROL SAFETY SAFE", out2, "companion: report never says SAFE")
+        V = ("ran", None, "unverified")
+        NEW14 = [
+            ("fds_alias_collision_unavailable", prow(_c1_child_out(fds=dict(CANON, **{"01": ["fifo", "pipe:[99]"]})), V, 2)),
+            ("fds_alias_only_unavailable", prow(_c1_child_out(fds={"00": CANON["0"], "01": CANON["1"], "02": CANON["2"]}), V, 2)),
+            ("fds_dict_value_unavailable", prow(_c1_child_out(fds=fdx(**{"1": {"fifo": 0, "pipe:[11]": 1}})), V, 2)),
+            ("fds_string_value_unavailable", prow(_c1_child_out(fds=fdx(**{"1": "fp"})), V, 2)),
+            ("fds_three_item_list_unavailable", prow(_c1_child_out(fds=fdx(**{"1": ["fifo", "pipe:[11]", "x"]})), V, 2)),
+            ("fds_malformed_plus_entry_fail", prow(_c1_child_out(entry_over={"caps": "FAIL"}, fds=fdx(**{"1": "fp"}), launched=False),
+                                                   ("not_launched", "isolation", "fail"), 1, facts={"isolation": _c1_iso(caps="FAIL")})),
+            ("rc_nonzero_entry_fail", prow(_c1_child_out(entry_over={"caps": "FAIL"}, launched=False), ("invalid", "rc_nonzero", "fail"), 1,
+                                           rc=1, facts={"isolation": _c1_iso(caps="FAIL")})),
+            ("rc_nonzero_browser_adverse", prow(_c1_child_out(browser=_c1_detail(survivors=1)), ("invalid", "rc_nonzero", "fail"), 1,
+                                                rc=1, facts={"survivors": 1})),
+            ("rc_nonzero_pipe_mismatch", prow(_c1_child_out(), ("invalid", "rc_nonzero", "fail"), 1, rc=1, pipes=bad)),
+            ("rc_nonzero_safe_looking", prow(_c1_child_out(), ("invalid", "rc_nonzero", "unverified"), 2, rc=1, facts=nulls,
+                                             companion=schema_companion)),
+            ("rc_nonzero_wrong_id", prow(_c1_child_out("P"), ("invalid", "rc_nonzero", "unverified"), 2, rc=1, facts=nulls)),
+            ("timeout_adverse_bytes_unattributed", prow(_c1_child_out(browser=_c1_detail(survivors=1)), ("child_timeout", "child_timeout", "unverified"),
+                                                        2, state="timeout", facts=nulls)),
+            ("rc_nonzero_malformed_report", prow(b'{"ctl": "B0", "entry": [\n', ("invalid", "rc_nonzero", "unverified"), 2, rc=1, facts=nulls)),
+            ("cap_adverse_bytes_unattributed", prow(_c1_child_out(browser=_c1_detail(survivors=1)), ("transport_error", "stdout_cap", "unverified"),
+                                                    2, state="cap", facts=nulls))]
         self.table([("matching", row(_c1_child_out(), ("pipe:[11]", "pipe:[12]"), "ok", "safe")),
                     ("nonmatching", row(_c1_child_out(), ("pipe:[11]", "pipe:[99]"), "mismatch", "fail")),
                     ("unavailable", row(_c1_child_out(fds=bad_fds), ("pipe:[11]", "pipe:[12]"), "unavailable", "unverified"))]
-                   + [(n, adverse(o, pp, st, prv, sf, S, fc, wh)) for n, o, pp, st, prv, sf, S, fc, wh in ADV], 11)
+                   + [(n, adverse(o, pp, st, prv, sf, S, fc, wh)) for n, o, pp, st, prv, sf, S, fc, wh in ADV] + NEW14, 25)
 
     def test_c1_10_control_id_closed(self):
         self.need()
@@ -3584,6 +3641,28 @@ class TestD06CControls(unittest.TestCase):
             self.assertEqual(S, 1); self.assertFalse(P.valid_controls(env))
             out = self.final(dict(self.good(0), controls=env), 0, S, 0, 1, 0)
             self.assertIn("R31 CONTROL WITHHELD (malformed)", out); self.assertIn("R31 CONTROL SAFETY UNKNOWN (projection withheld)", out)
+        def prod(code, kind):                                           # Rev2.2 A3 rows (#27 7937750904 items 15-18)
+            def f():
+                calls = []
+                if kind == "item":                                      # actual run_controls; fake ctl_run: final trust, then ran/safe
+                    real_rc = P.run_controls
+                    def fake(chrome, ctl, userns, clock, t0, attempt):
+                        calls.append(ctl); attempt["popen"] = True; attempt["report"](code, True); return _c1_ran(ctl)
+                    ctx = _C1Patch(run_controls=lambda rec, chrome, ctl_run, clock, t0, trust: real_rc(rec, chrome, fake, clock, t0, trust))
+                else:                                                   # inner's run_controls boundary: valid safe pair, trusted S
+                    env = _c1_env(_c1_ran("B0"), _c1_ran("P"))
+                    self.assertTrue(P.valid_controls(env), "injected envelope is structurally valid")
+                    def frc(rec, chrome, ctl_run, clock, t0, trust):
+                        trust["S"] = code; trust["attempted"] = True; return env, code
+                    ctx = _C1Patch(run_controls=frc)
+                with ctx: rec, rc = self.c1_inner({}, [0.0, 1.0, 2.0])
+                if kind == "item": self.assertEqual(calls, ["B0"], "K2 barred by finalized trust: P never invoked")
+                self.assertEqual(rec["controls"], P.CTL_WITHHELD, "producer stores no optimistic projection against trusted S")
+                self.assertEqual(rc, code, "trusted exit")
+                out = self.final(dict(self.good(0), controls=rec["controls"]), 0, code, 0, code, 0)
+                self.assertIn("R31 CONTROL SAFETY UNKNOWN (projection withheld)", out, "outer fixed UNKNOWN")
+                self.assertNotIn("R31 CONTROL SAFETY SAFE", out, "never SAFE")
+            return f
         def inv_unknown():
             def run(chrome, ctl, userns, clock, t0, attempt):
                 attempt["popen"] = True; attempt["report"](1, True)         # confirmed FAIL derived, then an unknown terminal item
@@ -3598,7 +3677,10 @@ class TestD06CControls(unittest.TestCase):
                     ("launched_safety_unknown", k1(P._item("B0", "child_timeout", "child_timeout", ts=1.0, te=2.0), 2, "unverified", "R31 CONTROL SAFETY UNVERIFIED")),
                     ("unlaunched_null", unlaunched), ("safe_noncomparable", noncomparable),
                     ("independently_safe_missing_diag", k1(_c1_ran("B0", diag=None), 0, "safe", "R31 CONTROL SAFETY SAFE")),
-                    ("invalid_confirmed_fact_malformed_projection", inv_confirmed), ("invalid_unknown_fact_prior_fail", inv_unknown)], 9)
+                    ("invalid_confirmed_fact_malformed_projection", inv_confirmed), ("invalid_unknown_fact_prior_fail", inv_unknown),
+                    ("producer_safe_item_after_trusted_fail_withheld", prod(1, "item")), ("producer_safe_item_after_trusted_nv_withheld", prod(2, "item")),
+                    ("producer_valid_safe_envelope_trusted_fail_withheld", prod(1, "env")),
+                    ("producer_valid_safe_envelope_trusted_nv_withheld", prod(2, "env"))], 13)
 
     def test_c1_25_outer_teardown_precedence(self):
         self.need()

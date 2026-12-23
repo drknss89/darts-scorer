@@ -1137,9 +1137,12 @@ def extract_facts(obj, ctl):
 
 
 def _provenance(fdd, pipes):
+    """Rev2.2 A1: the child's raw fd report must be exactly {"0","1","2"} -> [str, str] BEFORE any conversion; anything
+    else is unavailable (never ok, never a false mismatch). A valid report whose pipes differ from the parent's: mismatch."""
     try:
+        if not (type(fdd) is dict and set(fdd) == {"0", "1", "2"}                                  # A1 shape gate
+                and all(type(v) is list and len(v) == 2 and all(type(x) is str for x in v) for v in fdd.values())): return "unavailable"
         fds = {int(k): tuple(v) for k, v in fdd.items()}
-        if not (set(fds) == {0, 1, 2} and all(len(v) == 2 for v in fds.values())): return "unavailable"
         if pipes is None: return "unavailable"
         return "ok" if fds_ok(fds, pipes) else "mismatch"
     except Exception: return "unavailable"                # noqa: BLE001
@@ -1189,7 +1192,8 @@ def item_safety(it):
     fact present and safe; otherwise unverified."""
     st = it.get("state")
     if st == "not_run" or (st == "error" and it.get("reason") == "exception_prelaunch"): return "none"
-    return facts_safety(it.get("facts"), it.get("provenance"))
+    sf = facts_safety(it.get("facts"), it.get("provenance"))
+    return "unverified" if (sf == "safe" and st != "ran") else sf                     # Rev2.2 A2: safe only when ran
 
 
 S_CODE = {"none": 0, "safe": 0, "fail": 1, "unverified": 2}
@@ -1230,11 +1234,13 @@ def run_control(chrome, ctl, userns, clock=time.monotonic, t0=0.0, attempt=None,
     if r["state"] == "timeout": report(2, True); return _item(ctl, "child_timeout", "child_timeout", ts=ts, te=te)
     if r["state"] == "cap": report(2, True); return _item(ctl, "transport_error", "stdout_cap", ts=ts, te=te)
     if r["state"] != "ok": report(2, True); return _item(ctl, "transport_error", "transport_exception", ts=ts, te=te)
-    if r["rc"] != 0: report(2, True); return _item(ctl, "invalid", "rc_nonzero", provenance="unavailable", ts=ts, te=te)
-    obj, why = parse_check_output(r["out"])
+    obj, why = parse_check_output(r["out"])                  # bounded: run_capped kept at most CTL_STDOUT_CAP bytes
     attributable, facts, fdd = extract_facts(None if why else obj, ctl)
     prov = _provenance(fdd, r["pipes"]) if facts["isolation"] is not None else "unavailable"
     code = S_CODE[facts_safety(facts, prov)] if attributable else 2
+    if r["rc"] != 0:                                         # Rev2.2 A2: validated adverse facts survive a nonzero exit
+        if code != 1: report(2, True); return _item(ctl, "invalid", "rc_nonzero", provenance="unavailable", ts=ts, te=te)
+        report(1, True); return _item(ctl, "invalid", "rc_nonzero", provenance=prov, ts=ts, te=te, facts=facts)
     report(code, True)                                    # facts-first: BEFORE normalization, diag and item construction
     ok = attributable and not why and set(obj) == {"ctl", "entry", "browser"} and facts["isolation"] is not None
     if not ok: return _item(ctl, "invalid", "schema", provenance=prov, ts=ts, te=te, facts=facts)
@@ -1333,6 +1339,9 @@ def run_controls(rec, chrome, ctl_run, clock=time.monotonic, t0=0.0, trust=None)
                     r = "k1_unsafe" if k1["safety"] == "fail" else "k1_unverified" if k1["safety"] == "unverified" \
                         else "k1_not_comparable"
                     items.append(_item(ctl, "not_run", r)); continue
+                t1 = trust["attempts"].get(CONTROL_IDS[0])
+                if not (t1 is not None and t1["stage"] == "final" and t1["code"] == 0):      # Rev2.2 A3 trusted K2 gate
+                    items.append(_item(ctl, "not_run", "k1_unsafe" if t1 is not None and t1["code"] == 1 else "k1_unverified")); continue
             elapsed = _admit(clock, t0)
             if elapsed is None:
                 admission = None; items.append(_item(ctl, "not_run", "admission_clock")); continue
@@ -1669,6 +1678,7 @@ def inner(chrome, ops=RealOps):
         try:
             env, _ = run_controls(rec, chrome, ctl_run, clock, t0, trust)
             rec["controls"] = revalidated_controls(env)            # Rev2 R02: producer gate before storage
+            if trust["S"] != 0 and rec["controls"].get("safety") in ("safe", "none"): rec["controls"] = dict(CTL_WITHHELD)   # Rev2.2 A3
         except Exception:                                           # noqa: BLE001 - never lowers established safety
             rec["controls"] = dict(CTL_WITHHELD)
         return rec, combine(rc, trust["S"])                         # trusted channel: inner's exit code
